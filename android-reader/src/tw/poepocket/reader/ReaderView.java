@@ -1013,9 +1013,22 @@ final class ReaderView extends LinearLayout {
         renderedEntry=itemEntry;
         clear();
         if (keepScroll>0) scroll.post(()->scroll.scrollTo(0,keepScroll));
-        backBar(this::returnToDatabase);
-        addRow(content,label("裝備查價",18,INK,true));
-        if (itemEntry!=null) {
+        LinearLayout bar=backBar(this::returnToDatabase);
+        if (appraisal!=null) {
+            // Compact realm / league selectors on the top bar, like desktop price checkers.
+            Button realmButton=action(realm().equals("tw")?"台服 ▾":"國際服 ▾",()->{
+                CaptureOptions.prefs(getContext()).edit().putString("realm",realm().equals("tw")?"intl":"tw").apply();
+                if (itemEntry!=null) showItemText(itemEntry);
+            });
+            realmButton.setTextSize(11);
+            Button leagueButton=action((league().isEmpty()?"Standard":league())+" ▾",this::chooseLeague);
+            leagueButton.setTextSize(11);
+            LayoutParams small=new LayoutParams(-2,dp(30));
+            small.setMarginStart(dp(4));
+            bar.addView(realmButton,small);
+            bar.addView(leagueButton,new LayoutParams(-2,dp(30)));
+        } else addRow(content,label("裝備查價",18,INK,true));
+        if (itemEntry!=null && appraisal==null) {
             String time=new java.text.SimpleDateFormat("HH:mm:ss",java.util.Locale.ROOT).format(new java.util.Date(itemEntry.at));
             addRow(content,label("來源："+itemEntry.origin+" · "+time+" · "+itemEntry.text.length()+" 字"
                 +(itemEntry.complete?"":"\n⚠ 文字可能不完整"),12,itemEntry.complete?MUTED:GOLD,false));
@@ -1027,7 +1040,7 @@ final class ReaderView extends LinearLayout {
             LinearLayout debug=new LinearLayout(getContext());
             debug.setOrientation(VERTICAL);
             debug.setVisibility(GONE);
-            String diagnostics="解析語言 "+(appraisal==null?"—":appraisal.language)
+            String diagnostics="來源 "+itemEntry.origin+"\n解析語言 "+(appraisal==null?"—":appraisal.language)
                 +" · 解析 "+parseMillis+" ms · 核心載入 "+(appraiser==null?"—":appraiser.readyMillis+" ms")
                 +" · 畫面 "+(android.os.SystemClock.elapsedRealtime()-renderStart)+" ms\n"
                 +"查價核心 "+(appraisal==null?"ExileAppraiser v0.3.13":appraisal.raw.optString("upstream"));
@@ -1069,14 +1082,6 @@ final class ReaderView extends LinearLayout {
         if (info.has("linked")) identity+=" · "+info.optInt("linked")+" 連";
         addRow(content,label(identity,14,INK,false));
 
-        LinearLayout market=horizontal();
-        market.addView(action(realm().equals("tw")?"台服":"國際服",()->{
-            CaptureOptions.prefs(getContext()).edit().putString("realm",realm().equals("tw")?"intl":"tw").apply();
-            if (itemEntry!=null) showItemText(itemEntry);
-        }),new LayoutParams(0,dp(38),1));
-        market.addView(action("聯盟 "+(league().isEmpty()?"Standard":league()),this::chooseLeague),new LayoutParams(0,dp(38),2));
-        addRow(content,market);
-        renderPriceHeader();
 
         if (item.presetIds.size()>1) {
             LinearLayout presets=horizontal();
@@ -1118,6 +1123,8 @@ final class ReaderView extends LinearLayout {
             renderStatRow(row);
         }
 
+        addRow(content,label("價格",16,GOLD,true));
+        renderPriceHeader();
         if (searchResult!=null) renderListings(searchResult);
     }
 
@@ -1136,7 +1143,7 @@ final class ReaderView extends LinearLayout {
             }));
         }
         if (searchResult!=null) renderSearchResult(searchResult);
-        addRow(content,label("調整下方詞綴後按「重新查價」。",11,MUTED,false));
+        addRow(content,label("改了上面的詞綴區間後按「重新查價」。",11,MUTED,false));
     }
 
     private String presetLabel(String id) {
@@ -1166,62 +1173,72 @@ final class ReaderView extends LinearLayout {
         enabled.setChecked(row.enabled);
         enabled.setPadding(0,0,0,0);
         enabled.setOnCheckedChangeListener((view,checked)->{row.enabled=checked;row.edited=true;});
-        actions.addView(enabled,new LayoutParams(dp(30),dp(38)));
-        String observed=row.observed.isEmpty()?"":row.observed;
-        TextView actual=label(observed,12,GOLD,true);
-        actual.setMaxWidth(dp(70));
-        actual.setPadding(0,0,dp(5),0);
-        actions.addView(actual,new LayoutParams(-2,-2));
-        String tier=row.tier>0?" T"+row.tier:"";
-        TextView name=label(row.text+tier,13,INK,row.enabled);
+        actions.addView(enabled,new LayoutParams(dp(30),dp(36)));
+        // The stat as it reads on the item: "#" replaced by the observed value.
+        long marks=row.text.chars().filter(c->c=='#').count();
+        String shown=row.observed.isEmpty()?row.text:marks==1?row.text.replaceFirst("#",java.util.regex.Matcher.quoteReplacement(row.observed))
+            :row.observed+"  "+row.text;
+        TextView name=label(shown+(row.tier>0?"  T"+row.tier:""),13,INK,row.enabled);
         name.setPadding(0,0,dp(4),0);
         actions.addView(name,new LayoutParams(0,-2,1));
-        if (!row.hasRoll) {addRow(content,actions);return;}
-        LinearLayout editor=new LinearLayout(getContext());
-        editor.setOrientation(VERTICAL);
-        editor.setVisibility(GONE);
-        String caption=rangeCaption(row);
-        Button toggle=action(caption,()->editor.setVisibility(editor.getVisibility()==GONE?VISIBLE:GONE));
-        toggle.setTextSize(12);
-        toggle.setPadding(dp(4),0,dp(4),0);
-        toggle.setMaxWidth(dp(110));
-        toggle.setContentDescription("展開搜尋區間 "+caption);
-        actions.addView(toggle,new LayoutParams(-2,dp(38)));
-        addRow(content,actions);
-        Runnable changed=()->{row.edited=true;row.enabled=true;renderAppraisal();};
-        if (!row.note.isEmpty()) editor.addView(label(row.note,12,MUTED,false));
-        if (row.fixed) editor.addView(label("此詞綴數值固定。",12,MUTED,false));
-        if (!row.bands.isEmpty()) {
-            int low=Integer.MAX_VALUE,high=Integer.MIN_VALUE;
-            for (AffixFilter.Band band:row.bands) {low=Math.min(low,band.min);high=Math.max(high,band.max);}
-            int min=low,max=high;
-            editor.addView(action("合法數值區間 "+min+"～"+max,()->{row.range.min=""+min;row.range.max=""+max;changed.run();}));
-            LinearLayout tiers=horizontal();
-            int shown=0;
-            for (AffixFilter.Band band:row.bands) {
-                if (band.tier<1 || shown>=6) continue;
-                shown++;
-                tiers.addView(action("T"+band.tier+"+ ≥"+band.min,()->{row.range.min=""+band.min;row.range.max="";changed.run();}),
-                    new LayoutParams(-2,dp(36)));
-            }
-            if (shown>0) {
-                HorizontalScrollView scrollTiers=new HorizontalScrollView(getContext());
-                scrollTiers.addView(tiers);
-                editor.addView(scrollTiers);
-            }
+        if (row.hasRoll && !row.fixed) {
+            Button pick=action(rangeCaption(row)+" ▾",()->{});
+            pick.setTextSize(12);
+            pick.setPadding(dp(6),0,dp(6),0);
+            pick.setMaxWidth(dp(120));
+            pick.setContentDescription("選擇搜尋區間");
+            pick.setOnClickListener(view->chooseRange(view,row));
+            actions.addView(pick,new LayoutParams(-2,dp(34)));
+        } else if (row.fixed) {
+            actions.addView(label("固定",11,MUTED,false));
         }
-        LinearLayout presets=horizontal();
-        presets.addView(action("精確數值",()->editRange(editor,row.range,2,changed)),new LayoutParams(0,dp(36),1));
-        presets.addView(action("指定值以上",()->editRange(editor,row.range,3,changed)),new LayoutParams(0,dp(36),1));
-        editor.addView(presets);
-        LinearLayout bounds=horizontal();
-        bounds.addView(action("下限 "+(row.range.min.isEmpty()?"不限":row.range.min),()->editRange(editor,row.range,0,changed)),
-            new LayoutParams(0,dp(36),1));
-        bounds.addView(action("上限 "+(row.range.max.isEmpty()?"不限":row.range.max),()->editRange(editor,row.range,1,changed)),
-            new LayoutParams(0,dp(36),1));
-        bounds.addView(action("不限",()->{row.range.min="";row.range.max="";changed.run();}),new LayoutParams(dp(52),dp(36)));
-        editor.addView(bounds);
-        addRow(content,editor);
+        addRow(content,actions);
+    }
+
+    /** One dropdown per stat: T1 a~b, T2 a~b, …, at least the current value, any, custom. */
+    private void chooseRange(View anchor,Appraisal.Row row) {
+        android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),anchor);
+        java.util.List<Runnable> picks=new java.util.ArrayList<>();
+        for (AffixFilter.Band band:row.bands) {
+            String label=(band.tier>0?"T"+band.tier+"  ":"合法範圍  ")+band.min+"~"+band.max+(band.tier>0&&band.tier==row.tier?"  ← 這件":"");
+            menu.getMenu().add(0,picks.size(),picks.size(),label);
+            picks.add(()->{row.range.min=""+band.min;row.range.max=band.tier>0?"":""+band.max;});
+        }
+        if (!row.observed.isEmpty()) {
+            menu.getMenu().add(0,picks.size(),picks.size(),"≥ 目前數值 "+row.observed);
+            picks.add(()->{row.range.min=row.observed;row.range.max="";});
+        }
+        menu.getMenu().add(0,picks.size(),picks.size(),"不限");
+        picks.add(()->{row.range.min="";row.range.max="";});
+        int custom=picks.size();
+        menu.getMenu().add(0,custom,custom,"自訂…");
+        picks.add(null);
+        menu.setOnMenuItemClickListener(item->{
+            int i=item.getItemId();
+            if (i==custom) {
+                LinearLayout host=new LinearLayout(getContext());
+                host.setOrientation(VERTICAL);
+                int at=content.indexOfChild((View)anchor.getParent());
+                content.addView(host,at+1,new LayoutParams(-1,-2));
+                editRange(host,row.range,0,()->{
+                    host.removeAllViews();
+                    LinearLayout bounds=horizontal();
+                    bounds.addView(action("下限 "+(row.range.min.isEmpty()?"不限":row.range.min),()->editRange(host,row.range,0,()->{row.enabled=true;row.edited=true;renderAppraisal();})),
+                        new LayoutParams(0,dp(34),1));
+                    bounds.addView(action("上限 "+(row.range.max.isEmpty()?"不限":row.range.max),()->editRange(host,row.range,1,()->{row.enabled=true;row.edited=true;renderAppraisal();})),
+                        new LayoutParams(0,dp(34),1));
+                    bounds.addView(action("完成",()->{row.enabled=true;row.edited=true;renderAppraisal();}),new LayoutParams(dp(60),dp(34)));
+                    host.addView(bounds);
+                });
+                return true;
+            }
+            picks.get(i).run();
+            row.enabled=!(row.range.min.isEmpty()&&row.range.max.isEmpty())||row.enabled;
+            row.edited=true;
+            renderAppraisal();
+            return true;
+        });
+        menu.show();
     }
 
     private static String rangeCaption(Appraisal.Row row) {
@@ -1229,7 +1246,7 @@ final class ReaderView extends LinearLayout {
         if (min.isEmpty() && max.isEmpty()) return "不限";
         if (!min.isEmpty() && min.equals(max)) return "= "+min;
         if (max.isEmpty()) {
-            for (AffixFilter.Band band:row.bands) if (band.tier>0 && Integer.toString(band.min).equals(min)) return "T"+band.tier+"+ ≥"+min;
+            for (AffixFilter.Band band:row.bands) if (band.tier>0 && Integer.toString(band.min).equals(min)) return "T"+band.tier+" ≥"+min;
             return "≥ "+min;
         }
         if (min.isEmpty()) return "≤ "+max;

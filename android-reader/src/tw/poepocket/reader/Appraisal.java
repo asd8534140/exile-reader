@@ -18,7 +18,8 @@ final class Appraisal {
         final String text, tag, generation, affixName;
         final List<String> tradeIds=new ArrayList<>();
         final List<AffixFilter.Band> bands=new ArrayList<>();
-        final boolean hasRoll, decimals, fixed, ladder;
+        final boolean hasRoll, decimals, ladder;
+        boolean fixed;
         final String observed;
         int tier;
         boolean inferred;
@@ -106,7 +107,12 @@ final class Appraisal {
                 for (int c=0;c<children.length();c++) rows.add(new Row(i,c,children.getJSONObject(c)));
             } else rows.add(new Row(i,null,stat));
         }
-        for (Row row:rows) applyRareRule(row,ladders);
+        for (Row row:rows) {
+            // Only a unique's printed roll range can show a fixed value; plain Ctrl+C / AI text
+            // reports min==max==value for every stat, which is not "fixed".
+            if (!rarity.equals("Unique")) row.fixed=false;
+            applyRareRule(row,ladders);
+        }
     }
 
     private static boolean enabled(JSONObject filter) {return filter!=null && !filter.optBoolean("disabled",true);}

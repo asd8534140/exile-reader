@@ -52,6 +52,7 @@ public final class AppraisalCheck {
         expect(pCold.inferred && pCold.tier==2 && pCold.enabled && pCold.range.min.equals("42") && pCold.range.max.isEmpty(),
             "plain text: cold res inferred T2 -> >=42 ("+pCold.tier+", "+pCold.range.min+")");
         expect(pMana.inferred && pMana.tier==1 && pMana.enabled && pMana.range.min.equals("65"),"plain text: mana inferred T1 -> T2 floor 65");
+        expect(plain.rows.stream().noneMatch(r->r.fixed),"plain rare text: no stat marked fixed");
 
         // Unique: fixed values are flagged; identity kept.
         Appraisal unique=new Appraisal(new JSONObject(Files.readString(dir.resolve("boots-unique-vestigial-01.json"))),ladders);
