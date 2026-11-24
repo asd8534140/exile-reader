@@ -125,65 +125,91 @@ final class TapMacro {
 
     // ---- recording ----
 
+    private WindowManager.LayoutParams panelLayout;
+
     private void startRecording() {
         if (!ScreenshotService.gesturesAvailable()) {
             toast("請先到「設定 → 無障礙」開啟「流亡查閱器單張截圖」（更新後可能要關掉再打開一次）");
             return;
         }
         recording.clear();
+        // Small draggable strip so it never covers the GFN controls; instructions go in a toast.
         panel=new LinearLayout(context);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setBackgroundColor(Color.argb(235,25,22,19));
-        panel.setPadding(dp(10),dp(8),dp(10),dp(8));
+        panel.setOrientation(LinearLayout.HORIZONTAL);
+        panel.setGravity(Gravity.CENTER_VERTICAL);
+        android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();
+        bg.setColor(Color.argb(210,25,22,19));
+        bg.setCornerRadius(dp(18));
+        bg.setStroke(dp(1),ReaderView.GOLD);
+        panel.setBackground(bg);
+        panel.setPadding(dp(4),dp(2),dp(4),dp(2));
         panelText=new TextView(context);
-        panelText.setTextColor(ReaderView.INK);
+        panelText.setTextColor(ReaderView.GOLD);
         panelText.setTextSize(13);
+        panelText.setPadding(dp(8),0,dp(6),0);
         panel.addView(panelText);
-        LinearLayout row=new LinearLayout(context);
-        row.addView(panelButton("記錄下一點",this::armCapture));
-        row.addView(panelButton("復原",()->{if (!recording.isEmpty()) recording.remove(recording.size()-1);updatePanel();}));
-        row.addView(panelButton("完成",this::finishRecording));
-        row.addView(panelButton("取消",this::cancelRecording));
-        panel.addView(row);
-        WindowManager.LayoutParams lp=new WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT,
+        panel.addView(panelButton("記錄",this::armCapture));
+        panel.addView(panelButton("復原",()->{if (!recording.isEmpty()) recording.remove(recording.size()-1);updatePanel();}));
+        panel.addView(panelButton("完成",this::finishRecording));
+        panel.addView(panelButton("取消",this::cancelRecording));
+        panelLayout=new WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,overlayType(),WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,PixelFormat.TRANSLUCENT);
-        lp.gravity=Gravity.TOP|Gravity.CENTER_HORIZONTAL;
-        lp.y=dp(4);
-        manager.addView(panel,lp);
+        panelLayout.gravity=Gravity.BOTTOM|Gravity.LEFT;
+        panelLayout.x=dp(8);
+        panelLayout.y=dp(8);
+        panelText.setOnTouchListener(new View.OnTouchListener() {
+            float dx,dy;int sx,sy;
+            @Override public boolean onTouch(View v,MotionEvent e) {
+                if (e.getActionMasked()==MotionEvent.ACTION_DOWN) {dx=e.getRawX();dy=e.getRawY();sx=panelLayout.x;sy=panelLayout.y;}
+                else if (e.getActionMasked()==MotionEvent.ACTION_MOVE) {
+                    panelLayout.x=sx+(int)(e.getRawX()-dx);
+                    panelLayout.y=sy-(int)(e.getRawY()-dy);
+                    manager.updateViewLayout(panel,panelLayout);
+                }
+                return true;
+            }
+        });
+        manager.addView(panel,panelLayout);
         updatePanel();
+        toast("錄製：先按「記錄」再點 GFN 上的位置（App 會替你點）。拖左邊的字可移動這條。");
     }
 
     private Button panelButton(String text,Runnable run) {
         Button b=new Button(context);
         b.setAllCaps(false);
         b.setText(text);
-        b.setTextSize(13);
+        b.setTextSize(12);
+        b.setMinWidth(0);
+        b.setMinimumWidth(0);
+        b.setMinHeight(0);
+        b.setMinimumHeight(0);
+        b.setPadding(dp(8),dp(4),dp(8),dp(4));
         b.setOnClickListener(v->run.run());
         return b;
     }
 
     private void updatePanel() {
-        if (panelText==null) return;
-        panelText.setText("錄製中：已記錄 "+recording.size()+" 步\n"
-            +"照平常順序操作：每一下先按「記錄下一點」，再點 GFN 上要按的位置（App 會替你點下去）。\n"
-            +"建議順序：鍵盤圖示 → Ctrl → C → 關鍵盤 → Steam 圖示 → 聊天輸入框 → 鍵盤圖示 → Ctrl → V → Enter → 關鍵盤 → 關閉 Steam。\n"
-            +"物品要先選好（游標停在物品上）再開始。");
+        if (panelText!=null) panelText.setText("⠿ 錄製 "+recording.size()+" 步");
     }
 
     private void armCapture() {
         removeCapture();
-        TextView layer=new TextView(context);
-        layer.setBackgroundColor(Color.argb(40,232,183,121));
-        layer.setText("點要按的位置");
-        layer.setTextColor(ReaderView.GOLD);
-        layer.setTextSize(16);
-        layer.setGravity(Gravity.CENTER);
+        if (panelText!=null) panelText.setText("⠿ 點目標…");
+        // Fully transparent layer: the user sees GFN exactly as is. Back key cancels this point.
+        View layer=new View(context) {
+            @Override public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+                if (event.getKeyCode()==android.view.KeyEvent.KEYCODE_BACK) {removeCapture();updatePanel();return true;}
+                return super.dispatchKeyEvent(event);
+            }
+        };
+        layer.setBackgroundColor(Color.TRANSPARENT);
         layer.setOnTouchListener((v,e)->{
             if (e.getActionMasked()==MotionEvent.ACTION_UP) {
                 int x=Math.round(e.getRawX()), y=Math.round(e.getRawY());
                 removeCapture();
                 recording.add(new int[]{x,y});
                 updatePanel();
+                showDot(x,y);
                 // Tap for real so GFN moves to the next screen state.
                 ui.postDelayed(()->ScreenshotService.tap(x,y,null),120);
             }
@@ -198,6 +224,25 @@ final class TapMacro {
             lp.layoutInDisplayCutoutMode=WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         capture=layer;
         manager.addView(capture,lp);
+        // Keep the strip above the capture layer so 取消 stays reachable.
+        if (panel!=null) {try {manager.removeView(panel);manager.addView(panel,panelLayout);} catch (RuntimeException ignored) {}}
+    }
+
+    /** Brief gold dot where the point was recorded. */
+    private void showDot(int x,int y) {
+        View dot=new View(context);
+        android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable();
+        d.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        d.setColor(Color.argb(200,232,183,121));
+        dot.setBackground(d);
+        int size=dp(18);
+        WindowManager.LayoutParams lp=new WindowManager.LayoutParams(size,size,overlayType(),
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                |WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,PixelFormat.TRANSLUCENT);
+        lp.gravity=Gravity.TOP|Gravity.LEFT;
+        lp.x=x-size/2;lp.y=y-size/2;
+        try {manager.addView(dot,lp);} catch (RuntimeException ignored) {return;}
+        ui.postDelayed(()->{try {manager.removeView(dot);} catch (RuntimeException ignored) {}},700);
     }
 
     private void removeCapture() {
