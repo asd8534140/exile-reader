@@ -26,8 +26,8 @@ final class ClaudeVision {
         +"稀有度: <依標題顏色：橘/棕=傳奇、黃=稀有、藍=魔法、白=普通、青綠=寶石、通貨=通貨>\n"
         +"<名稱>\n<基底（傳奇、稀有才有第二行）>\n--------\n"
         +"之後每個區塊照說明框由上而下的順序，區塊之間用一行 -------- 分隔：屬性（如 格擋率、護甲、等級、品質）、"
-        +"需求、固定詞綴（說明框裡第一條分隔線後的隱性詞綴）、詞綴、腐化等。\n"
-        +"需求要寫成多行，例如：\n需求:\n等級: 73\n力量: 76\n敏捷: 44\n智慧: 76\n"
+        +"物品等級（有顯示才寫）、固定詞綴（說明框裡第一條分隔線後的隱性詞綴）、詞綴、腐化等。\n"
+        +"為了速度，不要寫需求、插槽、斜體故事文字、使用說明，只寫查價需要的內容。\n"
         +"名稱與基底請照遊戲官方繁體中文名稱逐字抄寫，字形相近的字（例如 獸/獄）要特別小心。\n"
         +"規則：數字、正負號、百分比、小數點完全照圖上；看不到的值不要寫、不要猜（例如沒顯示物品等級就不寫）；"
         +"詞綴每條一行。如果說明框有顯示詳細詞綴（像 { 前綴 \"…\"（階級：1）— 生命 } 這種標題行，或數值後面有 (10-20) 這種範圍），"
@@ -42,13 +42,26 @@ final class ClaudeVision {
     }
 
     static Result read(String apiKey,String model,byte[] jpeg) throws IOException {
+        try {return read(apiKey,model,jpeg,true);}
+        catch (IOException error) {
+            // If this API version ever rejects the thinking-off setting, fall back to the default once.
+            if (error.getMessage()!=null && error.getMessage().contains("HTTP 400") && error.getMessage().toLowerCase(java.util.Locale.ROOT).contains("thinking"))
+                return read(apiKey,model,jpeg,false);
+            throw error;
+        }
+    }
+
+    private static Result read(String apiKey,String model,byte[] jpeg,boolean thinkingOff) throws IOException {
         long start=android.os.SystemClock.elapsedRealtime();
         JSONObject body;
         try {
             body=new JSONObject()
                 .put("model",model)
-                .put("max_tokens",4096)
+                .put("max_tokens",2048)
                 .put("output_config",new JSONObject().put("effort","low"))
+                // Transcription needs no reasoning: thinking off is the biggest latency saving.
+                // Haiku 5.5 accepts "disabled" at low effort; Sonnet 5.5 turns it off with "between_tools".
+                .put("thinking",thinkingOff?new JSONObject().put("type",model.equals(ClaudeKey.SONNET)?"between_tools":"disabled"):null)
                 .put("messages",new JSONArray().put(new JSONObject().put("role","user").put("content",new JSONArray()
                     .put(new JSONObject().put("type","image").put("source",new JSONObject()
                         .put("type","base64").put("media_type","image/jpeg")

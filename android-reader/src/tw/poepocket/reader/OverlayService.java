@@ -265,6 +265,12 @@ public final class OverlayService extends Service {
         reader.installCapture(this::beginSelection,this::takeSnapshot,this::showSnapshot);
         running=true;
         ItemText.listen(itemListener);
+        // Warm up so the first 「查」 doesn't wait for the item databases and the price core.
+        ui.postDelayed(()->{
+            if (destroying || reader==null) return;
+            reader.warmUpAppraiser();
+            new Thread(()->{try {catalog();} catch (Exception ignored) {}},"poe-warmup").start();
+        },1500);
         reader.setVisibility(View.GONE);
         root.addView(reader,new LinearLayout.LayoutParams(-1,0,1));
 
@@ -501,7 +507,7 @@ public final class OverlayService extends Service {
         ClaudeKey key=new ClaudeKey(this);
         String first=key.model();
         reader.showAiStatus("AI 讀圖中（"+(first.equals(ClaudeKey.SONNET)?"Sonnet":"Haiku")+"）…");
-        float scale=Math.min(1f,1568f/Math.max(frame.getWidth(),frame.getHeight()));
+        float scale=Math.min(1f,1280f/Math.max(frame.getWidth(),frame.getHeight()));
         Bitmap small=Bitmap.createScaledBitmap(frame,Math.max(8,Math.round(frame.getWidth()*scale)),
             Math.max(8,Math.round(frame.getHeight()*scale)),true);
         java.io.ByteArrayOutputStream jpeg=new java.io.ByteArrayOutputStream();

@@ -900,6 +900,19 @@ final class ReaderView extends LinearLayout {
 
     private String league() {return preferences.getString("trade_league_"+realm(),"");}
 
+    /** Load the price core, its item data and the tier ladders in the background. */
+    void warmUpAppraiser() {
+        if (disposed) return;
+        appraiser().warmUp();
+        // A tiny currency parse forces the 2×~5 MB data set to load now instead of on the first item.
+        appraiser().appraise("物品種類: 可堆疊通貨\n稀有度: 通貨\n混沌石\n--------\n堆疊數量: 1 / 20\n--------\n",
+            realm(),league().isEmpty()?"Standard":league(),(result,error)->{});
+        io.execute(()->{
+            try {if (tierLadders==null) tierLadders=new TierLadders(getContext().getAssets().open("itemdb/tier-ladders.tsv.gz"));}
+            catch (java.io.IOException ignored) {}
+        });
+    }
+
     /** Entry point for item text from the AI screenshot reader, Android share, clipboard or paste. */
     void showItemText(ItemText.Entry entry) {
         if (disposed || entry==null) return;
