@@ -1045,6 +1045,7 @@ final class ReaderView extends LinearLayout {
                         appraisalStatus="";
                     } catch (org.json.JSONException bad) {appraisalStatus="解析結果格式錯誤";}
                     renderAppraisal();
+                    if (appraisal!=null && preferences.getBoolean("auto_search",true)) runSearch();
                 });
             });
         });
@@ -1135,9 +1136,9 @@ final class ReaderView extends LinearLayout {
             addRow(content,label("來源："+itemEntry.origin+" · "+time+" · "+itemEntry.text.length()+" 字"
                 +(itemEntry.complete?"":"\n⚠ 文字可能不完整，請到 Steam 聊天室複製完整訊息後按「貼上裝備文字」"),12,itemEntry.complete?MUTED:GOLD,false));
         }
-        itemTextOptions();
+        if (appraisal==null) itemTextOptions();
         if (!appraisalStatus.isEmpty()) addRow(content,label(appraisalStatus,14,MUTED,false));
-        if (appraisal!=null) renderAppraisalBody();
+        if (appraisal!=null) {renderAppraisalBody();itemTextOptions();}
         if (itemEntry!=null) {
             LinearLayout debug=new LinearLayout(getContext());
             debug.setOrientation(VERTICAL);
@@ -1191,6 +1192,7 @@ final class ReaderView extends LinearLayout {
         }),new LayoutParams(0,dp(38),1));
         market.addView(action("聯盟 "+(league().isEmpty()?"Standard":league()),this::chooseLeague),new LayoutParams(0,dp(38),2));
         addRow(content,market);
+        renderPriceHeader();
 
         if (item.presetIds.size()>1) {
             LinearLayout presets=horizontal();
@@ -1232,8 +1234,13 @@ final class ReaderView extends LinearLayout {
             renderStatRow(row);
         }
 
+        if (searchResult!=null) renderListings(searchResult);
+    }
+
+    /** Price summary and the search buttons, shown right under the item identity. */
+    private void renderPriceHeader() {
         LinearLayout go=horizontal();
-        go.addView(action("查價",this::runSearch),new LayoutParams(0,dp(42),2));
+        go.addView(action(searchResult==null?"查價":"重新查價",this::runSearch),new LayoutParams(0,dp(42),2));
         go.addView(action("交易網頁",this::openTradeSite),new LayoutParams(0,dp(42),1));
         addRow(content,go);
         if (!searchError.isEmpty()) {
@@ -1245,6 +1252,7 @@ final class ReaderView extends LinearLayout {
             }));
         }
         if (searchResult!=null) renderSearchResult(searchResult);
+        addRow(content,label("調整下方詞綴後按「重新查價」。",11,MUTED,false));
     }
 
     private String presetLabel(String id) {
@@ -1420,6 +1428,13 @@ final class ReaderView extends LinearLayout {
                 .append("（").append(values.size()).append(" 筆）");
         }
         if (summary.length()>0) addRow(content,label(summary.toString(),14,GOLD,true));
+    }
+
+    private void renderListings(org.json.JSONObject result) {
+        org.json.JSONArray rows=result.optJSONArray("results");
+        int shown=rows==null?0:rows.length();
+        if (shown==0) return;
+        addRow(content,label("掛單明細",12,GOLD,true));
         for (int i=0;i<shown;i++) {
             org.json.JSONObject row=rows.optJSONObject(i);
             if (row==null) continue;

@@ -20,7 +20,8 @@ final class Appraisal {
         final List<AffixFilter.Band> bands=new ArrayList<>();
         final boolean hasRoll, decimals, fixed, ladder;
         final String observed;
-        final int tier;
+        int tier;
+        boolean inferred;
         final ItemReadout.Range range;
         boolean enabled, edited;
         String note="";
@@ -111,7 +112,9 @@ final class Appraisal {
     private static boolean enabled(JSONObject filter) {return filter!=null && !filter.optBoolean("disabled",true);}
 
     private void applyRareRule(Row row,TierLadders ladders) {
-        if (!row.ladder || !row.natural()) return;
+        if ((rarity.equals("Rare")||rarity.equals("Magic")) && !row.ladder && row.natural() && row.tier==0 && row.hasRoll && !row.observed.isEmpty() && ladders!=null) inferTier(row,ladders);
+        if (!row.ladder && !row.inferred || !row.natural()) return;
+        if (row.inferred) {applyFloor(row);return;}
         List<AffixFilter.Band> known=ladders==null?Collections.emptyList():ladders.bands(baseRef,row.tradeIds);
         if (!known.isEmpty()) {
             AffixFilter.Band own=row.bands.isEmpty()?null:row.bands.get(0);
@@ -123,13 +126,41 @@ final class Appraisal {
                 row.bands.addAll(known);
             } else row.note="物品文字的階級區間與資料庫不同，只使用物品文字區間";
         }
+        applyFloor(row);
+    }
+
+    /**
+     * Plain Ctrl+C text has no "(Tier: N)". Infer the tier from the base's ladder when exactly one
+     * natural band contains the value (hybrid mods cannot be told apart, so the note says it is inferred).
+     */
+    private void inferTier(Row row,TierLadders ladders) {
+        double value;
+        try {value=Double.parseDouble(row.observed);} catch (NumberFormatException bad) {return;}
+        List<AffixFilter.Band> known=ladders.bands(baseRef,row.tradeIds);
+        AffixFilter.Band hit=null;
+        for (AffixFilter.Band band:known) {
+            if (value>=band.min && value<=band.max) {
+                if (hit!=null) return; // ambiguous
+                hit=band;
+            }
+        }
+        if (hit==null) return;
+        row.bands.clear();
+        row.bands.addAll(known);
+        row.tier=hit.tier;
+        row.inferred=true;
+        row.note="依數值推算為 T"+hit.tier+"（物品文字沒有階級；用 Ctrl+Alt+C 可取得確定階級）";
+    }
+
+    private void applyFloor(Row row) {
         if (!rarity.equals("Rare") || row.tier<1 || row.tier>2) return;
         AffixFilter.Band t2=row.band(2);
         row.enabled=true;
         if (t2!=null) {
             row.range.min=Integer.toString(t2.min);
             row.range.max="";
-            row.note=row.note.isEmpty()?"T"+row.tier+" · 預設 T2 下限 "+t2.min+" 以上":row.note;
+            String floor="預設 T2 下限 "+t2.min+" 以上";
+            row.note=row.note.isEmpty()?"T"+row.tier+" · "+floor:row.note+"；"+floor;
         } else {
             row.range.max="";
             row.note="T1 · 資料庫未收錄 T2 區間，下限沿用流亡鑑價預設";

@@ -46,6 +46,13 @@ public final class AppraisalCheck {
         Files.writeString(dir.resolve("edits.json"),new JSONObject().put("fixture","body-armour-q20-rare")
             .put("preset",rare.presetId).put("stats",rare.statEdits()).put("filters",rare.filterEdits()).toString());
 
+        // Plain Ctrl+C rare (no tiers in the text): tier inferred from the base ladder by value.
+        Appraisal plain=new Appraisal(new JSONObject(Files.readString(dir.resolve("body-armour-plain.json"))),ladders);
+        Appraisal.Row pCold=row(plain,"explicit","冰冷抗性"), pMana=row(plain,"explicit","最大魔力");
+        expect(pCold.inferred && pCold.tier==2 && pCold.enabled && pCold.range.min.equals("42") && pCold.range.max.isEmpty(),
+            "plain text: cold res inferred T2 -> >=42 ("+pCold.tier+", "+pCold.range.min+")");
+        expect(pMana.inferred && pMana.tier==1 && pMana.enabled && pMana.range.min.equals("65"),"plain text: mana inferred T1 -> T2 floor 65");
+
         // Unique: fixed values are flagged; identity kept.
         Appraisal unique=new Appraisal(new JSONObject(Files.readString(dir.resolve("boots-unique-vestigial-01.json"))),ladders);
         expect(unique.rarity.equals("Unique") && !unique.item.optString("name").isEmpty(),"unique identity");
