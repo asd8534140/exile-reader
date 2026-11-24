@@ -36,7 +36,7 @@ import java.util.concurrent.Executors;
  * requests go through Java so they are limited to the two official trade hosts.
  */
 final class AppraiserEngine {
-    static final String APP_AGENT="exile-reader/1.9.1 ExileAppraiser-core/0.3.13";
+    static final String APP_AGENT="exile-reader/1.9.2 ExileAppraiser-core/0.3.13";
     /** WebView UA + app token, shared by API calls and TradeVerifyActivity so a Cloudflare cookie stays valid. */
     private static volatile String userAgent=APP_AGENT;
 

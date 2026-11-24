@@ -49,9 +49,7 @@ final class ReaderView extends LinearLayout {
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final ExecutorService lookupIo = Executors.newSingleThreadExecutor();
-    private final ExecutorService aiIo = Executors.newFixedThreadPool(2);
     private final SharedPreferences preferences;
-    private final AiConfig aiConfig;
     private final PersonalEntries personal;
     private final boolean compact;
     private final LinearLayout searchRow;
@@ -91,16 +89,10 @@ final class ReaderView extends LinearLayout {
         final List<Poedb.Entry> local;
         final int mode;
         Future<?> poedbRequest;
-        Future<?> aiRequest;
         Poedb.SearchResults found;
-        AiLookup.Answer answer;
         String poedbError;
-        String aiError;
-        boolean aiTab;
-        boolean aiPending;
         LinearLayout panel;
         Button poedbTab;
-        Button aiTabButton;
 
         Lookup(String term,String keyword,List<Poedb.Entry> local,int mode) {
             this.term=term;this.keyword=keyword;this.local=local;this.mode=mode;
@@ -116,7 +108,6 @@ final class ReaderView extends LinearLayout {
         this.keyboard = keyboard;
         this.compact = compact;
         preferences = context.getSharedPreferences("reader", Context.MODE_PRIVATE);
-        aiConfig = new AiConfig(context);
         personal = new PersonalEntries(context);
         setOrientation(VERTICAL);
         setBackground(shape(BG,LINE,12));
@@ -513,68 +504,12 @@ final class ReaderView extends LinearLayout {
 
     private void completeFreeSearch(Lookup state,boolean limited) {
         List<Poedb.Entry> found=state.found==null?java.util.Collections.emptyList():state.found.entries;
-        if (state.aiRequest==null && ReaderTerms.shouldAsk(state.mode,aiConfig.enabled(),state.term,state.local,found,limited)) {
-            state.aiTab=true;
-            lookupAi(state);
-        } else renderLookupTab(state);
-    }
-
-    private void lookupAi(Lookup state) {
-        if (state.aiPending || state.answer!=null || ReaderTerms.priceQuestion(state.term)) return;
-        if (!aiConfig.enabled()) {
-            finishAi(state,null,"AI 尚未啟用。請先在主畫面的「AI 設定」確認。");
-            return;
-        }
-        final List<Poedb.Entry> candidates=new ArrayList<>(state.local);
-        if (state.found!=null) candidates.addAll(state.found.entries);
-        final int budget=aiConfig.budget();
-        state.aiPending=true;
-        state.aiError=null;
-        if (state.aiTab) renderLookupTab(state);
-        state.aiRequest=aiIo.submit(()->{
-            AiLookup.Connection connection;
-            try {
-                connection=aiConfig.read();
-            } catch (Exception error) {
-                finishAi(state,null,"請重新儲存 AI 連線設定。");
-                return;
-            }
-            if (connection==null) {
-                finishAi(state,null,"請先在 App 主畫面開啟「AI 設定」。");
-                return;
-            }
-            if (Thread.currentThread().isInterrupted()) return;
-            try {
-                SearchEvidence evidence=SearchEvidence.load(state.term,candidates);
-                if (ReaderTerms.needsCurrentSource(state.term) && !evidence.current()) {
-                    finishAi(state,null,"目前缺少可核對的版本及條目來源，這次未送出付費查詢。");
-                    return;
-                }
-                if (Thread.currentThread().isInterrupted() || !aiConfig.enabled()) return;
-                finishAi(state,AiLookup.search(connection,state.term,evidence,budget),null);
-            } catch (java.net.SocketTimeoutException error) {
-                finishAi(state,null,"AI 連線逾時，請稍後重試。");
-            } catch (Exception error) {
-                finishAi(state,null,error.getClass()==java.io.IOException.class
-                    ?error.getMessage():"AI 連線暫時無法使用。");
-            }
-        });
-    }
-
-    private void finishAi(Lookup state,AiLookup.Answer answer,String error) {
-        post(()->{
-            if (lookup!=state || disposed) return;
-            state.answer=answer;
-            state.aiError=error;
-            state.aiPending=false;
-            if (state.aiTab) renderLookupTab(state);
-        });
+        renderLookupTab(state);
     }
 
     private void cancelLookup() {
         if (lookup==null) return;
         if (lookup.poedbRequest!=null) lookup.poedbRequest.cancel(true);
-        if (lookup.aiRequest!=null) lookup.aiRequest.cancel(true);
         lookup=null;
     }
 
@@ -588,12 +523,8 @@ final class ReaderView extends LinearLayout {
         query.setText(state.term);
         addRow(content,label(state.term,17,INK,true));
         LinearLayout tabs=horizontal();
-        state.poedbTab=action("資料",()->selectLookupTab(state,false));
-        state.aiTabButton=action("AI 回答",()->selectLookupTab(state,true));
+        state.poedbTab=action("資料",()->renderLookupTab(state));
         tabs.addView(state.poedbTab,new LayoutParams(0,dp(39),1));
-        LayoutParams second=new LayoutParams(0,dp(39),1);
-        second.setMarginStart(dp(5));
-        tabs.addView(state.aiTabButton,second);
         Button mode=action(ReaderTerms.MODES[searchMode()]+" ▾",()->{});
         mode.setOnClickListener(view->chooseSearchMode(view));
         tabs.addView(mode,new LayoutParams(-2,dp(39)));
@@ -604,27 +535,12 @@ final class ReaderView extends LinearLayout {
         renderLookupTab(state);
     }
 
-    private void selectLookupTab(Lookup state,boolean ai) {
-        state.aiTab=ai;
-        renderLookupTab(state);
-    }
-
     private void renderLookupTab(Lookup state) {
         LinearLayout panel=state.panel;
         if (panel==null || panel.getParent()!=content) return;
-        Button selected=state.aiTab?state.aiTabButton:state.poedbTab;
-        Button other=state.aiTab?state.poedbTab:state.aiTabButton;
-        selected.setBackground(shape(GOLD,LINE,7));
-        selected.setTextColor(BG);
-        selected.setSelected(true);
-        other.setBackground(shape(PANEL,LINE,7));
-        other.setTextColor(GOLD);
-        other.setSelected(false);
+        state.poedbTab.setBackground(shape(GOLD,LINE,7));
+        state.poedbTab.setTextColor(BG);
         panel.removeAllViews();
-        if (state.aiTab) {
-            renderAi(state,panel);
-            return;
-        }
         Runnable back=()->showLookup(state);
         if (!state.local.isEmpty()) addRow(panel,label("本地資料",13,GOLD,true));
         for (Poedb.Entry entry : state.local) {
@@ -641,7 +557,7 @@ final class ReaderView extends LinearLayout {
         }
         if (state.found.limited) addRow(panel,label("部分資料分類暫時無法讀取。",13,MUTED,false));
         if (state.local.isEmpty() && state.found.entries.isEmpty()) {
-            addRow(panel,label("編年史沒有符合的條目。可切到 AI 回答，或試試更短的關鍵字。",15,MUTED,false));
+            addRow(panel,label("編年史沒有符合的條目。可試試更短的關鍵字。",15,MUTED,false));
         }
         List<Poedb.Entry> online=new ArrayList<>(state.found.entries);
         online.removeIf(entry->state.local.stream().anyMatch(local->local.slug.equals(entry.slug)));
@@ -649,38 +565,6 @@ final class ReaderView extends LinearLayout {
         for (Poedb.Entry entry : online) {
             addRow(panel,entryRow(entry,()->openEntry(entry,back)));
         }
-    }
-
-    private void renderAi(Lookup state,LinearLayout panel) {
-        if (state.answer!=null) {
-            TextView answer=label(state.answer.text,15,INK,false);
-            answer.setLineSpacing(dp(3),1f);
-            addRow(panel,label("AI 分析 · "+state.answer.version+(state.answer.cached?" · 快取":""),
-                13,GOLD,true));
-            addRow(panel,answer);
-            if (!state.answer.sources.isEmpty()) addRow(panel,label("資料來源",14,GOLD,true));
-            for (AiLookup.Source source : state.answer.sources) {
-                String link=source.url.toString();
-                String slug=Poedb.slugFromLink(link,Poedb.ROOT);
-                String caption=source.url.getHost()+(slug==null?"  ·  點一下複製連結":"");
-                addRow(panel,entryRow(new Poedb.Entry("",source.title,caption),()->{
-                    if (slug!=null) {open(slug,()->showLookup(state));return;}
-                    ClipboardManager clipboard=getContext().getSystemService(ClipboardManager.class);
-                    if (clipboard!=null) clipboard.setPrimaryClip(ClipData.newPlainText("AI 資料來源",link));
-                    Toast.makeText(getContext(),"已複製來源網址",Toast.LENGTH_SHORT).show();
-                }));
-            }
-            return;
-        }
-        String detail=state.aiPending?"AI 正在查詢資料…":state.aiError;
-        if (detail==null) detail=aiConfig.enabled()?"可以針對這筆搜尋詢問 AI。":"AI 尚未啟用。";
-        addRow(panel,label(detail,14,MUTED,false));
-        if (state.aiPending) return;
-        if (aiConfig.enabled() && (state.found!=null || state.poedbError!=null)) {
-            addRow(panel,action("詢問 AI",()->lookupAi(state)));
-        }
-        if (!compact) addRow(panel,action("AI 設定",()->getContext().startActivity(
-            new Intent(getContext(),AiSettingsActivity.class))));
     }
 
     private int searchMode() {
@@ -777,7 +661,7 @@ final class ReaderView extends LinearLayout {
         clear();
         backBar(this::returnToDatabase);
         addRow(content,label("裝備查價",18,INK,true));
-        addRow(content,label("推薦：GFN 複製裝備（Ctrl+Alt+C）→ Shift+Tab → 貼到與小號的聊天送出 → Shift+Tab，浮窗自動解析。",12,MUTED,false));
+        addRow(content,label("推薦：手把選好物品，按金色「查」或上方「截一張」，AI 看圖後自動查價（主畫面「AI 設定」貼金鑰）。",12,MUTED,false));
         itemTextOptions();
         addRow(content,label("擷取辨識（備援）",14,INK,true));
         captureOptions();
@@ -1016,7 +900,7 @@ final class ReaderView extends LinearLayout {
 
     private String league() {return preferences.getString("trade_league_"+realm(),"");}
 
-    /** Entry point for item text from Steam notifications, Android share, clipboard or paste. */
+    /** Entry point for item text from the AI screenshot reader, Android share, clipboard or paste. */
     void showItemText(ItemText.Entry entry) {
         if (disposed || entry==null) return;
         endInput();
@@ -1082,20 +966,13 @@ final class ReaderView extends LinearLayout {
         again.setEnabled(latest!=null);
         row.addView(again,new LayoutParams(0,dp(40),1));
         addRow(content,row);
-        boolean granted=SteamNotificationListener.granted(getContext());
-        TextView steam=label(granted?"Steam 通知接收：已授權 · "+SteamNotificationListener.lastStatus(getContext())
-            :"Steam 通知接收：未授權（主畫面「Steam 接收」可設定）",12,granted?MUTED:GOLD,false);
-        addRow(content,steam);
-        addRow(content,label("Steam 網頁聊天："+SteamChatReceiver.status(),12,MUTED,false));
-        if (WebRelay.enabled(getContext())) addRow(content,label("網頁傳送："+WebRelay.status()
-            +"（主畫面「網頁傳送」設定）",12,MUTED,false));
     }
 
     private void pasteItemText() {
         closeRangeEditor();
         if (pasteBox!=null && pasteBox.getParent()!=null) ((LinearLayout)pasteBox.getParent()).removeView(pasteBox);
         pasteBox=new EditText(getContext());
-        pasteBox.setHint("長按此處貼上從 Steam 或遊戲複製的完整裝備文字");
+        pasteBox.setHint("長按此處貼上完整裝備文字");
         pasteBox.setHintTextColor(MUTED);
         pasteBox.setTextColor(INK);
         pasteBox.setTextSize(12);
@@ -1141,7 +1018,7 @@ final class ReaderView extends LinearLayout {
         if (itemEntry!=null) {
             String time=new java.text.SimpleDateFormat("HH:mm:ss",java.util.Locale.ROOT).format(new java.util.Date(itemEntry.at));
             addRow(content,label("來源："+itemEntry.origin+" · "+time+" · "+itemEntry.text.length()+" 字"
-                +(itemEntry.complete?"":"\n⚠ 文字可能不完整，請到 Steam 聊天室複製完整訊息後按「貼上裝備文字」"),12,itemEntry.complete?MUTED:GOLD,false));
+                +(itemEntry.complete?"":"\n⚠ 文字可能不完整"),12,itemEntry.complete?MUTED:GOLD,false));
         }
         if (appraisal==null) itemTextOptions();
         if (!appraisalStatus.isEmpty()) addRow(content,label(appraisalStatus,14,MUTED,false));
@@ -2053,6 +1930,5 @@ final class ReaderView extends LinearLayout {
         if (appraiser!=null) appraiser.close();
         io.shutdownNow();
         lookupIo.shutdownNow();
-        aiIo.shutdownNow();
     }
 }

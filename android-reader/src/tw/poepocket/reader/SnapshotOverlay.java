@@ -61,6 +61,7 @@ final class SnapshotOverlay extends LinearLayout {
         read.setEnabled(image.selected()!=null);
         controls.addView(read,new LinearLayout.LayoutParams(0,dp(42),2));
         addView(controls,new LinearLayout.LayoutParams(-1,dp(42)));
+        if (vision==null) return;
         LinearLayout aiRow=row();
         TextView aiNotice=new TextView(context);
         aiNotice.setTextSize(12);

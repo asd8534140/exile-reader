@@ -79,16 +79,7 @@ jobs:
                   if e.filename.endswith('.class') and not e.filename.startswith(('java/', 'javax/', 'org/w3c/', 'org/xml/sax/')):
                       o.writestr(e, s.read(e))
           PY
-          UPSTREAM="$PWD/upstream" TOOLS="$tools" SKIP_BROWSER=1 NTFY_LIVE=1 android-reader/tools/run-checks.sh
-
-      - name: Steam web chat endpoints (signed out sanity check)
-        continue-on-error: true
-        run: |
-          echo "clientjstoken without cookies:"; curl -sS --max-time 20 https://steamcommunity.com/chat/clientjstoken | head -c 300; echo
-          echo "GetActiveMessageSessions without token:"; curl -sS -o /dev/null -w '%{http_code}\n' --max-time 20 \
-            "https://api.steampowered.com/IFriendMessagesService/GetActiveMessageSessions/v1/?only_sessions_with_messages=true"
-          echo "GetRecentMessages with bad token:"; curl -sS -o /dev/null -w '%{http_code}\n' --max-time 20 \
-            "https://api.steampowered.com/IFriendMessagesService/GetRecentMessages/v1/?access_token=x&steamid1=76561197960265729&steamid2=76561197960265730&count=1"
+          UPSTREAM="$PWD/upstream" TOOLS="$tools" SKIP_BROWSER=1 android-reader/tools/run-checks.sh
 
       - name: Signing key (optional secrets)
         env:
@@ -112,7 +103,7 @@ jobs:
           gradle --no-daemon "$task"
           apk=$(find build/outputs/apk -name '*.apk' | head -1)
           mkdir -p "$RUNNER_TEMP/out"
-          cp "$apk" "$RUNNER_TEMP/out/POE-Reader-Float-v1.9.1-$VARIANT-ci.apk"
+          cp "$apk" "$RUNNER_TEMP/out/POE-Reader-Float-v1.9.2-$VARIANT-ci.apk"
           sha256sum "$RUNNER_TEMP/out/"*.apk
           ls -la "$RUNNER_TEMP/out"
 
@@ -138,6 +129,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: POE-Reader-Float-v1.9.1-apk
+          name: POE-Reader-Float-v1.9.2-apk
           path: ${{ runner.temp }}/out/*.apk
           retention-days: 30

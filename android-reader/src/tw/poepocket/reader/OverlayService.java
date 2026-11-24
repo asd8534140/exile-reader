@@ -92,7 +92,7 @@ public final class OverlayService extends Service {
 
     @Override public IBinder onBind(Intent intent) { return null; }
 
-    /** Item text from Steam / share / clipboard: open the panel and appraise it. */
+    /** Item text from AI screenshot / share / clipboard: open the panel and appraise it. */
     private void itemReceived(ItemText.Entry entry) {
         if (destroying || root==null || reader==null) return;
         if (!expanded) expand(true);
@@ -265,8 +265,6 @@ public final class OverlayService extends Service {
         reader.installCapture(this::beginSelection,this::takeSnapshot,this::showSnapshot);
         running=true;
         ItemText.listen(itemListener);
-        WebRelay.start(getApplicationContext());
-        SteamChatReceiver.start(getApplicationContext());
         reader.setVisibility(View.GONE);
         root.addView(reader,new LinearLayout.LayoutParams(-1,0,1));
 
@@ -280,11 +278,7 @@ public final class OverlayService extends Service {
         layout.y=Math.max(dp(4),screen.height()/3);
         restoreGeometry(screen);
         manager.addView(root,layout);
-        macro=new TapMacro(windowContext,manager,()->{
-            if (!new ClaudeKey(this).enabled()) return false;
-            takeSnapshot();
-            return true;
-        },hidden->{
+        macro=new TapMacro(windowContext,manager,this::aiQuick,hidden->{
             if (root==null) return;
             root.setAlpha(hidden?0f:1f);
             if (hidden) layout.flags|=WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
@@ -453,13 +447,39 @@ public final class OverlayService extends Service {
                     return;
                 }
                 if (region==null) {
-                    acceptSnapshot(crop);
+                    if (new ClaudeKey(this).enabled()) aiSnapshot(crop); else acceptSnapshot(crop);
                 } else {
                     captureMillis=android.os.SystemClock.elapsedRealtime()-captureStarted;
                     recognize(crop,0,null,"");
                 }
             });
         },180);
+    }
+
+    private long busySince;
+
+    /** 「查」: always shows a status in the panel, never fails silently. */
+    private boolean aiQuick() {
+        if (destroying || reader==null) return true;
+        ClaudeKey key=new ClaudeKey(this);
+        if (!expanded) expand(true);
+        if (!key.configured()) {
+            reader.showAiStatus("尚未設定 Anthropic 金鑰：主畫面「AI 設定」→ 截圖 AI 查價，貼上金鑰後按「儲存截圖 AI 設定」。");
+            return true;
+        }
+        if (!key.enabled()) {reader.showAiStatus("截圖 AI 查價已暫停：到「AI 設定」勾選「啟用截圖 AI 查價」。");return true;}
+        if (busy) {
+            if (android.os.SystemClock.elapsedRealtime()-busySince<30000) {reader.showAiStatus("上一次還在處理中，請稍等…");return true;}
+            busy=false;
+        }
+        if (!CaptureOptions.projection(this) && !ScreenshotService.available()) {
+            reader.showAiStatus("無障礙截圖未開啟：手機設定 → 無障礙 →「流亡查閱器單張截圖」打開後再按「查」。");
+            return true;
+        }
+        reader.showAiStatus("截圖中…");
+        busySince=android.os.SystemClock.elapsedRealtime();
+        takeSnapshot();
+        return true;
     }
 
     /** Whole screenshot → Claude reads the hovered tooltip → item text → normal price check. */
@@ -480,6 +500,7 @@ public final class OverlayService extends Service {
         if (small!=frame) small.recycle();
         byte[] image=jpeg.toByteArray();
         busy=true;
+        busySince=android.os.SystemClock.elapsedRealtime();
         new Thread(()->{
             String failure=null;
             ClaudeVision.Result result=null;
@@ -497,7 +518,7 @@ public final class OverlayService extends Service {
                 }
                 if (!ItemText.looksLikeItem(result.text)) failure=result.text.startsWith(ClaudeVision.NO_ITEM)
                     ?"AI 在畫面上找不到物品說明框。請先讓物品說明顯示出來再按。"
-                    :"AI 讀出的內容不像物品文字。可再試一次，或用 Steam 傳文字。";
+                    :"AI 讀出的內容不像物品文字，請再按一次「查」。";
             } catch (Exception error) {
                 failure=error instanceof java.io.IOException?error.getMessage():"AI 讀圖失敗："+error.getClass().getSimpleName();
             }
@@ -529,7 +550,7 @@ public final class OverlayService extends Service {
     private void showSnapshot() {
         if (lastSnapshot==null || preview!=null || busy) return;
         SnapshotOverlay viewer=new SnapshotOverlay(root.getContext(),lastSnapshot,snapshotRegion,
-            this::hideSnapshot,this::stopSharing,this::readSnapshot,this::readVisionSnapshot);
+            this::hideSnapshot,this::stopSharing,this::readSnapshot,null);
         try {
             root.setVisibility(View.INVISIBLE);
             manager.addView(viewer,fullscreenWindow("擷取畫面預覽"));
@@ -565,42 +586,6 @@ public final class OverlayService extends Service {
         if (crop==null) {reader.showCaptureStatus("無法複製框選範圍。");return;}
         hideSnapshot();
         recognize(crop,android.os.SystemClock.elapsedRealtime()-cropStarted,new Rect(region),language);
-    }
-
-    private void readVisionSnapshot(Rect region) {
-        if (lastSnapshot==null || busy) return;
-        AiConfig config=new AiConfig(this);
-        if (!config.enabled()) {
-            hideSnapshot();
-            reader.showCaptureStatus("請先在首頁開啟 AI 設定並設定付費額度。本機 OCR 可繼續使用。");
-            return;
-        }
-        Bitmap frame=lastSnapshot;
-        if ((long)region.width()*region.height()*10L >= (long)frame.getWidth()*frame.getHeight()*9L) return;
-        Bitmap crop=Bitmap.createBitmap(frame,region.left,region.top,region.width(),region.height());
-        snapshotRegion=new Rect(region);
-        hideSnapshot();
-        busy=true;
-        reader.showCaptureStatus("正在辨識已確認的裝備裁圖…");
-        new Thread(()->{
-            ItemEvidence.Result result=null;
-            String failure=null;
-            try {
-                AiLookup.Connection connection=config.read();
-                if (!config.enabled()||connection==null) throw new java.io.IOException("AI 精準辨識尚未啟用。");
-                result=VisionReadout.read(this,connection,crop,config.budget());
-            } catch (Exception error) {
-                failure=error instanceof java.io.IOException?error.getMessage():"AI 連線或裝備資料驗證失敗。";
-            } finally {crop.recycle();}
-            ItemEvidence.Result verified=result;
-            String message=failure;
-            ui.post(()->{
-                if (destroying) return;
-                busy=false;
-                if (verified==null) captureFailed(message);
-                else reader.showRecognized(verified);
-            });
-        },"poe-item-vision").start();
     }
 
     private void recognize(Bitmap crop,long cropped,Rect cacheRegion,String language) {
@@ -815,8 +800,6 @@ public final class OverlayService extends Service {
         destroying=true;
         running=false;
         ItemText.unlisten(itemListener);
-        WebRelay.stop();
-        SteamChatReceiver.stop();
         if (macro!=null) macro.dismiss();
         TapMacro.removeAll();
         ui.removeCallbacksAndMessages(null);
