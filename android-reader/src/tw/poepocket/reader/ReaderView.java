@@ -770,7 +770,7 @@ final class ReaderView extends LinearLayout {
         clear();
         backBar(this::returnToDatabase);
         addRow(content,label("裝備查價",18,INK,true));
-        addRow(content,label("推薦：GFN 複製裝備（Ctrl+Alt+C）→ Shift+Tab → Ctrl+V → Shift+Tab，浮窗自動解析。",12,MUTED,false));
+        addRow(content,label("推薦：GFN 複製裝備（Ctrl+Alt+C）→ Shift+Tab → 貼到與小號的聊天送出 → Shift+Tab，浮窗自動解析。",12,MUTED,false));
         itemTextOptions();
         addRow(content,label("擷取辨識（備援）",14,INK,true));
         captureOptions();
@@ -1078,6 +1078,7 @@ final class ReaderView extends LinearLayout {
         TextView steam=label(granted?"Steam 通知接收：已授權 · "+SteamNotificationListener.lastStatus(getContext())
             :"Steam 通知接收：未授權（主畫面「Steam 接收」可設定）",12,granted?MUTED:GOLD,false);
         addRow(content,steam);
+        addRow(content,label("Steam 網頁聊天："+SteamChatReceiver.status(),12,MUTED,false));
         if (WebRelay.enabled(getContext())) addRow(content,label("網頁傳送："+WebRelay.status()
             +"（主畫面「網頁傳送」設定）",12,MUTED,false));
     }

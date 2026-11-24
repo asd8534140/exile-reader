@@ -14,7 +14,7 @@ final class WebRelay {
 
     static SharedPreferences prefs(Context context) {return context.getSharedPreferences(PREFS,Context.MODE_PRIVATE);}
 
-    static boolean enabled(Context context) {return prefs(context).getBoolean("enabled",true);}
+    static boolean enabled(Context context) {return prefs(context).getBoolean("enabled",false);}
 
     static String topic(Context context) {
         String topic=prefs(context).getString("topic","");

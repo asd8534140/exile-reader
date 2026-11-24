@@ -87,8 +87,9 @@ public final class MainActivity extends Activity {
         steamLaunch.setOnClickListener(view->showSteamOptions());
         Button relayLaunch=new Button(this);
         relayLaunch.setAllCaps(false);
-        relayLaunch.setText("網頁傳送");
-        relayLaunch.setOnClickListener(view->showRelayOptions());
+        relayLaunch.setText("Steam 網頁聊天");
+        relayLaunch.setOnClickListener(view->showSteamChatOptions());
+        relayLaunch.setOnLongClickListener(view->{showRelayOptions();return true;});
         LinearLayout setupRow=new LinearLayout(this);
         setupRow.addView(captureLaunch,new LinearLayout.LayoutParams(0,dp(40),1));
         setupRow.addView(steamLaunch,new LinearLayout.LayoutParams(0,dp(40),1));
@@ -283,6 +284,39 @@ public final class MainActivity extends Activity {
         super.onNewIntent(intent);
         if (intent!=null && intent.getBooleanExtra(SHOW_ITEM,false) && ItemText.latest()!=null)
             reader.showItemText(ItemText.latest());
+    }
+
+    private void showSteamChatOptions() {
+        boolean signed=SteamChatReceiver.hasSession();
+        boolean enabled=SteamChatReceiver.enabled(this);
+        String account=SteamChatReceiver.account(this);
+        new android.app.AlertDialog.Builder(this).setTitle("Steam 網頁聊天（推薦）")
+            .setItems(new String[]{
+                signed?"已登入"+(account.isEmpty()?"":"："+account)+"（點此重新登入）":"未登入（點此登入接收用小號）",
+                "接收："+(enabled?"啟用中（點此暫停）":"已暫停（點此啟用）"),
+                "狀態："+SteamChatReceiver.status(),
+                "登出 Steam",
+                "使用步驟"
+            },(dialog,index)->{
+                if (index==0) startActivity(new Intent(this,SteamLoginActivity.class));
+                else if (index==1) {
+                    SteamChatReceiver.prefs(this).edit().putBoolean("enabled",!enabled).apply();
+                    if (enabled) SteamChatReceiver.stop(); else if (OverlayService.running()) SteamChatReceiver.start(this);
+                } else if (index==3) {
+                    SteamChatReceiver.stop();
+                    SteamChatReceiver.signOut(this);
+                    Toast.makeText(this,"已登出 Steam",Toast.LENGTH_SHORT).show();
+                } else if (index==4) {
+                    new android.app.AlertDialog.Builder(this).setTitle("使用步驟").setMessage(
+                        "第一次：按「登入」，登入接收用小號（勾記住我）。\n\n"
+                        +"每次查價：\n"
+                        +"1. 浮窗要開著。\n"
+                        +"2. GFN 裡裝備上按 Ctrl+Alt+C → Shift+Tab → 在和小號的聊天貼上送出 → Shift+Tab。\n"
+                        +"3. 約 3 秒內浮窗自動跳出解析。\n\n"
+                        +"不需要 Steam 通知。App 只保留 Steam 的登入狀態，不保存帳密；不用時可按「登出 Steam」。")
+                        .setPositiveButton("知道了",null).show();
+                }
+            }).setNegativeButton("關閉",null).show();
     }
 
     private void showRelayOptions() {

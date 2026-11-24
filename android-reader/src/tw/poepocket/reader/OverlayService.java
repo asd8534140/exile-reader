@@ -259,6 +259,7 @@ public final class OverlayService extends Service {
         running=true;
         ItemText.listen(itemListener);
         WebRelay.start(getApplicationContext());
+        SteamChatReceiver.start(getApplicationContext());
         reader.setVisibility(View.GONE);
         root.addView(reader,new LinearLayout.LayoutParams(-1,0,1));
 
@@ -744,6 +745,7 @@ public final class OverlayService extends Service {
         running=false;
         ItemText.unlisten(itemListener);
         WebRelay.stop();
+        SteamChatReceiver.stop();
         ui.removeCallbacksAndMessages(null);
         if (displays!=null) displays.unregisterDisplayListener(displayListener);
         hideSelection();
