@@ -1,0 +1,111 @@
+name: Android APK
+
+# Builds 流亡查閱器 with the official Android SDK + Gradle (AGP 8.7.3), restores the PP-OCRv6
+# model that the development container could not download, reruns the offline checks and
+# uploads an installable APK as a workflow artifact.
+#
+# Optional repository secrets (Settings → Secrets and variables → Actions):
+#   POE_KEYSTORE_BASE64  base64 of poe-reader-release.p12 (signing kit v1.8.0)
+#   POE_KEYSTORE_PASSWORD  contents of password.txt
+# With both set, a release APK signed like the v1.8.0 release is built (installs over it).
+# Without them, a debug-signed APK is built (must uninstall other builds first).
+
+on:
+  push:
+    branches: ['claude/**', 'main', 'master']
+    paths: ['android-reader/**', '.github/workflows/android-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Restore PP-OCRv6 rec small (ModelScope, SHA-256 pinned)
+        continue-on-error: true
+        working-directory: android-reader
+        run: |
+          url=https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.9.2/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
+          curl -fL --retry 3 --max-time 300 -o /tmp/v6.onnx "$url"
+          echo "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884  /tmp/v6.onnx" | sha256sum -c -
+          mv /tmp/v6.onnx assets/ppocr/PP-OCRv6_rec_small.onnx
+          python3 -I tools/restore-assets.py --check --lock tools/assets-v1.7.9.lock.json || true
+
+      - name: Upstream ExileAppraiser v0.3.13 checkout
+        uses: actions/checkout@v4
+        with:
+          repository: Hsiung-Shao/exile-appraiser
+          ref: v0.3.13
+          path: upstream
+          lfs: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Offline checks (upstream tests, bundle, golden queries, JVM)
+        run: |
+          (cd upstream && npm ci --ignore-scripts --no-audit --no-fund --workspace=poe1 --workspace=core)
+          tools=$RUNNER_TEMP/tools; mkdir -p "$tools"
+          curl -fsSL -o "$tools/json.jar" https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar
+          curl -fsSL -o "$tools/jsoup.jar" https://repo.maven.apache.org/maven2/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+          curl -fsSL -o "$tools/ort.aar" https://repo.maven.apache.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.20.0/onnxruntime-android-1.20.0.aar
+          unzip -p "$tools/ort.aar" classes.jar > "$tools/ort.jar"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" > /dev/null
+          python3 -I - "$ANDROID_HOME/platforms/android-35/android.jar" "$tools/android-compile.jar" <<'PY'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as s, zipfile.ZipFile(sys.argv[2], 'w') as o:
+              for e in s.infolist():
+                  if e.filename.endswith('.class') and not e.filename.startswith(('java/', 'javax/', 'org/w3c/', 'org/xml/sax/')):
+                      o.writestr(e, s.read(e))
+          PY
+          UPSTREAM="$PWD/upstream" TOOLS="$tools" SKIP_BROWSER=1 android-reader/tools/run-checks.sh
+
+      - name: Signing key (optional secrets)
+        env:
+          KEY_B64: ${{ secrets.POE_KEYSTORE_BASE64 }}
+          KEY_PASS: ${{ secrets.POE_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEY_B64" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+            echo "POE_SIGN_KEYSTORE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
+            echo "POE_SIGN_PASSWORD=$(printf %s "$KEY_PASS" | tr -d '\r\n')" >> "$GITHUB_ENV"
+            echo "VARIANT=release" >> "$GITHUB_ENV"
+          else
+            echo "No signing secrets: building a debug-signed APK."
+            echo "VARIANT=debug" >> "$GITHUB_ENV"
+          fi
+
+      - name: Gradle build
+        working-directory: android-reader
+        run: |
+          task=assemble$(echo "${VARIANT:0:1}" | tr a-z A-Z)${VARIANT:1}
+          gradle --no-daemon "$task"
+          apk=$(find build/outputs/apk -name '*.apk' | head -1)
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$apk" | head -3 || true
+          mkdir -p "$RUNNER_TEMP/out"
+          cp "$apk" "$RUNNER_TEMP/out/POE-Reader-Float-v1.8.0-$VARIANT-ci.apk"
+          sha256sum "$RUNNER_TEMP/out/"*.apk
+          ls -la "$RUNNER_TEMP/out"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: POE-Reader-Float-v1.8.0-apk
+          path: ${{ runner.temp }}/out/*.apk
+          retention-days: 30

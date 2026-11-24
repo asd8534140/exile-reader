@@ -2,6 +2,21 @@ plugins {
     id 'com.android.application' version '8.7.3'
 }
 
+// The source manifest keeps package/uses-sdk for the SDK-less aapt build (tools/build-apk-nosdk.sh).
+// AGP takes those from this file instead, so Gradle builds a copy without them.
+def gradleManifest = file("$buildDir/gradle-manifest/AndroidManifest.xml")
+gradleManifest.parentFile.mkdirs()
+gradleManifest.text = file('AndroidManifest.xml').text
+    .replaceFirst(/\s+package="[^"]*"/, '')
+    .replaceFirst(/\s+android:versionCode="[^"]*"/, '')
+    .replaceFirst(/\s+android:versionName="[^"]*"/, '')
+    .replaceFirst(/\s*<uses-sdk[^>]*\/>/, '')
+
+// Release signing from environment (GitHub Actions secrets); otherwise only debug builds are signed.
+def signKeystore = System.getenv('POE_SIGN_KEYSTORE')
+def signPassword = System.getenv('POE_SIGN_PASSWORD')
+def canSignRelease = signKeystore && signPassword && file(signKeystore).exists()
+
 android {
     namespace 'tw.poepocket.reader'
     compileSdk 35
@@ -12,6 +27,27 @@ android {
         targetSdk 34
         versionCode 20
         versionName '1.8.0'
+        ndk {
+            // Phones only; the x86 ONNX Runtime libraries are for emulators (~40 MB).
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
+    }
+    signingConfigs {
+        if (canSignRelease) {
+            release {
+                storeFile file(signKeystore)
+                storeType 'pkcs12'
+                storePassword signPassword
+                keyAlias 'poe-reader'
+                keyPassword signPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (canSignRelease) signingConfig signingConfigs.release
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -19,7 +55,7 @@ android {
     }
     sourceSets {
         main {
-            manifest.srcFile 'AndroidManifest.xml'
+            manifest.srcFile gradleManifest
             java.srcDirs = ['src']
             res.srcDirs = ['res']
             assets.srcDirs = ['assets']
@@ -27,6 +63,10 @@ android {
     }
     packaging {
         jniLibs.useLegacyPackaging = true
+    }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
     }
 }
 

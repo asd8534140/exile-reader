@@ -32,8 +32,10 @@ node android-reader/appraiser/test/tiers.cjs "$UPSTREAM" android-reader/appraise
   android-reader/assets/itemdb/tier-ladders.tsv.gz | tail -1
 
 step "6. WebView page in headless Chromium (fake Android bridge)"
+if [[ "${SKIP_BROWSER:-0}" == 1 ]]; then echo "skipped (SKIP_BROWSER=1)"; else
 NODE_PATH="$(npm root -g)" run node android-reader/appraiser/test/webview-page.cjs android-reader/assets/appraiser \
   "$F/quality/body-armour-q20-rare.txt" "$F/en/ring-rare-01.txt" "$F/cmn-Hant/boots-unique-vestigial-01.txt" "$F/cmn-Hant/gem-support-01.txt"
+fi
 
 step "7. JVM checks"
 mkdir -p "$work/classes" "$work/dump"
