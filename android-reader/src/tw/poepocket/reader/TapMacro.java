@@ -28,6 +28,33 @@ final class TapMacro {
     interface Host {void hideMain(boolean hidden);}
 
     private static final String PREFS="tap_macro";
+    /** Every overlay view TapMacro adds, across instances, so nothing can be left behind. */
+    private static final java.util.Map<View,WindowManager> ADDED=new java.util.LinkedHashMap<>();
+
+    private void add(View view,WindowManager.LayoutParams lp) {
+        manager.addView(view,lp);
+        synchronized (ADDED) {ADDED.put(view,manager);}
+    }
+
+    private void remove(View view) {
+        if (view==null) return;
+        try {manager.removeView(view);} catch (RuntimeException ignored) {}
+        synchronized (ADDED) {ADDED.remove(view);}
+    }
+
+    /** Remove every TapMacro window that is still on screen. Returns how many were removed. */
+    static int removeAll() {
+        int count=0;
+        synchronized (ADDED) {
+            for (java.util.Map.Entry<View,WindowManager> e:ADDED.entrySet()) {
+                try {e.getValue().removeView(e.getKey());count++;} catch (RuntimeException ignored) {}
+            }
+            ADDED.clear();
+        }
+        return count;
+    }
+
+    static boolean anyLeft() {synchronized (ADDED) {return !ADDED.isEmpty();}}
     private final Context context;
     private final WindowManager manager;
     private final Host host;
@@ -69,14 +96,15 @@ final class TapMacro {
         buttonLayout.x=prefs().getInt("x",dp(8));
         buttonLayout.y=prefs().getInt("y",dp(120));
         button.setOnTouchListener(new DragOrClick());
-        manager.addView(button,buttonLayout);
+        add(button,buttonLayout);
     }
 
     void dismiss() {
         ui.removeCallbacksAndMessages(null);
         removeCapture();
-        if (panel!=null) {try {manager.removeView(panel);} catch (RuntimeException ignored) {} panel=null;}
-        if (button!=null) {try {manager.removeView(button);} catch (RuntimeException ignored) {} button=null;}
+        if (panel!=null) {remove(panel);panel=null;panelText=null;}
+        if (button!=null) {remove(button);button=null;}
+        removeAll();
         if (playing) host.hideMain(false);
         playing=false;
     }
@@ -128,6 +156,7 @@ final class TapMacro {
     private WindowManager.LayoutParams panelLayout;
 
     private void startRecording() {
+        if (panel!=null) {toast("已經在錄製中");return;}
         if (!ScreenshotService.gesturesAvailable()) {
             toast("請先到「設定 → 無障礙」開啟「流亡查閱器單張截圖」（更新後可能要關掉再打開一次）");
             return;
@@ -169,7 +198,7 @@ final class TapMacro {
                 return true;
             }
         });
-        manager.addView(panel,panelLayout);
+        add(panel,panelLayout);
         updatePanel();
         toast("錄製：先按「記錄」再點 GFN 上的位置（App 會替你點）。拖左邊的字可移動這條。");
     }
@@ -223,9 +252,9 @@ final class TapMacro {
         if (android.os.Build.VERSION.SDK_INT>=28)
             lp.layoutInDisplayCutoutMode=WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         capture=layer;
-        manager.addView(capture,lp);
+        add(capture,lp);
         // Keep the strip above the capture layer so 取消 stays reachable.
-        if (panel!=null) {try {manager.removeView(panel);manager.addView(panel,panelLayout);} catch (RuntimeException ignored) {}}
+        if (panel!=null) {remove(panel);try {add(panel,panelLayout);} catch (RuntimeException ignored) {}}
     }
 
     /** Brief gold dot where the point was recorded. */
@@ -241,12 +270,12 @@ final class TapMacro {
                 |WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,PixelFormat.TRANSLUCENT);
         lp.gravity=Gravity.TOP|Gravity.LEFT;
         lp.x=x-size/2;lp.y=y-size/2;
-        try {manager.addView(dot,lp);} catch (RuntimeException ignored) {return;}
-        ui.postDelayed(()->{try {manager.removeView(dot);} catch (RuntimeException ignored) {}},700);
+        try {add(dot,lp);} catch (RuntimeException ignored) {return;}
+        ui.postDelayed(()->remove(dot),700);
     }
 
     private void removeCapture() {
-        if (capture!=null) {try {manager.removeView(capture);} catch (RuntimeException ignored) {} capture=null;}
+        if (capture!=null) {remove(capture);capture=null;}
     }
 
     private void finishRecording() {
@@ -262,7 +291,7 @@ final class TapMacro {
     private void cancelRecording() {removeCapture();closePanel();toast("已取消錄製");}
 
     private void closePanel() {
-        if (panel!=null) {try {manager.removeView(panel);} catch (RuntimeException ignored) {} panel=null;panelText=null;}
+        if (panel!=null) {remove(panel);panel=null;panelText=null;}
     }
 
     // ---- playback ----
@@ -279,7 +308,7 @@ final class TapMacro {
     private void play() {
         if (playing) return;
         List<int[]> steps=load();
-        if (steps.isEmpty()) {toast("還沒有錄製腳本，開始錄製。");startRecording();return;}
+        if (steps.isEmpty()) {toast("還沒有錄製腳本：長按「查」→ 重新錄製");return;}
         if (!ScreenshotService.gesturesAvailable()) {
             toast("無障礙服務未開啟：設定 → 無障礙 →「流亡查閱器單張截圖」");
             return;

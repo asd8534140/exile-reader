@@ -72,6 +72,9 @@ public final class MainActivity extends Activity {
         stop.setOnClickListener(view->{
             startAttempt++;
             stopService(new Intent(this,OverlayService.class));
+            TapMacro.removeAll();
+            // Safety net: if any floating window is still on screen, end the whole app process.
+            handler.postDelayed(()->{if (TapMacro.anyLeft()) android.os.Process.killProcess(android.os.Process.myPid());},400);
             launch.setEnabled(true);
             refreshPermission();
             Toast.makeText(this,"浮窗已關閉",Toast.LENGTH_SHORT).show();

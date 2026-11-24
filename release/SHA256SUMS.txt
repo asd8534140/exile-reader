@@ -1,3 +1,3 @@
-cc403e3f7abf2274469eed8da8b0a8b8f8f9ae02e962488766bccba1fac1f628  POE-Reader-Float-v1.8.8.apk
+6fd193739d7f6a8533ee19bfd3c6c013f79ded292f97851fc1849fbbb5d775bf  POE-Reader-Float-v1.8.9.apk
 e1817e2dea9d817cef7cb960a57ee1fab1d1cdc53685078604e458cb17689e61  POE-Reader-Source-v1.8.0.zip
 26093998bb1846244ed86a25daf68b85da4924593f3615b22b8d1ad0915a5561  POE-Reader-Codex-v1.8.0-Lite.zip

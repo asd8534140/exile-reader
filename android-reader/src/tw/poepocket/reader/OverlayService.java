@@ -102,7 +102,13 @@ public final class OverlayService extends Service {
     @SuppressWarnings("deprecation")
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent == null || STOP.equals(intent.getAction())) {
+            if (macro!=null) macro.dismiss();
+            TapMacro.removeAll();
             stopSelf();
+            // Safety net for the notification's 關閉浮窗: never leave a floating window behind.
+            new Handler(Looper.getMainLooper()).postDelayed(()->{
+                if (TapMacro.anyLeft()) android.os.Process.killProcess(android.os.Process.myPid());
+            },400);
             return START_NOT_STICKY;
         }
         ResultReceiver callback=intent.getParcelableExtra(RESULT);
@@ -756,6 +762,7 @@ public final class OverlayService extends Service {
         WebRelay.stop();
         SteamChatReceiver.stop();
         if (macro!=null) macro.dismiss();
+        TapMacro.removeAll();
         ui.removeCallbacksAndMessages(null);
         if (displays!=null) displays.unregisterDisplayListener(displayListener);
         hideSelection();
