@@ -85,6 +85,7 @@ public final class OverlayService extends Service {
     };
 
     private static volatile boolean running;
+    private TapMacro macro;
     private final ItemText.Listener itemListener=this::itemReceived;
 
     static boolean running() {return running;}
@@ -273,6 +274,14 @@ public final class OverlayService extends Service {
         layout.y=Math.max(dp(4),screen.height()/3);
         restoreGeometry(screen);
         manager.addView(root,layout);
+        macro=new TapMacro(windowContext,manager,hidden->{
+            if (root==null) return;
+            root.setAlpha(hidden?0f:1f);
+            if (hidden) layout.flags|=WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+            else layout.flags&=~WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+            if (root.isAttachedToWindow()) manager.updateViewLayout(root,layout);
+        });
+        try {macro.show();} catch (RuntimeException error) {Log.w(TAG,"Macro button unavailable",error);}
         lastScreen=fullScreen();
         lastRotation=rotation();
         displays.registerDisplayListener(displayListener,ui);
@@ -746,6 +755,7 @@ public final class OverlayService extends Service {
         ItemText.unlisten(itemListener);
         WebRelay.stop();
         SteamChatReceiver.stop();
+        if (macro!=null) macro.dismiss();
         ui.removeCallbacksAndMessages(null);
         if (displays!=null) displays.unregisterDisplayListener(displayListener);
         hideSelection();
