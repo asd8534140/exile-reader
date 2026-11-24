@@ -1,0 +1,18 @@
+name = "exile-probe"
+main = "src/worker.js"
+compatibility_date = "2025-09-01"
+
+# HTML 頁面以純文字匯入 worker
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = false
+
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "Room"
+
+# 免費方案只能用 SQLite 版 Durable Object
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]

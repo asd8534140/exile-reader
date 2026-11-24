@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111214">
+<title>Exile Probe Phone</title>
+<style>
+  :root { --bg:#111214; --fg:#f2f2f2; --mut:#9aa0a6; --ok:#3ddc84; --bad:#ff5c5c; --acc:#e0b050; --box:#1c1e22; --line:#33363c; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.45 system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:16px; padding-bottom:calc(16px + env(safe-area-inset-bottom)); }
+  h1 { font-size:22px; color:var(--acc); margin:0 0 12px; }
+  h2 { font-size:15px; color:var(--mut); margin:20px 0 6px; text-transform:uppercase; letter-spacing:.05em; }
+  form { display:flex; gap:8px; }
+  input { flex:1; min-width:0; font:700 28px/1 ui-monospace, Menlo, monospace; letter-spacing:.2em; text-transform:uppercase; background:#0b0c0d; color:var(--acc); border:2px solid var(--line); border-radius:10px; padding:10px 12px; }
+  button { font:inherit; background:#2a2d33; color:var(--fg); border:1px solid var(--line); border-radius:10px; padding:10px 14px; }
+  #state { margin:12px 0; padding:10px 12px; border-radius:10px; background:var(--box); }
+  .ok { color:var(--ok); } .bad { color:var(--bad); } .mut { color:var(--mut); }
+  pre { background:#0b0c0d; border:1px solid var(--line); border-radius:10px; padding:10px; white-space:pre-wrap; word-break:break-word; font:13px/1.35 ui-monospace, Menlo, monospace; margin:0; max-height:60vh; overflow:auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Exile Probe · 手機端 Phone</h1>
+  <form id="f"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE"><button>連線 Join</button></form>
+  <div id="state" class="mut">輸入 Overlay 頁面上的 4 碼配對碼 · Enter the 4-letter code shown in the overlay</div>
+
+  <h2>最新貼上 Latest paste</h2>
+  <pre id="paste" class="mut">—</pre>
+
+  <h2>Overlay 環境回報 Report</h2>
+  <button id="copy" type="button" style="margin:0 0 8px">複製回報（貼給開發者）Copy report</button>
+  <pre id="report" class="mut">—</pre>
+</main>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var ws = null, code = null, pollTimer = null, retry = 0;
+
+  function setState(html, cls) { $("state").innerHTML = html; $("state").className = cls || ""; }
+  function showPaste(p) {
+    if (!p) return;
+    $("paste").className = "";
+    $("paste").textContent = "[" + new Date(p.receivedAt).toLocaleTimeString() + " · " + p.via + "]\n\n" + p.text;
+  }
+  function showReport(r) { if (!r) return; $("report").className = ""; $("report").textContent = r.text; }
+  function showPeers(p, extra) {
+    setState('<span class="ok">✔ 已連線 ' + code + '</span>' + (extra || "") + " · Overlay: " +
+      (p.overlay > 0 ? '<span class="ok">在線 online</span>' : '<span class="bad">離線 offline</span>'));
+  }
+
+  function connect(c) {
+    code = c; clearInterval(pollTimer);
+    if (ws) { ws.onclose = null; ws.close(); }
+    history.replaceState(null, "", "/m/" + c);
+    setState("連線中 connecting " + c + "…", "mut");
+    var proto = location.protocol === "https:" ? "wss:" : "ws:";
+    ws = new WebSocket(proto + "//" + location.host + "/ws/" + c + "?role=phone");
+    var opened = false;
+    ws.onopen = function () { opened = true; retry = 0; };
+    ws.onmessage = function (ev) {
+      var m = JSON.parse(ev.data);
+      if (m.type === "hello") {
+        showReport(m.report); showPaste(m.paste);
+        showPeers(m.peers, " · 到期 expires " + new Date(m.expiresAt).toLocaleTimeString());
+      } else if (m.type === "peers") showPeers(m.peers);
+      else if (m.type === "report") showReport(m.data);
+      else if (m.type === "paste") { showPaste(m.data); if (navigator.vibrate) navigator.vibrate(60); }
+    };
+    ws.onclose = function (ev) {
+      if (!opened) { poll(c); return; }      // WebSocket 打不開 → 改用輪詢
+      if (ev.code === 4000) { setState('<span class="bad">配對碼已過期 Code expired</span>'); return; }
+      setState('<span class="bad">連線中斷，重新連線中… reconnecting</span>');
+      setTimeout(function () { connect(c); }, Math.min(10000, 1000 * Math.pow(2, retry++)));
+    };
+  }
+
+  function poll(c) {
+    function once() {
+      fetch("/api/room/" + c, { cache: "no-store" }).then(function (r) {
+        if (r.status === 404) { clearInterval(pollTimer); setState('<span class="bad">找不到配對碼或已過期 Unknown or expired code</span>'); return null; }
+        return r.json();
+      }).then(function (j) {
+        if (!j) return;
+        showReport(j.report); showPaste(j.paste);
+        showPeers(j.peers, ' · <span class="mut">（WebSocket 失敗，改用輪詢 polling）</span>');
+      }).catch(function () {});
+    }
+    once(); pollTimer = setInterval(once, 3000);
+  }
+
+  $("f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var c = $("code").value.toUpperCase().replace(/[^0-9A-Z]/g, "");
+    if (c.length === 4) connect(c);
+  });
+  $("copy").addEventListener("click", function () {
+    var t = $("report").textContent + "\n\n## Latest paste\n" + $("paste").textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { $("copy").textContent = "已複製 ✔"; }, fallback);
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); $("copy").textContent = "已複製 ✔"; } catch (_) {}
+      document.body.removeChild(ta);
+    }
+  });
+
+  var m = location.pathname.match(/^\/m\/([0-9A-Za-z]{4})$/);
+  if (m) { $("code").value = m[1].toUpperCase(); connect(m[1].toUpperCase()); }
+})();
+</script>
+</body>
+</html>

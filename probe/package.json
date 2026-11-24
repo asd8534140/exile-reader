@@ -1,0 +1,13 @@
+{
+  "name": "exile-probe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Phase 0: Steam Overlay environment probe for Exile Reader",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.168.0"
+  }
+}

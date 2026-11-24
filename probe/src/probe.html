@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exile Probe</title>
+<style>
+  :root { --bg:#111214; --fg:#f2f2f2; --mut:#9aa0a6; --ok:#3ddc84; --bad:#ff5c5c; --warn:#ffcc33; --acc:#e0b050; --box:#1c1e22; --line:#33363c; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--fg); font:20px/1.4 system-ui, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 26px; margin: 0 0 8px; color: var(--acc); }
+  h2 { font-size: 20px; margin: 20px 0 8px; color: var(--mut); text-transform: uppercase; letter-spacing: .05em; }
+  .pair { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:baseline; background:var(--box); border:1px solid var(--line); border-radius:10px; padding:12px 16px; }
+  .pair .code { font: 700 44px/1 ui-monospace, Consolas, monospace; letter-spacing:.15em; color:var(--acc); }
+  .pair .hint { color:var(--mut); font-size:18px; word-break:break-all; }
+  #status { margin:12px 0; padding:14px 16px; border-radius:10px; font-size:28px; font-weight:700; text-align:center; }
+  #status.focus { background:#16361f; color:var(--ok); }
+  #status.blur { background:#3a1a1a; color:var(--bad); cursor:pointer; }
+  #status.got { background:#2e2a12; color:var(--warn); }
+  textarea { width:100%; height:110px; background:#0b0c0d; color:var(--fg); border:2px solid var(--line); border-radius:10px; padding:10px; font:16px/1.3 ui-monospace, Consolas, monospace; resize:vertical; }
+  textarea:focus { outline:none; border-color:var(--acc); }
+  table { width:100%; border-collapse:collapse; }
+  td { padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; word-break:break-word; }
+  td:first-child { width:38%; color:var(--mut); }
+  .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--warn); } .mut { color:var(--mut); }
+  pre { background:#0b0c0d; border:1px solid var(--line); border-radius:10px; padding:10px; white-space:pre-wrap; word-break:break-word; font:15px/1.35 ui-monospace, Consolas, monospace; max-height:420px; overflow:auto; margin:0; }
+  button { font:inherit; font-size:18px; background:#2a2d33; color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:8px 14px; margin:4px 6px 4px 0; cursor:pointer; }
+  button:hover { border-color:var(--acc); }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  #log { max-height:240px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Exile Reader · 環境驗證 Probe</h1>
+
+  <div class="pair">
+    <div>配對碼 Code <span class="code" id="code">····</span></div>
+    <div class="hint">手機開啟 Phone: <b id="phoneUrl">…</b><br><span id="codeTtl"></span> · <span id="peers"></span></div>
+  </div>
+
+  <div id="status" class="blur">點這裡 Click here</div>
+  <textarea id="box" autofocus spellcheck="false" placeholder="在遊戲中指著物品按 Ctrl+C，然後回到這裡按 Ctrl+V&#10;Hover an item in game, press Ctrl+C, then press Ctrl+V here"></textarea>
+
+  <div>
+    <button id="btnRead">測試 clipboard.readText()</button>
+    <button id="btnExec">測試 execCommand('paste')</button>
+    <button id="btnNet">重測網路 Re-test network</button>
+    <button id="btnClear">清除 Clear</button>
+  </div>
+
+  <div class="grid">
+    <section>
+      <h2>貼上 Paste</h2>
+      <table id="tPaste"></table>
+    </section>
+    <section>
+      <h2>網路 Network</h2>
+      <table id="tNet"></table>
+    </section>
+  </div>
+
+  <h2>貼上的原始內容 Raw pasted text</h2>
+  <pre id="raw" class="mut">（尚未貼上 nothing yet）</pre>
+
+  <h2>環境 Environment</h2>
+  <table id="tEnv"></table>
+
+  <h2>事件紀錄 Event log</h2>
+  <pre id="log"></pre>
+
+  <h2>回報文字 Report（手機頁也看得到 / also shown on phone）</h2>
+  <pre id="report"></pre>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  // 注意：刻意只用 ES2017 語法（不用 ?. ??），以免 Steam Overlay 的 CEF 版本較舊時整頁失效。
+  var $ = function (id) { return document.getElementById(id); };
+  var box = $("box"), statusEl = $("status");
+  var R = { env: {}, paste: {}, net: {}, events: [] };
+  var ws = null, wsCode = null, retried = false, pingSent = {}, rtts = [];
+
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
+  function fmt(v) {
+    if (v === true) return '<span class="ok">✔ yes</span>';
+    if (v === false) return '<span class="bad">✘ no</span>';
+    if (v === null || v === undefined) return '<span class="mut">—</span>';
+    return esc(v);
+  }
+  function renderTable(id, obj) {
+    var h = "";
+    Object.keys(obj).forEach(function (k) { h += "<tr><td>" + esc(k) + "</td><td>" + fmt(obj[k]) + "</td></tr>"; });
+    $(id).innerHTML = h;
+  }
+  function log(s) {
+    var line = new Date().toISOString().substr(11, 12) + "  " + s;
+    R.events.push(line);
+    if (R.events.length > 40) R.events.shift();
+    $("log").textContent = R.events.slice().reverse().join("\n");
+  }
+  function render() {
+    renderTable("tEnv", R.env);
+    renderTable("tPaste", R.paste);
+    renderTable("tNet", R.net);
+    $("report").textContent = reportText();
+  }
+  var sendTimer = null;
+  function scheduleSend() {
+    clearTimeout(sendTimer);
+    sendTimer = setTimeout(function () { wsSend({ type: "report", data: { text: reportText() } }); }, 400);
+  }
+  function update() { render(); scheduleSend(); }
+
+  function reportText() {
+    var out = ["# Exile Probe report  " + new Date().toISOString(), ""];
+    [["Paste", R.paste], ["Network", R.net], ["Environment", R.env]].forEach(function (sec) {
+      out.push("## " + sec[0]);
+      Object.keys(sec[1]).forEach(function (k) { out.push("- " + k + ": " + sec[1][k]); });
+      out.push("");
+    });
+    out.push("## Events (oldest first)");
+    out = out.concat(R.events);
+    return out.join("\n");
+  }
+
+  // ---------- 焦點 ----------
+  function setStatus() {
+    if (R.paste["paste 事件 fired"] === true && statusEl.className === "got") return;
+    if (document.activeElement === box && document.hasFocus()) {
+      statusEl.className = "focus"; statusEl.textContent = "✔ 已就緒，按 Ctrl+V 貼上 · Ready — press Ctrl+V";
+    } else {
+      statusEl.className = "blur"; statusEl.textContent = "點這裡讓輸入框取得焦點 · Click to focus";
+    }
+  }
+  statusEl.addEventListener("click", function () { statusEl.className = ""; box.focus(); setStatus(); });
+  box.addEventListener("focus", function () { log("focus textarea"); setStatus(); });
+  box.addEventListener("blur", function () { log("blur textarea"); setStatus(); });
+  window.addEventListener("focus", function () { log("window focus"); box.focus(); setStatus(); });
+  window.addEventListener("blur", function () { log("window blur"); setStatus(); });
+  document.addEventListener("visibilitychange", function () { log("visibility " + document.visibilityState); if (document.visibilityState === "visible") box.focus(); });
+  // 點頁面任何地方都把焦點拉回輸入框（按鈕除外）
+  document.addEventListener("mousedown", function (e) {
+    if (e.target.tagName !== "BUTTON" && e.target !== box) setTimeout(function () { box.focus(); }, 0);
+  });
+
+  // ---------- 鍵盤 / 貼上 ----------
+  var sawCtrlV = false;
+  document.addEventListener("keydown", function (e) {
+    var combo = (e.ctrlKey ? "Ctrl+" : "") + (e.altKey ? "Alt+" : "") + (e.shiftKey ? "Shift+" : "") + (e.metaKey ? "Meta+" : "") + e.key;
+    log("keydown " + combo + " (code=" + e.code + ")");
+    if ((e.ctrlKey || e.metaKey) && (e.key === "v" || e.key === "V")) {
+      sawCtrlV = true; R.paste["keydown Ctrl+V 收到 seen"] = true; update();
+    }
+  }, true);
+
+  function analyse(text, via) {
+    var lines = text.split(/\r?\n/);
+    var p = R.paste;
+    p["取得文字的途徑 via"] = via;
+    p["文字長度 length / 行數 lines"] = text.length + " / " + lines.length;
+    p["換行 line endings"] = /\r\n/.test(text) ? "CRLF" : (/\n/.test(text) ? "LF" : "single line");
+    p["像 PoE 物品 (Item Class / Rarity)"] = /^Item Class: /m.test(text) && /^Rarity: /m.test(text);
+    p["分隔線 -------- 數量"] = (text.match(/^--------$/mg) || []).length;
+    p["進階格式 Ctrl+Alt+C ({ … Modifier })"] = /^\{ .*Modifier/m.test(text);
+    p["繁中物品文字 (物品種類/稀有度)"] = /^(物品種類|稀有度)[:：]/m.test(text);
+    var m = text.match(/^Rarity: (.+)$/m); p["稀有度 Rarity"] = m ? m[1] : null;
+    m = text.match(/^Item Level: (\d+)/m); p["物品等級 Item Level"] = m ? m[1] : null;
+    p["非 ASCII 字元 non-ASCII chars"] = (text.match(/[^\x00-\x7F]/g) || []).length;
+    $("raw").className = ""; $("raw").textContent = text;
+    statusEl.className = "got";
+    statusEl.textContent = "✔ 收到 " + lines.length + " 行（" + via + "）· Got it";
+    log("captured " + text.length + " chars via " + via);
+    wsSend({ type: "paste", data: { text: text.slice(0, 20000), via: via } });
+    update();
+  }
+
+  box.addEventListener("paste", function (e) {
+    var cd = e.clipboardData || window.clipboardData;
+    var types = cd && cd.types ? Array.prototype.slice.call(cd.types).join(", ") : "(none)";
+    var text = cd ? cd.getData("text/plain") || cd.getData("text") || "" : "";
+    R.paste["paste 事件 fired"] = true;
+    R.paste["clipboardData.types"] = types;
+    R.paste["clipboardData 有文字 has text"] = text.length > 0;
+    log("paste event, types=[" + types + "], len=" + text.length);
+    if (text) {
+      e.preventDefault();          // 由我們自己放進輸入框（正式版的做法）
+      box.value = text;
+      analyse(text, "paste event clipboardData");
+    } else {
+      update();                    // 讓瀏覽器照常貼上，改由 input 事件接手
+    }
+  });
+
+  box.addEventListener("input", function (e) {
+    log("input inputType=" + (e.inputType || "?") + " len=" + box.value.length);
+    if (e.inputType === "insertFromPaste" || (box.value.length > 30 && /\n/.test(box.value))) {
+      if (R.paste["clipboardData 有文字 has text"] !== true) analyse(box.value, "input event (" + (e.inputType || "?") + ")");
+    }
+  });
+
+  $("btnClear").addEventListener("click", function () {
+    box.value = ""; R.paste = {}; $("raw").className = "mut"; $("raw").textContent = "（尚未貼上 nothing yet）";
+    statusEl.className = ""; box.focus(); setStatus(); update();
+  });
+
+  $("btnRead").addEventListener("click", function () {
+    if (!navigator.clipboard || !navigator.clipboard.readText) {
+      R.paste["clipboard.readText()"] = "不支援 not available"; update(); box.focus(); return;
+    }
+    R.paste["clipboard.readText()"] = "等待中 pending…"; update();
+    navigator.clipboard.readText().then(function (t) {
+      R.paste["clipboard.readText()"] = "✔ OK, " + t.length + " chars";
+      if (t) { box.value = t; analyse(t, "clipboard.readText()"); }
+      update(); box.focus();
+    }, function (err) {
+      R.paste["clipboard.readText()"] = "✘ " + (err && err.name) + ": " + (err && err.message);
+      update(); box.focus();
+    });
+  });
+
+  $("btnExec").addEventListener("click", function () {
+    box.focus();
+    var r;
+    try { r = document.execCommand("paste"); } catch (err) { r = "throw " + err; }
+    R.paste["execCommand('paste')"] = String(r);
+    update();
+  });
+
+  // ---------- 環境 ----------
+  function collectEnv() {
+    var n = navigator, e = R.env;
+    e["User-Agent"] = n.userAgent;
+    var cm = n.userAgent.match(/Chrome\/([\d.]+)/); e["Chrome 版本"] = cm ? cm[1] : null;
+    e["Valve/Steam 標記"] = /Valve|Steam/i.test(n.userAgent) ? n.userAgent.match(/(Valve[^ ]*|Steam[^ ]*)/i)[0] : false;
+    if (n.userAgentData) {
+      e["userAgentData.brands"] = n.userAgentData.brands.map(function (b) { return b.brand + " " + b.version; }).join(", ");
+      e["userAgentData.platform"] = n.userAgentData.platform;
+    }
+    e["platform"] = n.platform;
+    e["視窗 viewport"] = window.innerWidth + "×" + window.innerHeight;
+    e["螢幕 screen"] = screen.width + "×" + screen.height;
+    e["devicePixelRatio"] = window.devicePixelRatio;
+    e["語言 languages"] = (n.languages || [n.language]).join(", ");
+    try { e["時區 timezone"] = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (_) {}
+    e["isSecureContext"] = window.isSecureContext;
+    e["cookieEnabled"] = n.cookieEnabled;
+    e["localStorage"] = (function () { try { localStorage.setItem("_p", "1"); localStorage.removeItem("_p"); return true; } catch (_) { return false; } })();
+    e["sessionStorage"] = (function () { try { sessionStorage.setItem("_p", "1"); sessionStorage.removeItem("_p"); return true; } catch (_) { return false; } })();
+    e["indexedDB"] = !!window.indexedDB;
+    e["serviceWorker"] = "serviceWorker" in n;
+    e["WebSocket API"] = "WebSocket" in window;
+    e["EventSource API"] = "EventSource" in window;
+    e["fetch API"] = "fetch" in window;
+    e["navigator.clipboard"] = !!n.clipboard;
+    e["clipboard.readText 存在"] = !!(n.clipboard && n.clipboard.readText);
+    e["觸控 maxTouchPoints"] = n.maxTouchPoints;
+    e["document.hasFocus() 載入時"] = document.hasFocus();
+    e["頁面網址 URL"] = location.href;
+    if (n.permissions && n.permissions.query) {
+      n.permissions.query({ name: "clipboard-read" }).then(function (s) {
+        e["權限 clipboard-read"] = s.state; update();
+      }, function (err) { e["權限 clipboard-read"] = "query 失敗: " + (err && err.message); update(); });
+    }
+  }
+
+  // ---------- 網路 ----------
+  function testFetch() {
+    var t0 = performance.now();
+    R.net["fetch /api/ping"] = "…";
+    return fetch("/api/ping", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      R.net["fetch /api/ping"] = "✔ " + Math.round(performance.now() - t0) + " ms";
+      R.net["Cloudflare 機房 colo / 國家"] = (j.colo || "?") + " / " + (j.country || "?");
+      R.net["伺服器看到的 UA 一致"] = j.serverSawUA === navigator.userAgent;
+      update();
+    }).catch(function (err) { R.net["fetch /api/ping"] = "✘ " + err; update(); });
+  }
+
+  function testSSE() {
+    if (!window.EventSource) { R.net["SSE"] = "✘ 無 EventSource"; update(); return; }
+    var got = 0, t0 = performance.now();
+    R.net["SSE /api/sse"] = "…";
+    var es = new EventSource("/api/sse");
+    var timer = setTimeout(function () { es.close(); R.net["SSE /api/sse"] = (got === 3 ? "✔" : "✘") + " 收到 " + got + "/3（逾時 timeout）"; update(); }, 6000);
+    es.addEventListener("tick", function () {
+      got++;
+      if (got === 3) { clearTimeout(timer); es.close(); R.net["SSE /api/sse"] = "✔ 收到 3/3, " + Math.round(performance.now() - t0) + " ms"; update(); }
+    });
+    es.onerror = function () { if (got >= 3) return; };
+  }
+
+  function wsSend(obj) {
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj));
+  }
+
+  function connectWS(code) {
+    var proto = location.protocol === "https:" ? "wss:" : "ws:";
+    var t0 = performance.now();
+    R.net["WebSocket"] = "連線中 connecting…"; update();
+    try { ws = new WebSocket(proto + "//" + location.host + "/ws/" + code + "?role=overlay"); }
+    catch (err) { R.net["WebSocket"] = "✘ " + err; update(); return; }
+    var opened = false;
+    ws.onopen = function () {
+      opened = true; retried = false;
+      R.net["WebSocket"] = "✔ 已連線 open, " + Math.round(performance.now() - t0) + " ms";
+      log("ws open"); rtts = [];
+      for (var i = 0; i < 5; i++) (function (i) { setTimeout(function () { var t = performance.now(); pingSent[i] = t; wsSend({ type: "ping", t: i }); }, i * 200); })(i);
+      update();
+      wsSend({ type: "report", data: { text: reportText() } });
+    };
+    ws.onmessage = function (ev) {
+      var m; try { m = JSON.parse(ev.data); } catch (_) { return; }
+      if (m.type === "pong" && pingSent[m.t] !== undefined) {
+        rtts.push(performance.now() - pingSent[m.t]);
+        var avg = rtts.reduce(function (a, b) { return a + b; }, 0) / rtts.length;
+        R.net["WebSocket 往返 RTT"] = "平均 avg " + Math.round(avg) + " ms（" + rtts.length + " 次）";
+        update();
+      }
+      if (m.peers) showPeers(m.peers);
+      if (m.type === "hello") log("ws hello, expires " + new Date(m.expiresAt).toLocaleTimeString());
+    };
+    ws.onclose = function (ev) {
+      log("ws close code=" + ev.code + " reason=" + ev.reason);
+      R.net["WebSocket"] = (R.net["WebSocket"].indexOf("✔") === 0 ? "已關閉 closed" : "✘ 失敗 failed") + " (code " + ev.code + ")";
+      update();
+      // 配對碼過期，或從沒連上（例如沿用的舊碼已失效）→ 換一組新碼
+      if (ev.code === 4000 || !opened) { if (!retried) { retried = true; newCode(true); } }
+    };
+    ws.onerror = function () { log("ws error"); };
+  }
+
+  function showPeers(p) {
+    $("peers").textContent = "已連線手機 phones: " + p.phone;
+    $("peers").className = p.phone > 0 ? "ok" : "mut";
+    R.net["已配對手機數 phones paired"] = p.phone;
+    render();
+  }
+
+  // ---------- 配對碼 ----------
+  function storedCode() {
+    try { var j = JSON.parse(localStorage.getItem("probeCode") || "null"); if (j && j.expiresAt > Date.now() + 60000) return j; } catch (_) {}
+    return null;
+  }
+  function useCode(c) {
+    wsCode = c.code;
+    $("code").textContent = c.code;
+    $("phoneUrl").textContent = location.host + "/m/" + c.code;
+    if (c.expiresAt) {
+      try { localStorage.setItem("probeCode", JSON.stringify(c)); } catch (_) {}
+      $("codeTtl").textContent = "有效至 valid until " + new Date(c.expiresAt).toLocaleTimeString();
+    }
+    if (ws) try { ws.onclose = null; ws.close(); } catch (_) {}
+    connectWS(c.code);
+  }
+  function newCode(force) {
+    var c = force ? null : storedCode();
+    if (c) { useCode(c); return; }
+    fetch("/api/code", { method: "POST" }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.code) useCode(j); else { R.net["配對碼 code"] = "✘ " + JSON.stringify(j); update(); }
+    }).catch(function (err) { R.net["配對碼 code"] = "✘ " + err; update(); });
+  }
+
+  $("btnNet").addEventListener("click", function () { testFetch(); testSSE(); if (wsCode) useCode({ code: wsCode, expiresAt: 0 }); box.focus(); });
+
+  // ---------- 啟動 ----------
+  window.onerror = function (msg, src, line) { log("JS error: " + msg + " @" + line); };
+  collectEnv();
+  log("load, hasFocus=" + document.hasFocus() + ", activeElement=" + (document.activeElement && document.activeElement.tagName));
+  box.focus();
+  setStatus();
+  render();
+  testFetch();
+  testSSE();
+  newCode(false);
+  // 有些環境 autofocus 會晚一步才生效，多試幾次
+  [100, 500, 1500].forEach(function (ms) { setTimeout(function () { if (document.activeElement !== box) box.focus(); setStatus(); }, ms); });
+})();
+</script>
+</body>
+</html>
