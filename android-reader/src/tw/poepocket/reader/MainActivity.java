@@ -296,8 +296,14 @@ public final class MainActivity extends Activity {
                 "接收："+(enabled?"啟用中（點此暫停）":"已暫停（點此啟用）"),
                 "狀態："+SteamChatReceiver.status(),
                 "登出 Steam",
-                "使用步驟"
+                "使用步驟",
+                "流亡查閱器鍵盤（測試）：點此開啟鍵盤設定"
             },(dialog,index)->{
+                if (index==5) {
+                    startActivity(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS));
+                    Toast.makeText(this,"打開「流亡查閱器鍵盤」，之後在 GFN 叫出鍵盤時切換過去",Toast.LENGTH_LONG).show();
+                    return;
+                }
                 if (index==0) startActivity(new Intent(this,SteamLoginActivity.class));
                 else if (index==1) {
                     SteamChatReceiver.prefs(this).edit().putBoolean("enabled",!enabled).apply();
