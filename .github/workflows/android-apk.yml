@@ -32,6 +32,8 @@ jobs:
           java-version: '17'
 
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -67,7 +69,8 @@ jobs:
           curl -fsSL -o "$tools/jsoup.jar" https://repo.maven.apache.org/maven2/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
           curl -fsSL -o "$tools/ort.aar" https://repo.maven.apache.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.20.0/onnxruntime-android-1.20.0.aar
           unzip -p "$tools/ort.aar" classes.jar > "$tools/ort.jar"
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" > /dev/null
+          sdkm=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes | "$sdkm" "platforms;android-35" > /dev/null
           python3 -I - "$ANDROID_HOME/platforms/android-35/android.jar" "$tools/android-compile.jar" <<'PY'
           import sys, zipfile
           with zipfile.ZipFile(sys.argv[1]) as s, zipfile.ZipFile(sys.argv[2], 'w') as o:
