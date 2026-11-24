@@ -221,6 +221,34 @@ final class ItemEvidence {
         return inspect(Arrays.asList(rawText.split("\\r?\\n")));
     }
 
+    /**
+     * Fix a misread name/base heading from AI vision against the item database. Only accepts a
+     * single candidate (exact, or one character off); for uniques the base must also agree.
+     * Returns {name, base}; unchanged values when unsure.
+     */
+    String[] correctHeading(String name,String base,boolean isUnique) {
+        String fixedBase=base;
+        String baseRef="";
+        if (base!=null && !base.isEmpty()) {
+            Set<String> refs=closeHeading(bases,base);
+            if (refs.size()==1) {baseRef=refs.iterator().next();fixedBase=chinese.getOrDefault(baseRef,base);}
+        }
+        String fixedName=name;
+        if (isUnique && name!=null && !name.isEmpty()) {
+            Set<String> found=new LinkedHashSet<>();
+            for (String entry:closeHeading(unique,name)) {
+                String[] id=entry.split("\t",2);
+                if (baseRef.isEmpty() || (id.length==2 && id[1].equals(baseRef))) found.add(entry);
+            }
+            if (found.size()==1) {
+                String[] id=found.iterator().next().split("\t",2);
+                fixedName=chinese.getOrDefault(id[0],name);
+                if (baseRef.isEmpty() && id.length==2) fixedBase=chinese.getOrDefault(id[1],fixedBase);
+            }
+        }
+        return new String[]{fixedName,fixedBase};
+    }
+
     private Set<String> closeHeading(Map<String,Set<String>> catalog,String text) {
         String word=key(text).replaceAll("^[^\\p{L}]+|[^\\p{L}]+$","");
         Set<String> exact=catalog.get(word);

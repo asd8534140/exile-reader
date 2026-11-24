@@ -457,6 +457,15 @@ public final class OverlayService extends Service {
     }
 
     private long busySince;
+    private static ItemEvidence catalogCache;
+
+    /** Item database for AI heading correction (loaded once, off the UI thread). */
+    private ItemEvidence catalog() throws java.io.IOException {
+        synchronized (OverlayService.class) {
+            if (catalogCache==null) catalogCache=new ItemEvidence(getAssets().open("itemdb/poe1-330.tsv.gz"));
+            return catalogCache;
+        }
+    }
 
     /** 「查」: always shows a status in the panel, never fails silently. */
     private boolean aiQuick() {
@@ -504,6 +513,7 @@ public final class OverlayService extends Service {
         new Thread(()->{
             String failure=null;
             ClaudeVision.Result result=null;
+            String fixNotes="";
             try {
                 String apiKey=key.read();
                 if (apiKey==null) throw new java.io.IOException("尚未設定 Anthropic 金鑰");
@@ -516,6 +526,12 @@ public final class OverlayService extends Service {
                     result=new ClaudeVision.Result(result.text,result.model,result.inputTokens+cheap.inputTokens,
                         result.outputTokens+cheap.outputTokens,result.millis+cheap.millis);
                 }
+                if (ItemText.looksLikeItem(result.text)) {
+                    StringBuilder notes=new StringBuilder();
+                    String corrected=ClaudeVision.correctHeadings(result.text,catalog(),notes);
+                    result=new ClaudeVision.Result(corrected,result.model,result.inputTokens,result.outputTokens,result.millis);
+                    fixNotes=notes.toString().trim();
+                }
                 if (!ItemText.looksLikeItem(result.text)) failure=result.text.startsWith(ClaudeVision.NO_ITEM)
                     ?"AI 在畫面上找不到物品說明框。請先讓物品說明顯示出來再按。"
                     :"AI 讀出的內容不像物品文字，請再按一次「查」。";
@@ -524,13 +540,14 @@ public final class OverlayService extends Service {
             }
             ClaudeVision.Result done=result;
             String message=failure;
+            String notes=fixNotes;
             ui.post(()->{
                 busy=false;
                 if (destroying) return;
                 if (message!=null) {captureFailed(message);return;}
                 String model=done.model.equals(ClaudeKey.SONNET)?"Sonnet":"Haiku";
-                ItemText.offer(done.text,String.format(java.util.Locale.ROOT,"AI 看圖（%s · %.1f 秒 · 約 NT$%.3f）",
-                    model,done.millis/1000.0,ClaudeVision.costTwd(done)));
+                ItemText.offer(done.text,String.format(java.util.Locale.ROOT,"AI 看圖（%s · %.1f 秒 · 約 NT$%.3f）%s",
+                    model,done.millis/1000.0,ClaudeVision.costTwd(done),notes.isEmpty()?"":" · "+notes));
             });
         },"poe-claude-vision").start();
     }

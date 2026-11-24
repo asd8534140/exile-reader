@@ -27,6 +27,8 @@ final class ClaudeVision {
         +"<名稱>\n<基底（傳奇、稀有才有第二行）>\n--------\n"
         +"之後每個區塊照說明框由上而下的順序，區塊之間用一行 -------- 分隔：屬性（如 格擋率、護甲、等級、品質）、"
         +"需求、固定詞綴（說明框裡第一條分隔線後的隱性詞綴）、詞綴、腐化等。\n"
+        +"需求要寫成多行，例如：\n需求:\n等級: 73\n力量: 76\n敏捷: 44\n智慧: 76\n"
+        +"名稱與基底請照遊戲官方繁體中文名稱逐字抄寫，字形相近的字（例如 獸/獄）要特別小心。\n"
         +"規則：數字、正負號、百分比、小數點完全照圖上；看不到的值不要寫、不要猜（例如沒顯示物品等級就不寫）；"
         +"詞綴每條一行；說明框裡括號內的提示文字和斜體故事文字可省略。\n"
         +"如果畫面上沒有任何物品說明框，只輸出 "+NO_ITEM;
@@ -81,6 +83,27 @@ final class ClaudeVision {
             return new Result(clean(out.toString()),model,usage==null?0:usage.optInt("input_tokens"),
                 usage==null?0:usage.optInt("output_tokens"),android.os.SystemClock.elapsedRealtime()-start);
         } catch (org.json.JSONException bad) {throw new IOException("AI 回應格式錯誤");}
+    }
+
+    /**
+     * Correct the name/base lines of AI output with the item database. Returns the corrected text;
+     * notes (e.g. 「名稱校正 A→B」) are appended to {@code notes}. Package-private for tests.
+     */
+    static String correctHeadings(String text,ItemEvidence catalog,StringBuilder notes) {
+        String[] lines=text.split("\n",-1);
+        int rarity=-1;
+        for (int i=0;i<lines.length;i++) if (lines[i].matches("\\s*(稀有度|Rarity)\\s*[:：].*")) {rarity=i;break;}
+        if (rarity<0 || rarity+1>=lines.length) return text;
+        String kind=lines[rarity].replaceFirst("^.*?[:：]\\s*","").trim();
+        boolean unique=kind.equals("傳奇")||kind.equalsIgnoreCase("Unique");
+        boolean rare=kind.equals("稀有")||kind.equalsIgnoreCase("Rare");
+        if (!unique && !rare) return text;
+        int nameAt=rarity+1, baseAt=rarity+2;
+        if (baseAt>=lines.length || lines[baseAt].trim().startsWith("--")) return text;
+        String[] fixed=catalog.correctHeading(lines[nameAt].trim(),lines[baseAt].trim(),unique);
+        if (unique && !fixed[0].equals(lines[nameAt].trim())) {notes.append("名稱校正 ").append(lines[nameAt].trim()).append("→").append(fixed[0]).append(" ");lines[nameAt]=fixed[0];}
+        if (!fixed[1].equals(lines[baseAt].trim())) {notes.append("基底校正 ").append(lines[baseAt].trim()).append("→").append(fixed[1]).append(" ");lines[baseAt]=fixed[1];}
+        return String.join("\n",lines);
     }
 
     /** Strip code fences the model might add anyway. Package-private for tests. */
