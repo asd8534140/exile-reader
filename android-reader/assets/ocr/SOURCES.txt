@@ -1,0 +1,13 @@
+Tesseract.js and Tesseract.js Core
+https://github.com/naptha/tesseract.js
+https://github.com/naptha/tesseract.js-core
+Apache-2.0. Licensing files accompany the bundled scripts.
+
+Traditional Chinese traineddata
+https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0
+Apache-2.0. The English traineddata is from the Debian Tesseract English language package.
+
+The item index contains item names and equipment categories matched by the PoEDB Unique Item page links.
+https://poedb.tw/tw/Unique_item
+https://poedb.tw/us/Unique_item
+Retrieved November 24, 2026.

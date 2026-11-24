@@ -1,0 +1,448 @@
+package tw.poepocket.reader;
+
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.jsoup.select.Elements;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+
+final class Poedb {
+    static final String ROOT = "https://poedb.tw/tw/";
+    static final String SOURCE = "https://poedb.tw";
+    private static final int MAX_BYTES = 14 * 1024 * 1024;
+    private static final long CACHE_TIME = 45 * 60 * 1000L;
+    static final Entry[] SHORTCUTS = {
+        new Entry("Cluster_Jewel", "星團珠寶", "寶珠基底與詞綴"),
+        new Entry("Betrayal_league", "密教", "藏匿處獎勵"),
+        new Entry("Unique_item", "傳奇裝備", "武器、防具與飾品"),
+        new Entry("Skill_Gems", "技能寶石", "技能與等級數值"),
+        new Entry("Divination_Cards", "命運卡", "獎勵與掉落資訊"),
+        new Entry("Atlas_of_Worlds", "輿圖地圖分佈", "地圖位置、階級與連線"),
+        new Entry("Atlas_passive_skill", "輿圖天賦", "天賦與聯盟機制"),
+    };
+    private static final Entry[] ALIASES = {
+        Entry.topic("Cloak_of_Flame", "烈炎之袍", "傳奇防具", "火衣,火袍,烈焰之袍"),
+        Entry.topic("Cursed_Words", "髒話", "命運卡", "髒話卡,Cursed Words"),
+        Entry.topic("Righteous_Fire", "正義之火", "技能寶石", "正火,RF"),
+        Entry.topic("Mageblood", "魔血", "傳奇飾品", "MB,魔血腰帶"),
+        Entry.topic("Headhunter", "獵首", "傳奇飾品", "HH,獵頭,獵首腰帶"),
+        Entry.topic("Modifiers", "詞綴", "詞綴與品質", "詞墜,詞綴表,詞綴大全,modifiers"),
+        Entry.topic("Sanctum_league", "禁忌聖域", "聯盟機制", "聖域,Sanctum,聖所"),
+        new Entry("Large_Cluster_Jewel", "巨型星團珠寶", "大星團 火焰星團"),
+        new Entry("Medium_Cluster_Jewel", "中型星團珠寶", "中星團"),
+        new Entry("Small_Cluster_Jewel", "小型星團珠寶", "小星團"),
+        new Entry("Betrayal_league", "密教藏匿處獎勵", "西拉克 希拉克 Hillock 調停"),
+        new Entry("Betrayal_Thread", "反叛綢帶", "密教綢帶"),
+        new Entry("Shrines", "神殿", "神殿詞綴 漆黑神殿"),
+        new Entry("Delirium", "譫妄", "譫妄之鏡"),
+    };
+    private static final String[] INDEX = {"Unique_item","Skill_Gems","Support_Gems",
+        "Divination_Cards","Currency","Cluster_Jewel","Transfigured_Gems","Atlas_passive_skill","Maps",
+        "Ascendancy","Modifiers","League","EndGame","Pinnacle_boss"};
+    private static final String[] TYPES = {"傳奇","技能","輔助","命運卡","通貨","星團","變異","輿圖","地圖","昇華","詞綴","聯盟","頭目","巔峰頭目"};
+    private static final Map<String, CachedIndex> INDEX_CACHE = new ConcurrentHashMap<>();
+    private static final Map<String, Page> PAGE_CACHE = new ConcurrentHashMap<>();
+    private static final Executor SUGGESTION_LOADER = Executors.newSingleThreadExecutor();
+    private static long nextSuggestionRefresh;
+
+    static final class Entry {
+        final String slug;
+        final String name;
+        final String category;
+        final String noteId;
+        final String searchableName;
+        final String searchableSlug;
+        final String searchableTags;
+        final String[] exactTags;
+        Entry(String slug, String name, String category) {
+            this(slug,name,category,null,category);
+        }
+        private Entry(String slug, String name, String category, String noteId, String keywords) {
+            this.slug = slug;
+            this.name = name;
+            this.category = category;
+            this.noteId = noteId;
+            searchableName = norm(name);
+            searchableSlug = noteId == null ? norm(slug) : "";
+            searchableTags = norm(keywords);
+            exactTags = Arrays.stream(keywords.split("[,，、;；\n]+")).map(Poedb::norm).toArray(String[]::new);
+        }
+        static Entry local(String id, String title, String keywords) {
+            return new Entry("note:"+id,title,"自訂資料",id,keywords);
+        }
+        static Entry topic(String slug,String title,String category,String aliases) {
+            return new Entry(slug,title,category,null,aliases);
+        }
+    }
+    static final class Section {
+        final String title;
+        final List<String> lines = new ArrayList<>();
+        Section(String title) { this.title = title; }
+    }
+    static final class Page {
+        final Entry entry;
+        final List<String> stats;
+        final List<Section> sections;
+        final List<Entry> links;
+        final long loadedAt = System.currentTimeMillis();
+        Page(Entry entry, List<String> stats, List<Section> sections, List<Entry> links) {
+            this.entry = entry;
+            this.stats = stats;
+            this.sections = sections;
+            this.links = links;
+        }
+    }
+    static final class SearchResults {
+        final List<Entry> entries;
+        final boolean limited;
+        SearchResults(List<Entry> entries, boolean limited) { this.entries = entries; this.limited = limited; }
+    }
+    private static final class CachedIndex {
+        final List<Entry> entries;
+        final long loadedAt = System.currentTimeMillis();
+        CachedIndex(List<Entry> entries) { this.entries = entries; }
+    }
+    private static final class Scored {
+        final int score;
+        final Entry entry;
+        Scored(Entry entry, int score) { this.entry = entry; this.score = score; }
+    }
+
+    static String slugFromLink(String raw, String base) {
+        try {
+            if (raw.isEmpty() || raw.startsWith("#") || raw.length() > 650) return null;
+            URI uri = URI.create(base).resolve(raw);
+            if (!"https".equalsIgnoreCase(uri.getScheme()) || !"poedb.tw".equalsIgnoreCase(uri.getHost())
+                || uri.getPort() != -1 || uri.getRawUserInfo() != null || uri.getRawQuery() != null) return null;
+            String[] path = uri.getPath().split("/");
+            if (path.length != 3 || !Arrays.asList("tw","us","en","cn").contains(path[1])) return null;
+            String slug = path[2];
+            if (slug.isEmpty() || slug.length() > 240 || slug.equals(".") || slug.equals("..")
+                || slug.matches("(?is)^(search|ajax|login|logout|account|markdown_|poe-api|wiki|terms|privacy|trade|forum|cdn).*")
+                || slug.matches("(?s).*[\\\\/?#\\x00-\\x1f].*")) return null;
+            return slug;
+        } catch (IllegalArgumentException | NullPointerException ignored) { return null; }
+    }
+
+    static String canonical(String slug) {
+        try { return ROOT + new URI(null, null, "/" + slug, null).toASCIIString().substring(1); }
+        catch (Exception e) { throw new IllegalArgumentException("條目網址無效",e); }
+    }
+
+    static String norm(String value) {
+        return Normalizer.normalize(ReaderTerms.foldHan(value), Normalizer.Form.NFKC).toLowerCase(Locale.ROOT)
+            .replaceAll("[_\\s'’．·\\-]+", "");
+    }
+
+    static Document fetch(String url) throws IOException {
+        for (int redirect = 0; redirect < 4; redirect++) {
+            URI target = URI.create(url);
+            if (!"https".equals(target.getScheme()) || !"poedb.tw".equals(target.getHost())
+                || target.getPort() != -1 || target.getUserInfo() != null || !target.getPath().startsWith("/tw/")) {
+                throw new IOException("該連結離開了編年史台服資料區。");
+            }
+            HttpURLConnection connection = (HttpURLConnection) target.toURL().openConnection();
+            connection.setConnectTimeout(6000);
+            connection.setReadTimeout(9000);
+            connection.setInstanceFollowRedirects(false);
+            connection.setRequestProperty("Accept", "text/html,application/xhtml+xml");
+            connection.setRequestProperty("Accept-Language", "zh-TW,zh;q=0.9,en;q=0.7");
+            try {
+                int status = connection.getResponseCode();
+                if ("challenge".equalsIgnoreCase(connection.getHeaderField("cf-mitigated"))) {
+                    throw new IOException("編年史目前要求驗證，條目暫時無法載入。");
+                }
+                if (status == 301 || status == 302 || status == 303 || status == 307 || status == 308) {
+                    String next = connection.getHeaderField("Location");
+                    if (next == null) throw new IOException("來源回傳了無效的轉址。");
+                    url = target.resolve(next).toASCIIString();
+                    continue;
+                }
+                if (status == 404) throw new IOException("編年史找不到這個條目。");
+                if (status != 200) throw new IOException("編年史暫時無法讀取（HTTP " + status + "）。");
+                String type = connection.getContentType();
+                if (type == null || !type.toLowerCase(Locale.ROOT).contains("html")) throw new IOException("來源回傳了未知格式。");
+                try (InputStream input = connection.getInputStream();
+                     ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                    byte[] chunk = new byte[16000];
+                    int count;
+                    while ((count = input.read(chunk)) != -1) {
+                        if (output.size() + count > MAX_BYTES) throw new IOException("這個條目資料太多，請查比較精確的頁面。");
+                        output.write(chunk, 0, count);
+                    }
+                    return Jsoup.parse(new String(output.toByteArray(), StandardCharsets.UTF_8), url);
+                }
+            } finally { connection.disconnect(); }
+        }
+        throw new IOException("編年史轉址次數過多。");
+    }
+
+    private static List<Entry> links(Element base, String origin, String category, int limit) {
+        Map<String, Entry> links = new LinkedHashMap<>();
+        for (Element link : base.select("a[href]")) {
+            if (links.size() >= limit) break;
+            if (link.hasClass("nav-link") || link.hasClass("league_bar_icon")) continue;
+            String slug = slugFromLink(link.attr("href"), origin);
+            String name = link.text();
+            if (slug == null || name.length() < 2 || name.length() > 125
+                || name.matches("(?i)^(edit|home|wiki|source|編輯|更多|物品|市集|價格|圖示)$")) continue;
+            links.putIfAbsent(slug, new Entry(slug,name,category));
+        }
+        return new ArrayList<>(links.values());
+    }
+
+    private static List<Entry> index(int type) throws IOException {
+        String key = INDEX[type];
+        CachedIndex existing = INDEX_CACHE.get(key);
+        if (existing != null && System.currentTimeMillis() - existing.loadedAt < CACHE_TIME) return existing.entries;
+        Document doc = fetch(canonical(key));
+        Element body = doc.selectFirst(".page-content");
+        if (body == null) throw new IOException("來源索引暫時無法載入。");
+        body.select("script, footer, nav, iframe").remove();
+        List<Entry> list = links(body, doc.location(), TYPES[type], 4500);
+        if (!list.isEmpty()) INDEX_CACHE.put(key, new CachedIndex(list));
+        return list;
+    }
+
+    private static List<Entry> rank(List<Entry> choices, String term) {
+        String wanted = norm(term);
+        if (wanted.isEmpty()) return new ArrayList<>();
+        Map<String, Scored> unique = new LinkedHashMap<>();
+        for (Entry item : choices) {
+            String name = item.searchableName;
+            String slug = item.searchableSlug;
+            String tags = item.searchableTags;
+            int score = name.equals(wanted) ? 100 : slug.equals(wanted) ? 96 :
+                Arrays.asList(item.exactTags).contains(wanted) ? 92 :
+                name.startsWith(wanted) ? 85 : slug.startsWith(wanted) ? 76 :
+                name.contains(wanted) ? 70 : slug.contains(wanted) ? 61 : tags.contains(wanted) ? 55 : 0;
+            if (score==0 && (ReaderTerms.close(name,wanted) || ReaderTerms.close(slug,wanted))) score=36;
+            if (score == 0) continue;
+            if (item.noteId != null) score += 30;
+            String key = item.slug.toLowerCase(Locale.ROOT);
+            if (!unique.containsKey(key) || unique.get(key).score < score) {
+                unique.put(key,new Scored(item, score));
+            }
+        }
+        List<Scored> sorted = new ArrayList<>(unique.values());
+        sorted.sort(Comparator.<Scored>comparingInt(a -> -a.score).thenComparingInt(a -> a.entry.name.length()));
+        List<Entry> matches = new ArrayList<>();
+        boolean hasExact=!sorted.isEmpty() && ReaderTerms.exact(sorted.get(0).entry,wanted);
+        for (Scored scanned : sorted) {
+            if (matches.size() == 45) break;
+            if (hasExact && scanned.score==(scanned.entry.noteId==null?36:66)) continue;
+            matches.add(scanned.entry);
+        }
+        return matches;
+    }
+
+    static List<Entry> suggestions(String query, List<Entry> personal) {
+        List<Entry> choices = new ArrayList<>(Arrays.asList(ALIASES));
+        choices.addAll(Arrays.asList(PlayerTerms.TOPICS));
+        choices.addAll(BossCatalog.entries());
+        choices.addAll(Arrays.asList(SHORTCUTS));
+        choices.addAll(personal);
+        for (String key : INDEX) {
+            CachedIndex cached=INDEX_CACHE.get(key);
+            if (cached!=null) choices.addAll(cached.entries);
+        }
+        return prioritizeKnown(rank(choices,query),query);
+    }
+
+    static List<Entry> personalMatches(String query, List<Entry> entries) {
+        return rank(entries,query);
+    }
+
+    static List<Entry> localCatalog(String query) {
+        List<Entry> choices=new ArrayList<>(Arrays.asList(ALIASES));
+        choices.addAll(Arrays.asList(PlayerTerms.TOPICS));
+        choices.addAll(Arrays.asList(SHORTCUTS));
+        choices.addAll(BossCatalog.entries());
+        return prioritizeKnown(rank(choices,query),query);
+    }
+
+    private static List<Entry> prioritizeKnown(List<Entry> found,String query) {
+        List<Entry> bosses=BossCatalog.matches(query);
+        if (!bosses.isEmpty()) {
+            found.removeIf(entry->bosses.stream().anyMatch(boss->boss.slug.equals(entry.slug)));
+            found.addAll(0,bosses);
+            return found;
+        }
+        Entry topic=PlayerTerms.resolve(query);
+        if (topic!=null) {
+            found.removeIf(entry->entry.slug.equals(topic.slug));
+            found.add(0,topic);
+        }
+        return found;
+    }
+
+    static String retrievalTerm(String query) {
+        if (!BossCatalog.matches(query).isEmpty()) return query;
+        String normalized=norm(query);
+        List<Entry> known=new ArrayList<>(Arrays.asList(ALIASES));
+        known.addAll(Arrays.asList(SHORTCUTS));
+        for (Entry entry : known) {
+            if (entry.searchableName.length()>=2 && normalized.contains(entry.searchableName)) return entry.name;
+            if (entry.searchableSlug.length()>=4 && normalized.contains(entry.searchableSlug)) return entry.slug;
+            for (String alias : entry.exactTags) {
+                if (alias.length()>=2 && normalized.contains(alias)) return entry.name;
+            }
+        }
+        return query.replaceFirst("^(?:請問|请问|這季|这季|這版|这版|目前|最新)\\s*","")
+            .replaceFirst("(?:要)?(?:在哪裡掉落|在哪里掉落|在哪掉|哪裡掉|哪里掉|怎麼農|怎么农|怎麼取得|怎么取得|是什麼|是什么|值得用嗎|值得用吗)[?？。！!]*$","").trim();
+    }
+
+    static synchronized void refreshSuggestionCatalog(Runnable updated) {
+        long now=System.currentTimeMillis();
+        if (now<nextSuggestionRefresh) return;
+        nextSuggestionRefresh=now+CACHE_TIME;
+        SUGGESTION_LOADER.execute(()->{
+            int failures=0;
+            for (int type : new int[]{0,1,2,3,4,5,6,7,8}) {
+                try {
+                    index(type);
+                    updated.run();
+                } catch (IOException error) {
+                    if (++failures>=2) break;
+                }
+            }
+        });
+    }
+
+    static SearchResults search(String query) throws IOException {
+        Entry topic=PlayerTerms.resolve(query);
+        if (topic!=null) return new SearchResults(suggestions(query,new ArrayList<>()),false);
+        List<Entry> choices = new ArrayList<>(Arrays.asList(ALIASES));
+        choices.addAll(Arrays.asList(SHORTCUTS));
+        List<Entry> quick = rank(choices, query);
+        String wanted = norm(query);
+        if (wanted.isEmpty()) return new SearchResults(new ArrayList<>(),false);
+        for (Entry entry : quick) {
+            if (ReaderTerms.exact(entry,wanted)) {
+                return new SearchResults(quick,false);
+            }
+        }
+        boolean limited = false;
+        try {
+                Document found = fetch(ROOT + "search?q=" + URLEncoder.encode(query,"UTF-8"));
+                String slug = slugFromLink(found.location(),ROOT);
+                if (slug != null) {
+                    Entry direct=new Entry(slug, found.title().split(" - ")[0], "PoEDB");
+                    choices.add(direct);
+                    List<Entry> ranked=rank(choices,query);
+                    ranked.removeIf(entry->entry.slug.equals(direct.slug));
+                    ranked.add(0,direct);
+                    return new SearchResults(ranked,false);
+                }
+                else if (found.selectFirst(".page-content .list-group") != null) {
+                    choices.addAll(links(found.selectFirst(".page-content .list-group"),found.location(),"PoEDB",100));
+                }
+        } catch (IOException ignored) { limited = true; }
+        int[] priority;
+        if (query.matches("(?is).*(頭目|头目|王|boss|uber|guardian|conqueror).*")) priority = new int[]{12,13,8,11,7,0,1,2,3,4,5,6,9,10};
+        else if (query.matches("(?is).*(星團|天賦|輿圖|cluster|atlas).*")) priority = new int[]{5,7,0,1,2,3,4,6,8};
+        else if (query.matches("(?is).*(技能|輔助|寶石|gem|support).*")) priority = new int[]{1,2,6,5,0,3,4,7,8};
+        else if (query.matches("(?is).*(昇華|升華|守藏者|ascendanc).*")) priority = new int[]{9,1,6,5,7,0,2,3,4,8,10,11};
+        else if (query.matches("(?is).*(詞綴|词缀|modifier|affix).*")) priority = new int[]{10,5,0,7,1,2,3,4,6,8,9,11};
+        else if (query.matches("(?is).*(聯盟|联盟|賽季|赛季|league).*")) priority = new int[]{11,12,13,8,7,0,1,2,3,4,5,6,9,10};
+        else priority = new int[]{0,1,2,3,4,5,6,7,8,9,10,11};
+        int bad = 0;
+        for (int i = 0; i < priority.length; i++) {
+            if (Thread.currentThread().isInterrupted()) throw new IOException("查詢已取消。");
+            try { choices.addAll(index(priority[i])); }
+            catch (IOException e) { limited = true; bad++; }
+            List<Entry> matches = rank(choices,query);
+            if (matches.size() >= 8 || (matches.size() > 0 && norm(matches.get(0).name).equals(wanted))) {
+                return new SearchResults(matches,limited);
+            }
+            if (bad >= 2 && choices.size() == ALIASES.length + SHORTCUTS.length) break;
+        }
+        return new SearchResults(rank(choices,query), limited);
+    }
+
+    static Page page(String input) throws IOException {
+        String slug = slugFromLink(input.startsWith("https://") ? input : canonical(input),ROOT);
+        if (slug == null) throw new IOException("請貼上 PoEDB 的 POE1 條目連結。");
+        Page cached = PAGE_CACHE.get(slug);
+        if (cached != null && System.currentTimeMillis() - cached.loadedAt < CACHE_TIME) return cached;
+        Page loaded = parsePage(fetch(canonical(slug)));
+        if (PAGE_CACHE.size() > 30) PAGE_CACHE.clear();
+        PAGE_CACHE.put(slug,loaded);
+        return loaded;
+    }
+
+    static Page parsePage(Document doc) throws IOException {
+        String resolved = slugFromLink(doc.location(),ROOT);
+        Element area = doc.selectFirst(".page-content");
+        if (resolved == null || area == null) throw new IOException("編年史找不到這個公開條目。");
+        area.select("script, style, noscript, template, nav, footer, form, iframe, svg, .version-history").remove();
+        String title = doc.title().split("\\s+(?:-|–|—|\\|)\\s+", 2)[0].trim();
+        if (title.isEmpty()) title = resolved.replace('_',' ');
+        List<String> stats = new ArrayList<>();
+        Element item = area.selectFirst(".newItemPopup");
+        if (item != null) {
+            Element primary = area.selectFirst(".tab-pane.active h3");
+            if (primary != null && !primary.text().isEmpty()) title = primary.text();
+            for (Element stat : item.select(".typeLine,.property,.requirements,.implicitMod,.explicitMod,.enchantMod,.utilityMod,.craftedMod")) {
+                if (stats.size() < 40 && !stat.text().isEmpty() && !stats.contains(stat.text())) stats.add(stat.text());
+            }
+        }
+        Elements panes = area.select(".tab-pane");
+        List<Section> sections = new ArrayList<>();
+        Map<String,String> tabTitles = new LinkedHashMap<>();
+        for (Element tab : area.select(".nav-tabs a[href^=#]")) {
+            tabTitles.put(tab.attr("href").substring(1),tab.text());
+        }
+        if (panes.isEmpty()) addSection(sections,area,"條目資料",title);
+        else {
+            for (Element pane : panes) {
+                if (sections.size() >= 28) break;
+                addSection(sections,pane,tabTitles.getOrDefault(pane.id(),"條目資料"),title);
+            }
+            if (sections.isEmpty()) addSection(sections,area,"條目資料",title);
+        }
+        List<Entry> related = links(area,doc.location(),"",800);
+        related.removeIf(entry -> entry.slug.equalsIgnoreCase(resolved));
+        if (stats.isEmpty() && sections.isEmpty() && related.isEmpty()) {
+            throw new IOException("這個條目目前沒有可讀取的資料。");
+        }
+        return new Page(new Entry(resolved,title,""),stats,sections,related);
+    }
+
+    private static void addSection(List<Section> sections, Element area, String title, String article) {
+        Section section = new Section(title.isEmpty() ? "條目資料" : title);
+        for (Element row : area.select("h2,h3,h4,h5,h6,p,li,tr,dt,dd")) {
+            if (section.lines.size() >= 560) break;
+            if (row.closest("tr") != null && !"tr".equals(row.tagName())) continue;
+            String value = row.text();
+            if ("tr".equals(row.tagName())) {
+                List<String> cells = new ArrayList<>();
+                for (Element cell : row.children()) if (!cell.text().isEmpty()) cells.add(cell.text());
+                value = String.join("  ·  ", cells);
+            }
+            if (value.isEmpty() || value.equals(article) || value.matches("(?i)^(編輯|edit|more\\.\\.|市集)$")) continue;
+            if (value.length() > 1300) value = value.substring(0, 1300) + "…";
+            if (section.lines.isEmpty() || !value.equals(section.lines.get(section.lines.size()-1))) section.lines.add(value);
+        }
+        if (!section.lines.isEmpty()) sections.add(section);
+    }
+
+    private Poedb() {}
+}

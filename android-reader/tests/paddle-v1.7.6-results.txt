@@ -1,0 +1,42 @@
+Model initialization: 557 ms
+/tmp/poesr/original.png 熾炎之使 / 武術長杖 / 傳奇候選 / 未顯示 · OCR 529 ms · database 12 ms · usable true
+  炎之使 [0.986, numeric 1.000]
+  武術長杖 [0.874, numeric 1.000]
+  长杖 [0.760, numeric 1.000]
+  物理窖：72-120 [0.930, numeric 0.981]
+  暴擎率：7.50% [0.981, numeric 0.971]
+  每秒攻聚次数：1.30 [0.903, numeric 0.990]
+  武器距：1.3米 [0.904, numeric 0.914]
+  需求等级62113力量，113智慧 [0.911, numeric 0.616]
+  +259%6法術傷害格描率 [0.768, numeric 0.492]
+  +53%火焰持續售害加成 [0.841, numeric 0.936]
+  增加87%火焰售窖 [0.787, numeric 0.987]
+  modifier +#% Chance to Block Spell Damage ·  · verified=false
+  modifier +#% to Fire Damage over Time Multiplier · +53% · verified=false
+  modifier #% increased Fire Damage · 87% · verified=false
+/tmp/poesr/original.png 熾炎之使 / 武術長杖 / 傳奇候選 / 未顯示 · OCR 492 ms · database 13 ms · usable true
+  炎之使 [0.986, numeric 1.000]
+  武術長杖 [0.874, numeric 1.000]
+  长杖 [0.760, numeric 1.000]
+  物理窖：72-120 [0.930, numeric 0.981]
+  暴擎率：7.50% [0.981, numeric 0.971]
+  每秒攻聚次数：1.30 [0.903, numeric 0.990]
+  武器距：1.3米 [0.904, numeric 0.914]
+  需求等级62113力量，113智慧 [0.911, numeric 0.616]
+  +259%6法術傷害格描率 [0.768, numeric 0.492]
+  +53%火焰持續售害加成 [0.841, numeric 0.936]
+  增加87%火焰售窖 [0.787, numeric 0.987]
+  modifier +#% Chance to Block Spell Damage ·  · verified=false
+  modifier +#% to Fire Damage over Time Multiplier · +53% · verified=false
+  modifier #% increased Fire Damage · 87% · verified=false
+/tmp/poe176/rare.png StormWeaver（原文待確認） / 武術長杖 / 稀有 / 83 · OCR 355 ms · database 4 ms · usable true
+  Rarity: Rare [0.973, numeric 1.000]
+  StormWeaver [0.997, numeric 1.000]
+  Lathi [0.966, numeric 1.000]
+  ItemLevel:83 [0.975, numeric 0.998]
+  87% increased Fire Damage [0.980, numeric 0.831]
+  +25%toFireResistance [0.998, numeric 0.986]
+  32% increased Cast Speed [0.972, numeric 1.000]
+  modifier #% increased Fire Damage ·  · verified=false
+  modifier +#% to Fire Resistance · +25% · verified=false
+  modifier #% increased Cast Speed · 32% · verified=false

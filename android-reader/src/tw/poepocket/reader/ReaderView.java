@@ -1,0 +1,1553 @@
+package tw.poepocket.reader;
+
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.text.InputFilter;
+import android.text.InputType;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.text.TextUtils;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.inputmethod.EditorInfo;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
+final class ReaderView extends LinearLayout {
+    static final int BG = Color.rgb(25,22,19);
+    static final int PANEL = Color.rgb(41,34,27);
+    static final int INK = Color.rgb(247,235,217);
+    static final int MUTED = Color.rgb(200,182,155);
+    static final int GOLD = Color.rgb(232,183,121);
+    static final int LINE = Color.rgb(86,68,51);
+
+    interface InputMode {
+        void enable(EditText input);
+        void disable(EditText input);
+    }
+
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final ExecutorService lookupIo = Executors.newSingleThreadExecutor();
+    private final ExecutorService aiIo = Executors.newFixedThreadPool(2);
+    private final SharedPreferences preferences;
+    private final AiConfig aiConfig;
+    private final PersonalEntries personal;
+    private final boolean compact;
+    private final LinearLayout searchRow;
+    private final EditText query;
+    private final LinearLayout queryBox;
+    private final Button screenshot;
+    private final Button submitButton;
+    private final Button priceButton;
+    private final ScrollView scroll;
+    private final LinearLayout suggestions;
+    private final LinearLayout content;
+    private final InputMode keyboard;
+    private final Runnable updateSuggestions = this::renderSuggestions;
+    private Runnable resizeOverlay;
+    private int overlayHeight = 55;
+    private AtlasData atlas;
+    private AtlasMapView atlasMap;
+    private TextView atlasSelection;
+    private LinearLayout atlasActions;
+    private Runnable atlasBack;
+    private Future<?> pending;
+    private int ticket;
+    private boolean editing;
+    private boolean disposed;
+    private boolean priceMode;
+    private Runnable captureAction;
+    private Runnable snapshotAction;
+    private Runnable reopenSnapshot;
+    private boolean hasSnapshot;
+    private LinearLayout rangeEditor;
+    private String searchKeyword="";
+    private Lookup lookup;
+
+    private static final class Lookup {
+        final String term;
+        final String keyword;
+        final List<Poedb.Entry> local;
+        final int mode;
+        Future<?> poedbRequest;
+        Future<?> aiRequest;
+        Poedb.SearchResults found;
+        AiLookup.Answer answer;
+        String poedbError;
+        String aiError;
+        boolean aiTab;
+        boolean aiPending;
+        LinearLayout panel;
+        Button poedbTab;
+        Button aiTabButton;
+
+        Lookup(String term,String keyword,List<Poedb.Entry> local,int mode) {
+            this.term=term;this.keyword=keyword;this.local=local;this.mode=mode;
+        }
+    }
+
+    ReaderView(Context context, InputMode keyboard) {
+        this(context,keyboard,false);
+    }
+
+    ReaderView(Context context, InputMode keyboard, boolean compact) {
+        super(context);
+        this.keyboard = keyboard;
+        this.compact = compact;
+        preferences = context.getSharedPreferences("reader", Context.MODE_PRIVATE);
+        aiConfig = new AiConfig(context);
+        personal = new PersonalEntries(context);
+        setOrientation(VERTICAL);
+        setBackground(shape(BG,LINE,12));
+        setPadding(dp(compact?6:9),dp(compact?5:7),dp(compact?6:9),dp(compact?5:6));
+
+        searchRow = horizontal();
+        query = new EditText(context) {
+            @Override public boolean onKeyPreIme(int code, KeyEvent event) {
+                if (code == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_UP && editing) {
+                    endInput();
+                    return true;
+                }
+                return super.onKeyPreIme(code,event);
+            }
+        };
+        query.setSingleLine(true);
+        query.setTextSize(15);
+        query.setTextColor(INK);
+        query.setHintTextColor(MUTED);
+        query.setHint(searchHint());
+        query.setInputType(InputType.TYPE_CLASS_TEXT);
+        query.setImeOptions(EditorInfo.IME_ACTION_SEARCH | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        query.setFilters(new InputFilter[]{new InputFilter.LengthFilter(240)});
+        query.setPadding(dp(9),0,dp(2),0);
+        query.setBackgroundColor(Color.TRANSPARENT);
+        query.setFocusableInTouchMode(false);
+        query.setFocusable(false);
+        query.setOnClickListener(view -> beginInput());
+        query.setOnEditorActionListener((view, action, event) -> {
+            if (action != EditorInfo.IME_ACTION_SEARCH) return false;
+            submit();
+            return true;
+        });
+        Button clearQuery=overlayControl("×","清除查詢文字",()->query.setText(""));
+        clearQuery.setVisibility(GONE);
+        query.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence text,int start,int count,int after) {}
+            public void onTextChanged(CharSequence text,int start,int before,int count) {}
+            public void afterTextChanged(Editable text) {
+                clearQuery.setVisibility(text.length()==0?GONE:VISIBLE);
+                if (editing) scheduleSuggestions();
+            }
+        });
+        queryBox=horizontal();
+        queryBox.setBackground(shape(PANEL,LINE,8));
+        queryBox.addView(query,new LayoutParams(0,-1,1));
+        queryBox.addView(clearQuery,new LayoutParams(dp(compact?29:40),-1));
+        searchRow.addView(queryBox,new LayoutParams(0,dp(45),1));
+        screenshot=action("截一張",this::requestSnapshot);
+        screenshot.setVisibility(GONE);
+        searchRow.addView(screenshot,new LayoutParams(0,dp(45),1));
+        submitButton=action(compact?"查":"查詢",this::submit);
+        submitButton.setOnLongClickListener(view->{if (!priceMode) chooseSearchMode(view);return !priceMode;});
+        LayoutParams submitParams = new LayoutParams(dp(compact?36:65),dp(45));
+        submitParams.setMarginStart(dp(compact?3:6));
+        searchRow.addView(submitButton,submitParams);
+        priceButton=action(compact?"價":"查價",this::enterPrice);
+        priceButton.setContentDescription("遊戲內框選查價");
+        priceButton.setPadding(0,0,0,0);
+        LayoutParams pricing=new LayoutParams(dp(compact?33:50),dp(45));
+        pricing.setMarginStart(dp(3));
+        searchRow.addView(priceButton,pricing);
+        setPriceMode(false);
+        addView(searchRow,new LayoutParams(-1,-2));
+
+        scroll = new ScrollView(context);
+        scroll.setFillViewport(false);
+        scroll.setClipToPadding(false);
+        scroll.setPadding(0,dp(compact?2:7),0,0);
+        LinearLayout panels = new LinearLayout(context);
+        panels.setOrientation(VERTICAL);
+        suggestions = new LinearLayout(context);
+        suggestions.setOrientation(VERTICAL);
+        panels.addView(suggestions,new LayoutParams(-1,-2));
+        content = new LinearLayout(context);
+        content.setOrientation(VERTICAL);
+        panels.addView(content,new LayoutParams(-1,-2));
+        scroll.addView(panels,new ScrollView.LayoutParams(-1,-2));
+        addView(scroll,new LayoutParams(-1,0,1));
+        home();
+    }
+
+    private Button maximizeButton;
+    private View resizeHandle;
+
+    void installResizeHandle(View handle) {
+        resizeHandle=handle;
+        LayoutParams params=new LayoutParams(dp(38),dp(24));
+        params.gravity=android.view.Gravity.END;
+        addView(handle,params);
+    }
+
+    void setMaximized(boolean maximized) {
+        if (maximizeButton!=null) {
+            maximizeButton.setText(maximized?"❐":"□");
+            maximizeButton.setContentDescription(maximized?"還原浮窗":"最大化浮窗");
+        }
+        if (resizeHandle!=null) resizeHandle.setVisibility(maximized?GONE:VISIBLE);
+    }
+
+    void installOverlayControls(OnTouchListener drag, Runnable collapse, Runnable close, Runnable resize, Runnable maximize) {
+        Button grip=overlayControl("⠿","拖動浮窗",()->{});
+        grip.setOnTouchListener(drag);
+        searchRow.addView(grip,0,new LayoutParams(dp(31),dp(45)));
+        maximizeButton=overlayControl("□","最大化浮窗",maximize);
+        searchRow.addView(maximizeButton,new LayoutParams(dp(33),dp(45)));
+        searchRow.addView(overlayControl("−","收合浮窗",collapse),new LayoutParams(dp(34),dp(45)));
+        searchRow.addView(overlayControl("×","關閉浮窗",close),new LayoutParams(dp(34),dp(45)));
+        resizeOverlay=resize;
+    }
+
+    private Button overlayControl(String symbol, String description, Runnable run) {
+        Button control=action(symbol,run);
+        control.setContentDescription(description);
+        control.setTextSize(19);
+        control.setPadding(0,0,0,0);
+        control.setBackgroundColor(Color.TRANSPARENT);
+        return control;
+    }
+
+    int overlayHeight() { return dp(overlayHeight); }
+
+    void resetOverlay() {
+        endInput();
+        query.setText("");
+        home();
+    }
+
+    private void syncPanels() {
+        if (!compact) return;
+        boolean hasBody = !editing && content.getChildCount()>0;
+        int count = suggestions.getChildCount();
+        content.setVisibility(hasBody?VISIBLE:GONE);
+        scroll.setVisibility(hasBody || count>0?VISIBLE:GONE);
+        int height = hasBody?315:55+(count==0?0:4+count*43);
+        if (height!=overlayHeight) {
+            overlayHeight=height;
+            if (resizeOverlay!=null) resizeOverlay.run();
+        }
+    }
+
+    int dp(int size) { return Math.round(size * getResources().getDisplayMetrics().density); }
+
+    GradientDrawable shape(int fill, int stroke, int radius) {
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(fill);
+        background.setCornerRadius(dp(radius));
+        if (stroke != Color.TRANSPARENT) background.setStroke(dp(1),stroke);
+        return background;
+    }
+
+    private LinearLayout horizontal() {
+        LinearLayout layout = new LinearLayout(getContext());
+        layout.setOrientation(HORIZONTAL);
+        layout.setGravity(Gravity.CENTER_VERTICAL);
+        return layout;
+    }
+
+    private TextView label(String text, int size, int color, boolean bold) {
+        TextView view = new TextView(getContext());
+        view.setText(text);
+        view.setTextSize(size);
+        view.setTextColor(color);
+        if (bold) view.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        return view;
+    }
+
+    private Button action(String name, Runnable run) {
+        Button button = new Button(getContext());
+        button.setAllCaps(false);
+        button.setText(name);
+        button.setTextSize(13);
+        button.setTextColor(GOLD);
+        button.setPadding(dp(8),0,dp(8),0);
+        button.setMinWidth(0);
+        button.setMinimumWidth(0);
+        button.setMinHeight(0);
+        button.setMinimumHeight(0);
+        button.setBackground(shape(PANEL,LINE,7));
+        button.setOnClickListener(view -> run.run());
+        return button;
+    }
+
+    private void addRow(LinearLayout list, View row) {
+        LayoutParams params = new LayoutParams(-1,-2);
+        params.topMargin = dp(5);
+        list.addView(row,params);
+        if (list==content && list.getChildCount()==1) syncPanels();
+    }
+
+    private View entryRow(Poedb.Entry entry, Runnable open) {
+        LinearLayout row = new LinearLayout(getContext());
+        row.setOrientation(VERTICAL);
+        row.setPadding(dp(10),dp(7),dp(9),dp(7));
+        row.setMinimumHeight(dp(45));
+        row.setBackground(shape(PANEL,LINE,8));
+        row.addView(label(entry.name,15,INK,true));
+        if (!entry.category.isEmpty()) row.addView(label(entry.category,12,MUTED,false));
+        row.setFocusable(true);
+        row.setOnClickListener(view -> open.run());
+        return row;
+    }
+
+    private void clear() {
+        closeRangeEditor();
+        if (atlas!=null) {
+            atlas=null;
+            atlasMap=null;
+            atlasActions=null;
+            atlasSelection=null;
+            atlasBack=null;
+            query.setText("");
+            query.setHint(searchHint());
+        }
+        content.removeAllViews();
+        scroll.scrollTo(0,0);
+        syncPanels();
+    }
+
+    private void resetRequest() {
+        ticket++;
+        if (pending != null) pending.cancel(true);
+        pending = null;
+    }
+
+    private void beginInput() {
+        if (!editing) {
+            editing = true;
+            query.setFocusableInTouchMode(true);
+            query.setFocusable(true);
+            keyboard.enable(query);
+            syncPanels();
+            scheduleSuggestions();
+        }
+    }
+
+    void endInput() {
+        if (!editing) return;
+        editing = false;
+        removeCallbacks(updateSuggestions);
+        suggestions.removeAllViews();
+        keyboard.disable(query);
+        query.clearFocus();
+        query.setFocusableInTouchMode(false);
+        query.setFocusable(false);
+        syncPanels();
+    }
+
+    private void scheduleSuggestions() {
+        removeCallbacks(updateSuggestions);
+        if (priceMode) return;
+        String text=query.getText().toString().trim();
+        if (text.isEmpty() || isArticleLink(text)) {
+            suggestions.removeAllViews();
+            syncPanels();
+            return;
+        }
+        postDelayed(updateSuggestions,120);
+        if (text.length()>=2&&atlas==null) {
+            Poedb.refreshSuggestionCatalog(()->post(()->{if (editing && !disposed) renderSuggestions();}));
+        }
+    }
+
+    private void renderSuggestions() {
+        if (!editing || disposed) return;
+        String term=query.getText().toString().trim();
+        suggestions.removeAllViews();
+        if (!term.isEmpty() && !isArticleLink(term)) {
+            int limit=compact?3:6;
+            if (atlas!=null) {
+                List<AtlasData.Node> matches=atlas.find(term);
+                for(int i=0;i<Math.min(limit,matches.size());i++) {
+                    AtlasData.Node node=matches.get(i);
+                    suggestion(node.name+"  ·  "+node.subtitle(),()->{
+                        endInput();
+                        query.setText(node.name);
+                        focusAtlasNode(node,true);
+                    });
+                }
+                if (!matches.isEmpty()) scroll.scrollTo(0,0);
+                syncPanels();
+                return;
+            }
+            List<Poedb.Entry> personalOptions=personal.searchEntries();
+            personalOptions.addAll(readEntries("recent"));
+            personalOptions.addAll(readEntries("favorites"));
+            List<Poedb.Entry> matches=Poedb.suggestions(term,personalOptions);
+            for (int i=0;i<Math.min(limit,matches.size());i++) {
+                Poedb.Entry item=matches.get(i);
+                suggestion(item.name+(item.noteId==null?"":"  ·  自訂資料"),()->{
+                    endInput();
+                    if (item.noteId!=null) {searchKeyword=term;openEntry(item,this::home);return;}
+                    query.setText(item.name);
+                    find(item.name,term);
+                });
+            }
+            if (!matches.isEmpty()) scroll.scrollTo(0,0);
+        }
+        syncPanels();
+    }
+
+    private void suggestion(String title,Runnable select) {
+        TextView row=label(title,14,INK,false);
+        row.setSingleLine(true);
+        row.setEllipsize(TextUtils.TruncateAt.END);
+        row.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);
+        row.setPadding(dp(9),0,dp(9),0);
+        row.setBackground(shape(PANEL,LINE,7));
+        row.setFocusable(true);
+        row.setOnClickListener(view->select.run());
+        LayoutParams params=new LayoutParams(-1,dp(40));
+        params.topMargin=dp(3);
+        suggestions.addView(row,params);
+    }
+
+    private String searchHint() {return compact?"輸入關鍵字或問題":"中英文關鍵字、問題或 PoEDB 連結";}
+
+    private void home() {
+        resetRequest();
+        cancelLookup();
+        clear();
+        searchKeyword="";
+        setPriceMode(false);
+        if (compact) return;
+        LinearLayout top = horizontal();
+        TextView title = label("最近開過",17,INK,true);
+        top.addView(title,new LayoutParams(0,-2,1));
+        top.addView(action("自訂資料",this::managePersonalEntries),new LayoutParams(dp(83),dp(40)));
+        top.addView(action("收藏",this::favorites),new LayoutParams(dp(62),dp(40)));
+        addRow(content,top);
+        savedRows("recent",this::home);
+    }
+
+    private void submit() {
+        if (priceMode) {returnToDatabase();return;}
+        String term = query.getText().toString().trim();
+        if (term.isEmpty()) { beginInput(); return; }
+        if (ReaderTerms.priceQuestion(term)) {enterPrice();return;}
+        endInput();
+        if (atlas!=null) {searchAtlas(term);return;}
+        if (isArticleLink(term)) {
+            cancelLookup();
+            searchKeyword="";
+            String address = term.replaceFirst("(?i)^https?://","");
+            open("https://" + address,this::home);
+        } else find(term);
+    }
+
+    private boolean isArticleLink(String term) {
+        return term.matches("(?is)^(https?://)?poedb\\.tw/.*");
+    }
+
+    private void find(String term) {find(term,term);}
+
+    private void find(String term,String keyword) {
+        searchKeyword=keyword;
+        resetRequest();
+        cancelLookup();
+        List<Poedb.Entry> local=personal.findEntries(term);
+        local.addAll(Poedb.localCatalog(term));
+        Lookup next=new Lookup(term,keyword,local,searchMode());
+        lookup=next;
+        showLookup(next);
+        boolean exact = local.stream().anyMatch(entry->ReaderTerms.exact(entry,Poedb.norm(term)));
+        if (next.mode!=ReaderTerms.AI && !ReaderTerms.needsAnalysis(term)
+            && !ReaderTerms.needsCurrentSource(term) && (exact || PlayerTerms.resolve(term)!=null)) {
+            next.found=new Poedb.SearchResults(new ArrayList<>(),false);
+            renderLookupTab(next);
+            return;
+        }
+        lookupPoedb(next);
+    }
+
+    private void lookupPoedb(Lookup state) {
+        state.poedbError=null;
+        renderLookupTab(state);
+        state.poedbRequest=lookupIo.submit(()->{
+            try {
+                Poedb.SearchResults found=Poedb.search(Poedb.retrievalTerm(state.term));
+                post(()->{
+                    if (lookup!=state || disposed) return;
+                    state.found=found;
+                    completeFreeSearch(state,found.limited);
+                });
+            } catch (Exception error) {
+                post(()->{
+                    if (lookup!=state || disposed) return;
+                    state.poedbError="編年史目前無法完成查詢。";
+                    completeFreeSearch(state,true);
+                });
+            }
+        });
+    }
+
+    private void completeFreeSearch(Lookup state,boolean limited) {
+        List<Poedb.Entry> found=state.found==null?java.util.Collections.emptyList():state.found.entries;
+        if (state.aiRequest==null && ReaderTerms.shouldAsk(state.mode,aiConfig.enabled(),state.term,state.local,found,limited)) {
+            state.aiTab=true;
+            lookupAi(state);
+        } else renderLookupTab(state);
+    }
+
+    private void lookupAi(Lookup state) {
+        if (state.aiPending || state.answer!=null || ReaderTerms.priceQuestion(state.term)) return;
+        if (!aiConfig.enabled()) {
+            finishAi(state,null,"AI 尚未啟用。請先在主畫面的「AI 設定」確認。");
+            return;
+        }
+        final List<Poedb.Entry> candidates=new ArrayList<>(state.local);
+        if (state.found!=null) candidates.addAll(state.found.entries);
+        final int budget=aiConfig.budget();
+        state.aiPending=true;
+        state.aiError=null;
+        if (state.aiTab) renderLookupTab(state);
+        state.aiRequest=aiIo.submit(()->{
+            AiLookup.Connection connection;
+            try {
+                connection=aiConfig.read();
+            } catch (Exception error) {
+                finishAi(state,null,"請重新儲存 AI 連線設定。");
+                return;
+            }
+            if (connection==null) {
+                finishAi(state,null,"請先在 App 主畫面開啟「AI 設定」。");
+                return;
+            }
+            if (Thread.currentThread().isInterrupted()) return;
+            try {
+                SearchEvidence evidence=SearchEvidence.load(state.term,candidates);
+                if (ReaderTerms.needsCurrentSource(state.term) && !evidence.current()) {
+                    finishAi(state,null,"目前缺少可核對的版本及條目來源，這次未送出付費查詢。");
+                    return;
+                }
+                if (Thread.currentThread().isInterrupted() || !aiConfig.enabled()) return;
+                finishAi(state,AiLookup.search(connection,state.term,evidence,budget),null);
+            } catch (java.net.SocketTimeoutException error) {
+                finishAi(state,null,"AI 連線逾時，請稍後重試。");
+            } catch (Exception error) {
+                finishAi(state,null,error.getClass()==java.io.IOException.class
+                    ?error.getMessage():"AI 連線暫時無法使用。");
+            }
+        });
+    }
+
+    private void finishAi(Lookup state,AiLookup.Answer answer,String error) {
+        post(()->{
+            if (lookup!=state || disposed) return;
+            state.answer=answer;
+            state.aiError=error;
+            state.aiPending=false;
+            if (state.aiTab) renderLookupTab(state);
+        });
+    }
+
+    private void cancelLookup() {
+        if (lookup==null) return;
+        if (lookup.poedbRequest!=null) lookup.poedbRequest.cancel(true);
+        if (lookup.aiRequest!=null) lookup.aiRequest.cancel(true);
+        lookup=null;
+    }
+
+    private void showLookup(Lookup state) {
+        if (lookup!=state) {home();return;}
+        resetRequest();
+        clear();
+        searchKeyword=state.keyword;
+        LinearLayout nav=backBar(this::home);
+        nav.addView(action("收藏清單",this::favorites),new LayoutParams(-2,dp(37)));
+        query.setText(state.term);
+        addRow(content,label(state.term,17,INK,true));
+        LinearLayout tabs=horizontal();
+        state.poedbTab=action("資料",()->selectLookupTab(state,false));
+        state.aiTabButton=action("AI 回答",()->selectLookupTab(state,true));
+        tabs.addView(state.poedbTab,new LayoutParams(0,dp(39),1));
+        LayoutParams second=new LayoutParams(0,dp(39),1);
+        second.setMarginStart(dp(5));
+        tabs.addView(state.aiTabButton,second);
+        Button mode=action(ReaderTerms.MODES[searchMode()]+" ▾",()->{});
+        mode.setOnClickListener(view->chooseSearchMode(view));
+        tabs.addView(mode,new LayoutParams(-2,dp(39)));
+        addRow(content,tabs);
+        state.panel=new LinearLayout(getContext());
+        state.panel.setOrientation(VERTICAL);
+        addRow(content,state.panel);
+        renderLookupTab(state);
+    }
+
+    private void selectLookupTab(Lookup state,boolean ai) {
+        state.aiTab=ai;
+        renderLookupTab(state);
+    }
+
+    private void renderLookupTab(Lookup state) {
+        LinearLayout panel=state.panel;
+        if (panel==null || panel.getParent()!=content) return;
+        Button selected=state.aiTab?state.aiTabButton:state.poedbTab;
+        Button other=state.aiTab?state.poedbTab:state.aiTabButton;
+        selected.setBackground(shape(GOLD,LINE,7));
+        selected.setTextColor(BG);
+        selected.setSelected(true);
+        other.setBackground(shape(PANEL,LINE,7));
+        other.setTextColor(GOLD);
+        other.setSelected(false);
+        panel.removeAllViews();
+        if (state.aiTab) {
+            renderAi(state,panel);
+            return;
+        }
+        Runnable back=()->showLookup(state);
+        if (!state.local.isEmpty()) addRow(panel,label("本地資料",13,GOLD,true));
+        for (Poedb.Entry entry : state.local) {
+            addRow(panel,entryRow(entry,()->openEntry(entry,back)));
+        }
+        if (state.poedbError!=null) {
+            addRow(panel,label(state.poedbError,14,MUTED,false));
+            addRow(panel,action("重試編年史",()->lookupPoedb(state)));
+            return;
+        }
+        if (state.found==null) {
+            addRow(panel,label("正在查詢編年史…",14,MUTED,false));
+            return;
+        }
+        if (state.found.limited) addRow(panel,label("部分資料分類暫時無法讀取。",13,MUTED,false));
+        if (state.local.isEmpty() && state.found.entries.isEmpty()) {
+            addRow(panel,label("編年史沒有符合的條目。可切到 AI 回答，或試試更短的關鍵字。",15,MUTED,false));
+        }
+        List<Poedb.Entry> online=new ArrayList<>(state.found.entries);
+        online.removeIf(entry->state.local.stream().anyMatch(local->local.slug.equals(entry.slug)));
+        if (!online.isEmpty()) addRow(panel,label("流亡編年史 PoEDB",13,GOLD,true));
+        for (Poedb.Entry entry : online) {
+            addRow(panel,entryRow(entry,()->openEntry(entry,back)));
+        }
+    }
+
+    private void renderAi(Lookup state,LinearLayout panel) {
+        if (state.answer!=null) {
+            TextView answer=label(state.answer.text,15,INK,false);
+            answer.setLineSpacing(dp(3),1f);
+            addRow(panel,label("AI 分析 · "+state.answer.version+(state.answer.cached?" · 快取":""),
+                13,GOLD,true));
+            addRow(panel,answer);
+            if (!state.answer.sources.isEmpty()) addRow(panel,label("資料來源",14,GOLD,true));
+            for (AiLookup.Source source : state.answer.sources) {
+                String link=source.url.toString();
+                String slug=Poedb.slugFromLink(link,Poedb.ROOT);
+                String caption=source.url.getHost()+(slug==null?"  ·  點一下複製連結":"");
+                addRow(panel,entryRow(new Poedb.Entry("",source.title,caption),()->{
+                    if (slug!=null) {open(slug,()->showLookup(state));return;}
+                    ClipboardManager clipboard=getContext().getSystemService(ClipboardManager.class);
+                    if (clipboard!=null) clipboard.setPrimaryClip(ClipData.newPlainText("AI 資料來源",link));
+                    Toast.makeText(getContext(),"已複製來源網址",Toast.LENGTH_SHORT).show();
+                }));
+            }
+            return;
+        }
+        String detail=state.aiPending?"AI 正在查詢資料…":state.aiError;
+        if (detail==null) detail=aiConfig.enabled()?"可以針對這筆搜尋詢問 AI。":"AI 尚未啟用。";
+        addRow(panel,label(detail,14,MUTED,false));
+        if (state.aiPending) return;
+        if (aiConfig.enabled() && (state.found!=null || state.poedbError!=null)) {
+            addRow(panel,action("詢問 AI",()->lookupAi(state)));
+        }
+        if (!compact) addRow(panel,action("AI 設定",()->getContext().startActivity(
+            new Intent(getContext(),AiSettingsActivity.class))));
+    }
+
+    private int searchMode() {
+        int mode=preferences.getInt("search_mode",ReaderTerms.AUTO);
+        return mode>=0 && mode<ReaderTerms.MODES.length?mode:ReaderTerms.AUTO;
+    }
+
+    private void chooseSearchMode(View anchor) {
+        android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),anchor);
+        for (int i=0;i<ReaderTerms.MODES.length;i++) menu.getMenu().add(0,i,i,ReaderTerms.MODES[i]);
+        menu.getMenu().add(0,10,4,"收藏清單");
+        menu.getMenu().add(0,11,5,"最近開過");
+        menu.setOnMenuItemClickListener(item->{
+            if (item.getItemId()==10) {favorites();return true;}
+            if (item.getItemId()==11) {recentPages();return true;}
+            preferences.edit().putInt("search_mode",item.getItemId()).apply();
+            if (lookup!=null && lookup.panel!=null && lookup.panel.getParent()==content) find(lookup.term,lookup.keyword);
+            else Toast.makeText(getContext(),ReaderTerms.MODES[item.getItemId()],Toast.LENGTH_SHORT).show();
+            return true;
+        });
+        menu.show();
+    }
+
+    private void setPriceMode(boolean enabled) {
+        priceMode=enabled;
+        queryBox.setVisibility(enabled?GONE:VISIBLE);
+        screenshot.setVisibility(enabled?VISIBLE:GONE);
+        submitButton.setText(enabled?(compact?"查":"資料"):(compact?"查":"查詢"));
+        submitButton.setContentDescription(enabled?"切換至資料搜尋":"查詢資料");
+        submitButton.setBackground(shape(enabled?PANEL:GOLD,LINE,7));
+        submitButton.setTextColor(enabled?GOLD:BG);
+        priceButton.setBackground(shape(enabled?GOLD:PANEL,LINE,7));
+        priceButton.setTextColor(enabled?BG:GOLD);
+    }
+
+    void installCapture(Runnable capture,Runnable snapshot,Runnable reopen) {
+        captureAction=capture;
+        snapshotAction=snapshot;
+        reopenSnapshot=reopen;
+    }
+
+    void snapshotAvailable(int width,int height) {
+        hasSnapshot=true;
+        showCaptureStatus("已擷取一張（"+width+" × "+height+"）。可回看截圖並框選辨識。");
+    }
+
+    private void enterPrice() {
+        if (!priceMode) {
+            endInput();
+            String draft=query.getText().toString();
+            resetRequest();
+            clear();
+            query.setText(draft);
+            setPriceMode(true);
+        }
+        showCaptureStatus(snapshotAction==null?"可在首頁設定單張截圖或備用螢幕分享。":
+            "按「截一張」擷取當前畫面，再縮放、框選裝備文字。");
+    }
+
+    private void requestSnapshot() {
+        if (snapshotAction==null) {
+            showCaptureStatus("可在首頁設定單張截圖或備用螢幕分享，再到 GFN 內按浮窗的「價」。");
+        } else snapshotAction.run();
+    }
+
+    private void captureOptions() {
+        if (captureAction==null) return;
+        LinearLayout row=horizontal();
+        row.addView(action("框選",captureAction),new LayoutParams(0,dp(40),1));
+        Button reopen=action("回看截圖",reopenSnapshot);
+        reopen.setEnabled(hasSnapshot);
+        row.addView(reopen,new LayoutParams(0,dp(40),1));
+        addRow(content,row);
+    }
+
+    private void returnToDatabase() {
+        String draft=query.getText().toString();
+        setPriceMode(false);
+        if (lookup!=null) showLookup(lookup);
+        else home();
+        query.setText(draft);
+    }
+
+    void showCaptureStatus(String status) {
+        if (disposed||!priceMode) return;
+        clear();
+        backBar(this::returnToDatabase);
+        addRow(content,label("擷取辨識",18,INK,true));
+        captureOptions();
+        addRow(content,label(status,14,MUTED,false));
+    }
+
+    void showRecognized(ItemEvidence.Result item) {showRecognized(item,"");}
+
+    void showRecognized(ItemEvidence.Result item,String timing) {
+        long renderStart=android.os.SystemClock.elapsedRealtime();
+        if (disposed||!priceMode) return;
+        clear();
+        backBar(this::returnToDatabase);
+        addRow(content,label("裝備辨識",18,INK,true));
+        captureOptions();
+        String identity;
+        if (item.rarity.equals("技能寶石")) {
+            identity="技能寶石 "+item.name+"\n等級 "+item.level+" · 品質 "+item.quality+" · 腐化 "+item.corruption;
+        } else {
+            String name=item.rarity.startsWith("稀有")?"":"名稱 "+(item.name.isEmpty()?"待確認":item.name)+"\n";
+            identity=name+"基底 "+(item.base.isEmpty()?"待確認":item.base)+"\n稀有度 "+item.rarity
+                +"\n物品等級 "+item.level+" · 腐化 "+item.corruption;
+        }
+        addRow(content,label(identity,14,INK,false));
+        if (item.suggestedIdentity) addRow(content,label("依底材、名牌或詞綴找到傳奇候選，請核對。",13,MUTED,false));
+        TextView metrics=label(item.diagnostics,12,MUTED,false);
+        addRow(content,metrics);
+        if (!item.category.isEmpty()||!item.colorHint.isEmpty())
+            addRow(content,label("辨識線索 "+item.category+" "+(item.colorHint.equals("unique")?"橘色名牌":item.colorHint.equals("rare")?"黃色名牌":""),12,MUTED,false));
+        if (!item.candidates.isEmpty() && (item.suggestedIdentity||item.nameRef.isEmpty())) {
+            addRow(content,label("傳奇候選（前 12 項，共 "+item.candidates.size()+" 項）",14,GOLD,false));
+            for (ItemEvidence.Candidate candidate:item.candidates.subList(0,Math.min(12,item.candidates.size()))) {
+                addRow(content,action(candidate.name+" · "+candidate.base+" · "+candidate.score+" 分",
+                    ()->{ItemEvidence.choose(item,candidate);showRecognized(item);}));
+            }
+        }
+        showAffixFilters(item);
+        LinearLayout raw=new LinearLayout(getContext());
+        raw.setOrientation(VERTICAL);
+        raw.addView(label(String.join("\n",item.original),13,MUTED,false));
+        raw.setVisibility(GONE);
+        addRow(content,action("原始 OCR 文字",()->raw.setVisibility(raw.getVisibility()==GONE?VISIBLE:GONE)));
+        addRow(content,raw);
+        metrics.setText(item.diagnostics+(timing.isEmpty()?"":"\n"+timing)
+            +" · 結果建構 "+(android.os.SystemClock.elapsedRealtime()-renderStart)+" ms");
+    }
+
+    private void showAffixFilters(ItemEvidence.Result item) {
+        java.util.Set<ItemEvidence.Affix> merged=new java.util.HashSet<>();
+        if (!item.suggestedIdentity && !item.versionMods.isEmpty()) {
+            if (!item.ordinaryVersion) {
+                addRow(content,action("確認為一般版本並載入詞綴",()->{
+                    item.ordinaryVersion=true;
+                    showRecognized(item);
+                }));
+                addRow(content,label("腐化、特殊或舊版本請保留原圖比對。",12,MUTED,false));
+            } else {
+                addRow(content,action("取消一般版本設定",()->{
+                    item.ordinaryVersion=false;
+                    item.filters.keySet().removeIf(key->key.startsWith("ordinary:"));
+                    showRecognized(item);
+                }));
+                int slot=0;
+                String section="";
+                for (EquipmentHints.Mod mod:item.versionMods) {
+                    String keyId="ordinary:"+slot++;
+                    if (!section.equals(mod.source)) {
+                        section=mod.source;
+                        addRow(content,label(section.equals("special")?"特殊詞綴":sourceLabel(section),12,GOLD,true));
+                    }
+                    ItemEvidence.Affix observed=ItemEvidence.matchVersionMod(item,mod,merged);
+                    if (observed!=null) merged.add(observed);
+                    if (mod.min==null || mod.min.equals(mod.max)) {
+                        addRow(content,label(mod.display(),13,INK,false));
+                    } else {
+                        ItemEvidence.Affix read=observed;
+                        AffixFilter filter=item.filters.computeIfAbsent(keyId,key->new AffixFilter(
+                            mod.ref,mod.label,"一般版本浮動 · "+sourceLabel(mod.source),versionTradeIds(read,mod.source),
+                            java.util.Collections.emptyList(),java.util.Collections.singletonList(new AffixFilter.Band(0,mod.min,mod.max,0))));
+                        showFilter(item,filter,read,java.util.Collections.emptyMap());
+                    }
+                }
+            }
+        }
+        int index=0;
+        for (ItemEvidence.Affix affix:item.affixes) {
+            String key="observed:"+index++;
+            if (merged.contains(affix)||affix.ref.isEmpty()) continue;
+            AffixFilter filter=item.filters.computeIfAbsent(key,ignored->{
+                String only=affix.ids.size()==1?affix.ids.iterator().next():"";
+                AffixFilter result=new AffixFilter(affix.ref,affix.text,affix.category,affix.ids,affix.observed,
+                    affix.bandsById.getOrDefault(only,java.util.Collections.emptyList()));
+                if (item.rarity.equals("稀有") && affix.verifiedIdentity && !affix.outsideDocumentedRoll)
+                    result.defaults(affix.localNumber,item.itemLevel());
+                return result;
+            });
+            showFilter(item,filter,affix,affix.bandsById);
+        }
+    }
+
+    private java.util.Set<String> versionTradeIds(ItemEvidence.Affix observed,String source) {
+        java.util.Set<String> result=new java.util.LinkedHashSet<>();
+        if (observed!=null) for (String id:observed.ids) {
+            if (source.isEmpty() || id.startsWith(source+".")) result.add(id);
+        }
+        return result;
+    }
+
+    private String sourceLabel(String id) {
+        switch (id.split("\\.",2)[0]) {
+            case "explicit": return "顯性";
+            case "implicit": return "隱性";
+            case "crafted": return "工藝";
+            case "fractured": return "破裂";
+            case "enchant": return "附魔";
+            default: return "來源待確認";
+        }
+    }
+
+    private void showFilter(ItemEvidence.Result item,AffixFilter filter,ItemEvidence.Affix observation,
+                            java.util.Map<String,java.util.List<AffixFilter.Band>> sourceBands) {
+        String read=observation==null?"":observation.localNumber;
+        if (read.isEmpty() && observation!=null && observation.verifiedRoll && !observation.observed.isEmpty())
+            read=String.join("、",observation.observed);
+        String source=filter.selectedTradeId.isEmpty()?filter.source:sourceLabel(filter.selectedTradeId);
+        boolean rangeVerified=observation!=null && (observation.verifiedRoll || observation.rangeSupported)
+            && (item.rarity.equals("稀有") && observation.verifiedIdentity
+                || item.ordinaryVersion && filter.source.startsWith("一般版本浮動")
+                    && (observation.verifiedRoll || observation.supportedUnique.equals(item.nameRef)));
+        String observed=read.isEmpty()?"待確認":read+(rangeVerified?"":"？");
+        java.util.List<AffixFilter.Band> possible=filter.matching(read,item.itemLevel());
+        String caption;
+        if (possible.size()==1) caption=possible.get(0).label();
+        else if (possible.size()>1) caption="可能階級（"+possible.size()+"）";
+        else if (filter.bands.size()==1) {
+            AffixFilter.Band band=filter.bands.get(0);
+            caption=band.tier==0?band.min+"～"+band.max:band.label();
+        } else if (!filter.bands.isEmpty()) {
+            int low=Integer.MAX_VALUE,high=Integer.MIN_VALUE;
+        for (AffixFilter.Band band:filter.bands) {low=Math.min(low,band.min);high=Math.max(high,band.max);}
+            caption=low+"～"+high;
+        } else caption="自訂";
+        LinearLayout actions=horizontal();
+        android.widget.CheckBox enabled=new android.widget.CheckBox(getContext());
+        enabled.setContentDescription("篩選 "+filter.label);
+        enabled.setTextColor(INK);
+        enabled.setChecked(filter.enabled);
+        enabled.setOnCheckedChangeListener((view,checked)->{filter.enabled=checked;filter.edited=true;});
+        actions.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        enabled.setPadding(0,0,0,0);
+        actions.addView(enabled,new LayoutParams(dp(30),dp(38)));
+        TextView actual=label(observed,12,rangeVerified?GOLD:MUTED,true);
+        actual.setContentDescription("裝備讀值 "+observed);
+        actual.setMaxWidth(dp(70));
+        actual.setPadding(0,0,dp(5),0);
+        actions.addView(actual,new LayoutParams(-2,-2));
+        TextView name=label(filter.label,13,INK,true);
+        name.setPadding(0,0,dp(4),0);
+        actions.addView(name,new LayoutParams(0,-2,1));
+        LinearLayout editor=new LinearLayout(getContext());
+        editor.setOrientation(VERTICAL);
+        editor.setVisibility(GONE);
+        Button toggle=action(caption,()->editor.setVisibility(editor.getVisibility()==GONE?VISIBLE:GONE));
+        toggle.setTextSize(12);
+        toggle.setPadding(dp(4),0,dp(4),0);
+        toggle.setMaxWidth(dp(104));
+        toggle.setContentDescription("展開搜尋區間 "+caption);
+        actions.addView(toggle,new LayoutParams(-2,dp(38)));
+        addRow(content,actions);
+        editor.addView(label("裝備讀值 "+observed+" · "+source,12,MUTED,false));
+        if (!possible.isEmpty()) {
+            java.util.List<String> labels=new java.util.ArrayList<>();
+            for (AffixFilter.Band band:possible) labels.add(band.label());
+            editor.addView(label("依讀值可能為 "+String.join("、",labels),12,MUTED,false));
+        }
+        if (filter.tradeIds.size()>1) for (String id:filter.tradeIds) {
+            editor.addView(action("詞綴來源 "+sourceLabel(id)+" · "+id,()->{
+                filter.selectSource(id,sourceBands.getOrDefault(id,java.util.Collections.emptyList()));
+                showRecognized(item);
+            }));
+        }
+        if (!filter.bands.isEmpty() && filter.values.size()==1) {
+            editor.addView(action(filter.bands.size()==1?"完整合法區間":"涵蓋所有已知區間",()->{
+                int low=filter.bands.stream().mapToInt(b->b.min).min().orElseThrow();
+                int high=filter.bands.stream().mapToInt(b->b.max).max().orElseThrow();
+                filter.values.get(0).min=Integer.toString(low);
+                filter.values.get(0).max=Integer.toString(high);
+                filter.edited=true; filter.enabled=true; showRecognized(item);
+            }));
+        }
+        for (AffixFilter.Band band:filter.bands) {
+            editor.addView(action("搜尋 "+band.label(),()->{filter.select(band);showRecognized(item);}));
+        }
+        for (int i=0;i<filter.values.size();i++) {
+            ItemReadout.Range range=filter.values.get(i);
+            LinearLayout bounds=horizontal();
+            bounds.addView(label(filter.values.size()==1?"搜尋":"數值 "+(i+1),12,MUTED,false),new LayoutParams(0,-2,1));
+            Button min=action("最小值"+(range.min.isEmpty()?"": " "+range.min),()->{});
+            Button max=action("最大值"+(range.max.isEmpty()?" 不限":" "+range.max),()->{});
+            min.setOnClickListener(view->editRange(editor,range,0,()->{filter.edited=true;showRecognized(item);}));
+            max.setOnClickListener(view->editRange(editor,range,1,()->{filter.edited=true;showRecognized(item);}));
+            bounds.addView(min,new LayoutParams(0,dp(36),2));
+            bounds.addView(max,new LayoutParams(0,dp(36),2));
+            LinearLayout presets=horizontal();
+            Runnable changed=()->{filter.edited=true;showRecognized(item);};
+            presets.addView(action("精確數值",()->editRange(editor,range,2,changed)),new LayoutParams(0,dp(36),1));
+            presets.addView(action("指定值以上",()->editRange(editor,range,3,changed)),new LayoutParams(0,dp(36),1));
+            editor.addView(presets);
+            editor.addView(bounds);
+        }
+        addRow(content,editor);
+        java.util.List<String> filters=new java.util.ArrayList<>();
+        for (ItemReadout.Range range:filter.values)
+            if (!range.min.isEmpty()||!range.max.isEmpty()) filters.add((range.min.isEmpty()?"不限":range.min)+"～"+(range.max.isEmpty()?"不限":range.max));
+        if (!filters.isEmpty()) addRow(content,label("搜尋設定 "+String.join("、",filters),12,GOLD,false));
+    }
+
+    private void closeRangeEditor() {
+        if (rangeEditor!=null) {
+            android.view.ViewParent parent=rangeEditor.getParent();
+            if (parent instanceof LinearLayout) ((LinearLayout)parent).removeView(rangeEditor);
+            rangeEditor=null;
+        }
+    }
+
+    private void editRange(LinearLayout host,ItemReadout.Range range,int mode,Runnable changed) {
+        closeRangeEditor();
+        rangeEditor=new LinearLayout(getContext());
+        rangeEditor.setOrientation(VERTICAL);
+        StringBuilder input=new StringBuilder(mode==1?range.max:mode==0?range.min:"");
+        TextView preview=label(input.length()==0?"未設定":input.toString(),15,INK,true);
+        rangeEditor.addView(preview,new LayoutParams(-1,-2));
+        for (String keys : new String[]{"789","456","123","-0."}) {
+            LinearLayout digits=horizontal();
+            for (int i=0;i<keys.length();i++) {
+                char key=keys.charAt(i);
+                digits.addView(action(String.valueOf(key),()->{
+                    if (input.length()>=12 || (key=='-'&&input.length()!=0) || (key=='.'&&input.indexOf(".")>=0)) return;
+                    input.append(key);
+                    preview.setText(input.toString());
+                }),new LayoutParams(0,dp(32),1));
+            }
+            rangeEditor.addView(digits,new LayoutParams(-1,-2));
+        }
+        LinearLayout buttons=horizontal();
+        buttons.addView(action("退格",()->{
+            if (input.length()>0) input.setLength(input.length()-1);
+            preview.setText(input.length()==0?"未設定":input.toString());
+        }),new LayoutParams(0,dp(36),1));
+        buttons.addView(action("清除",()->{input.setLength(0);preview.setText("未設定");}),
+            new LayoutParams(0,dp(36),1));
+        buttons.addView(action("套用",()->{
+            String value=input.toString();
+            try {
+                if (!value.isEmpty()) new java.math.BigDecimal(value);
+                String low=mode==1?range.min:value;
+                String high=mode==0?range.max:mode==3?"":value;
+                if (!low.isEmpty()&&!high.isEmpty()
+                    &&new java.math.BigDecimal(low).compareTo(new java.math.BigDecimal(high))>0) {
+                    preview.setText("最小值不能大於最大值");
+                    return;
+                }
+            } catch (NumberFormatException error) {
+                preview.setText("請輸入有效數值");
+                return;
+            }
+            if (mode!=1) range.min=value;
+            if (mode!=0) range.max=mode==3?"":value;
+            closeRangeEditor();
+            changed.run();
+        }),new LayoutParams(0,dp(36),1));
+        rangeEditor.addView(buttons,new LayoutParams(-1,-2));
+        host.addView(rangeEditor,new LayoutParams(-1,-2));
+    }
+
+    void managePersonalEntries() {
+        endInput();
+        resetRequest();
+        clear();
+        backBar(this::home);
+        LinearLayout bar=horizontal();
+        bar.addView(label("自訂資料",18,INK,true),new LayoutParams(0,-2,1));
+        bar.addView(action("新增資料",()->editPersonalEntry(null)),new LayoutParams(dp(87),dp(42)));
+        addRow(content,bar);
+        if (getContext() instanceof Activity) {
+            Button transfer=action("匯入／匯出",()->{});
+            transfer.setOnClickListener(anchor->{
+                android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),anchor);
+                menu.getMenu().add(0,NoteTransfer.IMPORT,0,"匯入 JSON／CSV");
+                menu.getMenu().add(0,NoteTransfer.EXPORT_JSON,1,"匯出 JSON");
+                menu.getMenu().add(0,NoteTransfer.EXPORT_CSV,2,"匯出 CSV");
+                menu.setOnMenuItemClickListener(option->{transferNotes(option.getItemId());return true;});
+                menu.show();
+            });
+            addRow(content,transfer);
+            addRow(content,label("匯入與匯出包含名稱、關鍵字和文字內容。",12,MUTED,false));
+        }
+        List<PersonalEntries.Note> notes=personal.all();
+        if (notes.isEmpty()) {
+            addRow(content,label("加入筆記或表格圖片，就能在搜尋列用名稱找到。",14,MUTED,false));
+        }
+        for (PersonalEntries.Note note : notes) {
+            addRow(content,entryRow(note.entry(),()->showPersonalEntry(note,this::managePersonalEntries)));
+        }
+    }
+
+    private void transferNotes(int request) {
+        boolean csv=request==NoteTransfer.EXPORT_CSV;
+        Intent file;
+        if (request==NoteTransfer.IMPORT) {
+            file=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*");
+        } else {
+            file=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(csv?"text/csv":"application/json")
+                .putExtra(Intent.EXTRA_TITLE,csv?"poe-notes.csv":"poe-notes.json");
+        }
+        file.addCategory(Intent.CATEGORY_OPENABLE);
+        try {((Activity)getContext()).startActivityForResult(file,request);}
+        catch (RuntimeException error) {Toast.makeText(getContext(),"找不到檔案選擇器。",Toast.LENGTH_SHORT).show();}
+    }
+
+    private void editPersonalEntry(String id) {
+        Intent intent=new Intent(getContext(),NoteActivity.class).putExtra(NoteActivity.NOTE_ID,id);
+        ((Activity)getContext()).startActivityForResult(intent,NoteActivity.EDIT_REQUEST);
+    }
+
+    private void openEntry(Poedb.Entry entry,Runnable parent) {
+        if (entry.noteId==null) {
+            Poedb.Entry boss=BossCatalog.entry(entry.slug);
+            if (BossCatalog.encounter(entry.slug)==null && boss!=null) {
+                showBossName(boss,parent);
+            } else open(entry.slug,parent);
+            return;
+        }
+        PersonalEntries.Note note=personal.get(entry.noteId);
+        if (note==null) {
+            parent.run();
+            Toast.makeText(getContext(),"這筆自訂資料已刪除。",Toast.LENGTH_SHORT).show();
+        } else showPersonalEntry(note,parent);
+    }
+
+    private void showPersonalEntry(PersonalEntries.Note note,Runnable parent) {
+        endInput();
+        resetRequest();
+        clear();
+        LinearLayout bar=detailBar(parent,note.entry());
+        if (!compact) bar.addView(action("編輯",()->editPersonalEntry(note.id)),new LayoutParams(dp(65),dp(37)));
+        addRow(content,label(note.title,21,INK,true));
+        if (!note.body.isEmpty()) {
+            TextView body=label(note.body,15,INK,false);
+            if (!compact) body.setTextIsSelectable(true);
+            addRow(content,body);
+        }
+        if (!note.image.isEmpty()) showPersonalImage(note.image);
+    }
+
+    private void showPersonalImage(String image) {
+        TextView status=label("載入圖片…",14,MUTED,false);
+        addRow(content,status);
+        int current=ticket;
+        pending=io.submit(()->{
+            try {
+                android.graphics.Bitmap bitmap=PersonalEntries.image(getContext(),image);
+                post(()->{
+                    if (disposed || current!=ticket) {bitmap.recycle();return;}
+                    status.setText("點圖片放大，再點一次還原");
+                    HorizontalScrollView viewport=new HorizontalScrollView(getContext());
+                    viewport.setFillViewport(true);
+                    ImageView picture=new ImageView(getContext());
+                    picture.setAdjustViewBounds(true);
+                    picture.setContentDescription("自訂圖片，點一下放大或還原");
+                    picture.setImageBitmap(bitmap);
+                    boolean[] zoomed={false};
+                    picture.setOnClickListener(view->{
+                        zoomed[0]=!zoomed[0];
+                        android.view.ViewGroup.LayoutParams size=picture.getLayoutParams();
+                        size.width=Math.max(1,viewport.getWidth())*(zoomed[0]?2:1);
+                        picture.setLayoutParams(size);
+                        if (!zoomed[0]) viewport.scrollTo(0,0);
+                    });
+                    viewport.addView(picture,new HorizontalScrollView.LayoutParams(dp(200),-2));
+                    viewport.addOnLayoutChangeListener((view,l,t,r,b,ol,ot,or,ob)->{
+                        if (r-l<=0 || r-l==or-ol) return;
+                        android.view.ViewGroup.LayoutParams size=picture.getLayoutParams();
+                        size.width=(r-l)*(zoomed[0]?2:1);
+                        picture.setLayoutParams(size);
+                    });
+                    addRow(content,viewport);
+                });
+            } catch (java.io.IOException | SecurityException error) {
+                post(()->{if (!disposed && current==ticket) status.setText("讀不到圖片。請在自訂資料重新選取。");});
+            }
+        });
+    }
+
+    private LinearLayout backBar(Runnable parent) {
+        LinearLayout bar=horizontal();
+        bar.addView(action("返回",parent),new LayoutParams(dp(59),dp(37)));
+        addRow(content,bar);
+        return bar;
+    }
+
+    private LinearLayout detailBar(Runnable parent,Poedb.Entry entry) {
+        String keyword=searchKeyword;
+        Poedb.Entry saved=new Poedb.Entry(entry.slug,entry.name,keyword);
+        remember("recent",saved,12);
+        LinearLayout bar=backBar(parent);
+        bar.addView(new View(getContext()),new LayoutParams(0,1,1));
+        Button save=action(isSaved(entry.slug)?"已收藏":"收藏",()->{});
+        save.setOnClickListener(view->{
+            if (isSaved(entry.slug)) remove("favorites",entry.slug);
+            else remember("favorites",saved,120);
+            save.setText(isSaved(entry.slug)?"已收藏":"收藏");
+        });
+        bar.addView(save,new LayoutParams(dp(62),dp(37)));
+        Button collection=action("收藏清單",this::favorites);
+        LayoutParams collectionSize=new LayoutParams(dp(76),dp(37));
+        collectionSize.setMarginStart(dp(4));
+        bar.addView(collection,collectionSize);
+        return bar;
+    }
+
+    private void showUberExarch(Runnable parent) {
+        endInput();
+        resetRequest();
+        clear();
+        detailBar(parent,BossCatalog.entry(PlayerTerms.UBER_EXARCH));
+        addRow(content,label("Uber 紅王",22,INK,true));
+        addRow(content,label("終極灼烙總督 · Uber Searing Exarch",14,GOLD,false));
+        addRow(content,label("門票：熾熱碎片 ×4\n區域：躁動失智之地，等級 85",16,INK,false));
+        addRow(content,action("在輿圖標出位置",()->openAtlas(()->showUberExarch(parent),PlayerTerms.UBER_AREA)));
+        addRow(content,action("熾熱碎片資料",()->open("Blazing_Fragment",()->showUberExarch(parent))));
+        addRow(content,action("躁動失智之地資料",()->open(PlayerTerms.UBER_AREA,()->showUberExarch(parent))));
+        addRow(content,label("資料來源  PoEDB",12,MUTED,false));
+    }
+
+    private void showBossName(Poedb.Entry entry,Runnable parent) {
+        endInput();
+        resetRequest();
+        clear();
+        detailBar(parent,entry);
+        addRow(content,label(entry.name,21,INK,true));
+        addRow(content,label(entry.category,14,GOLD,false));
+        addRow(content,action("查看頭目資料 · PoEDB",()->open(entry.slug,()->showBossName(entry,parent))));
+    }
+
+    private void showBossEncounter(BossCatalog.Encounter encounter,Runnable parent) {
+        endInput();
+        resetRequest();
+        clear();
+        detailBar(parent,encounter.entry);
+        addRow(content,label(encounter.entry.name,21,INK,true));
+        addRow(content,label(encounter.entry.category,14,GOLD,false));
+        if (encounter.detail!=null) addRow(content,label(encounter.detail,15,INK,false));
+        Runnable back=()->showBossEncounter(encounter,parent);
+        if (encounter.arena!=null && encounter.arena.startsWith("mapname:")) {
+            addRow(content,action("在輿圖標出地圖 · PoEDB",()->openAtlas(back,encounter.arena)));
+            return;
+        }
+        if (encounter.arena!=null) addRow(content,action("查看戰鬥區域 · PoEDB",()->open(encounter.arena,back)));
+        if (encounter.ticket!=null) addRow(content,action("查看門票資料 · PoEDB",()->open(encounter.ticket,back)));
+        addRow(content,action("查看頭目或聯盟資料 · PoEDB",()->open(encounter.source,back)));
+    }
+
+    private void openAtlas(Runnable parent,String selectedSlug) {
+        endInput();
+        resetRequest();
+        int current=ticket;
+        clear();
+        backBar(parent);
+        addRow(content,label("正在讀取輿圖座標與連線…",15,MUTED,false));
+        pending=io.submit(()->{
+            try {
+                AtlasData data=AtlasData.load();
+                post(()->{if (!disposed&&current==ticket) showAtlas(data,parent,selectedSlug);});
+            } catch (Exception error) {
+                post(()->{
+                    if (!disposed&&current==ticket) {
+                        String message=error.getMessage();
+                        failure(message==null?"輿圖目前載入失敗。":message,()->openAtlas(parent,selectedSlug),parent);
+                    }
+                });
+            }
+        });
+    }
+
+    private void showAtlas(AtlasData data,Runnable parent,String selectedSlug) {
+        clear();
+        atlas=data;
+        atlasBack=parent;
+        query.setText("");
+        query.setHint("輸入地圖名或 T3");
+        LinearLayout toolbar=horizontal();
+        toolbar.addView(action("返回",parent),new LayoutParams(dp(53),dp(36)));
+        TextView title=label("  輿圖地圖分佈",16,INK,true);
+        toolbar.addView(title,new LayoutParams(0,-2,1));
+        toolbar.addView(action("全覽",()->{
+            endInput();
+            query.setText("");
+            atlasMap.fit();
+            showAtlasPrompt();
+        }),new LayoutParams(dp(50),dp(36)));
+        addRow(content,toolbar);
+
+        atlasSelection=label("",14,INK,false);
+        addRow(content,atlasSelection);
+        atlasMap=new AtlasMapView(getContext(),data,node->focusAtlasNode(node,false));
+        LayoutParams canvasSize=new LayoutParams(-1,dp(compact?172:340));
+        canvasSize.topMargin=dp(5);
+        content.addView(atlasMap,canvasSize);
+        atlasActions=horizontal();
+        addRow(content,atlasActions);
+        addRow(content,label("白／黃／紅點是地圖階級分組。資料來源  PoEDB",12,MUTED,false));
+
+        showAtlasPrompt();
+        AtlasData.Node chosen=data.bySlug(selectedSlug);
+        if (chosen==null && selectedSlug!=null && selectedSlug.startsWith("mapname:")) {
+            String mapName=selectedSlug.substring("mapname:".length());
+            String key=Poedb.norm(mapName);
+            for (AtlasData.Node node : data.find(mapName)) {
+                if (Poedb.norm(node.name).equals(key)) {chosen=node;break;}
+            }
+            if (chosen==null) atlasSelection.setText("目前輿圖找不到「"+mapName+"」。");
+        }
+        if (chosen!=null) focusAtlasNode(chosen,true);
+    }
+
+    private void showAtlasPrompt() {
+        atlasSelection.setText("點地圖查看 · 雙指縮放 · 拖動平移");
+        atlasActions.removeAllViews();
+    }
+
+    private void searchAtlas(String term) {
+        List<AtlasData.Node> matches=atlas.find(term);
+        if (matches.size()==1 || (!matches.isEmpty()&&matches.get(0).score(Poedb.norm(term),0)==100)) {
+            focusAtlasNode(matches.get(0),true);
+            return;
+        }
+        atlasMap.highlights(matches);
+        atlasActions.removeAllViews();
+        if (matches.isEmpty()) atlasSelection.setText("找不到「"+term+"」，可試地圖全名或 T3。");
+        else atlasSelection.setText("符合 "+matches.size()+" 個地點，金色標記可點選。");
+    }
+
+    private void focusAtlasNode(AtlasData.Node node,boolean zoom) {
+        atlasMap.select(node,zoom);
+        atlasSelection.setText(node.name+" · "+node.subtitle());
+        atlasActions.removeAllViews();
+        Runnable parent=atlasBack;
+        atlasActions.addView(action("地圖條目",()->open(node.slug,()->openAtlas(parent,node.slug))),
+            new LayoutParams(dp(84),dp(36)));
+    }
+
+    private void open(String slug, Runnable parent) {
+        if (PlayerTerms.FIRE_CLUSTER.equals(slug)) {showFireCluster(parent);return;}
+        if (PlayerTerms.ATLAS.equals(slug) || PlayerTerms.ATLAS.equals(Poedb.slugFromLink(slug,Poedb.ROOT))) {
+            openAtlas(parent,null);
+            return;
+        }
+        if (PlayerTerms.UBER_EXARCH.equals(slug)) {
+            showUberExarch(parent);
+            return;
+        }
+        BossCatalog.Encounter encounter=BossCatalog.encounter(slug);
+        if (encounter!=null) {showBossEncounter(encounter,parent);return;}
+        endInput();
+        resetRequest();
+        int current = ticket;
+        clear();
+        backBar(parent);
+        addRow(content,label("正在讀取編年史資料…",15,MUTED,false));
+        pending=io.submit(()->{
+            try {
+                Poedb.Page page=Poedb.page(slug);
+                post(()->{if (!disposed && current==ticket) article(page,parent);});
+            } catch (Exception error) {
+                post(()->{
+                    if (!disposed && current==ticket) {
+                        String helpful=error instanceof java.net.SocketTimeoutException
+                            ? "讀取編年史逾時，請重試。" :
+                            error.getMessage()==null?"這個條目暫時無法讀取。":error.getMessage();
+                        failure(helpful,()->open(slug,parent),parent);
+                    }
+                });
+            }
+        });
+    }
+
+    private void showFireCluster(Runnable parent) {
+        endInput();
+        resetRequest();
+        clear();
+        detailBar(parent,new Poedb.Entry(PlayerTerms.FIRE_CLUSTER,"巨型星團珠寶 · 火焰傷害",""));
+        addRow(content,label("巨型星團珠寶 · 火焰傷害",19,INK,true));
+        addRow(content,label("火焰基底的小型天賦增加 12% 火焰傷害。12 天賦是附加天賦數，核心天賦取決於詞綴與物品等級。",15,INK,false));
+        addRow(content,label("火焰基底的核心天賦範例",14,GOLD,true));
+        addRow(content,action("燃燒閃耀",()->open("Burning_Bright",()->showFireCluster(parent))));
+        addRow(content,action("巨型星團全部詞綴 · PoEDB",()->open("Large_Cluster_Jewel",()->showFireCluster(parent))));
+    }
+
+    private void failure(String detail, Runnable retry, Runnable parent) {
+        clear();
+        backBar(parent);
+        addRow(content,label(detail,15,MUTED,false));
+        LinearLayout bar=horizontal();
+        bar.addView(action("重試",retry),new LayoutParams(dp(70),dp(42)));
+        addRow(content,bar);
+    }
+
+    private void article(Poedb.Page page, Runnable parent) {
+        clear();
+        detailBar(parent,page.entry);
+        addRow(content,label(page.entry.name,21,INK,true));
+        if (!page.stats.isEmpty()) {
+            LinearLayout info=new LinearLayout(getContext());
+            info.setOrientation(VERTICAL);
+            info.setBackground(shape(PANEL,LINE,9));
+            info.setPadding(dp(9),dp(5),dp(9),dp(8));
+            for (String stat : page.stats) addRow(info,label(stat,15,INK,false));
+            addRow(content,info);
+        }
+        if (!page.sections.isEmpty() || !page.links.isEmpty()) {
+            HorizontalScrollView tabScroll=new HorizontalScrollView(getContext());
+            tabScroll.setHorizontalScrollBarEnabled(false);
+            LinearLayout tabs=horizontal();
+            tabScroll.addView(tabs);
+            addRow(content,tabScroll);
+            LinearLayout rows=new LinearLayout(getContext());
+            rows.setOrientation(VERTICAL);
+            addRow(content,rows);
+            List<Button> buttons = new ArrayList<>();
+            for (int i=0; i<page.sections.size(); i++) {
+                Poedb.Section section=page.sections.get(i);
+                int selection=i;
+                Button tab=action(section.title,()->{selectTab(buttons,selection);sectionRows(rows,section,0);});
+                buttons.add(tab);
+            }
+            if (!page.links.isEmpty()) {
+                int selection=buttons.size();
+                buttons.add(action("相關條目",()->{selectTab(buttons,selection);related(rows,page,parent,0);}));
+            }
+            for(Button tab:buttons) {
+                LayoutParams p=new LayoutParams(-2,dp(39));
+                p.setMarginEnd(dp(5));
+                tabs.addView(tab,p);
+            }
+            if (!buttons.isEmpty()) buttons.get(0).performClick();
+        }
+        LinearLayout attribution=horizontal();
+        attribution.addView(label("資料來源  PoEDB",12,MUTED,false),new LayoutParams(0,-2,1));
+        attribution.addView(action("複製連結",()->{
+            ClipboardManager clipboard=(ClipboardManager)getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+            if (clipboard != null) {
+                clipboard.setPrimaryClip(ClipData.newPlainText("PoEDB",Poedb.canonical(page.entry.slug)));
+                Toast.makeText(getContext(),"已複製編年史連結",Toast.LENGTH_SHORT).show();
+            }
+        }),new LayoutParams(dp(87),dp(40)));
+        addRow(content,attribution);
+    }
+
+    private void selectTab(List<Button> buttons, int selection) {
+        for (int i=0; i<buttons.size(); i++) {
+            Button tab=buttons.get(i);
+            tab.setSelected(i==selection);
+            tab.setBackground(shape(PANEL,i==selection?GOLD:LINE,7));
+        }
+    }
+
+    private void sectionRows(LinearLayout list, Poedb.Section section, int offset) {
+        if (offset==0) list.removeAllViews();
+        int end=Math.min(offset+65,section.lines.size());
+        for(int i=offset;i<end;i++) {
+            TextView row=label(section.lines.get(i),14,INK,false);
+            row.setPadding(dp(8),dp(6),dp(8),dp(6));
+            row.setBackground(shape(PANEL,Color.TRANSPARENT,5));
+            addRow(list,row);
+        }
+        if (end<section.lines.size()) more(list,()->sectionRows(list,section,end));
+    }
+
+    private void related(LinearLayout list, Poedb.Page page, Runnable parent, int offset) {
+        if (offset==0) list.removeAllViews();
+        int end=Math.min(offset+55,page.links.size());
+        for(int i=offset;i<end;i++) {
+            Poedb.Entry entry=page.links.get(i);
+            addRow(list,entryRow(entry,()->open(entry.slug,()->article(page,parent))));
+        }
+        if (end<page.links.size()) more(list,()->related(list,page,parent,end));
+    }
+
+    private void more(LinearLayout list, Runnable show) {
+        Button more=action("顯示更多",()->{list.removeViewAt(list.getChildCount()-1);show.run();});
+        addRow(list,more);
+    }
+
+    private void favorites() {
+        endInput();
+        resetRequest();
+        cancelLookup();
+        clear();
+        backBar(this::home);
+        addRow(content,label("收藏",18,INK,true));
+        savedRows("favorites",this::favorites);
+    }
+
+    private void recentPages() {
+        endInput();
+        if (!compact) {home();return;}
+        resetRequest();
+        cancelLookup();
+        clear();
+        backBar(this::home);
+        addRow(content,label("最近開過",18,INK,true));
+        savedRows("recent",this::recentPages);
+    }
+
+    private void savedRows(String key,Runnable parent) {
+        List<Poedb.Entry> items=readEntries(key);
+        if (items.isEmpty()) {
+            String text="favorites".equals(key)?"打開資料頁後按「收藏」，就會顯示在這裡。":"你打開過的資料會顯示在這裡。";
+            addRow(content,label(text,14,MUTED,false));
+        }
+        for (Poedb.Entry entry:items) {
+            String caption=entry.category.isEmpty()?"":"搜尋詞 · "+entry.category;
+            addRow(content,entryRow(new Poedb.Entry(entry.slug,entry.name,caption),()->{
+                searchKeyword=entry.category;
+                if (entry.slug.startsWith("note:")) {
+                    String id=entry.slug.substring(5);
+                    openEntry(Poedb.Entry.local(id,entry.name,""),parent);
+                } else openEntry(entry,parent);
+            }));
+        }
+    }
+
+    private boolean isSaved(String slug) {
+        for(Poedb.Entry entry:readEntries("favorites")) if (entry.slug.equals(slug)) return true;
+        return false;
+    }
+
+    private List<Poedb.Entry> readEntries(String key) {
+        List<Poedb.Entry> items = new ArrayList<>();
+        try {
+            JSONArray values=new JSONArray(preferences.getString(key,"[]"));
+            for(int i=0;i<values.length();i++) {
+                JSONObject value=values.optJSONObject(i);
+                if (value!=null && !value.optString("slug").isEmpty()) {
+                    items.add(new Poedb.Entry(value.optString("slug"),value.optString("name"),value.optString("keyword")));
+                }
+            }
+        } catch (Exception ignored) {}
+        return items;
+    }
+
+    private void remove(String key, String slug) {
+        List<Poedb.Entry> items=readEntries(key);
+        items.removeIf(entry->entry.slug.equals(slug));
+        writeEntries(key,items);
+    }
+
+    private void remember(String key, Poedb.Entry entry, int limit) {
+        List<Poedb.Entry> items=readEntries(key);
+        items.removeIf(saved->saved.slug.equals(entry.slug));
+        items.add(0,entry);
+        writeEntries(key,items.subList(0,Math.min(limit,items.size())));
+    }
+
+    private void writeEntries(String key,List<Poedb.Entry> items) {
+        JSONArray values=new JSONArray();
+        for (Poedb.Entry item:items) {
+            try { values.put(new JSONObject().put("slug",item.slug).put("name",item.name).put("keyword",item.category)); }
+            catch (Exception ignored) {}
+        }
+        preferences.edit().putString(key,values.toString()).apply();
+    }
+
+    void dispose() {
+        disposed=true;
+        endInput();
+        resetRequest();
+        cancelLookup();
+        io.shutdownNow();
+        lookupIo.shutdownNow();
+        aiIo.shutdownNow();
+    }
+}

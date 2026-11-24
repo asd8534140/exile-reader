@@ -1,0 +1,16 @@
+Normalized subset (names, base cross-references, stat text templates and ID metadata) of ExileAppraiser v0.3.13 data/poe1/cmn-Hant and en, tag 9c08051922e538780ddc0099a0374ab4808d36d7.
+https://github.com/Hsiung-Shao/exile-appraiser/tree/v0.3.13/data/poe1
+Includes the upstream MIT attribution. Underlying Path of Exile game data belongs to Grinding Gear Games.
+No icon or art files. This index does not contain complete per-base affix roll ranges or rank tables.
+Documented normal Cloak of Flame rolls used for conservative validation:
+https://www.poewiki.net/wiki/Cloak_of_Flame
+https://poedb.tw/us/Cloak_of_Flame
+
+base-categories.tsv: ExileAppraiser v0.3.13, data/poe1/en/items.ndjson, craftable.category.
+unique-fingerprints.tsv: Path of Building Community pin 0d3691db2f99f415a249d2ea3dc362d8af2b68db, Data/Uniques. The generator retains only matching base names, unambiguous dictionary entries, simple normal/current variants, and separately recorded manual overrides for two items (unique-manual.tsv). Mod lines absent from the bilingual index are omitted by default. PoB copyright notice in LICENSE-PathOfBuilding.txt; no PoB executable, updater or images included.
+https://github.com/PathOfBuildingCommunity/PathOfBuilding/tree/0d3691db2f99f415a249d2ea3dc362d8af2b68db/src/Data/Uniques
+rare-roll-bands.tsv: Path of Building Community dev Data/ModExplicit.lua, single-range stats with an explicit positive category spawn weight and corresponding trade hash. Contextual checks only; the subset does not cover crafted, fractured, influence, all base tags, special sources or all stat groups.
+https://github.com/PathOfBuildingCommunity/PathOfBuilding/blob/dev/src/Data/ModExplicit.lua
+
+gem-catalog.tsv is the GEM name/refName subset of the same ExileAppraiser 3.30 bilingual items index.
+Unique fingerprint files carry separate source labels based on the source PoB Implicits header and modifier metadata.

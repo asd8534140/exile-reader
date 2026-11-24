@@ -1,0 +1,742 @@
+package tw.poepocket.reader;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.PixelFormat;
+import android.graphics.Point;
+import android.graphics.Rect;
+import android.graphics.Typeface;
+import android.hardware.display.DisplayManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.IBinder;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.ResultReceiver;
+import android.provider.Settings;
+import android.util.Log;
+import android.view.Display;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewConfiguration;
+import android.view.WindowInsets;
+import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+public final class OverlayService extends Service {
+    static final String STOP = "tw.poepocket.reader.STOP";
+    static final String RESULT = "tw.poepocket.reader.OVERLAY_RESULT";
+    static final String PROJECTION_GRANT = "tw.poepocket.reader.PROJECTION_GRANT";
+    static final String MESSAGE = "message";
+    static final int STARTED = 1;
+    private static final String TAG = "PoEPocketOverlay";
+    private static final String CHANNEL = "reader_overlay";
+    private static final int NOTICE = 113;
+    private WindowManager manager;
+    private DisplayManager displays;
+    private WindowManager.LayoutParams layout;
+    private LinearLayout root;
+    private Button bubble;
+    private ReaderView reader;
+    private final Handler ui=new Handler(Looper.getMainLooper());
+    private CaptureSession capture;
+    private RegionOverlay selection;
+    private SnapshotOverlay preview;
+    private Bitmap lastSnapshot;
+    private Rect snapshotRegion;
+    private Rect cachedRegion;
+    private String cachedLanguage="";
+    private ItemEvidence.Result cachedRecognition;
+    private long captureStarted, captureMillis;
+    private Rect lastScreen;
+    private int lastRotation;
+    private FrameOcr ocr;
+    private Rect previousRegion;
+    private boolean busy,destroying;
+    private int snapshotRequest;
+    private String unavailable="目前沒有 Android 畫面擷取工作階段。請在進遊戲前從主畫面授權。";
+    private boolean expanded,maximized;
+    private String windowOrientation="";
+    private int preferredWidth,preferredHeight;
+    private boolean typing;
+    private boolean imeVisible;
+    private int beforeKeyboardY;
+    private final Runnable refreshDisplay=this::displayChanged;
+    private final DisplayManager.DisplayListener displayListener=new DisplayManager.DisplayListener() {
+        @Override public void onDisplayAdded(int id) {}
+        @Override public void onDisplayRemoved(int id) {}
+        @Override public void onDisplayChanged(int id) {
+            if (id==Display.DEFAULT_DISPLAY) queueDisplayUpdate();
+        }
+    };
+
+    @Override public IBinder onBind(Intent intent) { return null; }
+
+    @SuppressWarnings("deprecation")
+    @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent == null || STOP.equals(intent.getAction())) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        ResultReceiver callback=intent.getParcelableExtra(RESULT);
+        Intent grant=Build.VERSION.SDK_INT>=33?intent.getParcelableExtra(PROJECTION_GRANT,Intent.class)
+            :intent.getParcelableExtra(PROJECTION_GRANT);
+        String stage="背景服務";
+        try {
+            foreground(grant!=null || captureActive());
+            if (!Settings.canDrawOverlays(this)) {
+                sendResult(callback,0,"系統目前未授予流亡查閱器浮窗權限。");
+                stopSelf();
+                return START_NOT_STICKY;
+            }
+            stage="建立浮窗";
+            if (root == null) showBubble();
+            if (grant!=null) {
+                stage="啟動畫面擷取";
+                if (capture!=null) capture.close();
+                capture=null;
+                try {
+                    capture=new CaptureSession(this,grant,fullScreen(),this::projectionEnded);
+                    previousRegion=null;
+                } catch (RuntimeException error) {
+                    foreground(false);
+                    Log.w(TAG,"Projection start rejected",error);
+                    unavailable="Android 無法啟動畫面擷取（"+error.getClass().getSimpleName()+"）。";
+                    sendResult(callback,0,unavailable);
+                    return START_NOT_STICKY;
+                }
+            }
+            sendResult(callback,STARTED,null);
+        } catch (RuntimeException error) {
+            Log.e(TAG,"Overlay startup failed at " + stage,error);
+            sendResult(callback,0,stage+"失敗（"+error.getClass().getSimpleName()+"）。");
+            stopSelf();
+        }
+        return START_NOT_STICKY;
+    }
+
+    private boolean captureActive() {return capture!=null && capture.active();}
+
+    private void foreground(boolean projection) {
+        Notification notification=createNotification(projection);
+        if (Build.VERSION.SDK_INT>=29) {
+            int type=projection?ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION:0;
+            if (Build.VERSION.SDK_INT>=34) type|=ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE;
+            startForeground(NOTICE,notification,type);
+        } else startForeground(NOTICE,notification);
+    }
+
+    private static void sendResult(ResultReceiver callback, int result, String message) {
+        if (callback == null) return;
+        Bundle details=new Bundle();
+        details.putString(MESSAGE,message);
+        callback.send(result,details);
+    }
+
+    private Notification createNotification(boolean projection) {
+        NotificationManager notifications=getSystemService(NotificationManager.class);
+        NotificationChannel channel=new NotificationChannel(CHANNEL,"流亡浮窗",NotificationManager.IMPORTANCE_LOW);
+        channel.setShowBadge(false);
+        notifications.createNotificationChannel(channel);
+        Intent stop=new Intent(this,OverlayService.class).setAction(STOP);
+        PendingIntent stopAction=PendingIntent.getService(this,1,stop,PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent home=PendingIntent.getActivity(this,2,new Intent(this,MainActivity.class),PendingIntent.FLAG_IMMUTABLE);
+        return new Notification.Builder(this,CHANNEL).setSmallIcon(android.R.drawable.ic_menu_search)
+            .setContentTitle("流亡浮窗啟用中")
+            .setContentText(projection?"框選擷取已授權。只在按下「辨識」時取畫面。":"遊戲上方的「流」可以開啟查詢")
+            .setOngoing(true)
+            .setContentIntent(home)
+            .addAction(new Notification.Action.Builder(null,"關閉浮窗",stopAction).build())
+            .build();
+    }
+
+    private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
+
+    private Button control(String name) {
+        Button control=new Button(root.getContext());
+        control.setAllCaps(false);
+        control.setText(name);
+        control.setTextSize(14);
+        control.setTextColor(ReaderView.GOLD);
+        control.setPadding(0,0,0,0);
+        control.setMinWidth(0);
+        control.setMinimumWidth(0);
+        control.setMinHeight(0);
+        control.setMinimumHeight(0);
+        control.setBackground(reader.shape(ReaderView.PANEL,ReaderView.LINE,8));
+        return control;
+    }
+
+    private void showBubble() {
+        Context windowContext=this;
+        displays=getSystemService(DisplayManager.class);
+        if (Build.VERSION.SDK_INT >= 30) {
+            Display screen=displays.getDisplay(Display.DEFAULT_DISPLAY);
+            if (screen == null || !screen.isValid()) {
+                throw new IllegalStateException("The primary display is unavailable");
+            }
+            windowContext=createDisplayContext(screen)
+                .createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,null);
+        }
+        manager=windowContext.getSystemService(WindowManager.class);
+        root=new LinearLayout(windowContext);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setElevation(dp(8));
+        root.setBackgroundColor(Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= 30) {
+            root.setOnApplyWindowInsetsListener((view,insets)->{
+                boolean showing=insets.isVisible(WindowInsets.Type.ime());
+                if(imeVisible && !showing && typing && reader!=null) reader.post(reader::endInput);
+                imeVisible=showing;
+                return insets;
+            });
+        }
+        reader=new ReaderView(windowContext,new ReaderView.InputMode() {
+            public void enable(EditText input) {
+                beforeKeyboardY=layout.y;
+                typing=true;
+                updateWindow();
+                input.requestFocus();
+                input.postDelayed(()->{
+                    if (typing && expanded && input.isAttachedToWindow()) {
+                        input.getContext().getSystemService(InputMethodManager.class).showSoftInput(input,InputMethodManager.SHOW_IMPLICIT);
+                    }
+                },120);
+            }
+            public void disable(EditText input) {
+                input.getContext().getSystemService(InputMethodManager.class).hideSoftInputFromWindow(input.getWindowToken(),0);
+                typing=false;
+                imeVisible=false;
+                layout.y=beforeKeyboardY;
+                updateWindow();
+            }
+        },true);
+        bubble=control("流");
+        bubble.setTextSize(19);
+        bubble.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        bubble.setContentDescription("開啟流亡查閱浮窗");
+        bubble.setBackground(reader.shape(ReaderView.PANEL,ReaderView.GOLD,24));
+        bubble.setOnClickListener(view->expand(true));
+        bubble.setOnTouchListener(new Drag());
+        root.addView(bubble,new LinearLayout.LayoutParams(-1,-1));
+
+        reader.installOverlayControls(new Drag(),()->expand(false),this::stopSelf,this::updateWindow,this::toggleMaximized);
+        TextView resizeHandle=new TextView(windowContext);
+        resizeHandle.setText("◢");
+        resizeHandle.setTextColor(ReaderView.GOLD);
+        resizeHandle.setGravity(Gravity.END|Gravity.BOTTOM);
+        resizeHandle.setPadding(0,0,dp(5),dp(2));
+        resizeHandle.setContentDescription("拖曳調整浮窗大小");
+        resizeHandle.setOnTouchListener(new Resize());
+        reader.installResizeHandle(resizeHandle);
+        reader.installCapture(this::beginSelection,this::takeSnapshot,this::showSnapshot);
+        reader.setVisibility(View.GONE);
+        root.addView(reader,new LinearLayout.LayoutParams(-1,0,1));
+
+        layout=new WindowManager.LayoutParams(dp(49),dp(49),
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,windowFlags(),PixelFormat.TRANSLUCENT);
+        layout.gravity=Gravity.TOP|Gravity.LEFT;
+        layout.softInputMode=WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
+        layout.setTitle("流亡查閱器");
+        Rect screen=usableArea();
+        layout.x=Math.max(dp(4),screen.width()-dp(60));
+        layout.y=Math.max(dp(4),screen.height()/3);
+        restoreGeometry(screen);
+        manager.addView(root,layout);
+        lastScreen=fullScreen();
+        lastRotation=rotation();
+        displays.registerDisplayListener(displayListener,ui);
+    }
+
+    @SuppressWarnings("deprecation")
+    private Rect fullScreen() {
+        Display screen=displays.getDisplay(Display.DEFAULT_DISPLAY);
+        Point size=new Point();
+        if (screen!=null) screen.getRealSize(size);
+        if (size.x<1 || size.y<1) {
+            if (Build.VERSION.SDK_INT>=30) return new Rect(manager.getMaximumWindowMetrics().getBounds());
+            manager.getDefaultDisplay().getRealSize(size);
+        }
+        return new Rect(0,0,size.x,size.y);
+    }
+
+    private int rotation() {
+        Display screen=displays.getDisplay(Display.DEFAULT_DISPLAY);
+        return screen==null?0:screen.getRotation();
+    }
+
+    private void queueDisplayUpdate() {
+        ui.removeCallbacks(refreshDisplay);
+        ui.postDelayed(refreshDisplay,90);
+    }
+
+    private void displayChanged() {
+        if (destroying || root==null) return;
+        Rect next=fullScreen();
+        int rotation=rotation();
+        if (!next.equals(lastScreen) || rotation!=lastRotation) {
+            lastScreen=next;
+            lastRotation=rotation;
+            previousRegion=null;
+            if (selection!=null) {
+                hideSelection();
+                reader.showCaptureStatus("畫面已轉向。請重新框選。");
+            }
+            if (captureActive()) {
+                try {capture.screenChanged(next);}
+                catch (RuntimeException error) {
+                    reader.showCaptureStatus("擷取畫面尺寸尚未更新。可再按「截一張」試一次。");
+                }
+            }
+        }
+        updateWindow();
+    }
+
+    private void beginSelection() {
+        if (!captureActive()) {takeSnapshot();return;}
+        if (busy || selection!=null) return;
+        reader.endInput();
+        RegionOverlay frame=new RegionOverlay(root.getContext(),previousRegion,()->{
+            hideSelection();
+            reader.showCaptureStatus("已取消，可再次點「框選」。");
+        },this::readSelection);
+        try {
+            root.setVisibility(View.INVISIBLE);
+            manager.addView(frame, fullscreenWindow("遊戲內透明框選"));
+            selection=frame;
+        } catch (RuntimeException error) {
+            root.setVisibility(View.VISIBLE);
+            reader.showCaptureStatus("Android 未能顯示透明框選層（"+error.getClass().getSimpleName()+"）。");
+        }
+    }
+
+    private WindowManager.LayoutParams fullscreenWindow(String title) {
+        WindowManager.LayoutParams placement=new WindowManager.LayoutParams(-1,-1,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT);
+        placement.gravity=Gravity.TOP|Gravity.LEFT;
+        placement.setTitle(title);
+        if (Build.VERSION.SDK_INT>=30) placement.setFitInsetsTypes(0);
+        if (Build.VERSION.SDK_INT>=28) placement.layoutInDisplayCutoutMode=
+            WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        return placement;
+    }
+
+    private void hideSelection() {
+        if (selection!=null) {
+            if (selection.isAttachedToWindow()) manager.removeViewImmediate(selection);
+            selection=null;
+        }
+        if (root!=null) root.setVisibility(View.VISIBLE);
+    }
+
+    private void readSelection(Rect region) {
+        captureStarted=android.os.SystemClock.elapsedRealtime();
+        previousRegion=new Rect(region);
+        hideSelection();
+        captureFrame(region);
+    }
+
+    private void takeSnapshot() {
+        if (busy) return;
+        captureStarted=android.os.SystemClock.elapsedRealtime();
+        reader.endInput();
+        if (CaptureOptions.projection(this)) {captureFrame(null);return;}
+        if (!ScreenshotService.available()) {
+            captureFailed("無障礙截圖未就緒。請在首頁「截圖設定」啟用，或自行選擇備用分享。");
+            return;
+        }
+        busy=true;
+        int request=++snapshotRequest;
+        root.setVisibility(View.INVISIBLE);
+        ui.postDelayed(()->{
+            if (destroying || request!=snapshotRequest) return;
+            int orientation=rotation();
+            Rect bounds=fullScreen();
+            ScreenshotService.capture((frame,error)->{
+                if (destroying || request!=snapshotRequest) {
+                    if (frame!=null) frame.recycle();
+                    return;
+                }
+                snapshotRequest++;
+                if (orientation!=rotation() || !bounds.equals(fullScreen())) {
+                    if (frame!=null) frame.recycle();
+                    captureFailed("截圖時方向或畫面尺寸改變，請再按一次「截一張」。");
+                    return;
+                }
+                if (frame==null) {captureFailed(error);return;}
+                root.setVisibility(View.VISIBLE);
+                acceptSnapshot(frame);
+            });
+        },180);
+        ui.postDelayed(()->{
+            if (destroying || request!=snapshotRequest) return;
+            snapshotRequest++;
+            captureFailed("Android 未在時限內回傳無障礙截圖，可再試一次。");
+        },4500);
+    }
+
+    private void captureFrame(Rect region) {
+        if (!captureActive()) {reader.showCaptureStatus(unavailable);return;}
+        if (busy) return;
+        Rect screen=fullScreen();
+        int lockedRotation=rotation();
+        CaptureSession session=capture;
+        busy=true;
+        root.setVisibility(View.INVISIBLE);
+        // Let both overlay layers leave the compositor before attaching a fresh frame surface.
+        ui.postDelayed(()->{
+            if (destroying) return;
+            Rect currentScreen=fullScreen();
+            if (capture!=session || (region!=null && (!screen.equals(currentScreen)||lockedRotation!=rotation()))) {
+                captureFailed("擷取工作階段或畫面方向已變更，請重新框選。");
+                return;
+            }
+            int frameRotation=rotation();
+            session.capture(region,currentScreen,(crop,error)->{
+                if (destroying) {if (crop!=null) crop.recycle();return;}
+                root.setVisibility(View.VISIBLE);
+                if (error!=null || crop==null) {captureFailed(error);return;}
+                if (frameRotation!=rotation() || !currentScreen.equals(fullScreen())) {
+                    crop.recycle();
+                    captureFailed("取圖時畫面剛轉向。請在方向穩定後再擷取。");
+                    return;
+                }
+                if (region==null) {
+                    acceptSnapshot(crop);
+                } else {
+                    captureMillis=android.os.SystemClock.elapsedRealtime()-captureStarted;
+                    recognize(crop,0,null,"");
+                }
+            });
+        },180);
+    }
+
+    private void acceptSnapshot(Bitmap frame) {
+        busy=false;
+        if (lastSnapshot!=null) lastSnapshot.recycle();
+        lastSnapshot=frame;
+        snapshotRegion=null;
+        cachedRegion=null;
+        cachedRecognition=null;
+        captureMillis=android.os.SystemClock.elapsedRealtime()-captureStarted;
+        reader.snapshotAvailable(frame.getWidth(),frame.getHeight());
+        showSnapshot();
+    }
+
+    private void showSnapshot() {
+        if (lastSnapshot==null || preview!=null || busy) return;
+        SnapshotOverlay viewer=new SnapshotOverlay(root.getContext(),lastSnapshot,snapshotRegion,
+            this::hideSnapshot,this::stopSharing,this::readSnapshot,this::readVisionSnapshot);
+        try {
+            root.setVisibility(View.INVISIBLE);
+            manager.addView(viewer,fullscreenWindow("擷取畫面預覽"));
+            preview=viewer;
+            if (!captureActive()) viewer.hideShareControl();
+        } catch (RuntimeException error) {
+            root.setVisibility(View.VISIBLE);
+            reader.showCaptureStatus("Android 未能顯示截圖預覽（"+error.getClass().getSimpleName()+"）。");
+        }
+    }
+
+    private void hideSnapshot() {
+        if (preview!=null) {
+            if (preview.isAttachedToWindow()) manager.removeViewImmediate(preview);
+            preview=null;
+        }
+        if (root!=null) root.setVisibility(View.VISIBLE);
+    }
+
+    private void readSnapshot(Rect region) {
+        Bitmap frame=lastSnapshot;
+        if (frame==null || busy) return;
+        String language=CaptureOptions.language(this)+":"+CaptureOptions.paddle(this);
+        if (cachedRecognition!=null && region.equals(cachedRegion) && language.equals(cachedLanguage)) {
+            hideSnapshot();
+            reader.showRecognized(cachedRecognition,"重用同張圖與框選，未重跑 OCR。");
+            return;
+        }
+        long cropStarted=android.os.SystemClock.elapsedRealtime();
+        snapshotRegion=new Rect(region);
+        Bitmap crop=Bitmap.createBitmap(frame,region.left,region.top,region.width(),region.height());
+        if (crop==frame) crop=frame.copy(Bitmap.Config.ARGB_8888,false);
+        if (crop==null) {reader.showCaptureStatus("無法複製框選範圍。");return;}
+        hideSnapshot();
+        recognize(crop,android.os.SystemClock.elapsedRealtime()-cropStarted,new Rect(region),language);
+    }
+
+    private void readVisionSnapshot(Rect region) {
+        if (lastSnapshot==null || busy) return;
+        AiConfig config=new AiConfig(this);
+        if (!config.enabled()) {
+            hideSnapshot();
+            reader.showCaptureStatus("請先在首頁開啟 AI 設定並設定付費額度。本機 OCR 可繼續使用。");
+            return;
+        }
+        Bitmap frame=lastSnapshot;
+        if ((long)region.width()*region.height()*10L >= (long)frame.getWidth()*frame.getHeight()*9L) return;
+        Bitmap crop=Bitmap.createBitmap(frame,region.left,region.top,region.width(),region.height());
+        snapshotRegion=new Rect(region);
+        hideSnapshot();
+        busy=true;
+        reader.showCaptureStatus("正在辨識已確認的裝備裁圖…");
+        new Thread(()->{
+            ItemEvidence.Result result=null;
+            String failure=null;
+            try {
+                AiLookup.Connection connection=config.read();
+                if (!config.enabled()||connection==null) throw new java.io.IOException("AI 精準辨識尚未啟用。");
+                result=VisionReadout.read(this,connection,crop,config.budget());
+            } catch (Exception error) {
+                failure=error instanceof java.io.IOException?error.getMessage():"AI 連線或裝備資料驗證失敗。";
+            } finally {crop.recycle();}
+            ItemEvidence.Result verified=result;
+            String message=failure;
+            ui.post(()->{
+                if (destroying) return;
+                busy=false;
+                if (verified==null) captureFailed(message);
+                else reader.showRecognized(verified);
+            });
+        },"poe-item-vision").start();
+    }
+
+    private void recognize(Bitmap crop,long cropped,Rect cacheRegion,String language) {
+        busy=true;
+        reader.showCaptureStatus("已擷取範圍，正在本機辨識文字…");
+        if (ocr==null) ocr=new FrameOcr(root);
+        ocr.read(crop,(lines,failure)->{
+            busy=false;
+            if (failure!=null) captureFailed(failure);
+            else {
+                if (cacheRegion!=null) {
+                    cachedRecognition=lines;
+                    cachedRegion=cacheRegion;
+                    cachedLanguage=language;
+                }
+                reader.showRecognized(lines,"取圖 "+captureMillis+" ms · 獨立裁切 "+cropped+" ms");
+            }
+        });
+    }
+
+    private void stopSharing() {
+        if (capture==null) return;
+        capture.close();
+        projectionEnded();
+    }
+
+    private void captureFailed(String reason) {
+        busy=false;
+        root.setVisibility(View.VISIBLE);
+        reader.showCaptureStatus(reason==null?"Android 沒有回傳可用畫面。":reason);
+    }
+
+    private void projectionEnded() {
+        if (destroying) return;
+        capture=null;
+        previousRegion=null;
+        unavailable="Android 畫面擷取工作階段已結束。需要在進遊戲前重新授權。";
+        try {foreground(false);}
+        catch (RuntimeException ignored) {
+            getSystemService(NotificationManager.class).notify(NOTICE,createNotification(false));
+        }
+        if (preview!=null) preview.sharingEnded();
+        else {
+            hideSelection();
+            if (!busy) reader.showCaptureStatus(lastSnapshot==null?unavailable:"分享已結束。仍可回看截圖並框選。");
+        }
+    }
+
+    private int windowFlags() {
+        int value=WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL;
+        if (!typing) value|=WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+        return value;
+    }
+
+    private Rect usableArea() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            android.view.WindowMetrics metrics=manager.getCurrentWindowMetrics();
+            Rect bounds=new Rect(metrics.getBounds());
+            android.graphics.Insets insets=metrics.getWindowInsets().getInsetsIgnoringVisibility(
+                WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
+            bounds.inset(insets.left,insets.top,insets.right,insets.bottom);
+            return bounds;
+        }
+        android.util.DisplayMetrics metrics=new android.util.DisplayMetrics();
+        manager.getDefaultDisplay().getMetrics(metrics);
+        return new Rect(0,0,metrics.widthPixels,metrics.heightPixels);
+    }
+
+    private void expand(boolean next) {
+        expanded=next;
+        if (!next) {
+            if (maximized) {
+                maximized=false;
+                windowOrientation="";
+                restoreGeometry(usableArea());
+            }
+            reader.resetOverlay();
+        }
+        bubble.setVisibility(next?View.GONE:View.VISIBLE);
+        reader.setVisibility(next?View.VISIBLE:View.GONE);
+        updateWindow();
+    }
+
+    private android.content.SharedPreferences geometryPrefs() {
+        return getSharedPreferences("overlay_geometry",MODE_PRIVATE);
+    }
+
+    private void restoreGeometry(Rect screen) {
+        String direction=screen.width()>screen.height()?"landscape":"portrait";
+        if (direction.equals(windowOrientation)) return;
+        windowOrientation=direction;
+        var prefs=geometryPrefs();
+        preferredWidth=prefs.getInt(direction+".width",0);
+        preferredHeight=prefs.getInt(direction+".height",0);
+        layout.x=prefs.getInt(direction+".x",Math.max(dp(4),screen.width()-dp(60)));
+        layout.y=prefs.getInt(direction+".y",Math.max(dp(4),screen.height()/3));
+        beforeKeyboardY=layout.y;
+        maximized=false;
+        reader.setMaximized(false);
+    }
+
+    private void saveGeometry() {
+        if (maximized || typing || windowOrientation.isEmpty()) return;
+        geometryPrefs().edit().putInt(windowOrientation+".width",preferredWidth)
+            .putInt(windowOrientation+".height",preferredHeight)
+            .putInt(windowOrientation+".x",layout.x).putInt(windowOrientation+".y",layout.y).apply();
+    }
+
+    private void toggleMaximized() {
+        if (!expanded) return;
+        reader.endInput();
+        if (!maximized) {
+            saveGeometry();
+            maximized=true;
+        } else {
+            maximized=false;
+            windowOrientation="";
+            restoreGeometry(usableArea());
+        }
+        reader.setMaximized(maximized);
+        updateWindow();
+    }
+
+    private void updateWindow() {
+        if(root==null||layout==null||!root.isAttachedToWindow()) return;
+        if(!Settings.canDrawOverlays(this)) { stopSelf(); return; }
+        Rect screen=usableArea();
+        restoreGeometry(screen);
+        layout.flags=windowFlags();
+        int availableWidth=Math.max(1,screen.width());
+        int availableHeight=Math.max(1,screen.height()-dp(typing?196:0));
+        layout.width=Math.min(availableWidth,!expanded?dp(49):maximized?availableWidth:
+            preferredWidth>0?preferredWidth:dp(325));
+        layout.height=Math.min(availableHeight,!expanded?dp(49):maximized?availableHeight:
+            preferredHeight>0?preferredHeight:reader.overlayHeight()+dp(24));
+        if (expanded && maximized) {layout.x=0;layout.y=0;}
+        layout.x=Math.max(0,Math.min(layout.x,availableWidth-layout.width));
+        layout.y=Math.max(0,Math.min(layout.y,availableHeight-layout.height));
+        if(typing) layout.y=Math.min(layout.y,dp(8));
+        try { manager.updateViewLayout(root,layout); }
+        catch (IllegalArgumentException | SecurityException ignored) { stopSelf(); }
+    }
+
+    @Override public void onConfigurationChanged(Configuration config) {
+        super.onConfigurationChanged(config);
+        queueDisplayUpdate();
+    }
+
+    private final class Drag implements View.OnTouchListener {
+        private float startX,startY;
+        private int fromX,fromY;
+        private boolean moved;
+        @Override public boolean onTouch(View view,MotionEvent event) {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    startX=event.getRawX();startY=event.getRawY();
+                    fromX=layout.x;fromY=layout.y;moved=false;
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    float dx=event.getRawX()-startX, dy=event.getRawY()-startY;
+                    if(Math.hypot(dx,dy)>ViewConfiguration.get(view.getContext()).getScaledTouchSlop()) moved=true;
+                    if(moved && !maximized) {
+                        layout.x=fromX+Math.round(dx);
+                        layout.y=fromY+Math.round(dy);
+                        updateWindow();
+                    }
+                    return true;
+                case MotionEvent.ACTION_UP:
+                    if(!moved) view.performClick();
+                    else saveGeometry();
+                    return true;
+                case MotionEvent.ACTION_CANCEL:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+    }
+
+    private final class Resize implements View.OnTouchListener {
+        private float x,y;
+        private int width,height;
+        private String direction;
+        @Override public boolean onTouch(View view,MotionEvent event) {
+            if (!expanded || maximized || typing) return false;
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    x=event.getRawX();y=event.getRawY();width=layout.width;height=layout.height;
+                    direction=windowOrientation;
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    if (!windowOrientation.equals(direction)) return true;
+                    Rect screen=usableArea();
+                    preferredWidth=boundedSize(width+Math.round(event.getRawX()-x),dp(260),screen.width()-layout.x);
+                    preferredHeight=boundedSize(height+Math.round(event.getRawY()-y),dp(120),screen.height()-layout.y);
+                    updateWindow();
+                    return true;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    if (windowOrientation.equals(direction)) saveGeometry();
+                    return true;
+                default: return true;
+            }
+        }
+    }
+
+    static int boundedSize(int requested,int minimum,int available) {
+        return Math.max(1,Math.min(available,Math.max(minimum,requested)));
+    }
+
+    @Override public void onDestroy() {
+        destroying=true;
+        ui.removeCallbacksAndMessages(null);
+        if (displays!=null) displays.unregisterDisplayListener(displayListener);
+        hideSelection();
+        hideSnapshot();
+        if (lastSnapshot!=null) {lastSnapshot.recycle();lastSnapshot=null;}
+        if (capture!=null) capture.close();
+        if (ocr!=null) ocr.close();
+        if(reader!=null) reader.dispose();
+        if(root!=null&&root.isAttachedToWindow()) manager.removeViewImmediate(root);
+        root=null;
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        super.onDestroy();
+    }
+}

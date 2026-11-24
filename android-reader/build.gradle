@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application' version '8.7.3'
+}
+
+android {
+    namespace 'tw.poepocket.reader'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'tw.poepocket.reader'
+        minSdk 26
+        targetSdk 34
+        versionCode 19
+        versionName '1.7.9'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src']
+            res.srcDirs = ['res']
+            assets.srcDirs = ['assets']
+        }
+    }
+    packaging {
+        jniLibs.useLegacyPackaging = true
+    }
+}
+
+dependencies {
+    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.20.0'
+    implementation 'org.jsoup:jsoup:1.19.1'
+}
+
+tasks.register('verifyHandoffAssets', Exec) {
+    commandLine 'python3', 'tools/restore-assets.py', '--check'
+}
+tasks.named('preBuild').configure {
+    dependsOn 'verifyHandoffAssets'
+}

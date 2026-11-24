@@ -1,0 +1,16 @@
+{
+  "assets/itemdb/base-categories.tsv": "ead3a5e3d2a924b7dc4634d3da3e1c2d7d90e2b4aaaef87144c3ff2eed201c38",
+  "assets/itemdb/gem-catalog.tsv": "bd082b2abb6f9538a0a68832e090424f8e9324400140ce837c8a1882d8c5b5af",
+  "assets/itemdb/poe1-330.tsv.gz": "a17cede304d2f64cab1a4aac0375be153ad923cf38994aa5eb521bf590952c19",
+  "assets/itemdb/rare-roll-bands.tsv": "ac2e8c397a1d2baaaf720f6d3dade8bced3bbb553fc24d7fc54e75021e26e34f",
+  "assets/itemdb/unique-fingerprints.tsv": "ca2726185bd375b81e34739298bb9eae44662004120134bc017a9b3004226fab",
+  "assets/ocr/chi_tra.traineddata.gz": "7c881d8595de97958c519a762bfcc59970699c94b1c863ef6431631fc3d41479",
+  "assets/ocr/eng.traineddata.gz": "4c2eca50c078bff5714711eec96f229a5ee4d1eeae063bb67409a0e214d6e376",
+  "assets/ocr/tesseract-core-lstm.wasm.js": "eef5f8b2f8e20e150680b20adaec4a60babafee3adbe8a94583c81fee46e8680",
+  "assets/ocr/tesseract.min.js": "000c27d9cd0def655f77b36c72a389c0ab13793aa31cb4d7aab56d09c0afbc7e",
+  "assets/ocr/unique-items.tsv": "4a846f0683b9c1ff9149f743fce845e2ce7bf17afe0d2097b75cd6f7ea907612",
+  "assets/ocr/worker.min.js": "576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d",
+  "assets/ppocr/PP-OCRv6_rec_small.onnx": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884",
+  "assets/ppocr/ch_PP-OCRv4_det_infer.onnx": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9",
+  "assets/ppocr/ch_PP-OCRv4_rec_infer.onnx": "48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b"
+}
