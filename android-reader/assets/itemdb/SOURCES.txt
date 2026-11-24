@@ -14,3 +14,10 @@ https://github.com/PathOfBuildingCommunity/PathOfBuilding/blob/dev/src/Data/ModE
 
 gem-catalog.tsv is the GEM name/refName subset of the same ExileAppraiser 3.30 bilingual items index.
 Unique fingerprint files carry separate source labels based on the source PoB Implicits header and modifier metadata.
+
+v1.8.0 regeneration (the v1.7.9 Lite hand-off omitted these files):
+- base-categories.tsv, gem-catalog.tsv: tools/build_itemdb.py from ExileAppraiser v0.3.13 data/poe1; byte-identical to the v1.7.9 lock.
+- poe1-330.tsv.gz: tools/build_itemdb.py (same source). Reconstructed from the row format read by ItemEvidence.java; not byte-identical to v1.7.9.
+- unique-fingerprints.tsv: tools/build_unique_fingerprints.py with PoB pin 0d3691db Data/Uniques, then unique-manual.tsv overrides (--manual). Not byte-identical to v1.7.9.
+- rare-roll-bands.tsv, tier-ladders.tsv.gz: tools/build_tier_ladders.py from PoB pin 0d3691db Data/ModExplicit.lua + Data/Bases. Natural single-stat prefix/suffix only; tier 1 = highest level mod of a group that can spawn on the base's tag set. Influence, essence, delve, veiled, jewel (ModJewel) and hybrid mods are not ranked.
+https://github.com/PathOfBuildingCommunity/PathOfBuilding/tree/0d3691db2f99f415a249d2ea3dc362d8af2b68db/src/Data

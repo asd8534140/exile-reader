@@ -36,7 +36,17 @@ import java.util.concurrent.Executors;
  * requests go through Java so they are limited to the two official trade hosts.
  */
 final class AppraiserEngine {
-    static final String USER_AGENT="exile-reader/1.8.0 (Android) ExileAppraiser-core/0.3.13";
+    static final String APP_AGENT="exile-reader/1.8.0 ExileAppraiser-core/0.3.13";
+    /** WebView UA + app token, shared by API calls and TradeVerifyActivity so a Cloudflare cookie stays valid. */
+    private static volatile String userAgent=APP_AGENT;
+
+    static String userAgent(Context context) {
+        if (userAgent.equals(APP_AGENT)) {
+            try {userAgent=android.webkit.WebSettings.getDefaultUserAgent(context)+" "+APP_AGENT;}
+            catch (RuntimeException ignored) {}
+        }
+        return userAgent;
+    }
     private static final String HOST="appraiser.poelocal.invalid";
     private static final String PAGE="https://"+HOST+"/index.html";
     private static final String[] TRADE_HOSTS={"www.pathofexile.com","pathofexile.tw"};
@@ -54,7 +64,7 @@ final class AppraiserEngine {
     private long createdAt;
     long readyMillis=-1;
 
-    AppraiserEngine(ViewGroup host) {this.host=host;}
+    AppraiserEngine(ViewGroup host) {this.host=host;userAgent(host.getContext());}
 
     /** Start loading early (first parse of the 2×~5 MB data set happens on the first call). */
     void warmUp() {if (web==null && !closed) create();}
@@ -210,7 +220,7 @@ final class AppraiserEngine {
         connection.setReadTimeout(limit);
         connection.setInstanceFollowRedirects(false);
         connection.setRequestMethod("POST".equals(method)?"POST":"GET");
-        connection.setRequestProperty("User-Agent",USER_AGENT);
+        connection.setRequestProperty("User-Agent",userAgent);
         connection.setRequestProperty("Accept","application/json");
         JSONObject headers=new JSONObject(headersJson==null||headersJson.isEmpty()?"{}":headersJson);
         for (java.util.Iterator<String> keys=headers.keys();keys.hasNext();) {

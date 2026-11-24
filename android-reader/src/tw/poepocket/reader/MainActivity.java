@@ -28,6 +28,12 @@ public final class MainActivity extends Activity {
     private final Handler handler=new Handler(Looper.getMainLooper());
     private int startAttempt;
     private static final int CAPTURE_PERMISSION=549;
+    static final String SHOW_ITEM="tw.poepocket.reader.SHOW_ITEM";
+    private Button steamLaunch;
+    private final ItemText.Listener itemListener=entry->{
+        // Only when the floating reader is closed; otherwise the overlay shows it.
+        if (!OverlayService.running() && reader!=null) reader.showItemText(entry);
+    };
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -76,7 +82,13 @@ public final class MainActivity extends Activity {
         captureLaunch.setAllCaps(false);
         captureLaunch.setText("截圖設定");
         captureLaunch.setOnClickListener(view->showCaptureOptions());
-        screen.addView(captureLaunch,new LinearLayout.LayoutParams(-2,dp(40)));
+        steamLaunch=new Button(this);
+        steamLaunch.setAllCaps(false);
+        steamLaunch.setOnClickListener(view->showSteamOptions());
+        LinearLayout setupRow=new LinearLayout(this);
+        setupRow.addView(captureLaunch,new LinearLayout.LayoutParams(0,dp(40),1));
+        setupRow.addView(steamLaunch,new LinearLayout.LayoutParams(0,dp(40),1));
+        screen.addView(setupRow,new LinearLayout.LayoutParams(-1,-2));
         reader=new ReaderView(this,new ReaderView.InputMode(){
             public void enable(EditText input) {
                 input.requestFocus();
@@ -90,6 +102,9 @@ public final class MainActivity extends Activity {
         screen.setFocusableInTouchMode(true);
         screen.requestFocus();
         setContentView(screen);
+        ItemText.listen(itemListener);
+        if (getIntent()!=null && getIntent().getBooleanExtra(SHOW_ITEM,false) && ItemText.latest()!=null)
+            reader.showItemText(ItemText.latest());
     }
 
     private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
@@ -154,6 +169,8 @@ public final class MainActivity extends Activity {
         boolean allowed=Settings.canDrawOverlays(this);
         permission.setText(allowed?"浮窗權限已開啟":"首次使用請允許「顯示在其他應用程式上層」");
         launch.setText(allowed?"啟動浮窗":"設定浮窗權限");
+        if (steamLaunch!=null) steamLaunch.setText(SteamNotificationListener.granted(this)
+            ?(SteamNotificationListener.enabled(this)?"Steam 接收 · 已就緒":"Steam 接收 · 已暫停"):"Steam 接收 · 未授權");
         if (captureLaunch!=null) captureLaunch.setText(CaptureOptions.projection(this)?"截圖設定 · 備用分享":
             ScreenshotService.available()?"截圖設定 · 單張可用":"截圖設定 · 單張未就緒");
     }
@@ -255,7 +272,54 @@ public final class MainActivity extends Activity {
         }
     }
 
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent!=null && intent.getBooleanExtra(SHOW_ITEM,false) && ItemText.latest()!=null)
+            reader.showItemText(ItemText.latest());
+    }
+
+    private void showSteamOptions() {
+        boolean granted=SteamNotificationListener.granted(this);
+        boolean enabled=SteamNotificationListener.enabled(this);
+        String sender=SteamNotificationListener.sender(this);
+        new android.app.AlertDialog.Builder(this).setTitle("Steam 裝備文字接收")
+            .setItems(new String[]{
+                "通知存取："+(granted?"已授權":"未授權（點此開啟設定）"),
+                "接收："+(enabled?"啟用中（點此暫停）":"已暫停（點此啟用）"),
+                "指定聊天對象："+(sender.isEmpty()?"任何 Steam 聊天":sender),
+                "最近狀態："+SteamNotificationListener.lastStatus(this),
+                "使用步驟"
+            },(dialog,index)->{
+                if (index==0) startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+                else if (index==1) {
+                    SteamNotificationListener.prefs(this).edit().putBoolean("enabled",!enabled).apply();
+                    refreshPermission();
+                } else if (index==2) {
+                    EditText input=new EditText(this);
+                    input.setSingleLine(true);
+                    input.setText(sender);
+                    input.setHint("寄件帳號的 Steam 暱稱（選填）");
+                    new android.app.AlertDialog.Builder(this).setTitle("只接收這位好友的訊息").setView(input)
+                        .setPositiveButton("儲存",(d,w)->{
+                            SteamNotificationListener.prefs(this).edit().putString("sender",input.getText().toString().trim()).apply();
+                            refreshPermission();
+                        }).setNegativeButton("取消",null).show();
+                } else if (index==4) {
+                    new android.app.AlertDialog.Builder(this).setTitle("使用步驟").setMessage(
+                        "1. 手機的 Steam App 登入「接收用」小號，並開啟 Steam 聊天通知。\n"
+                        +"2. 在這裡授權「通知存取」給流亡查閱器。\n"
+                        +"3. 在 GFN 的 POE 內，滑鼠停在裝備上按 Ctrl+Alt+C（含階級與區間）或 Ctrl+C。\n"
+                        +"4. Shift+Tab 開啟 Steam 覆蓋介面，在與小號的聊天視窗貼上（Ctrl+V）並送出。\n"
+                        +"5. 手機收到通知後，浮窗會自動展開並解析、可直接查價。\n\n"
+                        +"若通知內容被截斷，浮窗會提示；請到 Steam App 複製該訊息，再按浮窗「貼上裝備文字」。\n"
+                        +"本功能只讀取 Steam App 的通知內容，不登入 Steam、不保存或上傳訊息。")
+                        .setPositiveButton("知道了",null).show();
+                }
+            }).setNegativeButton("關閉",null).show();
+    }
+
     @Override protected void onDestroy(){
+        ItemText.unlisten(itemListener);
         handler.removeCallbacksAndMessages(null);
         if(reader!=null) reader.dispose();
         super.onDestroy();

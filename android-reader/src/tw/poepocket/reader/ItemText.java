@@ -13,8 +13,9 @@ import java.util.regex.Pattern;
  */
 final class ItemText {
     static final int MAX_LENGTH=20000;
+    /** First item header, even when a chat prefix ("12:00 小號: ") precedes it on the same line. */
     private static final Pattern HEADER=Pattern.compile(
-        "(?m)^\\s*(?:Item Class|物品種類|物品类别|Rarity|稀有度)\\s*[:：]");
+        "(?:Item Class|物品種類|物品类别|Rarity|稀有度)\\s*[:：]");
     private static final Pattern RARITY=Pattern.compile("(?m)^\\s*(?:Rarity|稀有度)\\s*[:：]");
     private static final Pattern SEPARATOR=Pattern.compile("(?m)^\\s*-{6,}\\s*$");
 
@@ -30,7 +31,7 @@ final class ItemText {
     }
 
     private static final List<Listener> listeners=new ArrayList<>();
-    private static final Handler ui=new Handler(Looper.getMainLooper());
+    private static Handler ui;
     private static Entry latest;
 
     private ItemText() {}
@@ -65,6 +66,7 @@ final class ItemText {
     static void offer(String raw,String origin) {
         if (!looksLikeItem(raw)) return;
         Entry entry=new Entry(clean(raw),origin,looksComplete(raw));
+        synchronized (ItemText.class) {if (ui==null) ui=new Handler(Looper.getMainLooper());}
         ui.post(()->{
             latest=entry;
             for (Listener listener:new ArrayList<>(listeners)) listener.received(entry);

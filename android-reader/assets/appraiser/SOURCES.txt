@@ -1,0 +1,9 @@
+ExileAppraiser (流亡鑑價) v0.3.13, MIT — https://github.com/Hsiung-Shao/exile-appraiser
+Tag v0.3.13, commit 9c08051922e538780ddc0099a0374ab4808d36d7.
+
+exile-core.js: esbuild bundle of upstream poe1/src (parser, filter presets, trade query, trade client,
+rate limiter) and core/src (realm, leagues, http), unchanged, plus android-reader/appraiser/src/entry.ts
+(JSON facade). Rebuild: android-reader/appraiser/build-bundle.sh <exile-appraiser checkout after npm ci>.
+data/poe1/: upstream data/poe1/{cmn-Hant,en}/{items,stats}.ndjson + *.index.bin + client_strings.js and
+item-drop.json, copied unchanged. Upstream bundles Awakened PoE Trade (MIT) derived code; see
+ExileAppraiser-LICENSE.txt and ExileAppraiser-NOTICE.md. Path of Exile data belongs to Grinding Gear Games.

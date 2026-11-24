@@ -84,7 +84,19 @@ public final class OverlayService extends Service {
         }
     };
 
+    private static volatile boolean running;
+    private final ItemText.Listener itemListener=this::itemReceived;
+
+    static boolean running() {return running;}
+
     @Override public IBinder onBind(Intent intent) { return null; }
+
+    /** Item text from Steam / share / clipboard: open the panel and appraise it. */
+    private void itemReceived(ItemText.Entry entry) {
+        if (destroying || root==null || reader==null) return;
+        if (!expanded) expand(true);
+        reader.showItemText(entry);
+    }
 
     @SuppressWarnings("deprecation")
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
@@ -244,6 +256,8 @@ public final class OverlayService extends Service {
         resizeHandle.setOnTouchListener(new Resize());
         reader.installResizeHandle(resizeHandle);
         reader.installCapture(this::beginSelection,this::takeSnapshot,this::showSnapshot);
+        running=true;
+        ItemText.listen(itemListener);
         reader.setVisibility(View.GONE);
         root.addView(reader,new LinearLayout.LayoutParams(-1,0,1));
 
@@ -726,6 +740,8 @@ public final class OverlayService extends Service {
 
     @Override public void onDestroy() {
         destroying=true;
+        running=false;
+        ItemText.unlisten(itemListener);
         ui.removeCallbacksAndMessages(null);
         if (displays!=null) displays.unregisterDisplayListener(displayListener);
         hideSelection();

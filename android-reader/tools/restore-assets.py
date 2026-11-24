@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Restore byte-identical v1.7.9 assets from its release source archive."""
+"""Restore byte-identical large assets into a Lite hand-off from the matching full source archive.
+
+Default lock: tools/assets-v1.8.0.lock.json (v1.8.0). Pass --lock tools/assets-v1.7.9.lock.json for v1.7.9.
+"""
 import argparse
 import hashlib
 import json
@@ -8,11 +11,12 @@ import sys
 from zipfile import ZipFile
 
 root = Path(__file__).resolve().parent.parent
-lock = json.loads((root / "tools/assets-v1.7.9.lock.json").read_text())
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("archive", nargs="?", type=Path)
 parser.add_argument("--check", action="store_true", help="Verify the local assets only")
+parser.add_argument("--lock", type=Path, default=root / "tools/assets-v1.8.0.lock.json")
 args = parser.parse_args()
+lock = json.loads(args.lock.read_text())
 
 def matches(data, digest):
     return hashlib.sha256(data).hexdigest() == digest
@@ -24,7 +28,7 @@ def pending():
 missing = pending()
 if missing and not args.check:
     if not args.archive:
-        parser.error("Supply the original POE-Reader-Source-v1.7.9.zip")
+        parser.error("Supply the matching full source ZIP (e.g. POE-Reader-Source-v1.8.0.zip)")
     with ZipFile(args.archive) as source:
         for name, digest in lock.items():
             if not matches(source.read("android-reader/" + name), digest):
@@ -38,4 +42,4 @@ if missing and not args.check:
     missing = pending()
 if missing:
     sys.exit("Missing or mismatched assets:\n" + "\n".join(missing))
-print(f"Verified {len(lock)} v1.7.9 assets")
+print(f"Verified {len(lock)} assets from {args.lock.name}")

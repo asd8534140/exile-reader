@@ -735,6 +735,7 @@ final class ReaderView extends LinearLayout {
             clear();
             query.setText(draft);
             setPriceMode(true);
+            appraiser().warmUp();
         }
         showCaptureStatus(snapshotAction==null?"可在首頁設定單張截圖或備用螢幕分享。":
             "按「截一張」擷取當前畫面，再縮放、框選裝備文字。");
@@ -768,7 +769,10 @@ final class ReaderView extends LinearLayout {
         if (disposed||!priceMode) return;
         clear();
         backBar(this::returnToDatabase);
-        addRow(content,label("擷取辨識",18,INK,true));
+        addRow(content,label("裝備查價",18,INK,true));
+        addRow(content,label("推薦：在 GFN 複製裝備（Ctrl+Alt+C）→ Steam 聊天傳給接收帳號，本機自動解析。",12,MUTED,false));
+        itemTextOptions();
+        addRow(content,label("擷取辨識（備援）",14,INK,true));
         captureOptions();
         addRow(content,label(status,14,MUTED,false));
     }
@@ -982,6 +986,481 @@ final class ReaderView extends LinearLayout {
         for (ItemReadout.Range range:filter.values)
             if (!range.min.isEmpty()||!range.max.isEmpty()) filters.add((range.min.isEmpty()?"不限":range.min)+"～"+(range.max.isEmpty()?"不限":range.max));
         if (!filters.isEmpty()) addRow(content,label("搜尋設定 "+String.join("、",filters),12,GOLD,false));
+    }
+
+    // ---- v1.8.0: raw item text → ExileAppraiser core → editable stat ranges → trade search ----
+
+    private AppraiserEngine appraiser;
+    private TierLadders tierLadders;
+    private Appraisal appraisal;
+    private ItemText.Entry itemEntry;
+    private String appraisalStatus="";
+    private org.json.JSONObject searchResult;
+    private String searchError="";
+    private long parseMillis;
+    private EditText pasteBox;
+
+    private AppraiserEngine appraiser() {
+        if (appraiser==null) appraiser=new AppraiserEngine(this);
+        return appraiser;
+    }
+
+    private String realm() {return CaptureOptions.prefs(getContext()).getString("realm","tw");}
+
+    private String league() {return preferences.getString("trade_league_"+realm(),"");}
+
+    /** Entry point for item text from Steam notifications, Android share, clipboard or paste. */
+    void showItemText(ItemText.Entry entry) {
+        if (disposed || entry==null) return;
+        endInput();
+        if (!priceMode) {
+            resetRequest();
+            clear();
+            setPriceMode(true);
+        }
+        itemEntry=entry;
+        appraisal=null;
+        searchResult=null;
+        searchError="";
+        appraisalStatus="解析中…（首次載入物品資料庫約需數秒）";
+        renderAppraisal();
+        long started=android.os.SystemClock.elapsedRealtime();
+        Runnable parse=()->appraiser().appraise(entry.text,realm(),league().isEmpty()?"Standard":league(),(result,error)->{
+            if (disposed || itemEntry!=entry) return;
+            parseMillis=android.os.SystemClock.elapsedRealtime()-started;
+            if (error!=null) {appraisalStatus="解析失敗："+error;renderAppraisal();return;}
+            if (!result.optBoolean("ok")) {
+                appraisalStatus="流亡鑑價無法解析這段文字："+result.optString("error","未知原因");
+                renderAppraisal();
+                return;
+            }
+            io.execute(()->{
+                try {
+                    if (tierLadders==null) tierLadders=new TierLadders(getContext().getAssets().open("itemdb/tier-ladders.tsv.gz"));
+                } catch (java.io.IOException ignored) {}
+                post(()->{
+                    if (disposed || itemEntry!=entry) return;
+                    try {
+                        appraisal=new Appraisal(result,tierLadders);
+                        appraisalStatus="";
+                    } catch (org.json.JSONException bad) {appraisalStatus="解析結果格式錯誤";}
+                    renderAppraisal();
+                });
+            });
+        });
+        if (league().isEmpty()) refreshLeague(parse); else parse.run();
+    }
+
+    private void refreshLeague(Runnable then) {
+        String forRealm=realm();
+        appraiser().leagues(forRealm,(result,error)->{
+            if (disposed) return;
+            if (error==null && result.optBoolean("ok") && !result.optString("picked").isEmpty()) {
+                preferences.edit().putString("trade_league_"+forRealm,result.optString("picked")).apply();
+                org.json.JSONArray all=result.optJSONArray("leagues");
+                if (all!=null) preferences.edit().putString("trade_leagues_"+forRealm,all.toString()).apply();
+            } else if (league().isEmpty()) {
+                appraisalStatus="無法取得聯盟清單（"+(error==null?result.optString("error"):error)+"），暫用 Standard，可按「聯盟」改選。";
+            }
+            if (then!=null) then.run();
+        });
+    }
+
+    private void itemTextOptions() {
+        LinearLayout row=horizontal();
+        row.addView(action("貼上裝備文字",this::pasteItemText),new LayoutParams(0,dp(40),1));
+        ItemText.Entry latest=ItemText.latest();
+        Button again=action("上次收到",()->showItemText(ItemText.latest()));
+        again.setEnabled(latest!=null);
+        row.addView(again,new LayoutParams(0,dp(40),1));
+        addRow(content,row);
+        boolean granted=SteamNotificationListener.granted(getContext());
+        TextView steam=label(granted?"Steam 通知接收：已授權 · "+SteamNotificationListener.lastStatus(getContext())
+            :"Steam 通知接收：未授權（主畫面「Steam 接收」可設定）",12,granted?MUTED:GOLD,false);
+        addRow(content,steam);
+    }
+
+    private void pasteItemText() {
+        closeRangeEditor();
+        if (pasteBox!=null && pasteBox.getParent()!=null) ((LinearLayout)pasteBox.getParent()).removeView(pasteBox);
+        pasteBox=new EditText(getContext());
+        pasteBox.setHint("長按此處貼上從 Steam 或遊戲複製的完整裝備文字");
+        pasteBox.setHintTextColor(MUTED);
+        pasteBox.setTextColor(INK);
+        pasteBox.setTextSize(12);
+        pasteBox.setMinLines(3);
+        pasteBox.setMaxLines(8);
+        pasteBox.setGravity(Gravity.TOP);
+        pasteBox.setBackground(shape(PANEL,LINE,8));
+        pasteBox.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        pasteBox.setFilters(new InputFilter[]{new InputFilter.LengthFilter(ItemText.MAX_LENGTH)});
+        addRow(content,pasteBox);
+        EditText box=pasteBox;
+        addRow(content,action("解析貼上的文字",()->{
+            String text=box.getText().toString();
+            keyboard.disable(box);
+            if (ItemText.looksLikeItem(text)) showItemText(new ItemText.Entry(ItemText.clean(text),"手動貼上",ItemText.looksComplete(text)));
+            else Toast.makeText(getContext(),"這段文字不像 POE 物品文字（需含「稀有度」與分隔線）。",Toast.LENGTH_LONG).show();
+        }));
+        keyboard.enable(box);
+        box.postDelayed(()->{
+            // The clipboard is readable only while this window has input focus (Android 10+).
+            ClipboardManager clipboard=getContext().getSystemService(ClipboardManager.class);
+            ClipData clip=clipboard==null?null:clipboard.getPrimaryClip();
+            CharSequence copied=clip==null||clip.getItemCount()==0?null:clip.getItemAt(0).coerceToText(getContext());
+            if (copied!=null && ItemText.looksLikeItem(copied.toString()) && box.isAttachedToWindow()) {
+                keyboard.disable(box);
+                showItemText(new ItemText.Entry(ItemText.clean(copied.toString()),"剪貼簿",ItemText.looksComplete(copied.toString())));
+            }
+        },250);
+    }
+
+    private ItemText.Entry renderedEntry;
+
+    private void renderAppraisal() {
+        if (disposed || !priceMode) return;
+        long renderStart=android.os.SystemClock.elapsedRealtime();
+        // Keep the list position when re-rendering the same item after an edit.
+        int keepScroll=renderedEntry==itemEntry && appraisal!=null?scroll.getScrollY():0;
+        renderedEntry=itemEntry;
+        clear();
+        if (keepScroll>0) scroll.post(()->scroll.scrollTo(0,keepScroll));
+        backBar(this::returnToDatabase);
+        addRow(content,label("裝備查價",18,INK,true));
+        if (itemEntry!=null) {
+            String time=new java.text.SimpleDateFormat("HH:mm:ss",java.util.Locale.ROOT).format(new java.util.Date(itemEntry.at));
+            addRow(content,label("來源："+itemEntry.origin+" · "+time+" · "+itemEntry.text.length()+" 字"
+                +(itemEntry.complete?"":"\n⚠ 文字可能不完整，請到 Steam 聊天室複製完整訊息後按「貼上裝備文字」"),12,itemEntry.complete?MUTED:GOLD,false));
+        }
+        itemTextOptions();
+        if (!appraisalStatus.isEmpty()) addRow(content,label(appraisalStatus,14,MUTED,false));
+        if (appraisal!=null) renderAppraisalBody();
+        if (itemEntry!=null) {
+            LinearLayout debug=new LinearLayout(getContext());
+            debug.setOrientation(VERTICAL);
+            debug.setVisibility(GONE);
+            String diagnostics="解析語言 "+(appraisal==null?"—":appraisal.language)
+                +" · 解析 "+parseMillis+" ms · 核心載入 "+(appraiser==null?"—":appraiser.readyMillis+" ms")
+                +" · 畫面 "+(android.os.SystemClock.elapsedRealtime()-renderStart)+" ms\n"
+                +"查價核心 "+(appraisal==null?"ExileAppraiser v0.3.13":appraisal.raw.optString("upstream"));
+            if (appraisal!=null) {
+                org.json.JSONArray unknown=appraisal.item.optJSONArray("unknown");
+                if (unknown!=null && unknown.length()>0) {
+                    StringBuilder lines=new StringBuilder("\n未辨識詞綴：");
+                    for (int i=0;i<unknown.length();i++) lines.append("\n· ").append(unknown.optString(i));
+                    diagnostics+=lines;
+                }
+            }
+            debug.addView(label(diagnostics,12,MUTED,false));
+            TextView raw=label(itemEntry.text,12,MUTED,false);
+            raw.setTextIsSelectable(true);
+            debug.addView(raw);
+            addRow(content,action("原始物品文字與除錯",()->debug.setVisibility(debug.getVisibility()==GONE?VISIBLE:GONE)));
+            addRow(content,debug);
+        }
+    }
+
+    private void renderAppraisalBody() {
+        Appraisal item=appraisal;
+        org.json.JSONObject info=item.item;
+        String rarity=item.rarity;
+        String identity;
+        if (info.has("gemLevel") || "GEM".equals(info.optString("namespace"))) {
+            identity="技能寶石 "+info.optString("name")+"\n等級 "+info.optString("gemLevel","—")
+                +" · 品質 "+(info.has("quality")?info.optInt("quality")+"%":"0%")+" · "+(info.optBoolean("corrupted")?"已腐化":"未腐化");
+        } else if (rarity.equals("Rare")) {
+            identity="稀有 · 基底 "+info.optString("baseName",info.optString("name"))
+                +"\n物品等級 "+info.optString("itemLevel","—")+" · "+(info.optBoolean("corrupted")?"已腐化":"未腐化");
+        } else if (rarity.equals("Unique")) {
+            identity="傳奇 "+info.optString("name")+"\n基底 "+info.optString("baseName","—")
+                +" · 物品等級 "+info.optString("itemLevel","—")+" · "+(info.optBoolean("corrupted")?"已腐化":"未腐化");
+        } else {
+            identity=Appraisal.rarityLabel(rarity)+" "+info.optString("name")
+                +(info.has("itemLevel")?"\n物品等級 "+info.optInt("itemLevel"):"")+(info.optBoolean("corrupted")?" · 已腐化":"");
+        }
+        if (info.has("linked")) identity+=" · "+info.optInt("linked")+" 連";
+        addRow(content,label(identity,14,INK,false));
+
+        LinearLayout market=horizontal();
+        market.addView(action(realm().equals("tw")?"台服":"國際服",()->{
+            CaptureOptions.prefs(getContext()).edit().putString("realm",realm().equals("tw")?"intl":"tw").apply();
+            if (itemEntry!=null) showItemText(itemEntry);
+        }),new LayoutParams(0,dp(38),1));
+        market.addView(action("聯盟 "+(league().isEmpty()?"Standard":league()),this::chooseLeague),new LayoutParams(0,dp(38),2));
+        addRow(content,market);
+
+        if (item.presetIds.size()>1) {
+            LinearLayout presets=horizontal();
+            for (String id:item.presetIds) {
+                Button choose=action(presetLabel(id),()->{
+                    try {
+                        org.json.JSONArray all=item.raw.getJSONArray("presets");
+                        for (int i=0;i<all.length();i++) if (all.getJSONObject(i).getString("id").equals(id)) item.select(all.getJSONObject(i),tierLadders);
+                    } catch (org.json.JSONException ignored) {}
+                    searchResult=null;
+                    renderAppraisal();
+                });
+                if (id.equals(item.presetId)) {choose.setBackground(shape(GOLD,LINE,7));choose.setTextColor(BG);}
+                presets.addView(choose,new LayoutParams(0,dp(36),1));
+            }
+            addRow(content,presets);
+        }
+
+        LinearLayout toggles=horizontal();
+        if (item.filters.has("itemLevel")) toggles.addView(toggle("物等 ≥"+item.filters.optJSONObject("itemLevel").optInt("value"),
+            item.itemLevelEnabled,v->item.itemLevelEnabled=v));
+        if (item.filters.has("gemLevel")) toggles.addView(toggle("寶石等級 ≥"+item.filters.optJSONObject("gemLevel").optInt("value"),
+            item.gemLevelEnabled,v->item.gemLevelEnabled=v));
+        if (item.filters.has("quality")) toggles.addView(toggle("品質 ≥"+item.filters.optJSONObject("quality").optInt("value"),
+            item.qualityEnabled,v->item.qualityEnabled=v));
+        if (item.filters.has("linkedSockets")) toggles.addView(toggle("連線",item.linksEnabled,v->item.linksEnabled=v));
+        toggles.addView(toggle("只看線上",item.onlineOnly,v->item.onlineOnly=v));
+        HorizontalScrollView toggleScroll=new HorizontalScrollView(getContext());
+        toggleScroll.addView(toggles);
+        addRow(content,toggleScroll);
+
+        String section=null;
+        for (Appraisal.Row row:item.rows) {
+            String heading=Appraisal.tagLabel(row.tag);
+            if (!heading.equals(section)) {
+                section=heading;
+                addRow(content,label(heading,12,GOLD,true));
+            }
+            renderStatRow(row);
+        }
+
+        LinearLayout go=horizontal();
+        go.addView(action("查價",this::runSearch),new LayoutParams(0,dp(42),2));
+        go.addView(action("交易網頁",this::openTradeSite),new LayoutParams(0,dp(42),1));
+        addRow(content,go);
+        if (!searchError.isEmpty()) {
+            addRow(content,label(searchError,13,GOLD,false));
+            if (searchError.contains("驗證")) addRow(content,action("開啟交易站驗證頁",()->{
+                Intent open=new Intent(getContext(),TradeVerifyActivity.class).putExtra("realm",realm());
+                open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(open);
+            }));
+        }
+        if (searchResult!=null) renderSearchResult(searchResult);
+    }
+
+    private String presetLabel(String id) {
+        switch (id) {
+            case "filters.preset_exact": return "完整詞綴";
+            case "filters.preset_pseudo": return "合計屬性";
+            case "filters.preset_base_item": return "僅基底";
+            case "filters.preset_bulk": return "大量交易";
+            default: return id.replaceFirst("^filters\\.preset_","");
+        }
+    }
+
+    private android.widget.CheckBox toggle(String text,boolean checked,java.util.function.Consumer<Boolean> set) {
+        android.widget.CheckBox box=new android.widget.CheckBox(getContext());
+        box.setText(text);
+        box.setTextSize(12);
+        box.setTextColor(INK);
+        box.setChecked(checked);
+        box.setOnCheckedChangeListener((view,value)->set.accept(value));
+        return box;
+    }
+
+    private void renderStatRow(Appraisal.Row row) {
+        LinearLayout actions=horizontal();
+        android.widget.CheckBox enabled=new android.widget.CheckBox(getContext());
+        enabled.setContentDescription("篩選 "+row.text);
+        enabled.setChecked(row.enabled);
+        enabled.setPadding(0,0,0,0);
+        enabled.setOnCheckedChangeListener((view,checked)->{row.enabled=checked;row.edited=true;});
+        actions.addView(enabled,new LayoutParams(dp(30),dp(38)));
+        String observed=row.observed.isEmpty()?"":row.observed;
+        TextView actual=label(observed,12,GOLD,true);
+        actual.setMaxWidth(dp(70));
+        actual.setPadding(0,0,dp(5),0);
+        actions.addView(actual,new LayoutParams(-2,-2));
+        String tier=row.tier>0?" T"+row.tier:"";
+        TextView name=label(row.text+tier,13,INK,row.enabled);
+        name.setPadding(0,0,dp(4),0);
+        actions.addView(name,new LayoutParams(0,-2,1));
+        if (!row.hasRoll) {addRow(content,actions);return;}
+        LinearLayout editor=new LinearLayout(getContext());
+        editor.setOrientation(VERTICAL);
+        editor.setVisibility(GONE);
+        String caption=rangeCaption(row);
+        Button toggle=action(caption,()->editor.setVisibility(editor.getVisibility()==GONE?VISIBLE:GONE));
+        toggle.setTextSize(12);
+        toggle.setPadding(dp(4),0,dp(4),0);
+        toggle.setMaxWidth(dp(110));
+        toggle.setContentDescription("展開搜尋區間 "+caption);
+        actions.addView(toggle,new LayoutParams(-2,dp(38)));
+        addRow(content,actions);
+        Runnable changed=()->{row.edited=true;row.enabled=true;renderAppraisal();};
+        if (!row.note.isEmpty()) editor.addView(label(row.note,12,MUTED,false));
+        if (row.fixed) editor.addView(label("此詞綴數值固定。",12,MUTED,false));
+        if (!row.bands.isEmpty()) {
+            int low=Integer.MAX_VALUE,high=Integer.MIN_VALUE;
+            for (AffixFilter.Band band:row.bands) {low=Math.min(low,band.min);high=Math.max(high,band.max);}
+            int min=low,max=high;
+            editor.addView(action("合法數值區間 "+min+"～"+max,()->{row.range.min=""+min;row.range.max=""+max;changed.run();}));
+            LinearLayout tiers=horizontal();
+            int shown=0;
+            for (AffixFilter.Band band:row.bands) {
+                if (band.tier<1 || shown>=6) continue;
+                shown++;
+                tiers.addView(action("T"+band.tier+"+ ≥"+band.min,()->{row.range.min=""+band.min;row.range.max="";changed.run();}),
+                    new LayoutParams(-2,dp(36)));
+            }
+            if (shown>0) {
+                HorizontalScrollView scrollTiers=new HorizontalScrollView(getContext());
+                scrollTiers.addView(tiers);
+                editor.addView(scrollTiers);
+            }
+        }
+        LinearLayout presets=horizontal();
+        presets.addView(action("精確數值",()->editRange(editor,row.range,2,changed)),new LayoutParams(0,dp(36),1));
+        presets.addView(action("指定值以上",()->editRange(editor,row.range,3,changed)),new LayoutParams(0,dp(36),1));
+        editor.addView(presets);
+        LinearLayout bounds=horizontal();
+        bounds.addView(action("下限 "+(row.range.min.isEmpty()?"不限":row.range.min),()->editRange(editor,row.range,0,changed)),
+            new LayoutParams(0,dp(36),1));
+        bounds.addView(action("上限 "+(row.range.max.isEmpty()?"不限":row.range.max),()->editRange(editor,row.range,1,changed)),
+            new LayoutParams(0,dp(36),1));
+        bounds.addView(action("不限",()->{row.range.min="";row.range.max="";changed.run();}),new LayoutParams(dp(52),dp(36)));
+        editor.addView(bounds);
+        addRow(content,editor);
+    }
+
+    private static String rangeCaption(Appraisal.Row row) {
+        String min=row.range.min,max=row.range.max;
+        if (min.isEmpty() && max.isEmpty()) return "不限";
+        if (!min.isEmpty() && min.equals(max)) return "= "+min;
+        if (max.isEmpty()) {
+            for (AffixFilter.Band band:row.bands) if (band.tier>0 && Integer.toString(band.min).equals(min)) return "T"+band.tier+"+ ≥"+min;
+            return "≥ "+min;
+        }
+        if (min.isEmpty()) return "≤ "+max;
+        return min+"～"+max;
+    }
+
+    private void chooseLeague() {
+        String stored=preferences.getString("trade_leagues_"+realm(),"");
+        java.util.List<String> names=new java.util.ArrayList<>();
+        try {
+            org.json.JSONArray all=new org.json.JSONArray(stored.isEmpty()?"[]":stored);
+            for (int i=0;i<all.length();i++) names.add(all.getString(i));
+        } catch (org.json.JSONException ignored) {}
+        if (names.isEmpty()) {
+            appraisalStatus="正在取得聯盟清單…";
+            renderAppraisal();
+            refreshLeague(()->{appraisalStatus="";renderAppraisal();});
+            return;
+        }
+        android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),this);
+        for (int i=0;i<names.size();i++) menu.getMenu().add(0,i,i,names.get(i));
+        menu.getMenu().add(0,names.size(),names.size(),"重新取得清單");
+        menu.setOnMenuItemClickListener(choice->{
+            if (choice.getItemId()==names.size()) {
+                preferences.edit().remove("trade_leagues_"+realm()).apply();
+                chooseLeague();
+            } else {
+                preferences.edit().putString("trade_league_"+realm(),names.get(choice.getItemId())).apply();
+                if (itemEntry!=null) showItemText(itemEntry);
+            }
+            return true;
+        });
+        menu.show();
+    }
+
+    private void runSearch() {
+        Appraisal item=appraisal;
+        if (item==null) return;
+        searchError="";
+        searchResult=null;
+        appraisalStatus="查價中…（"+(realm().equals("tw")?"台服":"國際服")+" · "+(league().isEmpty()?"Standard":league())+"）";
+        renderAppraisal();
+        try {
+            appraiser().search(item.presetId,item.statEdits(),item.filterEdits(),true,(result,error)->{
+                if (disposed || appraisal!=item) return;
+                appraisalStatus="";
+                if (error!=null) searchError=Appraisal.friendlyTradeError(error);
+                else if (!result.optBoolean("ok")) searchError=Appraisal.friendlyTradeError(result.optString("error"));
+                else searchResult=result;
+                renderAppraisal();
+            });
+        } catch (org.json.JSONException impossible) {searchError="查詢條件格式錯誤";renderAppraisal();}
+    }
+
+    private void renderSearchResult(org.json.JSONObject result) {
+        if ("bulk".equals(result.optString("api"))) {
+            addRow(content,label("此物品屬於大量交易（通貨兌換）。請按「交易網頁」查看兌換價格。",13,MUTED,false));
+            return;
+        }
+        int total=result.optInt("total");
+        org.json.JSONArray rows=result.optJSONArray("results");
+        int shown=rows==null?0:rows.length();
+        addRow(content,label("共 "+total+" 筆"+(result.optBoolean("inexact")?"以上":"")+"，顯示前 "+shown+" 筆",14,INK,true));
+        if (rows==null || shown==0) {
+            addRow(content,label("沒有符合條件的掛單。可放寬區間或取消部分詞綴。",13,MUTED,false));
+            return;
+        }
+        java.util.Map<String,java.util.List<Double>> byCurrency=new java.util.LinkedHashMap<>();
+        for (int i=0;i<shown;i++) {
+            org.json.JSONObject row=rows.optJSONObject(i);
+            if (row==null || !row.has("amount")) continue;
+            byCurrency.computeIfAbsent(row.optString("currency"),k->new java.util.ArrayList<>()).add(row.optDouble("amount"));
+        }
+        StringBuilder summary=new StringBuilder();
+        for (java.util.Map.Entry<String,java.util.List<Double>> e:byCurrency.entrySet()) {
+            java.util.List<Double> values=e.getValue();
+            java.util.Collections.sort(values);
+            summary.append(summary.length()==0?"":"\n").append(currencyLabel(e.getKey())).append("：最低 ")
+                .append(Appraisal.number(values.get(0))).append(" · 中位 ").append(Appraisal.number(values.get(values.size()/2)))
+                .append("（").append(values.size()).append(" 筆）");
+        }
+        if (summary.length()>0) addRow(content,label(summary.toString(),14,GOLD,true));
+        for (int i=0;i<shown;i++) {
+            org.json.JSONObject row=rows.optJSONObject(i);
+            if (row==null) continue;
+            String price=row.has("amount")?Appraisal.number(row.optDouble("amount"))+" "+currencyLabel(row.optString("currency")):"未標價";
+            String extra=(row.has("itemLevel")?" · 物等 "+row.optString("itemLevel"):"")
+                +(row.has("level")?" · 等級 "+row.optString("level"):"")
+                +(row.has("quality")?" · 品質 "+row.optString("quality"):"")
+                +(row.optBoolean("corrupted")?" · 腐化":"");
+            addRow(content,label(price+" · "+row.optString("relative")+" · "+row.optString("status")+extra,13,INK,false));
+        }
+    }
+
+    private static String currencyLabel(String id) {
+        switch (id) {
+            case "chaos": return "混沌石";
+            case "divine": return "神聖石";
+            case "exalted": return "崇高石";
+            case "alch": return "點金石";
+            case "mirror": return "卡蘭德的魔鏡";
+            default: return id;
+        }
+    }
+
+    private void openTradeSite() {
+        Appraisal item=appraisal;
+        if (item==null) return;
+        String ready=searchResult==null?"":searchResult.optString("webUrl");
+        if (!ready.isEmpty()) {openUrl(ready);return;}
+        try {
+            appraiser().search(item.presetId,item.statEdits(),item.filterEdits(),false,(result,error)->{
+                if (error==null && result.optBoolean("ok") && !result.optString("webUrl").isEmpty()) openUrl(result.optString("webUrl"));
+                else Toast.makeText(getContext(),"無法產生交易網址",Toast.LENGTH_SHORT).show();
+            });
+        } catch (org.json.JSONException ignored) {}
+    }
+
+    private void openUrl(String url) {
+        if (!AppraiserEngine.allowedTradeUrl(url)) return;
+        Intent view=new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url));
+        view.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {getContext().startActivity(view);}
+        catch (android.content.ActivityNotFoundException missing) {
+            Toast.makeText(getContext(),"找不到瀏覽器",Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void closeRangeEditor() {
@@ -1546,6 +2025,7 @@ final class ReaderView extends LinearLayout {
         endInput();
         resetRequest();
         cancelLookup();
+        if (appraiser!=null) appraiser.close();
         io.shutdownNow();
         lookupIo.shutdownNow();
         aiIo.shutdownNow();

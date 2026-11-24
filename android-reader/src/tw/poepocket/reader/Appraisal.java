@@ -1,0 +1,218 @@
+package tw.poepocket.reader;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+import java.util.*;
+
+/**
+ * Editable view of one ExileAppraiser parse.  The upstream preset decides which stats exist,
+ * their trade IDs and the default checkbox/range; this class only adds tier bands and the
+ * reader's rare rule: natural T1/T2 prefixes and suffixes are checked and searched from the
+ * T2 lower bound with no upper limit.
+ */
+final class Appraisal {
+    static final class Row {
+        final int index;
+        final Integer child;
+        final String text, tag, generation, affixName;
+        final List<String> tradeIds=new ArrayList<>();
+        final List<AffixFilter.Band> bands=new ArrayList<>();
+        final boolean hasRoll, decimals, fixed, ladder;
+        final String observed;
+        final int tier;
+        final ItemReadout.Range range;
+        boolean enabled, edited;
+        String note="";
+
+        Row(int index,Integer child,JSONObject stat) throws JSONException {
+            this.index=index;this.child=child;
+            text=stat.optString("text");
+            tag=stat.optString("tag");
+            JSONArray ids=stat.optJSONArray("tradeId");
+            if (ids!=null) for (int i=0;i<ids.length();i++) tradeIds.add(ids.getString(i));
+            enabled=!stat.optBoolean("disabled",true);
+            JSONObject roll=stat.optJSONObject("roll");
+            hasRoll=roll!=null;
+            decimals=roll!=null && roll.optBoolean("dp");
+            observed=roll==null?"":number(roll.opt("value"));
+            range=new ItemReadout.Range(observed);
+            if (roll!=null) {range.min=number(roll.opt("min"));range.max=number(roll.opt("max"));}
+            JSONArray sources=stat.optJSONArray("sources");
+            JSONObject only=sources!=null && sources.length()==1?sources.getJSONObject(0):null;
+            tier=only==null?0:only.optInt("tier",0);
+            generation=only==null?"":only.optString("generation");
+            affixName=only==null?"":only.optString("name");
+            boolean single=only!=null && only.optInt("statCount",1)<=1;
+            boolean sourceRange=only!=null && only.has("min") && only.has("max");
+            fixed=sourceRange && only.optDouble("min")==only.optDouble("max");
+            ladder=single && sourceRange && tier>0 && (generation.equals("prefix")||generation.equals("suffix"));
+            if (sourceRange && !fixed) {
+                int low=(int)Math.floor(Math.min(only.optDouble("min"),only.optDouble("max")));
+                int high=(int)Math.ceil(Math.max(only.optDouble("min"),only.optDouble("max")));
+                bands.add(new AffixFilter.Band(tier>0 && single?tier:0,low,high,0));
+            }
+        }
+
+        boolean natural() {return tag.equals("explicit") || tag.equals("fractured");}
+
+        AffixFilter.Band band(int wanted) {
+            for (AffixFilter.Band band:bands) if (band.tier==wanted) return band;
+            return null;
+        }
+    }
+
+    final JSONObject raw;
+    final JSONObject item;
+    final List<String> presetIds=new ArrayList<>();
+    final List<Row> rows=new ArrayList<>();
+    final String rarity, baseRef, language;
+    String presetId;
+    JSONObject filters;
+    boolean itemLevelEnabled, gemLevelEnabled, qualityEnabled, linksEnabled, onlineOnly=true;
+
+    Appraisal(JSONObject result,TierLadders ladders) throws JSONException {
+        raw=result;
+        item=result.getJSONObject("item");
+        rarity=item.optString("rarity");
+        baseRef=item.optString("baseRef");
+        language=result.optString("language");
+        JSONArray presets=result.getJSONArray("presets");
+        String active=result.optString("active");
+        JSONObject chosen=presets.getJSONObject(0);
+        for (int i=0;i<presets.length();i++) {
+            JSONObject preset=presets.getJSONObject(i);
+            presetIds.add(preset.getString("id"));
+            if (preset.getString("id").equals(active)) chosen=preset;
+        }
+        select(chosen,ladders);
+    }
+
+    void select(JSONObject preset,TierLadders ladders) throws JSONException {
+        presetId=preset.getString("id");
+        filters=preset.optJSONObject("filters");
+        if (filters==null) filters=new JSONObject();
+        itemLevelEnabled=enabled(filters.optJSONObject("itemLevel"));
+        gemLevelEnabled=enabled(filters.optJSONObject("gemLevel"));
+        qualityEnabled=enabled(filters.optJSONObject("quality"));
+        linksEnabled=enabled(filters.optJSONObject("linkedSockets"));
+        rows.clear();
+        JSONArray stats=preset.getJSONArray("stats");
+        for (int i=0;i<stats.length();i++) {
+            JSONObject stat=stats.getJSONObject(i);
+            JSONArray children=stat.optJSONArray("children");
+            if (children!=null) {
+                for (int c=0;c<children.length();c++) rows.add(new Row(i,c,children.getJSONObject(c)));
+            } else rows.add(new Row(i,null,stat));
+        }
+        for (Row row:rows) applyRareRule(row,ladders);
+    }
+
+    private static boolean enabled(JSONObject filter) {return filter!=null && !filter.optBoolean("disabled",true);}
+
+    private void applyRareRule(Row row,TierLadders ladders) {
+        if (!row.ladder || !row.natural()) return;
+        List<AffixFilter.Band> known=ladders==null?Collections.emptyList():ladders.bands(baseRef,row.tradeIds);
+        if (!known.isEmpty()) {
+            AffixFilter.Band own=row.bands.isEmpty()?null:row.bands.get(0);
+            AffixFilter.Band same=null;
+            for (AffixFilter.Band band:known) if (band.tier==row.tier) same=band;
+            // Use the base ladder only when it agrees with the tier and range printed in the item text.
+            if (own==null || (same!=null && same.min==own.min && same.max==own.max)) {
+                row.bands.clear();
+                row.bands.addAll(known);
+            } else row.note="物品文字的階級區間與資料庫不同，只使用物品文字區間";
+        }
+        if (!rarity.equals("Rare") || row.tier<1 || row.tier>2) return;
+        AffixFilter.Band t2=row.band(2);
+        row.enabled=true;
+        if (t2!=null) {
+            row.range.min=Integer.toString(t2.min);
+            row.range.max="";
+            row.note=row.note.isEmpty()?"T"+row.tier+" · 預設 T2 下限 "+t2.min+" 以上":row.note;
+        } else {
+            row.range.max="";
+            row.note="T1 · 資料庫未收錄 T2 區間，下限沿用流亡鑑價預設";
+        }
+    }
+
+    /** Edits for `ExileCore.search`: checkbox and min/max for every row. */
+    JSONArray statEdits() throws JSONException {
+        JSONArray out=new JSONArray();
+        for (Row row:rows) {
+            JSONObject edit=new JSONObject().put("index",row.index).put("disabled",!row.enabled);
+            if (row.child!=null) edit.put("child",row.child);
+            if (row.hasRoll) {
+                edit.put("min",parse(row.range.min));
+                edit.put("max",parse(row.range.max));
+            }
+            out.put(edit);
+        }
+        return out;
+    }
+
+    JSONObject filterEdits() throws JSONException {
+        return new JSONObject()
+            .put("itemLevel",new JSONObject().put("disabled",!itemLevelEnabled))
+            .put("gemLevel",new JSONObject().put("disabled",!gemLevelEnabled))
+            .put("quality",new JSONObject().put("disabled",!qualityEnabled))
+            .put("linkedSockets",new JSONObject().put("disabled",!linksEnabled))
+            .put("online",onlineOnly);
+    }
+
+    private static Object parse(String value) {
+        if (value==null || value.isEmpty()) return JSONObject.NULL;
+        try {return Double.valueOf(value);} catch (NumberFormatException ignored) {return JSONObject.NULL;}
+    }
+
+    static String number(Object value) {
+        if (!(value instanceof Number)) return "";
+        double d=((Number)value).doubleValue();
+        if (d==Math.rint(d) && Math.abs(d)<1e15) return Long.toString((long)d);
+        return Double.toString(Math.round(d*100)/100.0);
+    }
+
+    static String tagLabel(String tag) {
+        switch (tag) {
+            case "explicit": return "顯性詞綴";
+            case "implicit": return "隱性詞綴";
+            case "crafted": return "工藝詞綴";
+            case "fractured": return "破裂詞綴";
+            case "enchant": return "附魔";
+            case "corrupted": return "腐化詞綴";
+            case "pseudo": return "合計（偽屬性）";
+            case "scourge": return "天災詞綴";
+            case "synthesised": return "追憶詞綴";
+            case "eldritch": return "異界詞綴";
+            case "foulborn": return "穢生詞綴";
+            case "vestigial": return "殘存詞綴";
+            case "property": return "物品屬性";
+            case "variant": return "版本";
+            default:
+                if (tag.startsWith("explicit-")) return "特殊顯性詞綴";
+                if (tag.startsWith("mercenary")) return "傭兵";
+                return tag.isEmpty()?"其他":tag;
+        }
+    }
+
+    static String rarityLabel(String rarity) {
+        switch (rarity) {
+            case "Unique": return "傳奇";
+            case "Rare": return "稀有";
+            case "Magic": return "魔法";
+            case "Normal": return "普通";
+            default: return rarity.isEmpty()?"—":rarity;
+        }
+    }
+
+    static String friendlyTradeError(String error) {
+        if (error==null) return "查價失敗";
+        java.util.regex.Matcher wait=java.util.regex.Pattern.compile("(?i)retry after (\\d+)").matcher(error);
+        if (wait.find()) return "交易站限流中，請 "+wait.group(1)+" 秒後再查。";
+        if (error.contains("403")) return "交易站拒絕連線（HTTP 403），可能需要 Cloudflare 驗證。可按下方按鈕開啟驗證頁後再查。";
+        if (error.contains("429")) return "交易站限流（HTTP 429），請稍後再查。";
+        if (error.contains("complex")) return "查詢條件太多，請取消部分詞綴後再查。";
+        return "查價失敗："+error;
+    }
+
+}

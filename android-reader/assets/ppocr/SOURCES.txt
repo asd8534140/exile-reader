@@ -15,3 +15,7 @@ Upstream registry: https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.
 The locally benchmarked mirror distribution matches the published SHA-256:
 6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884
 v6-characters.txt comes from the model's embedded character metadata. See PaddleOCR-LICENSE.txt and RapidOCR-LICENSE.txt.
+
+v1.8.0: ch_PP-OCRv4_{det,rec}_infer.onnx re-extracted from rapidocr_onnxruntime-1.4.4-py3-none-any.whl (PyPI); SHA-256 match the lines above.
+PP-OCRv6_rec_small.onnx is NOT included in v1.8.0: the ModelScope host was unreachable from the build environment.
+FrameOcr falls back to PP-OCRv4 for rare/gem tooltips when the v6 model is missing (existing rareModelUnavailable path).

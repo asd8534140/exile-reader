@@ -1,0 +1,75 @@
+
+### 1. Asset lock
+Verified 29 assets from assets-v1.8.0.lock.json
+
+### 2. Upstream ExileAppraiser PoE1 tests (unchanged upstream)
+ Test Files  28 passed (28)
+      Tests  404 passed (404)
+
+### 3. Bundle
+
+  ../../exile-reader/android-reader/assets/appraiser/exile-core.js  553.0kb
+
+⚡ Done in 36ms
+bundle reproducible: committed exile-core.js unchanged
+
+### 4. Golden queries: Android bundle vs upstream snapshots
+{"identical":24,"different":0,"parseFailures":0,"skipped":0}
+
+### 5. Tier ladders vs advanced-copy fixtures
+{"checked":48,"tierAndRange":6,"tierOnly":8,"rangeOnly":0,"mismatch":1,"noLadder":33}
+
+### 6. WebView page in headless Chromium (fake Android bridge)
+body-armour-q20-rare.txt {"ok":true,"rarity":"Rare","base":"Necrotic Armour","ilvl":85,"stats":15,"api":"trade","webUrl":"https://pathofexile.tw/trade/search/Standard?q=%7B%22query%2","parseMs":192,"onlineError":"offline test: https://pathofexile.tw/api/trade/search/Standard"}
+ring-rare-01.txt {"ok":true,"rarity":"Rare","base":"Opal Ring","ilvl":84,"stats":13,"api":"trade","webUrl":"https://pathofexile.tw/trade/search/Standard?q=%7B%22query%2","parseMs":156,"onlineError":"Retry after 5 seconds"}
+boots-unique-vestigial-01.txt {"ok":true,"rarity":"Unique","base":"Clasped Boots","ilvl":85,"stats":9,"api":"trade","webUrl":"https://pathofexile.tw/trade/search/Standard?q=%7B%22query%2","parseMs":9,"onlineError":"Retry after 5 seconds"}
+gem-support-01.txt {"ok":true,"stats":0,"api":"trade","webUrl":"https://pathofexile.tw/trade/search/Standard?q=%7B%22query%2","parseMs":8,"onlineError":"Retry after 5 seconds"}
+total 559 ms; page errors: none
+
+### 7. JVM checks
+-- ItemEvidenceCheck
+PASS: bilingual, unique, rare, special, ambiguous and invalid-roll checks
+-- EquipmentHintsCheck
+PASS: actual nameless OCR replay, roll rejection, fixed modifiers, gear category, same-base ambiguity, and explicit rarity
+-- AffixFilterCheck
+PASS: fixed search policy support, tier options, observed values, T2 defaults, source and compound handling
+-- VisionReadoutCheck
+PASS: structured name/base and affixes validated through the POE1 database. Uncertain and fabricated input remain unverified.
+-- OverlayBoundsCheck
+PASS: overlay minimum, maximum, screen edge and constrained display
+-- AppraisalCheck
+  ok  complete item text
+  ok  chat prefix removed
+  ok  clean starts at header
+  ok  truncated after first separator
+  ok  ellipsis truncation
+  ok  chat message ignored
+  ok  rare identity
+  ok  T2 cold res -> >=42 (42)
+  ok  cold res ladder loaded (8 tiers)
+  ok  T1 mana -> T2 min 65
+  ok  T2 suppression -> >=17 (17)
+  ok  hybrid mod keeps upstream default and own range only
+  ok  non-natural eldritch implicit untouched
+  ok  one edit per row
+  ok  edit JSON
+  ok  unique identity
+  ok  unique variable rolls carry their legal range (3 variable, 2 fixed)
+  ok  rare rule not applied to uniques
+  ok  gem level parsed (1, q0)
+  ok  gem level filter present
+  ok  rate-limit message
+PASS: item text detection/truncation, rare T1/T2 defaults with T2 floor, hybrid/eldritch untouched, unique ranges, gem fields, edit JSON
+-- Java edits → upstream query (round trip)
+[{"type":"and","filters":[{"id":"pseudo.pseudo_total_elemental_resistance","value":{"min":42},"disabled":false},{"id":"pseudo.pseudo_total_cold_resistance","value":{"min":42},"disabled":true},{"id":"pseudo.pseudo_total_mana","value":{"min":69},"disabled":true},{"id":"explicit.stat_1050105434","value":{"min":65},"disabled":false},{"id":"explicit.stat_4220027924","value":{"min":44,"max":44},"disable
+
+### 8. APK
+package: name='tw.poepocket.reader' versionCode='20' versionName='1.8.0' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+sdkVersion:'26'
+targetSdkVersion:'34'
+zipalign OK
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+assets packaged byte-identical: 57/57
+
+ALL CHECKS PASSED

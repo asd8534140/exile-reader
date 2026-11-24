@@ -10,8 +10,8 @@ android {
         applicationId 'tw.poepocket.reader'
         minSdk 26
         targetSdk 34
-        versionCode 19
-        versionName '1.7.9'
+        versionCode 20
+        versionName '1.8.0'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -36,7 +36,7 @@ dependencies {
 }
 
 tasks.register('verifyHandoffAssets', Exec) {
-    commandLine 'python3', 'tools/restore-assets.py', '--check'
+    commandLine 'python3', 'tools/restore-assets.py', '--check', '--lock', 'tools/assets-v1.8.0.lock.json'
 }
 tasks.named('preBuild').configure {
     dependsOn 'verifyHandoffAssets'

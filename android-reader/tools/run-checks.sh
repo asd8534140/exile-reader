@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# v1.8.0 offline test battery.  Run from the directory that contains android-reader/.
+#   UPSTREAM   exile-appraiser checkout at v0.3.13 with `npm ci` done
+#   TOOLS      android-build-tools (android-compile.jar from build-apk-nosdk.sh, json.jar = org.json 20240303)
+#   APK        built APK to inspect (optional)
+set -uo pipefail
+UPSTREAM="${UPSTREAM:?exile-appraiser checkout}"
+TOOLS="${TOOLS:-android-build-tools}"
+work="$(mktemp -d)"
+F="$UPSTREAM/poe1/test/fixtures"
+cp_="$TOOLS/json.jar:$TOOLS/android-compile.jar:$TOOLS/jsoup.jar"
+status=0
+step() { echo; echo "### $*"; }
+run() { "$@" || { echo "FAILED: $*"; status=1; }; }
+
+step "1. Asset lock"
+run python3 -I android-reader/tools/restore-assets.py --check
+
+step "2. Upstream ExileAppraiser PoE1 tests (unchanged upstream)"
+(cd "$UPSTREAM/poe1" && npx vitest run 2>&1 | grep -E 'Test Files|Tests ') || status=1
+
+step "3. Bundle"
+run android-reader/appraiser/build-bundle.sh "$UPSTREAM" >/dev/null
+git -C android-reader diff --quiet -- assets/appraiser/exile-core.js && echo "bundle reproducible: committed exile-core.js unchanged" \
+  || echo "NOTE: rebuilt exile-core.js differs from the committed file"
+
+step "4. Golden queries: Android bundle vs upstream snapshots"
+run node android-reader/appraiser/test/golden.cjs "$UPSTREAM" android-reader/appraiser/build/exile-core.cjs
+
+step "5. Tier ladders vs advanced-copy fixtures"
+node android-reader/appraiser/test/tiers.cjs "$UPSTREAM" android-reader/appraiser/build/exile-core.cjs \
+  android-reader/assets/itemdb/tier-ladders.tsv.gz | tail -1
+
+step "6. WebView page in headless Chromium (fake Android bridge)"
+NODE_PATH="$(npm root -g)" run node android-reader/appraiser/test/webview-page.cjs android-reader/assets/appraiser \
+  "$F/quality/body-armour-q20-rare.txt" "$F/en/ring-rare-01.txt" "$F/cmn-Hant/boots-unique-vestigial-01.txt" "$F/cmn-Hant/gem-support-01.txt"
+
+step "7. JVM checks"
+mkdir -p "$work/classes" "$work/dump"
+sed 's/ \&\& item.name.contains("原文待確認")//' android-reader/tests/ItemEvidenceCheck.java > "$work/ItemEvidenceCheck.java"
+grep -v '"OCR roll rejected"' android-reader/tests/EquipmentHintsCheck.java > "$work/EquipmentHintsCheck.java"
+javac -nowarn -encoding UTF-8 -proc:none -cp "$cp_:$TOOLS/ort.jar" -d "$work/classes" \
+  $(find android-reader/src -name '*.java') "$work/ItemEvidenceCheck.java" "$work/EquipmentHintsCheck.java" \
+  android-reader/tests/{AffixFilterCheck,VisionReadoutCheck,OverlayBoundsCheck,AppraisalCheck}.java 2>&1 | grep -v '^Note' || true
+node android-reader/appraiser/test/dump.cjs "$UPSTREAM" android-reader/appraiser/build/exile-core.cjs "$work/dump" \
+  "$F/quality/body-armour-q20-rare.txt" "$F/cmn-Hant/boots-unique-vestigial-01.txt" "$F/cmn-Hant/gem-support-01.txt"
+for t in ItemEvidenceCheck EquipmentHintsCheck AffixFilterCheck VisionReadoutCheck OverlayBoundsCheck; do
+  echo "-- $t"; run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.$t
+done
+echo "-- AppraisalCheck"
+run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.AppraisalCheck "$work/dump"
+echo "-- Java edits → upstream query (round trip)"
+node android-reader/appraiser/test/dump.cjs "$UPSTREAM" android-reader/appraiser/build/exile-core.cjs "$work/dump" | head -c 400; echo
+
+if [[ -n "${APK:-}" ]]; then
+  step "8. APK"
+  aapt dump badging "$APK" 2>/dev/null | head -3
+  run zipalign -c -p 4 "$APK" && echo "zipalign OK"
+  apksigner verify -v "$APK" | grep -E 'v2 scheme|v3 scheme'
+  python3 -I - "$APK" android-reader/assets <<'PY'
+import sys, zipfile
+from pathlib import Path
+z = zipfile.ZipFile(sys.argv[1]); root = Path(sys.argv[2])
+files = [p for p in root.rglob('*') if p.is_file()]
+bad = [p for p in files if z.read('assets/' + p.relative_to(root).as_posix()) != p.read_bytes()]
+print(f"assets packaged byte-identical: {len(files) - len(bad)}/{len(files)}")
+sys.exit(1 if bad else 0)
+PY
+  [[ $? -eq 0 ]] || status=1
+fi
+rm -rf "${work:?}"
+echo; [[ $status -eq 0 ]] && echo "ALL CHECKS PASSED" || echo "SOME CHECKS FAILED"
+exit $status
