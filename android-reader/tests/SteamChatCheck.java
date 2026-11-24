@@ -23,6 +23,10 @@ public final class SteamChatCheck {
         expect(got.get(0).endsWith("說明 [x]") && got.get(1).equals("second"),"order by ordinal and bracket unescape");
         expect(ItemText.looksLikeItem(got.get(0)) && ItemText.looksComplete(got.get(0)),"multi-line item text kept intact");
         expect(SteamWebChat.STEAMID64_BASE+111==76561197960265839L,"steamid64 from account id");
+        String jwt="eyJhbGciOiJFZERTQSJ9.eyJzdWIiOiI3NjU2MTE5OCJ9.c2ln";
+        expect(SteamWebChat.loginJwt("sessionid=abc; steamLoginSecure=76561198000000000%7C%7C"+jwt+"; timezoneOffset=28800,0").equals(jwt),
+            "JWT from steamLoginSecure cookie");
+        expect(SteamWebChat.loginJwt("sessionid=abc").isEmpty() && SteamWebChat.loginJwt(null).isEmpty(),"no login cookie");
         System.out.println("PASS: Steam web chat parsing");
     }
     private static void expect(boolean ok,String stage) {

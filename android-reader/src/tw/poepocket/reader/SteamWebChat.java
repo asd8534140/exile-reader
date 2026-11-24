@@ -59,8 +59,11 @@ final class SteamWebChat {
                 token="";
                 sleep(30000);
             } catch (IOException error) {
+                if (error.getMessage()!=null && error.getMessage().contains("HTTP 401") && !(error instanceof NotSignedIn)) {
+                    try {rejectToken(); continue;}
+                    catch (IOException exhausted) {error=exhausted;}
+                }
                 failures++;
-                if (error.getMessage()!=null && error.getMessage().contains("HTTP 401")) token="";
                 sink.status("連線失敗，"+Math.min(60,5*failures)+" 秒後重試（"+error.getMessage()+"）");
                 sleep(Math.min(60000L,5000L*failures));
             }
@@ -74,25 +77,75 @@ final class SteamWebChat {
 
     static final class NotSignedIn extends IOException {NotSignedIn() {super("not signed in");}}
 
+    private final java.util.List<String[]> candidates=new java.util.ArrayList<>();
+    private int candidate;
+    private String tokenKind="";
+
+    /**
+     * Web API access token candidates, in order:
+     *  1. the JWT inside the steamLoginSecure cookie (steamcommunity.com, then store) — what the web uses for api.steampowered.com
+     *  2. the chat token from /chat/clientjstoken
+     */
     private void ensureToken() throws IOException {
         if (!token.isEmpty() && System.currentTimeMillis()-tokenAt<6*3600_000L) return;
         JSONObject json=json(get(TOKEN_URL,true));
-        if (!json.optBoolean("logged_in") || json.optString("token").isEmpty()) throw new NotSignedIn();
-        token=json.optString("token");
+        if (!json.optBoolean("logged_in")) throw new NotSignedIn();
         steamId=json.optString("steamid");
-        tokenAt=System.currentTimeMillis();
         sink.account(json.optString("account_name",steamId));
+        candidates.clear();
+        for (String host:new String[]{"https://steamcommunity.com/","https://store.steampowered.com/"}) {
+            String jwt=loginJwt(cookies.forUrl(host));
+            if (!jwt.isEmpty() && candidates.stream().noneMatch(c->c[1].equals(jwt)))
+                candidates.add(new String[]{host.contains("store")?"商店登入":"社群登入",jwt});
+        }
+        if (!json.optString("token").isEmpty()) candidates.add(new String[]{"聊天權杖",json.optString("token")});
+        if (candidates.isEmpty()) throw new NotSignedIn();
+        candidate=Math.min(candidate,candidates.size()-1);
+        token=candidates.get(candidate)[1];
+        tokenKind=candidates.get(candidate)[0];
+        tokenAt=System.currentTimeMillis();
+    }
+
+    /** steamLoginSecure = "<steamid>||<JWT>" (URL-encoded). Package-private for tests. */
+    static String loginJwt(String cookieHeader) {
+        if (cookieHeader==null) return "";
+        for (String part:cookieHeader.split(";")) {
+            String[] kv=part.trim().split("=",2);
+            if (kv.length!=2 || !kv[0].equals("steamLoginSecure")) continue;
+            String value;
+            try {value=java.net.URLDecoder.decode(kv[1],"UTF-8");} catch (Exception bad) {value=kv[1];}
+            int split=value.indexOf("||");
+            String jwt=split<0?"":value.substring(split+2);
+            if (jwt.split("\\.").length==3) return jwt;
+        }
+        return "";
+    }
+
+    /** Called on HTTP 401 from the Web API: try the next token kind. */
+    private void rejectToken() throws IOException {
+        candidate++;
+        token="";
+        if (candidate>=candidates.size()) {
+            candidate=0;
+            throw new IOException("Steam 拒絕所有權杖（HTTP 401），請按「重新登入」");
+        }
     }
 
     void poll() throws IOException {
         ensureToken();
-        JSONObject sessions=json(get(API+"GetActiveMessageSessions/v1/?only_sessions_with_messages=true&access_token="+enc(token),false));
+        JSONObject sessions;
+        try {
+            sessions=json(get(API+"GetActiveMessageSessions/v1/?only_sessions_with_messages=true&access_token="+enc(token),false));
+        } catch (IOException error) {
+            if (error.getMessage()!=null && error.getMessage().contains("HTTP 401")) {rejectToken();return;}
+            throw error;
+        }
         Map<Long,Long> latest=activeSessions(sessions);
         if (!primed) {
             // First poll: remember where every conversation is; only messages after this are processed.
             seen.putAll(latest);
             primed=true;
-            sink.status("已連線 · 等待新訊息");
+            sink.status("已連線（"+tokenKind+"）· 等待新訊息");
             return;
         }
         for (Map.Entry<Long,Long> session:latest.entrySet()) {
@@ -105,7 +158,7 @@ final class SteamWebChat {
             for (String text:newMessages(json(get(url,false)),friend,before)) sink.text(text,friend);
             seen.put(friend,last);
         }
-        sink.status("已連線 · "+new java.text.SimpleDateFormat("HH:mm:ss",java.util.Locale.ROOT).format(new java.util.Date()));
+        sink.status("已連線（"+tokenKind+"）· "+new java.text.SimpleDateFormat("HH:mm:ss",java.util.Locale.ROOT).format(new java.util.Date()));
     }
 
     /** accountid_friend → last_message (unix seconds). Package-private for tests. */
