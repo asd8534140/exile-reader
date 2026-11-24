@@ -507,11 +507,12 @@ public final class OverlayService extends Service {
         ClaudeKey key=new ClaudeKey(this);
         String first=key.model();
         reader.showAiStatus("AI 讀圖中（"+(first.equals(ClaudeKey.SONNET)?"Sonnet":"Haiku")+"）…");
-        float scale=Math.min(1f,1280f/Math.max(frame.getWidth(),frame.getHeight()));
+        // 1568 px is the long edge the API keeps anyway: smaller only loses detail on small tooltip text.
+        float scale=Math.min(1f,1568f/Math.max(frame.getWidth(),frame.getHeight()));
         Bitmap small=Bitmap.createScaledBitmap(frame,Math.max(8,Math.round(frame.getWidth()*scale)),
             Math.max(8,Math.round(frame.getHeight()*scale)),true);
         java.io.ByteArrayOutputStream jpeg=new java.io.ByteArrayOutputStream();
-        small.compress(Bitmap.CompressFormat.JPEG,88,jpeg);
+        small.compress(Bitmap.CompressFormat.JPEG,92,jpeg);
         if (small!=frame) small.recycle();
         byte[] image=jpeg.toByteArray();
         busy=true;
