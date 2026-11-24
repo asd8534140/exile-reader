@@ -167,6 +167,8 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume(){
         super.onResume();
+        if (SteamNotificationListener.granted(this) && !SteamNotificationListener.prefs(this).contains("service"))
+            SteamNotificationListener.rebind(this);
         if (launch.isEnabled()) refreshPermission();
     }
 
@@ -330,8 +332,14 @@ public final class MainActivity extends Activity {
                 "接收："+(enabled?"啟用中（點此暫停）":"已暫停（點此啟用）"),
                 "指定聊天對象："+(sender.isEmpty()?"任何 Steam 聊天":sender),
                 "最近狀態："+SteamNotificationListener.lastStatus(this),
-                "使用步驟"
+                "使用步驟",
+                "監聽服務："+SteamNotificationListener.serviceStatus(this)+"（點此重新連接）"
             },(dialog,index)->{
+                if (index==5) {
+                    SteamNotificationListener.rebind(this);
+                    Toast.makeText(this,"已要求重新連接，幾秒後再打開此選單查看",Toast.LENGTH_LONG).show();
+                    return;
+                }
                 if (index==0) startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
                 else if (index==1) {
                     SteamNotificationListener.prefs(this).edit().putBoolean("enabled",!enabled).apply();

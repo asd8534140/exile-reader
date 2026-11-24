@@ -47,8 +47,49 @@ public final class SteamNotificationListener extends NotificationListenerService
     /** Short human-readable status of the last Steam notification (no message content). */
     static String lastStatus(Context context) {return prefs(context).getString("last","尚未收到 Steam 通知");}
 
+    /** Whether Android has actually bound the listener (granted is only the settings switch). */
+    static String serviceStatus(Context context) {
+        return prefs(context).getString("service","服務尚未連線（按「重新連接」）")
+            +" · 已看到其他 App 通知 "+prefs(context).getInt("seen",0)+" 則（不讀內容）";
+    }
+
+    /** Any Valve app (Steam, Steam Chat, future renames). */
+    static boolean isSteam(String pkg) {
+        return pkg!=null && (STEAM.contains(pkg) || pkg.startsWith("com.valvesoftware."));
+    }
+
+    /** Ask Android to (re)bind the listener; toggling the component forces a fresh bind on stubborn ROMs. */
+    static void rebind(Context context) {
+        ComponentName self=new ComponentName(context,SteamNotificationListener.class);
+        android.content.pm.PackageManager pm=context.getPackageManager();
+        pm.setComponentEnabledSetting(self,android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            android.content.pm.PackageManager.DONT_KILL_APP);
+        pm.setComponentEnabledSetting(self,android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+            android.content.pm.PackageManager.DONT_KILL_APP);
+        requestRebind(self);
+    }
+
+    @Override public void onListenerConnected() {
+        String time=new java.text.SimpleDateFormat("HH:mm:ss",Locale.ROOT).format(new java.util.Date());
+        prefs(this).edit().putString("service","服務已連線 "+time).apply();
+        // Pick up a Steam message that is already in the shade (handy for testing).
+        try {
+            StatusBarNotification[] active=getActiveNotifications();
+            if (active!=null) for (StatusBarNotification posted:active) if (isSteam(posted.getPackageName())) onNotificationPosted(posted);
+        } catch (RuntimeException ignored) {}
+    }
+
+    @Override public void onListenerDisconnected() {
+        prefs(this).edit().putString("service","服務已中斷（按「重新連接」）").apply();
+    }
+
     @Override public void onNotificationPosted(StatusBarNotification posted) {
-        if (posted==null || !STEAM.contains(posted.getPackageName()) || !enabled(this)) return;
+        if (posted==null || !enabled(this)) return;
+        if (!isSteam(posted.getPackageName())) {
+            SharedPreferences p=prefs(this);
+            p.edit().putInt("seen",p.getInt("seen",0)+1).apply();
+            return;
+        }
         Notification notification=posted.getNotification();
         if (notification==null || notification.extras==null) return;
         Bundle extras=notification.extras;
