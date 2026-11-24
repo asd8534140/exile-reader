@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # only used to commit the SHA-pinned PP-OCRv6 model back when it is missing
 
 jobs:
   apk:
@@ -40,6 +40,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Restore PP-OCRv6 rec small (ModelScope, SHA-256 pinned)
+        id: v6
         continue-on-error: true
         working-directory: android-reader
         run: |
@@ -101,11 +102,30 @@ jobs:
           task=assemble$(echo "${VARIANT:0:1}" | tr a-z A-Z)${VARIANT:1}
           gradle --no-daemon "$task"
           apk=$(find build/outputs/apk -name '*.apk' | head -1)
-          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$apk" | head -3 || true
           mkdir -p "$RUNNER_TEMP/out"
           cp "$apk" "$RUNNER_TEMP/out/POE-Reader-Float-v1.8.0-$VARIANT-ci.apk"
           sha256sum "$RUNNER_TEMP/out/"*.apk
           ls -la "$RUNNER_TEMP/out"
+
+      - name: Inspect APK
+        run: |
+          apk=$(ls "$RUNNER_TEMP"/out/*.apk)
+          unzip -l "$apk" | grep -E 'ppocr/|itemdb/.*gz|ocr/.*gz|lib/|appraiser/exile-core' || true
+          echo "v6 in APK: $(unzip -p "$apk" assets/ppocr/PP-OCRv6_rec_small.onnx 2>/dev/null | sha256sum)"
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$bt/aapt" dump badging "$apk" | head -3
+          "$bt/apksigner" verify --print-certs "$apk" | head -2
+
+      - name: Commit restored PP-OCRv6 model to this branch (once)
+        if: steps.v6.outcome == 'success' && github.event_name == 'push'
+        run: |
+          f=android-reader/assets/ppocr/PP-OCRv6_rec_small.onnx
+          if git ls-files --error-unmatch "$f" >/dev/null 2>&1; then echo "already committed"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$f"
+          git commit -m "Restore PP-OCRv6_rec_small.onnx (RapidAI v3.9.2, sha256 6f327246…, Apache-2.0)"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - uses: actions/upload-artifact@v4
         with:
