@@ -904,9 +904,8 @@ final class ReaderView extends LinearLayout {
     void warmUpAppraiser() {
         if (disposed) return;
         appraiser().warmUp();
-        // A tiny currency parse forces the 2×~5 MB data set to load now instead of on the first item.
-        appraiser().appraise("物品種類: 可堆疊通貨\n稀有度: 通貨\n混沌石\n--------\n堆疊數量: 1 / 20\n--------\n",
-            realm(),league().isEmpty()?"Standard":league(),(result,error)->{});
+        // Load the 2×~5 MB data set now (data only: never replaces the item being priced).
+        appraiser().warmData((result,error)->{});
         io.execute(()->{
             try {if (tierLadders==null) tierLadders=new TierLadders(getContext().getAssets().open("itemdb/tier-ladders.tsv.gz"));}
             catch (java.io.IOException ignored) {}

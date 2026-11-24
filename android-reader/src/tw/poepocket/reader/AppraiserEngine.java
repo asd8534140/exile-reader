@@ -36,7 +36,7 @@ import java.util.concurrent.Executors;
  * requests go through Java so they are limited to the two official trade hosts.
  */
 final class AppraiserEngine {
-    static final String APP_AGENT="exile-reader/1.9.6 ExileAppraiser-core/0.3.13";
+    static final String APP_AGENT="exile-reader/1.9.7 ExileAppraiser-core/0.3.13";
     /** WebView UA + app token, shared by API calls and TradeVerifyActivity so a Cloudflare cookie stays valid. */
     private static volatile String userAgent=APP_AGENT;
 
@@ -84,6 +84,13 @@ final class AppraiserEngine {
         JSONArray args=new JSONArray();
         args.put(preset);args.put(stats);args.put(filters);args.put(send);
         call("search",args,done);
+    }
+
+    /** Load the price-check data now (no item session is created). */
+    void warmData(Done done) {
+        JSONArray args=new JSONArray();
+        args.put("cmn-Hant");
+        call("warm",args,done);
     }
 
     void leagues(String realm,Done done) {

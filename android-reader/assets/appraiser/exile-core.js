@@ -827,7 +827,8 @@ list should be an Array.`), e3.length === 0) return new f(0);
     configure: () => configure,
     leagues: () => leagues,
     resetSessions: () => resetSessions,
-    search: () => search
+    search: () => search,
+    warm: () => warm
   });
 
   // core/src/http/RateLimiter.ts
@@ -12019,6 +12020,9 @@ list should be an Array.`), e3.length === 0) return new f(0);
         hasNote: r.hasNote
       }))
     };
+  }
+  async function warm(lang = "cmn-Hant") {
+    return await ensureData(lang), { ok: !0 };
   }
   async function leagues(realm, current) {
     if (!http) return { ok: !1, error: "網路尚未設定" };

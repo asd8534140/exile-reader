@@ -287,6 +287,12 @@ export async function search (presetId: string, stats: StatEdit[], filters: Filt
   }
 }
 
+/** Load the item/stat data in the background without touching the current item session. */
+export async function warm (lang: Language = 'cmn-Hant') {
+  await ensureData(lang)
+  return { ok: true }
+}
+
 export async function leagues (realm: Realm, current?: string) {
   if (!http) return { ok: false, error: '網路尚未設定' }
   const list = await fetchLeagues(http, realm)

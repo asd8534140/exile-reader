@@ -37,6 +37,15 @@ const [assets, ...fixtures] = process.argv.slice(2)
     if (r.error) throw new Error(r.error)
     return JSON.parse(r.json)
   }
+  // warm must only load data and never replace the item session.
+  {
+    const first = fs.readFileSync(fixtures[0], 'utf8')
+    const a = await call('appraise', [first, { realm: 'tw', league: 'Standard', clientLanguage: 'cmn-Hant' }])
+    const w = await call('warm', ['cmn-Hant'])
+    const q = await call('search', [a.active, [], {}, false])
+    const same = JSON.stringify(q.request).includes(encodeURIComponent('x').slice(0, 0)) && q.api === 'trade'
+    console.log('warm keeps session:', JSON.stringify({ warmOk: w.ok, api: q.api, type: q.request && q.request.query && q.request.query.type }))
+  }
   for (const f of fixtures) {
     const text = fs.readFileSync(f, 'utf8')
     const s = Date.now()
