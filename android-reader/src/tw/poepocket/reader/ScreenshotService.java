@@ -12,23 +12,6 @@ public final class ScreenshotService extends AccessibilityService {
 
     static boolean available() {return Build.VERSION.SDK_INT>=30 && connected!=null;}
 
-    static boolean gesturesAvailable() {return connected!=null;}
-
-    /** One short tap at screen coordinates (only on the user's 「查」 press or while recording). */
-    static void tap(int x,int y,java.util.function.Consumer<Boolean> done) {
-        ScreenshotService service=connected;
-        if (service==null) {if (done!=null) done.accept(false);return;}
-        android.graphics.Path path=new android.graphics.Path();
-        path.moveTo(Math.max(0,x),Math.max(0,y));
-        android.accessibilityservice.GestureDescription gesture=new android.accessibilityservice.GestureDescription.Builder()
-            .addStroke(new android.accessibilityservice.GestureDescription.StrokeDescription(path,0,60)).build();
-        boolean sent=service.dispatchGesture(gesture,new GestureResultCallback() {
-            @Override public void onCompleted(android.accessibilityservice.GestureDescription g) {if (done!=null) done.accept(true);}
-            @Override public void onCancelled(android.accessibilityservice.GestureDescription g) {if (done!=null) done.accept(false);}
-        },null);
-        if (!sent && done!=null) done.accept(false);
-    }
-
     @Override protected void onServiceConnected() {connected=this;}
     @Override public void onDestroy() {if (connected==this) connected=null; super.onDestroy();}
     @Override public void onAccessibilityEvent(AccessibilityEvent event) {}
