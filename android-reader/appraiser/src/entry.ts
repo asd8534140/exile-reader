@@ -1,0 +1,298 @@
+/**
+ * Android facade over ExileAppraiser v0.3.13 (MIT) PoE1 core.
+ *
+ * Upstream parser / filter presets / trade query / trade client are bundled unchanged from
+ * Hsiung-Shao/exile-appraiser tag v0.3.13 (poe1/src + core/src).  This file only:
+ *   1. turns the upstream objects into JSON the Java UI can render, and
+ *   2. applies the Java UI's edits (checkbox / min / max) back onto the upstream preset
+ *      before calling the upstream trade functions.
+ * Data files and HTTP are injected by the host (Android WebView bridge or Node test harness).
+ */
+import type { DataSource } from '@exile-appraiser/core/games/adapter'
+import type { HttpFetch } from '@exile-appraiser/core/http'
+import { withRetryAfter } from '@exile-appraiser/core/http'
+import { fetchLeagues, pickLeague } from '@exile-appraiser/core/realm/leagues'
+import type { Language, Realm } from '@exile-appraiser/core/realm'
+import {
+  poe1Adapter, createPresets, createTradeRequest, apiToSatisfySearch, webSearchUrl,
+  webExchangeUrl, searchPrices, bulkPrices, resetTradeSessions
+} from '../poe1/src/index'
+import type { ParsedItem, FilterPreset, FilterOrGroup } from '../poe1/src/index'
+
+export const UPSTREAM = 'ExileAppraiser v0.3.13 (9c08051922e538780ddc0099a0374ab4808d36d7)'
+
+interface StatSourceJson {
+  type?: string
+  generation?: string
+  name?: string
+  tier?: number
+  rank?: number
+  statCount?: number
+  value?: number
+  min?: number
+  max?: number
+}
+
+interface StatJson {
+  index: number
+  group?: string
+  text: string
+  tradeId: string[]
+  statRef: string
+  tag: string
+  disabled: boolean
+  hidden?: string
+  roll?: { value: number, min: number | '' | undefined, max: number | '' | undefined, defaultMin: number, defaultMax: number, boundsMin?: number, boundsMax?: number, dp: boolean, negated: boolean }
+  option?: number
+  sources: StatSourceJson[]
+  children?: StatJson[]
+}
+
+interface Session {
+  item: ParsedItem
+  realm: Realm
+  league: string
+  lang: Language
+  presets: FilterPreset[]
+  active: string
+}
+
+let session: Session | undefined
+let http: HttpFetch | undefined
+let loadedLang: Language | undefined
+let dataSource: DataSource | undefined
+
+export function configure (source: DataSource, fetcher: HttpFetch): void {
+  dataSource = source
+  http = withRetryAfter(fetcher, {})
+}
+
+async function ensureData (lang: Language): Promise<void> {
+  if (!dataSource) throw new Error('資料來源尚未設定')
+  if (loadedLang !== lang) {
+    await poe1Adapter.loadData(dataSource, lang)
+    loadedLang = lang
+  }
+}
+
+function statJson (filter: FilterOrGroup, index: number): StatJson {
+  if (filter.group) {
+    return {
+      index,
+      group: filter.group,
+      text: filter.meta.text,
+      tradeId: filter.meta.tradeId,
+      statRef: filter.meta.statRef,
+      tag: filter.meta.tag,
+      disabled: filter.meta.disabled,
+      sources: [],
+      children: filter.stats.map((s, i) => statJson(s, i))
+    }
+  }
+  return {
+    index,
+    text: filter.text,
+    tradeId: filter.tradeId,
+    statRef: filter.statRef,
+    tag: filter.tag,
+    disabled: filter.disabled,
+    hidden: filter.hidden,
+    roll: filter.roll && {
+      value: filter.roll.value,
+      min: filter.roll.min,
+      max: filter.roll.max,
+      defaultMin: filter.roll.default.min,
+      defaultMax: filter.roll.default.max,
+      boundsMin: filter.roll.bounds?.min,
+      boundsMax: filter.roll.bounds?.max,
+      dp: filter.roll.dp,
+      negated: filter.roll.isNegated
+    },
+    option: filter.option?.value,
+    sources: (filter.sources ?? []).map(source => ({
+      type: source.modifier?.info?.type,
+      generation: source.modifier?.info?.generation,
+      name: source.modifier?.info?.name,
+      tier: source.modifier?.info?.tier,
+      rank: source.modifier?.info?.rank,
+      statCount: source.modifier?.stats?.length ?? 0,
+      value: source.contributes?.value,
+      min: source.contributes?.min,
+      max: source.contributes?.max
+    }))
+  }
+}
+
+function itemJson (item: ParsedItem) {
+  return {
+    name: item.info.name,
+    refName: item.info.refName,
+    namespace: item.info.namespace,
+    baseName: item.uniqueBase?.name ?? (item.info.namespace === 'ITEM' ? item.info.name : undefined),
+    baseRef: item.uniqueBase?.refName ?? (item.info.namespace === 'ITEM' ? item.info.refName : undefined),
+    rarity: item.rarity,
+    category: item.category,
+    itemLevel: item.itemLevel,
+    quality: item.quality,
+    gemLevel: item.gemLevel,
+    mapTier: item.mapTier,
+    linked: item.sockets?.linked,
+    corrupted: item.isCorrupted,
+    unidentified: item.isUnidentified,
+    mirrored: item.isMirrored ?? false,
+    fractured: item.isFractured ?? false,
+    synthesised: item.isSynthesised ?? false,
+    foulborn: item.isFoulborn ?? false,
+    influences: item.influences,
+    unknown: item.unknownModifiers.map(m => m.text),
+    stackSize: item.stackSize?.value
+  }
+}
+
+function presetJson (preset: FilterPreset) {
+  const f = preset.filters
+  return {
+    id: preset.id,
+    stats: preset.stats.map((s, i) => statJson(s, i)),
+    filters: {
+      itemLevel: f.itemLevel && { value: f.itemLevel.value, max: f.itemLevel.max, disabled: f.itemLevel.disabled },
+      gemLevel: f.gemLevel && { value: f.gemLevel.value, max: f.gemLevel.max, disabled: f.gemLevel.disabled },
+      quality: f.quality && { value: f.quality.value, max: f.quality.max, disabled: f.quality.disabled },
+      linkedSockets: f.linkedSockets && { value: f.linkedSockets.value, disabled: f.linkedSockets.disabled },
+      corrupted: f.corrupted && { value: f.corrupted.value, exact: f.corrupted.exact ?? false },
+      rarity: f.rarity && { value: f.rarity.value, disabled: f.rarity.disabled },
+      searchName: f.searchExact.name ?? f.searchExact.baseType ?? ''
+    }
+  }
+}
+
+export interface AppraiseOptions {
+  realm: Realm
+  league?: string
+  clientLanguage?: Language
+  searchStatRange?: number
+}
+
+/** Parse raw Ctrl+C / Ctrl+Alt+C item text with the upstream parser and build upstream presets. */
+export async function appraise (text: string, opts: AppraiseOptions) {
+  const clientLanguage: Language = opts.clientLanguage ?? (opts.realm === 'tw' ? 'cmn-Hant' : 'cmn-Hant')
+  await ensureData(clientLanguage)
+  const langInfo = await poe1Adapter.prepareItemText(text, opts.realm)
+  const parsed = poe1Adapter.parseClipboard(text)
+  if (!parsed.ok) return { ok: false, error: parsed.error, language: langInfo.lang }
+  const league = opts.league || 'Standard'
+  const { presets, active } = createPresets(parsed.item, {
+    league,
+    realm: opts.realm,
+    clientLanguage: langInfo.lang,
+    searchStatRange: opts.searchStatRange ?? 10,
+    currency: null,
+    collapseListings: 'api',
+    activateStockFilter: false,
+    merchantOnly: false
+  })
+  session = { item: parsed.item, realm: opts.realm, league, lang: langInfo.lang, presets, active }
+  return {
+    ok: true,
+    language: langInfo.lang,
+    upstream: UPSTREAM,
+    item: itemJson(parsed.item),
+    active,
+    presets: presets.map(presetJson)
+  }
+}
+
+export interface StatEdit {
+  index: number
+  child?: number
+  disabled?: boolean
+  min?: number | null
+  max?: number | null
+}
+
+export interface FilterEdit {
+  itemLevel?: { disabled?: boolean, value?: number }
+  gemLevel?: { disabled?: boolean, value?: number }
+  quality?: { disabled?: boolean, value?: number }
+  linkedSockets?: { disabled?: boolean }
+  online?: boolean
+}
+
+function applyEdits (preset: FilterPreset, stats: StatEdit[], filters: FilterEdit): void {
+  for (const edit of stats) {
+    const target = preset.stats[edit.index]
+    if (!target) continue
+    const stat = target.group ? (edit.child === undefined ? target.meta : target.stats[edit.child]) : target
+    if (!stat) continue
+    if (edit.disabled !== undefined) stat.disabled = edit.disabled
+    if (stat.roll) {
+      if (edit.min !== undefined) stat.roll.min = edit.min === null ? '' : edit.min
+      if (edit.max !== undefined) stat.roll.max = edit.max === null ? '' : edit.max
+    }
+  }
+  const f = preset.filters
+  for (const key of ['itemLevel', 'gemLevel', 'quality'] as const) {
+    const edit = filters[key]
+    const current = f[key]
+    if (edit && current) {
+      if (edit.disabled !== undefined) current.disabled = edit.disabled
+      if (edit.value !== undefined) current.value = edit.value
+    }
+  }
+  if (filters.linkedSockets && f.linkedSockets && filters.linkedSockets.disabled !== undefined) {
+    f.linkedSockets.disabled = filters.linkedSockets.disabled
+  }
+  if (filters.online !== undefined) f.trade.offline = !filters.online
+}
+
+/** Build (and optionally send) the upstream trade request for the edited preset. */
+export async function search (presetId: string, stats: StatEdit[], filters: FilterEdit, send: boolean) {
+  if (!session) return { ok: false, error: '尚未解析物品' }
+  if (!http) return { ok: false, error: '網路尚未設定' }
+  await ensureData(session.lang)
+  const preset = session.presets.find(p => p.id === presetId) ?? session.presets[0]
+  applyEdits(preset, stats, filters)
+  const api = apiToSatisfySearch(session.item, preset)
+  const ctx = { http, realm: session.realm, latencySeconds: 0, accountName: '' }
+  if (api === 'bulk') {
+    const webUrl = webExchangeUrl(session.realm, session.league)
+    if (!send) return { ok: true, api, webUrl }
+    const { have, results } = await bulkPrices(ctx, session.item, preset.filters)
+    return { ok: true, api, webUrl, have, bulk: results }
+  }
+  const request = createTradeRequest(preset)
+  if (!send) return { ok: true, api, request, webUrl: webSearchUrl(session.realm, session.league, request) }
+  const { search: found, results } = await searchPrices(ctx, preset)
+  return {
+    ok: true,
+    api,
+    request,
+    total: found.total,
+    inexact: found.inexact ?? false,
+    searchId: found.id,
+    webUrl: webSearchUrl(session.realm, session.league, request, found.id),
+    results: results.map(r => ({
+      amount: r.priceAmount,
+      currency: r.priceCurrency,
+      ign: r.ign,
+      account: r.accountName,
+      status: r.accountStatus,
+      relative: r.relativeDate,
+      itemLevel: r.itemLevel,
+      quality: r.quality,
+      level: r.level,
+      corrupted: r.corrupted ?? false,
+      hasNote: r.hasNote
+    }))
+  }
+}
+
+export async function leagues (realm: Realm, current?: string) {
+  if (!http) return { ok: false, error: '網路尚未設定' }
+  const list = await fetchLeagues(http, realm)
+  return { ok: true, leagues: list.map(l => l.id), picked: pickLeague(list, current) }
+}
+
+export function resetSessions (): void {
+  resetTradeSessions()
+}
