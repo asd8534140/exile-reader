@@ -85,9 +85,14 @@ public final class MainActivity extends Activity {
         steamLaunch=new Button(this);
         steamLaunch.setAllCaps(false);
         steamLaunch.setOnClickListener(view->showSteamOptions());
+        Button relayLaunch=new Button(this);
+        relayLaunch.setAllCaps(false);
+        relayLaunch.setText("網頁傳送");
+        relayLaunch.setOnClickListener(view->showRelayOptions());
         LinearLayout setupRow=new LinearLayout(this);
         setupRow.addView(captureLaunch,new LinearLayout.LayoutParams(0,dp(40),1));
         setupRow.addView(steamLaunch,new LinearLayout.LayoutParams(0,dp(40),1));
+        setupRow.addView(relayLaunch,new LinearLayout.LayoutParams(0,dp(40),1));
         screen.addView(setupRow,new LinearLayout.LayoutParams(-1,-2));
         reader=new ReaderView(this,new ReaderView.InputMode(){
             public void enable(EditText input) {
@@ -276,6 +281,43 @@ public final class MainActivity extends Activity {
         super.onNewIntent(intent);
         if (intent!=null && intent.getBooleanExtra(SHOW_ITEM,false) && ItemText.latest()!=null)
             reader.showItemText(ItemText.latest());
+    }
+
+    private void showRelayOptions() {
+        boolean enabled=WebRelay.enabled(this);
+        String address=WebRelay.address(this);
+        new android.app.AlertDialog.Builder(this).setTitle("網頁傳送（推薦）")
+            .setItems(new String[]{
+                "複製設定連結（第一次設定用）",
+                "接收："+(enabled?"啟用中（點此暫停）":"已暫停（點此啟用）"),
+                "狀態："+WebRelay.status(),
+                "換一個新連結（舊的立即失效）",
+                "使用步驟"
+            },(dialog,index)->{
+                if (index==0) {
+                    android.content.ClipboardManager clipboard=getSystemService(android.content.ClipboardManager.class);
+                    if (clipboard!=null) clipboard.setPrimaryClip(android.content.ClipData.newPlainText("網頁傳送",WebRelay.senderLink(this)));
+                    Toast.makeText(this,"已複製設定連結，請照「使用步驟」第 2 步貼到 Steam",Toast.LENGTH_LONG).show();
+                } else if (index==1) {
+                    WebRelay.prefs(this).edit().putBoolean("enabled",!enabled).apply();
+                    if (enabled) WebRelay.stop(); else if (OverlayService.running()) WebRelay.start(getApplicationContext());
+                } else if (index==3) {
+                    WebRelay.prefs(this).edit().remove("topic").apply();
+                    if (OverlayService.running()) WebRelay.restart(getApplicationContext());
+                    Toast.makeText(this,"新網址："+WebRelay.address(this),Toast.LENGTH_LONG).show();
+                } else if (index==4) {
+                    new android.app.AlertDialog.Builder(this).setTitle("使用步驟").setMessage(
+                        "第一次設定（只做一次）：\n"
+                        +"1. 按「複製設定連結」。\n"
+                        +"2. 在手機 Steam App 把它貼給大號送出（小號傳大號）。\n"
+                        +"3. 在 GFN 按 Shift+Tab，在聊天裡複製那串連結，打開覆蓋介面的網頁瀏覽器，貼到網址列打開，之後不要關它（可加書籤）。\n\n"
+                        +"每次查價：\n"
+                        +"滑鼠停在裝備上 Ctrl+Alt+C → Shift+Tab → Ctrl+V（貼上就自動送出，看到 OK）→ Shift+Tab。\n"
+                        +"浮窗要開著，會自動展開並解析。\n\n"
+                        +"文字經開源服務 ntfy.sh 轉送，不用帳號；連結就是鑰匙，別給別人，外流就按「換一個新連結」。")
+                        .setPositiveButton("知道了",null).show();
+                }
+            }).setNegativeButton("關閉",null).show();
     }
 
     private void showSteamOptions() {

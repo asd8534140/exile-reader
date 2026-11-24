@@ -79,7 +79,7 @@ jobs:
                   if e.filename.endswith('.class') and not e.filename.startswith(('java/', 'javax/', 'org/w3c/', 'org/xml/sax/')):
                       o.writestr(e, s.read(e))
           PY
-          UPSTREAM="$PWD/upstream" TOOLS="$tools" SKIP_BROWSER=1 android-reader/tools/run-checks.sh
+          UPSTREAM="$PWD/upstream" TOOLS="$tools" SKIP_BROWSER=1 NTFY_LIVE=1 android-reader/tools/run-checks.sh
 
       - name: Signing key (optional secrets)
         env:
@@ -103,7 +103,7 @@ jobs:
           gradle --no-daemon "$task"
           apk=$(find build/outputs/apk -name '*.apk' | head -1)
           mkdir -p "$RUNNER_TEMP/out"
-          cp "$apk" "$RUNNER_TEMP/out/POE-Reader-Float-v1.8.0-$VARIANT-ci.apk"
+          cp "$apk" "$RUNNER_TEMP/out/POE-Reader-Float-v1.8.1-$VARIANT-ci.apk"
           sha256sum "$RUNNER_TEMP/out/"*.apk
           ls -la "$RUNNER_TEMP/out"
 
@@ -129,6 +129,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: POE-Reader-Float-v1.8.0-apk
+          name: POE-Reader-Float-v1.8.1-apk
           path: ${{ runner.temp }}/out/*.apk
           retention-days: 30

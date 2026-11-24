@@ -258,6 +258,7 @@ public final class OverlayService extends Service {
         reader.installCapture(this::beginSelection,this::takeSnapshot,this::showSnapshot);
         running=true;
         ItemText.listen(itemListener);
+        WebRelay.start(getApplicationContext());
         reader.setVisibility(View.GONE);
         root.addView(reader,new LinearLayout.LayoutParams(-1,0,1));
 
@@ -742,6 +743,7 @@ public final class OverlayService extends Service {
         destroying=true;
         running=false;
         ItemText.unlisten(itemListener);
+        WebRelay.stop();
         ui.removeCallbacksAndMessages(null);
         if (displays!=null) displays.unregisterDisplayListener(displayListener);
         hideSelection();
