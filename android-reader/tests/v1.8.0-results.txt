@@ -1,6 +1,6 @@
 
 ### 1. Asset lock
-Verified 29 assets from assets-v1.8.0.lock.json
+Verified 30 assets from assets-v1.8.0.lock.json
 
 ### 2. Upstream ExileAppraiser PoE1 tests (unchanged upstream)
  Test Files  28 passed (28)
@@ -10,7 +10,7 @@ Verified 29 assets from assets-v1.8.0.lock.json
 
   ../../exile-reader/android-reader/assets/appraiser/exile-core.js  553.0kb
 
-⚡ Done in 36ms
+⚡ Done in 85ms
 bundle reproducible: committed exile-core.js unchanged
 
 ### 4. Golden queries: Android bundle vs upstream snapshots
@@ -20,11 +20,11 @@ bundle reproducible: committed exile-core.js unchanged
 {"checked":48,"tierAndRange":6,"tierOnly":8,"rangeOnly":0,"mismatch":1,"noLadder":33}
 
 ### 6. WebView page in headless Chromium (fake Android bridge)
-body-armour-q20-rare.txt {"ok":true,"rarity":"Rare","base":"Necrotic Armour","ilvl":85,"stats":15,"api":"trade","webUrl":"https://pathofexile.tw/trade/search/Standard?q=%7B%22query%2","parseMs":192,"onlineError":"offline test: https://pathofexile.tw/api/trade/search/Standard"}
-ring-rare-01.txt {"ok":true,"rarity":"Rare","base":"Opal Ring","ilvl":84,"stats":13,"api":"trade","webUrl":"https://pathofexile.tw/trade/search/Standard?q=%7B%22query%2","parseMs":156,"onlineError":"Retry after 5 seconds"}
+body-armour-q20-rare.txt {"ok":true,"rarity":"Rare","base":"Necrotic Armour","ilvl":85,"stats":15,"api":"trade","webUrl":"https://pathofexile.tw/trade/search/Standard?q=%7B%22query%2","parseMs":194,"onlineError":"offline test: https://pathofexile.tw/api/trade/search/Standard"}
+ring-rare-01.txt {"ok":true,"rarity":"Rare","base":"Opal Ring","ilvl":84,"stats":13,"api":"trade","webUrl":"https://pathofexile.tw/trade/search/Standard?q=%7B%22query%2","parseMs":137,"onlineError":"Retry after 5 seconds"}
 boots-unique-vestigial-01.txt {"ok":true,"rarity":"Unique","base":"Clasped Boots","ilvl":85,"stats":9,"api":"trade","webUrl":"https://pathofexile.tw/trade/search/Standard?q=%7B%22query%2","parseMs":9,"onlineError":"Retry after 5 seconds"}
-gem-support-01.txt {"ok":true,"stats":0,"api":"trade","webUrl":"https://pathofexile.tw/trade/search/Standard?q=%7B%22query%2","parseMs":8,"onlineError":"Retry after 5 seconds"}
-total 559 ms; page errors: none
+gem-support-01.txt {"ok":true,"stats":0,"api":"trade","webUrl":"https://pathofexile.tw/trade/search/Standard?q=%7B%22query%2","parseMs":6,"onlineError":"Retry after 5 seconds"}
+total 567 ms; page errors: none
 
 ### 7. JVM checks
 -- ItemEvidenceCheck
@@ -70,6 +70,6 @@ targetSdkVersion:'34'
 zipalign OK
 Verified using v2 scheme (APK Signature Scheme v2): true
 Verified using v3 scheme (APK Signature Scheme v3): true
-assets packaged byte-identical: 57/57
+assets packaged byte-identical: 58/58
 
 ALL CHECKS PASSED

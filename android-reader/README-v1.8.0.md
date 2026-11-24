@@ -8,7 +8,7 @@
 |---|---|
 | 版本 | v1.7.9（versionCode 19），Java 17、無 Kotlin；Gradle 入口＋原 `build-apk.sh` |
 | 依賴 | ONNX Runtime Android 1.20.0、jsoup 1.19.1、Android framework（minSdk 26、targetSdk 34、compileSdk 35） |
-| 原始碼可讀、可編譯 | 是。84 個類別以 JDK + android.jar 編譯成功 |
+| 原始碼可讀、可編譯 | 是。84 個類別以 JDK + android.jar 編譯成功；GitHub Actions 以官方 SDK + Gradle 8.9 + AGP 8.7.3 建置成功 |
 | 附件缺少 | 14 個大型資源（見下表）、簽章金鑰與密碼、Gradle wrapper、Android SDK、GFN 實機截圖測試集 |
 
 缺少資源的處理：
@@ -20,7 +20,7 @@
 | chi_tra / eng traineddata.gz | tessdata_fast 4.1.0、Ubuntu tesseract-ocr-eng 4.1.0，`gzip -6 -n` | 相同 |
 | base-categories.tsv、gem-catalog.tsv | 新產生器 `tools/build_itemdb.py`（流亡鑑價 v0.3.13 資料） | 相同 |
 | poe1-330.tsv.gz、unique-fingerprints.tsv、rare-roll-bands.tsv | 依 Java 讀取格式重建（`build_itemdb.py`、`build_unique_fingerprints.py --manual`、`build_tier_ladders.py`） | **不同**（重建），既有測試通過 |
-| PP-OCRv6_rec_small.onnx | ModelScope 無法連線，**未附** | 缺。程式自動退回 PP-OCRv4 |
+| PP-OCRv6_rec_small.onnx | 開發容器連不到 ModelScope；改由 GitHub Actions 下載、核對 SHA-256 後回存分支 | 相同 |
 | ocr/unique-items.tsv | 程式未使用，未重建 | 缺（無功能影響） |
 | 原簽章金鑰 | 未附。本版用**新金鑰**簽章 | 需先移除舊版才能安裝 |
 
@@ -97,12 +97,21 @@
 1. **Steam 通知內容長度未知**：若 Steam App 只在通知放部分文字，浮窗會標示「可能不完整」，需到 Steam App 長按複製該訊息再按「貼上裝備文字」。主畫面「Steam 接收 → 最近狀態」會顯示收到的欄位與字數（不含內容），請回報以決定下一步（例如經授權的無障礙讀取 Steam 聊天畫面）。
 2. 交易站 Cloudflare：若查價回 403，按「開啟交易站驗證頁」完成一次驗證；實際是否需要待真機確認。
 3. 新簽章：無法覆蓋安裝 v1.7.9；之後版本請沿用本版金鑰。
-4. PP-OCRv6 模型缺；重建的 `poe1-330.tsv.gz` 等與 v1.7.9 不完全相同，OCR 路線在真機上的表現需重測。
+4. 重建的 `poe1-330.tsv.gz`、`unique-fingerprints.tsv`、`rare-roll-bands.tsv` 與 v1.7.9 不完全相同，OCR 路線在真機上的表現需重測。
 5. 階級表未涵蓋珠寶、勢力／精髓／深淵等特殊詞綴與混合詞綴；這些沿用流亡鑑價預設範圍。
 6. 只打包 arm64-v8a 與 armeabi-v7a 的 ONNX Runtime（手機用），移除 x86 模擬器版本以縮小約 40 MB。
-7. Gradle 入口已更新版本與資源檢查，但本環境無 SDK，未以 Gradle 實測；APK 由 `tools/build-apk-nosdk.sh` 建置。
+7. CI 產生的 APK 使用 GitHub 執行器的 debug 金鑰（每次可能不同），不能覆蓋安裝正式版。要讓 CI 產出可覆蓋安裝的正式版，需在儲存庫 Settings → Secrets 新增 `POE_KEYSTORE_BASE64` 與 `POE_KEYSTORE_PASSWORD`（簽章金鑰包內容）。
 
-## 8. 修改清單
+## 8. 建置方式
+
+| 方式 | 狀態 | 簽章 |
+|---|---|---|
+| `tools/build-apk-nosdk.sh`（無 SDK：javac + D8 + Ubuntu aapt/zipalign/apksigner） | 已用於 `release/POE-Reader-Float-v1.8.0.apk` | v1.8.0 正式金鑰 |
+| GitHub Actions `.github/workflows/android-apk.yml`（官方 SDK、Gradle 8.9、AGP 8.7.3） | 推送即自動建置；第 2、3 次執行成功，並在 CI 內重跑全部離線測試 | 有 secrets 用正式金鑰，否則 debug |
+
+CI 的 APK 在 Actions 執行頁面的 Artifacts 下載（需登入 GitHub，下載後是含 APK 的 ZIP）。
+
+## 9. 修改清單
 
 新增：
 - `src/.../ItemText.java`：物品文字偵測、清理、完整性判斷與單一收件匣。
@@ -120,5 +129,7 @@
 - `MainActivity.java`：「Steam 接收」設定（授權、暫停、指定寄件者、最近狀態、步驟說明）。
 - `AndroidManifest.xml`：通知監聽服務、分享入口、驗證頁；版本 1.8.0（20）。
 - `tools/build_unique_fingerprints.py`：`--manual` 套用 `unique-manual.tsv`。
-- `tools/restore-assets.py`、`build.gradle`：改用 v1.8.0 鎖定檔。
+- `tools/restore-assets.py`：改用 v1.8.0 鎖定檔（30 項）。
+- `build.gradle`：Gradle 用產生的資訊清單（去掉 package/uses-sdk）、只打包 ARM、可由環境變數簽正式版、lint 不阻擋。
+- `.github/workflows/android-apk.yml`：CI 建置、下載 PP-OCRv6、重跑測試、上傳 APK。
 - 各 `SOURCES.txt`：記錄重建來源。
