@@ -280,7 +280,11 @@ public final class OverlayService extends Service {
         layout.y=Math.max(dp(4),screen.height()/3);
         restoreGeometry(screen);
         manager.addView(root,layout);
-        macro=new TapMacro(windowContext,manager,hidden->{
+        macro=new TapMacro(windowContext,manager,()->{
+            if (!new ClaudeKey(this).enabled()) return false;
+            takeSnapshot();
+            return true;
+        },hidden->{
             if (root==null) return;
             root.setAlpha(hidden?0f:1f);
             if (hidden) layout.flags|=WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
@@ -412,7 +416,7 @@ public final class OverlayService extends Service {
                 }
                 if (frame==null) {captureFailed(error);return;}
                 root.setVisibility(View.VISIBLE);
-                acceptSnapshot(frame);
+                if (new ClaudeKey(this).enabled()) aiSnapshot(frame); else acceptSnapshot(frame);
             });
         },180);
         ui.postDelayed(()->{
@@ -456,6 +460,58 @@ public final class OverlayService extends Service {
                 }
             });
         },180);
+    }
+
+    /** Whole screenshot → Claude reads the hovered tooltip → item text → normal price check. */
+    private void aiSnapshot(Bitmap frame) {
+        if (lastSnapshot!=null) lastSnapshot.recycle();
+        lastSnapshot=frame;
+        snapshotRegion=null;
+        reader.snapshotAvailable(frame.getWidth(),frame.getHeight());
+        if (!expanded) expand(true);
+        ClaudeKey key=new ClaudeKey(this);
+        String first=key.model();
+        reader.showAiStatus("AI 讀圖中（"+(first.equals(ClaudeKey.SONNET)?"Sonnet":"Haiku")+"）…");
+        float scale=Math.min(1f,1568f/Math.max(frame.getWidth(),frame.getHeight()));
+        Bitmap small=Bitmap.createScaledBitmap(frame,Math.max(8,Math.round(frame.getWidth()*scale)),
+            Math.max(8,Math.round(frame.getHeight()*scale)),true);
+        java.io.ByteArrayOutputStream jpeg=new java.io.ByteArrayOutputStream();
+        small.compress(Bitmap.CompressFormat.JPEG,88,jpeg);
+        if (small!=frame) small.recycle();
+        byte[] image=jpeg.toByteArray();
+        busy=true;
+        new Thread(()->{
+            String failure=null;
+            ClaudeVision.Result result=null;
+            try {
+                String apiKey=key.read();
+                if (apiKey==null) throw new java.io.IOException("尚未設定 Anthropic 金鑰");
+                result=ClaudeVision.read(apiKey,first,image);
+                boolean usable=ItemText.looksLikeItem(result.text);
+                if (!usable && key.fallback() && first.equals(ClaudeKey.HAIKU)) {
+                    ClaudeVision.Result cheap=result;
+                    ui.post(()->reader.showAiStatus("Haiku 沒讀出物品，改用 Sonnet 再讀一次…"));
+                    result=ClaudeVision.read(apiKey,ClaudeKey.SONNET,image);
+                    result=new ClaudeVision.Result(result.text,result.model,result.inputTokens+cheap.inputTokens,
+                        result.outputTokens+cheap.outputTokens,result.millis+cheap.millis);
+                }
+                if (!ItemText.looksLikeItem(result.text)) failure=result.text.startsWith(ClaudeVision.NO_ITEM)
+                    ?"AI 在畫面上找不到物品說明框。請先讓物品說明顯示出來再按。"
+                    :"AI 讀出的內容不像物品文字。可再試一次，或用 Steam 傳文字。";
+            } catch (Exception error) {
+                failure=error instanceof java.io.IOException?error.getMessage():"AI 讀圖失敗："+error.getClass().getSimpleName();
+            }
+            ClaudeVision.Result done=result;
+            String message=failure;
+            ui.post(()->{
+                busy=false;
+                if (destroying) return;
+                if (message!=null) {captureFailed(message);return;}
+                String model=done.model.equals(ClaudeKey.SONNET)?"Sonnet":"Haiku";
+                ItemText.offer(done.text,String.format(java.util.Locale.ROOT,"AI 看圖（%s · %.1f 秒 · 約 NT$%.3f）",
+                    model,done.millis/1000.0,ClaudeVision.costTwd(done)));
+            });
+        },"poe-claude-vision").start();
     }
 
     private void acceptSnapshot(Bitmap frame) {

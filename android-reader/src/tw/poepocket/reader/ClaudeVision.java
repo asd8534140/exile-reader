@@ -1,0 +1,123 @@
+package tw.poepocket.reader;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * Reads the hovered item tooltip from a whole game screenshot with Claude (Messages API, REST)
+ * and returns it rewritten in the in-game Ctrl+C text format, so the normal ExileAppraiser
+ * text path parses and prices it.  Uses the user's own key; nothing else is sent.
+ */
+final class ClaudeVision {
+    static final String NO_ITEM="NO_ITEM";
+    static final String PROMPT=
+        "這是 Path of Exile 1（繁體中文客戶端，透過 GeForce NOW 串流）的遊戲畫面截圖。\n"
+        +"找出畫面上目前顯示的那一個物品說明框（游標或手把選取的物品，通常是有彩色標題列的黑底框）。"
+        +"畫面上的虛擬手把按鈕、浮窗按鈕、背包格子都不是說明框，請忽略。\n"
+        +"把說明框內容改寫成遊戲內按 Ctrl+C 複製出來的文字格式，只輸出這段文字，不要任何說明或 Markdown：\n"
+        +"物品種類: <依基底推斷的物品種類，例如 戒指、護身符、腰帶、胸甲、頭盔、手套、鞋子、盾、地圖、輔助寶石、技能寶石、可堆疊通貨>\n"
+        +"稀有度: <依標題顏色：橘/棕=傳奇、黃=稀有、藍=魔法、白=普通、青綠=寶石、通貨=通貨>\n"
+        +"<名稱>\n<基底（傳奇、稀有才有第二行）>\n--------\n"
+        +"之後每個區塊照說明框由上而下的順序，區塊之間用一行 -------- 分隔：屬性（如 格擋率、護甲、等級、品質）、"
+        +"需求、固定詞綴（說明框裡第一條分隔線後的隱性詞綴）、詞綴、腐化等。\n"
+        +"規則：數字、正負號、百分比、小數點完全照圖上；看不到的值不要寫、不要猜（例如沒顯示物品等級就不寫）；"
+        +"詞綴每條一行；說明框裡括號內的提示文字和斜體故事文字可省略。\n"
+        +"如果畫面上沒有任何物品說明框，只輸出 "+NO_ITEM;
+
+    static final class Result {
+        final String text, model;
+        final int inputTokens, outputTokens;
+        final long millis;
+        Result(String text,String model,int in,int out,long ms) {this.text=text;this.model=model;inputTokens=in;outputTokens=out;millis=ms;}
+    }
+
+    static Result read(String apiKey,String model,byte[] jpeg) throws IOException {
+        long start=android.os.SystemClock.elapsedRealtime();
+        JSONObject body;
+        try {
+            body=new JSONObject()
+                .put("model",model)
+                .put("max_tokens",4096)
+                .put("output_config",new JSONObject().put("effort","low"))
+                .put("messages",new JSONArray().put(new JSONObject().put("role","user").put("content",new JSONArray()
+                    .put(new JSONObject().put("type","image").put("source",new JSONObject()
+                        .put("type","base64").put("media_type","image/jpeg")
+                        .put("data",android.util.Base64.encodeToString(jpeg,android.util.Base64.NO_WRAP))))
+                    .put(new JSONObject().put("type","text").put("text",PROMPT)))));
+        } catch (org.json.JSONException impossible) {throw new IOException(impossible);}
+        HttpURLConnection c=(HttpURLConnection)new URL("https://api.anthropic.com/v1/messages").openConnection();
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(90000);
+        c.setRequestMethod("POST");
+        c.setDoOutput(true);
+        c.setRequestProperty("content-type","application/json");
+        c.setRequestProperty("x-api-key",apiKey);
+        c.setRequestProperty("anthropic-version","2026-10-21");
+        byte[] payload=body.toString().getBytes(StandardCharsets.UTF_8);
+        c.setFixedLengthStreamingMode(payload.length);
+        try (OutputStream out=c.getOutputStream()) {out.write(payload);}
+        int status=c.getResponseCode();
+        String text;
+        try (InputStream in=status>=400?c.getErrorStream():c.getInputStream()) {text=in==null?"":read(in);}
+        finally {c.disconnect();}
+        if (status!=200) throw new IOException(describe(status,text));
+        try {
+            JSONObject reply=new JSONObject(text);
+            if ("refusal".equals(reply.optString("stop_reason"))) throw new IOException("AI 拒絕處理這張圖");
+            StringBuilder out=new StringBuilder();
+            JSONArray content=reply.optJSONArray("content");
+            if (content!=null) for (int i=0;i<content.length();i++) {
+                JSONObject block=content.getJSONObject(i);
+                if ("text".equals(block.optString("type"))) out.append(block.optString("text"));
+            }
+            JSONObject usage=reply.optJSONObject("usage");
+            return new Result(clean(out.toString()),model,usage==null?0:usage.optInt("input_tokens"),
+                usage==null?0:usage.optInt("output_tokens"),android.os.SystemClock.elapsedRealtime()-start);
+        } catch (org.json.JSONException bad) {throw new IOException("AI 回應格式錯誤");}
+    }
+
+    /** Strip code fences the model might add anyway. Package-private for tests. */
+    static String clean(String text) {
+        String t=text.trim();
+        if (t.startsWith("```")) {
+            int nl=t.indexOf('\n');
+            t=nl<0?"":t.substring(nl+1);
+            int end=t.lastIndexOf("```");
+            if (end>=0) t=t.substring(0,end);
+        }
+        return t.trim();
+    }
+
+    static String describe(int status,String body) {
+        switch (status) {
+            case 401: return "API 金鑰無效（HTTP 401），請重新貼上金鑰";
+            case 402: case 403: return "帳戶額度不足或沒有權限（HTTP "+status+"），請到 Console 儲值或檢查上限";
+            case 429: return "請求太頻繁或達到花費上限（HTTP 429），稍後再試";
+            case 529: return "Anthropic 伺服器忙碌（HTTP 529），稍後再試";
+            default:
+                String detail="";
+                try {detail=new JSONObject(body).getJSONObject("error").optString("message");} catch (Exception ignored) {}
+                return "AI 請求失敗（HTTP "+status+"）"+(detail.isEmpty()?"":"："+detail);
+        }
+    }
+
+    /** Rough cost in NT$ (US$1 ≈ NT$32) from the published per-token prices. */
+    static double costTwd(Result r) {
+        double in=r.model.equals(ClaudeKey.SONNET)?2.0:0.10, out=r.model.equals(ClaudeKey.SONNET)?10.0:0.50;
+        return (r.inputTokens*in+r.outputTokens*out)/1_000_000.0*32.0;
+    }
+
+    private static String read(InputStream in) throws IOException {
+        ByteArrayOutputStream out=new ByteArrayOutputStream();
+        byte[] buf=new byte[8192];
+        for (int n;(n=in.read(buf))!=-1;) out.write(buf,0,n);
+        return out.toString("UTF-8");
+    }
+}

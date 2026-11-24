@@ -26,6 +26,8 @@ import java.util.List;
  */
 final class TapMacro {
     interface Host {void hideMain(boolean hidden);}
+    /** Returns true when a screenshot + AI read was started instead of the tap script. */
+    interface Capture {boolean run();}
 
     private static final String PREFS="tap_macro";
     /** Every overlay view TapMacro adds, across instances, so nothing can be left behind. */
@@ -58,6 +60,7 @@ final class TapMacro {
     private final Context context;
     private final WindowManager manager;
     private final Host host;
+    private final Capture aiCapture;
     private final Handler ui=new Handler(Looper.getMainLooper());
     private final List<int[]> recording=new ArrayList<>();
     private Button button;
@@ -67,8 +70,8 @@ final class TapMacro {
     private View capture;
     private boolean playing;
 
-    TapMacro(Context context,WindowManager manager,Host host) {
-        this.context=context;this.manager=manager;this.host=host;
+    TapMacro(Context context,WindowManager manager,Capture capture,Host host) {
+        this.context=context;this.manager=manager;this.host=host;this.aiCapture=capture;
     }
 
     private SharedPreferences prefs() {return context.getSharedPreferences(PREFS,Context.MODE_PRIVATE);}
@@ -307,6 +310,7 @@ final class TapMacro {
 
     private void play() {
         if (playing) return;
+        if (aiCapture!=null && aiCapture.run()) return;
         List<int[]> steps=load();
         if (steps.isEmpty()) {toast("還沒有錄製腳本：長按「查」→ 重新錄製");return;}
         if (!ScreenshotService.gesturesAvailable()) {

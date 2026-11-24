@@ -765,6 +765,13 @@ final class ReaderView extends LinearLayout {
         query.setText(draft);
     }
 
+    /** Status line while Claude reads a screenshot (switches to price mode). */
+    void showAiStatus(String status) {
+        if (disposed) return;
+        if (!priceMode) {resetRequest();clear();setPriceMode(true);}
+        showCaptureStatus(status);
+    }
+
     void showCaptureStatus(String status) {
         if (disposed||!priceMode) return;
         clear();
