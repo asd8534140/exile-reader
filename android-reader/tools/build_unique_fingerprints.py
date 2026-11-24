@@ -9,6 +9,7 @@ args = argparse.ArgumentParser()
 args.add_argument("pob_unique_dir", type=Path)
 args.add_argument("item_index", type=Path)
 args.add_argument("output", type=Path)
+args.add_argument("--manual", type=Path, help="unique-manual.tsv rows replace generated rows of the same item")
 paths = args.parse_args()
 number = re.compile(r"[+-]?\d+(?:\.\d+)?")
 roll = re.compile(r"\((-?\d+)-(-?\d+)\)")
@@ -91,6 +92,14 @@ for file in sorted(paths.pob_unique_dir.glob("*.lua")):
             item.append((name,ref,label,low,high,source))
         if item:
             results.setdefault(name,item)
+
+if paths.manual:
+    manual = {}
+    for row in paths.manual.read_text(encoding="utf-8").splitlines():
+        if row.strip():
+            parts = tuple(row.split("\t"))
+            manual.setdefault(parts[0], []).append(parts)
+    results.update(manual)
 
 paths.output.write_text("".join("\t".join(part)+"\n" for key in sorted(results) for part in results[key]), encoding="utf-8")
 print(len(results),"unique records;", sum(map(len,results.values())),"matched lines")
