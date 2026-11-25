@@ -443,6 +443,15 @@ final class ReaderView extends LinearLayout {
 
     private String searchHint() {return compact?"輸入關鍵字或問題":"中英文關鍵字、問題或 PoEDB 連結";}
 
+    /** Desk pet ✎: the search box with the keyboard up. */
+    void startTyping() {beginInput();}
+
+    /** Desk pet → 編年史: back to the home page and ready to type. */
+    void openChronicle() {home();beginInput();}
+
+    /** Desk pet → 交易網頁 (current server and league). */
+    void openTradeHome() {openTradeWeb(tradeHome(),this::home);}
+
     private void home() {
         resetRequest();
         cancelLookup();

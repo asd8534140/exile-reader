@@ -85,6 +85,15 @@ public final class OverlayService extends Service {
         }
     };
 
+    // ---- desk pet (replaces the 「流」 dot and the gold 「查」 button unless turned off) ----
+    private PetSettings petSettings;
+    private boolean petMode;
+    private LinearLayout petBox;
+    private LinearLayout petTools;
+    private PetView petView;
+    private PetBubble petBubble;
+    private int petX,petY,panelX,panelY;
+
     private static volatile boolean running;
     private TapMacro macro;
     private final ItemText.Listener itemListener=this::itemReceived;
@@ -96,12 +105,17 @@ public final class OverlayService extends Service {
     /** Item text from AI screenshot / share / clipboard: open the panel and appraise it. */
     private void itemReceived(ItemText.Entry entry) {
         if (destroying || root==null || reader==null) return;
+        if (petView!=null) petView.setPose(PetView.Pose.IDLE,0);
         if (!expanded) expand(true);
         reader.showItemText(entry);
     }
 
     @SuppressWarnings("deprecation")
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent!=null && PetSettings.RELOAD.equals(intent.getAction())) {
+            if (root!=null) applyPetSettings(); else stopSelf();
+            return START_NOT_STICKY;
+        }
         if (intent == null || STOP.equals(intent.getAction())) {
             if (macro!=null) macro.dismiss();
             TapMacro.removeAll();
@@ -262,6 +276,10 @@ public final class OverlayService extends Service {
         bubble.setOnClickListener(view->expand(true));
         bubble.setOnTouchListener(new Drag());
         root.addView(bubble,new LinearLayout.LayoutParams(-1,-1));
+        petSettings=new PetSettings(this);
+        petMode=petSettings.enabled();
+        petBox=buildPet(windowContext);
+        root.addView(petBox,new LinearLayout.LayoutParams(-2,-2));
 
         reader.installOverlayControls(new Drag(),()->expand(false),this::stopSelf,this::updateWindow,this::toggleMaximized);
         TextView resizeHandle=new TextView(windowContext);
@@ -293,7 +311,10 @@ public final class OverlayService extends Service {
         layout.x=Math.max(dp(4),screen.width()-dp(60));
         layout.y=Math.max(dp(4),screen.height()/3);
         restoreGeometry(screen);
+        bubble.setVisibility(petMode?View.GONE:View.VISIBLE);
+        petBox.setVisibility(petMode?View.VISIBLE:View.GONE);
         manager.addView(root,layout);
+        petBubble=new PetBubble(windowContext,manager);
         macro=new TapMacro(windowContext,manager,this::aiQuick,hidden->{
             if (root==null) return;
             root.setAlpha(hidden?0f:1f);
@@ -301,7 +322,9 @@ public final class OverlayService extends Service {
             else layout.flags&=~WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
             if (root.isAttachedToWindow()) manager.updateViewLayout(root,layout);
         });
-        try {macro.show();} catch (RuntimeException error) {Log.w(TAG,"Macro button unavailable",error);}
+        if (!petMode) try {macro.show();} catch (RuntimeException error) {Log.w(TAG,"Macro button unavailable",error);}
+        applyPetSettings();
+        ui.postDelayed(()->petSay("水水，我在這","點我開選單 · 長按進階 · 可拖曳",4500),700);
         lastScreen=fullScreen();
         lastRotation=rotation();
         displays.registerDisplayListener(displayListener,ui);
@@ -408,6 +431,7 @@ public final class OverlayService extends Service {
         }
         busy=true;
         int request=++snapshotRequest;
+        if (petBubble!=null) petBubble.hide();
         root.setVisibility(View.INVISIBLE);
         ui.postDelayed(()->{
             if (destroying || request!=snapshotRequest) return;
@@ -443,6 +467,7 @@ public final class OverlayService extends Service {
         int lockedRotation=rotation();
         CaptureSession session=capture;
         busy=true;
+        if (petBubble!=null) petBubble.hide();
         root.setVisibility(View.INVISIBLE);
         // Let both overlay layers leave the compositor before attaching a fresh frame surface.
         ui.postDelayed(()->{
@@ -487,20 +512,32 @@ public final class OverlayService extends Service {
     private boolean aiQuick() {
         if (destroying || reader==null) return true;
         ClaudeKey key=new ClaudeKey(this);
-        if (!expanded) expand(true);
         if (!key.configured()) {
+            if (!expanded) expand(true);
             reader.showAiStatus("尚未設定 Anthropic 金鑰：主畫面「AI 設定」→ 截圖 AI 查價，貼上金鑰後按「儲存截圖 AI 設定」。");
             return true;
         }
-        if (!key.enabled()) {reader.showAiStatus("截圖 AI 查價已暫停：到「AI 設定」勾選「啟用截圖 AI 查價」。");return true;}
+        if (!key.enabled()) {
+            if (!expanded) expand(true);
+            reader.showAiStatus("截圖 AI 查價已暫停：到「AI 設定」勾選「啟用截圖 AI 查價」。");
+            return true;
+        }
         if (busy) {
-            if (android.os.SystemClock.elapsedRealtime()-busySince<30000) {reader.showAiStatus("上一次還在處理中，請稍等…");return true;}
+            if (android.os.SystemClock.elapsedRealtime()-busySince<30000) {
+                if (petShowing()) petSay("等我一下","上一次還在處理中…",3000);
+                else {if (!expanded) expand(true);reader.showAiStatus("上一次還在處理中，請稍等…");}
+                return true;
+            }
             busy=false;
         }
         if (!CaptureOptions.projection(this) && !ScreenshotService.available()) {
+            if (!expanded) expand(true);
             reader.showAiStatus("無障礙截圖未開啟：手機設定 → 無障礙 →「流亡查閱器單張截圖」打開後再按「查」。");
             return true;
         }
+        // With the pet, the panel opens only when the result is ready; the pet "thinks" meanwhile.
+        if (petShowing()) petView.setPose(PetView.Pose.THINK,0);
+        else if (!expanded) expand(true);
         reader.showAiStatus("截圖中…");
         busySince=android.os.SystemClock.elapsedRealtime();
         takeSnapshot();
@@ -513,10 +550,14 @@ public final class OverlayService extends Service {
         lastSnapshot=frame;
         snapshotRegion=null;
         reader.snapshotAvailable(frame.getWidth(),frame.getHeight());
-        if (!expanded) expand(true);
+        if (!expanded && !petMode) expand(true);
         ClaudeKey key=new ClaudeKey(this);
         String first=key.model();
         reader.showAiStatus("AI 讀圖中（"+(first.equals(ClaudeKey.SONNET)?"Sonnet":"Haiku")+"）…");
+        if (petShowing()) {
+            petView.setPose(PetView.Pose.THINK,0);
+            petSay("我看看…","AI 讀圖中（"+(first.equals(ClaudeKey.SONNET)?"Sonnet":"Haiku")+"）",0);
+        }
         // 1568 px is the long edge the API keeps anyway: smaller only loses detail on small tooltip text.
         float scale=Math.min(1f,1568f/Math.max(frame.getWidth(),frame.getHeight()));
         Bitmap small=Bitmap.createScaledBitmap(frame,Math.max(8,Math.round(frame.getWidth()*scale)),
@@ -538,7 +579,10 @@ public final class OverlayService extends Service {
                 boolean usable=ItemText.looksLikeItem(result.text);
                 if (!usable && key.fallback() && first.equals(ClaudeKey.HAIKU)) {
                     ClaudeVision.Result cheap=result;
-                    ui.post(()->reader.showAiStatus("Haiku 沒讀出物品，改用 Sonnet 再讀一次…"));
+                    ui.post(()->{
+                        reader.showAiStatus("Haiku 沒讀出物品，改用 Sonnet 再讀一次…");
+                        petSay("再看仔細一點","Haiku 沒讀出物品，改用 Sonnet…",0);
+                    });
                     result=ClaudeVision.read(apiKey,ClaudeKey.SONNET,image);
                     result=new ClaudeVision.Result(result.text,result.model,result.inputTokens+cheap.inputTokens,
                         result.outputTokens+cheap.outputTokens,result.millis+cheap.millis);
@@ -650,6 +694,10 @@ public final class OverlayService extends Service {
         busy=false;
         root.setVisibility(View.VISIBLE);
         reader.showCaptureStatus(reason==null?"Android 沒有回傳可用畫面。":reason);
+        if (petShowing()) {
+            petView.setPose(PetView.Pose.IDLE,0);
+            petSay("沒查到",reason==null?"Android 沒有回傳可用畫面。":reason,8000);
+        }
     }
 
     private void projectionEnded() {
@@ -689,7 +737,13 @@ public final class OverlayService extends Service {
     }
 
     private void expand(boolean next) {
+        if (petMode && next!=expanded && !maximized) {
+            // The pet and the panel each keep their own place on screen.
+            if (next) {petX=layout.x;petY=layout.y;layout.x=panelX;layout.y=panelY;}
+            else {panelX=layout.x;panelY=layout.y;layout.x=petX;layout.y=petY;}
+        }
         expanded=next;
+        if (next && petBubble!=null) petBubble.hide();
         if (!next) {
             if (maximized) {
                 maximized=false;
@@ -698,7 +752,9 @@ public final class OverlayService extends Service {
             }
             reader.resetOverlay();
         }
-        bubble.setVisibility(next?View.GONE:View.VISIBLE);
+        bubble.setVisibility(next||petMode?View.GONE:View.VISIBLE);
+        petBox.setVisibility(!next&&petMode?View.VISIBLE:View.GONE);
+        if (!next && petMode) petView.setPose(PetView.Pose.HAPPY,1400);
         reader.setVisibility(next?View.VISIBLE:View.GONE);
         updateWindow();
     }
@@ -716,6 +772,10 @@ public final class OverlayService extends Service {
         preferredHeight=prefs.getInt(direction+".height",0);
         layout.x=prefs.getInt(direction+".x",Math.max(dp(4),screen.width()-dp(60)));
         layout.y=prefs.getInt(direction+".y",Math.max(dp(4),screen.height()/3));
+        panelX=layout.x;panelY=layout.y;
+        petX=prefs.getInt(direction+".petx",Math.max(0,screen.width()-dp(90)));
+        petY=prefs.getInt(direction+".pety",Math.max(dp(4),screen.height()/3));
+        if (petMode && !expanded) {layout.x=petX;layout.y=petY;}
         beforeKeyboardY=layout.y;
         maximized=false;
         reader.setMaximized(false);
@@ -723,6 +783,11 @@ public final class OverlayService extends Service {
 
     private void saveGeometry() {
         if (maximized || typing || windowOrientation.isEmpty()) return;
+        if (petMode && !expanded) {
+            petX=layout.x;petY=layout.y;
+            geometryPrefs().edit().putInt(windowOrientation+".petx",petX).putInt(windowOrientation+".pety",petY).apply();
+            return;
+        }
         geometryPrefs().edit().putInt(windowOrientation+".width",preferredWidth)
             .putInt(windowOrientation+".height",preferredHeight)
             .putInt(windowOrientation+".x",layout.x).putInt(windowOrientation+".y",layout.y).apply();
@@ -751,21 +816,226 @@ public final class OverlayService extends Service {
         layout.flags=windowFlags();
         int availableWidth=Math.max(1,screen.width());
         int availableHeight=Math.max(1,screen.height()-dp(typing?196:0));
-        layout.width=Math.min(availableWidth,!expanded?dp(49):maximized?availableWidth:
+        int collapsedWidth=dp(49), collapsedHeight=dp(49);
+        if (petMode && !expanded) {
+            petBox.measure(View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED),
+                View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
+            collapsedWidth=petBox.getMeasuredWidth();
+            collapsedHeight=petBox.getMeasuredHeight();
+        }
+        root.setAlpha(petMode && !expanded?PetMath.alpha(petSettings.alphaPercent()):1f);
+        layout.width=Math.min(availableWidth,!expanded?collapsedWidth:maximized?availableWidth:
             preferredWidth>0?preferredWidth:dp(325));
-        layout.height=Math.min(availableHeight,!expanded?dp(49):maximized?availableHeight:
+        layout.height=Math.min(availableHeight,!expanded?collapsedHeight:maximized?availableHeight:
             preferredHeight>0?preferredHeight:reader.overlayHeight()+dp(24));
         if (expanded && maximized) {layout.x=0;layout.y=0;}
         layout.x=Math.max(0,Math.min(layout.x,availableWidth-layout.width));
         layout.y=Math.max(0,Math.min(layout.y,availableHeight-layout.height));
         if(typing) layout.y=Math.min(layout.y,dp(8));
         try { manager.updateViewLayout(root,layout); }
-        catch (IllegalArgumentException | SecurityException ignored) { stopSelf(); }
+        catch (IllegalArgumentException | SecurityException ignored) { stopSelf(); return; }
+        if (petBubble!=null) petBubble.anchor(layout.x,layout.y,layout.width,layout.height,availableWidth,screen.height());
     }
 
     @Override public void onConfigurationChanged(Configuration config) {
         super.onConfigurationChanged(config);
         queueDisplayUpdate();
+    }
+
+    // ---------------------------------------------------------------- desk pet
+
+    private boolean petShowing() {return petMode && !expanded && root!=null && petView!=null;}
+
+    private void petSay(String title,String detail,long millis) {
+        if (!petShowing() || petBubble==null || !petSettings.bubble() || root.getVisibility()!=View.VISIBLE) return;
+        petBubble.show(title,detail,millis);
+    }
+
+    private LinearLayout buildPet(Context context) {
+        LinearLayout box=new LinearLayout(context);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        petView=new PetView(context);
+        petView.setOnTouchListener(new PetTouch());
+        box.addView(petView,new LinearLayout.LayoutParams(dp(57),dp(68)));
+        petTools=new LinearLayout(context);
+        petTools.setOrientation(LinearLayout.HORIZONTAL);
+        petTools.setGravity(Gravity.CENTER);
+        petTools.setPadding(dp(4),0,dp(4),0);
+        android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();
+        bg.setColor(Color.argb(240,255,255,255));
+        bg.setCornerRadius(dp(14));
+        bg.setStroke(dp(1),Color.argb(60,0xD9,0x77,0x57));
+        petTools.setBackground(bg);
+        petTools.addView(petTool("✎","打字（搜尋／問）",()->{expand(true);reader.startTyping();}));
+        petTools.addView(petTool("🎙","語音輸入（即將推出）",()->petSay("語音輸入","即將推出，先用 ✎ 打字",2500)));
+        petTools.addView(petTool("︿","展開選單",()->showPetMenu()));
+        LinearLayout.LayoutParams tools=new LinearLayout.LayoutParams(-2,-2);
+        tools.topMargin=dp(1);
+        box.addView(petTools,tools);
+        return box;
+    }
+
+    private TextView petTool(String symbol,String description,Runnable run) {
+        TextView tool=new TextView(petBox==null?root.getContext():petBox.getContext());
+        tool.setText(symbol);
+        tool.setGravity(Gravity.CENTER);
+        tool.setTextColor(PetView.ORANGE);
+        tool.setContentDescription(description);
+        tool.setOnClickListener(view->run.run());
+        return tool;
+    }
+
+    /** Settings changed (or first start): size, opacity, toolbar, look, pet on/off. */
+    private void applyPetSettings() {
+        if (root==null || petView==null) return;
+        boolean next=petSettings.enabled();
+        if (!expanded && next!=petMode) {
+            if (next) {panelX=layout.x;panelY=layout.y;layout.x=petX;layout.y=petY;}
+            else {petX=layout.x;petY=layout.y;layout.x=panelX;layout.y=panelY;}
+        }
+        petMode=next;
+        int size=petSettings.size();
+        int tool=PetMath.toolDp(size);
+        petView.setLayoutParams(new LinearLayout.LayoutParams(dp(PetMath.characterWidthDp(size)),dp(PetMath.characterDp(size))));
+        for (int i=0;i<petTools.getChildCount();i++) {
+            TextView button=(TextView)petTools.getChildAt(i);
+            button.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,dp(tool)*0.6f);
+            button.setLayoutParams(new LinearLayout.LayoutParams(dp(tool),dp(tool)));
+        }
+        petTools.setVisibility(petSettings.toolbar()?View.VISIBLE:View.GONE);
+        petView.setMaid(petSettings.maid());
+        loadCustomPet();
+        if (!petMode && petBubble!=null) petBubble.hide();
+        bubble.setVisibility(!expanded&&!petMode?View.VISIBLE:View.GONE);
+        petBox.setVisibility(!expanded&&petMode?View.VISIBLE:View.GONE);
+        if (macro!=null) {
+            if (petMode) macro.hide();
+            else try {macro.show();} catch (RuntimeException error) {Log.w(TAG,"Macro button unavailable",error);}
+        }
+        updateWindow();
+    }
+
+    /** The user's own picture: PNG, or animated GIF / WebP (Android 9+). Decoded off the UI thread. */
+    private void loadCustomPet() {
+        if (!petSettings.useCustom()) {petView.setCustom(null);return;}
+        java.io.File file=petSettings.customFile();
+        int limit=dp(160);
+        new Thread(()->{
+            android.graphics.drawable.Drawable picture=null;
+            try {
+                if (Build.VERSION.SDK_INT>=28) {
+                    picture=android.graphics.ImageDecoder.decodeDrawable(android.graphics.ImageDecoder.createSource(file),
+                        (decoder,info,source)->{
+                            int w=info.getSize().getWidth(), h=info.getSize().getHeight();
+                            float k=Math.min(1f,limit/(float)Math.max(1,Math.max(w,h)));
+                            if (k<1f) decoder.setTargetSize(Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k)));
+                        });
+                    if (picture instanceof android.graphics.drawable.AnimatedImageDrawable)
+                        ((android.graphics.drawable.AnimatedImageDrawable)picture).setRepeatCount(
+                            android.graphics.drawable.AnimatedImageDrawable.REPEAT_INFINITE);
+                } else {
+                    android.graphics.BitmapFactory.Options bounds=new android.graphics.BitmapFactory.Options();
+                    bounds.inJustDecodeBounds=true;
+                    android.graphics.BitmapFactory.decodeFile(file.getPath(),bounds);
+                    android.graphics.BitmapFactory.Options options=new android.graphics.BitmapFactory.Options();
+                    options.inSampleSize=Math.max(1,Math.max(bounds.outWidth,bounds.outHeight)/limit);
+                    Bitmap bitmap=android.graphics.BitmapFactory.decodeFile(file.getPath(),options);
+                    if (bitmap!=null) picture=new android.graphics.drawable.BitmapDrawable(getResources(),bitmap);
+                }
+            } catch (Exception | OutOfMemoryError error) {Log.w(TAG,"Custom pet image unreadable",error);}
+            android.graphics.drawable.Drawable done=picture;
+            ui.post(()->{
+                if (destroying || petView==null) return;
+                petView.setCustom(done);
+                if (done==null) petSay("圖片讀不到","改用內建 Claude 外觀",4000);
+            });
+        },"poe-pet-image").start();
+    }
+
+    private void showPetMenu() {
+        if (petView==null) return;
+        petSay("水水，要查什麼？","選一個功能",4000);
+        android.widget.PopupMenu menu=new android.widget.PopupMenu(root.getContext(),petView);
+        String[] items=PetMath.menu();
+        for (int i=0;i<items.length;i++) menu.getMenu().add(0,i,i,items[i]);
+        menu.setOnMenuItemClickListener(item->{
+            if (petBubble!=null) petBubble.hide();
+            switch (items[item.getItemId()]) {
+                case PetMath.SCREENSHOT: aiQuick(); break;
+                case PetMath.TRADE: expand(true); reader.openTradeHome(); break;
+                case PetMath.CHRONICLE: expand(true); reader.openChronicle(); break;
+                case PetMath.SETTINGS:
+                    startActivity(new Intent(this,PetSettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    break;
+                case PetMath.CLOSE: closeEverything(); break;
+                default: break;
+            }
+            return true;
+        });
+        menu.show();
+    }
+
+    /** 關閉桌寵 = end the floating service, exactly like the notification's 關閉浮窗. */
+    private void closeEverything() {
+        if (macro!=null) macro.dismiss();
+        TapMacro.removeAll();
+        stopSelf();
+        new Handler(Looper.getMainLooper()).postDelayed(()->{
+            if (TapMacro.anyLeft()) android.os.Process.killProcess(android.os.Process.myPid());
+        },400);
+    }
+
+    /** Tap = menu, long press = advanced menu, drag = move (snaps to the nearer side on release). */
+    private final class PetTouch implements View.OnTouchListener {
+        private float startX,startY;
+        private int fromX,fromY;
+        private boolean moved,longPressed;
+        private final Runnable longPress=()->{
+            longPressed=true;
+            if (petView!=null) {
+                petView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+                TapMacro.advancedMenu(root.getContext(),petView);
+            }
+        };
+        @Override public boolean onTouch(View view,MotionEvent event) {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    startX=event.getRawX();startY=event.getRawY();
+                    fromX=layout.x;fromY=layout.y;moved=false;longPressed=false;
+                    ui.postDelayed(longPress,ViewConfiguration.getLongPressTimeout());
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    float dx=event.getRawX()-startX, dy=event.getRawY()-startY;
+                    if (!moved && Math.hypot(dx,dy)>ViewConfiguration.get(view.getContext()).getScaledTouchSlop()) {
+                        moved=true;
+                        ui.removeCallbacks(longPress);
+                    }
+                    if (moved && !longPressed) {
+                        layout.x=fromX+Math.round(dx);
+                        layout.y=fromY+Math.round(dy);
+                        updateWindow();
+                    }
+                    return true;
+                case MotionEvent.ACTION_UP:
+                    ui.removeCallbacks(longPress);
+                    if (longPressed) return true;
+                    if (moved) {
+                        layout.x=PetMath.snapX(layout.x,layout.width,usableArea().width());
+                        updateWindow();
+                        saveGeometry();
+                    } else {
+                        view.performClick();
+                        showPetMenu();
+                    }
+                    return true;
+                case MotionEvent.ACTION_CANCEL:
+                    ui.removeCallbacks(longPress);
+                    return true;
+                default:
+                    return false;
+            }
+        }
     }
 
     private final class Drag implements View.OnTouchListener {
@@ -840,6 +1110,8 @@ public final class OverlayService extends Service {
         if (displays!=null) displays.unregisterDisplayListener(displayListener);
         hideSelection();
         hideSnapshot();
+        if (petBubble!=null) petBubble.hide();
+        if (petView!=null) petView.setCustom(null);
         if (lastSnapshot!=null) {lastSnapshot.recycle();lastSnapshot=null;}
         if (capture!=null) capture.close();
         if (ocr!=null) ocr.close();

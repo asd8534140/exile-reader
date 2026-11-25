@@ -1,0 +1,220 @@
+package tw.poepocket.reader;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.ScrollView;
+import android.widget.SeekBar;
+import android.widget.TextView;
+
+/** 桌寵設定: look (Claude pet / original dot / own picture), size, opacity, toolbar, bubble. */
+public final class PetSettingsActivity extends Activity {
+    private static final int PICK=771;
+    private static final long MAX_BYTES=8L*1024*1024;
+    private PetSettings settings;
+    private TextView pictureState;
+    private CheckBox usePicture;
+    private PetView preview;
+
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().setStatusBarColor(ReaderView.BG);
+        getWindow().setNavigationBarColor(ReaderView.BG);
+        settings=new PetSettings(this);
+        ScrollView scroll=new ScrollView(this);
+        scroll.setBackgroundColor(ReaderView.BG);
+        LinearLayout form=new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(16),dp(16),dp(16),dp(16));
+        scroll.addView(form);
+        setContentView(scroll);
+
+        form.addView(label("桌寵設定",23,ReaderView.GOLD));
+        form.addView(label("浮窗收起來時，畫面上會是 Claude 小桌寵：點一下開功能選單，長按是原本的進階選單（模型、AI 設定），拖曳可移動，放開會貼到左右邊。",14,ReaderView.INK));
+
+        preview=new PetView(this);
+        LinearLayout previewRow=new LinearLayout(this);
+        previewRow.setGravity(android.view.Gravity.CENTER);
+        previewRow.setBackground(roundedLight());
+        previewRow.addView(preview,new LinearLayout.LayoutParams(dp(100),dp(120)));
+        LinearLayout.LayoutParams previewParams=new LinearLayout.LayoutParams(-1,dp(136));
+        previewParams.topMargin=dp(6);
+        form.addView(previewRow,previewParams);
+        Button think=new Button(this);
+        think.setAllCaps(false);
+        think.setText("看看動作（思考 → 開心）");
+        think.setOnClickListener(view->{
+            preview.setPose(PetView.Pose.THINK,2500);
+            preview.postDelayed(()->preview.setPose(PetView.Pose.HAPPY,1600),2600);
+        });
+        form.addView(think);
+
+        CheckBox enabled=check("使用 Claude 桌寵（取消＝回到原本的「流」小圓點和金色「查」按鈕）",settings.enabled());
+        form.addView(enabled);
+
+        form.addView(label("大小",16,ReaderView.GOLD));
+        RadioGroup sizes=new RadioGroup(this);
+        sizes.setOrientation(RadioGroup.HORIZONTAL);
+        String[] names={"小","中","大"};
+        RadioButton[] sizeButtons=new RadioButton[3];
+        for (int i=0;i<3;i++) {
+            sizeButtons[i]=new RadioButton(this);
+            sizeButtons[i].setText(names[i]+"（"+PetMath.characterDp(i)+"dp）");
+            sizeButtons[i].setTextColor(ReaderView.INK);
+            sizeButtons[i].setId(android.view.View.generateViewId());
+            sizes.addView(sizeButtons[i]);
+        }
+        sizes.check(sizeButtons[Math.max(0,Math.min(2,settings.size()))].getId());
+        form.addView(sizes);
+
+        TextView alphaLabel=label("透明度："+settings.alphaPercent()+"%",16,ReaderView.GOLD);
+        form.addView(alphaLabel);
+        SeekBar alpha=new SeekBar(this);
+        alpha.setMax(60);
+        alpha.setProgress(settings.alphaPercent()-40);
+        alpha.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar bar,int value,boolean user) {alphaLabel.setText("透明度："+(value+40)+"%");}
+            public void onStartTrackingTouch(SeekBar bar) {}
+            public void onStopTrackingTouch(SeekBar bar) {}
+        });
+        form.addView(alpha);
+
+        CheckBox toolbar=check("顯示下方小工具列（✎ 打字、語音、︿ 選單）",settings.toolbar());
+        form.addView(toolbar);
+        CheckBox bubble=check("顯示對話泡泡（狀態、AI 讀圖中…）",settings.bubble());
+        form.addView(bubble);
+        CheckBox maid=check("女僕頭飾與圍裙",settings.maid());
+        maid.setOnCheckedChangeListener((view,on)->preview.setMaid(on));
+        preview.setMaid(settings.maid());
+        form.addView(maid);
+
+        form.addView(label("自訂外觀（只存在這支手機）",16,ReaderView.GOLD));
+        form.addView(label("可選 PNG（建議去背）或 GIF／WebP 動圖。圖片只複製到 App 自己的資料夾，不會上傳。",13,ReaderView.MUTED));
+        pictureState=label("",13,ReaderView.INK);
+        form.addView(pictureState);
+        usePicture=check("使用自訂圖片",settings.useCustom());
+        form.addView(usePicture);
+        Button pick=new Button(this);
+        pick.setAllCaps(false);
+        pick.setText("從相簿選圖片");
+        pick.setOnClickListener(view->{
+            Intent open=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
+                .putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/png","image/gif","image/webp"});
+            try {startActivityForResult(open,PICK);}
+            catch (RuntimeException error) {pictureState.setText("這支手機沒有可選圖片的程式。");}
+        });
+        form.addView(pick);
+        Button remove=new Button(this);
+        remove.setAllCaps(false);
+        remove.setText("刪除自訂圖片，改回內建 Claude");
+        remove.setOnClickListener(view->{
+            settings.customFile().delete();
+            usePicture.setChecked(false);
+            refreshPicture();
+        });
+        form.addView(remove);
+        refreshPicture();
+
+        TextView feedback=label("",14,ReaderView.GOLD);
+        Button save=new Button(this);
+        save.setAllCaps(false);
+        save.setText("儲存並套用");
+        save.setOnClickListener(view->{
+            int size=0;
+            for (int i=0;i<3;i++) if (sizes.getCheckedRadioButtonId()==sizeButtons[i].getId()) size=i;
+            settings.save(enabled.isChecked(),size,alpha.getProgress()+40,toolbar.isChecked(),bubble.isChecked(),
+                maid.isChecked(),usePicture.isChecked() && settings.customFile().isFile());
+            if (OverlayService.running()) {
+                startService(new Intent(this,OverlayService.class).setAction(PetSettings.RELOAD));
+                feedback.setText("已套用到浮窗。");
+            } else feedback.setText("已儲存，下次開浮窗時生效。");
+        });
+        form.addView(save);
+        form.addView(feedback);
+    }
+
+    private void refreshPicture() {
+        java.io.File file=settings.customFile();
+        pictureState.setText(file.isFile()?"已選圖片（"+Math.max(1,file.length()/1024)+" KB）":"尚未選圖片");
+        usePicture.setEnabled(file.isFile());
+        if (!file.isFile()) usePicture.setChecked(false);
+    }
+
+    @Override protected void onActivityResult(int request,int result,Intent data) {
+        super.onActivityResult(request,result,data);
+        if (request!=PICK || result!=RESULT_OK || data==null || data.getData()==null) return;
+        Uri uri=data.getData();
+        java.io.File target=settings.customFile();
+        java.io.File temp=new java.io.File(target.getParentFile(),"incoming");
+        try {
+            target.getParentFile().mkdirs();
+            long total=0;
+            try (java.io.InputStream in=getContentResolver().openInputStream(uri);
+                 java.io.OutputStream out=new java.io.FileOutputStream(temp)) {
+                if (in==null) throw new java.io.IOException("無法開啟");
+                byte[] buffer=new byte[16384];
+                for (int n;(n=in.read(buffer))>0;) {
+                    total+=n;
+                    if (total>MAX_BYTES) throw new java.io.IOException("圖片超過 8 MB");
+                    out.write(buffer,0,n);
+                }
+            }
+            if (!looksLikeImage(temp)) throw new java.io.IOException("只支援 PNG、GIF、WebP");
+            if (!temp.renameTo(target)) throw new java.io.IOException("無法儲存");
+            usePicture.setChecked(true);
+            refreshPicture();
+            pictureState.append("，按「儲存並套用」生效");
+        } catch (Exception error) {
+            temp.delete();
+            pictureState.setText("選圖失敗："+(error.getMessage()==null?error.getClass().getSimpleName():error.getMessage()));
+        }
+    }
+
+    /** PNG, GIF or WebP by signature. */
+    static boolean looksLikeImage(java.io.File file) {
+        byte[] head=new byte[12];
+        try (java.io.InputStream in=new java.io.FileInputStream(file)) {
+            if (in.read(head)<12) return false;
+        } catch (java.io.IOException error) {return false;}
+        return imageSignature(head)!=null;
+    }
+
+    static String imageSignature(byte[] h) {
+        if (h.length>=8 && (h[0]&0xFF)==0x89 && h[1]=='P' && h[2]=='N' && h[3]=='G') return "png";
+        if (h.length>=6 && h[0]=='G' && h[1]=='I' && h[2]=='F' && h[3]=='8') return "gif";
+        if (h.length>=12 && h[0]=='R' && h[1]=='I' && h[2]=='F' && h[3]=='F' && h[8]=='W' && h[9]=='E' && h[10]=='B' && h[11]=='P') return "webp";
+        return null;
+    }
+
+    private android.graphics.drawable.GradientDrawable roundedLight() {
+        android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xFF3A3029);
+        bg.setCornerRadius(dp(10));
+        return bg;
+    }
+
+    private CheckBox check(String text,boolean on) {
+        CheckBox box=new CheckBox(this);
+        box.setText(text);
+        box.setTextColor(ReaderView.INK);
+        box.setChecked(on);
+        return box;
+    }
+
+    private TextView label(String text,int size,int color) {
+        TextView view=new TextView(this);
+        view.setText(text);
+        view.setTextSize(size);
+        view.setTextColor(color);
+        view.setPadding(0,dp(8),0,dp(4));
+        return view;
+    }
+
+    private int dp(int value) {return Math.round(value*getResources().getDisplayMetrics().density);}
+}

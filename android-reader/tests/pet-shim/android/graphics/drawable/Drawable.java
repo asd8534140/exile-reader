@@ -1,0 +1,1 @@
+package android.graphics.drawable; public abstract class Drawable { public int getIntrinsicWidth(){return 1;} public int getIntrinsicHeight(){return 1;} public void setBounds(int a,int b,int c,int d){} public void draw(android.graphics.Canvas c){} public void setCallback(Object o){} }

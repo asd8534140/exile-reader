@@ -52,6 +52,10 @@ final class TapMacro {
 
     static boolean anyLeft() {synchronized (ADDED) {return !ADDED.isEmpty();}}
 
+    /** Other floating windows (pet bubble) register here too, so 關閉 never leaves one behind. */
+    static void track(View view,WindowManager manager) {synchronized (ADDED) {ADDED.put(view,manager);}}
+    static void untrack(View view) {synchronized (ADDED) {ADDED.remove(view);}}
+
     void show() {
         if (button!=null) return;
         button=new Button(context);
@@ -73,6 +77,14 @@ final class TapMacro {
         button.setOnTouchListener(new DragOrClick());
         manager.addView(button,buttonLayout);
         synchronized (ADDED) {ADDED.put(button,manager);}
+    }
+
+    /** Removes only the 「查」 button (the desk pet replaces it); other windows stay. */
+    void hide() {
+        if (button==null) return;
+        try {manager.removeView(button);} catch (RuntimeException ignored) {}
+        synchronized (ADDED) {ADDED.remove(button);}
+        button=null;
     }
 
     void dismiss() {
@@ -114,10 +126,13 @@ final class TapMacro {
         Toast.makeText(context,"還沒設定 Anthropic 金鑰：主畫面「AI 設定」→ 截圖 AI 查價",Toast.LENGTH_LONG).show();
     }
 
-    private void menu() {
+    private void menu() {advancedMenu(context,button);}
+
+    /** Long-press menu (model switch, AI settings); also used by the desk pet. */
+    static void advancedMenu(Context context,View anchor) {
         ClaudeKey key=new ClaudeKey(context);
         boolean sonnet=key.model().equals(ClaudeKey.SONNET);
-        android.widget.PopupMenu menu=new android.widget.PopupMenu(context,button);
+        android.widget.PopupMenu menu=new android.widget.PopupMenu(context,anchor);
         menu.getMenu().add(0,1,0,"模型："+(sonnet?"Sonnet（較準）":"Haiku（便宜）")+" → 切換");
         menu.getMenu().add(0,2,1,"開啟 AI 設定");
         menu.setOnMenuItemClickListener(item->{

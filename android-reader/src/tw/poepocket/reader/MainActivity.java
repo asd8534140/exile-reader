@@ -53,8 +53,13 @@ public final class MainActivity extends Activity {
         aiSettings.setText("AI 設定");
         aiSettings.setOnClickListener(view->startActivity(new Intent(this,AiSettingsActivity.class)));
         heading.addView(aiSettings,new LinearLayout.LayoutParams(-2,dp(44)));
+        Button petSettings=new Button(this);
+        petSettings.setAllCaps(false);
+        petSettings.setText("桌寵");
+        petSettings.setOnClickListener(view->startActivity(new Intent(this,PetSettingsActivity.class)));
+        heading.addView(petSettings,new LinearLayout.LayoutParams(-2,dp(44)));
         screen.addView(heading);
-        TextView description=label("進遊戲前開啟浮窗。點「流」可以查資料，拖曳搜尋列左側把手可以移動。",15,ReaderView.INK);
+        TextView description=label("進遊戲前開啟浮窗。點 Claude 桌寵（或「流」）開功能選單，拖曳可以移動。",15,ReaderView.INK);
         description.setPadding(0,dp(2),0,dp(9));
         screen.addView(description);
 
