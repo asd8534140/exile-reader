@@ -289,3 +289,6 @@
 - 修正 run-checks 步驟 6b：以前即使有編譯錯誤也印「OK」（pipefail 反了），現在會正確失敗。
 - 驗證：SpriteManifestCheck（29 動作、39 頁檔案存在、畫格都在頁內、時間加總、三種模式時間軸、記憶體上限）；用 PIL 查 550 畫格：四角全透明、沒有綠幕殘留。未在手機驗證：實際流暢度、耗電、觸控穿透、GFN 上的表現。
 - 尚未接線：`reading`／`searching`／`busy`／`asking`／`listening`／`talk`／`coax`／`shy`（等有明確事件再接）。
+
+## 未發布（下一版 1.25.1 一起打包）
+- PoB：天賦樹有永恆珠寶（Glorious Vanity／Lethal Pride／Brutal Restraint／Militant Faith／Elegant Hubris／Heroic Tragedy）裝在目前使用的配置時，傷害分頁直接說明「資料未內建（約 170 MB），不顯示 DPS」，不啟動計算程式，不會再跳「Error occurred loading Timeless Jewel data」，也不會顯示不準的數字；天賦、技能、裝備、筆記照常。只看目前使用的天賦配置。PobTimelessCheck 測試。

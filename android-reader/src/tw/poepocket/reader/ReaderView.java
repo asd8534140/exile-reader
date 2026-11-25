@@ -902,6 +902,8 @@ final class ReaderView extends LinearLayout {
         if (v.xml==null) {
             try {v.xml=PobCode.xml(v.code);} catch (java.io.IOException bad) {v.error=bad.getMessage();return;}
         }
+        String timeless=PobTimeless.socketed(v.xml);
+        if (timeless!=null) {v.running=false;v.error=PobTimeless.message(timeless);return;}   // no calculator process needed
         android.os.Message m=android.os.Message.obtain(null,PobCalcService.CALC);
         android.os.Bundle data=new android.os.Bundle();
         data.putString("xml",v.xml);

@@ -58,6 +58,13 @@ public final class PobCalcService extends Service {
                 pob = engine;
             }
             String xml = in.getString("xml", "");
+            String timeless = PobTimeless.socketed(xml);
+            if (timeless != null) {   // no bundled lookup tables: say so instead of showing a wrong number
+                out.putBoolean("ok", false);
+                out.putString("error", PobTimeless.message(timeless));
+                send(reply, RESULT, out);
+                return true;
+            }
             boolean fresh = !xml.equals(loadedXml);
             if (fresh) {
                 status(reply, "載入角色…");
