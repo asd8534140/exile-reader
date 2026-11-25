@@ -41,6 +41,30 @@ public final class ClusterTermsCheck {
             for (ClusterEnchants.Notable n:e.notables) if (e.mod(n)==null) throw new AssertionError("notable without weight "+n.en+" on "+e.slug());
         }
         System.out.println("  ok  45 種附魔都有完整詞綴權重，所有大天賦都對得到");
+        // Point planner (PoB BuildSubgraph port): 8-passive large, 2 sockets, 屠戮召喚 + 宴請邪魔.
+        List<ClusterEnchants.Notable> pair=new java.util.ArrayList<>();
+        for (ClusterEnchants.Notable n:large.notables) if (n.en.equals("Call to the Slaughter")||n.en.equals("Feasting Fiends")) pair.add(n);
+        ClusterLayout eight=new ClusterLayout("Large",8,2,pair);
+        StringBuilder ring=new StringBuilder();
+        for (ClusterLayout.Node n:eight.ring) ring.append(n.index).append(n.kind.name().charAt(0)).append(n.cost).append(' ');
+        if (!ring.toString().trim().equals("0S1 2S2 4S3 5S4 6N5 7S4 8S3 10N2")) throw new AssertionError("ring "+ring);
+        if (eight.ring.get(4).notable.en.equals("Call to the Slaughter")==false) throw new AssertionError("sort order slot");
+        if (eight.costNotablesAndOneSocket()!=5 || eight.costFor(eight.of(ClusterLayout.Kind.NOTABLE))!=5) throw new AssertionError("costs");
+        ClusterLayout twelve=new ClusterLayout("Large",12,2,pair);
+        if (twelve.ring.size()!=12 || twelve.costNotablesAndOneSocket()!=7) throw new AssertionError("12 passives "+twelve.costNotablesAndOneSocket());
+        ClusterLayout medium=new ClusterLayout("Medium",4,1,pair.subList(0,1));
+        if (medium.ring.size()!=4 || ClusterLayout.maxNotables("Medium",4,1)!=2 || ClusterLayout.maxNotables("Small",3,0)!=1)
+            throw new AssertionError("medium/small limits");
+        ClusterLayout small=new ClusterLayout("Small",3,0,pair.subList(0,1));
+        if (small.closed || small.ring.size()!=3) throw new AssertionError("small is a line");
+        for (String size:new String[]{"Small","Medium","Large"})
+            for (int p=ClusterLayout.minPassives(size);p<=ClusterLayout.maxPassives(size);p++)
+                for (int k=0;k<=ClusterLayout.defaultSockets(size);k++) {
+                    int max=ClusterLayout.maxNotables(size,p,k);
+                    ClusterLayout l=new ClusterLayout(size,p,k,large.notables.subList(0,Math.min(max,large.notables.size())));
+                    if (l.ring.size()!=p || l.ring.get(0).index!=0) throw new AssertionError(size+" "+p+"/"+k+" → "+l.ring.size()+" nodes");
+                }
+        System.out.println("  ok  省點配置：巨型 8 天賦 "+ring.toString().trim()+" → 兩大天賦＋1 洞 5 點；12 天賦 7 點；各尺寸節點數都正確");
         int with=0,all=0;
         for (ClusterEnchants.Enchant e:ClusterEnchants.get().all) for (ClusterEnchants.Notable n:e.notables) {all++;if (ClusterEnchants.get().effect(n)!=null) with++;}
         if (with*100<all*95) throw new AssertionError("notable effects "+with+"/"+all);

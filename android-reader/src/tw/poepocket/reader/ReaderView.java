@@ -73,6 +73,10 @@ final class ReaderView extends LinearLayout {
     /** Small window over the atlas map: divination cards of the tapped map. */
     private LinearLayout atlasCards;
     private volatile DivinationDrops divinationDrops;
+    /** Cluster point planner state (kept while re-rendering the same enchant page). */
+    private String plannerSlug;
+    private int plannerPassives, plannerSockets;
+    private final java.util.LinkedHashSet<String> plannerChosen=new java.util.LinkedHashSet<>();
     private Runnable atlasBack;
     private Future<?> pending;
     private int ticket;
@@ -1885,9 +1889,16 @@ final class ReaderView extends LinearLayout {
         resetRequest();
         clear();
         Runnable self=()->showClusterEnchant(slug,parent);
+        if (!slug.equals(plannerSlug)) {
+            plannerSlug=slug;
+            plannerPassives=ClusterLayout.minPassives(enchant.size);
+            plannerSockets=ClusterLayout.defaultSockets(enchant.size);
+            plannerChosen.clear();
+        }
         detailBar(parent,enchant.entry(""));
         addRow(content,label(enchant.sizeName()+" · "+enchant.bonus(),19,INK,true));
         addRow(content,label(enchant.zh+"\n附加天賦 "+enchant.passives+" 個",13,MUTED,false));
+        clusterPlanner(enchant,table,slug,parent);
         if (!enchant.notables.isEmpty()) {
             int total=0;
             for (ClusterEnchants.Notable n:enchant.notables) total+=n.weight;
@@ -1903,7 +1914,21 @@ final class ReaderView extends LinearLayout {
                 row.setOrientation(VERTICAL);
                 row.setPadding(dp(10),dp(6),dp(9),dp(6));
                 row.setBackground(shape(PANEL,LINE,8));
-                row.addView(label(name+"   "+chance+(effect==null?"":"  ▾"),15,INK,true));
+                LinearLayout top=horizontal();
+                top.addView(label(name+"   "+chance+(effect==null?"":"  ▾"),15,INK,true),new LayoutParams(0,-2,1));
+                android.widget.CheckBox pick=new android.widget.CheckBox(getContext());
+                pick.setText("配");
+                pick.setTextColor(MUTED);
+                pick.setTextSize(12);
+                pick.setChecked(plannerChosen.contains(n.en));
+                pick.setOnCheckedChangeListener((box,on)->{
+                    if (on) plannerChosen.add(n.en); else plannerChosen.remove(n.en);
+                    int limit=ClusterLayout.maxNotables(enchant.size,plannerPassives,plannerSockets);
+                    while (plannerChosen.size()>limit) plannerChosen.remove(plannerChosen.iterator().next());
+                    rerenderKeepingScroll(()->showClusterEnchant(slug,parent));
+                });
+                top.addView(pick);
+                row.addView(top);
                 String sub="權重 "+n.weight+need+" · "+n.en+(passive!=null && !passive.equals(n.zh)?" · 詞綴寫作「"+n.zh+"」":"");
                 row.addView(label(sub,12,MUTED,false));
                 StringBuilder lines=new StringBuilder();
@@ -1932,6 +1957,98 @@ final class ReaderView extends LinearLayout {
         addRow(content,action(enchant.size.equals("Large")?"巨型星團全部詞綴 · PoEDB":enchant.size.equals("Medium")?"中型星團全部詞綴 · PoEDB":"小型星團全部詞綴 · PoEDB",
             ()->open(page,self)));
         addRow(content,label("% = 在同一種（前綴或後綴）詞綴裡抽到它的機率，依 Path of Building 權重計算；物等不足的詞綴不會出現，實際機率會更高。大天賦效果來自 PoEDB。",11,MUTED,false));
+    }
+
+    private void rerenderKeepingScroll(Runnable render) {
+        int y=scroll.getScrollY();
+        render.run();
+        scroll.post(()->scroll.scrollTo(0,y));
+    }
+
+    private List<ClusterEnchants.Notable> plannerNotables(ClusterEnchants.Enchant enchant) {
+        List<ClusterEnchants.Notable> out=new ArrayList<>();
+        for (ClusterEnchants.Notable n:enchant.notables) if (plannerChosen.contains(n.en)) out.add(n);
+        return out;
+    }
+
+    /** "省點配置": passive / socket count, ring diagram with point costs, cheapest notable pairs. */
+    private void clusterPlanner(ClusterEnchants.Enchant enchant,ClusterEnchants table,String slug,Runnable parent) {
+        Runnable again=()->rerenderKeepingScroll(()->showClusterEnchant(slug,parent));
+        addRow(content,label("省點配置（依 Path of Building 排列規則）",14,GOLD,true));
+        LinearLayout counts=horizontal();
+        counts.addView(label("天賦數 ",12,MUTED,false));
+        for (int p=ClusterLayout.minPassives(enchant.size);p<=ClusterLayout.maxPassives(enchant.size);p++) {
+            int value=p;
+            Button b=action(Integer.toString(p),()->{plannerPassives=value;again.run();});
+            b.setTextSize(12);
+            if (p==plannerPassives) {b.setBackground(shape(GOLD,LINE,6));b.setTextColor(BG);}
+            counts.addView(b,new LayoutParams(dp(36),dp(32)));
+        }
+        if (!enchant.size.equals("Small")) {
+            counts.addView(label("  洞 ",12,MUTED,false));
+            for (int k=0;k<=ClusterLayout.defaultSockets(enchant.size);k++) {
+                int value=k;
+                Button b=action(Integer.toString(k),()->{plannerSockets=value;again.run();});
+                b.setTextSize(12);
+                if (k==plannerSockets) {b.setBackground(shape(GOLD,LINE,6));b.setTextColor(BG);}
+                counts.addView(b,new LayoutParams(dp(32),dp(32)));
+            }
+        }
+        HorizontalScrollView countScroll=new HorizontalScrollView(getContext());
+        countScroll.setHorizontalScrollBarEnabled(false);
+        countScroll.addView(counts);
+        addRow(content,countScroll);
+
+        int limit=ClusterLayout.maxNotables(enchant.size,plannerPassives,plannerSockets);
+        while (plannerChosen.size()>limit) plannerChosen.remove(plannerChosen.iterator().next());
+        List<ClusterEnchants.Notable> chosen=plannerNotables(enchant);
+        ClusterLayout layout=new ClusterLayout(enchant.size,plannerPassives,plannerSockets,chosen);
+        content.addView(new ClusterRingView(getContext(),layout,table),new LayoutParams(-1,dp(compact?170:200)));
+        StringBuilder summary=new StringBuilder();
+        if (chosen.isEmpty()) summary.append("在下面大天賦勾「配」（最多 ").append(limit).append(" 個），或點下面的最省組合。");
+        else {
+            for (ClusterLayout.Node node:layout.of(ClusterLayout.Kind.NOTABLE)) {
+                String nm=table.passiveName(node.notable);
+                summary.append(nm==null?node.notable.zh:nm).append(" ").append(node.cost).append(" 點 · ");
+            }
+            summary.append("大天賦全拿 ").append(layout.costFor(layout.of(ClusterLayout.Kind.NOTABLE))).append(" 點");
+            if (!layout.of(ClusterLayout.Kind.SOCKET).isEmpty())
+                summary.append("\n大天賦＋1 個珠寶洞 ").append(layout.costNotablesAndOneSocket()).append(" 點");
+        }
+        addRow(content,label(summary.toString(),13,INK,true));
+        addRow(content,label("圓圈裡的數字＝點到那一格要幾點（含入口）。金＝大天賦、藍＝珠寶洞。哪個大天賦在哪一格由遊戲固定排序決定，換搭配位置會變。",11,MUTED,false));
+
+        // Cheapest pairs for this passive / socket count.
+        int k=Math.min(2,limit);
+        if (k>=1 && enchant.notables.size()>=k) {
+            List<Object[]> combos=new ArrayList<>();
+            List<ClusterEnchants.Notable> all=enchant.notables;
+            for (int i=0;i<all.size();i++) for (int j=(k==1?i:i+1);j<(k==1?i+1:all.size());j++) {
+                List<ClusterEnchants.Notable> pair=new ArrayList<>();
+                pair.add(all.get(i));
+                if (k==2) pair.add(all.get(j));
+                ClusterLayout l=new ClusterLayout(enchant.size,plannerPassives,plannerSockets,pair);
+                int cost=l.of(ClusterLayout.Kind.SOCKET).isEmpty()?l.costFor(l.of(ClusterLayout.Kind.NOTABLE)):l.costNotablesAndOneSocket();
+                combos.add(new Object[]{cost,pair});
+            }
+            combos.sort((a,b)->Integer.compare((int)a[0],(int)b[0]));
+            addRow(content,label("最省點的組合（"+plannerPassives+" 天賦"+(plannerSockets>0?"，含 1 個珠寶洞":"")+"）",12,GOLD,true));
+            for (int c=0;c<Math.min(3,combos.size());c++) {
+                @SuppressWarnings("unchecked") List<ClusterEnchants.Notable> pair=(List<ClusterEnchants.Notable>)combos.get(c)[1];
+                StringBuilder names=new StringBuilder();
+                for (ClusterEnchants.Notable n:pair) {
+                    String nm=table.passiveName(n);
+                    names.append(names.length()==0?"":" + ").append(nm==null?n.zh:nm);
+                }
+                Button use=action(names+"：" +combos.get(c)[0]+" 點",()->{
+                    plannerChosen.clear();
+                    for (ClusterEnchants.Notable n:pair) plannerChosen.add(n.en);
+                    again.run();
+                });
+                use.setTextSize(13);
+                addRow(content,use);
+            }
+        }
     }
 
     private static String percent(float value) {

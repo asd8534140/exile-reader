@@ -2,7 +2,8 @@
 """Offline tables for the 編年史 (reader) tab.
 
 cluster-enchants.tsv  size, tag, English name, 中文附魔, min-max passives, notables
-                      notables = "中文|English|weight|level" joined by ';' (heaviest first)
+                      notables = "中文|English|weight|level|sortOrder" joined by ';' (heaviest first);
+                      sortOrder decides which notable slot each notable takes (PoB BuildSubgraph)
   from PoB Data/ClusterJewels.lua + Data/ModJewelCluster.lua, Chinese text from
   ExileAppraiser data/poe1/{en,cmn-Hant}/stats.ndjson (same line order = same ref).
 divination-drops.tsv  English map name (without " Map"), card English, card 中文, stack, art URL
@@ -80,6 +81,9 @@ def main(cluster_lua, mod_lua, cards_json, maps_json, data, out):
     data, out = pathlib.Path(data), pathlib.Path(out)
     zh = stats_zh(data)
     by_tag = notables(pathlib.Path(mod_lua).read_text(encoding='utf-8'))
+    cluster_text = pathlib.Path(cluster_lua).read_text(encoding='utf-8')
+    order_block = cluster_text[cluster_text.index('notableSortOrder'):]
+    sort_order = {k: int(v) for k, v in re.findall(r'\["([^"]+)"\] = (\d+),', order_block)}
     rows = []
     for size, tag, name, enchant, lo, hi in clusters(pathlib.Path(cluster_lua).read_text(encoding='utf-8')):
         zh_enchant = zh.get(enchant)
@@ -89,7 +93,7 @@ def main(cluster_lua, mod_lua, cards_json, maps_json, data, out):
         for notable, (weight, level) in sorted(by_tag.get(tag, {}).items(), key=lambda x: (-x[1][0], x[0])):
             zh_name = zh.get('1 Added Passive Skill is ' + notable, '')
             zh_name = re.sub(r'^1 個附加的?天賦為\s*', '', zh_name)
-            picks.append(f'{zh_name or notable}|{notable}|{weight}|{level}')
+            picks.append(f'{zh_name or notable}|{notable}|{weight}|{level}|{sort_order.get(notable, 0)}')
         rows.append('\t'.join([size, tag, name, zh_enchant, f'{lo}-{hi}', ';'.join(picks)]))
     (out / 'cluster-enchants.tsv').write_text('\n'.join(rows) + '\n', encoding='utf-8')
     print(len(rows), 'cluster enchants')

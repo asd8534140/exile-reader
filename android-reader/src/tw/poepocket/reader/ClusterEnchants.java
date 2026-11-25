@@ -19,8 +19,10 @@ final class ClusterEnchants {
 
     static final class Notable {
         final String zh, en;
-        final int weight, level;
-        Notable(String zh,String en,int weight,int level) {this.zh=zh;this.en=en;this.weight=weight;this.level=level;}
+        final int weight, level, sortOrder;
+        Notable(String zh,String en,int weight,int level,int sortOrder) {
+            this.zh=zh;this.en=en;this.weight=weight;this.level=level;this.sortOrder=sortOrder;
+        }
     }
 
     /** One rollable mod on this enchant (notables included) with its weight on the jewel. */
@@ -58,7 +60,8 @@ final class ClusterEnchants {
             size=f[0];tag=f[1];en=f[2];zh=f[3];passives=f[4];
             if (f.length>5 && !f[5].isEmpty()) for (String part:f[5].split(";")) {
                 String[] n=part.split("\\|");
-                if (n.length==4) notables.add(new Notable(n[0],n[1],Integer.parseInt(n[2]),Integer.parseInt(n[3])));
+                if (n.length>=4) notables.add(new Notable(n[0],n[1],Integer.parseInt(n[2]),Integer.parseInt(n[3]),
+                    n.length>4?Integer.parseInt(n[4]):0));
             }
         }
         String sizeName() {return size.equals("Large")?"巨型星團":size.equals("Medium")?"中型星團":"小型星團";}
