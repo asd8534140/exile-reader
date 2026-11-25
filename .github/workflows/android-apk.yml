@@ -15,6 +15,16 @@ on:
     branches: ['claude/**', 'main', 'master']
     paths: ['android-reader/**', '.github/workflows/android-apk.yml']
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish a GitHub Release after a successful build (打包)'
+        type: boolean
+        default: false
+      kind:
+        description: 'test = pre-release (any branch); formal = latest release (main only, needs the real signing key)'
+        type: choice
+        options: [test, formal]
+        default: test
 
 permissions:
   contents: write   # only used to commit the SHA-pinned PP-OCRv6 model back when it is missing
@@ -114,7 +124,9 @@ jobs:
           gradle --no-daemon "$task"
           apk=$(find build/outputs/apk -name '*.apk' | head -1)
           mkdir -p "$RUNNER_TEMP/out"
-          cp "$apk" "$RUNNER_TEMP/out/POE-Reader-Float-v1.24.2-$VARIANT-ci.apk"
+          ver=$(sed -n "s/.*versionName '\([^']*\)'.*/\1/p" build.gradle | head -1)
+          echo "VERSION=$ver" >> "$GITHUB_ENV"
+          cp "$apk" "$RUNNER_TEMP/out/POE-Reader-Float-v$ver-$VARIANT-ci.apk"
           sha256sum "$RUNNER_TEMP/out/"*.apk
           ls -la "$RUNNER_TEMP/out"
 
@@ -142,6 +154,41 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: POE-Reader-Float-v1.24.2-apk
+          name: POE-Reader-Float-v${{ env.VERSION }}-apk
           path: ${{ runner.temp }}/out/*.apk
           retention-days: 30
+
+      # ---- GitHub Releases (only when asked: Actions → Run workflow → publish) ----
+      # Never runs on push, so development branches cannot overwrite a release. The build and all
+      # checks above must have passed. test = pre-release (not "latest"); formal = /releases/latest,
+      # only from main and only with the real signing key, so updates install over the old app.
+      - name: Publish GitHub Release
+        if: github.event_name == 'workflow_dispatch' && inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KIND: ${{ inputs.kind }}
+        run: |
+          apk=$(ls "$RUNNER_TEMP"/out/*.apk)
+          sha=$(git rev-parse --short HEAD)
+          if [ "$KIND" = formal ]; then
+            [ "$GITHUB_REF_NAME" = main ] || { echo "formal releases come from main only"; exit 1; }
+            [ "$VARIANT" = release ] || { echo "formal release needs POE_KEYSTORE_BASE64 / POE_KEYSTORE_PASSWORD (the original signing key); refusing to publish a debug-signed build as formal"; exit 1; }
+            tag="v$VERSION"; flags="--latest"; title="流亡查閱器 v$VERSION"
+          else
+            tag="v$VERSION-test.$sha"; flags="--prerelease"; title="測試版 v$VERSION ($sha)"
+          fi
+          cp "$apk" "$RUNNER_TEMP/POE-Reader-Float-v$VERSION-$KIND.apk"
+          {
+            echo "版本：v$VERSION（$KIND）"
+            echo "commit：$(git rev-parse HEAD)（分支 $GITHUB_REF_NAME）"
+            if [ "$VARIANT" = release ]; then echo "簽章：正式簽章金鑰，可直接覆蓋安裝。"
+            else echo "簽章：**除錯簽章**（每次建置的憑證不同）。從別的建置更新前要先解除安裝；要能直接覆蓋，需先設定 POE_KEYSTORE_BASE64 / POE_KEYSTORE_PASSWORD。"; fi
+            echo
+            echo "## 修改紀錄"
+            awk -v v="$VERSION" '$0 ~ "^## "v"（" {on=1; next} on && /^## / {exit} on' android-reader/CHANGES-v1.9.md
+            echo
+            echo "## 已知問題"
+            if [ -f PROJECT_STATUS.md ]; then awk '/^## 已知問題/ {on=1; next} on && /^## / {exit} on' PROJECT_STATUS.md; fi
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" "$RUNNER_TEMP/POE-Reader-Float-v$VERSION-$KIND.apk" \
+            --target "$GITHUB_SHA" --title "$title" --notes-file "$RUNNER_TEMP/notes.md" $flags
