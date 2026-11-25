@@ -1,0 +1,84 @@
+name: Train search knowledge
+
+# Smart-search training (Issue #13). Manual only. Uses a repository secret holding the user's own Anthropic key:
+# the first non-empty of ANTHROPIC_API_KEY / CLAUDE_API_KEY / ANTHROPIC_KEY / CLAUDE_KEY. The value is never
+# printed (masked), never written to a file, and only the training script sees it; it only talks to api.anthropic.com.
+# The spend cap is a TOTAL across runs: gen_cases.py reads the saved usage in tools/train/data and stops before
+# going over. "check" costs nothing: it only says whether a key secret exists.
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: 'check = only look for the key (free); aliases; compound'
+        type: choice
+        options: [check, aliases, compound]
+        default: check
+      budget_usd:
+        description: 'TOTAL cap in USD across all runs (max 1.00 for round 1)'
+        default: '1.00'
+      requests:
+        description: 'compound: number of requests'
+        default: '400'
+
+permissions:
+  contents: write
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/exile-appraiser-android-59eiil
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Find the Anthropic key secret (value is never shown)
+        id: key
+        env:
+          K1: ${{ secrets.ANTHROPIC_API_KEY }}
+          K2: ${{ secrets.CLAUDE_API_KEY }}
+          K3: ${{ secrets.ANTHROPIC_KEY }}
+          K4: ${{ secrets.CLAUDE_KEY }}
+        run: |
+          found=""
+          for pair in "ANTHROPIC_API_KEY:$K1" "CLAUDE_API_KEY:$K2" "ANTHROPIC_KEY:$K3" "CLAUDE_KEY:$K4"; do
+            name=${pair%%:*}; value=${pair#*:}
+            if [ -n "$value" ]; then echo "secret $name: set"; [ -z "$found" ] && { found=$name; echo "::add-mask::$value"; echo "ANTHROPIC_API_KEY=$value" >> "$GITHUB_ENV"; }
+            else echo "secret $name: not set"; fi
+          done
+          echo "found=$found" >> "$GITHUB_OUTPUT"
+          if [ -z "$found" ]; then echo "No Anthropic key secret. Add one named ANTHROPIC_API_KEY in Settings → Secrets and variables → Actions."; fi
+      - name: Stat index (free)
+        if: inputs.phase != 'check' && steps.key.outputs.found != ''
+        run: python3 -I android-reader/tools/train/build_index.py
+      - name: Generate (paid, capped)
+        if: inputs.phase != 'check' && steps.key.outputs.found != ''
+        run: |
+          python3 - <<'PY'
+          import sys
+          if float("${{ inputs.budget_usd }}") > 1.0: sys.exit("round 1 is capped at 1.00 USD")
+          PY
+          pip install -q anthropic
+          cd android-reader/tools/train
+          if [ "${{ inputs.phase }}" = aliases ]; then
+            python3 gen_cases.py --phase aliases --rounds 3 --run --budget-usd "${{ inputs.budget_usd }}"
+          else
+            python3 gen_cases.py --phase compound --requests "${{ inputs.requests }}" --run --budget-usd "${{ inputs.budget_usd }}"
+          fi
+      - name: Validate and export (free)
+        if: inputs.phase != 'check' && steps.key.outputs.found != ''
+        run: |
+          cd android-reader/tools/train
+          python3 -I validate_cases.py | tee "$GITHUB_STEP_SUMMARY"
+          python3 -I export_knowledge.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save results to the branch (no key in any file)
+        if: inputs.phase != 'check' && steps.key.outputs.found != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android-reader/tools/train/data android-reader/assets/itemdb/search-knowledge.tsv
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -m "Search training results (${{ inputs.phase }}): raw replies, validated aliases and cases"
+          git push origin HEAD:claude/exile-appraiser-android-59eiil

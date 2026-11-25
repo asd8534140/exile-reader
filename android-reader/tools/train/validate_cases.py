@@ -8,12 +8,13 @@ trusted until it passes here:
     and an alias claimed for two different stats is dropped as ambiguous;
   * compound cases: op in min/max/none, exclude never overlaps conditions, category/rarity from the allowed lists.
 Alias consensus: an alias is accepted only when >= --min-votes independent requests produced it for the same stat.
-Writes out/accepted-aliases.tsv, out/accepted-cases.jsonl, out/report.txt.   python3 -I validate_cases.py
+Reads data/raw-*.jsonl, writes data/accepted-aliases.tsv, data/accepted-cases.jsonl, data/report.txt.   python3 -I validate_cases.py
 """
 import argparse, collections, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
+DATA = os.path.join(HERE, "data")
 JAVA = os.path.join(HERE, "..", "..", "src", "tw", "poepocket", "reader", "TradeFinder.java")
 CATS = set("accessory.ring accessory.amulet accessory.belt armour.chest armour.helmet armour.gloves armour.boots armour.shield armour.quiver jewel weapon.bow weapon.wand weapon.staff weapon.dagger weapon.claw weapon.sceptre".split()) | {""}
 RARITIES = {"", "unique", "rare", "magic", "normal"}
@@ -49,7 +50,7 @@ def main():
     rejected = collections.Counter()
     cases, sentences = [], 0
     for name in ("raw-aliases.jsonl", "raw-compound.jsonl"):
-        path = os.path.join(OUT, name)
+        path = os.path.join(DATA, name)
         if not os.path.exists(path):
             continue
         for rec in (json.loads(l) for l in open(path, encoding="utf-8")):
@@ -105,6 +106,7 @@ def main():
                 if bad or not text.strip():
                     rejected["compound: condition number/op"] += 1; continue
                 cases.append(dict(c, source=rec["key"], kind="compound"))
+    os.makedirs(DATA, exist_ok=True)
     acc, ambiguous = [], 0
     for k, per in votes.items():
         if len(per) > 1:
@@ -114,15 +116,15 @@ def main():
         if len(who) >= a.min_votes:
             acc.append((k, sid, idx[sid]["zh"], len(who)))
     acc.sort(key=lambda r: (r[1], r[0]))
-    with open(os.path.join(OUT, "accepted-aliases.tsv"), "w", encoding="utf-8") as f:
+    with open(os.path.join(DATA, "accepted-aliases.tsv"), "w", encoding="utf-8") as f:
         for r in acc:
             f.write("\t".join(map(str, r)) + "\n")
-    with open(os.path.join(OUT, "accepted-cases.jsonl"), "w", encoding="utf-8") as f:
+    with open(os.path.join(DATA, "accepted-cases.jsonl"), "w", encoding="utf-8") as f:
         for c in cases:
             f.write(json.dumps(c, ensure_ascii=False) + "\n")
     lines = [f"aliases proposed {len(votes)}  accepted (>= {a.min_votes} votes) {len(acc)}  dropped as ambiguous {ambiguous}",
              f"sentences checked {sentences}  accepted cases {len(cases)}"] + [f"rejected: {k} × {v}" for k, v in rejected.most_common()]
-    open(os.path.join(OUT, "report.txt"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    open(os.path.join(DATA, "report.txt"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
     print("\n".join(lines))
 
 if __name__ == "__main__":

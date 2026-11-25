@@ -12,12 +12,13 @@ Phases
   aliases   per stat: player slang / short names / simplified / English abbreviations, plus buyer sentences
   compound  2–4 stats at once: negation, empty prefix/suffix, each-vs-total, comparisons, rarity/category/links
 The model only ever sees (and may only answer with) stat ids from the shown list; validate_cases.py drops
-anything else. Output: out/raw-<phase>.jsonl (resumable: finished groups are skipped).
+anything else. Output: data/raw-<phase>.jsonl (resumable: finished groups are skipped).
 """
 import argparse, json, os, random, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "out")
+OUT = os.path.join(HERE, "out")          # generated (stat index), not committed
+DATA = os.path.join(HERE, "data")        # raw model replies + accepted results: committed, so the budget total survives across runs
 INDEX = os.path.join(OUT, "stat-index.jsonl")
 PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.00)}   # USD per million tokens (<=100K prompt)
 GROUP = {"aliases": 16, "compound": 8}
@@ -156,16 +157,17 @@ def main():
         sys.exit("ANTHROPIC_API_KEY is not set")
     import anthropic
     client = anthropic.Anthropic(api_key=key, base_url="https://api.anthropic.com")   # only api.anthropic.com
-    path = os.path.join(OUT, f"raw-{a.phase}.jsonl")
+    os.makedirs(DATA, exist_ok=True)
+    path = os.path.join(DATA, f"raw-{a.phase}.jsonl")
     done = set()
     if os.path.exists(path):
         done = {json.loads(l)["key"] for l in open(path, encoding="utf-8")}
     schema = ALIAS_SCHEMA if a.phase == "aliases" else COMPOUND_SCHEMA
     # the budget is a TOTAL across every run and phase: start from what the saved records already cost
     spent = 0.0
-    for name in os.listdir(OUT):
+    for name in (os.listdir(DATA) if os.path.isdir(DATA) else []):
         if name.startswith("raw-") and name.endswith(".jsonl"):
-            for l in open(os.path.join(OUT, name), encoding="utf-8"):
+            for l in open(os.path.join(DATA, name), encoding="utf-8"):
                 r = json.loads(l)
                 spent += cost(r["model"] if r["model"] in PRICES else a.model, r["usage"][0], r["usage"][1])
     print(f"already spent in earlier runs (from saved usage): ${spent:.4f}")

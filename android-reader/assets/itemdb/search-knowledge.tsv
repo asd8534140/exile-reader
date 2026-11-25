@@ -1,3 +1,4 @@
+# v1 built 2026-11-25 from tools/train data (validated, >=2 votes)
 # v1 search knowledge: alias<TAB>trade stat id<TAB>label<TAB>votes
 # Seed entries (hand-picked, ids checked against the stat index). tools/train adds validated AI-proposed words.
 爆傷	explicit.stat_3556824919	全域暴擊加成	seed
