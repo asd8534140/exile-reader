@@ -90,27 +90,63 @@ final class PetView extends View {
         if (poseUntil>0 && now>poseUntil) {pose=Pose.IDLE;poseUntil=0;}
         double t=(now-born)/1000.0;
         float w=getWidth(), h=getHeight();
-        float s=Math.min(w/100f,h/120f);
-        canvas.save();
-        canvas.translate((w-100*s)/2f,h-120*s);
-        canvas.scale(s,s);
         float breath=PetMath.breath(t);
-        if (custom!=null) drawCustom(canvas,breath);
-        else drawCharacter(canvas,t,breath);
-        canvas.restore();
+        if (custom!=null) drawCustom(canvas,breath,w,h);
+        else {
+            float s=Math.min(w/100f,h/120f);
+            canvas.save();
+            canvas.translate((w-100*s)/2f,h-120*s);
+            canvas.scale(s,s);
+            drawCharacter(canvas,t,breath);
+            canvas.restore();
+        }
         // ~20 fps is plenty for a small idle animation and keeps the battery cost low.
         if (animating) postInvalidateDelayed(50);
     }
 
-    private void drawCustom(Canvas canvas,float breath) {
+    /** The user's picture, fitted inside the view without stretching, standing on the bottom edge. */
+    private void drawCustom(Canvas canvas,float breath,float w,float h) {
         int iw=Math.max(1,custom.getIntrinsicWidth()), ih=Math.max(1,custom.getIntrinsicHeight());
-        float k=Math.min(100f/iw,120f/ih);
+        float k=Math.min(w/iw,h/ih);
         int dw=Math.round(iw*k), dh=Math.round(ih*k);
+        int left=Math.round((w-dw)/2f), top=Math.round(h-dh);
         canvas.save();
-        canvas.scale(1f,1f+breath*0.012f,50,120);
-        custom.setBounds(50-dw/2,120-dh,50+dw/2,120);
+        canvas.scale(1f,1f+breath*0.012f,w/2f,h);
+        custom.setBounds(left,top,left+dw,top+dh);
         custom.draw(canvas);
         canvas.restore();
+    }
+
+    /** Picture size (for the view size), or {0,0} without a picture. */
+    int[] customSize() {
+        return custom==null?new int[]{0,0}:new int[]{custom.getIntrinsicWidth(),custom.getIntrinsicHeight()};
+    }
+
+    /**
+     * Decodes the user's picture keeping transparency: PNG, or animated GIF / WebP (Android 9+,
+     * AnimatedImageDrawable, looping). Long edge limited to {@code limit} px. Call off the UI thread.
+     */
+    static Drawable decode(Context context,java.io.File file,int limit) throws java.io.IOException {
+        if (android.os.Build.VERSION.SDK_INT>=28) {
+            Drawable picture=android.graphics.ImageDecoder.decodeDrawable(android.graphics.ImageDecoder.createSource(file),
+                (decoder,info,source)->{
+                    int iw=info.getSize().getWidth(), ih=info.getSize().getHeight();
+                    float k=Math.min(1f,limit/(float)Math.max(1,Math.max(iw,ih)));
+                    if (k<1f) decoder.setTargetSize(Math.max(1,Math.round(iw*k)),Math.max(1,Math.round(ih*k)));
+                });
+            if (picture instanceof android.graphics.drawable.AnimatedImageDrawable)
+                ((android.graphics.drawable.AnimatedImageDrawable)picture).setRepeatCount(
+                    android.graphics.drawable.AnimatedImageDrawable.REPEAT_INFINITE);
+            return picture;
+        }
+        android.graphics.BitmapFactory.Options bounds=new android.graphics.BitmapFactory.Options();
+        bounds.inJustDecodeBounds=true;
+        android.graphics.BitmapFactory.decodeFile(file.getPath(),bounds);
+        android.graphics.BitmapFactory.Options options=new android.graphics.BitmapFactory.Options();
+        options.inSampleSize=Math.max(1,Math.max(bounds.outWidth,bounds.outHeight)/Math.max(1,limit));
+        android.graphics.Bitmap bitmap=android.graphics.BitmapFactory.decodeFile(file.getPath(),options);
+        if (bitmap==null) throw new java.io.IOException("圖片讀不到");
+        return new android.graphics.drawable.BitmapDrawable(context.getResources(),bitmap);
     }
 
     private void drawCharacter(Canvas c,double t,float breath) {

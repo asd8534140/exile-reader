@@ -99,6 +99,7 @@ public final class PetSettingsActivity extends Activity {
         pictureState=label("",13,ReaderView.INK);
         form.addView(pictureState);
         usePicture=check("使用自訂圖片",settings.useCustom());
+        usePicture.setOnCheckedChangeListener((view,on)->refreshPicture());
         form.addView(usePicture);
         Button pick=new Button(this);
         pick.setAllCaps(false);
@@ -141,9 +142,21 @@ public final class PetSettingsActivity extends Activity {
 
     private void refreshPicture() {
         java.io.File file=settings.customFile();
+        boolean show=file.isFile() && usePicture.isChecked();
+        new Thread(()->{
+            android.graphics.drawable.Drawable picture=null;
+            if (show) try {picture=PetView.decode(this,file,dp(240));} catch (Exception | OutOfMemoryError ignored) {}
+            android.graphics.drawable.Drawable done=picture;
+            runOnUiThread(()->{if (!isFinishing()) preview.setCustom(done);});
+        },"poe-pet-preview").start();
         pictureState.setText(file.isFile()?"已選圖片（"+Math.max(1,file.length()/1024)+" KB）":"尚未選圖片");
         usePicture.setEnabled(file.isFile());
         if (!file.isFile()) usePicture.setChecked(false);
+    }
+
+    @Override protected void onDestroy() {
+        if (preview!=null) preview.setCustom(null);
+        super.onDestroy();
     }
 
     @Override protected void onActivityResult(int request,int result,Intent data) {

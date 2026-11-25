@@ -7,6 +7,12 @@ final class PetMathCheck {
             && PetMath.characterDp(PetMath.LARGE)==84,"sizes 56/68/84 dp");
         expect(PetMath.characterWidthDp(PetMath.MEDIUM)==57,"100:120 aspect");
         expect(PetMath.alpha(10)==0.4f && PetMath.alpha(100)==1f && PetMath.alpha(70)==0.7f,"opacity clamp");
+        // own picture: same height per size, width from the picture (no stretching), clamped
+        int[] square=PetMath.customSizeDp(PetMath.MEDIUM,512,512), tall=PetMath.customSizeDp(PetMath.SMALL,300,600),
+            wide=PetMath.customSizeDp(PetMath.LARGE,1000,200);
+        expect(square[0]==68 && square[1]==68,"square picture 68×68");
+        expect(tall[0]==28 && tall[1]==56,"tall picture keeps 1:2");
+        expect(wide[0]==151 && wide[1]==84,"very wide picture clamped to 1.8×");
         // snapping to the nearer side
         expect(PetMath.snapX(100,200,1080)==0,"left half → left edge");
         expect(PetMath.snapX(700,200,1080)==880,"right half → right edge");

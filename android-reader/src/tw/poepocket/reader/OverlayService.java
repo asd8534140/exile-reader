@@ -897,7 +897,6 @@ public final class OverlayService extends Service {
         petMode=next;
         int size=petSettings.size();
         int tool=PetMath.toolDp(size);
-        petView.setLayoutParams(new LinearLayout.LayoutParams(dp(PetMath.characterWidthDp(size)),dp(PetMath.characterDp(size))));
         for (int i=0;i<petTools.getChildCount();i++) {
             TextView button=(TextView)petTools.getChildAt(i);
             button.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,dp(tool)*0.6f);
@@ -918,39 +917,31 @@ public final class OverlayService extends Service {
 
     /** The user's own picture: PNG, or animated GIF / WebP (Android 9+). Decoded off the UI thread. */
     private void loadCustomPet() {
-        if (!petSettings.useCustom()) {petView.setCustom(null);return;}
+        if (!petSettings.useCustom()) {petView.setCustom(null);sizePet();return;}
         java.io.File file=petSettings.customFile();
-        int limit=dp(160);
+        int limit=dp(PetMath.characterDp(PetMath.LARGE))*2;
         new Thread(()->{
             android.graphics.drawable.Drawable picture=null;
-            try {
-                if (Build.VERSION.SDK_INT>=28) {
-                    picture=android.graphics.ImageDecoder.decodeDrawable(android.graphics.ImageDecoder.createSource(file),
-                        (decoder,info,source)->{
-                            int w=info.getSize().getWidth(), h=info.getSize().getHeight();
-                            float k=Math.min(1f,limit/(float)Math.max(1,Math.max(w,h)));
-                            if (k<1f) decoder.setTargetSize(Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k)));
-                        });
-                    if (picture instanceof android.graphics.drawable.AnimatedImageDrawable)
-                        ((android.graphics.drawable.AnimatedImageDrawable)picture).setRepeatCount(
-                            android.graphics.drawable.AnimatedImageDrawable.REPEAT_INFINITE);
-                } else {
-                    android.graphics.BitmapFactory.Options bounds=new android.graphics.BitmapFactory.Options();
-                    bounds.inJustDecodeBounds=true;
-                    android.graphics.BitmapFactory.decodeFile(file.getPath(),bounds);
-                    android.graphics.BitmapFactory.Options options=new android.graphics.BitmapFactory.Options();
-                    options.inSampleSize=Math.max(1,Math.max(bounds.outWidth,bounds.outHeight)/limit);
-                    Bitmap bitmap=android.graphics.BitmapFactory.decodeFile(file.getPath(),options);
-                    if (bitmap!=null) picture=new android.graphics.drawable.BitmapDrawable(getResources(),bitmap);
-                }
-            } catch (Exception | OutOfMemoryError error) {Log.w(TAG,"Custom pet image unreadable",error);}
+            try {picture=PetView.decode(this,file,limit);}
+            catch (Exception | OutOfMemoryError error) {Log.w(TAG,"Custom pet image unreadable",error);}
             android.graphics.drawable.Drawable done=picture;
             ui.post(()->{
                 if (destroying || petView==null) return;
                 petView.setCustom(done);
+                sizePet();
                 if (done==null) petSay("圖片讀不到","改用內建 Claude 外觀",4000);
             });
         },"poe-pet-image").start();
+    }
+
+    /** Pet view size: built-in 100:120, or the picture's own aspect (touch area follows the picture). */
+    private void sizePet() {
+        int size=petSettings.size();
+        int[] picture=petView.customSize();
+        int[] dps=picture[0]>0?PetMath.customSizeDp(size,picture[0],picture[1])
+            :new int[]{PetMath.characterWidthDp(size),PetMath.characterDp(size)};
+        petView.setLayoutParams(new LinearLayout.LayoutParams(dp(dps[0]),dp(dps[1])));
+        updateWindow();
     }
 
     private void showPetMenu() {

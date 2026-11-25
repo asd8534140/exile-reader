@@ -17,6 +17,18 @@ final class PetMath {
     /** The character is drawn in a 100 × 120 box. */
     static int characterWidthDp(int size) {return Math.round(characterDp(size)*100f/120f);}
 
+    /**
+     * View size for the user's own picture: same height as the built-in pet for 小／中／大, width
+     * from the picture's own aspect ratio (so it is never stretched and the touch area matches),
+     * limited to 0.4–1.8 × the height. Returns {width, height} in dp.
+     */
+    static int[] customSizeDp(int size,int imageWidth,int imageHeight) {
+        int height=characterDp(size);
+        if (imageWidth<=0 || imageHeight<=0) return new int[]{characterWidthDp(size),height};
+        float aspect=Math.max(0.4f,Math.min(1.8f,imageWidth/(float)imageHeight));
+        return new int[]{Math.max(1,Math.round(height*aspect)),height};
+    }
+
     /** Toolbar button size in dp (scales a little with the pet). */
     static int toolDp(int size) {return size<=SMALL?22:size>=LARGE?28:25;}
 
