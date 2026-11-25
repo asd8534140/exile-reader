@@ -715,19 +715,45 @@ final class ReaderView extends LinearLayout {
         cancelLookup();
         clear();
         backBar(this::home);
-        addRow(content,label("角色",19,INK,true));
-        addRow(content,label("把 Path of Building 分享碼貼到上面的搜尋框按查詢，就會列出職業、技能連結與裝備（傳奇可以直接查價、整套估價）。",14,INK,false));
-        addRow(content,label("poe.ninja 角色頁（伺服器算好的 DPS、防禦）目前還接不上：它的角色資料網址需要一個版本號，原本放在公開的 index-state 裡，2026-11-25 查已經沒有，網頁本身又有 Cloudflare 驗證，所以先不做，詳見 POB-PLAN.md。",12,MUTED,false));
+        addRow(content,label("角色（PoB）",19,INK,true));
+        addRow(content,label("把 Path of Building 分享碼貼到上面的搜尋框按查詢：天賦（各等級版本、比上一版多點了什麼）、技能連結、裝備（可查價）、作者筆記。",13,INK,false));
+        List<PobLibrary.Saved> saved=PobLibrary.list(getContext());
+        if (!saved.isEmpty()) {
+            PobLibrary.Saved last=saved.get(0);
+            Button open=action("打開上次看的：「"+last.title+"」",()->showPob(last.code));
+            open.setBackground(shape(GOLD,LINE,7));
+            open.setTextColor(BG);
+            addRow(content,open);
+            addRow(content,label("收藏",14,GOLD,true));
+            for (PobLibrary.Saved item:saved) {
+                LinearLayout row=horizontal();
+                row.addView(action(item.title,()->showPob(item.code)),new LayoutParams(0,dp(40),1));
+                row.addView(action("刪",()->{PobLibrary.forget(getContext(),item.code);startCharacter();}),new LayoutParams(dp(44),dp(40)));
+                addRow(content,row);
+            }
+        }
+        addRow(content,label("poe.ninja 角色頁的 DPS／防禦暫時接不上（見 POB-PLAN.md）。",12,MUTED,false));
         query.setText("");
         query.setHint("貼上 PoB 分享碼…");
         beginInput();
+    }
+
+    private static volatile PassiveTable passiveTable;
+
+    private PassiveTable passiveTable() throws java.io.IOException {
+        if (passiveTable==null) {
+            synchronized (ReaderView.class) {
+                if (passiveTable==null) passiveTable=PassiveTable.load(getContext().getAssets().open("itemdb/passives.tsv"));
+            }
+        }
+        return passiveTable;
     }
 
     private void showPob(String code) {
         resetRequest();
         cancelLookup();
         clear();
-        backBar(this::home);
+        backBar(this::startCharacter);
         addRow(content,label("讀取 PoB 分享碼中…",15,MUTED,false));
         int current=ticket;
         pending=io.submit(()->{
@@ -735,42 +761,167 @@ final class ReaderView extends LinearLayout {
                 PobCode.Build build=PobCode.parse(code);
                 StashAppraiser.Index names=stashIndex();
                 TradeFinder.Items uniques=finderItems();
-                post(()->{if (!disposed && current==ticket) renderPob(code,build,names,uniques);});
+                PassiveTable tree=passiveTable();
+                post(()->{
+                    if (disposed || current!=ticket) return;
+                    String title=pobTitle(build);
+                    // remember it as 「上次看的」 (moves to the front of the saved list only if already saved)
+                    if (PobLibrary.has(getContext(),code)) PobLibrary.remember(getContext(),title,code);
+                    renderPob(new PobView(code,build,names,uniques,tree,title),0,build.activeSpec,build.activeSkillSet,build.activeItemSet);
+                });
             } catch (Exception error) {
-                post(()->{if (!disposed && current==ticket) failure(error.getMessage()==null?"分享碼讀不出來":error.getMessage(),()->showPob(code),this::home);});
+                post(()->{if (!disposed && current==ticket) failure(error.getMessage()==null?"分享碼讀不出來":error.getMessage(),()->showPob(code),this::startCharacter);});
             }
         });
     }
 
+    private static final class PobView {
+        final String code, title;
+        final PobCode.Build build;
+        final StashAppraiser.Index names;
+        final TradeFinder.Items uniques;
+        final PassiveTable tree;
+        PobView(String code,PobCode.Build build,StashAppraiser.Index names,TradeFinder.Items uniques,PassiveTable tree,String title) {
+            this.code=code;this.build=build;this.names=names;this.uniques=uniques;this.tree=tree;this.title=title;
+        }
+    }
+
+    private String className(String english) {
+        if (english==null || english.isEmpty()) return "";
+        String zh=Poedb.aliasName(english);
+        return zh==null?english:zh;
+    }
+
+    private String pobTitle(PobCode.Build build) {
+        String who=build.ascendancy.isEmpty()?className(build.className):className(build.ascendancy);
+        return who+" "+build.level+(build.mainSkill.isEmpty()?"":" · "+zhName(stashIndexOrNull(),build.mainSkill).replaceAll("（.*）$",""));
+    }
+
+    private StashAppraiser.Index stashIndexOrNull() {try {return stashIndex();} catch (Exception e) {return null;}}
+
     private String zhName(StashAppraiser.Index names,String english) {
+        if (names==null) return english;
         String[] hit=names.byEn.get(StashAppraiser.key(english));
         return hit==null?english:hit[2]+"（"+english+"）";
     }
 
-    private void renderPob(String code,PobCode.Build build,StashAppraiser.Index names,TradeFinder.Items uniques) {
+    /** tab: 0 天賦, 1 技能, 2 裝備, 3 筆記. */
+    private void renderPob(PobView v,int tab,int spec,int skillSet,int itemSet) {
         clear();
-        Runnable self=()->renderPob(code,build,names,uniques);
-        backBar(this::home);
-        addRow(content,label((build.ascendancy.isEmpty()?build.className:build.ascendancy+"（"+build.className+"）")+" · 等級 "+build.level,19,INK,true));
-        if (!build.mainSkill.isEmpty()) addRow(content,label("主技能："+zhName(names,build.mainSkill),15,GOLD,false));
-        addRow(content,label("技能連結",14,GOLD,true));
-        for (PobCode.SkillGroup group:build.skills) {
-            StringBuilder line=new StringBuilder(group.slot.isEmpty()?"":"["+group.slot+"] ");
+        PobCode.Build build=v.build;
+        Runnable self=()->renderPob(v,tab,spec,skillSet,itemSet);
+        backBar(this::startCharacter);
+        LinearLayout head=horizontal();
+        head.addView(label(v.title,18,INK,true),new LayoutParams(0,-2,1));
+        boolean saved=PobLibrary.has(getContext(),v.code);
+        head.addView(action(saved?"★ 已收藏":"☆ 收藏",()->{
+            if (PobLibrary.has(getContext(),v.code)) PobLibrary.forget(getContext(),v.code);
+            else PobLibrary.remember(getContext(),v.title,v.code);
+            self.run();
+        }),new LayoutParams(-2,dp(38)));
+        addRow(content,head);
+        String[] names={"天賦","技能","裝備","筆記"};
+        LinearLayout tabs=horizontal();
+        for (int i=0;i<names.length;i++) {
+            int index=i;
+            Button b=action(names[i],()->renderPob(v,index,spec,skillSet,itemSet));
+            b.setBackground(shape(PANEL,i==tab?GOLD:LINE,7));
+            LayoutParams p=new LayoutParams(0,dp(38),1);
+            p.setMarginEnd(dp(4));
+            tabs.addView(b,p);
+        }
+        addRow(content,tabs);
+        if (tab==0) pobTree(v,spec,skillSet,itemSet);
+        else if (tab==1) pobSkills(v,spec,skillSet,itemSet);
+        else if (tab==2) pobItems(v,spec,skillSet,itemSet,self);
+        else pobNotes(v);
+    }
+
+    /** Horizontal chooser for specs / skill sets / item sets. */
+    private void chooser(List<String> titles,int chosen,java.util.function.IntConsumer pick) {
+        if (titles.size()<=1) return;
+        HorizontalScrollView scrollRow=new HorizontalScrollView(getContext());
+        scrollRow.setHorizontalScrollBarEnabled(false);
+        LinearLayout row=horizontal();
+        scrollRow.addView(row);
+        for (int i=0;i<titles.size();i++) {
+            int index=i;
+            Button b=action(titles.get(i),()->pick.accept(index));
+            b.setBackground(shape(i==chosen?GOLD:PANEL,LINE,7));
+            b.setTextColor(i==chosen?BG:GOLD);
+            LayoutParams p=new LayoutParams(-2,dp(36));
+            p.setMarginEnd(dp(4));
+            row.addView(b,p);
+        }
+        addRow(content,scrollRow);
+    }
+
+    private void pobTree(PobView v,int spec,int skillSet,int itemSet) {
+        PobCode.Build build=v.build;
+        if (build.specs.isEmpty()) {addRow(content,label("這份 PoB 沒有天賦樹資料。",14,MUTED,false));return;}
+        List<String> titles=new ArrayList<>();
+        for (PobCode.Spec s:build.specs) titles.add(s.title);
+        chooser(titles,spec,i->renderPob(v,0,i,skillSet,itemSet));
+        PobCode.Spec current=build.specs.get(spec);
+        PassiveTable.View view=v.tree.view(current,spec>0?build.specs.get(spec-1):null);
+        String cls=current.classId>=0 && current.classId<PobCode.CLASSES.length?className(PobCode.CLASSES[current.classId]):"";
+        addRow(content,label(cls+(view.ascendancy.isEmpty()?"":" · "+className(view.ascendancy))+" · 天賦點 約 "+view.points
+            +(current.treeVersion.isEmpty()?"":" · 樹版本 "+current.treeVersion.replace('_','.')),14,INK,false));
+        if (spec>0) {
+            StringBuilder added=new StringBuilder();
+            for (PassiveTable.Node n:view.added) added.append(added.length()==0?"":"、").append(n.shown());
+            addRow(content,label("比「"+build.specs.get(spec-1).title+"」新增："+(added.length()==0?"（沒有新的大天賦）":added)
+                +(view.addedSmall>0?"，另 "+view.addedSmall+" 個小天賦":""),14,GOLD,false));
+        }
+        nodeList("關鍵天賦",view.keystones);
+        nodeList("昇華天賦",view.ascendancyNotables);
+        nodeList("大天賦（"+view.notables.size()+"）",view.notables);
+    }
+
+    private void nodeList(String title,List<PassiveTable.Node> nodes) {
+        if (nodes.isEmpty()) return;
+        addRow(content,label(title,14,GOLD,true));
+        StringBuilder text=new StringBuilder();
+        for (PassiveTable.Node n:nodes) text.append(text.length()==0?"":"、").append(n.shown());
+        TextView list=label(text.toString(),14,INK,false);
+        list.setTextIsSelectable(true);
+        addRow(content,list);
+    }
+
+    private void pobSkills(PobView v,int spec,int skillSet,int itemSet) {
+        PobCode.Build build=v.build;
+        List<String> titles=new ArrayList<>();
+        for (PobCode.Named<PobCode.SkillGroup> s:build.skillSets) titles.add(s.title);
+        chooser(titles,skillSet,i->renderPob(v,1,spec,i,itemSet));
+        if (build.skillSets.isEmpty()) {addRow(content,label("沒有技能資料。",14,MUTED,false));return;}
+        for (PobCode.SkillGroup group:build.skillSets.get(skillSet).list) {
+            boolean main=false;
+            for (PobCode.Gem gem:group.gems) if (!gem.support && gem.name.equals(build.mainSkill)) main=true;
+            StringBuilder line=new StringBuilder(main?"★ ":"");
+            if (!group.slot.isEmpty()) line.append("[").append(group.slot).append("] ");
             for (int i=0;i<group.gems.size();i++) {
                 PobCode.Gem gem=group.gems.get(i);
                 if (i>0) line.append(" + ");
-                line.append(zhName(names,gem.name).replaceAll("（.*）$","")).append(" ").append(gem.level).append("/").append(gem.quality);
+                line.append(zhName(v.names,gem.name).replaceAll("（.*）$","")).append(" ").append(gem.level).append("/").append(gem.quality);
             }
-            addRow(content,label(line.toString(),13,group.enabled?INK:MUTED,false));
+            if (!group.enabled) line.append("（未啟用）");
+            addRow(content,label(line.toString(),14,main?GOLD:group.enabled?INK:MUTED,main));
         }
-        addRow(content,label("裝備",14,GOLD,true));
+    }
+
+    private void pobItems(PobView v,int spec,int skillSet,int itemSet,Runnable self) {
+        PobCode.Build build=v.build;
+        List<String> titles=new ArrayList<>();
+        for (PobCode.Named<PobCode.Item> s:build.itemSets) titles.add(s.title);
+        chooser(titles,itemSet,i->renderPob(v,2,spec,skillSet,i));
+        if (build.itemSets.isEmpty()) {addRow(content,label("沒有裝備資料。",14,MUTED,false));return;}
         List<TradeFinder.Item> priced=new ArrayList<>();
-        for (PobCode.Item item:build.items) {
+        for (PobCode.Item item:build.itemSets.get(itemSet).list) {
             LinearLayout row=new LinearLayout(getContext());
             row.setOrientation(VERTICAL);
             row.setBackground(shape(PANEL,LINE,8));
             row.setPadding(dp(9),dp(5),dp(9),dp(6));
-            TradeFinder.Item unique=item.rarity.equalsIgnoreCase("UNIQUE")?uniques.byRef.get(TradeFinder.norm(item.name)):null;
+            TradeFinder.Item unique=item.rarity.equalsIgnoreCase("UNIQUE")?v.uniques.byRef.get(TradeFinder.norm(item.name)):null;
             String title=item.slot+"："+(unique!=null?unique.name+"（"+item.name+"）":item.name+(item.base.equals(item.name)?"":" · "+item.base));
             row.addView(label(title,14,unique!=null?GOLD:INK,true));
             TextView mods=label(String.join("\n",item.lines),12,MUTED,false);
@@ -789,32 +940,46 @@ final class ReaderView extends LinearLayout {
             }
             addRow(content,row);
         }
-        if (!priced.isEmpty()) {
-            TextView total=label("",15,GOLD,true);
-            Button sum=action("整套傳奇估價（poe.ninja，"+priced.size()+" 件）",()->{
-                total.setText("查詢中…");
-                org.json.JSONArray list=new org.json.JSONArray();
-                try {for (TradeFinder.Item u:priced) list.put(new org.json.JSONObject().put("ns","UNIQUE").put("name",u.ref));}
-                catch (org.json.JSONException impossible) {return;}
-                appraiser().ninjaMany(realm(),league().isEmpty()?"Standard":league(),list,(result,error)->{
-                    if (disposed) return;
-                    if (error!=null || !result.optBoolean("ok")) {total.setText("poe.ninja 查不到："+(error!=null?error:result.optString("error")));return;}
-                    double chaos=0;int missing=0;
-                    org.json.JSONArray prices=result.optJSONArray("prices");
-                    for (int i=0;prices!=null && i<prices.length();i++) {
-                        org.json.JSONObject p=prices.optJSONObject(i);
-                        if (p==null || p.isNull("chaos")) missing++; else chaos+=p.optDouble("chaos");
-                    }
-                    double rate=result.optDouble("divineRate",0);
-                    total.setText(String.format(java.util.Locale.ROOT,"傳奇合計 ≈ %s%,.0f C%s（%s）",
-                        rate>1?String.format(java.util.Locale.ROOT,"%.1f D / ",chaos/rate):"",chaos,
-                        missing>0?"，"+missing+" 件查不到":"",(result.optBoolean("intl")?"國際服 ":"")+result.optString("league")));
-                });
+        if (priced.isEmpty()) {addRow(content,label("稀有裝備沒有固定價格，請用截圖查價或幫我找。",12,MUTED,false));return;}
+        TextView total=label("",15,GOLD,true);
+        addRow(content,action("整套傳奇估價（poe.ninja，"+priced.size()+" 件）",()->{
+            total.setText("查詢中…");
+            org.json.JSONArray list=new org.json.JSONArray();
+            try {for (TradeFinder.Item u:priced) list.put(new org.json.JSONObject().put("ns","UNIQUE").put("name",u.ref));}
+            catch (Exception impossible) {return;}
+            appraiser().ninjaMany(realm(),league().isEmpty()?"Standard":league(),list,(result,error)->{
+                if (disposed) return;
+                if (error!=null || !result.optBoolean("ok")) {total.setText("poe.ninja 查不到："+(error!=null?error:result.optString("error")));return;}
+                double chaos=0;int missing=0;
+                org.json.JSONArray prices=result.optJSONArray("prices");
+                for (int i=0;prices!=null && i<prices.length();i++) {
+                    org.json.JSONObject p=prices.optJSONObject(i);
+                    if (p==null || p.isNull("chaos")) missing++; else chaos+=p.optDouble("chaos");
+                }
+                double rate=result.optDouble("divineRate",0);
+                total.setText(String.format(java.util.Locale.ROOT,"傳奇合計 ≈ %s%,.0f C%s（%s）",
+                    rate>1?String.format(java.util.Locale.ROOT,"%.1f D / ",chaos/rate):"",chaos,
+                    missing>0?"，"+missing+" 件查不到":"",(result.optBoolean("intl")?"國際服 ":"")+result.optString("league")));
             });
-            addRow(content,sum);
-            addRow(content,total);
-            addRow(content,label("稀有裝備沒有固定價格，請用截圖查價或幫我找。DPS 需要 PoB 計算，見 POB-PLAN.md。",12,MUTED,false));
+        }));
+        addRow(content,total);
+    }
+
+    private void pobNotes(PobView v) {
+        String notes=v.build.notes;
+        if (notes.trim().isEmpty()) {addRow(content,label("作者沒有寫筆記。",14,MUTED,false));return;}
+        android.text.SpannableStringBuilder text=new android.text.SpannableStringBuilder();
+        for (PobCode.Run run:PobCode.noteRuns(notes)) {
+            int from=text.length();
+            text.append(run.text);
+            // PoB's black / very dark codes are unreadable on the dark panel: keep the default colour.
+            if (run.color!=0 && (android.graphics.Color.red(run.color)+android.graphics.Color.green(run.color)+android.graphics.Color.blue(run.color))>120)
+                text.setSpan(new android.text.style.ForegroundColorSpan(run.color),from,text.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
+        TextView view=label("",14,INK,false);
+        view.setText(text);
+        view.setTextIsSelectable(true);
+        addRow(content,view);
     }
 
     // ---------------------------------------------------------------- 聊天
@@ -922,7 +1087,7 @@ final class ReaderView extends LinearLayout {
         addRow(content,trade);
         addRow(content,action("幫我找（買東西）：一句話找交易",this::startFinder));
         addRow(content,action("和 Claude 聊天",this::startChat));
-        addRow(content,action("角色（PoB 分享碼：技能、裝備、傳奇估價）",this::startCharacter));
+        addRow(content,action("角色／練等看 PoB（天賦、技能、裝備、筆記）",this::startCharacter));
         if (stashAction!=null) addRow(content,action("倉庫估價（打開倉庫頁後按，截一張圖）",stashAction));
         addRow(content,action("詞綴（依部位／力敏智）· 紅王 藍王 工藝台",()->showAffixBrowser(this::home)));
         if (compact) return;

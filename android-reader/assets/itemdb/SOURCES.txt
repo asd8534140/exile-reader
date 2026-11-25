@@ -27,3 +27,8 @@ https://github.com/PathOfBuildingCommunity/PathOfBuilding/tree/0d3691db2f99f415a
 - cluster-notables.tsv (v1.10.2): tools/NotableEffects.java (runs the app's own PoEDB parser on each notable's poedb.tw/tw page, one request per ~0.6 s, 2026-11-25): English name, PoEDB 中文天賦名, effect lines. 268/268 notables.
 - cluster-mods.tsv (v1.10.3): tools/build_cluster_cards.py, every mod each enchant can roll (PoB ModJewelCluster.lua weightKey/weightVal: first key the jewel has among enchant tag, size tag, default), with Chinese text from ExileAppraiser stats.ndjson templates. Spot-checked against PoEDB weights.
 - aliases.tsv (v1.12.0): tools/build_aliases.py — PoEDB tw and cn index pages (Unique_item, Skill_Gems, Support_Gems, Transfigured_Gems, Divination_Cards, Currency, Maps, Cluster_Jewel, Ascendancy, Keystone, Atlas_passive_skill, Pinnacle_boss, League, Essence, Fossil, Oil, Omen; fetched 2026-11-25, ~1 request / 1.5 s) paired by page slug, plus tools/aliases-manual.tsv (player abbreviations, each slug verified). 4708 entries, 4253 with a 國服 name.
+
+passives.tsv (v1.21.0): passive tree nodes (notables, keystones, ascendancy nodes, class starts) from Path of Building Community
+src/TreeData/3_30/tree.lua (MIT, see LICENSE-PathOfBuilding.txt; commit 5606cc64fa9f15694e69001a52b90aa968d01a86), built with
+tools/build_passives.py. 台服 names from ExileAppraiser v0.3.13 cmn-Hant stats (「配置 …」), keystone aliases, and
+tools/passives-zh-poedb.tsv (names read from poedb.tw/tw ascendancy and notable pages, 2026-11-25).

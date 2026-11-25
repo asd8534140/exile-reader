@@ -72,7 +72,7 @@ run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.St
 echo "-- ChatSessionCheck"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.ChatSessionCheck
 echo "-- PobCodeCheck"
-run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.PobCodeCheck android-reader/assets/appraiser/data/poe1/cmn-Hant/items.ndjson
+run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.PobCodeCheck android-reader/assets/appraiser/data/poe1/cmn-Hant/items.ndjson android-reader/assets/itemdb/passives.tsv
 echo "-- AppraisalCheck"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.AppraisalCheck "$work/dump"
 echo "-- Java edits → upstream query (round trip)"

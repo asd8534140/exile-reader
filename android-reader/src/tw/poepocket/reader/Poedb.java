@@ -732,6 +732,12 @@ final class Poedb {
     static int aliasCount() {return aliasTable.size();}
 
     /** Category of a slug in the alias table (傳奇 / 技能寶石 / 命運卡 / 通貨 …), or null. */
+    /** 台服 name of an alias-table slug (e.g. Necromancer → 死靈師), or null. */
+    static String aliasName(String slug) {
+        for (Entry entry : aliasTable) if (entry.slug.equalsIgnoreCase(slug)) return entry.name;
+        return null;
+    }
+
     static String aliasCategory(String slug) {
         for (Entry entry : aliasTable) if (entry.slug.equalsIgnoreCase(slug)) return entry.category;
         return null;

@@ -1,0 +1,1438 @@
+# PoB TreeData 3_30 (MIT, Path of Building Community) + ExileAppraiser cmn-Hant names; id	type	english	zh	ascendancy
+6	N	Twin Terrors	雙重懼刃	
+33	N	Lord of Drought	枯旱之君	
+37	N	Martial Prowess	武術英勇	
+68	N	Hulking Corpses	龐大屍堆	
+193	a	Strength		Ascendant
+203	N	Vinespike Cordial	荊刺之誠	
+258	A	Bringer of Ruin	毀滅使者	Elementalist
+408	N	Cooked Alive	活活烤熟	
+409	S	Guardian	守護者	Guardian
+529	N	Poisonous Fangs	迴轉死神	
+542	S	Aul Bloodline	奧爾血裔	Aul
+544	N	Surveillance	監視	
+570	N	Dazzling Strikes	閃耀之擊	
+607	a	Strength and Dexterity		Ascendant
+662	a	Elemental Damage, Critical Strike Multiplier		Inquisitor
+699	A	Foul Pact	邪惡契約	Warlock
+758	A	War of Attrition	消耗戰	Gladiator
+772	A	Shadow Ascendancy	暗影刺客昇華職業	Ascendant
+784	N	Conjured Wall	召喚之壁	
+861	N	Aggressive Bastion	進擊的壁壘	
+869	a	Area of Effect, Movement Speed		Saboteur
+907	N	Introspection	自我反省	
+922	A	Divine Guidance	神聖指引	Hierophant
+981	N	Furious Assault	狂暴突襲	
+982	a	Life Regeneration, Melee Damage		Chieftain
+1006	N	Potency of Will	意志之力	
+1066	N	Seal Mender	封口修補	
+1067	N	Wind-up	蓄勢	
+1105	A	Pursuit of Faith	信念之訴	Hierophant
+1325	N	Golem's Blood	魔像血統	
+1340	N	Rampart	壁壘	
+1365	N	Knowledge Barrier	知識屏障	
+1382	N	Spirit Void	精華抽取	
+1405	N	From the Shadows	影刃	
+1478	N	Deadly Repartee	致命還擊	
+1494	N	Unspeakable Gifts	不可描述之贈	
+1564	A	Loyal Bodyguard	忠心護衛	Luminary
+1568	N	Fatal Blade	致命之刃	
+1581	N	Non-Flammable	非易燃	
+1675	a	Attack Speed, Block Chance		Gladiator
+1697	A	Master Toxicist	毒物大師	Pathfinder
+1729	a	Projectile Damage, Mirage Archer Duration		Deadeye
+1731	A	Hinekora, Death's Fury		Chieftain
+1734	A	Unflinching	永不動搖	Juggernaut
+1945	A	Mystical Infusion	神秘灌注	Assassin
+1953	a	Area of Effect, Trap and Mine Throwing Speed		Saboteur
+1977	a	Legendary Belts		Luminary
+2004	N	Snaring Spirits	誘捕之靈	
+2060	a	Evasion, Tincture Effect		Raider
+2220	N	Clarity of Purpose	明淨之志	
+2225	N	Eagle Eye	鷹眼	
+2264	N	Unholy Grace	不潔優雅	
+2275	N	Nature's Concoction	自然調劑	
+2306	N	Corrosive Elements	腐蝕元素	
+2326	N	Mycelial Growth	菌絲增生	
+2336	a	Evasion and Energy Shield, Energy Shield Leech		Trickster
+2460	A	Caster Weapon Display	施法武器展示架	Reliquarian
+2521	a	Passive Point		Ascendant
+2550	N	Arsonist	縱火	
+2598	A	More Than Skill	技能不止	Gladiator
+2599	N	Prepared Response	預備反應	
+2643	a	Debuff Expiry Rate		Abyssal
+2655	N	Martial Momentum	武術氣勢	
+2715	N	Quickstep	疾步	
+2768	a	Praxis		Reliquarian
+2796	N	Master the Fundamentals	精通基礎	
+2872	A	Occupying Force	侵佔部隊	Deadeye
+2959	N	Season of Ice	冰霜季節	
+2977	N	Overwhelming Malice	壓倒性的惡意	
+3154	A	Instruments of Justice	正義之儀	Inquisitor
+3184	A	Headsman	獵頭者	Slayer
+3195	N	Legacy of the Wilds	荒野的傳承	
+3309	N	Fleetfoot	飛毛腿	
+3354	K	Lone Messenger		
+3452	N	Foresight	先見之明	
+3458	A	Marshal of Divinity	神志元帥	Guardian
+3554	A	Essence Glutton	吞噬精華	Necromancer
+3651	a	Attack Speed and One Handed Damage		Gladiator
+3723	N	Wall of Muscle	肉壁	
+3805	N	Force Multiplier	原力加成	
+3872	A	Farewell to Flesh	告別血肉	Lycia
+4094	N	Brewed for Potency	釀造之力	
+4177	N	Spiritual Aid	精神救助	
+4194	a	Berserker	暴徒	Ascendant
+4205	N	Weight Advantage	優勢權重	
+4207	N	Window of Opportunity	機會之窗	
+4242	A	Unstable Infusion	不穩定灌注	Assassin
+4245	a	Primal Wisps found		Primalist
+4354	N	Beacon of Hope	希望信標	
+4481	N	Forces of Nature	自然之力	
+4494	A	Radiant Crusade	光明聖戰	Guardian
+4641	N	Flexible Sentry	機動哨兵	
+4833	N	Vigour	活力之源	
+4849	A	Mother's Teachings	母親的教誨	Raider
+4854	N	Asylum	避難所	
+4917	A	Bastion of Elements	元素壁壘	Elementalist
+4918	N	Indiscriminate Revenge	無差別報復	
+4940	N	Cleaving	劈砍	
+4942	N	Vivid Hues	生動色調	
+4958	N	Liquid Inspiration	液態啟發	
+5075	N	Fasting	禁食	
+5082	a	Projectile Damage, Accuracy		Deadeye
+5087	A	Born in the Shadows	生在影中	Saboteur
+5126	N	Spinecruncher	碎脊者	
+5190	N	Burden Projection	重擔投射	
+5220	A	Oath of the Maji	聖賢之誓	Warden
+5289	N	Battle Rouse	戰鬥鼓舞	
+5415	a	Minion Damage, Aura Effect		Necromancer
+5430	N	Magmatic Strikes	岩漿之擊	
+5443	A	Focal Point	焦點	Deadeye
+5452	a	Maximum Life		Necromantic
+5456	N	Might	堅強力量	
+5502	A	Unhallowed Rite	惡邪儀式	Occultist
+5574	N	Force of Darkness	黑暗之力	
+5624	N	Crusader	十字軍	
+5643	a	Life Regeneration, Fire Resistance		Chieftain
+5781	N	Pure Agony	純粹苦痛	
+5819	A	Unstoppable	勢不可擋	Juggernaut
+5823	N	Coordination	和諧之體	
+5865	a	Physical Damage, Armour		Berserker
+5926	a	Evasion, Chance to Shock		Raider
+5929	a	Hallowing Flame Effect		Guardian
+6028	a	Life Regeneration, Warcry Duration		Chieftain
+6038	A	Master Distiller	精釀大師	Pathfinder
+6052	a	Elemental Damage and Resistances		Elementalist
+6064	a	Critical Strike Chance and Multiplier		Assassin
+6233	N	Blast Waves	爆炸浪潮	
+6237	N	Precision	精準	
+6258	N	Blanketed Snow	拂雪	
+6289	N	Bloodless	無血之體	
+6344	A	Esh of the Storm	艾許之風暴	Breachlord
+6553	N	Brutal Infamy	殘暴惡名	
+6615	N	Arcing Blows	電能之擊	
+6696	N	Haunting Shout	鬼魅呼嘯	
+6703	N	Raze and Pillage	抹除和掠奪	
+6728	a	Energy Shield, Power Charge Duration		Occultist
+6770	N	Arcane Guarding	秘能守護	
+6778	a	Trickster	詐欺師	Ascendant
+6783	N	Savage Skewering	野蠻穿刺	
+6799	N	Charisma	魅力	
+6967	N	Safeguard	庇護	
+6982	a	Armour and Evasion, Taunt Duration		Champion
+7039	N	Doryani's Lesson	多里亞尼的教程	
+7069	N	Split Shot	裂化射擊	
+7085	N	Weapon Artistry	舞刃宗師	
+7107	N	Warning Call	預警呼喚	
+7136	N	Master Sapper	工兵大師	
+7263	N	Swift Venoms	迅速猛毒	
+7279	N	Wish for Death	求死	
+7343	N	Arcing Shot	弧射	
+7403	a	Vaal Souls		Trialmaster
+7431	N	Fiery Aegis	烈炎聖盾	
+7440	N	Harvester of Foes	勁敵收割	
+7442	a	Fertile Will		Farrul
+7555	N	Crackling Speed	神速暴裂	
+7600	S	Velka Bloodline	維爾卡血裔	Brinerot
+7618	A	Path of the Ranger	遊俠之道	Ascendant
+7688	N	Enduring Bond	持久合作	
+7918	N	Enigmatic Defence	謎樣防禦	
+8001	N	Clever Thief	聰穎盜賊	
+8066	A	Bitter Lash	苦澀鞭笞	Necromantic
+8081	a	The Crustacean's Call		Reliquarian
+8133	S	Necromantic	TW 繁體中文	Necromantic
+8135	N	Practical Application	化虛為實	
+8138	a	Boon of the Mountain		Olroth
+8243	A	Wildwood Blessing	荒林祝福	Warden
+8258	N	Rend	撕裂	
+8281	a	Elementalist	元素使	Ascendant
+8419	A	Determined Survivor	堅定的倖存者	Gladiator
+8458	N	Longshot	長射	
+8592	a	Physical Damage, Melee Strike Range		Berserker
+8638	a	Chaos Damage		Lycia
+8656	a	Warden	守林人	Ascendant
+8833	N	Heart of Ice	冰雪之心	
+8897	N	Dark Messenger	黑暗信使	
+8920	N	Backstabbing	背刺	
+8949	N	Peak Vigour	活力之巔	
+8967	a	Box of Jewels		Reliquarian
+8982	A	Sanguimancy	占血術	Warlock
+9014	a	Critical Strike Chance and Multiplier		Assassin
+9015	N	Dire Torment	悲慘折磨	
+9042	N	Enduring Ward	耐久守衛	
+9055	N	Volatile Mines	零秒出手	
+9086	S	Catarina Bloodline	卡塔莉娜血裔	Catarina
+9194	N	Merciless Skewering	無情串燒	
+9245	N	Readiness	準備就緒	
+9258	a	Passive Point		Reliquarian
+9261	N	Disciple of the Forbidden	禁忌紀律	
+9271	A	Defy Pain	抵禦苦痛	Berserker
+9276	N	Darting Movements	猛突位移	
+9327	a	Pathfinder	追獵者	Ascendant
+9372	N	Blood Artist	血腥藝術家	
+9414	S	Warden of the Maji	聖賢守護者	Warden
+9432	N	Mental Rapidity	精神迅捷	
+9437	A	 Precursor's Release	先行者的釋放	Aul
+9495	N	Hound's Mark	獵犬印記	
+9535	N	Hunter's Gambit	獵人之局	
+9567	N	Light Eater	嗜光者	
+9788	N	Nimbleness	巧語	
+9864	N	Growth and Decay	成長與衰變	
+9920	S	Nameless Bloodline	無名血裔	KingInTheMists
+9939	S	Delirious	TW 繁體中文	Delirious
+9971	a	Life Regeneration, Fire Damage		Chieftain
+10016	N	Executioner	處決者	
+10099	a	Necromancer	死靈師	Ascendant
+10108	S	Reliquarian	遺守使徒	Reliquarian
+10115	N	Prodigal Perfection	完美浪子	
+10143	A	Brutal Fervour	殘暴熱情	Slayer
+10153	N	Physique	壯碩之體	
+10198	N	Mycelial Growth	菌絲增生	
+10238	a	Life Regeneration, Fire Damage		Chieftain
+10355	N	Circling Oblivion	閉鎖遺忘	
+10409	N	Sage	哲人	
+10511	N	Tolerance	寬容	
+10538	a	Choir of the Damned		Warlock
+10539	a	Primal Wisps found		Primalist
+10542	N	Spiked Bulwark	荊棘壁壘	
+10622	S	Wildwood Primalist	荒野始者	Primalist
+10635	a	Elemental Damage, Life Regeneration		Inquisitor
+10661	K	Iron Reflexes	霸體	
+10696	A	Legacy of the King	王之遺產	Aul
+10808	K	Vaal Pact	瓦爾冥約	
+10835	N	Dreamer	幻夢者	
+10861	S	Farrul Bloodline	費爾羅血裔	Farrul
+10916	A	Volatile Runes	易爆符文	Olroth
+10952	N	Wrapped in Flame	火焰包覆	
+11011	N	Rote Reinforcement	加強記憶	
+11046	a	Mana Regeneration, Mana		Hierophant
+11199	N	Bodyguards	保鑣	
+11239	K	Wind Dancer	風魔舞者	
+11318	N	Confident Combatant	自信戰士	
+11412	A	Inspirational	啟發	Champion
+11420	N	Arcanist's Dominion	奧術師之統御	
+11455	K	Chaos Inoculation	異靈之體	
+11490	A	Plaguebringer	瘟疫帶原者	Necromancer
+11513	N	Conservation of Energy	節能	
+11535	N	Skeletal Atrophy	骷髏萎縮	
+11597	A	Lesson of the Seasons	學習季節	Raider
+11645	N	Breath of Lightning	閃電之息	
+11661	N	Powerful Assault	猛烈襲擊	
+11730	N	Endurance	耐力	
+11784	N	Vampirism	吸血主義	
+11820	N	Anointed Flesh	聖油鮮肉	
+11849	N	Mycelial Growth	菌絲增生	
+11924	N	Breath of Flames	火焰之息	
+11995	N	Eternal Suffering	永恆磨難	
+12003	A	Martial Weapon Display	軍用武器展示架	Reliquarian
+12033	N	Wicked Blade	殘靈刀刃	
+12128	K	Bitter Frost	刺骨酷寒	
+12143	N	Influence	影響	
+12146	a	Evasion, Spell Suppression		Raider
+12149	N	Assert Dominance	維護地位	
+12354	a	Serpent's Price		KingInTheMists
+12400	N	Shrieking Bolts	尖嘯音波	
+12475	a	Elemental Damage, Cold Ailment Effect		Elementalist
+12542	a	Rage		Oshabi
+12572	N	Mycelial Growth	菌絲增生	
+12597	a	Occultist	秘術家	Ascendant
+12702	N	Path of the Warrior	戰士之路	
+12738	a	Elemental Damage, Fire Damage over Time Multiplier		Elementalist
+12795	N	Versatility	俊敏	
+12806	N	Strike Leader	先鋒領袖	
+12809	N	Berserking	狂戰之魂	
+12850	a	Critical Strike Chance, Power Charge Duration		Assassin
+12860	A	Bound Flesh	血肉結合	Necromantic
+12867	N	Mindfulness	謹慎	
+12878	N	Retaliation	報復	
+12922	N	Mycelial Growth	菌絲增生	
+12926	K	Iron Grip	堅鐵之力	
+12953	K	Disciple of Kitava		
+13019	K	Bloodsoaked Blade	浸血之刃	
+13054	N	Overlord	封建霸主	
+13164	N	Divine Judgement	聖之審判	
+13219	a	Evasion and Energy Shield, Damage		Trickster
+13362	A	Salt and Scale	鹽皮鱗骨	Brinerot
+13374	A	Master of Metal	鐵金剛	Champion
+13375	N	Multishot	多重射擊	
+13392	N	Grand Design	宏偉設計	
+13549	N	Blacksmith	鐵匠	
+13560	N	Mycelial Growth	菌絲增生	
+13703	N	Defiant Stand	反抗立場	
+13739	N	Always Angry	保持憤怒	
+13790	N	Smoking Remains	殘煙	
+13812	N	Aerodynamics	氣動學	
+13851	A	Instruments of Zeal	狂熱之儀	Inquisitor
+13922	N	Steadfast	堅貞不渝	
+13935	N	Thrill of Battle	戰鬥亢奮	
+13950	N	Ancestral Inspiration	先祖啟發	
+13988	a	Ward		Olroth
+14001	N	Unfaltering	堅定不移	
+14061	N	Misery Everlasting	永恆苦難	
+14079	N	Wood, Stone, and Spell	木頭、石頭和法術	
+14085	N	Thaumophage	噬法者	
+14103	A	Calculated Risk	精算風險	Saboteur
+14156	a	Flask Effect and Duration		Pathfinder
+14190	A	 Death Offering	死亡奉獻	Catarina
+14412	N	Dragon Hunter	獵龍幻士	
+14418	N	Master of Fear	恐懼大師	
+14431	N	Martial Mastery	武術精通	
+14518	N	Fuel the Fight	刺激戰鬥	
+14587	N	Adaptive Steel	適性之鋼	
+14588	a	Hypnotic Gaze of the Lich		Abyssal
+14603	A	Bone Barrier	骸骨屏障	Necromancer
+14606	N	Butchery	屠戮	
+14665	N	Divine Wrath	聖之雷霆	
+14726	a	Attack Speed, Attack Damage		Gladiator
+14813	N	Revelry	狂歡	
+14870	a	Mana Regeneration, Totem Placement Speed		Hierophant
+14996	a	Life Regeneration, Fire Damage		Chieftain
+15027	N	Beef	壯漢	
+15046	N	Redemption	救贖	
+15085	N	Ambidexterity	卓越	
+15175	N	Daring Ideas	大膽的想法	
+15226	N	Cruel Retort	殘酷反駁	
+15286	a	Attack Damage, Attack Speed		Slayer
+15290	N	Watchtowers	看守塔	
+15344	N	Freedom of Movement	解放行動	
+15400	N	Skittering Runes	飛掠符文	
+15435	A	Templar Ascendancy	聖堂武僧昇華職業	Ascendant
+15437	N	Deflection	偏斜	
+15538	N	Feast of Flesh	血肉盛宴	
+15544	a	Passive Point		Reliquarian
+15550	a	Evasion, Elemental Ailment Duration		Raider
+15614	N	Claws of the Hawk	鷹爪功	
+15616	A	Jagged Technique	鋸齒技法	Gladiator
+15711	N	Blast Radius	法術範圍增幅	
+15726	S	Luminary	TW 繁體中文	Luminary
+15739	A	Farrul's Will	費爾羅之志	Farrul
+15842	N	One With Nature	自然合一	
+15852	N	Ethereal Feast	虛空盛宴	
+15900	A	Oath of Fealty	忠誠誓約	Luminary
+15990	N	Arcane Adept	秘能專精	
+16023	S	Elementalist	元素使	Elementalist
+16093	a	Armour, Life Regeneration		Juggernaut
+16212	a	Area of Effect, Trap Throwing Speed		Saboteur
+16236	N	Toxic Strikes	毒化之擊	
+16243	N	Fusillade	聚靈之杖	
+16246	N	Tranquility	寧靜	
+16287	A	Bone Feeders	噬骨者	Abyssal
+16306	A	Masterful Form	神采之形	Slayer
+16350	a	Charge Duration		Aul
+16540	N	Doedre's Apathy	德瑞的冷漠	
+16633	a	Passive Point		Reliquarian
+16650	N	Rotten Claws	腐爛之爪	
+16703	N	Skull Cracking	碎顱	
+16745	a	Armour and Energy Shield, Minion Damage		Guardian
+16848	A	Oath of Winter	凜冬誓言	Raider
+16940	A	Pyromaniac	縱火狂	Saboteur
+16952	N	Cult-Leader	邪教教主	
+16994	a	Death's Door		Reliquarian
+17018	a	Energy Shield, Curse Effect		Occultist
+17050	N	Prismatic Heart	多稜之心	
+17066	N	Empowered Envoy	授權使徒	
+17080	A	Tide Caller	浪潮呼喚者	Brinerot
+17171	N	Flash Freeze	閃現冰凍	
+17255	N	Disorienting Display	迷茫之列	
+17297	S	Chaos Bloodline	混沌血裔	Trialmaster
+17309	A	Prolonged Servitude	無期奴役	Catarina
+17315	A	Overwhelm	鎮壓	Slayer
+17386	a	The Draugur's Lantern		Reliquarian
+17445	a	Passive Point		Ascendant
+17570	a	Minion Life		Catarina
+17608	N	Silent Steps	悄無聲息	
+17662	N	Tempt the Storm	誘惑風暴	
+17765	S	Juggernaut	戰神	Juggernaut
+17769	N	Pure Might	純粹之力	
+17816	N	Cry Wolf	狼嚎	
+17818	K	Crimson Dance	緋紅舞蹈	
+17905	N	Lasting Impression	持續印象	
+17936	N	Mycelial Growth	菌絲增生	
+17988	A	Untiring	不懈	Juggernaut
+18025	N	Hard Knocks	艱苦磨練	
+18054	A	Fury of Nature		Raider
+18060	a	Charm Socket		Primalist
+18097	N	Mycelial Growth	菌絲增生	
+18147	a	Passive Point		Reliquarian
+18155	N	No Witnesses	無目擊者	
+18174	N	Mystic Bulwark	神幻壁壘	
+18309	a	Minion Damage, Skill Duration		Necromancer
+18335	a	For the Jugular		Assassin
+18357	N	Feline Swiftness	貓族迅捷	
+18378	S	Occultist	秘術家	Occultist
+18412	N	Phlebotomist	放血師	
+18463	N	Battlefield Dominator	戰場統治者	
+18519	A	The Wild Bear	荒野之熊	Oshabi
+18574	a	Minion Damage, Mana		Necromancer
+18624	N	Doedre's Spite	德瑞的怨恨	
+18635	S	Saboteur	怠工者	Saboteur
+18663	K	Minion Instability	復仇之靈	
+18703	N	Graceful Assault	權貴攻擊	
+18707	N	Perfectionist	完美主義者	
+18769	N	Written in Blood	血書	
+18861	N	Deep Chill	深層冰緩	
+18865	N	Melding	融合	
+19069	N	Thick Skin	強化之膚	
+19078	a	Cold Resistance and Effect of Cold Ailments		Brinerot
+19083	A	Opportunistic	投機	Assassin
+19103	N	Righteous Army	正義軍團	
+19144	N	Sentinel	哨兵	
+19208	a	Murderous Gaze of the Lich		Abyssal
+19355	a	Unleashed Potential		Ascendant
+19417	A	Instruments of Virtue	美德之儀	Inquisitor
+19488	a	Evasion, Tincture Effect		Raider
+19506	N	Path of the Hunter	獵人之路	
+19508	N	Hibernator	冬眠	
+19587	a	Evasion and Energy Shield, Movement Speed		Trickster
+19595	a	Elemental Damage, Attack and Cast Speed		Elementalist
+19598	A	Toxic Delivery	毒物走私	Assassin
+19641	A	Unwavering Crusade	堅定聖戰	Guardian
+19686	N	Wasting Affliction	耗盡苦難	
+19689	a	Wild Wisps found		Warlock
+19723	N	Surging Vitality	活力湧現	
+19730	N	Assured Strike	珍重打擊	
+19732	K	The Agnostic	不可知論	
+19794	N	Concussive Force	震爆之力	
+19858	N	Herbalism	藥草學	
+19897	N	Death Attunement	亡靈諧曲	
+19993	a	Legendary Boots		Luminary
+20050	a	Armour and Energy Shield, Aura Effect		Guardian
+20160	a	Essentia Sanguis		Reliquarian
+20241	N	Energy From Naught	虛無淬能	
+20261	N	Contemplative Meditation	沉思冥想	
+20343	N	Inspired Oppression	啟發壓迫	
+20383	N	Careful Handling	細心掌控	
+20480	a	Flask Effect, Poison Duration		Pathfinder
+20528	N	Instability	聚能之界	
+20533	N	Arcane Heroism	秘能英雄	
+20605	N	No Forgiveness	絕不饒恕	
+20772	a	Vivid Wisps found		Warden
+20832	N	Sanctuary	庇護聖所	
+20834	N	Broadside	舷側砲	
+20835	N	Brinkmanship	邊緣政策	
+20931	A	Crimson Power	緋紅之力	Warlock
+20954	a	Attack Damage, Area of Effect		Slayer
+20968	N	Openness	開放	
+20996	N	Fearsome Warrior	威武戰士	
+21192	A	Infused Toxins	極致淬毒	Assassin
+21210	K	Arsenal of Vengeance	復仇兵工廠	
+21228	N	Piercing Shots	穿射箭矢	
+21264	a	Knife in the Back		Assassin
+21297	N	High Explosives	煉獄炸彈	
+21330	N	Quick Recovery	快速恢復	
+21389	N	Runesmith	魔符匠	
+21413	N	Combat Stamina	戰鬥精力	
+21435	N	Cloth and Chain	迅影秘術	
+21460	N	Breath of Rime	霜雪之息	
+21602	N	Destructive Apparatus	毀滅裝置	
+21634	N	Arcane Chemistry	祕法學	
+21650	K	Eternal Youth	青春永駐	
+21688	N	Antivenom	抗毒	
+21785	a	The King's Might		Aul
+21907	N	Uncompromising	永不妥協	
+21958	N	Cruel Preparation	殘忍準備	
+21973	N	Decay Ward	腐蝕之衛	
+22002	N	Capacitor	容器	
+22088	K	Elemental Overload	元素超載	
+22133	N	Invigorating Blaze	振奮之焰	
+22174	a	Primal Wisps found		Primalist
+22356	N	Hematophagy	吸血	
+22434	N	Surprise Sabotage	驚喜破壞	
+22441	a	Passive Point		Reliquarian
+22535	N	Whispers of Doom	滅世之語	
+22540	N	Feasting Fiends	宴請邪魔	
+22551	a	Strength and Intelligence		Ascendant
+22581	N	Devastator	毀滅者	
+22607	N	Storm Drinker	風暴狂飲	
+22628	a	The Scales of Justice		Reliquarian
+22637	a	Mana Regeneration, Mana		Hierophant
+22702	N	Serpent Stance	蛇影戰陣	
+22704	N	Untouchable	無法觸碰	
+22706	N	Savage Intensity	野性強化	
+22852	a	Projectile Damage, Attack Speed		Deadeye
+22972	N	Wandslinger	鬥杖者之力	
+23024	a	Critical Strike Chance, Poison Chance		Assassin
+23038	N	Slaughter	屠殺	
+23042	N	Aerialist	高空特技	
+23066	N	Savagery	野性之心	
+23090	K	Call to Arms	武裝召喚	
+23095	N	Mycelial Growth	菌絲增生	
+23113	N	Cold-Blooded Killer	冷血殺手	
+23155	a	Wild Wisps found		Warlock
+23169	A	Wind Ward	風之守衛	Deadeye
+23225	A	One Step Ahead	先行	Trickster
+23232	N	Insatiable Killer	貪得無厭的殺手	
+23238	N	Quick Getaway	迅速逃離	
+23335	N	Grim Oath	殘酷誓言	
+23407	K	Perfect Agony	絕對受難	
+23509	a	Minion Damage, Cast Speed		Necromancer
+23540	K	Conduit	能量連結	
+23549	N	Incorporeal	無形之靈	
+23572	A	Corpse Pact	屍骨盟約	Necromancer
+23690	N	Essence Infusion	精髓灌注	
+23884	N	Holistic Health	整體健康	
+23950	K	Wicked Ward	邪惡結界	
+23972	a	Armour, Endurance Charge Duration		Juggernaut
+23989	N	Veteran Defender	防禦老手	
+24038	N	Endbringer	終焉使者	
+24050	N	Coldhearted Calculation	冷酷計算	
+24067	N	Instinct	本能	
+24133	N	Survivalist	死裡逃生	
+24214	a	Evasion, Tincture Effect		Raider
+24256	N	Dynamo	蓄電	
+24324	N	Explosive Impact	暴烈衝擊	
+24357	N	Disciples	門徒	
+24358	N	Selective Precision	細選精準	
+24362	N	Deep Thoughts	沉靜思維	
+24383	N	Warrior's Blood	戰士之血	
+24426	K	Ghost Reaver	靈能護體	
+24432	a	Evasion, Chance to Ignite		Raider
+24462	a	Primal Wisps found		Primalist
+24484	N	Combat Rhythm	戰鬥韻律	
+24528	A	Crave the Slaughter	屠戮之慾	Berserker
+24538	a	Attack Speed, Block Chance		Gladiator
+24645	N	Guerilla Tactics	游擊戰術	
+24704	S	Chieftain	酋長	Chieftain
+24716	N	Battle Trance	戰鬥冥想	
+24720	K	Imbalanced Guard	不平衡守衛	
+24721	N	Ribcage Crusher	碎胸者	
+24755	A	Path of the Marauder	野蠻人之道	Ascendant
+24764	a	Vivid Wisps found		Warden
+24798	A	Duelist Ascendancy	決鬥者昇華職業	Ascendant
+24848	A	Gathering Winds	集風	Deadeye
+24858	N	Harpooner	魚叉手	
+24889	N	Mage Bane		
+24924	a	Wild Wisps found		Warlock
+24984	S	Champion	冠軍	Champion
+25058	N	Blood Siphon	血液抽取	
+25111	a	Armour and Evasion, Aura Effect		Champion
+25167	a	Area of Effect, Mine Throwing Speed		Saboteur
+25178	N	Primal Spirit	原始精神	
+25187	a	Ward		Olroth
+25220	N	Mycelial Growth	菌絲增生	
+25282	N	Spiked Concoction	尖刺混物	
+25309	A	Withering Presence	凋零光環	Occultist
+25367	N	Blade Master	刀劍宗師	
+25409	N	Indomitable Army	頑固軍隊	
+25411	N	Infused	灌注	
+25439	N	Undertaker	送葬者	
+25450	N	Mage Hunter	魔術獵手	
+25456	N	Dervish	修行之刃	
+25563	N	Cold Conduction	冷傳導	
+25651	A	Conviction of Power	力量信念	Hierophant
+25703	a	Totem Damage and Life 		Abyssal
+25738	N	Relentless Pursuit	努力不懈	
+25795	a	The Living Blade		Reliquarian
+25938	N	Blizzard Caller	喚雪者	
+25944	A	Legendary Arms	傳奇軍械	Luminary
+25966	N	Savage Response	殘暴應對	
+25970	N	Acrimony	尖酸刻薄	
+25989	N	Nomadic Teachings	浪人教誨	
+26023	N	Savage Wounds	殘疤	
+26055	a	The Monastery Bell		Reliquarian
+26067	A	Endless Munitions	無限彈藥	Deadeye
+26096	N	Hatchet Master	斧刃宗師	
+26179	N	Student of Decay	腐朽之徒	
+26197	N	Feed the Fury	豢養狂怒	
+26294	N	Bloodletting	出血	
+26298	a	Minion Damage and Life		Necromancer
+26322	N	Pure Guile	純粹詭計	
+26446	a	Area of Effect, Trap Throwing Speed		Saboteur
+26557	N	Static Blows	充能之擊	
+26564	N	Vanquisher	勝者	
+26596	a	Wild Wisps found		Warlock
+26620	N	Corruption	腐化	
+26714	a	Mana Regeneration, Totem Placement Speed		Hierophant
+26763	N	Perfected Formula	完美配方	
+26839	N	Chip Away	抹除	
+26866	N	Sanctity	聖潔之力	
+26960	N	Forethought	前瞻性	
+27038	A	Shaper of Storms	風暴雕塑者	Elementalist
+27054	a	Tidebreaker		Reliquarian
+27055	a	Elemental Damage, Attack and Cast Speed		Inquisitor
+27096	A	Void Beacon	虛無之塔	Occultist
+27119	N	Tribal Fury	部落之怒	
+27121	a	Farric Will		Farrul
+27123	a	Mercenary Life, Light Radius		Luminary
+27137	N	Sanctum of Thought	靈思聖殿	
+27163	N	Arcane Will	秘能意志	
+27190	N	Overprepared	過度準備	
+27203	N	Heart and Soul	心與靈	
+27212	N	Mycelial Growth	菌絲增生	
+27301	N	Martial Experience	武術經驗	
+27308	N	Gravepact	亡靈之約	
+27422	N	Spirit of War	戰爭之靈	
+27536	a	Evasion, Spell Suppression		Raider
+27602	A	Nine Lives		Necromancer
+27604	A	First to Strike, Last to Fall		Champion
+27611	N	Lord of the Dead	亡靈之主	
+27623	N	Harsh Lessons	慘痛教訓	
+27715	N	Mycelial Growth	菌絲增生	
+27737	a	Priest of Kamasa		Trialmaster
+27781	K	Worship the Blightheart	崇拜凋落之心	
+27788	N	Blood Drinker	嗜血者	
+27806	N	As The Thunder	宛如雷鳴	
+27864	A	Gratuitous Violence	無端暴力	Gladiator
+27869	A	Bitter Heresy	苦澀異端	Lycia
+27929	N	Deep Wisdom	沉靜智慧	
+28015	N	Iron Breaker	碎鐵者	
+28034	N	Empowered Bond	賦予之絆	
+28146	N	Brush with Death	死神之拂	
+28338	N	Righteous Path	正道	
+28384	N	Powerful Ward	強力守衛	
+28398	N	Precise Retaliation	精確復仇	
+28449	N	Surge of Vigour	活力之湧	
+28503	N	Life Raker	生靈收割者	
+28535	A	Perfect Crime	完美犯罪	Saboteur
+28551	N	Heraldry	符紋學	
+28601	a	Creeping Lobotomy		Warlock
+28609	A	Conjoined Spire	共生之尖	Abyssal
+28635	N	Vicious Skewering	惡毒穿刺	
+28682	N	Overshock	過度感電	
+28744	N	Mob Mentality	暴民心理	
+28754	N	Assassination	刺殺	
+28782	A	Mistwalker	霧行者	Assassin
+28878	N	Relentless	冷酷無情	
+28884	A	Heartstopper	心靈永止	Trickster
+28995	a	Projectile Damage, Projectile Speed		Deadeye
+29026	A	Sanctuary of Thought	意識聖殿	Hierophant
+29049	N	Holy Fire	神聖之火	
+29096	N	Rot-Resistant	抗腐	
+29161	a	Energy Shield, Energy Shield Recharge Rate		Occultist
+29193	N	Set and Forget	設定和遺忘	
+29212	A	Detect Evil	邪靈探測	Warden
+29259	a	Vivid Wisps found		Warden
+29294	S	Berserker	暴徒	Berserker
+29381	N	Ravenous Horde	貪婪之徒	
+29450	N	Rattling Bellow	慌亂吼叫	
+29522	N	Dance of Blades	劍舞	
+29540	N	Master of Command	號令大師	
+29630	A	Gore Dancer	血腥舞者	Berserker
+29662	A	Experienced Herbalist	經驗豐富的藥草師	Raider
+29748	N	Blowback	後座力	
+29764	N	Aggressive Defence	積極防禦	
+29825	A	Escape Artist	逃脫大師	Trickster
+29844	A	Shadowed Blood	影血	Assassin
+29861	N	Explosive Runes	爆裂魔符	
+29914	a	Charm Socket		Primalist
+29994	a	Mana Regeneration, Mana		Hierophant
+30061	A	You're the crazy one!	你才是瘋子！	Delirious
+30160	N	Fending	自衛術	
+30225	N	Lightning Walker	雷靈之道	
+30271	a	Priest of Kopec		Trialmaster
+30302	N	Hearty	爽朗	
+30439	N	Lava Lash	熔岩之力	
+30471	N	True Strike	真實之擊	
+30622	N	Storm's Hand	風暴之手	
+30632	a	Wild Wisps found		Warlock
+30675	a	Link Cast Speed, Light Radius		Luminary
+30690	a	Passive Point		Ascendant
+30693	N	Divine Fervour	聖情	
+30847	K	Nature's Patience		
+30872	N	Mycelial Growth	菌絲增生	
+30919	a	Guardian	守護者	Ascendant
+30940	S	Hierophant	聖宗	Hierophant
+30974	N	Expert Hunter	獵人專家	
+31033	N	Robust	堅固	
+31257	N	Natural Authority	自然權威	
+31316	a	Energy Shield, Chaos Damage		Occultist
+31333	N	Frantic Aspect	瘋狂面	
+31344	A	Unholy Authority	不潔權威	Occultist
+31359	N	Fatal Toxins	致命之毒	
+31364	A	Oath of Spring	新春誓言	Raider
+31440	N	Ancestral Echo	先祖回響	
+31473	N	Master of Wounds	創傷大師	
+31508	N	Aspect of the Lynx	山貓之靈	
+31513	N	Adjacent Animosity	相鄰憎恨	
+31517	A	Golden Glory	金燦榮耀	Luminary
+31585	N	Careful Conservationist	謹慎資源保護者	
+31598	a	Dexterity		Ascendant
+31667	A	Sione, Sun's Roar		Chieftain
+31700	A	Fortitude	堅忍	Champion
+31703	K	Pain Attunement	苦痛靈曲	
+31825	N	Paralysis	麻痺	
+31878	a	Maximum Spectres and Minion Life		Farrul
+31958	S	Lycia Bloodline	利希亞血裔	Lycia
+31961	K	Resolute Technique	堅毅之心	
+31962	N	Mycelial Growth	菌絲增生	
+31984	a	Energy Shield, Curse Effect		Occultist
+32031	N	Stubborn Student	頑固學生	
+32059	N	Titanic Impacts	巨大影響	
+32095	a	Legendary Helmets		Luminary
+32115	a	Armour, Attack Speed		Juggernaut
+32118	K	Veteran's Awareness		
+32176	N	Soul Thief	竊魂者	
+32216	A	The Vivid Cat	鮮活之貓	Oshabi
+32227	N	Adder's Touch	毒蛇之觸	
+32245	N	Expertise	超群身法	
+32249	A	Valako, Storm's Embrace		Chieftain
+32251	A	War Bringer	戰爭使者	Berserker
+32259	N	Mortifying Aspect	屈辱面	
+32265	A	Enhanced Starlight	增幅星光	Olroth
+32345	N	Alacrity	迅捷	
+32364	a	Armour and Energy Shield, Life Regeneration		Guardian
+32415	N	Essence Rush	精華湧現	
+32417	a	Energy Shield, Cold and Chaos Damage		Occultist
+32455	N	Storm Weaver	風暴織者	
+32605	a	Vivid Wisps found		Warden
+32640	a	Flask Effect and Charges Gained		Pathfinder
+32662	a	Flask Effect, Chaos Damage		Pathfinder
+32669	a	Legendary Amulets		Luminary
+32681	N	Mark the Prey	標記獵物	
+32730	S	Gladiator	衛士	Gladiator
+32738	N	Wall of Steel	鋼鐵之壁	
+32740	a	Herald and Minion Damage		Lycia
+32816	A	Pious Path	廉簡之途	Inquisitor
+32853	N	Sione's Ambition	西奧妮的野心	
+32932	N	Sovereignty	主權	
+32947	A	Swift Killer	敏捷殺手	Trickster
+32992	a	Armour and Energy Shield, Block Recovery		Guardian
+33002	N	Explosive Force	爆破力	
+33082	N	Razor's Edge	剃刃	
+33167	a	Mana Regeneration, Arcane Surge Effect		Hierophant
+33179	a	Attack Speed, Bleed Chance		Gladiator
+33182	N	Provocateur	挑唆者	
+33232	N	Self-Control	自制力	
+33287	N	Juggernaut	戰神	
+33435	N	Holy Dominion	聖御	
+33467	a	Natural Hierarchy		Reliquarian
+33482	N	Master of Fire	火焰大師	
+33545	N	Harrier	海獵鷹	
+33582	N	Forceful Skewering	強勢刺穿	
+33645	A	Oath of Summer	炎夏誓言	Raider
+33670	A	It wasn't me!	不是我！	Delirious
+33676	N	Antifreeze	抗凍	
+33698	N	Will Shaper	意志雕塑	
+33718	N	Champion of the Cause	起源	
+33722	N	Hollow Effigy	空洞雕像	
+33725	N	Swagger	雙刃之舞	
+33777	N	Devastating Devices	破壞設置	
+33795	S	Slayer	處刑者	Slayer
+33875	a	Passive Point		Ascendant
+33897	a	Vivid Wisps found		Warden
+33903	N	Will of Blades	刀刃意志	
+33940	A	Unstoppable Hero	不敗英雄	Champion
+33954	a	Critical Strike Chance, Spell Damage		Assassin
+34009	N	Master of the Arena	決戰宗師	
+34098	K	Mind Over Matter	心靈昇華	
+34108	N	Mystical Ward	魔幻守衛	
+34173	N	Overcharge	強化聚能	
+34205	N	Practiced Caster	熟練術士	
+34215	a	Attack Damage, Life Leech		Slayer
+34229	A	Howl of the Wolf	狼之嚎	Primalist
+34284	N	Seasoned Swordplay	劍術精通	
+34434	A	Ritual of Awakening	昇華儀式	Hierophant
+34442	a	Debuff Expiry Rate		Delirious
+34484	A	Endless Hunger	無盡飢餓	Slayer
+34506	N	Golem Commander	魔像指揮官	
+34567	a	Deadeye	銳眼	Ascendant
+34581	N	Flow of Life	生機流動	
+34591	N	Malicious Intent	惡之意	
+34595	N	Wicked Pall	邪惡棺木	
+34601	N	Proficiency	熟能生巧	
+34637	A	Nature's Concoction	自然調劑	Warden
+34661	N	Fire Walker	火靈之道	
+34666	N	Destroyer	破壞者	
+34774	a	Gladiator	衛士	Ascendant
+34814	A	Lesson of the Seasons	學習季節	Warden
+34952	a	Warcry Speed		Farrul
+34973	N	Measured Fury	縝密狂怒	
+34977	a	Cold Damage 		Brinerot
+34978	N	Colloidal Mixture	膠體混合物	
+35011	A	Huntleader	狩獵領袖	Farrul
+35069	a	Lightning Damage		Breachlord
+35185	a	Armour and Evasion, Attack Damage while Fortified		Champion
+35214	S	Abyssal Bloodline	深淵血裔	Abyssal
+35233	N	Discord Artisan	不諧匠師	
+35255	K	Ghost Dance	鬼舞	
+35363	N	Stoic Focus	專注禁慾	
+35380	a	Ghastly Gaze of the Lich		Abyssal
+35430	N	Thunderstruck	雷擊	
+35436	N	Kinetic Impacts	動能影響	
+35448	a	Crown of the Inward Eye		Reliquarian
+35598	a	Evasion and Energy Shield, Attack and Cast Speed		Trickster
+35663	N	Strong Arm	強壯手臂	
+35685	N	Fearsome Force	恐怖之力	
+35739	a	Elemental Damage, Attack and Cast Speed		Inquisitor
+35750	A	Worthy Causes	崇高志向	Champion
+35754	S	Ascendant	TW 繁體中文	Ascendant
+35790	N	Advance Guard	先鋒部隊	
+35877	a	Mercenary Damage, Light Radius		Luminary
+35894	N	Trickery	詭計	
+35936	a	Passive Point		Reliquarian
+35958	N	Faith and Steel	鋼之信仰	
+35989	A	Jewellery Display	飾品展示架	Reliquarian
+36017	A	Commander of Darkness	黑暗統御者	Necromancer
+36020	a	Curse Effect		Lycia
+36072	a	Choir of the Storm		Reliquarian
+36242	a	Flask Effect and Duration		Pathfinder
+36276	N	Brand Loyalty	烙印忠誠	
+36281	N	Primeval Force	太古之力	
+36370	N	Low Tolerance	低容忍	
+36393	a	Seal gain frequency		Oshabi
+36455	N	Gladiatorial Combat	衛士戰鬥	
+36489	A	Armour Display	護甲展示架	Reliquarian
+36490	N	Flaying	剝皮刃	
+36645	N	Streamlined	流線型	
+36655	N	Lead By Example	模範領導	
+36687	N	Avatar of the Hunt	狩獵之徵	
+36736	N	Burning Brutality	燃燒殘暴	
+36776	N	Widespread Destruction	毀滅擴散	
+36807	N	Gladiator's Fortitude	衛士的毅力	
+36859	N	Steelwood Stance	鋼木之姿	
+36874	N	Wisdom of the Glade	原野智慧	
+36915	N	Sacrifice	獻祭	
+36949	N	Devotion	奉獻	
+36958	A	Seasoned Hunter	老練獵人	Raider
+37078	N	Path of the Savant	賢者之路	
+37081	K	Pitfighter		
+37114	a	Elemental Damage, Attack and Cast Speed		Elementalist
+37127	A	Profane Bloom	穢言亡語	Occultist
+37191	a	Evasion and Energy Shield, Frenzy Charge Duration		Trickster
+37303	a	Festering Resentment		Reliquarian
+37326	N	Stamina	充沛精力	
+37358	N	Seeker Runes	符文探尋者	
+37384	N	Compound Injury	複合傷害	
+37403	N	Infused Flesh	注入肉體	
+37419	a	Armour and Energy Shield, Aura Effect		Guardian
+37425	N	Practised Reapplication	熟以致用	
+37478	N	Stormrider	風暴馭者	
+37486	a	Elemental Damage, Critical Strike Multiplier		Inquisitor
+37492	A	Vile Bastion	殘劣壁壘	Occultist
+37504	N	Intuition	直覺	
+37512	N	Bastion of Faith	信心堡壘	
+37623	a	Attack Speed, Block Chance		Gladiator
+37647	N	Dismembering	肢解	
+37670	a	Wild Will		Farrul
+37815	S	Olroth Bloodline	奧爾羅斯血裔	Olroth
+37882	N	Doedre's Gluttony	德瑞的暴食	
+38180	A	Impact	衝擊	Slayer
+38246	N	Presage	預示	
+38275	N	Unwavering Focus	堅定專注	
+38387	a	Mana Regeneration, Brand Damage		Hierophant
+38399	N	Septic Spells	腐爛法術	
+38516	N	Righteous Decree	正義審判	
+38563	N	Tempered Arrowheads	鍛煉的箭頭	
+38592	N	Unwaveringly Evil	堅定邪靈	
+38633	N	Pressure Points	壓力點	
+38683	N	Winter Prowler	冬季竊賊	
+38689	a	Passive Point		Ascendant
+38706	N	Way of the Warrior	戰士之道	
+38740	a	Damage Over Time Multiplier		Necromantic
+38790	N	Heavy Hitter	沉重打手	
+38849	N	Searing Heat	灼熱	
+38886	a	Offering Duration		Catarina
+38918	A	Chain Reaction	連鎖反應	Saboteur
+38922	N	Goliath	巨靈	
+38999	A	Ancestral Fury	先祖之怒	Berserker
+39006	N	Bloodscent	血腥味	
+39058	N	Quick and Deadly	迅速與致命	
+39085	K	Elemental Equilibrium	元素之相	
+39142	a	Wild Wisps found		Warlock
+39331	N	Heart of Iron	鋼鐵之心	
+39381	a	Damage Over Time Multiplier		Brinerot
+39486	a	Life Recovery rate		Delirious
+39530	N	Vitality Void	活力虛空	
+39598	a	Champion	冠軍	Ascendant
+39657	N	Pain Forger	偽痛	
+39713	K	Glancing Blows	側身之擊	
+39728	A	Bastion of Hope	希望壁壘	Guardian
+39736	N	Mycelial Growth	菌絲增生	
+39738	N	Fan of Blades	刀鋒狂熱	
+39743	N	Dark Arts	黯黑藝術	
+39761	N	Counterweight	平衡反擊	
+39790	A	Sanctuary	庇護聖所	Inquisitor
+39818	a	Minion Damage and Life		Necromancer
+39834	A	Demolitions Specialist	爆破天才	Saboteur
+39874	N	Blast-Freeze	爆凍	
+39904	N	Brutal Skewering	殘酷串燒	
+39986	N	Defiled Forces	玷汙之利	
+40010	a	Armour and Energy Shield, Minion Damage		Guardian
+40059	A	Augury of Penitence	懺悔之卜	Inquisitor
+40104	A	Enduring Suffusion	耐久瀰漫	Raider
+40181	N	Elegant Form	高雅之姿	
+40214	N	Mycelial Growth	菌絲增生	
+40276	a	United in Dream		Reliquarian
+40351	K	Roiling Tempest	翻騰狂雷	
+40402	N	Invigorating Portents	振奮預兆	
+40510	A	Arcane Blessing	秘能庇護	Hierophant
+40561	K	Kineticism		
+40619	N	Awe and Terror	敬畏與恐懼	
+40631	a	Flask Effect and Charges Gained		Pathfinder
+40645	N	Bone Breaker	破骨	
+40743	N	Crystal Skin	魔晶之膚	
+40810	A	Shaper of Winter	寒冬雕塑者	Elementalist
+40813	A	Nature's Reprisal	大自然的報仇	Pathfinder
+40828	N	Dark Ideation	黑暗觀念	
+40849	N	Persistence	堅持不懈	
+40858	N	Adrenaline	腎上腺素	
+40870	N	Snowstorm	暴風雪	
+40907	K	Unwavering Stance	烈士意志	
+40953	a	Boon of the River		Olroth
+41056	N	Opportunistic Fusilade	伺機齊射	
+41081	a	Area of Effect, Movement Speed		Saboteur
+41119	N	Lethality	致命鋒芒	
+41137	N	Field Medicine	野戰醫學	
+41169	N	Jagged Wounds	鋸齒重創	
+41197	A	Coated Blade	塗層刀刃	Warden
+41284	N	Drive the Destruction	破壞之意	
+41305	N	Crushing Reply	粉碎回應	
+41307	N	Deadly Inclinations	致命愛好	
+41387	a	Minion Damage		Farrul
+41389	S	Oshabi Bloodline	奧莎比血裔	Oshabi
+41420	N	Natural Remedies	自然療法	
+41433	a	Armour and Evasion, Impale Chance		Champion
+41464	a	Defences		Aul
+41472	N	Discipline and Training	嚴峻訓練	
+41476	N	Elder Power	智慧之力	
+41509	N	Mender's Wellspring	治癒湧泉	
+41534	a	Passive Point		Ascendant
+41594	N	Calamitous	災難	
+41595	N	Marked for Death	死亡印記	
+41870	N	Winter's Embrace	寒冬之擁	
+41891	A	Spellbreaker	破法	Trickster
+41970	K	Ancestral Bond	先祖魂約	
+41983	N	Vicious Bite	惡毒之咬	
+41989	N	Resourcefulness	足智多謀	
+41996	a	Passive Point		Ascendant
+42009	N	Soul of Steel	堅鋼之靈	
+42024	N	Improvisor	即興詩人	
+42041	N	Profane Chemistry	生物學	
+42068	N	Follow-Through	貫徹始終	
+42117	N	Sadist	施虐者	
+42126	N	Blessed Rebirth	祝禱重生	
+42144	a	Hierophant	聖宗	Ascendant
+42145	N	Intensity	劇烈	
+42178	K	Point Blank	零點射擊	
+42264	A	Radiant Faith	信念之輝	Guardian
+42293	a	Attack Damage, Attack Speed		Slayer
+42305	N	Evil Eye	邪眼	
+42313	N	Prismatic Dance	多稜舞蹈	
+42328	S	Warlock of the Mists	嵐之術士	Warlock
+42338	N	Disorienting Wounds	迷茫之殤	
+42343	K	Runebinder	束縛印	
+42443	N	Frenetic	狂熱	
+42461	N	Mycelial Growth	菌絲增生	
+42469	A	Fatal Flourish		Champion
+42530	N	Fire Attunement	火焰曲調	
+42546	a	Passive Point		Ascendant
+42601	N	Exploit Weakness	攻其之弱	
+42636	N	Holy Conquest	神聖征服	
+42648	N	Sap Psyche	心靈乾枯	
+42649	N	Snowforged	雪鍛	
+42659	a	Life Regeneration, Fire Resistance		Chieftain
+42671	a	Passive Point		Ascendant
+42686	N	Elemental Focus	元素專注	
+42687	N	Graceful Execution	優雅處刑	
+42720	N	Heavy Draw	強弩	
+42795	N	Arcane Focus	秘能之心	
+42804	N	Mind Drinker	汲靈術	
+42861	a	Physical Damage, Rage on Hit		Berserker
+42917	N	Whirling Barrier	杖影屏障	
+42929	N	Victim Maker	加害人	
+43122	a	Assassin	刺客	Ascendant
+43193	a	Elemental Damage, Attack and Cast Speed		Inquisitor
+43195	a	Slayer	處刑者	Ascendant
+43215	a	Critical Strike Chance, Elusive Effect		Assassin
+43242	a	Energy Shield, Cold Damage		Occultist
+43336	a	Passive Point		Ascendant
+43376	a	The King's Heritage		Aul
+43385	N	Winter Spirit	寒冬之靈	
+43645	a	Legendary Rings		Luminary
+43660	A	Afarud Ritual	阿法魯德祭儀	Necromantic
+43670	a	Charm Socket		Primalist
+43689	N	Spiritual Command	精神號令	
+43725	a	Armour and Evasion, Attack Damage		Champion
+43834	N	Scintillating Idea	靈光乍現	
+43857	a	Foulborn Tremor Rod		Reliquarian
+43902	A	The Unseen Hand	未見之手	KingInTheMists
+43962	a	Inquisitor	判官	Ascendant
+43988	K	Hex Master	咒術大師	
+44094	N	Mycelial Growth	菌絲增生	
+44102	N	Efficient Explosives	高能炸彈	
+44103	N	Reflexes	反射	
+44191	N	As The Mountain	宛如神山	
+44203	N	Wizardry	巫術	
+44207	N	Testudo	龜甲盾	
+44237	N	Prodigious Defence	出奇防禦	
+44297	A	Undeniable	不可置疑	Juggernaut
+44347	N	Divine Fury	聖之狂怒	
+44435	N	Holy Word	神聖之言	
+44482	A	Avidity	貪慾	Deadeye
+44544	N	Basics of Pain	苦痛之基	
+44562	N	Shaman's Dominion	薩滿領地	
+44670	N	Smite the Weak	弱點打擊	
+44683	C	SIX		
+44731	N	Master of the Maelstrom	混亂大師	
+44788	N	Potent Connections	強大聯繫	
+44797	a	Mana Regeneration, Arcane Surge Effect		Hierophant
+44824	N	Mysticism	玄幻之意	
+44848	a	Minion Damage		Catarina
+44903	a	Toad's Price		KingInTheMists
+44941	K	Avatar of Fire	火之化身	
+44955	N	Frost Walker	冰靈之道	
+44988	N	Wasting	浪費	
+45067	N	Thrill Killer	驚險殺手	
+45087	N	Mycelial Growth	菌絲增生	
+45128	N	Fan the Flames	搧風點火	
+45175	K	Necromantic Aegis	靈能神盾	
+45283	N	Cornered Prey	甕中之鱉	
+45313	A	Far Shot	狙擊	Deadeye
+45317	N	Ash, Frost and Storm	三相之力	
+45329	N	Trick Shot	花式射擊	
+45350	N	Glory of Command	號令榮耀	
+45403	a	Dexterity and Intelligence		Ascendant
+45608	N	Successive Detonations	連續爆破	
+45657	N	Trial of the Faith	信仰試煉	
+45696	a	Attack Damage, Life Leech		Slayer
+45727	A	Soul Splitting	靈魂撕裂	Warlock
+45803	N	Veteran Soldier	老兵	
+45935	N	Unrestrained Focus	率性專注	
+45945	N	Conjured Barrier	召喚屏障	
+46074	N	Shifting Shadow	替換陰影	
+46264	N	Enduring Focus	耐久專注	
+46408	N	Fangs of the Viper	毒蛇之牙	
+46471	N	Powerful Bond	強大之繫	
+46479	A	Noble Blood	貴族血統	Luminary
+46649	a	Beetle's Price		KingInTheMists
+46676	A	Assassination Style	刺殺姿態	Assassin
+46704	a	Cooldown Recovery Rate		Delirious
+46842	N	Arcane Potency	秘能爆發	
+46904	N	Arcane Sanctuary	秘能聖所	
+46952	a	Armour and Energy Shield, Shrine Buff Effect		Guardian
+46965	N	Saboteur	怠工者	
+47058	a	Rigwald's Quills		Reliquarian
+47065	N	Master of Blades	劍刃大師	
+47175	C	MARAUDER		
+47306	N	Throatseeker	割喉者	
+47366	a	Area of Effect, Mine Throwing Speed		Saboteur
+47393	N	Spiteful Presence	惡意光環	
+47424	N	Steady Torment	持續折磨	
+47471	N	Overcharged	超載	
+47484	N	Depth Perception	潛意識	
+47486	a	Life Regeneration, Melee Damage		Chieftain
+47531	a	Critical Strike Chance, Poison Chance		Assassin
+47543	A	The Primal Owl	原始貓頭鷹	Oshabi
+47584	N	Special Reserve	特別保留	
+47630	A	Frigid Wake	寒凜喚醒	Occultist
+47743	N	Farsight	遠視	
+47767	A	Sinner Saint	罪人聖徒	Lycia
+47778	A	Bomb Specialist	炸彈專家	Saboteur
+47873	a	Elemental Damage and Resistances		Elementalist
+48040	a	Shadowstitch		Reliquarian
+48124	a	Energy Shield, Energy Shield Recharge Rate		Occultist
+48214	A	Inevitable Judgement	命運審判	Inquisitor
+48239	A	Deathmarked	死亡印記	Assassin
+48251	A	Primal Roar	原始咆哮	Farrul
+48298	N	Insightfulness	洞見觀瞻	
+48406	a	Maximum Life		Breachlord
+48410	a	Blackflame		Reliquarian
+48438	N	Bravery	英勇	
+48480	A	Tasalio, Cleansing Water		Chieftain
+48550	N	Titanic Swings	泰坦揮擊	
+48556	N	Heart of Darkness	黑暗之心	
+48606	a	Vivid Wisps found		Warden
+48614	N	Fervour	激情	
+48698	N	Void Barrier	虛影屏障	
+48711	A	Tul of the Blizzard	托沃之暴雪	Breachlord
+48719	A	Mistress of Sacrifice	奉獻女魔	Necromancer
+48760	a	Attack Speed, Bleed Chance		Gladiator
+48803	N	Molten One's Mark	熔火之印	
+48807	N	Art of the Gladiator	鬥士藝術	
+48816	a	Boon of the Sun		Olroth
+48823	N	Deadly Draw	致命箭矢	
+48836	a	Life		KingInTheMists
+48904	a	Physical Damage, Life Leeched per Second		Berserker
+48925	N	Expansive Might	擴展之力	
+48999	A	Soul Drinker	飲魂者	Trickster
+49153	a	Armour, Endurance Charge Duration		Juggernaut
+49254	N	Retribution	制裁	
+49273	N	Touch of Cruelty	殘酷之觸	
+49318	N	Wrecking Ball	崩雷	
+49379	N	Hired Killer	受雇殺手	
+49416	N	Adamant	堅若磐石	
+49445	N	Deep Breaths	深呼吸	
+49459	N	King of the Hill	強弩之弦	
+49532	A	Ranger Ascendancy	遊俠昇華職業	Ascendant
+49538	N	Defiance	反抗	
+49621	N	Acuity	心眼	
+49639	K	Supreme Ego	至高．自我	
+49645	N	Cauterisation	燒灼	
+49694	N	Peace Amidst Chaos	混沌中的平靜	
+49772	N	Utmost Might	極度權勢	
+49785	a	Priest of Yaomac		Trialmaster
+49969	N	Courage	勇氣	
+50024	a	Physical Damage, Warcry Speed		Berserker
+50029	N	Unnatural Calm	沉寂之心	
+50197	N	Ancestral Knowledge	先祖智慧	
+50288	K	Iron Will	鋼鐵意志	
+50338	N	Ballistics	彈道學	
+50459	C	RANGER		
+50679	K	Versatile Combatant	多重戰	
+50690	N	Replenishing Remedies	補藥	
+50692	A	Ngamahu, Flame's Advance		Chieftain
+50820	N	Militarism	軍國主義	
+50842	N	Veteran's Wrath	老兵的暴怒	
+50845	a	Attack Damage, Frenzy and Endurance Charge Duration		Slayer
+50858	N	Admonisher	告誡者	
+50935	a	Energy Shield, Energy Shield Recharge Rate		Occultist
+50986	C	DUELIST		
+51101	A	Nature's Adrenaline	大自然的腎上腺素	Pathfinder
+51108	N	Arcane Capacitor	秘能容器	
+51212	N	Entropy	亂世	
+51360	N	Mixed Munitions	混合彈藥	
+51402	a	Critical Strike Chance, Life		Assassin
+51421	N	Pure Aptitude	純粹才能	
+51440	N	Druidic Rite	德魯伊的儀式	
+51462	A	Like Clockwork	規律化	Saboteur
+51467	N	Astonishing Affliction	驚奇痛楚	
+51492	A	Sign of Purpose	標記之印	Hierophant
+51523	N	Born of Chaos	混沌之誕	
+51541	N	Eye of the Storm	風暴之眼	
+51559	N	Smashing Strikes	沉重之擊	
+51685	A	Brine Rot	鹹水腐化	Brinerot
+51748	N	Last Rites	最後儀式	
+51782	A	Witch Ascendancy	女巫昇華職業	Ascendant
+51870	N	Purposeful Harbinger	果斷的神諭	
+51881	N	Master Fletcher	飛矢宗師	
+51998	a	Armour, Chaos Resistance		Juggernaut
+52030	N	Burst of Energy	能量爆發	
+52031	N	Disintegration	異變	
+52058	N	Arcane Pyrotechnics	秘能煙花	
+52090	N	Feller of Foes	開墾之敵	
+52094	a	Passive Point		Reliquarian
+52157	N	Soul Siphon	靈魂吸收	
+52230	N	Weathered Hunter	夜之狩獵	
+52282	N	Tenacity	不屈不撓	
+52349	a	The King's Contempt		Aul
+52408	A	That didn't happen!	那沒有發生！	Delirious
+52417	a	Black Mass		Warlock
+52435	A	Indomitable Resolve		Berserker
+52544	N	Savour the Moment	享受時光	
+52553	A	Unlight Silhouette	無光輪廓	KingInTheMists
+52575	A	Weapon Master	武器大師	Gladiator
+52633	a	Legendary Gloves		Luminary
+52714	N	Prowess	無畏	
+52742	N	Hasty Demise	倉促消亡	
+52780	A	Cannibalised Faith	食人族信仰	Warlock
+52789	N	Circle of Life	生命循環	
+52844	N	Fettle	修補	
+52855	A	Cryogenesis	霜晶滅世	Breachlord
+53013	N	Atrophy	萎縮	
+53042	N	Exceptional Performance	卓越的表現	
+53067	N	One with the Shield	持盾者	
+53086	a	Projectile Damage, Mark Cast Speed		Deadeye
+53095	A	Tukohama, War's Herald		Chieftain
+53114	N	Revenge of the Hunted	死亡通緝	
+53118	N	Barbarism	野蠻	
+53123	A	Shaper of Flames	火焰雕塑者	Elementalist
+53285	N	Repeater	連發者	
+53318	N	Battle-Hardened	久經沙場	
+53398	a	Cold Damage		Breachlord
+53414	a	Vivid Wisps found		Warden
+53421	a	Evasion, Chance to Freeze		Raider
+53493	N	Annihilation	橫掃千軍	
+53573	N	Arcane Expanse	秘能擴張	
+53652	N	Steeped in the Profane	褻瀆之身	
+53757	N	Shamanistic Fury	薩滿之怒	
+53759	N	Cleansed Thoughts	淨化思想	
+53802	N	Essence Extraction	萃取精華	
+53816	A	Unbreakable	堅不可破	Juggernaut
+53840	N	Vengeance	復仇	
+53884	A	Righteous Providence	正義之庭	Inquisitor
+53992	A	Path of the Shadow	暗影刺客之道	Ascendant
+54139	a	Primal Wisps found		Primalist
+54142	N	Finesse	嫻熟	
+54159	A	Mindless Aggression	無意識侵略	Necromancer
+54170	N	Eye to Eye	對視	
+54209	N	Ancestral Guidance	先祖指引	
+54268	N	Blade Barrier	劍刃屏障	
+54279	a	Elemental Damage and Resistances		Elementalist
+54307	K	Acrobatics	移形換影	
+54382	N	Vital Focus	活力專注	
+54436	N	Cold to the Core	冰心	
+54447	C	WITCH		
+54569	a	The Arkhon's Tools		Reliquarian
+54629	N	Inexorable	無可避免	
+54694	N	Light of Divinity	神聖啟蒙	
+54713	N	Force Shaper	力量成形	
+54760	N	Expert Sabotage	破壞專精	
+54766	N	Prismatic Carapace	多稜甲殼	
+54776	N	Mana Flows	魔力之流	
+54791	N	Claws of the Magpie	鵲爪	
+54798	N	Insulated	絕緣	
+54877	A	Path of the Templar	聖堂武僧之道	Ascendant
+54922	K	Arrow Dancing	箭矢閃躍	
+54928	a	Starcaller		Reliquarian
+55002	N	Righteous Fury	正義怒火	
+55022	N	Call to the Slaughter	屠戮召喚	
+55027	N	Shining Justice	閃耀正義	
+55114	N	Utmost Intellect	極度聰穎	
+55146	A	Time of Need	緊急時刻	Guardian
+55171	N	Dread March	驚懼遊行	
+55194	N	Settling Ash	沉澱灰燼	
+55236	S	Trickster	詐欺師	Trickster
+55337	N	Mycelial Growth	菌絲增生	
+55380	N	Clever Construction	聰明的建設	
+55381	N	Arcane Retaliation	秘術報復	
+55485	N	Constitution	構成	
+55509	A	Avatar of the Wilds	荒野化身	Raider
+55646	a	Minion Damage and Life		Necromancer
+55686	a	Critical Strike Chance, Mark Effect		Assassin
+55714	N	Precise Focus	精確專注	
+55772	N	Blacksmith's Clout	鐵匠之擊	
+55867	A	Polymath	博學	Trickster
+55985	a	Projectile Damage, Accuracy		Deadeye
+56029	N	Agility	靈敏	
+56065	N	Burning Bright	燃燒閃耀	
+56070	N	Exposure Therapy	曝曬療法	
+56075	K	Eldritch Battery	異能魔力	
+56094	N	One with the River	河流之子	
+56116	K	Magebane	咒術災厄	
+56134	a	Projectile Damage, Accuracy		Deadeye
+56146	N	Deliberate Brutality	蓄意殘虐	
+56207	N	Hardened Scars	硬疤	
+56274	N	Lasting Tempest	恆久風暴	
+56276	N	Nightstalker	夜襲	
+56292	A	Bestowed Knighthood	授予爵位	Luminary
+56330	N	Flow of Battle	戰鬥節奏	
+56359	N	Cannibalistic Rite	食人儀式	
+56461	A	Liege of the Primordial	先祖諸王	Elementalist
+56648	N	Claws of the Falcon	獵鷹之爪	
+56686	N	Ancestral Preservation	先祖庇護	
+56696	N	Cremator	焚屍爐	
+56716	N	Heart of Thunder	雷霆之心	
+56722	A	Path of the Witch	女巫之道	Ascendant
+56760	N	Deep Cuts	深度切割	
+56789	A	Unrelenting	殺無赦	Juggernaut
+56856	S	Deadeye	銳眼	Deadeye
+56879	N	Haemorrhage	滲血	
+56886	N	Distilled Perfection	完美淬鍊	
+56940	a	The Brass Dome		Reliquarian
+56967	A	Worthy Foe	可敬的對手	Champion
+57006	N	Vengeant Cascade	復仇浪湧	
+57052	a	Chieftain	酋長	Ascendant
+57104	N	Evil Eye	邪眼	
+57141	N	Disease Vector	病原體	
+57175	A	Shrapnel Specialist	彈片專家	Saboteur
+57197	A	Heart of Destruction	毀滅之心	Elementalist
+57199	N	Fangs of Frost	刺骨寒冰	
+57212	N	Ancestral Reach	先祖所向	
+57222	a	Elemental Damage, Life Regeneration		Inquisitor
+57257	K	The Impaler	穿刺者	
+57279	K	Blood Magic	祭血術	
+57280	K	Secrets of Suffering		
+57290	A	Deceitful Servant	狡詐僕從	Trialmaster
+57331	A	Harness the Void		Saboteur
+57383	N	Sleepless Sentries	無眠哨兵	
+57429	a	Passive Point		Ascendant
+57472	A	Gaze of the Lich	巫妖之凝視	Abyssal
+57560	A	Rite of Ruin	毀滅儀式	Berserker
+57568	A	Searing Purity		Guardian
+57572	N	Enduring Composure	耐久鎮靜	
+57839	N	Blade of Cunning	巧刃	
+57850	A	Warlock Power	術士之力	Warlock
+57892	N	Primordial Bond	原始連繫	
+57900	N	Command of Steel	鋼鐵命令	
+58029	a	Intelligence		Ascendant
+58032	N	Serpentine Spellslinger	毒蛇法術回音	
+58168	N	High Voltage	高壓伏特	
+58189	N	Run Through	一劍貫穿	
+58198	N	Fingers of Frost	凜冽之指	
+58218	N	Purity of Flesh	肉體之純潔	
+58221	N	Destructive Aspect	破壞面	
+58229	S	Assassin	刺客	Assassin
+58248	N	Chilling Presence	冰緩光環	
+58281	A	Blood Hunt	鮮血獵捕	Warlock
+58382	N	Renowned Deeds	著名事蹟	
+58427	S	Warden	守林人	Raider
+58438	A	Runic Boon	符文恩賜	Olroth
+58449	N	Born to Fight	為戰而生	
+58454	a	Evasion and Energy Shield, Energy Shield Recharge		Trickster
+58556	K	Divine Shield	聖盾	
+58650	a	Evasion, Tincture Effect		Raider
+58805	N	Mycelial Growth	菌絲增生	
+58827	a	Saboteur	怠工者	Ascendant
+58831	N	Disemboweling	開腸剖肚	
+58833	C	Seven		
+58851	N	Leader of the Pack	群體領袖	
+58887	N	Mycelial Growth	菌絲增生	
+58904	N	Alchemist	煉金術師	
+58921	N	Disciple of the Slaughter	屠宰者之使徒	
+58944	N	Vicious Guard	惡毒護衛	
+58949	N	Renewal	換新	
+58998	a	Elemental Damage, Lightning Ailment Effect		Elementalist
+58999	a	Curse Effect on Self		Abyssal
+59067	a	Shade of Solaris		Reliquarian
+59151	N	Brutal Blade	殘暴之刃	
+59307	N	Remarkable	非凡	
+59350	N	Electric Presence	電力光環	
+59423	N	Escalation	進階	
+59556	N	Expeditious Munitions	快速彈藥	
+59605	N	Unstable Munitions	不穩定彈藥	
+59646	N	Supercharge	超負荷	
+59766	N	Dirty Techniques	三流手段	
+59800	a	Flask Effect and Charges Gained		Pathfinder
+59826	A	Umbral Army	幽影軍團	Catarina
+59837	a	Projectile Damage, Attack Speed		Deadeye
+59866	N	Entrench	壕溝戰	
+59920	A	Aspect of Carnage	血肉之章	Berserker
+59976	N	Careful Counterattack	謹慎反擊	
+60002	N	Fury Bolts	破空彈	
+60031	N	Prismatic Skin	稜彩之膚	
+60069	K	Hollow Palm Technique		
+60085	N	Arcane Conservation	奧法封存	
+60118	a	Life		Trialmaster
+60180	N	Thief's Craft	盜賊工藝	
+60247	K	Solipsism	唯我論	
+60462	A	Illuminated Devotion	無上奉獻	Hierophant
+60501	N	Heart of Flame	火焰之心	
+60508	a	Armour and Evasion, Attack Damage while Fortified		Champion
+60511	a	Wild Wisps found		Warlock
+60547	a	Minion Damage, Cast Speed		Necromancer
+60582	a	Passive Point		Reliquarian
+60617	N	Magnifier	放大	
+60619	N	Galvanic Hammer	聚能之錘	
+60647	N	Second Skin	換皮	
+60686	a	Minion Damage		Necromantic
+60690	N	Sublime Form	昇華之型	
+60737	N	Sleight of Hand	戲法	
+60769	a	Elemental Damage and Resistances		Inquisitor
+60781	N	Inspiring Bond	啟發之絆	
+60791	S	Necromancer	死靈師	Necromancer
+60864	N	Ancestral Might	先祖之力	
+60894	N	Wound Aggravation	創傷加劇	
+61039	N	Wild Hunger	野性渴望	
+61043	N	Eldritch Inspiration	怪異靈感	
+61072	a	Juggernaut	戰神	Ascendant
+61092	A	Corruption's Embrace	腐化之擁	Trialmaster
+61133	a	Mercenary Life, Light Radius		Luminary
+61190	N	Rallying Icon	團結象徵	
+61198	N	Heart of the Warrior	戰士之心	
+61259	A	Mastermind of Discord	混沌天才	Elementalist
+61308	N	Amplify	增幅	
+61355	A	Ramako, Sun's Light		Chieftain
+61372	A	Harmony of Purpose	和諧之源	Guardian
+61393	a	Attack Damage, Critical Strike Chance		Slayer
+61437	A	Marauder Ascendancy	野蠻人昇華職業	Ascendant
+61474	N	Surefooted Striker	踏實打手	
+61478	a	Armour and Evasion, Aura Effect		Champion
+61525	C	TEMPLAR		
+61549	N	Forbidden Words	禁咒	
+61616	N	Volatile Presence	變動光環	
+61627	A	Ricochet	彈射	Deadeye
+61689	N	Explosive Elements	爆炸元素	
+61761	a	Evasion, Elemental Ailment Duration		Raider
+61805	A	Master Alchemist	煉金術大師	Pathfinder
+61871	S	Inquisitor	判官	Inquisitor
+61981	N	Doom Cast	滅世之靈	
+61982	N	Grave Intentions	亡靈之誓	
+61998	N	Agent of Destruction	破壞特工	
+62067	a	Area of Effect, Area Damage		Saboteur
+62094	N	Taste for Blood	血味	
+62136	a	Projectile Damage, Mirage Archer Duration		Deadeye
+62160	N	Genius	天才	
+62162	a	Passive Point		Ascendant
+62318	N	Life from Death	死而復生	
+62349	a	Armour, Stun Duration		Juggernaut
+62504	A	Forbidden Power	禁忌力量	Occultist
+62577	N	Essence Surge	精純之潮	
+62595	A	Unyielding	屹立不搖	Juggernaut
+62596	N	Mystic Talents	神幻天賦	
+62618	N	Hit and Run	打帶跑	
+62634	N	Replenishing Presence	補充光環	
+62706	N	Sublime Sensation	崇高之覺	
+62707	N	Numbing Elixir	無感不死藥	
+62791	K	Lethe Shade	忘卻陰影	
+62802	N	Brink of Death	死亡邊緣	
+62817	A	Bane of Legends	神話災難	Slayer
+62849	N	Glacial Cage	冰牢	
+63020	a	Ward		Olroth
+63033	N	Bannerman	掌旗手	
+63135	a	Area of Effect, Area Damage		Saboteur
+63142	N	Skullbreaker	碎骨者	
+63150	N	Ironwood	鐵木	
+63207	N	Tempest Blast	風暴衝擊	
+63251	N	Inveterate	根深蒂固	
+63293	A	Master Surgeon	手術大師	Pathfinder
+63357	A	Path of the Duelist	決鬥者之道	Ascendant
+63362	A	Intensifying Suffusion	強化瀰漫	Warden
+63417	a	Armour, Movement Speed		Juggernaut
+63422	N	Lust for Carnage	汲血者	
+63425	K	Zealot's Oath		
+63437	N	Mycelial Growth	菌絲增生	
+63453	N	Excess Sustenance	營養過剩	
+63490	A	Measured Retaliation	精準復仇	Gladiator
+63583	a	Physical Damage, Rage on Hit		Berserker
+63607	N	Towering Threat	聳天威脅	
+63620	K	Precise Technique	精準技巧	
+63623	A	Might of the Bear	熊之志	Primalist
+63630	S	Breachlord	TW 繁體中文	Breachlord
+63635	N	Primal Manifestation	圖騰專精	
+63673	a	Physical Damage, Attack Speed		Berserker
+63727	N	Gladiator's Perseverance	衛士之毅	
+63834	a	Elusive effect		Oshabi
+63903	K	Voracious Flame	貪婪惡火	
+63908	a	Evasion and Energy Shield, Movement Speed		Trickster
+63921	N	Utmost Swiftness	極度迅速	
+63933	N	Totemic Zeal	熱情圖騰	
+63940	a	Evasion, Elemental Ailment Duration		Raider
+63944	N	Prism Weave	綾彩交織	
+63954	a	Link Cast Speed, Light Radius		Luminary
+63969	N	Vast Power	投入力量	
+63976	N	Shaper	聖杯	
+64028	a	Projectile Damage, Projectile Speed		Deadeye
+64077	N	Warrior Training	戰士訓練	
+64111	S	Pathfinder	追獵者	Pathfinder
+64217	N	Aspect of Stone	巨石祝福	
+64226	N	Roaring Challenge	咆哮挑戰	
+64259	N	Natural Vigour	自然活力	
+64355	N	Brand Equity	烙印正義	
+64395	N	Blunt Trauma	麻痺創傷	
+64407	N	Riot Queller	暴動殺手	
+64717	N	Blessed	祝福	
+64768	A	Unwavering Faith	不動信念	Guardian
+64782	N	Spring Back	彈回	
+64785	a	Projectile Speed, Projectile Damage		Saboteur
+64842	a	Area of Effect, Blind Effect		Saboteur
+64882	N	Disciple of the Unyielding	不屈之徒	
+64935	N	Mycelial Growth	菌絲增生	
+64963	a	Searching Gaze of the Lich		Abyssal
+65053	N	Essence Sap	靈魂虛空	
+65085	a	Projectile Speed, Projectile Damage		Saboteur
+65093	N	Bladedancer	舞劍者	
+65097	N	Leadership	領導精神	
+65107	N	Bastion Breaker	堡壘破壞者	
+65108	N	Tireless	冷酷	
+65110	N	Vile Reinvigoration	復興邪惡	
+65117	N	Hex Breaker	破魔者	
+65138	N	Expendability	可犧牲性	
+65153	A	Unnatural Strength	超自然之力	Necromancer
+65210	N	Heart of Oak	橡木之心	
+65224	N	Aspect of the Eagle	鷹靈祝福	
+65273	N	Enigmatic Reach	謎樣之域	
+65296	A	Nature's Boon	自然的恩賜	Pathfinder
+65308	N	Diamond Skin	珍鑽肌膚	
+65502	N	Heartseeker	刺心者	
+65521	N	Self-Fulfilling Prophecy	自我實現預言	

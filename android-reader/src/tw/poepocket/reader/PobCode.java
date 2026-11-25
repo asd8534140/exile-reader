@@ -34,12 +34,35 @@ final class PobCode {
         Item(String slot,String rarity,String name,String base) {this.slot=slot;this.rarity=rarity;this.name=name;this.base=base;}
     }
 
-    static final class Build {
-        String className="", ascendancy="", mainSkill="";
-        int level;
-        final List<SkillGroup> skills=new ArrayList<>();
-        final List<Item> items=new ArrayList<>();
+    /** One passive tree version (PoB 「Spec」, e.g. 「Lv 20」「最終」). */
+    static final class Spec {
+        final String title, treeVersion;
+        final int classId, ascendClassId;
+        final List<Integer> nodes=new ArrayList<>();
+        Spec(String title,String treeVersion,int classId,int ascendClassId) {
+            this.title=title;this.treeVersion=treeVersion;this.classId=classId;this.ascendClassId=ascendClassId;
+        }
     }
+
+    /** A named list (skill set / item set) of things. */
+    static final class Named<T> {
+        final String title;
+        final List<T> list=new ArrayList<>();
+        Named(String title) {this.title=title;}
+    }
+
+    static final class Build {
+        String className="", ascendancy="", mainSkill="", notes="";
+        int level, activeSpec, activeSkillSet, activeItemSet;
+        final List<SkillGroup> skills=new ArrayList<>();   // active skill set
+        final List<Item> items=new ArrayList<>();          // active item set
+        final List<Spec> specs=new ArrayList<>();
+        final List<Named<SkillGroup>> skillSets=new ArrayList<>();
+        final List<Named<Item>> itemSets=new ArrayList<>();
+    }
+
+    /** PoB class ids (Tree Spec classId). */
+    static final String[] CLASSES={"Scion","Marauder","Ranger","Witch","Duelist","Templar","Shadow"};
 
     /** Looks like a share code: long, only base64url characters. */
     static boolean looksLikeCode(String text) {
@@ -68,47 +91,145 @@ final class PobCode {
         return out.toString("UTF-8");
     }
 
-    static Build parse(String code) throws java.io.IOException {
-        Document doc=Jsoup.parse(xml(code),"",Parser.xmlParser());
+    static Build parse(String code) throws java.io.IOException {return parseXml(xml(code));}
+
+    static Build parseXml(String xml) throws java.io.IOException {
+        Document doc=Jsoup.parse(xml,"",Parser.xmlParser());
         Build build=new Build();
         Element b=doc.selectFirst("Build");
         if (b==null) throw new java.io.IOException("分享碼裡沒有 Build 資料");
         build.className=b.attr("className");
         build.ascendancy=b.attr("ascendClassName");
-        try {build.level=Integer.parseInt(b.attr("level"));} catch (NumberFormatException ignored) {}
-        int main=-1;
-        try {main=Integer.parseInt(b.attr("mainSocketGroup"))-1;} catch (NumberFormatException ignored) {}
-        List<Element> groups=doc.select("Skills Skill");
-        for (Element skill:groups) {
-            SkillGroup group=new SkillGroup(skill.attr("slot"),!"false".equals(skill.attr("enabled")));
-            for (Element gem:skill.select("Gem")) {
-                String name=gem.attr("nameSpec").isEmpty()?gem.attr("skillId"):gem.attr("nameSpec");
-                if (name.isEmpty()) continue;
-                boolean support=gem.attr("gemId").contains("Support") || gem.attr("skillId").startsWith("Support");
-                group.gems.add(new Gem(name,toInt(gem.attr("level")),toInt(gem.attr("quality")),support));
+        build.level=toInt(b.attr("level"));
+        int main=toInt(b.attr("mainSocketGroup"))-1;
+        // passive tree versions
+        Element tree=doc.selectFirst("Tree");
+        if (tree!=null) {
+            int i=0;
+            for (Element spec:tree.select("Spec")) {
+                i++;
+                String title=spec.attr("title").trim();
+                Spec parsed=new Spec(title.isEmpty()?"天賦樹 "+i:title,spec.attr("treeVersion"),toInt(spec.attr("classId")),toInt(spec.attr("ascendClassId")));
+                for (String id:spec.attr("nodes").split(",")) if (!id.trim().isEmpty()) parsed.nodes.add(toInt(id));
+                build.specs.add(parsed);
             }
-            if (!group.gems.isEmpty()) build.skills.add(group);
+            build.activeSpec=Math.max(0,Math.min(build.specs.size()-1,toInt(tree.attr("activeSpec"))-1));
         }
-        if (main>=0 && main<groups.size()) {
-            for (Element gem:groups.get(main).select("Gem")) {
-                String name=gem.attr("nameSpec");
-                if (!name.isEmpty() && !gem.attr("skillId").startsWith("Support") && !gem.attr("gemId").contains("Support")) {build.mainSkill=name;break;}
+        // skill sets (new format) or skills directly under <Skills> (old format)
+        Element skills=doc.selectFirst("Skills");
+        if (skills!=null) {
+            List<Element> sets=skills.select("SkillSet");
+            if (sets.isEmpty()) {
+                Named<SkillGroup> only=new Named<>("技能");
+                for (Element skill:skills.select("Skill")) addGroup(only.list,skill);
+                build.skillSets.add(only);
+            } else {
+                int i=0;
+                for (Element set:sets) {
+                    i++;
+                    Named<SkillGroup> named=new Named<>(set.attr("title").trim().isEmpty()?"技能組 "+i:set.attr("title").trim());
+                    for (Element skill:set.select("Skill")) addGroup(named.list,skill);
+                    build.skillSets.add(named);
+                }
+            }
+            build.activeSkillSet=Math.max(0,Math.min(build.skillSets.size()-1,toInt(skills.attr("activeSkillSet"))-1));
+        }
+        if (!build.skillSets.isEmpty()) {
+            List<SkillGroup> active=build.skillSets.get(build.activeSkillSet).list;
+            build.skills.addAll(active);
+            if (main>=0 && main<active.size()) {
+                for (Gem gem:active.get(main).gems) if (!gem.support) {build.mainSkill=gem.name;break;}
             }
         }
-        // equipped items: <Slot name="Helmet" itemId="3"/> → <Item id="3">text</Item>
+        // item sets: <Slot name itemId> → <Item id>
         java.util.Map<String,Element> byId=new java.util.HashMap<>();
         for (Element item:doc.select("Items Item")) byId.put(item.attr("id"),item);
+        Element items=doc.selectFirst("Items");
+        if (items!=null) {
+            List<Element> sets=items.select("ItemSet");
+            if (sets.isEmpty()) {
+                Named<Item> only=new Named<>("裝備");
+                addItems(only.list,items.select("Items > Slot"),byId);
+                build.itemSets.add(only);
+            } else {
+                int i=0;
+                for (Element set:sets) {
+                    i++;
+                    Named<Item> named=new Named<>(set.attr("title").trim().isEmpty()?"裝備組 "+i:set.attr("title").trim());
+                    addItems(named.list,set.select("Slot"),byId);
+                    build.itemSets.add(named);
+                }
+            }
+            build.activeItemSet=Math.max(0,Math.min(build.itemSets.size()-1,toInt(items.attr("activeItemSet"))-1));
+            if (!build.itemSets.isEmpty()) build.items.addAll(build.itemSets.get(build.activeItemSet).list);
+        }
+        Element notes=doc.selectFirst("Notes");
+        if (notes!=null) build.notes=notes.wholeText().trim();
+        return build;
+    }
+
+    private static void addGroup(List<SkillGroup> out,Element skill) {
+        SkillGroup group=new SkillGroup(skill.attr("slot").isEmpty()?skill.attr("label"):skill.attr("slot"),!"false".equals(skill.attr("enabled")));
+        for (Element gem:skill.select("Gem")) {
+            String name=gem.attr("nameSpec").isEmpty()?gem.attr("skillId"):gem.attr("nameSpec");
+            if (name.isEmpty()) continue;
+            boolean support=gem.attr("gemId").contains("Support") || gem.attr("skillId").startsWith("Support");
+            group.gems.add(new Gem(name,toInt(gem.attr("level")),toInt(gem.attr("quality")),support));
+        }
+        if (!group.gems.isEmpty()) out.add(group);
+    }
+
+    private static void addItems(List<Item> out,List<Element> slots,java.util.Map<String,Element> byId) {
         java.util.Set<String> seen=new java.util.HashSet<>();
-        Element set=doc.selectFirst("Items ItemSet");
-        List<Element> slots=set!=null?set.select("Slot"):doc.select("Items > Slot");
         for (Element slot:slots) {
             String id=slot.attr("itemId");
             Element item=byId.get(id);
             if (item==null || id.equals("0") || !seen.add(id) || slot.attr("name").contains("Swap")) continue;
             Item parsed=item(slot.attr("name"),item.wholeText());
-            if (parsed!=null) build.items.add(parsed);
+            if (parsed!=null) out.add(parsed);
         }
-        return build;
+    }
+
+    // ---------------------------------------------------------------- notes colour codes
+
+    /** One run of note text in one colour (ARGB; 0 = default colour). */
+    static final class Run {
+        final int color;
+        final String text;
+        Run(int color,String text) {this.color=color;this.text=text;}
+    }
+
+    /** PoB ^0–^9 colours (Lua's colorCodes table). */
+    static final int[] DIGIT_COLORS={0xFF000000,0xFFFF0000,0xFF00FF00,0xFF0000FF,0xFFFFFF00,0xFFFF00FF,0xFF00FFFF,0xFFFFFFFF,0xFFB3B3B3,0xFF808080};
+
+    /** Splits PoB notes into coloured runs: ^xRRGGBB and ^0–^9 change colour; codes are removed. */
+    static List<Run> noteRuns(String notes) {
+        List<Run> out=new ArrayList<>();
+        java.util.regex.Matcher m=java.util.regex.Pattern.compile("\\^(x[0-9A-Fa-f]{6}|[0-9])").matcher(notes);
+        int color=0, at=0;
+        while (m.find()) {
+            if (m.start()>at) out.add(new Run(color,notes.substring(at,m.start())));
+            String code=m.group(1);
+            color=code.startsWith("x")?0xFF000000|Integer.parseInt(code.substring(1),16):DIGIT_COLORS[code.charAt(0)-'0'];
+            at=m.end();
+        }
+        if (at<notes.length()) out.add(new Run(color,notes.substring(at)));
+        return out;
+    }
+
+    /** Plain note text without colour codes. */
+    static String plainNotes(String notes) {return notes.replaceAll("\\^(x[0-9A-Fa-f]{6}|[0-9])","");}
+
+    /** base64url(zlib(xml)) — the inverse of {@link #xml}, used by the tests. */
+    static String encode(String xml) {
+        java.util.zip.Deflater deflater=new java.util.zip.Deflater(9);
+        deflater.setInput(xml.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        deflater.finish();
+        java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();
+        byte[] buf=new byte[8192];
+        while (!deflater.finished()) out.write(buf,0,deflater.deflate(buf));
+        deflater.end();
+        return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(out.toByteArray());
     }
 
     /** PoB item text: "Rarity: UNIQUE\nName\nBase\n…". */
