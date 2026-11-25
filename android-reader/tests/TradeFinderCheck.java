@@ -116,7 +116,15 @@ final class TradeFinderCheck {
         TradeFinder.Plan typo2 = TradeFinder.parse("找 混亢30 的戒指", items);
         java.util.List<String[]> fixes = TradeFinder.suggestions(typo2.leftover, "找 混亢30 的戒指");
         expect(fixes.stream().anyMatch(f -> f[1].contains("混抗30")) , "typo 混亢 → suggests 混抗: leftover=" + typo2.leftover + " " + fixes.size());
-        System.out.println("  ok  傳奇／各／腐化／教詞／錯字建議");
+        // search knowledge (tools/train output): extra player words → explicit trade ids, built-ins untouched
+        try {SearchKnowledge.install(new java.io.FileInputStream(args.length > 2 ? args[2] : "android-reader/assets/itemdb/search-knowledge.tsv"));}
+        catch (java.io.IOException e) {throw new AssertionError(e);}
+        TradeFinder.Plan know = TradeFinder.parse("找 爆傷40以上 暴率80 的項鍊", items);
+        expect(know.conditions.size() == 2 && know.conditions.stream().anyMatch(c -> c.id.equals("explicit.stat_3556824919") && c.min == 40)
+            && know.conditions.stream().anyMatch(c -> c.id.equals("explicit.stat_587431675") && c.min == 80) && know.leftover.isEmpty(), "knowledge words: " + know.conditions.size() + " left=" + know.leftover);
+        expect(TradeFinder.request(know, "tw").toString().contains("explicit.stat_3556824919"), "knowledge id goes into the trade body");
+        expect(SearchKnowledge.all().get("混抗") == null && TradeFinder.parse("找 混抗30 戒指", items).conditions.get(0).id.equals("pseudo.pseudo_total_chaos_resistance"), "built-in words win");
+        System.out.println("  ok  傳奇／各／腐化／教詞／錯字建議／知識庫");
         System.out.println("PASS: 幫我找 sentences (price / conditions / alias / 穢生 / intl names), trade body, AI JSON guard");
     }
 

@@ -384,10 +384,13 @@ final class TradeFinder {
         List<String[]> words=new ArrayList<>();
         for (String[] stat:STATS) for (String word:stat[2].split("\\|")) words.add(new String[]{word.toLowerCase(Locale.ROOT),stat[0]});
         for (LearnedTerms.Term t:LearnedTerms.all().values()) if (t.kind.equals("stat")) words.add(new String[]{t.text.toLowerCase(Locale.ROOT),t.value});
+        for (Map.Entry<String,String[]> k:SearchKnowledge.all().entrySet()) words.add(new String[]{k.getKey(),k.getValue()[0]});
         words.sort((a,b)->b[0].length()-a[0].length());
         for (String[] w:words) {
             String[] stat=null;
             for (String[] st:STATS) if (st[0].equals(w[1])) stat=st;
+            if (stat==null) stat=SearchKnowledge.stat(w[1]);
+            if (stat==null) continue;
             for (int at=indexOfWord(text,w[0]);at>=0;at=indexOfWord(text,w[0],at+1)) {
                 boolean free=true;
                 for (int i=at;i<at+w[0].length();i++) if (taken[i]) free=false;

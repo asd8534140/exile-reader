@@ -1,0 +1,6 @@
+# v1 search knowledge: alias<TAB>trade stat id<TAB>label<TAB>votes
+# Seed entries (hand-picked, ids checked against the stat index). tools/train adds validated AI-proposed words.
+爆傷	explicit.stat_3556824919	全域暴擊加成	seed
+暴率	explicit.stat_587431675	全域暴擊率	seed
+法壓	explicit.stat_3680664274	壓抑法術傷害率	seed
+mf	explicit.stat_3917489142	物品稀有度	seed
