@@ -70,6 +70,7 @@ public final class OverlayService extends Service {
     private int snapshotRequest;
     private String unavailable="目前沒有 Android 畫面擷取工作階段。請在進遊戲前從主畫面授權。";
     private boolean expanded,maximized;
+    private boolean webTyping;
     private String windowOrientation="";
     private int preferredWidth,preferredHeight;
     private boolean typing;
@@ -238,13 +239,14 @@ public final class OverlayService extends Service {
             }
             public void disable(EditText input) {
                 input.getContext().getSystemService(InputMethodManager.class).hideSoftInputFromWindow(input.getWindowToken(),0);
-                typing=false;
+                typing=webTyping;   // stay focusable while the trade page is open
                 imeVisible=false;
                 layout.y=beforeKeyboardY;
                 updateWindow();
             }
             public void webInput(boolean on) {
                 // The trade page has its own text boxes: keep the window focusable while it is shown.
+                webTyping=on;
                 if (typing==on) return;
                 if (on) beforeKeyboardY=layout.y;
                 typing=on;

@@ -470,6 +470,7 @@ final class ReaderView extends LinearLayout {
         if (ReaderTerms.priceQuestion(term)) {enterPrice();return;}
         endInput();
         if (atlas!=null) {searchAtlas(term);return;}
+        if (tradeBox!=null) {tradeHints(term);return;}
         if (isArticleLink(term)) {
             cancelLookup();
             searchKeyword="";
@@ -1455,13 +1456,119 @@ final class ReaderView extends LinearLayout {
         return false;
     }
 
-    private String tradeHome() {
-        String league=league().isEmpty()?"Standard":league();
-        return (realm().equals("tw")?"https://pathofexile.tw":"https://www.pathofexile.com")+"/trade/search/"+android.net.Uri.encode(league);
+    private String tradeHome() {return tradeHome(realm());}
+
+    private String tradeHome(String forRealm) {
+        String league=preferences.getString("trade_league_"+forRealm,"");
+        if (league.isEmpty()) league="Standard";
+        return (forRealm.equals("tw")?"https://pathofexile.tw":"https://www.pathofexile.com")+"/trade/search/"+android.net.Uri.encode(league);
     }
+
+    private static boolean intlTradeUrl(String url) {
+        try {String host=android.net.Uri.parse(url).getHost();return "www.pathofexile.com".equals(host)||"pathofexile.com".equals(host);}
+        catch (RuntimeException bad) {return false;}
+    }
+
+    /** Opens the other realm's trade site; fetches that realm's league first when none is stored. */
+    private void switchTradeRealm(Runnable parent) {
+        String other=intlTradeUrl(tradeWebUrl)?"tw":"intl";
+        if (!preferences.getString("trade_league_"+other,"").isEmpty()) {openTradeWeb(tradeHome(other),parent);return;}
+        appraiser().leagues(other,(result,error)->{
+            if (disposed) return;
+            if (error==null && result.optBoolean("ok") && !result.optString("picked").isEmpty())
+                preferences.edit().putString("trade_league_"+other,result.optString("picked")).apply();
+            openTradeWeb(tradeHome(other),parent);
+        });
+    }
+
+    private boolean tradeZhOn() {return preferences.getBoolean("trade_zh",true);}
+
+    /** Loads the 英→中 dictionary (network, cached 3 days) and translates the page when ready. */
+    private void translateTradePage() {
+        android.webkit.WebView web=tradeWeb;
+        if (web==null || !tradeZhOn() || !intlTradeUrl(String.valueOf(web.getUrl()))) return;
+        Context context=getContext().getApplicationContext();
+        io.execute(()->{
+            String dict=TradeZh.dictionary(context);
+            post(()->{
+                if (dict==null) {Toast.makeText(getContext(),"中文化資料暫時無法取得",Toast.LENGTH_SHORT).show();return;}
+                if (tradeWeb==web && intlTradeUrl(String.valueOf(web.getUrl()))) web.evaluateJavascript(ZH_SCRIPT,null);
+            });
+        });
+    }
+
+    /** Translates text nodes / placeholders of the international trade site with the 台服 wording. */
+    private static final String ZH_SCRIPT="(function(){if(window.__poeZh)return;var raw=PoeReader.zhDict();if(!raw)return;var d;"
+        +"try{d=JSON.parse(raw)}catch(e){return}window.__poeZh=1;var T=d.t||{},P=d.p||{};"
+        +"function tr(s){var k=s.trim();if(!k||k.length>300)return null;var z=T[k]||P[k];if(z)return s.replace(k,z);"
+        +"if(/\\d/.test(k)){var n=[];var key=k.replace(/\\d+(?:\\.\\d+)?/g,function(m){n.push(m);return '#'});z=P[key]||T[key];"
+        +"if(z){var i=0;return s.replace(k,z.replace(/#/g,function(){return i<n.length?n[i++]:'#'}));}}return null}"
+        +"var seen=new WeakMap();function text(node){var v=node.nodeValue;if(seen.get(node)===v)return;var r=tr(v);"
+        +"if(r!=null&&r!==v)node.nodeValue=r;seen.set(node,node.nodeValue)}"
+        +"function walk(root){if(!root)return;if(root.nodeType===3){var pt=root.parentNode&&root.parentNode.tagName;if(pt!=='SCRIPT'&&pt!=='STYLE'&&pt!=='TEXTAREA')text(root);return}"
+        +"if(root.nodeType!==1)return;var tag=root.tagName;if(tag==='SCRIPT'||tag==='STYLE'||tag==='TEXTAREA')return;"
+        +"var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode())){var p=n.parentNode&&n.parentNode.tagName;"
+        +"if(p==='SCRIPT'||p==='STYLE'||p==='TEXTAREA')continue;text(n)}"
+        +"var list=root.querySelectorAll?root.querySelectorAll('input[placeholder]'):[];for(var i=0;i<list.length;i++){var q=tr(list[i].placeholder);if(q)list[i].placeholder=q}}"
+        +"var pending=[],busy=false;new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];"
+        +"if(m.type==='characterData')pending.push(m.target);else for(var j=0;j<m.addedNodes.length;j++)pending.push(m.addedNodes[j])}"
+        +"if(!busy){busy=true;requestAnimationFrame(function(){busy=false;var l=pending;pending=[];for(var k=0;k<l.length;k++)walk(l[k])})}})"
+        +".observe(document.body,{childList:true,subtree:true,characterData:true});walk(document.body)})();";
+
+    /** Remembers the page's last focused text box, for 中文→英文 fill-in. */
+    private static final String FOCUS_HOOK="(function(){if(window.__poeFocus)return;window.__poeFocus=1;"
+        +"document.addEventListener('focusin',function(e){var t=e.target;if(t&&t.tagName==='INPUT'&&(t.type==='text'||t.type==='search'||!t.type))window.__poeLastInput=t},true)})();";
+
+    private List<String[]> reverseDictionary;
+
+    /** 中文 → the English text the international site understands (items, stats, filters). */
+    private void tradeHints(String term) {
+        if (tradeHints==null) return;
+        tradeHints.removeAllViews();
+        String dict=TradeZh.dictionary(getContext().getApplicationContext());
+        if (dict==null) {tradeHints.addView(label("中文化資料還沒載入，稍後再試",12,MUTED,false));return;}
+        if (reverseDictionary==null) {
+            reverseDictionary=new ArrayList<>();
+            try {
+                org.json.JSONObject d=new org.json.JSONObject(dict);
+                for (String key:new String[]{"t","p"}) {
+                    org.json.JSONObject map=d.optJSONObject(key);
+                    if (map==null) continue;
+                    for (java.util.Iterator<String> it=map.keys();it.hasNext();) {
+                        String en=it.next();
+                        reverseDictionary.add(new String[]{en,map.optString(en),Poedb.norm(map.optString(en))});
+                    }
+                }
+            } catch (org.json.JSONException ignored) {}
+        }
+        String wanted=Poedb.norm(term);
+        List<String[]> found=new ArrayList<>();
+        for (String[] row:reverseDictionary) if (row[2].contains(wanted)) found.add(row);
+        found.sort((a,b)->Integer.compare(a[2].length(),b[2].length()));
+        if (found.isEmpty()) {tradeHints.addView(label("找不到「"+term+"」",12,MUTED,false));return;}
+        tradeHints.addView(label("點一下填進網頁上一次點的搜尋框（國際服只認英文）",11,MUTED,false));
+        for (int i=0;i<Math.min(6,found.size());i++) {
+            String[] row=found.get(i);
+            String english=row[0].replace("#","").replaceAll("\\s+"," ").trim();
+            Button pick=action(row[1]+"  →  "+row[0],()->{
+                if (tradeWeb!=null) tradeWeb.evaluateJavascript("(function(v){var a=window.__poeLastInput;if(!a)return;a.focus();a.value=v;"
+                    +"a.dispatchEvent(new Event('input',{bubbles:true}));})("+org.json.JSONObject.quote(english)+")",null);
+                tradeHints.removeAllViews();
+            });
+            pick.setTextSize(12);
+            pick.setAllCaps(false);
+            tradeHints.addView(pick,new LayoutParams(-1,-2));
+        }
+    }
+
+    private LinearLayout tradeHints;
 
     /** Copies the whisper (or any text the trade page copies) to the Android clipboard. */
     private final class TradeBridge {
+        @android.webkit.JavascriptInterface public String zhDict() {
+            String dict=TradeZh.dictionary(getContext().getApplicationContext());
+            return dict==null?"":dict;
+        }
         @android.webkit.JavascriptInterface public void copy(String text) {
             post(()->{
                 if (tradeWeb==null || !tradeWebHost(String.valueOf(tradeWeb.getUrl())) || text==null || text.isEmpty()) return;
@@ -1505,7 +1612,11 @@ final class ReaderView extends LinearLayout {
                 return true;
             }
             @Override public void onPageFinished(android.webkit.WebView view,String url) {
-                if (tradeWebHost(url)) view.evaluateJavascript(COPY_HOOK,null);
+                if (tradeWebHost(url)) {
+                    view.evaluateJavascript(COPY_HOOK,null);
+                    view.evaluateJavascript(FOCUS_HOOK,null);
+                    translateTradePage();
+                }
                 android.webkit.CookieManager.getInstance().flush();
             }
         });
@@ -1530,9 +1641,27 @@ final class ReaderView extends LinearLayout {
         bar.addView(action("←",()->{if (web.canGoBack()) web.goBack();}),new LayoutParams(dp(40),dp(36)));
         bar.addView(action("↻",web::reload),new LayoutParams(dp(40),dp(36)));
         bar.addView(new View(getContext()),new LayoutParams(0,1,1));
-        bar.addView(action("外部瀏覽器",()->openExternal(String.valueOf(web.getUrl()))),new LayoutParams(-2,dp(36)));
-        tradeBox.addView(bar,new LayoutParams(-1,-2));
-        tradeBox.addView(label(realm().equals("tw")?"台服交易站（中文）· 按「密語」會自動複製，到遊戲聊天貼上":"國際服交易站（官方只有英文）· 按 Whisper 會自動複製",11,MUTED,false));
+        boolean intl=intlTradeUrl(url);
+        bar.addView(action(intl?"切到台服":"切到國際服",()->switchTradeRealm(parent)),new LayoutParams(-2,dp(36)));
+        if (intl) {
+            Button zh=action(tradeZhOn()?"中文化 開":"中文化 關",()->{});
+            zh.setOnClickListener(view->{
+                preferences.edit().putBoolean("trade_zh",!tradeZhOn()).apply();
+                zh.setText(tradeZhOn()?"中文化 開":"中文化 關");
+                web.reload();
+            });
+            bar.addView(zh,new LayoutParams(-2,dp(36)));
+        }
+        bar.addView(action("外部",()->openExternal(String.valueOf(web.getUrl()))),new LayoutParams(-2,dp(36)));
+        HorizontalScrollView barScroll=new HorizontalScrollView(getContext());
+        barScroll.setHorizontalScrollBarEnabled(false);
+        barScroll.addView(bar);
+        tradeBox.addView(barScroll,new LayoutParams(-1,-2));
+        tradeBox.addView(label(intl?"國際服交易站 · 中文化依台服官方用字 · 中文搜尋：在最上面輸入框打中文按查詢，點結果自動填英文 · Whisper 自動複製"
+            :"台服交易站（中文）· 按「密語」會自動複製，到遊戲聊天貼上",11,MUTED,false));
+        tradeHints=new LinearLayout(getContext());
+        tradeHints.setOrientation(VERTICAL);
+        tradeBox.addView(tradeHints,new LayoutParams(-1,-2));
         if (web.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup)web.getParent()).removeView(web);
         tradeBox.addView(web,new LayoutParams(-1,0,1));
         scroll.setVisibility(GONE);
@@ -1546,6 +1675,7 @@ final class ReaderView extends LinearLayout {
         if (tradeBox==null) return;
         removeView(tradeBox);
         tradeBox=null;
+        tradeHints=null;
         scroll.setVisibility(VISIBLE);
         keyboard.webInput(false);
     }
