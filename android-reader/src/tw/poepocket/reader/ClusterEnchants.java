@@ -23,9 +23,36 @@ final class ClusterEnchants {
         Notable(String zh,String en,int weight,int level) {this.zh=zh;this.en=en;this.weight=weight;this.level=level;}
     }
 
+    /** One rollable mod on this enchant (notables included) with its weight on the jewel. */
+    static final class Mod {
+        final boolean prefix;
+        final String group, en, zh;
+        final int weight, level;
+        Mod(String[] f) {
+            prefix=f[2].equals("Prefix");group=f[3];en=f[4];zh=f[5];
+            weight=Integer.parseInt(f[6]);level=Integer.parseInt(f[7]);
+        }
+        boolean notable() {return en.startsWith("1 Added Passive Skill is ");}
+        /** Without "附加的小天賦給予：" etc. */
+        String shortZh() {return zh.replaceFirst("^附加的小(?:型)?天賦(?:也)?給予：","");}
+    }
+
     static final class Enchant {
         final String size, tag, en, zh, passives;
         final List<Notable> notables=new ArrayList<>();
+        final List<Mod> mods=new ArrayList<>();
+        int prefixTotal, suffixTotal;
+
+        /** Share of the prefix (or suffix) pool, in percent. */
+        float share(Mod m) {
+            int pool=m.prefix?prefixTotal:suffixTotal;
+            return pool<=0?0:m.weight*100f/pool;
+        }
+
+        Mod mod(Notable n) {
+            for (Mod m:mods) if (m.en.equals("1 Added Passive Skill is "+n.en)) return m;
+            return null;
+        }
         private String folded;
         Enchant(String[] f) {
             size=f[0];tag=f[1];en=f[2];zh=f[3];passives=f[4];
@@ -53,8 +80,13 @@ final class ClusterEnchants {
 
     ClusterEnchants(InputStream in) throws IOException {this(in,null);}
 
-    /** @param notables itemdb/cluster-notables.tsv (may be null) */
-    ClusterEnchants(InputStream in,InputStream notables) throws IOException {
+    ClusterEnchants(InputStream in,InputStream notables) throws IOException {this(in,notables,null);}
+
+    /**
+     * @param notables itemdb/cluster-notables.tsv (may be null)
+     * @param mods itemdb/cluster-mods.tsv (may be null)
+     */
+    ClusterEnchants(InputStream in,InputStream notables,InputStream mods) throws IOException {
         try (BufferedReader reader=new BufferedReader(new InputStreamReader(in,StandardCharsets.UTF_8))) {
             for (String line;(line=reader.readLine())!=null;) {
                 String[] f=line.split("\t",-1);
@@ -65,6 +97,21 @@ final class ClusterEnchants {
             for (String line;(line=reader.readLine())!=null;) {
                 String[] f=line.split("\t",-1);
                 if (f.length>=3) effects.put(f[0],new String[]{f[1],f[2]});
+            }
+        }
+        if (mods!=null) try (BufferedReader reader=new BufferedReader(new InputStreamReader(mods,StandardCharsets.UTF_8))) {
+            java.util.Map<String,Enchant> byKey=new java.util.HashMap<>();
+            for (Enchant e:all) byKey.put(e.size+"\t"+e.tag,e);
+            for (String line;(line=reader.readLine())!=null;) {
+                String[] f=line.split("\t",-1);
+                if (f.length<8) continue;
+                Enchant e=byKey.get(f[0]+"\t"+f[1]);
+                if (e==null) continue;
+                try {
+                    Mod m=new Mod(f);
+                    e.mods.add(m);
+                    if (m.prefix) e.prefixTotal+=m.weight; else e.suffixTotal+=m.weight;
+                } catch (NumberFormatException ignored) {}
             }
         }
     }

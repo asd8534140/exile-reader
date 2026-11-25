@@ -1866,7 +1866,9 @@ final class ReaderView extends LinearLayout {
             if (ClusterEnchants.get()==null) {
                 java.io.InputStream notables=null;
                 try {notables=getContext().getAssets().open("itemdb/cluster-notables.tsv");} catch (java.io.IOException missing) {}
-                ClusterEnchants.install(new ClusterEnchants(getContext().getAssets().open("itemdb/cluster-enchants.tsv"),notables));
+                java.io.InputStream mods=null;
+                try {mods=getContext().getAssets().open("itemdb/cluster-mods.tsv");} catch (java.io.IOException missing) {}
+                ClusterEnchants.install(new ClusterEnchants(getContext().getAssets().open("itemdb/cluster-enchants.tsv"),notables,mods));
             }
         } catch (java.io.IOException ignored) {}
         try {
@@ -1889,9 +1891,11 @@ final class ReaderView extends LinearLayout {
         if (!enchant.notables.isEmpty()) {
             int total=0;
             for (ClusterEnchants.Notable n:enchant.notables) total+=n.weight;
-            addRow(content,label("可出的大天賦（越上面越常見）· 點一下看效果，長按開 PoEDB",13,GOLD,true));
+            addRow(content,label("大天賦（點一下看效果，長按開 PoEDB）",13,GOLD,true));
             for (ClusterEnchants.Notable n:enchant.notables) {
-                String chance=Math.max(1,Math.round(n.weight*100f/total))+"%";
+                ClusterEnchants.Mod mod=enchant.mod(n);
+                String chance=mod==null?Math.max(1,Math.round(n.weight*100f/total))+"%"
+                    :(mod.prefix?"前綴 ":"後綴 ")+percent(enchant.share(mod));
                 String need=n.level>1?" · 物等 ≥"+n.level:"";
                 String passive=table.passiveName(n), effect=table.effect(n);
                 String name=passive==null?n.zh:passive;
@@ -1900,7 +1904,7 @@ final class ReaderView extends LinearLayout {
                 row.setPadding(dp(10),dp(6),dp(9),dp(6));
                 row.setBackground(shape(PANEL,LINE,8));
                 row.addView(label(name+"   "+chance+(effect==null?"":"  ▾"),15,INK,true));
-                String sub=n.en+need+(passive!=null && !passive.equals(n.zh)?" · 詞綴寫作「"+n.zh+"」":"");
+                String sub="權重 "+n.weight+need+" · "+n.en+(passive!=null && !passive.equals(n.zh)?" · 詞綴寫作「"+n.zh+"」":"");
                 row.addView(label(sub,12,MUTED,false));
                 StringBuilder lines=new StringBuilder();
                 if (effect!=null) for (String line:effect.split(" / ")) {
@@ -1920,10 +1924,45 @@ final class ReaderView extends LinearLayout {
                 addRow(content,row);
             }
         }
+        if (!enchant.mods.isEmpty()) {
+            clusterModSection(enchant,true);
+            clusterModSection(enchant,false);
+        }
         String page=enchant.size+"_Cluster_Jewel";
         addRow(content,action(enchant.size.equals("Large")?"巨型星團全部詞綴 · PoEDB":enchant.size.equals("Medium")?"中型星團全部詞綴 · PoEDB":"小型星團全部詞綴 · PoEDB",
             ()->open(page,self)));
-        addRow(content,label("資料來源：Path of Building 星團資料、流亡鑑價 3.30 中文詞綴。機率是同附魔大天賦間的相對權重。",11,MUTED,false));
+        addRow(content,label("% = 在同一種（前綴或後綴）詞綴裡抽到它的機率，依 Path of Building 權重計算；物等不足的詞綴不會出現，實際機率會更高。大天賦效果來自 PoEDB。",11,MUTED,false));
+    }
+
+    private static String percent(float value) {
+        return value>=10?Math.round(value)+"%":String.format(java.util.Locale.ROOT,"%.1f%%",value);
+    }
+
+    /** Collapsible list of the non-notable prefixes (or suffixes), one line per tier with weight and share. */
+    private void clusterModSection(ClusterEnchants.Enchant enchant,boolean prefix) {
+        List<ClusterEnchants.Mod> list=new ArrayList<>();
+        for (ClusterEnchants.Mod m:enchant.mods) if (m.prefix==prefix && !m.notable()) list.add(m);
+        if (list.isEmpty()) return;
+        LinearLayout body=new LinearLayout(getContext());
+        body.setOrientation(VERTICAL);
+        body.setVisibility(GONE);
+        String title=(prefix?"其他前綴":"其他後綴")+"（"+list.size()+" 條）";
+        Button toggle=action(title+"  ▸",()->{});
+        toggle.setOnClickListener(view->{
+            boolean open=body.getVisibility()==GONE;
+            body.setVisibility(open?VISIBLE:GONE);
+            toggle.setText(title+(open?"  ▾":"  ▸"));
+        });
+        addRow(content,toggle);
+        String group=null;
+        for (ClusterEnchants.Mod m:list) {
+            TextView line=label(m.shortZh()+"   "+percent(enchant.share(m)),13,INK,false);
+            if (!m.group.equals(group) && group!=null) line.setPadding(0,dp(7),0,0);
+            group=m.group;
+            body.addView(line);
+            body.addView(label("權重 "+m.weight+(m.level>1?" · 物等 ≥"+m.level:""),11,MUTED,false));
+        }
+        addRow(content,body);
     }
 
     /** "cluster:Large_Cluster_Jewel:召喚": the PoEDB page, opened on the lines for that type. */

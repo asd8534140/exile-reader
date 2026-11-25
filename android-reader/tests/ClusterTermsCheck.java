@@ -8,7 +8,8 @@ import java.util.List;
 public final class ClusterTermsCheck {
     public static void main(String[] args) throws Exception {
         ClusterEnchants.install(new ClusterEnchants(Files.newInputStream(Path.of("android-reader/assets/itemdb/cluster-enchants.tsv")),
-            Files.newInputStream(Path.of("android-reader/assets/itemdb/cluster-notables.tsv"))));
+            Files.newInputStream(Path.of("android-reader/assets/itemdb/cluster-notables.tsv")),
+            Files.newInputStream(Path.of("android-reader/assets/itemdb/cluster-mods.tsv"))));
         first("中型 /召喚","Medium:affliction_minion_life");
         first("中型/召唤","Medium:affliction_minion_life");
         first("中型星團召喚物生命","Medium:affliction_minion_life");
@@ -30,6 +31,16 @@ public final class ClusterTermsCheck {
         String effect=ClusterEnchants.get().effect(slaughter);
         if (effect==null || !effect.contains("召喚物")) throw new AssertionError("Call to the Slaughter effect: "+effect);
         System.out.println("  ok  "+ClusterEnchants.get().passiveName(slaughter)+"（詞綴寫作 "+slaughter.zh+"）: "+effect);
+        ClusterEnchants.Mod slaughterMod=large.mod(slaughter);
+        float share=large.share(slaughterMod);
+        if (slaughterMod==null || slaughterMod.prefix || slaughterMod.weight!=1000 || Math.abs(share-1000f*100/large.suffixTotal)>0.01 || share<6 || share>7)
+            throw new AssertionError("weight share "+share);
+        System.out.println("  ok  屠殺惡夢 後綴 權重 1000 → "+String.format("%.1f%%",share)+"（後綴池 "+large.suffixTotal+"，前綴池 "+large.prefixTotal+"，共 "+large.mods.size()+" 條）");
+        for (ClusterEnchants.Enchant e:ClusterEnchants.get().all) {
+            if (e.mods.isEmpty()) throw new AssertionError("no mods for "+e.slug());
+            for (ClusterEnchants.Notable n:e.notables) if (e.mod(n)==null) throw new AssertionError("notable without weight "+n.en+" on "+e.slug());
+        }
+        System.out.println("  ok  45 種附魔都有完整詞綴權重，所有大天賦都對得到");
         int with=0,all=0;
         for (ClusterEnchants.Enchant e:ClusterEnchants.get().all) for (ClusterEnchants.Notable n:e.notables) {all++;if (ClusterEnchants.get().effect(n)!=null) with++;}
         if (with*100<all*95) throw new AssertionError("notable effects "+with+"/"+all);

@@ -17,6 +17,7 @@
   "assets/appraiser/exile-core.js": "25f2c2bfde1c57e376c216503f497decb231587943d3ef5cdf0d6ddd5c911594",
   "assets/itemdb/base-categories.tsv": "ead3a5e3d2a924b7dc4634d3da3e1c2d7d90e2b4aaaef87144c3ff2eed201c38",
   "assets/itemdb/cluster-enchants.tsv": "7a185c1fa5ce2ec71291cea359f6df3bebe54871ecd57e8d3907f0b54df04267",
+  "assets/itemdb/cluster-mods.tsv": "395c4ea1a0028df83f57504c83f9a4f26b91690c9ea359008a1fcd85bd4a578c",
   "assets/itemdb/cluster-notables.tsv": "a7eb25ee741c75185ba404d707766b046c3034de5ae128e3f02360c3b8022880",
   "assets/itemdb/divination-drops.tsv": "818e91bde16588037851af1f8a3f4d2309abf5bd29e2f81abe6b646e502e90ef",
   "assets/itemdb/gem-catalog.tsv": "bd082b2abb6f9538a0a68832e090424f8e9324400140ce837c8a1882d8c5b5af",

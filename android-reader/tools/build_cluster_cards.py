@@ -48,6 +48,34 @@ def notables(mod_text):
                 by_tag.setdefault(k, {})[name] = (v, level)
     return by_tag
 
+def all_mods(mod_text):
+    mods = []
+    for line in mod_text.splitlines():
+        m = re.match(r'\s*\["([^"]+)"\] = \{ type = "(\w+)", affix = "([^"]*)", (.*?), statOrder', line)
+        if not m:
+            continue
+        typ, affix, texts = m.group(2), m.group(3), re.findall(r'"([^"]*)"', m.group(4))
+        keys = re.findall(r'"([^"]+)"', re.search(r'weightKey = \{([^}]*)\}', line).group(1))
+        vals = [int(v) for v in re.findall(r'-?\d+', re.search(r'weightVal = \{([^}]*)\}', line).group(1))]
+        group = re.search(r'group = "([^"]+)"', line).group(1)
+        level = int(re.search(r'level = (\d+)', line).group(1))
+        mods.append((typ, affix, texts, keys, vals, group, level))
+    return mods
+
+RANGE_OR_NUMBER = re.compile(r'\((-?[\d.]+)-(-?[\d.]+)\)|(?<![\w#])-?\d+(?:\.\d+)?')
+
+def translate(text, stats_by_ref):
+    """English mod line with rolls → 中文 with the same rolls (via the '#' template)."""
+    values = [('+' if m.start() > 0 and text[m.start() - 1] == '+' else '') + m.group(0)
+              for m in RANGE_OR_NUMBER.finditer(text)]
+    template = RANGE_OR_NUMBER.sub('#', text)
+    zh = stats_by_ref.get(template)
+    if zh is None or zh.count('#') != len(values):
+        return ''
+    for v in values:
+        zh = zh.replace('#', v, 1)
+    return zh
+
 def main(cluster_lua, mod_lua, cards_json, maps_json, data, out):
     data, out = pathlib.Path(data), pathlib.Path(out)
     zh = stats_zh(data)
@@ -65,6 +93,32 @@ def main(cluster_lua, mod_lua, cards_json, maps_json, data, out):
         rows.append('\t'.join([size, tag, name, zh_enchant, f'{lo}-{hi}', ';'.join(picks)]))
     (out / 'cluster-enchants.tsv').write_text('\n'.join(rows) + '\n', encoding='utf-8')
     print(len(rows), 'cluster enchants')
+
+    # Every non-notable mod each enchant can roll, with its weight on that jewel (first weightKey the
+    # jewel has: enchant tag, size tag, default) — for the "all mods with weights" list.
+    mods = all_mods(pathlib.Path(mod_lua).read_text(encoding='utf-8'))
+    mod_rows, missing = [], 0
+    for size, tag, name, enchant, lo, hi in clusters(pathlib.Path(cluster_lua).read_text(encoding='utf-8')):
+        if not zh.get(enchant):
+            continue
+        tags = {tag, 'expansion_jewel_' + size.lower(), 'default'}
+        for typ, affix, texts, keys, vals, group, level in mods:
+            if typ not in ('Prefix', 'Suffix'):
+                continue
+            key = next((k for k in keys if k in tags), None)
+            weight = dict(zip(keys, vals)).get(key, 0) if key else 0
+            if weight <= 0:
+                continue
+            en = ' / '.join(texts)
+            if texts[0].startswith('1 Added Passive Skill is '):
+                zh_text = re.sub(r'^1 個附加的?天賦為\s*', '', zh.get(texts[0], ''))
+            else:
+                zh_text = ' / '.join(translate(t, zh) for t in texts)
+            if not zh_text.replace(' / ', ''):
+                missing += 1
+            mod_rows.append('\t'.join([size, tag, typ, group, en, zh_text, str(weight), str(level)]))
+    (out / 'cluster-mods.tsv').write_text('\n'.join(mod_rows) + '\n', encoding='utf-8')
+    print(len(mod_rows), 'enchant mods,', missing, 'without 中文')
 
     names = {}
     for l in open(data / 'cmn-Hant/items.ndjson', encoding='utf-8'):
