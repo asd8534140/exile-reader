@@ -53,7 +53,7 @@ sed 's/ \&\& item.name.contains("原文待確認")//' android-reader/tests/ItemE
 grep -v '"OCR roll rejected"' android-reader/tests/EquipmentHintsCheck.java > "$work/EquipmentHintsCheck.java"
 javac -nowarn -encoding UTF-8 -proc:none -cp "$cp_:$TOOLS/ort.jar" -d "$work/classes" \
   $(find android-reader/src -name '*.java') "$work/ItemEvidenceCheck.java" "$work/EquipmentHintsCheck.java" \
-  android-reader/tests/{AffixFilterCheck,OverlayBoundsCheck,AppraisalCheck,AiHeadingCheck,ClusterTermsCheck,PoedbTableCheck,TradeZhCheck,PetMathCheck,AffixCatalogCheck,AliasLearnerCheck,TradeFinderCheck,StashAppraiserCheck,ChatSessionCheck,PobCodeCheck,PoedbDirectoryCheck}.java 2>&1 | grep -v '^Note' || true
+  android-reader/tests/{AffixFilterCheck,OverlayBoundsCheck,AppraisalCheck,AiHeadingCheck,ClusterTermsCheck,PoedbTableCheck,TradeZhCheck,PetMathCheck,AffixCatalogCheck,AliasLearnerCheck,TradeFinderCheck,StashAppraiserCheck,ChatSessionCheck,PobCodeCheck,PoedbDirectoryCheck,PobSourcesCheck}.java 2>&1 | grep -v '^Note' || true
 node android-reader/appraiser/test/dump.cjs "$UPSTREAM" android-reader/appraiser/build/exile-core.cjs "$work/dump" \
   "$F/quality/body-armour-q20-rare.txt" "$F/cmn-Hant/boots-unique-vestigial-01.txt" "$F/cmn-Hant/gem-support-01.txt" \
   android-reader/tests/fixtures/body-armour-plain.txt android-reader/tests/fixtures/body-armour-misread.txt \
@@ -75,6 +75,8 @@ echo "-- PobCodeCheck"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.PobCodeCheck android-reader/assets/appraiser/data/poe1/cmn-Hant/items.ndjson android-reader/assets/itemdb/passives.tsv
 echo "-- PoedbDirectoryCheck"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.PoedbDirectoryCheck android-reader/tests/fixtures/poedb-items.html android-reader/tests/fixtures/poedb-claws.html
+echo "-- PobSourcesCheck"
+run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.PobSourcesCheck
 echo "-- AppraisalCheck"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.AppraisalCheck "$work/dump"
 echo "-- Java edits → upstream query (round trip)"

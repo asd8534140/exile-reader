@@ -27,7 +27,7 @@ final class PetMathCheck {
         expect(at[1]==1772,"stays above near the bottom");
         // menu: always has screenshot price check (selling) and a real close
         java.util.List<String> menu=java.util.Arrays.asList(PetMath.menu());
-        expect(menu.get(0).equals("截圖查價") && menu.contains("交易網頁") && menu.contains("編年史")
+        expect(menu.get(0).equals("截圖查價") && menu.contains("交易網站") && menu.contains("編年史")
             && menu.get(menu.size()-1).equals("關閉桌寵"),"menu "+menu);
         // idle timeline
         int blinkFrames=0;

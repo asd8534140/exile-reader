@@ -74,8 +74,19 @@ final class PobCode {
         String t=code.trim().replace('+','-').replace('/','_').replace("=","");
         byte[] packed;
         try {packed=java.util.Base64.getUrlDecoder().decode(t);}
-        catch (IllegalArgumentException bad) {throw new java.io.IOException("不是有效的 PoB 分享碼");}
-        java.util.zip.Inflater inflater=new java.util.zip.Inflater();
+        catch (IllegalArgumentException bad) {throw new java.io.IOException("不是有效的 PoB 分享碼（請確認有完整複製）");}
+        // PoB itself writes zlib; some sites hand out raw deflate or gzip. Try all three.
+        for (int kind=0;kind<3;kind++) {
+            try {
+                String xml=kind==2?gunzip(packed):inflate(packed,kind==1);
+                if (xml.contains("<PathOfBuilding") || xml.contains("<Build")) return xml;
+            } catch (java.io.IOException | java.util.zip.DataFormatException ignored) {}
+        }
+        throw new java.io.IOException("讀不出這段分享碼：PoB 分享碼通常以 eN 開頭，請確認有完整複製，或改貼分享連結（pobb.in、poe.ninja…）");
+    }
+
+    private static String inflate(byte[] packed,boolean raw) throws java.io.IOException,java.util.zip.DataFormatException {
+        java.util.zip.Inflater inflater=new java.util.zip.Inflater(raw);
         inflater.setInput(packed);
         java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();
         byte[] buf=new byte[8192];
@@ -86,9 +97,17 @@ final class PobCode {
                 out.write(buf,0,n);
                 if (out.size()>8*1024*1024) throw new java.io.IOException("分享碼內容太大");
             }
-        } catch (java.util.zip.DataFormatException bad) {throw new java.io.IOException("不是有效的 PoB 分享碼");}
-        finally {inflater.end();}
+        } finally {inflater.end();}
         return out.toString("UTF-8");
+    }
+
+    private static String gunzip(byte[] packed) throws java.io.IOException {
+        try (java.util.zip.GZIPInputStream in=new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(packed))) {
+            java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();
+            byte[] buf=new byte[8192];
+            for (int n;(n=in.read(buf))!=-1;) {out.write(buf,0,n);if (out.size()>8*1024*1024) throw new java.io.IOException("分享碼內容太大");}
+            return out.toString("UTF-8");
+        }
     }
 
     static Build parse(String code) throws java.io.IOException {return parseXml(xml(code));}

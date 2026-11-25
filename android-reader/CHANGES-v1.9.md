@@ -237,3 +237,11 @@
 - 「80血 混抗20 總抗性40以上的戒指」之前變成「生命 ≥ 80、總抗性 ≥ 20」：一句裡同時有「數字在前」（80血）和「數字在後」（混抗20）。
 - 改成先配「緊貼在詞旁邊」的數字（80血、混抗20、總抗性40以上；兩邊都貼時算前面那個詞的），再配「詞＋中間字＋數字」（全抗加起來30），最後才配「數字＋空格＋詞」（100 血）。數字後面的空格不算緊貼。
 - 結果：生命 ≥ 80、混沌抗性 ≥ 20、總抗性 ≥ 40（非傳奇戒指）。
+
+## 1.23.0（首頁精簡、PoB 讀連結、mobalytics）
+- 首頁只剩四個大按鈕：交易網站、幫我買、PoB、編年史。聊天先收起來（之後桌寵完成後改成點桌寵叫出來）；倉庫估價留在桌寵選單。桌寵選單也改成同樣的短名稱。
+- PoB 可以直接貼分享連結：pobb.in、poe.ninja（/pob/…）、pastebin、Maxroll、pob.codes、rentry、poedb。網址規則照 Path of Building 自己的 BuildSiteTools 清單，只會去抓這些固定格式的原始碼網址。實測 pobb.in 真實分享（審判者 77 級、末日爆破、99 點、3 個關鍵天賦）可以讀出。
+- mobalytics 這類攻略頁（Cloudflare 保護，App 無法直接讀）：在搜尋框貼網址會在浮窗裡打開那一頁，按頁面上各階段的「Copy PoB」，App 會自動接到分享碼並在 PoB 頁打開（各等級階段用天賦版本切換）。尚未實機測試 mobalytics 的複製按鈕。
+- 修正「分享碼裡沒有 Build 資料」：分享碼除了 PoB 的 zlib 格式，也接受 raw deflate 與 gzip；真的讀不出時說明要完整複製或改貼連結。
+- 開發環境新增允許 pobb.in、pastebin.com、mobalytics.gg（mobalytics 回 Cloudflare 驗證頁，未繞過）。
+- 測試：PobSourcesCheck（9 種連結 → 原始碼網址、只接受已知網站、zlib／raw deflate／gzip）。

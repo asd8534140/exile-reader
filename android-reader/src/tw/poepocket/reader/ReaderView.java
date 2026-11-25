@@ -719,8 +719,8 @@ final class ReaderView extends LinearLayout {
         cancelLookup();
         clear();
         backBar(this::home);
-        addRow(content,label("角色（PoB）",19,INK,true));
-        addRow(content,label("把 Path of Building 分享碼貼到上面的搜尋框按查詢：天賦（各等級版本、比上一版多點了什麼）、技能連結、裝備（可查價）、作者筆記。",13,INK,false));
+        addRow(content,label("PoB",19,INK,true));
+        addRow(content,label("貼上分享碼或連結（pobb.in、poe.ninja、pastebin、maxroll、mobalytics…）",13,MUTED,false));
         List<PobLibrary.Saved> saved=PobLibrary.list(getContext());
         if (!saved.isEmpty()) {
             PobLibrary.Saved last=saved.get(0);
@@ -736,10 +736,27 @@ final class ReaderView extends LinearLayout {
                 addRow(content,row);
             }
         }
-        addRow(content,label("poe.ninja 角色頁的 DPS／防禦暫時接不上（見 POB-PLAN.md）。",12,MUTED,false));
         query.setText("");
-        query.setHint("貼上 PoB 分享碼…");
+        query.setHint("貼上 PoB 分享碼或連結…");
         beginInput();
+    }
+
+    /** A share link (pobb.in, poe.ninja/pob, pastebin…): fetch the code from the site's raw URL, then show it. */
+    private void importPob(String link) {
+        resetRequest();
+        cancelLookup();
+        clear();
+        backBar(this::startCharacter);
+        addRow(content,label("從 "+PobSources.label(link)+" 讀取中…",15,MUTED,false));
+        int current=ticket;
+        pending=io.submit(()->{
+            try {
+                String code=PobSources.fetch(PobSources.rawUrl(link));
+                post(()->{if (!disposed && current==ticket) showPob(code);});
+            } catch (Exception error) {
+                post(()->{if (!disposed && current==ticket) failure(error.getMessage()==null?"讀取失敗":error.getMessage(),()->importPob(link),this::startCharacter);});
+            }
+        });
     }
 
     private static volatile PassiveTable passiveTable;
@@ -1085,16 +1102,19 @@ final class ReaderView extends LinearLayout {
         clear();
         searchKeyword="";
         setPriceMode(false);
-        Button trade=action("交易網頁（"+(realm().equals("tw")?"台服":"國際服")+"）",()->openTradeWeb(tradeHome(),this::home));
-        trade.setBackground(shape(GOLD,LINE,7));
-        trade.setTextColor(BG);
-        addRow(content,trade);
-        addRow(content,action("幫我找（買東西）：一句話找交易",this::startFinder));
-        addRow(content,action("和 Claude 聊天",this::startChat));
-        addRow(content,action("角色／練等看 PoB（天賦、技能、裝備、筆記）",this::startCharacter));
-        if (stashAction!=null) addRow(content,action("倉庫估價（打開倉庫頁後按，截一張圖）",stashAction));
-        Button directory=action("編年史目錄（物品、詞綴、任務…像 PoEDB 一樣逐層點）",()->open("Items",this::home));
-        addRow(content,directory);
+        // 水水: just four entries, short words (聊天 waits for the pet; 倉庫估價 stays in the pet menu)
+        String[][] entries={{"交易網站"},{"幫我買"},{"PoB"},{"編年史"}};
+        Runnable[] runs={()->openTradeWeb(tradeHome(),this::home),this::startFinder,this::startCharacter,()->open("Items",this::home)};
+        LinearLayout grid=null;
+        for (int i=0;i<entries.length;i++) {
+            if (i%2==0) {grid=horizontal();addRow(content,grid);}
+            Button b=action(entries[i][0],runs[i]);
+            b.setTextSize(16);
+            if (i==0) {b.setBackground(shape(GOLD,LINE,7));b.setTextColor(BG);}
+            LayoutParams cell=new LayoutParams(0,dp(48),1);
+            if (i%2==0) cell.setMarginEnd(dp(5));
+            grid.addView(b,cell);
+        }
         if (compact) return;
         LinearLayout top = horizontal();
         TextView title = label("最近開過",17,INK,true);
@@ -1111,6 +1131,8 @@ final class ReaderView extends LinearLayout {
         if (term.isEmpty()) { beginInput(); return; }
         if (chat!=null) {sendChat(term);return;}
         if (PobCode.looksLikeCode(term)) {endInput();showPob(term);return;}
+        if (PobSources.rawUrl(term)!=null) {endInput();importPob(term);return;}
+        if (PobSources.pageHost(term)) {endInput();openTradeWeb(term.trim(),this::startCharacter);return;}
         if (TradeFinder.isFindRequest(term)) {endInput();finderBack=null;finder(term);return;}
         if (ReaderTerms.priceQuestion(term)) {enterPrice();return;}
         endInput();
@@ -2304,7 +2326,16 @@ final class ReaderView extends LinearLayout {
         }
         @android.webkit.JavascriptInterface public void copy(String text) {
             post(()->{
-                if (tradeWeb==null || !tradeWebHost(String.valueOf(tradeWeb.getUrl())) || text==null || text.isEmpty()) return;
+                if (tradeWeb==null || text==null || text.isEmpty()) return;
+                String page=String.valueOf(tradeWeb.getUrl());
+                if (PobSources.pageHost(page)) {
+                    // build guide page: a copied PoB code or share link opens in the PoB viewer
+                    String t=text.trim();
+                    if (PobCode.looksLikeCode(t)) {closeTradeWeb();showPob(t);}
+                    else if (PobSources.rawUrl(t)!=null) {closeTradeWeb();importPob(t);}
+                    return;
+                }
+                if (!tradeWebHost(page)) return;
                 ClipboardManager clipboard=(ClipboardManager)getContext().getSystemService(Context.CLIPBOARD_SERVICE);
                 if (clipboard!=null) clipboard.setPrimaryClip(ClipData.newPlainText("POE",text));
                 Toast.makeText(getContext(),text.startsWith("@")?"已複製密語，到遊戲聊天貼上":"已複製",Toast.LENGTH_SHORT).show();
@@ -2340,11 +2371,12 @@ final class ReaderView extends LinearLayout {
         web.setWebViewClient(new android.webkit.WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView view,android.webkit.WebResourceRequest request) {
                 String url=request.getUrl().toString();
-                if (tradeWebHost(url)) return false;
+                if (tradeWebHost(url) || PobSources.pageHost(url)) return false;
                 openExternal(url);        // other sites (login providers etc.) open in the browser
                 return true;
             }
             @Override public void onPageFinished(android.webkit.WebView view,String url) {
+                if (PobSources.pageHost(url)) view.evaluateJavascript(COPY_HOOK,null);   // 「Copy PoB」 → app
                 if (tradeWebHost(url)) {
                     view.evaluateJavascript(COPY_HOOK,null);
                     view.evaluateJavascript(FOCUS_HOOK,null);
@@ -2359,7 +2391,8 @@ final class ReaderView extends LinearLayout {
 
     /** Shows the trade site in the panel; 上一頁 returns to {@code parent}. */
     private void openTradeWeb(String url,Runnable parent) {
-        if (!tradeWebHost(url)) {openUrl(url);return;}
+        boolean buildPage=PobSources.pageHost(url);
+        if (!tradeWebHost(url) && !buildPage) {openUrl(url);return;}
         endInput();
         resetRequest();
         clear();
@@ -2375,7 +2408,7 @@ final class ReaderView extends LinearLayout {
         bar.addView(action("↻",web::reload),new LayoutParams(dp(40),dp(36)));
         bar.addView(new View(getContext()),new LayoutParams(0,1,1));
         boolean intl=intlTradeUrl(url);
-        bar.addView(action(intl?"切到台服":"切到國際服",()->switchTradeRealm(parent)),new LayoutParams(-2,dp(36)));
+        if (!buildPage) bar.addView(action(intl?"切到台服":"切到國際服",()->switchTradeRealm(parent)),new LayoutParams(-2,dp(36)));
         if (intl) {
             Button zh=action(tradeZhOn()?"中文化 開":"中文化 關",()->{});
             zh.setOnClickListener(view->{
@@ -2390,7 +2423,8 @@ final class ReaderView extends LinearLayout {
         barScroll.setHorizontalScrollBarEnabled(false);
         barScroll.addView(bar);
         tradeBox.addView(barScroll,new LayoutParams(-1,-2));
-        tradeBox.addView(label(intl?"國際服 · 網頁搜尋框可直接打中文，從下面跳出的選項點一下 · Whisper 自動複製"
+        if (buildPage) tradeBox.addView(label("按頁面上的「Copy PoB」或複製分享碼／連結，會自動在 PoB 頁打開",11,GOLD,false));
+        else tradeBox.addView(label(intl?"國際服 · 網頁搜尋框可直接打中文，從下面跳出的選項點一下 · Whisper 自動複製"
             :"台服交易站（中文）· 按「密語」會自動複製，到遊戲聊天貼上",11,MUTED,false));
         tradeHints=new LinearLayout(getContext());
         tradeHints.setOrientation(VERTICAL);
