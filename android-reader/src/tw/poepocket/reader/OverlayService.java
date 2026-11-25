@@ -1028,6 +1028,8 @@ public final class OverlayService extends Service {
                 case PetMath.SCREENSHOT: aiQuick(); break;
                 case PetMath.FIND: expand(true); reader.startFinder(); break;
                 case PetMath.STASH: stashQuick(); break;
+                case PetMath.CHAT: expand(true); reader.startChat(); break;
+                case PetMath.CHARACTER: expand(true); reader.startCharacter(); break;
                 case PetMath.TRADE: expand(true); reader.openTradeHome(); break;
                 case PetMath.CHRONICLE: expand(true); reader.openChronicle(); break;
                 case PetMath.SETTINGS:

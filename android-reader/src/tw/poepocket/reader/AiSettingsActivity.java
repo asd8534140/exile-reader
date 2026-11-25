@@ -80,6 +80,23 @@ public final class AiSettingsActivity extends Activity {
         form.addView(removeKey);
         form.addView(claudeFeedback);
 
+        form.addView(label("聊天人格卡",20,ReaderView.GOLD));
+        form.addView(label("和 Claude 聊天時的身分與說話方式（系統提示）。清空後儲存＝恢復預設。",14,ReaderView.INK));
+        EditText persona=new EditText(this);
+        persona.setTextColor(ReaderView.INK);
+        persona.setMinLines(4);
+        persona.setText(ChatSession.persona(this));
+        form.addView(persona);
+        Button savePersona=new Button(this);
+        savePersona.setAllCaps(false);
+        savePersona.setText("儲存人格卡");
+        savePersona.setOnClickListener(view->{
+            ChatSession.savePersona(this,persona.getText().toString());
+            persona.setText(ChatSession.persona(this));
+            android.widget.Toast.makeText(this,"已儲存",android.widget.Toast.LENGTH_SHORT).show();
+        });
+        form.addView(savePersona);
+
         form.addView(label("編年史：問 AI 俗稱",20,ReaderView.GOLD));
         form.addView(label("搜尋找不到時，下面會出現「問 AI 這是什麼」。AI 只能從 App 本地資料找到的候選裡挑，你按「是」才會記住。",14,ReaderView.INK));
         CheckBox autoAsk=new CheckBox(this);

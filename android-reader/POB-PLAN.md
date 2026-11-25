@@ -32,3 +32,31 @@ PoB 的計算引擎是 Lua 寫的（ModParser、CalcOffence、CalcDefence 等，
 
 ## 需要你提供
 - 2～3 個常用的 PoB 分享碼或連結，自己的和想參考的流派各一，用來測試解碼和計算結果。
+
+## 2026-11-25 更新：角色資料與即時傷害（v1.20.0）
+
+### poe.ninja 角色頁（伺服器用 PoB 算好的 DPS／防禦）
+- 公開程式碼裡（多個開源工具，2026-10 前後）用的角色資料網址是
+  `GET https://poe.ninja/poe1/api/builds/{version}/character?account=…&name=…&overview={聯盟網址名}&type=exp`，
+  回 JSON（`pathOfBuildingExport`、`items`、`jewels`、`flasks`、`skills`、`keyStones` 等）；`{version}` 原本取自
+  `https://poe.ninja/poe1/api/data/index-state` 的 `snapshotVersions[]`。
+- 2026-11-25 用 curl 實測：`index-state` 回 200，但只剩 `economyLeagues / oldEconomyLeagues / buildLeagues / oldBuildLeagues`，
+  **已經沒有 `snapshotVersions`**；`data/build-index-state` 也只有各聯盟統計，沒有版本號；用 0、1、latest 當版本號都是 404。
+  角色網頁本身（/zh-tw/poe1/builds/…/character/…）對雲端主機回 Cloudflare 驗證頁（403），無法讀它的 JS 找新網址；
+  不嘗試繞過 Cloudflare。
+- 結論：目前**沒有可用 curl 驗證的端點**，不實作；之後若能從手機上實際瀏覽時的網路請求（例如使用者自己的瀏覽器開發者工具）
+  得到新的版本號來源，再接上。只限 poe.ninja 有收錄的公開角色。
+
+### 已實作（v1.20.0）：PoB 分享碼
+- 搜尋框貼上分享碼（或桌寵選單「角色」）：base64url → zlib → XML，離線讀出職業／昇華、等級、主技能、技能連結（寶石等級／品質，
+  名稱用查價核心資料翻成台服名）、身上裝備（交換武器與空格略過；點一下展開詞綴）。
+- 傳奇裝備每件可「查價」（組成台服 Ctrl+C 文字進查價畫面），「整套傳奇估價」用 poe.ninja（ninjaMany）加總。稀有裝不估。
+
+### 即時傷害計算：可行性評估
+1. **在手機上跑 PoB 本體（Lua）**：PoB 是 Lua 5.1＋LuaJIT 專用模組，計算核心（Modules/Calc*.lua、Data/*）約數十 MB 資料，
+   需要 Lua 直譯器（Android 可用 LuaJ〔MIT，純 Java，但沒有 LuaJIT 的 bit／ffi 擴充，需要補〕或 NDK 編 LuaJIT）、
+   PoB 的 HeadlessWrapper（官方有給無介面執行用）、與 PoB 資料同步。授權：PoB 是 MIT，可以內嵌但要附授權。
+   工作量大（估計數週），APK 會增加 20–40 MB；每次改版要更新資料。可行但不建議先做。
+2. **自己重寫計算**：PoB 的計算規則極多（數千條詞綴的特殊處理），重寫不實際。
+3. **用伺服器算好的結果**：poe.ninja 角色頁就是這個做法（見上，目前端點找不到）；pobb.in 等分享站只存分享碼不算 DPS。
+- 建議：維持 1（之後有需要再評估 LuaJ＋HeadlessWrapper 的原型），短期以「分享碼看技能裝備＋傳奇估價」為主。

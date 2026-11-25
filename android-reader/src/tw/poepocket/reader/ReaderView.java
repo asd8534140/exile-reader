@@ -333,6 +333,8 @@ final class ReaderView extends LinearLayout {
     }
 
     private void clear() {
+        if (chat!=null) {chat=null;chatList=null;}
+        query.setHint(searchHint());
         closeTradeWeb();
         closeRangeEditor();
         if (atlas!=null) {
@@ -456,6 +458,7 @@ final class ReaderView extends LinearLayout {
 
     /** 幫我找: the search box with 「幫我找 」 typed and the keyboard up. */
     void startFinder() {
+        finderBack=null;
         home();
         query.setText("幫我找 ");
         beginInput();
@@ -474,12 +477,17 @@ final class ReaderView extends LinearLayout {
         return finderItems;
     }
 
+    /** Where 「上一頁」 goes from 幫我找: home, or the chat it was started from. */
+    private Runnable finderBack;
+
+    private Runnable finderBack() {return finderBack!=null?finderBack:this::home;}
+
     /** 「幫我找 …」: understand the sentence offline, then price check or open the trade search. */
     private void finder(String sentence) {
         resetRequest();
         cancelLookup();
         clear();
-        backBar(this::home);
+        backBar(finderBack());
         addRow(content,label("幫我找",19,INK,true));
         addRow(content,label("「"+sentence+"」",14,MUTED,false));
         addRow(content,label("解析中…",14,MUTED,false));
@@ -498,7 +506,7 @@ final class ReaderView extends LinearLayout {
     private void showPlan(String sentence,TradeFinder.Plan plan,String aiNote) {
         clear();
         Runnable self=()->showPlan(sentence,plan,aiNote);
-        backBar(this::home);
+        backBar(finderBack());
         addRow(content,label("幫我找",19,INK,true));
         addRow(content,label("「"+sentence+"」",14,MUTED,false));
         if (!plan.understood()) {
@@ -576,7 +584,7 @@ final class ReaderView extends LinearLayout {
 
     private void askFinderAi(String sentence) {
         clear();
-        backBar(this::home);
+        backBar(finderBack());
         addRow(content,label("AI 解析中…",15,MUTED,false));
         int current=ticket;
         Context context=getContext();
@@ -699,6 +707,206 @@ final class ReaderView extends LinearLayout {
         if (stashAction!=null) addRow(content,action("換一頁再估",stashAction));
     }
 
+    // ---------------------------------------------------------------- 角色（PoB 分享碼）
+
+    void startCharacter() {
+        endInput();
+        resetRequest();
+        cancelLookup();
+        clear();
+        backBar(this::home);
+        addRow(content,label("角色",19,INK,true));
+        addRow(content,label("把 Path of Building 分享碼貼到上面的搜尋框按查詢，就會列出職業、技能連結與裝備（傳奇可以直接查價、整套估價）。",14,INK,false));
+        addRow(content,label("poe.ninja 角色頁（伺服器算好的 DPS、防禦）目前還接不上：它的角色資料網址需要一個版本號，原本放在公開的 index-state 裡，2026-11-25 查已經沒有，網頁本身又有 Cloudflare 驗證，所以先不做，詳見 POB-PLAN.md。",12,MUTED,false));
+        query.setText("");
+        query.setHint("貼上 PoB 分享碼…");
+        beginInput();
+    }
+
+    private void showPob(String code) {
+        resetRequest();
+        cancelLookup();
+        clear();
+        backBar(this::home);
+        addRow(content,label("讀取 PoB 分享碼中…",15,MUTED,false));
+        int current=ticket;
+        pending=io.submit(()->{
+            try {
+                PobCode.Build build=PobCode.parse(code);
+                StashAppraiser.Index names=stashIndex();
+                TradeFinder.Items uniques=finderItems();
+                post(()->{if (!disposed && current==ticket) renderPob(code,build,names,uniques);});
+            } catch (Exception error) {
+                post(()->{if (!disposed && current==ticket) failure(error.getMessage()==null?"分享碼讀不出來":error.getMessage(),()->showPob(code),this::home);});
+            }
+        });
+    }
+
+    private String zhName(StashAppraiser.Index names,String english) {
+        String[] hit=names.byEn.get(StashAppraiser.key(english));
+        return hit==null?english:hit[2]+"（"+english+"）";
+    }
+
+    private void renderPob(String code,PobCode.Build build,StashAppraiser.Index names,TradeFinder.Items uniques) {
+        clear();
+        Runnable self=()->renderPob(code,build,names,uniques);
+        backBar(this::home);
+        addRow(content,label((build.ascendancy.isEmpty()?build.className:build.ascendancy+"（"+build.className+"）")+" · 等級 "+build.level,19,INK,true));
+        if (!build.mainSkill.isEmpty()) addRow(content,label("主技能："+zhName(names,build.mainSkill),15,GOLD,false));
+        addRow(content,label("技能連結",14,GOLD,true));
+        for (PobCode.SkillGroup group:build.skills) {
+            StringBuilder line=new StringBuilder(group.slot.isEmpty()?"":"["+group.slot+"] ");
+            for (int i=0;i<group.gems.size();i++) {
+                PobCode.Gem gem=group.gems.get(i);
+                if (i>0) line.append(" + ");
+                line.append(zhName(names,gem.name).replaceAll("（.*）$","")).append(" ").append(gem.level).append("/").append(gem.quality);
+            }
+            addRow(content,label(line.toString(),13,group.enabled?INK:MUTED,false));
+        }
+        addRow(content,label("裝備",14,GOLD,true));
+        List<TradeFinder.Item> priced=new ArrayList<>();
+        for (PobCode.Item item:build.items) {
+            LinearLayout row=new LinearLayout(getContext());
+            row.setOrientation(VERTICAL);
+            row.setBackground(shape(PANEL,LINE,8));
+            row.setPadding(dp(9),dp(5),dp(9),dp(6));
+            TradeFinder.Item unique=item.rarity.equalsIgnoreCase("UNIQUE")?uniques.byRef.get(TradeFinder.norm(item.name)):null;
+            String title=item.slot+"："+(unique!=null?unique.name+"（"+item.name+"）":item.name+(item.base.equals(item.name)?"":" · "+item.base));
+            row.addView(label(title,14,unique!=null?GOLD:INK,true));
+            TextView mods=label(String.join("\n",item.lines),12,MUTED,false);
+            mods.setVisibility(GONE);
+            row.addView(mods);
+            row.setOnClickListener(view->mods.setVisibility(mods.getVisibility()==GONE?VISIBLE:GONE));
+            if (unique!=null) {
+                priced.add(unique);
+                TradeFinder.Plan plan=new TradeFinder.Plan();
+                plan.unique=unique;
+                String text=TradeFinder.priceText(plan);
+                if (text!=null) row.addView(action("查價",()->{
+                    priceBack=self;
+                    showItemText(new ItemText.Entry(text,"幫我找 · PoB "+unique.name,true));
+                }),new LayoutParams(-2,dp(36)));
+            }
+            addRow(content,row);
+        }
+        if (!priced.isEmpty()) {
+            TextView total=label("",15,GOLD,true);
+            Button sum=action("整套傳奇估價（poe.ninja，"+priced.size()+" 件）",()->{
+                total.setText("查詢中…");
+                org.json.JSONArray list=new org.json.JSONArray();
+                try {for (TradeFinder.Item u:priced) list.put(new org.json.JSONObject().put("ns","UNIQUE").put("name",u.ref));}
+                catch (org.json.JSONException impossible) {return;}
+                appraiser().ninjaMany(realm(),league().isEmpty()?"Standard":league(),list,(result,error)->{
+                    if (disposed) return;
+                    if (error!=null || !result.optBoolean("ok")) {total.setText("poe.ninja 查不到："+(error!=null?error:result.optString("error")));return;}
+                    double chaos=0;int missing=0;
+                    org.json.JSONArray prices=result.optJSONArray("prices");
+                    for (int i=0;prices!=null && i<prices.length();i++) {
+                        org.json.JSONObject p=prices.optJSONObject(i);
+                        if (p==null || p.isNull("chaos")) missing++; else chaos+=p.optDouble("chaos");
+                    }
+                    double rate=result.optDouble("divineRate",0);
+                    total.setText(String.format(java.util.Locale.ROOT,"傳奇合計 ≈ %s%,.0f C%s（%s）",
+                        rate>1?String.format(java.util.Locale.ROOT,"%.1f D / ",chaos/rate):"",chaos,
+                        missing>0?"，"+missing+" 件查不到":"",(result.optBoolean("intl")?"國際服 ":"")+result.optString("league")));
+                });
+            });
+            addRow(content,sum);
+            addRow(content,total);
+            addRow(content,label("稀有裝備沒有固定價格，請用截圖查價或幫我找。DPS 需要 PoB 計算，見 POB-PLAN.md。",12,MUTED,false));
+        }
+    }
+
+    // ---------------------------------------------------------------- 聊天
+
+    private ChatSession chat;
+    private LinearLayout chatList;
+    /** Kept across opening other pages from the chat, so 「上一頁」 comes back to the conversation. */
+    private ChatSession lastChat;
+
+    void startChat() {startChat(lastChat==null?new ChatSession():lastChat);}
+
+    private void startChat(ChatSession session) {
+        endInput();
+        resetRequest();
+        cancelLookup();
+        clear();
+        chat=session;
+        lastChat=session;
+        backBar(this::home);
+        addRow(content,label("和 Claude 聊天",19,INK,true));
+        addRow(content,label("用你的金鑰（Haiku，每句約 NT$0.01）。人格卡在主畫面「AI 設定」可以改。",12,MUTED,false));
+        chatList=new LinearLayout(getContext());
+        chatList.setOrientation(VERTICAL);
+        addRow(content,chatList);
+        if (session.turns.isEmpty()) chatBubble("assistant","水水，有什麼想問的？查價、找東西、遊戲機制都可以問我。",null,null,null);
+        for (ChatSession.Turn turn:session.turns) {
+            ChatSession.Reply shown=turn.role.equals("assistant")?ChatSession.parse(turn.text,null):null;
+            chatBubble(turn.role,shown==null?turn.text:shown.text,shown==null?null:shown.action,shown==null?null:shown.actionText,null);
+        }
+        if (!session.turns.isEmpty()) addRow(content,action("清除對話",()->{lastChat=null;startChat(new ChatSession());}));
+        query.setText("");
+        query.setHint("跟 Claude 說話…");
+        beginInput();
+    }
+
+    private void chatBubble(String role,String text,String action,String actionText,String cost) {
+        if (chatList==null) return;
+        boolean mine=role.equals("user");
+        LinearLayout box=new LinearLayout(getContext());
+        box.setOrientation(VERTICAL);
+        box.setPadding(dp(9),dp(6),dp(9),dp(7));
+        box.setBackground(shape(mine?LINE:PANEL,mine?LINE:GOLD,10));
+        if (!text.isEmpty()) {
+            TextView words=label(text,15,INK,false);
+            words.setTextIsSelectable(true);
+            box.addView(words);
+        }
+        if (action!=null) {
+            ChatSession session=chat;
+            String sentence=(action.equals("price")?"幫我查 ":"幫我找 ")+actionText;
+            Button go=action((action.equals("price")?"查價：":"找交易：")+actionText,()->{
+                endInput();
+                lastChat=session;
+                finderBack=()->startChat(session);
+                finder(sentence);
+            });
+            go.setBackground(shape(GOLD,LINE,7));
+            go.setTextColor(BG);
+            box.addView(go,new LayoutParams(-1,dp(38)));
+        }
+        if (cost!=null) box.addView(label(cost,11,MUTED,false));
+        LayoutParams params=new LayoutParams(-1,-2);
+        params.topMargin=dp(5);
+        if (mine) params.setMarginStart(dp(36)); else params.setMarginEnd(dp(24));
+        chatList.addView(box,params);
+        scroll.post(()->scroll.fullScroll(FOCUS_DOWN));
+    }
+
+    private void sendChat(String message) {
+        ChatSession session=chat;
+        query.setText("");
+        chatBubble("user",message,null,null,null);
+        TextView waiting=label("Claude 思考中…",13,MUTED,false);
+        chatList.addView(waiting);
+        Context context=getContext();
+        lookupIo.execute(()->{
+            ChatSession.Reply reply=null;
+            String error=null;
+            try {reply=session.send(context,message);}
+            catch (Exception failure) {error=failure.getMessage()==null?failure.getClass().getSimpleName():failure.getMessage();}
+            ChatSession.Reply done=reply;
+            String problem=error;
+            post(()->{
+                if (disposed || chat!=session || chatList==null) return;
+                chatList.removeView(waiting);
+                if (problem!=null) {chatBubble("assistant","（沒送出）"+problem,null,null,null);return;}
+                chatBubble("assistant",done.text,done.action,done.actionText,
+                    String.format(java.util.Locale.ROOT,"Haiku · %.1f 秒 · 約 NT$%.3f",done.usage.millis/1000.0,ClaudeVision.costTwd(done.usage)));
+            });
+        });
+    }
+
     /** Desk pet → 交易網頁 (current server and league). */
     void openTradeHome() {openTradeWeb(tradeHome(),this::home);}
 
@@ -713,6 +921,8 @@ final class ReaderView extends LinearLayout {
         trade.setTextColor(BG);
         addRow(content,trade);
         addRow(content,action("幫我找（買東西）：一句話找交易",this::startFinder));
+        addRow(content,action("和 Claude 聊天",this::startChat));
+        addRow(content,action("角色（PoB 分享碼：技能、裝備、傳奇估價）",this::startCharacter));
         if (stashAction!=null) addRow(content,action("倉庫估價（打開倉庫頁後按，截一張圖）",stashAction));
         addRow(content,action("詞綴（依部位／力敏智）· 紅王 藍王 工藝台",()->showAffixBrowser(this::home)));
         if (compact) return;
@@ -729,7 +939,9 @@ final class ReaderView extends LinearLayout {
         if (priceMode) {returnToDatabase();return;}
         String term = query.getText().toString().trim();
         if (term.isEmpty()) { beginInput(); return; }
-        if (TradeFinder.isFindRequest(term)) {endInput();finder(term);return;}
+        if (chat!=null) {sendChat(term);return;}
+        if (PobCode.looksLikeCode(term)) {endInput();showPob(term);return;}
+        if (TradeFinder.isFindRequest(term)) {endInput();finderBack=null;finder(term);return;}
         if (ReaderTerms.priceQuestion(term)) {enterPrice();return;}
         endInput();
         if (atlas!=null) {searchAtlas(term);return;}

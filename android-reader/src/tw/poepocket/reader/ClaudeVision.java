@@ -94,6 +94,22 @@ final class ClaudeVision {
         return send(apiKey,model,body,start);
     }
 
+    /** Multi-turn chat: {@code messages} is [{role, content}], {@code system} the persona card. */
+    static Result chat(String apiKey,String model,String system,JSONArray messages,int maxTokens) throws IOException {
+        long start=android.os.SystemClock.elapsedRealtime();
+        JSONObject body;
+        try {
+            body=new JSONObject()
+                .put("model",model)
+                .put("max_tokens",maxTokens)
+                .put("output_config",new JSONObject().put("effort","low"))
+                .put("thinking",new JSONObject().put("type",model.equals(ClaudeKey.SONNET)?"between_tools":"disabled"))
+                .put("system",system)
+                .put("messages",messages);
+        } catch (org.json.JSONException impossible) {throw new IOException(impossible);}
+        return send(apiKey,model,body,start);
+    }
+
     private static Result send(String apiKey,String model,JSONObject body,long start) throws IOException {
         HttpURLConnection c=(HttpURLConnection)new URL("https://api.anthropic.com/v1/messages").openConnection();
         c.setConnectTimeout(15000);
