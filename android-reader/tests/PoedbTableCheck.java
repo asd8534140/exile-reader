@@ -26,6 +26,11 @@ public final class PoedbTableCheck {
         if (enchant.lines.size()!=enchant.rows.size() || mods.lines.size()!=mods.rows.size()) throw new AssertionError("rows/lines size");
         System.out.println("  ok  冷血殺手 · 390 · 50 · 前綴 ["+tags.toString().trim()+"] → "+killer.link);
         System.out.println("  ok  一般詞綴表：等級 1 | 增加 4% 最大生命 [生命] | 1000");
-        System.out.println("PASS: PoEDB table rows with tag chips");
+        for (String query:new String[]{"戰亂珠寶","軍團珠寶","timeless jewel","永恆珠寶"}) {
+            java.util.List<Poedb.Entry> found=Poedb.localCatalog(query);
+            if (found.isEmpty() || !found.get(0).slug.equals("Timeless_Jewel")) throw new AssertionError(query+" → "+(found.isEmpty()?"none":found.get(0).slug));
+        }
+        System.out.println("  ok  戰亂珠寶／軍團珠寶／timeless jewel → 永恆珠寶 (Timeless_Jewel)");
+        System.out.println("PASS: PoEDB table rows with tag chips, player aliases");
     }
 }

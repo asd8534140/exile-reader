@@ -45,6 +45,7 @@ final class Poedb {
         Entry.topic("Headhunter", "獵首", "傳奇飾品", "HH,獵頭,獵首腰帶"),
         Entry.topic("Modifiers", "詞綴", "詞綴與品質", "詞墜,詞綴表,詞綴大全,modifiers"),
         Entry.topic("Sanctum_league", "禁忌聖域", "聯盟機制", "聖域,Sanctum,聖所"),
+        Entry.topic("Timeless_Jewel", "永恆珠寶", "戰亂珠寶（戰亂之殤聯盟）", "戰亂珠寶,戰亂,軍團珠寶,永恆,timeless,timeless jewel,legion jewel"),
         new Entry("Large_Cluster_Jewel", "巨型星團珠寶", "大星團 全部類型"),
         new Entry("Medium_Cluster_Jewel", "中型星團珠寶", "中星團"),
         new Entry("Small_Cluster_Jewel", "小型星團珠寶", "小星團"),
