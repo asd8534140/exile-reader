@@ -290,6 +290,12 @@ final class Poedb {
             found.removeIf(entry->entry.slug.equals(topic.slug));
             found.add(0,topic);
         }
+        List<Entry> enchants=PlayerTerms.enchants(query);
+        for (int i=enchants.size()-1;i>=1;i--) {
+            Entry extra=enchants.get(i);
+            found.removeIf(entry->entry.slug.equals(extra.slug));
+            found.add(1,extra);
+        }
         return found;
     }
 

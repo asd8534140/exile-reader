@@ -16,6 +16,8 @@
   "assets/appraiser/data/poe1/item-drop.json": "cc4f415caeec781a291f3b1f36c5bacc74207b25aca599438ac520e905687ba8",
   "assets/appraiser/exile-core.js": "25f2c2bfde1c57e376c216503f497decb231587943d3ef5cdf0d6ddd5c911594",
   "assets/itemdb/base-categories.tsv": "ead3a5e3d2a924b7dc4634d3da3e1c2d7d90e2b4aaaef87144c3ff2eed201c38",
+  "assets/itemdb/cluster-enchants.tsv": "7a185c1fa5ce2ec71291cea359f6df3bebe54871ecd57e8d3907f0b54df04267",
+  "assets/itemdb/divination-drops.tsv": "23b06a8aaad0c0eea3aa38b147ae62dc7149872ad031694d90073ce065a9c2fe",
   "assets/itemdb/gem-catalog.tsv": "bd082b2abb6f9538a0a68832e090424f8e9324400140ce837c8a1882d8c5b5af",
   "assets/itemdb/poe1-330.tsv.gz": "ee20f9e7bd05cf9659d7b1eb8db740325fedc1b9c9093993aae22354a05fb845",
   "assets/itemdb/rare-roll-bands.tsv": "dac0d534bf04f10110fbd4197955e2c688c7049fe7714897c4d47b57e7ca267f",

@@ -70,6 +70,9 @@ final class ReaderView extends LinearLayout {
     private AtlasMapView atlasMap;
     private TextView atlasSelection;
     private LinearLayout atlasActions;
+    /** Small window over the atlas map: divination cards of the tapped map. */
+    private LinearLayout atlasCards;
+    private volatile DivinationDrops divinationDrops;
     private Runnable atlasBack;
     private Future<?> pending;
     private int ticket;
@@ -110,6 +113,7 @@ final class ReaderView extends LinearLayout {
         this.compact = compact;
         preferences = context.getSharedPreferences("reader", Context.MODE_PRIVATE);
         personal = new PersonalEntries(context);
+        io.execute(this::loadReaderTables);
         setOrientation(VERTICAL);
         setBackground(shape(BG,LINE,12));
         setPadding(dp(compact?6:9),dp(compact?5:7),dp(compact?6:9),dp(compact?5:6));
@@ -318,6 +322,7 @@ final class ReaderView extends LinearLayout {
             atlas=null;
             atlasMap=null;
             atlasActions=null;
+            atlasCards=null;
             atlasSelection=null;
             atlasBack=null;
             query.setText("");
@@ -1708,9 +1713,19 @@ final class ReaderView extends LinearLayout {
         atlasSelection=label("",14,INK,false);
         addRow(content,atlasSelection);
         atlasMap=new AtlasMapView(getContext(),data,node->focusAtlasNode(node,false));
-        LayoutParams canvasSize=new LayoutParams(-1,dp(compact?172:340));
+        android.widget.FrameLayout mapFrame=new android.widget.FrameLayout(getContext());
+        mapFrame.addView(atlasMap,new android.widget.FrameLayout.LayoutParams(-1,-1));
+        atlasCards=new LinearLayout(getContext());
+        atlasCards.setOrientation(VERTICAL);
+        atlasCards.setPadding(dp(6),dp(4),dp(6),dp(5));
+        atlasCards.setBackground(shape(Color.argb(235,25,22,19),GOLD,8));
+        atlasCards.setVisibility(GONE);
+        android.widget.FrameLayout.LayoutParams cardsSize=new android.widget.FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM);
+        cardsSize.setMargins(dp(4),0,dp(4),dp(4));
+        mapFrame.addView(atlasCards,cardsSize);
+        LayoutParams canvasSize=new LayoutParams(-1,dp(compact?220:340));
         canvasSize.topMargin=dp(5);
-        content.addView(atlasMap,canvasSize);
+        content.addView(mapFrame,canvasSize);
         atlasActions=horizontal();
         addRow(content,atlasActions);
         addRow(content,label("白／黃／紅點是地圖階級分組。資料來源  PoEDB",12,MUTED,false));
@@ -1731,6 +1746,55 @@ final class ReaderView extends LinearLayout {
     private void showAtlasPrompt() {
         atlasSelection.setText("點地圖查看 · 雙指縮放 · 拖動平移");
         atlasActions.removeAllViews();
+        if (atlasCards!=null) atlasCards.setVisibility(GONE);
+    }
+
+    /** Card window over the map: small art, Chinese name and stack size; tap a card to look it up. */
+    private void showMapCards(AtlasData.Node node) {
+        if (atlasCards==null) return;
+        atlasCards.removeAllViews();
+        DivinationDrops drops=divinationDrops;
+        List<DivinationDrops.Card> cards=drops==null?new ArrayList<>():drops.forMap(node.name,node.slug);
+        LinearLayout head=horizontal();
+        head.addView(label(cards.isEmpty()?node.name+" · 沒有專屬命運卡資料":node.name+" · 命運卡 "+cards.size()+" 種",12,GOLD,true),
+            new LayoutParams(0,-2,1));
+        TextView close=label("  ✕  ",14,MUTED,true);
+        close.setOnClickListener(view->atlasCards.setVisibility(GONE));
+        head.addView(close);
+        atlasCards.addView(head);
+        if (!cards.isEmpty()) {
+            HorizontalScrollView strip=new HorizontalScrollView(getContext());
+            strip.setHorizontalScrollBarEnabled(false);
+            LinearLayout row=horizontal();
+            strip.addView(row);
+            int width=dp(68);
+            for (DivinationDrops.Card card:cards) {
+                LinearLayout cell=new LinearLayout(getContext());
+                cell.setOrientation(VERTICAL);
+                cell.setGravity(Gravity.CENTER_HORIZONTAL);
+                cell.setPadding(dp(2),dp(2),dp(2),dp(2));
+                ImageView art=new ImageView(getContext());
+                art.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                art.setBackground(shape(PANEL,LINE,4));
+                art.setContentDescription(card.name());
+                if (!card.art.isEmpty()) CardArt.load(art,card.art,width*2);
+                cell.addView(art,new LayoutParams(width,dp(46)));
+                TextView name=label(card.name(),11,INK,false);
+                name.setGravity(Gravity.CENTER_HORIZONTAL);
+                name.setMaxLines(2);
+                name.setEllipsize(TextUtils.TruncateAt.END);
+                cell.addView(name,new LayoutParams(width,-2));
+                TextView stack=label("×"+card.stack,10,MUTED,false);
+                stack.setGravity(Gravity.CENTER_HORIZONTAL);
+                cell.addView(stack,new LayoutParams(width,-2));
+                cell.setOnClickListener(view->find(card.name()));
+                LayoutParams cellSize=new LayoutParams(-2,-2);
+                cellSize.setMarginEnd(dp(4));
+                row.addView(cell,cellSize);
+            }
+            atlasCards.addView(strip);
+        }
+        atlasCards.setVisibility(VISIBLE);
     }
 
     private void searchAtlas(String term) {
@@ -1749,6 +1813,7 @@ final class ReaderView extends LinearLayout {
         atlasMap.select(node,zoom);
         atlasSelection.setText(node.name+" · "+node.subtitle());
         atlasActions.removeAllViews();
+        showMapCards(node);
         Runnable parent=atlasBack;
         atlasActions.addView(action("地圖條目",()->open(node.slug,()->openAtlas(parent,node.slug))),
             new LayoutParams(dp(84),dp(36)));
@@ -1756,6 +1821,7 @@ final class ReaderView extends LinearLayout {
 
     private void open(String slug, Runnable parent) {
         if (PlayerTerms.FIRE_CLUSTER.equals(slug)) {showFireCluster(parent);return;}
+        if (slug.startsWith(ClusterEnchants.PREFIX)) {showClusterEnchant(slug,parent);return;}
         if (slug.startsWith(PlayerTerms.CLUSTER_PREFIX)) {openCluster(slug,parent);return;}
         if (PlayerTerms.ATLAS.equals(slug) || PlayerTerms.ATLAS.equals(Poedb.slugFromLink(slug,Poedb.ROOT))) {
             openAtlas(parent,null);
@@ -1788,6 +1854,51 @@ final class ReaderView extends LinearLayout {
                 });
             }
         });
+    }
+
+    /** Offline tables of the reader tab (io thread): cluster enchants, map divination cards. */
+    private void loadReaderTables() {
+        try {
+            if (ClusterEnchants.get()==null) ClusterEnchants.install(new ClusterEnchants(getContext().getAssets().open("itemdb/cluster-enchants.tsv")));
+        } catch (java.io.IOException ignored) {}
+        try {
+            if (divinationDrops==null) divinationDrops=new DivinationDrops(getContext().getAssets().open("itemdb/divination-drops.tsv"));
+        } catch (java.io.IOException ignored) {}
+    }
+
+    /** Local page for one cluster enchant: bonus, passive count and the notables it can roll. */
+    private void showClusterEnchant(String slug,Runnable parent) {
+        ClusterEnchants table=ClusterEnchants.get();
+        ClusterEnchants.Enchant enchant=table==null?null:table.bySlug(slug);
+        if (enchant==null) {failure("星團資料尚未載入，請再點一次。",()->showClusterEnchant(slug,parent),parent);return;}
+        endInput();
+        resetRequest();
+        clear();
+        Runnable self=()->showClusterEnchant(slug,parent);
+        detailBar(parent,enchant.entry(""));
+        addRow(content,label(enchant.sizeName()+" · "+enchant.bonus(),19,INK,true));
+        addRow(content,label(enchant.zh+"\n附加天賦 "+enchant.passives+" 個",13,MUTED,false));
+        if (!enchant.notables.isEmpty()) {
+            int total=0;
+            for (ClusterEnchants.Notable n:enchant.notables) total+=n.weight;
+            addRow(content,label("可出的大天賦（越上面越常見，點了查編年史）",13,GOLD,true));
+            for (ClusterEnchants.Notable n:enchant.notables) {
+                String chance=Math.max(1,Math.round(n.weight*100f/total))+"%";
+                String need=n.level>1?" · 物等 ≥"+n.level:"";
+                LinearLayout row=new LinearLayout(getContext());
+                row.setOrientation(VERTICAL);
+                row.setPadding(dp(10),dp(6),dp(9),dp(6));
+                row.setBackground(shape(PANEL,LINE,8));
+                row.addView(label(n.zh+"   "+chance,15,INK,true));
+                row.addView(label(n.en+need,12,MUTED,false));
+                row.setOnClickListener(view->find(n.zh));
+                addRow(content,row);
+            }
+        }
+        String page=enchant.size+"_Cluster_Jewel";
+        addRow(content,action(enchant.size.equals("Large")?"巨型星團全部詞綴 · PoEDB":enchant.size.equals("Medium")?"中型星團全部詞綴 · PoEDB":"小型星團全部詞綴 · PoEDB",
+            ()->open(page,self)));
+        addRow(content,label("資料來源：Path of Building 星團資料、流亡鑑價 3.30 中文詞綴。機率是同附魔大天賦間的相對權重。",11,MUTED,false));
     }
 
     /** "cluster:Large_Cluster_Jewel:召喚": the PoEDB page, opened on the lines for that type. */

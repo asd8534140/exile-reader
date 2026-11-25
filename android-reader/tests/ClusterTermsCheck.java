@@ -1,30 +1,55 @@
 package tw.poepocket.reader;
 
-/** Cluster jewel search: size + type → PoEDB page focused on that type (traditional and simplified input). */
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+/** Cluster jewel search: size + any part of the enchant → that enchant (traditional and simplified input). */
 public final class ClusterTermsCheck {
-    public static void main(String[] args) {
-        expect("巨型星團珠寶 召喚","cluster:Large_Cluster_Jewel:召喚");
-        expect("巨型星团珠宝 召唤","cluster:Large_Cluster_Jewel:召喚");
-        expect("大星團召喚","cluster:Large_Cluster_Jewel:召喚");
-        expect("中型星團 閃電","cluster:Medium_Cluster_Jewel:閃電");
-        expect("小型星团 光环","cluster:Small_Cluster_Jewel:光環");
-        expect("星團 混沌","cluster:Cluster_Jewel:混沌");
-        expect("巨型星團珠寶 火焰",PlayerTerms.FIRE_CLUSTER);
-        String plain=slug("巨型星團珠寶");
-        if (plain!=null) throw new AssertionError("plain size should list pages, got "+plain);
-        String[] words=PlayerTerms.clusterWords("召喚");
-        if (!java.util.Arrays.asList(words).contains("召喚物")) throw new AssertionError("words");
-        System.out.println("PASS: cluster size/type search");
+    public static void main(String[] args) throws Exception {
+        ClusterEnchants.install(new ClusterEnchants(Files.newInputStream(Path.of("android-reader/assets/itemdb/cluster-enchants.tsv"))));
+        first("中型 /召喚","Medium:affliction_minion_life");
+        first("中型/召唤","Medium:affliction_minion_life");
+        first("中型星團召喚物生命","Medium:affliction_minion_life");
+        expectAll("中型 召喚",2);
+        first("巨型星團珠寶 召喚","Large:affliction_minion_damage");
+        first("大星團 冰冷","Large:affliction_cold_damage");
+        first("小型 火抗","Small:affliction_fire_resistance");
+        first("中型 圖騰","Medium:affliction_totem_damage");
+        first("巨型 火焰","Large:affliction_fire_damage");
+        none("中型");
+        none("大 火");
+        ClusterEnchants.Enchant life=ClusterEnchants.get().bySlug(ClusterEnchants.PREFIX+"Medium:affliction_minion_life");
+        if (life==null || life.notables.isEmpty() || !life.bonus().contains("召喚物")) throw new AssertionError("enchant data");
+        System.out.println("  ok  中型召喚物生命: "+life.bonus()+" · 大天賦 "+life.notables.get(0).zh+"…（"+life.notables.size()+"）");
+        if (!PlayerTerms.resolve("中型 召喚").slug.equals(life.slug())) throw new AssertionError("resolve");
+        DivinationDrops drops=new DivinationDrops(Files.newInputStream(Path.of("android-reader/assets/itemdb/divination-drops.tsv")));
+        List<DivinationDrops.Card> grave=drops.forMap("墮影墓場","Graveyard_Map");
+        StringBuilder names=new StringBuilder();
+        for (DivinationDrops.Card c:grave) names.append(c.name()).append(' ');
+        if (grave.size()!=4 || !names.toString().contains("智慧啟蒙")) throw new AssertionError("Graveyard cards: "+names);
+        if (drops.forMap("破碎堡礁",null).isEmpty()) throw new AssertionError("Coral Ruins cards");
+        for (DivinationDrops.Card c:grave) if (!DivinationDrops.allowedArt(c.art)) throw new AssertionError("art host "+c.art);
+        System.out.println("  ok  墮影墓場 → "+names.toString().trim());
+        System.out.println("PASS: cluster size/enchant search, map divination cards");
     }
 
-    private static String slug(String query) {
-        Poedb.Entry entry=PlayerTerms.resolve(query);
-        return entry==null?null:entry.slug;
+    private static void first(String query,String wanted) {
+        List<Poedb.Entry> found=PlayerTerms.enchants(query);
+        String got=found.isEmpty()?null:found.get(0).slug;
+        if (!(ClusterEnchants.PREFIX+wanted).equals(got)) throw new AssertionError(query+" → "+got+" (wanted "+wanted+")");
+        System.out.println("  ok  "+query+" → "+found.get(0).name);
     }
 
-    private static void expect(String query,String wanted) {
-        String got=slug(query);
-        if (!wanted.equals(got)) throw new AssertionError(query+" → "+got+" (wanted "+wanted+")");
-        System.out.println("  ok  "+query+" → "+got);
+    private static void expectAll(String query,int count) {
+        List<Poedb.Entry> found=PlayerTerms.enchants(query);
+        if (found.size()!=count) throw new AssertionError(query+" → "+found.size()+" results");
+        System.out.println("  ok  "+query+" → "+found.size()+" 種");
+    }
+
+    private static void none(String query) {
+        List<Poedb.Entry> found=PlayerTerms.enchants(query);
+        if (!found.isEmpty()) throw new AssertionError(query+" should not match, got "+found.get(0).name);
+        System.out.println("  ok  "+query+" → 不當成星團搜尋");
     }
 }

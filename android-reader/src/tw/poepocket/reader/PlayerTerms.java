@@ -80,7 +80,19 @@ final class PlayerTerms {
             .replace('团','團').replace('赋','賦').replace('舆','輿').replace('烁','爍');
         if (value.matches("輿圖|異界輿圖|atlas|atlasmap|atlasofworlds|輿圖地圖分佈")
             || value.matches(".*(?:地圖分[布佈]|地圖位置|地圖在哪|輿圖分[布佈]|輿圖位置|地圖座標).*")) return TOPICS[0];
+        java.util.List<Poedb.Entry> enchants=enchants(query);
+        if (!enchants.isEmpty()) return enchants.get(0);
         if (value.matches(".*(?:火焰.*星團|星團.*火焰|firecluster|12天(?:賦)?火).*")) return TOPICS[1];
         return cluster(value);
+    }
+
+    /** Every cluster enchant the query can mean ("中型 召喚" → 召喚物生命, 召喚物傷害（捷）). */
+    static java.util.List<Poedb.Entry> enchants(String query) {
+        ClusterEnchants table=ClusterEnchants.get();
+        java.util.List<Poedb.Entry> out=new java.util.ArrayList<>();
+        if (table==null) return out;
+        // Query and enchant text are folded the same way (simplified on the phone), so no re-mapping here.
+        for (ClusterEnchants.Enchant e:table.find(Poedb.norm(query))) out.add(e.entry(query));
+        return out;
     }
 }
