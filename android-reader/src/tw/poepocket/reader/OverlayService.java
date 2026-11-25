@@ -1133,7 +1133,8 @@ public final class OverlayService extends Service {
                         saveGeometry();
                     } else {
                         view.performClick();
-                        expand(true);
+                        // Resume the page; with the toolbar hidden there is no ^ button, so the tap keeps opening the feature menu.
+                        if (petSettings.toolbar()) expand(true); else showPetMenu();
                     }
                     return true;
                 case MotionEvent.ACTION_CANCEL:
