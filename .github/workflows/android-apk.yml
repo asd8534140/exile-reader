@@ -62,12 +62,22 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Path of Building calculator package (PoB Community, MIT, pinned commit)
+        run: |
+          git init -q "$RUNNER_TEMP/pob" && cd "$RUNNER_TEMP/pob"
+          git remote add origin https://github.com/PathOfBuildingCommunity/PathOfBuilding
+          git sparse-checkout set src runtime
+          git fetch -q --depth 1 --filter=blob:none origin 5606cc64fa9f15694e69001a52b90aa968d01a86
+          git checkout -q FETCH_HEAD
+          cd "$GITHUB_WORKSPACE" && android-reader/tools/pack_pob.sh "$RUNNER_TEMP/pob" android-reader/assets/pob/pob.zip
+
       - name: Offline checks (upstream tests, bundle, golden queries, JVM)
         run: |
           (cd upstream && npm ci --ignore-scripts --no-audit --no-fund --workspace=poe1 --workspace=core)
           tools=$RUNNER_TEMP/tools; mkdir -p "$tools"
           curl -fsSL -o "$tools/json.jar" https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar
           curl -fsSL -o "$tools/jsoup.jar" https://repo.maven.apache.org/maven2/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+          curl -fsSL -o "$tools/luaj.jar" https://repo.maven.apache.org/maven2/org/luaj/luaj-jse/3.0.1/luaj-jse-3.0.1.jar
           curl -fsSL -o "$tools/ort.aar" https://repo.maven.apache.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.20.0/onnxruntime-android-1.20.0.aar
           unzip -p "$tools/ort.aar" classes.jar > "$tools/ort.jar"
           sdkm=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
@@ -79,7 +89,8 @@ jobs:
                   if e.filename.endswith('.class') and not e.filename.startswith(('java/', 'javax/', 'org/w3c/', 'org/xml/sax/')):
                       o.writestr(e, s.read(e))
           PY
-          UPSTREAM="$PWD/upstream" TOOLS="$tools" SKIP_BROWSER=1 android-reader/tools/run-checks.sh
+          mkdir -p "$RUNNER_TEMP/pobpack" && unzip -q android-reader/assets/pob/pob.zip -d "$RUNNER_TEMP/pobpack"
+          UPSTREAM="$PWD/upstream" TOOLS="$tools" POB_PACK="$RUNNER_TEMP/pobpack" SKIP_BROWSER=1 android-reader/tools/run-checks.sh
 
       - name: Signing key (optional secrets)
         env:
@@ -103,7 +114,7 @@ jobs:
           gradle --no-daemon "$task"
           apk=$(find build/outputs/apk -name '*.apk' | head -1)
           mkdir -p "$RUNNER_TEMP/out"
-          cp "$apk" "$RUNNER_TEMP/out/POE-Reader-Float-v1.23.0-$VARIANT-ci.apk"
+          cp "$apk" "$RUNNER_TEMP/out/POE-Reader-Float-v1.24.0-$VARIANT-ci.apk"
           sha256sum "$RUNNER_TEMP/out/"*.apk
           ls -la "$RUNNER_TEMP/out"
 
@@ -129,6 +140,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: POE-Reader-Float-v1.23.0-apk
+          name: POE-Reader-Float-v1.24.0-apk
           path: ${{ runner.temp }}/out/*.apk
           retention-days: 30

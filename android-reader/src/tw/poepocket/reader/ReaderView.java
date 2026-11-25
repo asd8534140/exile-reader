@@ -805,6 +805,11 @@ final class ReaderView extends LinearLayout {
         PobView(String code,PobCode.Build build,StashAppraiser.Index names,TradeFinder.Items uniques,PassiveTable tree,String title) {
             this.code=code;this.build=build;this.names=names;this.uniques=uniques;this.tree=tree;this.title=title;
         }
+        /** 傷害 tab (PobCalcService): last result, the toggles' values, progress. */
+        org.json.JSONObject outputs, config;
+        String mainSkill="", status, error;
+        boolean running;
+        String xml;
     }
 
     private String className(String english) {
@@ -841,21 +846,176 @@ final class ReaderView extends LinearLayout {
             self.run();
         }),new LayoutParams(-2,dp(38)));
         addRow(content,head);
-        String[] names={"天賦","技能","裝備","筆記"};
+        String[] names={"傷害","天賦","技能","裝備","筆記"};
         LinearLayout tabs=horizontal();
         for (int i=0;i<names.length;i++) {
             int index=i;
             Button b=action(names[i],()->renderPob(v,index,spec,skillSet,itemSet));
             b.setBackground(shape(PANEL,i==tab?GOLD:LINE,7));
+            b.setPadding(0,0,0,0);
             LayoutParams p=new LayoutParams(0,dp(38),1);
-            p.setMarginEnd(dp(4));
+            p.setMarginEnd(dp(3));
             tabs.addView(b,p);
         }
         addRow(content,tabs);
-        if (tab==0) pobTree(v,spec,skillSet,itemSet);
-        else if (tab==1) pobSkills(v,spec,skillSet,itemSet);
-        else if (tab==2) pobItems(v,spec,skillSet,itemSet,self);
+        shownPob=v;shownPobTab=tab;pobRedraw=self;
+        if (tab==0) pobDamage(v);
+        else if (tab==1) pobTree(v,spec,skillSet,itemSet);
+        else if (tab==2) pobSkills(v,spec,skillSet,itemSet);
+        else if (tab==3) pobItems(v,spec,skillSet,itemSet,self);
         else pobNotes(v);
+    }
+
+    // ---------------------------------------------------------------- 傷害（Path of Building 計算）
+
+    private PobView shownPob;
+    private int shownPobTab;
+    private Runnable pobRedraw;
+    private android.os.Messenger pobService;
+    private boolean pobBinding;
+    private final List<android.os.Message> pobQueue=new ArrayList<>();
+    private final android.os.Messenger pobReplies=new android.os.Messenger(new android.os.Handler(android.os.Looper.getMainLooper(),this::pobReply));
+    /** The PobView each request belongs to (replies come back in order). */
+    private final java.util.ArrayDeque<PobView> pobWaiting=new java.util.ArrayDeque<>();
+    private final android.content.ServiceConnection pobConnection=new android.content.ServiceConnection() {
+        @Override public void onServiceConnected(android.content.ComponentName name,android.os.IBinder binder) {
+            pobService=new android.os.Messenger(binder);
+            pobBinding=false;
+            for (android.os.Message m:pobQueue) try {pobService.send(m);} catch (android.os.RemoteException ignored) {}
+            pobQueue.clear();
+        }
+        @Override public void onServiceDisconnected(android.content.ComponentName name) {
+            pobService=null;
+            for (PobView v:pobWaiting) {v.running=false;v.error="計算程式停止了（可能記憶體不足），請再試一次";}
+            pobWaiting.clear();
+            if (pobRedraw!=null && shownPobTab==0) pobRedraw.run();
+        }
+    };
+
+    /** Asks the calculator process; {@code change} = Config vars to set (may be empty). */
+    private void pobCalc(PobView v,org.json.JSONObject change) {
+        if (v.xml==null) {
+            try {v.xml=PobCode.xml(v.code);} catch (java.io.IOException bad) {v.error=bad.getMessage();return;}
+        }
+        android.os.Message m=android.os.Message.obtain(null,PobCalcService.CALC);
+        android.os.Bundle data=new android.os.Bundle();
+        data.putString("xml",v.xml);
+        data.putString("config",change.toString());
+        m.setData(data);
+        m.replyTo=pobReplies;
+        v.running=true;
+        v.error=null;
+        pobWaiting.add(v);
+        if (pobService!=null) {
+            try {pobService.send(m);return;} catch (android.os.RemoteException dead) {pobService=null;}
+        }
+        pobQueue.add(m);
+        if (!pobBinding) {
+            pobBinding=getContext().bindService(new Intent(getContext(),PobCalcService.class),pobConnection,Context.BIND_AUTO_CREATE);
+            if (!pobBinding) {v.running=false;v.error="無法啟動計算程式";pobWaiting.remove(v);}
+        }
+    }
+
+    private boolean pobReply(android.os.Message m) {
+        PobView v=pobWaiting.peek();
+        if (v==null) return true;
+        android.os.Bundle data=m.getData();
+        if (m.what==PobCalcService.STATUS) v.status=data.getString("status");
+        else if (m.what==PobCalcService.RESULT) {
+            pobWaiting.poll();
+            v.running=false;
+            v.status=null;
+            if (data.getBoolean("ok")) {
+                try {
+                    v.outputs=new org.json.JSONObject(data.getString("outputs","{}"));
+                    v.config=new org.json.JSONObject(data.getString("config","{}"));
+                } catch (Exception bad) {v.error="結果格式錯誤";}
+                v.mainSkill=data.getString("main","");
+            } else v.error=data.getString("error","計算失敗");
+        }
+        if (!disposed && v==shownPob && shownPobTab==0 && pobRedraw!=null) pobRedraw.run();
+        return true;
+    }
+
+    private static String number(double value) {
+        if (Math.abs(value)>=1_000_000) return String.format(java.util.Locale.ROOT,"%.2fM",value/1_000_000);
+        if (Math.abs(value)>=10_000) return String.format(java.util.Locale.ROOT,"%,.0f",value);
+        if (value==Math.rint(value)) return String.format(java.util.Locale.ROOT,"%.0f",value);
+        return String.format(java.util.Locale.ROOT,"%.2f",value);
+    }
+
+    private void pobDamage(PobView v) {
+        if (v.outputs==null && !v.running && v.error==null) pobCalc(v,new org.json.JSONObject());
+        if (v.running) addRow(content,label(v.status==null?"Path of Building 計算中…":v.status,14,GOLD,false));
+        if (v.error!=null) {
+            addRow(content,label(v.error,14,WARN,false));
+            addRow(content,action("再算一次",()->{v.error=null;pobCalc(v,new org.json.JSONObject());pobRedraw.run();}));
+        }
+        if (v.outputs==null) {
+            addRow(content,label("用 Path of Building 官方的計算程式在手機上算（第一次要準備約 1 分鐘，之後切換狀態約 1 秒）。",12,MUTED,false));
+            return;
+        }
+        String skill=v.mainSkill.isEmpty()?v.build.mainSkill:v.mainSkill;
+        addRow(content,label((skill.isEmpty()?"":zhName(v.names,skill).replaceAll("（.*）$","")+" · ")+"總 DPS "+number(v.outputs.optDouble("CombinedDPS",0)),18,GOLD,true));
+        LinearLayout grid=null;
+        int inRow=0;
+        for (String[] o:PobLua.OUTPUTS) {
+            if (o[0].equals("CombinedDPS") || !v.outputs.has(o[0])) continue;
+            double value=v.outputs.optDouble(o[0],0);
+            if (value==0 && !o[0].endsWith("Resist")) continue;
+            if (grid==null || inRow==2) {grid=horizontal();addRow(content,grid);inRow=0;}
+            TextView cell=label(o[1]+"  "+number(value),13,INK,false);
+            grid.addView(cell,new LayoutParams(0,-2,1));
+            inRow++;
+        }
+        // enemy type
+        addRow(content,label("敵人",14,GOLD,true));
+        String boss=v.config==null?"":v.config.optString("enemyIsBoss","");
+        LinearLayout bosses=horizontal();
+        for (String[] b:PobLua.BOSS) {
+            Button pick=action(b[1],()->{
+                if (v.running) return;
+                try {pobCalc(v,new org.json.JSONObject().put("enemyIsBoss",b[0]));} catch (Exception ignored) {}
+                pobRedraw.run();
+            });
+            pick.setPadding(0,0,0,0);
+            pick.setBackground(shape(b[0].equals(boss)?GOLD:PANEL,LINE,7));
+            pick.setTextColor(b[0].equals(boss)?BG:GOLD);
+            LayoutParams p=new LayoutParams(0,dp(36),1);
+            p.setMarginEnd(dp(3));
+            bosses.addView(pick,p);
+        }
+        addRow(content,bosses);
+        addRow(content,label("狀態（勾選後重算；感電以 30% 計）",14,GOLD,true));
+        LinearLayout row=null;
+        int n=0;
+        for (String[] t:PobLua.TOGGLES) {
+            if (row==null || n%2==0) {row=horizontal();addRow(content,row);}
+            android.widget.CheckBox box=new android.widget.CheckBox(getContext());
+            box.setText(t[1]);
+            box.setTextColor(INK);
+            box.setTextSize(13);
+            box.setChecked(v.config!=null && v.config.optBoolean(t[0],false));
+            box.setEnabled(!v.running);
+            box.setOnCheckedChangeListener((view,on)->{
+                try {
+                    org.json.JSONObject change=new org.json.JSONObject().put(t[0],on);
+                    if (t[0].equals("conditionEnemyShocked")) change.put("conditionShockEffect",on?30:0);
+                    pobCalc(v,change);
+                } catch (Exception ignored) {}
+                pobRedraw.run();
+            });
+            row.addView(box,new LayoutParams(0,-2,1));
+            n++;
+        }
+        addRow(content,label("計算：Path of Building Community（MIT），與電腦版同一套程式；角色本身在 PoB 設定的狀態會先帶入。",11,MUTED,false));
+    }
+
+    void disposePob() {
+        if (pobService!=null || pobBinding) {
+            try {getContext().unbindService(pobConnection);} catch (RuntimeException ignored) {}
+            pobService=null;pobBinding=false;
+        }
     }
 
     /** Horizontal chooser for specs / skill sets / item sets. */
@@ -882,7 +1042,7 @@ final class ReaderView extends LinearLayout {
         if (build.specs.isEmpty()) {addRow(content,label("這份 PoB 沒有天賦樹資料。",14,MUTED,false));return;}
         List<String> titles=new ArrayList<>();
         for (PobCode.Spec s:build.specs) titles.add(s.title);
-        chooser(titles,spec,i->renderPob(v,0,i,skillSet,itemSet));
+        chooser(titles,spec,i->renderPob(v,1,i,skillSet,itemSet));
         PobCode.Spec current=build.specs.get(spec);
         PassiveTable.View view=v.tree.view(current,spec>0?build.specs.get(spec-1):null);
         String cls=current.classId>=0 && current.classId<PobCode.CLASSES.length?className(PobCode.CLASSES[current.classId]):"";
@@ -913,7 +1073,7 @@ final class ReaderView extends LinearLayout {
         PobCode.Build build=v.build;
         List<String> titles=new ArrayList<>();
         for (PobCode.Named<PobCode.SkillGroup> s:build.skillSets) titles.add(s.title);
-        chooser(titles,skillSet,i->renderPob(v,1,spec,i,itemSet));
+        chooser(titles,skillSet,i->renderPob(v,2,spec,i,itemSet));
         if (build.skillSets.isEmpty()) {addRow(content,label("沒有技能資料。",14,MUTED,false));return;}
         for (PobCode.SkillGroup group:build.skillSets.get(skillSet).list) {
             boolean main=false;
@@ -934,7 +1094,7 @@ final class ReaderView extends LinearLayout {
         PobCode.Build build=v.build;
         List<String> titles=new ArrayList<>();
         for (PobCode.Named<PobCode.Item> s:build.itemSets) titles.add(s.title);
-        chooser(titles,itemSet,i->renderPob(v,2,spec,skillSet,i));
+        chooser(titles,itemSet,i->renderPob(v,3,spec,skillSet,i));
         if (build.itemSets.isEmpty()) {addRow(content,label("沒有裝備資料。",14,MUTED,false));return;}
         List<TradeFinder.Item> priced=new ArrayList<>();
         for (PobCode.Item item:build.itemSets.get(itemSet).list) {
@@ -3676,6 +3836,7 @@ final class ReaderView extends LinearLayout {
     }
 
     void dispose() {
+        disposePob();
         disposed=true;
         endInput();
         resetRequest();
