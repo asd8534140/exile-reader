@@ -79,6 +79,48 @@ public final class AiSettingsActivity extends Activity {
         removeKey.setOnClickListener(view->{claude.clear();keyState.setText("目前金鑰：未設定");claudeFeedback.setText("已刪除");});
         form.addView(removeKey);
         form.addView(claudeFeedback);
+
+        form.addView(label("編年史：問 AI 俗稱",20,ReaderView.GOLD));
+        form.addView(label("搜尋找不到時，下面會出現「問 AI 這是什麼」。AI 只能從 App 本地資料找到的候選裡挑，你按「是」才會記住。",14,ReaderView.INK));
+        CheckBox autoAsk=new CheckBox(this);
+        autoAsk.setText("找不到時自動問 AI（每次約 NT$0.01，用上面的金鑰）");
+        autoAsk.setTextColor(ReaderView.INK);
+        AliasLearner.load(this);
+        autoAsk.setChecked(AliasLearner.autoAsk(this));
+        autoAsk.setOnCheckedChangeListener((view,on)->AliasLearner.setAutoAsk(this,on));
+        form.addView(autoAsk);
+        form.addView(label("學到的俗稱",17,ReaderView.GOLD));
+        LinearLayout learned=new LinearLayout(this);
+        learned.setOrientation(LinearLayout.VERTICAL);
+        form.addView(learned);
+        showLearned(learned);
+        Button copy=new Button(this);
+        copy.setAllCaps(false);
+        copy.setText("一鍵複製全部（輸入<TAB>slug）");
+        copy.setOnClickListener(view->{
+            android.content.ClipboardManager clipboard=getSystemService(android.content.ClipboardManager.class);
+            if (clipboard!=null) clipboard.setPrimaryClip(android.content.ClipData.newPlainText("俗稱",AliasLearner.exportAll()));
+            android.widget.Toast.makeText(this,"已複製 "+AliasLearner.all().size()+" 條",android.widget.Toast.LENGTH_SHORT).show();
+        });
+        form.addView(copy);
+    }
+
+    private void showLearned(LinearLayout list) {
+        list.removeAllViews();
+        java.util.List<String[]> rows=AliasLearner.all();
+        if (rows.isEmpty()) {list.addView(label("還沒有。搜尋找不到時按「問 AI 這是什麼」，確認後就會記在這裡。",13,ReaderView.MUTED));return;}
+        for (String[] row:rows) {
+            LinearLayout line=new LinearLayout(this);
+            line.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            TextView text=label(row[0]+" → "+row[2]+"（"+row[1]+"）",14,ReaderView.INK);
+            line.addView(text,new LinearLayout.LayoutParams(0,-2,1));
+            Button delete=new Button(this);
+            delete.setAllCaps(false);
+            delete.setText("刪除");
+            delete.setOnClickListener(view->{AliasLearner.forget(this,row[0]);showLearned(list);});
+            line.addView(delete,new LinearLayout.LayoutParams(-2,dp(40)));
+            list.addView(line);
+        }
     }
 
     private EditText field(String hint,int variation,int limit) {

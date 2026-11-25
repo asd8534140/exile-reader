@@ -290,12 +290,45 @@ final class Poedb {
         choices.addAll(BossCatalog.entries());
         choices.addAll(Arrays.asList(AffixCatalog.SHORTCUTS));
         List<Entry> found=prioritizeKnown(rank(choices,query),query);
+        Entry learned=AliasLearner.learned(query);
+        if (learned!=null) {
+            found.removeIf(entry->entry.slug.equals(learned.slug));
+            found.add(0,learned);
+        }
         Entry affix=AffixCatalog.resolve(query);
         if (affix!=null) {
             found.removeIf(entry->entry.slug.equals(affix.slug));
             found.add(0,affix);
         }
         return found;
+    }
+
+    /**
+     * Loose candidates for the AI to choose from when nothing matched: the normal matches first,
+     * then entries sharing the most characters with the query (e.g. 「aa盾」 → every 盾).
+     */
+    static List<Entry> fuzzyCandidates(String query,int limit) {
+        List<Entry> out=new ArrayList<>(localCatalog(query));
+        String wanted=norm(query);
+        java.util.Set<Integer> chars=new java.util.HashSet<>();
+        wanted.codePoints().filter(cp->!Character.isWhitespace(cp)).forEach(chars::add);
+        if (chars.isEmpty()) return out.subList(0,Math.min(limit,out.size()));
+        List<Entry> choices=withAliasTable(ALIASES);
+        choices.addAll(Arrays.asList(SHORTCUTS));
+        choices.addAll(Arrays.asList(AffixCatalog.SHORTCUTS));
+        List<Scored> scored=new ArrayList<>();
+        for (Entry entry:choices) {
+            String hay=entry.searchableName+" "+entry.searchableTags;
+            int hits=0;
+            for (int cp:chars) if (hay.indexOf(new String(Character.toChars(cp)))>=0) hits++;
+            if (hits>0) scored.add(new Scored(entry,hits*100-Math.min(99,entry.name.length())));
+        }
+        scored.sort((a,b)->Integer.compare(b.score,a.score));
+        for (Scored item:scored) {
+            if (out.size()>=limit) break;
+            if (out.stream().noneMatch(e->e.slug.equals(item.entry.slug))) out.add(item.entry);
+        }
+        return out.size()>limit?new ArrayList<>(out.subList(0,limit)):out;
     }
 
     private static List<Entry> prioritizeKnown(List<Entry> found,String query) {

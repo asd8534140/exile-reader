@@ -70,6 +70,28 @@ final class ClaudeVision {
                         .put("data",android.util.Base64.encodeToString(jpeg,android.util.Base64.NO_WRAP))))
                     .put(new JSONObject().put("type","text").put("text",PROMPT)))));
         } catch (org.json.JSONException impossible) {throw new IOException(impossible);}
+        return send(apiKey,model,body,start);
+    }
+
+    /**
+     * Text-only question (no image): used to guess what a player's slang means and to turn a
+     * sentence into a trade search. Same endpoint, key and model choice as the screenshot reader.
+     */
+    static Result ask(String apiKey,String model,String prompt,int maxTokens) throws IOException {
+        long start=android.os.SystemClock.elapsedRealtime();
+        JSONObject body;
+        try {
+            body=new JSONObject()
+                .put("model",model)
+                .put("max_tokens",maxTokens)
+                .put("output_config",new JSONObject().put("effort","low"))
+                .put("thinking",new JSONObject().put("type",model.equals(ClaudeKey.SONNET)?"between_tools":"disabled"))
+                .put("messages",new JSONArray().put(new JSONObject().put("role","user").put("content",prompt)));
+        } catch (org.json.JSONException impossible) {throw new IOException(impossible);}
+        return send(apiKey,model,body,start);
+    }
+
+    private static Result send(String apiKey,String model,JSONObject body,long start) throws IOException {
         HttpURLConnection c=(HttpURLConnection)new URL("https://api.anthropic.com/v1/messages").openConnection();
         c.setConnectTimeout(15000);
         c.setReadTimeout(90000);
@@ -88,7 +110,7 @@ final class ClaudeVision {
         if (status!=200) throw new IOException(describe(status,text));
         try {
             JSONObject reply=new JSONObject(text);
-            if ("refusal".equals(reply.optString("stop_reason"))) throw new IOException("AI 拒絕處理這張圖");
+            if ("refusal".equals(reply.optString("stop_reason"))) throw new IOException("AI 拒絕處理這個請求");
             StringBuilder out=new StringBuilder();
             JSONArray content=reply.optJSONArray("content");
             if (content!=null) for (int i=0;i<content.length();i++) {

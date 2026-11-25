@@ -100,6 +100,10 @@ final class ReaderView extends LinearLayout {
         final int mode;
         Future<?> poedbRequest;
         Poedb.SearchResults found;
+        /** 問 AI 這是什麼: asked once per lookup; result, error or dismissal. */
+        boolean aiAsked, aiDismissed;
+        AliasLearner.Suggestion aiAnswer;
+        String aiError;
         String poedbError;
         LinearLayout panel;
         Button poedbTab;
@@ -119,6 +123,7 @@ final class ReaderView extends LinearLayout {
         this.compact = compact;
         preferences = context.getSharedPreferences("reader", Context.MODE_PRIVATE);
         personal = new PersonalEntries(context);
+        AliasLearner.load(context);
         io.execute(this::loadReaderTables);
         setOrientation(VERTICAL);
         setBackground(shape(BG,LINE,12));
@@ -591,6 +596,7 @@ final class ReaderView extends LinearLayout {
         if (state.found.limited) addRow(panel,label("部分資料分類暫時無法讀取。",13,MUTED,false));
         if (state.local.isEmpty() && state.found.entries.isEmpty()) {
             addRow(panel,label("編年史沒有符合的條目。可試試更短的關鍵字。",15,MUTED,false));
+            aiGuess(state,panel);
         }
         List<Poedb.Entry> online=new ArrayList<>(state.found.entries);
         online.removeIf(entry->state.local.stream().anyMatch(local->local.slug.equals(entry.slug)));
@@ -598,6 +604,68 @@ final class ReaderView extends LinearLayout {
         for (Poedb.Entry entry : online) {
             addRow(panel,entryRow(entry,()->openEntry(entry,back)));
         }
+    }
+
+    /** 「問 AI 這是什麼」 under an empty search: never automatic unless the user turned that on. */
+    private void aiGuess(Lookup state,LinearLayout panel) {
+        Runnable back=()->showLookup(state);
+        if (!state.aiAsked) {
+            Button ask=action("問 AI 這是什麼（Haiku，約 NT$0.01）",()->askAi(state));
+            addRow(panel,ask);
+            if (AliasLearner.autoAsk(getContext()) && new ClaudeKey(getContext()).enabled()) post(()->askAi(state));
+            return;
+        }
+        if (state.aiError!=null) {addRow(panel,label("AI："+state.aiError,13,WARN,false));return;}
+        AliasLearner.Suggestion answer=state.aiAnswer;
+        if (answer==null) {addRow(panel,label("AI 判斷中…",14,MUTED,false));return;}
+        String cost=answer.usage==null?"":String.format(java.util.Locale.ROOT,"（約 NT$%.3f）",ClaudeVision.costTwd(answer.usage));
+        if (answer.slug==null) {addRow(panel,label("AI 也看不出「"+state.term+"」是什麼"+cost,13,MUTED,false));return;}
+        if (state.aiDismissed) {addRow(panel,label("好，不記錄這個猜測。",13,MUTED,false));return;}
+        LinearLayout box=new LinearLayout(getContext());
+        box.setOrientation(VERTICAL);
+        box.setBackground(shape(PANEL,GOLD,8));
+        box.setPadding(dp(9),dp(6),dp(9),dp(8));
+        box.addView(label(state.term+" → "+answer.name+"？",16,INK,true));
+        String why=answer.reason+(answer.extra.isEmpty()?"":"　條件："+answer.extra);
+        if (!why.trim().isEmpty()) box.addView(label(why.trim(),13,MUTED,false));
+        box.addView(label("AI 猜測 · Haiku"+cost,12,MUTED,false));
+        LinearLayout buttons=horizontal();
+        Button yes=action("是，打開",()->{
+            AliasLearner.remember(getContext(),state.term,answer.slug,answer.name);
+            Toast.makeText(getContext(),"已記住：「"+state.term+"」= "+answer.name,Toast.LENGTH_SHORT).show();
+            openEntry(new Poedb.Entry(answer.slug,answer.name,""),back);
+        });
+        yes.setBackground(shape(GOLD,LINE,7));
+        yes.setTextColor(BG);
+        LayoutParams first=new LayoutParams(0,dp(40),1);
+        first.setMarginEnd(dp(6));
+        buttons.addView(yes,first);
+        buttons.addView(action("不是",()->{state.aiDismissed=true;renderLookupTab(state);}),new LayoutParams(0,dp(40),1));
+        LayoutParams gap=new LayoutParams(-1,-2);
+        gap.topMargin=dp(5);
+        box.addView(buttons,gap);
+        addRow(panel,box);
+    }
+
+    private void askAi(Lookup state) {
+        if (state.aiAsked) return;
+        state.aiAsked=true;
+        renderLookupTab(state);
+        Context context=getContext();
+        lookupIo.execute(()->{
+            AliasLearner.Suggestion answer=null;
+            String error=null;
+            try {answer=AliasLearner.ask(context,state.term);}
+            catch (Exception failure) {error=failure.getMessage()==null?failure.getClass().getSimpleName():failure.getMessage();}
+            AliasLearner.Suggestion done=answer;
+            String problem=error;
+            post(()->{
+                if (disposed) return;
+                state.aiAnswer=done;
+                state.aiError=problem;
+                if (lookup==state) renderLookupTab(state);
+            });
+        });
     }
 
     private int searchMode() {
