@@ -200,3 +200,7 @@
 
 ## 工作 F（過濾器小幫手）：只寫規劃
 - 見 FILTER-PLAN.md。NeverSink 過濾器 GitHub 判定為 MIT 授權（可用，需附聲明）；台服過濾器物品名稱要寫繁中還是英文、官網過濾器頁能否在浮窗內使用，都要先請水水在實機確認，所以還沒實作。
+
+## 1.20.1（修正 CI 建置）
+- v1.16.0～v1.20.0 在 GitHub Actions 編譯失敗（沒有產生 APK）：Android 的 org.json 例外是「必須處理」的型別，PoEDB 詞綴解析少處理一個；本機檢查用的 org.json 不同版本所以沒抓到。已修正。
+- run-checks.sh 新增 6b：只用 Android API 編譯一次 App 原始碼，之後同類問題在本機就會失敗。

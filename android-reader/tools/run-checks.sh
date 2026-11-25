@@ -42,6 +42,11 @@ NODE_PATH="$(npm root -g)" run node android-reader/appraiser/test/webview-page.c
 (cd android-reader && NODE_PATH="$(npm root -g)" run node tests/trade-zh.cjs)
 fi
 
+step "6b. Compile app sources against the Android API only (Android's org.json has checked JSONException)"
+mkdir -p "$work/android-classes"
+if javac -nowarn -encoding UTF-8 -proc:none -cp "$TOOLS/android-compile.jar:$TOOLS/jsoup.jar:$TOOLS/ort.jar" -d "$work/android-classes" \
+  $(find android-reader/src -name '*.java') 2>&1 | grep -E 'error:' ; then echo "FAILED: Android API compile"; status=1; else echo "Android API compile OK"; fi
+
 step "7. JVM checks"
 mkdir -p "$work/classes" "$work/dump"
 sed 's/ \&\& item.name.contains("原文待確認")//' android-reader/tests/ItemEvidenceCheck.java > "$work/ItemEvidenceCheck.java"

@@ -540,7 +540,7 @@ final class Poedb {
             org.json.JSONObject data;
             try {
                 data = (org.json.JSONObject) new org.json.JSONTokener(code.substring(at + "new ModsView(".length())).nextValue();
-            } catch (RuntimeException error) {return out;}
+            } catch (Exception error) {return out;}
             org.json.JSONObject gen = data.optJSONObject("gen");
             org.json.JSONObject config = data.optJSONObject("config");
             String prefix = gen == null ? "前綴" : gen.optString("1", "前綴");
