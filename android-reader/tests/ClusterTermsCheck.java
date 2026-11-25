@@ -7,7 +7,8 @@ import java.util.List;
 /** Cluster jewel search: size + any part of the enchant → that enchant (traditional and simplified input). */
 public final class ClusterTermsCheck {
     public static void main(String[] args) throws Exception {
-        ClusterEnchants.install(new ClusterEnchants(Files.newInputStream(Path.of("android-reader/assets/itemdb/cluster-enchants.tsv"))));
+        ClusterEnchants.install(new ClusterEnchants(Files.newInputStream(Path.of("android-reader/assets/itemdb/cluster-enchants.tsv")),
+            Files.newInputStream(Path.of("android-reader/assets/itemdb/cluster-notables.tsv"))));
         first("中型 /召喚","Medium:affliction_minion_life");
         first("中型/召唤","Medium:affliction_minion_life");
         first("中型星團召喚物生命","Medium:affliction_minion_life");
@@ -23,6 +24,16 @@ public final class ClusterTermsCheck {
         if (life==null || life.notables.isEmpty() || !life.bonus().contains("召喚物")) throw new AssertionError("enchant data");
         System.out.println("  ok  中型召喚物生命: "+life.bonus()+" · 大天賦 "+life.notables.get(0).zh+"…（"+life.notables.size()+"）");
         if (!PlayerTerms.resolve("中型 召喚").slug.equals(life.slug())) throw new AssertionError("resolve");
+        ClusterEnchants.Enchant large=ClusterEnchants.get().bySlug(ClusterEnchants.PREFIX+"Large:affliction_minion_damage");
+        ClusterEnchants.Notable slaughter=null;
+        for (ClusterEnchants.Notable n:large.notables) if (n.en.equals("Call to the Slaughter")) slaughter=n;
+        String effect=ClusterEnchants.get().effect(slaughter);
+        if (effect==null || !effect.contains("召喚物")) throw new AssertionError("Call to the Slaughter effect: "+effect);
+        System.out.println("  ok  "+ClusterEnchants.get().passiveName(slaughter)+"（詞綴寫作 "+slaughter.zh+"）: "+effect);
+        int with=0,all=0;
+        for (ClusterEnchants.Enchant e:ClusterEnchants.get().all) for (ClusterEnchants.Notable n:e.notables) {all++;if (ClusterEnchants.get().effect(n)!=null) with++;}
+        if (with*100<all*95) throw new AssertionError("notable effects "+with+"/"+all);
+        System.out.println("  ok  大天賦效果 "+with+"/"+all);
         DivinationDrops drops=new DivinationDrops(Files.newInputStream(Path.of("android-reader/assets/itemdb/divination-drops.tsv")));
         List<DivinationDrops.Card> grave=drops.forMap("墮影墓場","Graveyard_Map");
         StringBuilder names=new StringBuilder();

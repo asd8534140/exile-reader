@@ -1902,7 +1902,12 @@ final class ReaderView extends LinearLayout {
                 row.addView(label(name+"   "+chance+(effect==null?"":"  ▾"),15,INK,true));
                 String sub=n.en+need+(passive!=null && !passive.equals(n.zh)?" · 詞綴寫作「"+n.zh+"」":"");
                 row.addView(label(sub,12,MUTED,false));
-                TextView detail=label(effect==null?"":effect.replace(" / ","\n"),14,GOLD,false);
+                StringBuilder lines=new StringBuilder();
+                if (effect!=null) for (String line:effect.split(" / ")) {
+                    if (line.trim().startsWith("（")) continue; // rule reminder text: keep the row short
+                    lines.append(lines.length()==0?"":"\n").append("· ").append(line.trim());
+                }
+                TextView detail=label(lines.toString(),14,GOLD,false);
                 detail.setPadding(0,dp(4),0,0);
                 detail.setVisibility(GONE);
                 row.addView(detail);
