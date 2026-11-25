@@ -243,6 +243,14 @@ public final class OverlayService extends Service {
                 layout.y=beforeKeyboardY;
                 updateWindow();
             }
+            public void webInput(boolean on) {
+                // The trade page has its own text boxes: keep the window focusable while it is shown.
+                if (typing==on) return;
+                if (on) beforeKeyboardY=layout.y;
+                typing=on;
+                if (!on) {imeVisible=false;layout.y=beforeKeyboardY;}
+                updateWindow();
+            }
         },true);
         bubble=control("流");
         bubble.setTextSize(19);

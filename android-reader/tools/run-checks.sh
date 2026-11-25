@@ -36,6 +36,7 @@ step "6. WebView page in headless Chromium (fake Android bridge)"
 if [[ "${SKIP_BROWSER:-0}" == 1 ]]; then echo "skipped (SKIP_BROWSER=1)"; else
 NODE_PATH="$(npm root -g)" run node android-reader/appraiser/test/webview-page.cjs android-reader/assets/appraiser \
   "$F/quality/body-armour-q20-rare.txt" "$F/en/ring-rare-01.txt" "$F/cmn-Hant/boots-unique-vestigial-01.txt" "$F/cmn-Hant/gem-support-01.txt"
+(cd android-reader && NODE_PATH="$(npm root -g)" run node tests/whisper-hook.cjs)
 fi
 
 step "7. JVM checks"

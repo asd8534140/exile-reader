@@ -46,6 +46,8 @@ final class ReaderView extends LinearLayout {
     interface InputMode {
         void enable(EditText input);
         void disable(EditText input);
+        /** The trade web page needs keyboard focus (overlay window becomes focusable while it is shown). */
+        default void webInput(boolean on) {}
     }
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -209,7 +211,11 @@ final class ReaderView extends LinearLayout {
         addView(handle,params);
     }
 
+    private boolean overlayMaximized;
+    private Runnable maximizeOverlay;
+
     void setMaximized(boolean maximized) {
+        overlayMaximized=maximized;
         if (maximizeButton!=null) {
             maximizeButton.setText(maximized?"❐":"□");
             maximizeButton.setContentDescription(maximized?"還原浮窗":"最大化浮窗");
@@ -222,6 +228,7 @@ final class ReaderView extends LinearLayout {
         grip.setOnTouchListener(drag);
         searchRow.addView(grip,0,new LayoutParams(dp(31),dp(45)));
         maximizeButton=overlayControl("□","最大化浮窗",maximize);
+        maximizeOverlay=maximize;
         searchRow.addView(maximizeButton,new LayoutParams(dp(33),dp(45)));
         searchRow.addView(overlayControl("−","收合浮窗",collapse),new LayoutParams(dp(34),dp(45)));
         searchRow.addView(overlayControl("×","關閉浮窗",close),new LayoutParams(dp(34),dp(45)));
@@ -321,6 +328,7 @@ final class ReaderView extends LinearLayout {
     }
 
     private void clear() {
+        closeTradeWeb();
         closeRangeEditor();
         if (atlas!=null) {
             atlas=null;
@@ -441,6 +449,10 @@ final class ReaderView extends LinearLayout {
         clear();
         searchKeyword="";
         setPriceMode(false);
+        Button trade=action("交易網頁（"+(realm().equals("tw")?"台服":"國際服")+"）",()->openTradeWeb(tradeHome(),this::home));
+        trade.setBackground(shape(GOLD,LINE,7));
+        trade.setTextColor(BG);
+        addRow(content,trade);
         if (compact) return;
         LinearLayout top = horizontal();
         TextView title = label("最近開過",17,INK,true);
@@ -1416,13 +1428,135 @@ final class ReaderView extends LinearLayout {
         Appraisal item=appraisal;
         if (item==null) return;
         String ready=searchResult==null?"":searchResult.optString("webUrl");
-        if (!ready.isEmpty()) {openUrl(ready);return;}
+        Runnable back=this::renderAppraisal;
+        if (!ready.isEmpty()) {openTradeWeb(ready,back);return;}
         try {
             appraiser().search(item.presetId,item.statEdits(),item.filterEdits(),false,(result,error)->{
-                if (error==null && result.optBoolean("ok") && !result.optString("webUrl").isEmpty()) openUrl(result.optString("webUrl"));
+                if (error==null && result.optBoolean("ok") && !result.optString("webUrl").isEmpty()) openTradeWeb(result.optString("webUrl"),back);
                 else Toast.makeText(getContext(),"無法產生交易網址",Toast.LENGTH_SHORT).show();
             });
         } catch (org.json.JSONException ignored) {}
+    }
+
+    // ---- Official trade site inside the panel (台服 pathofexile.tw is Chinese; 國際服 is English) ----
+
+    private static final String[] TRADE_WEB_HOSTS={"pathofexile.tw","www.pathofexile.tw","www.pathofexile.com","pathofexile.com",
+        "challenges.cloudflare.com"};
+    private android.webkit.WebView tradeWeb;
+    private LinearLayout tradeBox;
+    private String tradeWebUrl="";
+
+    static boolean tradeWebHost(String url) {
+        try {
+            android.net.Uri uri=android.net.Uri.parse(url);
+            if (!"https".equals(uri.getScheme())) return false;
+            for (String host:TRADE_WEB_HOSTS) if (host.equals(uri.getHost())) return true;
+        } catch (RuntimeException ignored) {}
+        return false;
+    }
+
+    private String tradeHome() {
+        String league=league().isEmpty()?"Standard":league();
+        return (realm().equals("tw")?"https://pathofexile.tw":"https://www.pathofexile.com")+"/trade/search/"+android.net.Uri.encode(league);
+    }
+
+    /** Copies the whisper (or any text the trade page copies) to the Android clipboard. */
+    private final class TradeBridge {
+        @android.webkit.JavascriptInterface public void copy(String text) {
+            post(()->{
+                if (tradeWeb==null || !tradeWebHost(String.valueOf(tradeWeb.getUrl())) || text==null || text.isEmpty()) return;
+                ClipboardManager clipboard=(ClipboardManager)getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+                if (clipboard!=null) clipboard.setPrimaryClip(ClipData.newPlainText("POE",text));
+                Toast.makeText(getContext(),text.startsWith("@")?"已複製密語，到遊戲聊天貼上":"已複製",Toast.LENGTH_SHORT).show();
+            });
+        }
+    }
+
+    /** Hooks the page's clipboard writes (whisper button) so they reach the Android clipboard. */
+    private static final String COPY_HOOK="(function(){if(window.__poeReaderCopy)return;window.__poeReaderCopy=1;"
+        +"var w=function(t){PoeReader.copy(String(t));return Promise.resolve();};"
+        +"try{if(window.Clipboard)Clipboard.prototype.writeText=w;}catch(e){}"
+        +"try{if(navigator.clipboard)Object.defineProperty(navigator.clipboard,'writeText',{value:w,configurable:true});}catch(e){}"
+        +"document.addEventListener('copy',function(){try{var a=document.activeElement,s='';"
+        +"if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')&&a.selectionEnd>a.selectionStart)s=a.value.substring(a.selectionStart,a.selectionEnd);"
+        +"else if(window.getSelection)s=String(window.getSelection());if(s)PoeReader.copy(s);}catch(e){}},true);})();";
+
+    private android.webkit.WebView tradeWebView() {
+        if (tradeWeb!=null) return tradeWeb;
+        android.webkit.WebView web=new android.webkit.WebView(getContext());
+        android.webkit.WebSettings settings=web.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setUseWideViewPort(true);
+        settings.setLoadWithOverviewMode(true);
+        settings.setBuiltInZoomControls(true);
+        settings.setDisplayZoomControls(false);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setUserAgentString(AppraiserEngine.userAgent(getContext()));
+        android.webkit.CookieManager.getInstance().setAcceptCookie(true);
+        android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(web,true);
+        web.addJavascriptInterface(new TradeBridge(),"PoeReader");
+        web.setWebViewClient(new android.webkit.WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView view,android.webkit.WebResourceRequest request) {
+                String url=request.getUrl().toString();
+                if (tradeWebHost(url)) return false;
+                openExternal(url);        // other sites (login providers etc.) open in the browser
+                return true;
+            }
+            @Override public void onPageFinished(android.webkit.WebView view,String url) {
+                if (tradeWebHost(url)) view.evaluateJavascript(COPY_HOOK,null);
+                android.webkit.CookieManager.getInstance().flush();
+            }
+        });
+        tradeWeb=web;
+        return web;
+    }
+
+    /** Shows the trade site in the panel; 上一頁 returns to {@code parent}. */
+    private void openTradeWeb(String url,Runnable parent) {
+        if (!tradeWebHost(url)) {openUrl(url);return;}
+        endInput();
+        resetRequest();
+        clear();
+        android.webkit.WebView web=tradeWebView();
+        tradeBox=new LinearLayout(getContext());
+        tradeBox.setOrientation(VERTICAL);
+        LinearLayout bar=horizontal();
+        bar.addView(action("上一頁",()->{closeTradeWeb();parent.run();}),new LayoutParams(dp(62),dp(36)));
+        LayoutParams small=new LayoutParams(dp(50),dp(36));
+        small.setMarginStart(dp(3));
+        bar.addView(action("首頁",()->{closeTradeWeb();home();}),small);
+        bar.addView(action("←",()->{if (web.canGoBack()) web.goBack();}),new LayoutParams(dp(40),dp(36)));
+        bar.addView(action("↻",web::reload),new LayoutParams(dp(40),dp(36)));
+        bar.addView(new View(getContext()),new LayoutParams(0,1,1));
+        bar.addView(action("外部瀏覽器",()->openExternal(String.valueOf(web.getUrl()))),new LayoutParams(-2,dp(36)));
+        tradeBox.addView(bar,new LayoutParams(-1,-2));
+        tradeBox.addView(label(realm().equals("tw")?"台服交易站（中文）· 按「密語」會自動複製，到遊戲聊天貼上":"國際服交易站（官方只有英文）· 按 Whisper 會自動複製",11,MUTED,false));
+        if (web.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup)web.getParent()).removeView(web);
+        tradeBox.addView(web,new LayoutParams(-1,0,1));
+        scroll.setVisibility(GONE);
+        addView(tradeBox,indexOfChild(scroll)+1,new LayoutParams(-1,0,1));
+        keyboard.webInput(true);
+        if (maximizeOverlay!=null && !overlayMaximized) maximizeOverlay.run();
+        if (!url.equals(tradeWebUrl) || web.getUrl()==null) {tradeWebUrl=url;web.loadUrl(url);}
+    }
+
+    private void closeTradeWeb() {
+        if (tradeBox==null) return;
+        removeView(tradeBox);
+        tradeBox=null;
+        scroll.setVisibility(VISIBLE);
+        keyboard.webInput(false);
+    }
+
+    private void openExternal(String url) {
+        Intent view=new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url));
+        view.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {getContext().startActivity(view);}
+        catch (android.content.ActivityNotFoundException missing) {
+            Toast.makeText(getContext(),"找不到瀏覽器",Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void openUrl(String url) {
