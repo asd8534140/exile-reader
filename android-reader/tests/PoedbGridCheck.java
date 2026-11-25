@@ -25,10 +25,17 @@ public final class PoedbGridCheck {
         int end=Poedb.tableBlockEnd(rewards,header);
         check(end-header-1==17,"first table has 17 members: "+(end-header-1));
         check(Poedb.headerOf(rewards,header+5)==header,"a body row finds its header");
-        check(Poedb.tableBlockEnd(rewards,end)>end && Poedb.rowAt(rewards,end).header,"second table starts with its own header");
+        int rewardHeaders=0;
+        for (Poedb.Section section:page.sections) {
+            check(section.lines.size()==section.rows.size(),"line/row alignment preserved");
+            for (Poedb.Row row:section.rows)
+                if (row!=null && row.header && row.cells.equals(Poedb.rowAt(rewards,header).cells)) rewardHeaders++;
+        }
+        check(rewardHeaders==1,"only the concise reward table remains: "+rewardHeaders);
+        check(page.sections.stream().flatMap(section->section.lines.stream()).noneMatch(line->line.contains("有蛙味")),"detailed encounter reward removed");
         check(Poedb.tableBlockEnd(rewards,0)==0 || Poedb.rowAt(rewards,0)!=null,"title line is not a table");
         check(Poedb.matrix(rewards,header,end),"short rewards table drawn as a grid");
-        check(!Poedb.repeatsHeader(rewards,header) && Poedb.repeatsHeader(rewards,end),"second table (same columns) folded");
+        check(!Poedb.repeatsHeader(rewards,header),"first reward table retained");
         List<String> head=Poedb.gridCells(Poedb.rowAt(rewards,header),5,true);
         check(head.get(0).isEmpty() && head.get(1).equals("禦防使") && head.get(4).equals("修研使"),"header gets an empty corner: "+head);
         List<String> haku=Poedb.gridCells(Poedb.rowAt(rewards,header+1),5,false);
