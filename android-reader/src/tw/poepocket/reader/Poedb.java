@@ -552,6 +552,22 @@ final class Poedb {
             }
             if (sections.isEmpty()) addSection(sections,area,"條目資料",title);
         }
+        // Betrayal lists the same members twice: concise rewards first, encounter names second.
+        // Only remove the repeated reward matrix on this page; preserve all other tables.
+        if ("Betrayal_league".equalsIgnoreCase(resolved)) {
+            for (Section section : sections) {
+                for (int i=0;i<section.lines.size();) {
+                    Row row=rowAt(section,i);
+                    if (row!=null && row.header
+                            && row.cells.equals(java.util.Arrays.asList("禦防使","傳送使","調停使","修研使"))
+                            && repeatsHeader(section,i)) {
+                        int end=tableBlockEnd(section,i);
+                        section.lines.subList(i,end).clear();
+                        section.rows.subList(i,end).clear();
+                    } else i++;
+                }
+            }
+        }
         if (!mods.isEmpty()) sections = affixSections(mods, sections);
         List<Entry> related = links(area,doc.location(),"",800);
         related.removeIf(entry -> entry.slug.equalsIgnoreCase(resolved));
