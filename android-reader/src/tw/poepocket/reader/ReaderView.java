@@ -66,6 +66,7 @@ final class ReaderView extends LinearLayout {
     private final LinearLayout content;
     private final InputMode keyboard;
     private final Runnable updateSuggestions = this::renderSuggestions;
+    private java.util.function.Consumer<String> craftTargetSearch;
     private Runnable resizeOverlay;
     private int overlayHeight = 55;
     private AtlasData atlas;
@@ -337,6 +338,7 @@ final class ReaderView extends LinearLayout {
 
     private void clear() {
         if (chat!=null) {chat=null;chatList=null;}
+        craftTargetSearch=null;
         query.setHint(searchHint());
         closeTradeWeb();
         closeRangeEditor();
@@ -352,7 +354,8 @@ final class ReaderView extends LinearLayout {
         }
         content.removeAllViews();
         scroll.scrollTo(0,0);
-        syncPanels();
+        // Renderers replace the body in this UI pass. Do not briefly shrink the live overlay.
+        post(this::syncPanels);
     }
 
     private void resetRequest() {
@@ -374,6 +377,10 @@ final class ReaderView extends LinearLayout {
 
     void endInput() {
         if (!editing) return;
+        if (craftTargetSearch!=null) {
+            craftTargetSearch=null;
+            query.setHint(searchHint());
+        }
         editing = false;
         removeCallbacks(updateSuggestions);
         suggestions.removeAllViews();
@@ -386,7 +393,7 @@ final class ReaderView extends LinearLayout {
 
     private void scheduleSuggestions() {
         removeCallbacks(updateSuggestions);
-        if (priceMode) return;
+        if (priceMode || craftTargetSearch!=null) return;
         String text=query.getText().toString().trim();
         if (text.isEmpty() || isArticleLink(text)) {
             suggestions.removeAllViews();
@@ -394,7 +401,7 @@ final class ReaderView extends LinearLayout {
             return;
         }
         postDelayed(updateSuggestions,120);
-        if (text.length()>=2&&atlas==null) {
+        if (text.length()>=2 && atlas==null && TopicCatalog.find(text)==null) {
             Poedb.refreshSuggestionCatalog(()->post(()->{if (editing && !disposed) renderSuggestions();}));
         }
     }
@@ -416,6 +423,13 @@ final class ReaderView extends LinearLayout {
                     });
                 }
                 if (!matches.isEmpty()) scroll.scrollTo(0,0);
+                syncPanels();
+                return;
+            }
+            TopicCatalog.Topic topic=tradeBox==null ? TopicCatalog.find(term) : null;
+            if (topic!=null) {
+                suggestion(topic.title+" · 編年史",()->{endInput(); showChronicle(topic.id,this::home);});
+                scroll.scrollTo(0,0);
                 syncPanels();
                 return;
             }
@@ -1353,14 +1367,25 @@ final class ReaderView extends LinearLayout {
         if (priceMode) {returnToDatabase();return;}
         String term = query.getText().toString().trim();
         if (term.isEmpty()) { beginInput(); return; }
+        if (craftTargetSearch!=null) {
+            java.util.function.Consumer<String> search=craftTargetSearch;
+            craftTargetSearch=null;
+            endInput();
+            search.accept(term);
+            return;
+        }
         if (chat!=null) {sendChat(term);return;}
         if (PobCode.looksLikeCode(term)) {endInput();showPob(term);return;}
         if (PobSources.rawUrl(term)!=null) {endInput();importPob(term);return;}
         if (PobSources.pageHost(term)) {endInput();openTradeWeb(term.trim(),this::startCharacter);return;}
         if (TradeFinder.isFindRequest(term)) {endInput();finderBack=null;finder(term);return;}
         if (ReaderTerms.priceQuestion(term)) {enterPrice();return;}
-        TopicCatalog.Topic topic=TopicCatalog.find(term);   // 「種子」→ 花園（Harvest）: a mechanic, not an item
-        if (topic!=null && !topic.id.equals("ascendancy") && atlas==null && tradeBox==null) {endInput();open(topic.pages.get(0),this::home);return;}
+        TopicCatalog.Topic topic=TopicCatalog.find(term);
+        if (topic!=null && atlas==null && tradeBox==null) {
+            endInput();
+            showChronicle(topic.id,this::home);
+            return;
+        }
         endInput();
         if (atlas!=null) {searchAtlas(term);return;}
         if (tradeBox!=null) {tradeHints(term);return;}
@@ -2870,7 +2895,7 @@ final class ReaderView extends LinearLayout {
 
     private LinearLayout backBar(Runnable parent) {
         LinearLayout bar=horizontal();
-        bar.addView(action("上一頁",parent),new LayoutParams(dp(66),dp(37)));
+        bar.addView(action("上一頁",()->{resetRequest(); parent.run();}),new LayoutParams(dp(66),dp(37)));
         LayoutParams homeSize=new LayoutParams(dp(54),dp(37));
         homeSize.setMarginStart(dp(4));
         bar.addView(action("首頁",this::home),homeSize);
@@ -3091,6 +3116,14 @@ final class ReaderView extends LinearLayout {
     }
 
     private void open(String slug, Runnable parent) {
+        if (slug==null || slug.trim().isEmpty()) {
+            Toast.makeText(getContext(),"這個項目沒有可開啟的條目。",Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (slug.startsWith(ChronicleDirectory.PREFIX)) {
+            showChronicle(slug.substring(ChronicleDirectory.PREFIX.length()),parent);
+            return;
+        }
         if (PlayerTerms.FIRE_CLUSTER.equals(slug)) {showFireCluster(parent);return;}
         if (slug.startsWith(ClusterEnchants.PREFIX)) {showClusterEnchant(slug,parent);return;}
         if (slug.startsWith(PlayerTerms.CLUSTER_PREFIX)) {openCluster(slug,parent);return;}
@@ -3105,6 +3138,17 @@ final class ReaderView extends LinearLayout {
         }
         BossCatalog.Encounter encounter=BossCatalog.encounter(slug);
         if (encounter!=null) {showBossEncounter(encounter,parent);return;}
+        String publicSlug=Poedb.publicSlug(slug);
+        if (publicSlug==null) {
+            Toast.makeText(getContext(),"請使用 PoEDB 台服的公開條目網址。",Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String directory=TopicCatalog.directoryId(publicSlug);
+        if (directory!=null) {showChronicle(directory,parent);return;}
+        openChronicleArticle(publicSlug,null,null,parent);
+    }
+
+    private void openChronicleArticle(String slug,String title,String firstTab,Runnable parent) {
         endInput();
         resetRequest();
         int current = ticket;
@@ -3114,18 +3158,172 @@ final class ReaderView extends LinearLayout {
         pending=io.submit(()->{
             try {
                 Poedb.Page page=Poedb.page(slug);
-                post(()->{if (!disposed && current==ticket) article(page,parent);});
+                post(()->{
+                    if (disposed || current!=ticket) return;
+                    Poedb.Entry topic=title==null?null:new Poedb.Entry(
+                        ChronicleDirectory.PREFIX+(firstTab.equals("獻祭獵譜")?ChronicleDirectory.CRAFTS:ChronicleDirectory.BEASTS), title,"獸園");
+                    article(page,parent,topic,null,null,firstTab);
+                });
             } catch (Exception error) {
                 post(()->{
                     if (!disposed && current==ticket) {
                         String helpful=error instanceof java.net.SocketTimeoutException
                             ? "讀取編年史逾時，請重試。" :
                             error.getMessage()==null?"這個條目暫時無法讀取。":error.getMessage();
-                        failure(helpful,()->open(slug,parent),parent);
+                        failure(helpful,()->openChronicleArticle(slug,title,firstTab,parent),parent);
+                        addRow(content,action("用瀏覽器開啟來源",()->openExternal(Poedb.canonical(slug))));
                     }
                 });
             }
         });
+    }
+
+    private void showChronicle(String id,Runnable parent) {
+        String selected=ChronicleDirectory.CRAFTS.equals(id)?"獻祭獵譜":
+            ChronicleDirectory.BEASTS.equals(id)?"Legendary 獸獵":null;
+        if (selected!=null) {
+            openChronicleArticle("Bestiary_league",
+                ChronicleDirectory.CRAFTS.equals(id)?"野獸工藝 · 獻祭獵譜":"野獸種類與稀有野獸",selected,parent);
+            return;
+        }
+        if (ChronicleDirectory.FULL_ITEMS.equals(id)) {
+            openChronicleArticle("Items",null,null,parent);
+            return;
+        }
+        TopicCatalog.Topic topic=TopicCatalog.byId(id);
+        String title=topic==null?chronicleCategoryTitle(id):topic.title;
+        endInput();
+        resetRequest();
+        clear();
+        Runnable here=()->showChronicle(id,parent);
+        if (title==null) {
+            backBar(parent);
+            addRow(content,label("找不到這個分類。",14,MUTED,false));
+            return;
+        }
+        detailBar(parent,new Poedb.Entry(ChronicleDirectory.PREFIX+id,title,"編年史"));
+        addRow(content,label(title,21,INK,true));
+        switch (id) {
+            case ChronicleDirectory.LAB: showLabyrinth(here); return;
+            case ChronicleDirectory.TIMELESS: showTimeless(here); return;
+            case ChronicleDirectory.REGEX: showMapRegex(); return;
+            case ChronicleDirectory.CRAFTING: showCrafting(here); return;
+        }
+        if (id.equals("bloodline")) {
+            addRow(content,label("點選血裔查看節點效果與原站天賦圖。下方小字為解鎖頭目或遭遇。",13,MUTED,false));
+        }
+        if (id.equals("bestiary")) {
+            addRow(content,label("3.30 起黃色野獸無法捕捉，也不再是配方需求。配方以遊戲與 3.30 公告為準。",13,MUTED,false));
+        }
+        for (ChronicleDirectory.Group group:ChronicleDirectory.groups(id)) {
+            if (!group.name.isEmpty()) addRow(content,label(group.name,14,GOLD,true));
+            for (ChronicleDirectory.Link link:group.links) {
+                addRow(content,entryRow(new Poedb.Entry(link.slug,link.title,link.note),()->open(link.slug,here)));
+            }
+        }
+        if (topic==null && !id.equals("mechanics")) {
+            for (AffixCatalog.Part part:AffixCatalog.PARTS) {
+                if (part.group.equals(title) || (id.equals("accessory") && (part.group.equals("飾品") || part.group.equals("珠寶")))) {
+                    addRow(content,entryRow(new Poedb.Entry(part.slug,part.name,"基底、傳奇與詞綴"),()->open(part.slug,here)));
+                }
+            }
+        }
+        if (id.equals("ascendancy")) addRow(content,action("PoEDB 昇華職業資料",
+            ()->openChronicleArticle("Ascendancy_class",null,null,here)));
+        if (id.equals("bloodline")) addRow(content,action("PoEDB 血裔職業資料",
+            ()->openChronicleArticle("Bloodline_Ascendancy_class",null,null,here)));
+    }
+
+    private String chronicleCategoryTitle(String id) {
+        switch (id) {
+            case "one-hand": return "單手武器";
+            case "two-hand": return "雙手武器";
+            case "armour": return "防具";
+            case "accessory": return "飾品與珠寶";
+            case "mechanics": return "聯盟機制";
+            default: return null;
+        }
+    }
+
+    private void showLabyrinth(Runnable here) {
+        TextView date=label("",15,GOLD,true);
+        Runnable refresh=()->date.setText("路線日期（台灣時間 08:00 重置） "+ChronicleSources.labyrinthDate(java.time.Instant.now()));
+        refresh.run();
+        addRow(content,date);
+        addRow(content,label("在來源頁選一般、殘酷、無情或終極難度，核對發布日期。來源尚未更新時，請等當日路線。",13,MUTED,false));
+        addRow(content,action("開啟當日路線 · PoELab",()->openExternal(ChronicleSources.POELAB)));
+        addRow(content,action("開啟社群備援 · PathOfLab",()->openExternal(ChronicleSources.PATH_OF_LAB)));
+        addRow(content,action("更新日期",refresh));
+        addRow(content,action("試煉與迷宮規則 · PoEDB",
+            ()->openChronicleArticle("The_Lords_Labyrinth",null,null,here)));
+    }
+
+    private void showTimeless(Runnable here) {
+        addRow(content,label("正查可選珠寶種類、歷史人物、編號、插槽及天賦樹版本。想找特定詞綴時，開啟 Seed Finder 做反查。",14,INK,false));
+        addRow(content,action("正查／反查 · TimelessCalc（3.30）",()->openExternal(ChronicleSources.TIMELESS_CALC)));
+        addRow(content,action("舊版樹備援 · Vilsol",()->openExternal(ChronicleSources.VILSOL)));
+        addRow(content,action("珠寶與歷史人物 · PoEDB",()->openChronicleArticle("Timeless_Jewel",null,null,here)));
+        addRow(content,label("可自行在計算器貼上對應的 PoB 分享資料。App 不會自動傳送目前機體。",13,MUTED,false));
+    }
+
+    private void showCrafting(Runnable here) {
+        addRow(content,label("先選基底種類與裝備屬性，再查看可出現的目標詞綴、物等及工藝來源。",14,INK,false));
+        addRow(content,action("選基底與可用詞綴",()->showAffixBrowser(here)));
+        addRow(content,action("工藝台配方",()->open("Crafting_Bench",here)));
+        addRow(content,action("精髓保證詞綴",()->open("Essence",here)));
+        addRow(content,action("園藝工藝",()->open("Horticrafting",here)));
+        addRow(content,action("野獸工藝",()->showChronicle(ChronicleDirectory.CRAFTS,here)));
+        addRow(content,action("化石與共振器",()->open("Fossil",here)));
+    }
+
+    private void showMapRegex() {
+        addRow(content,label("PoE1 "+MapRegex.VERSION+" · 點選詞綴切換保留、排除、略過。語言請選遊戲客戶端使用的文字。",13,MUTED,false));
+        boolean[] english={false};
+        int[] selection=new int[MapRegex.MODS.size()];
+        Button[] mods=new Button[selection.length];
+        Button language=action("語言：繁體中文",()->{});
+        addRow(content,language);
+        LinearLayout rows=new LinearLayout(getContext());
+        rows.setOrientation(VERTICAL);
+        addRow(content,rows);
+        TextView result=label("",14,INK,false);
+        result.setTextIsSelectable(true);
+        Button copy=action("複製 Regex",()->{
+            ClipboardManager clipboard=(ClipboardManager)getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+            if (clipboard!=null) {
+                clipboard.setPrimaryClip(ClipData.newPlainText("PoE1 Map Regex",result.getText()));
+                Toast.makeText(getContext(),"已複製，可貼入倉庫強調物品欄。",Toast.LENGTH_SHORT).show();
+            }
+        });
+        Runnable update=()->{
+            List<String> include=new ArrayList<>(),exclude=new ArrayList<>();
+            for (int i=0;i<selection.length;i++) {
+                MapRegex.Mod mod=MapRegex.MODS.get(i);
+                String phrase=mod.text(english[0]);
+                mods[i].setText((selection[i]==0?"略過":selection[i]==1?"保留":"排除")+"　"+(english[0]?phrase:mod.name));
+                if (selection[i]==1) include.add(phrase);
+                if (selection[i]==2) exclude.add(phrase);
+            }
+            language.setText(english[0]?"語言：English":"語言：繁體中文");
+            try {
+                String pattern=MapRegex.build(include,exclude);
+                copy.setEnabled(!pattern.isEmpty());
+                result.setText(pattern.isEmpty()?"請選至少一個詞綴。":pattern);
+            } catch (IllegalArgumentException error) {
+                copy.setEnabled(false);
+                result.setText(error.getMessage());
+            }
+        };
+        for (int i=0;i<selection.length;i++) {
+            int index=i;
+            mods[i]=action("",()->{selection[index]=(selection[index]+1)%3; update.run();});
+            addRow(rows,mods[i]);
+        }
+        language.setOnClickListener(view->{english[0]=!english[0]; update.run();});
+        addRow(content,result);
+        addRow(content,copy);
+        addRow(content,action("更多詞綴與數值條件 · poe.run",()->openExternal(ChronicleSources.MAP_REGEX)));
+        update.run();
     }
 
     /** Offline tables of the reader tab (io thread): cluster enchants, map divination cards. */
@@ -3414,9 +3612,6 @@ final class ReaderView extends LinearLayout {
 
     private void article(Poedb.Page page, Runnable parent) {article(page,parent,null,null,null);}
 
-    /** Opens the page on the tab whose title starts with {@code tabTitle} (affix pages: 紅王, 藍王…). */
-    private String preferredTab;
-
     // ------------------------------------------------------------------ 詞綴瀏覽
 
     /** Part list (胸甲、頭部…), then attributes, then the PoEDB affix page. */
@@ -3487,7 +3682,7 @@ final class ReaderView extends LinearLayout {
             return;
         }
         String title=kind==null?page:AffixCatalog.title((AffixCatalog.Part)kind[0],(AffixCatalog.Attribute)kind[1])+" 詞綴";
-        Poedb.Entry topic=new Poedb.Entry(page,title,"");
+        Poedb.Entry topic=new Poedb.Entry(page,title,"裝備詞綴");
         endInput();
         resetRequest();
         int current=ticket;
@@ -3499,9 +3694,7 @@ final class ReaderView extends LinearLayout {
                 Poedb.Page loaded=Poedb.page(page);
                 post(()->{
                     if (disposed || current!=ticket) return;
-                    preferredTab=tab.isEmpty()?null:tab;
-                    article(loaded,parent,topic,null,null);
-                    preferredTab=null;
+                    showCraftAffixes(loaded,parent,topic,tab.isEmpty()?null:tab,null);
                 });
             } catch (Exception error) {
                 post(()->{
@@ -3512,10 +3705,26 @@ final class ReaderView extends LinearLayout {
         });
     }
 
+    private void showCraftAffixes(Poedb.Page page,Runnable parent,Poedb.Entry topic,String tab,String target) {
+        article(page,parent,topic,target,target==null?null:new String[]{target},tab);
+        Button search=action(target==null?"在此基底找目標詞綴":"變更目標詞綴",()->{
+            craftTargetSearch=term->showCraftAffixes(page,parent,topic,null,term);
+            query.setHint("輸入目標詞綴文字");
+            query.setText(target==null?"":target);
+            beginInput();
+        });
+        LayoutParams params=new LayoutParams(-1,dp(42));
+        params.topMargin=dp(5);
+        content.addView(search,Math.min(2,content.getChildCount()),params);
+    }
+
     /** With focus words: open the tab with the most matching lines and show only those lines first. */
     private void article(Poedb.Page page, Runnable parent, Poedb.Entry topic, String focusName, String[] focus) {
+        article(page,parent,topic,focusName,focus,null);
+    }
+
+    private void article(Poedb.Page page,Runnable parent,Poedb.Entry topic,String focusName,String[] focus,String initialTab) {
         clear();
-        rowOpener=slug->open(slug,()->article(page,parent,topic,focusName,focus));
         detailBar(parent,topic==null?page.entry:topic);
         String itemText=topic==null?PriceText.fromPage(page.entry.name,page.stats,Poedb.aliasCategory(page.entry.slug)):null;
         if (itemText!=null) {
@@ -3531,6 +3740,12 @@ final class ReaderView extends LinearLayout {
             head.addView(price,new LayoutParams(-2,dp(38)));
             addRow(content,head);
         } else addRow(content,label(topic==null?page.entry.name:topic.name,21,INK,true));
+        if (ChronicleDirectory.bloodline(page.entry.slug)) {
+            addRow(content,action("在 PoEDB 查看天賦圖",()->openExternal(Poedb.canonical(page.entry.slug))));
+        }
+        if ("獻祭獵譜".equals(initialTab)) {
+            addRow(content,label("此處列 PoEDB 配方與具名野獸。通用替代材料及最終需求請核對 3.30 遊戲。",13,MUTED,false));
+        }
         // Sections that only repeat the 目錄 grid (e.g. the 物品 page's own list) are not shown as a tab.
         java.util.Set<String> groupNames=new java.util.HashSet<>();
         for (Poedb.LinkGroup g:page.groups) {groupNames.add(g.title);for (Poedb.Entry e:g.links) groupNames.add(e.name);}
@@ -3551,8 +3766,8 @@ final class ReaderView extends LinearLayout {
             if (focusTab<0) addRow(content,label("這頁沒有找到「"+focusName+"」相關的內容，下面是整頁資料。",13,GOLD,false));
         }
         int openTab=focusTab;
-        if (preferredTab!=null) {
-            for (int i=0;i<shownSections.size();i++) if (shownSections.get(i).title.startsWith(preferredTab)) {openTab=i;break;}
+        if (initialTab!=null) {
+            for (int i=0;i<shownSections.size();i++) if (shownSections.get(i).title.startsWith(initialTab)) {openTab=i;break;}
         }
         if (!page.stats.isEmpty()) {
             LinearLayout info=new LinearLayout(getContext());
@@ -3562,7 +3777,12 @@ final class ReaderView extends LinearLayout {
             for (String stat : page.stats) addRow(info,label(stat,15,INK,false));
             addRow(content,info);
         }
-        Runnable here=()->article(page,parent,topic,focusName,focus);
+        String[] currentTab={initialTab};
+        Runnable here=()->{
+            if (topic!=null && "裝備詞綴".equals(topic.category)) showCraftAffixes(page,parent,topic,currentTab[0],focusName);
+            else article(page,parent,topic,focusName,focus,currentTab[0]);
+        };
+        rowOpener=slug->open(slug,here);
         boolean directory=page.entry.slug.equals("Items");
         if (directory && !page.menu.isEmpty()) {
             addRow(content,label("選單",16,INK,true));
@@ -3586,7 +3806,8 @@ final class ReaderView extends LinearLayout {
                 Poedb.Section section=shownSections.get(i);
                 int selection=i;
                 boolean focused=i==focusTab;
-                Button tab=action(section.title,()->{
+                Button tab=action(ChronicleDirectory.tabLabel(section.title),()->{
+                    currentTab[0]=section.title;
                     selectTab(buttons,selection);
                     if (focused) focusedRows(rows,section,focusName,focus);
                     else sectionRows(rows,section,0);
@@ -3595,7 +3816,12 @@ final class ReaderView extends LinearLayout {
             }
             if (!page.links.isEmpty()) {
                 int selection=buttons.size();
-                buttons.add(action("相關條目",()->{selectTab(buttons,selection);related(rows,page,parent,0);}));
+                if ("相關條目".equals(initialTab)) openTab=selection;
+                buttons.add(action("相關條目",()->{
+                    currentTab[0]="相關條目";
+                    selectTab(buttons,selection);
+                    related(rows,page,here,0);
+                }));
             }
             for(Button tab:buttons) {
                 LayoutParams p=new LayoutParams(-2,dp(39));
@@ -3963,14 +4189,14 @@ final class ReaderView extends LinearLayout {
         addRow(list,action("顯示這頁全部（目前只顯示含「"+name+"」的 "+shown+" 行）",()->sectionRows(list,section,0)));
     }
 
-    private void related(LinearLayout list, Poedb.Page page, Runnable parent, int offset) {
+    private void related(LinearLayout list, Poedb.Page page, Runnable here, int offset) {
         if (offset==0) list.removeAllViews();
         int end=Math.min(offset+55,page.links.size());
         for(int i=offset;i<end;i++) {
             Poedb.Entry entry=page.links.get(i);
-            addRow(list,entryRow(entry,()->open(entry.slug,()->article(page,parent))));
+            addRow(list,entryRow(entry,()->open(entry.slug,here)));
         }
-        if (end<page.links.size()) more(list,()->related(list,page,parent,end));
+        if (end<page.links.size()) more(list,()->related(list,page,here,end));
     }
 
     private void more(LinearLayout list, Runnable show) {
@@ -4069,3 +4295,4 @@ final class ReaderView extends LinearLayout {
         lookupIo.shutdownNow();
     }
 }
+
