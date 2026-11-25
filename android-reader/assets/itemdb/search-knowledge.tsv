@@ -203,3 +203,94 @@ pseudo元抗	pseudo.pseudo_total_elemental_resistance	+#% 元素抗性	2
 總智	pseudo.pseudo_total_intelligence	+# 智慧	2
 力量總和	pseudo.pseudo_total_strength	+# 力量	2
 總力量	pseudo.pseudo_total_strength	+# 力量	2
+最大閃電抗性	explicit.stat_1011760251	#% 最大閃電抗性	name
+召喚物全部最大元素抗性	explicit.stat_10224385	召喚物 #% 全部最大元素抗性	name
+最大魔力	explicit.stat_1050105434	# 最大魔力	name
+全部冰冷技能寶石等級	explicit.stat_1078455967	全部冰冷技能寶石等級 #	name
+保護回復加速	explicit.stat_1130670241	保護回復加速 #%	name
+作用於你的藥劑效果	explicit.stat_114734841	作用於你的藥劑增加 #% 效果	name
+全部閃電技能寶石等級	explicit.stat_1147690586	全部閃電技能寶石等級 #	name
+全部法術技能寶石等級	explicit.stat_124131830	全部法術技能寶石等級 #	name
+弓技能的傷害	explicit.stat_1241625305	增加 #% 弓技能的傷害	name
+最大混沌抗性	explicit.stat_1301765461	#% 最大混沌抗性	name
+物理持續傷害加成	explicit.stat_1314617696	#% 物理持續傷害加成	name
+每個被擊殺的敵人，魔力	explicit.stat_1368271171	每個被擊殺的敵人，獲得 # 魔力	name
+全能力	explicit.stat_1379411836	# 全能力	name
+藥劑魔力恢復率	explicit.stat_1412217137	增加 #% 藥劑魔力恢復率	name
+召喚物全部元素抗性	explicit.stat_1423639565	召喚物有 #% 全部元素抗性	name
+敵人暈眩門檻	explicit.stat_1443060084	減少 #% 敵人暈眩門檻	name
+承受傷害補償為生命	explicit.stat_1444556985	承受 #% 傷害補償為生命	name
+藥劑充能獲取	explicit.stat_1452809865	增加 #% 藥劑充能獲取	name
+全部閃電法術技能寶石等級	explicit.stat_1545858329	全部閃電法術技能寶石等級 #	name
+召喚物所造成的傷害	explicit.stat_1589917703	增加 #% 召喚物所造成的傷害	name
+全部物理法術技能寶石等級	explicit.stat_1600707273	全部物理法術技能寶石等級 #	name
+此物品插槽中冰冷寶石等級	explicit.stat_1645459191	此物品插槽中冰冷寶石等級 #	name
+閃電抗性	explicit.stat_1671376347	#% 閃電抗性	name
+持弓時暴擊加成	explicit.stat_1712221299	持弓時 #% 暴擊加成	name
+召喚物移動速度	explicit.stat_174664100	召喚物增加 #% 移動速度	name
+提前開始充能能量護盾	explicit.stat_1782086450	提前 #% 開始充能能量護盾	name
+召喚物暴擊加成	explicit.stat_1854213750	召喚物 #% 暴擊加成	name
+冰冷持續傷害加成	explicit.stat_1950806024	#% 冰冷持續傷害加成	name
+閃避與能量護盾	explicit.stat_1999113824	增加 #% 閃避與能量護盾	name
+此物品插槽中弓寶石等級	explicit.stat_2027269580	此物品插槽中弓寶石等級 #	name
+使用弓類武器時暴擊率	explicit.stat_2091591880	使用弓類武器時增加 #% 暴擊率	name
+全部召喚物技能寶石等級	explicit.stat_2162097452	全部召喚物技能寶石 # 等級	name
+閃電傷害	explicit.stat_2231156303	增加 #% 閃電傷害	name
+移動速度	explicit.stat_2250533757	增加 #% 移動速度	name
+全部冰冷法術技能寶石等級	explicit.stat_2254480358	全部冰冷法術技能寶石等級 #	name
+能量護盾充能率	explicit.stat_2339757871	增加 #% 能量護盾充能率	name
+護甲與閃避	explicit.stat_2451402625	增加 #% 護甲與閃避	name
+格擋率	explicit.stat_2481353198	增加 #% 格擋率	name
+最大能量護盾	explicit.stat_2482852589	增加 #% 最大能量護盾	name
+暈眩恢復和格擋恢復	explicit.stat_2511217560	增加 #% 暈眩恢復和格擋恢復	name
+敵人暈眩時間	explicit.stat_2517001139	增加 #% 敵人暈眩時間	name
+此物品插槽中混沌寶石等級	explicit.stat_2675603254	此物品插槽中混沌寶石等級 #	name
+此物品插槽中寶石等級	explicit.stat_2843100721	此物品插槽中寶石等級 #	name
+施放速度	explicit.stat_2891184298	增加 #% 施放速度	name
+全部元素抗性	explicit.stat_2901986750	#% 全部元素抗性	name
+混沌抗性	explicit.stat_2923486259	#% 混沌抗性	name
+機率避免元素異常狀態	explicit.stat_3005472710	#% 機率避免元素異常狀態	name
+召喚物攻擊和施放速度	explicit.stat_3091578504	召喚物增加 #% 攻擊和施放速度	name
+召喚物額外物理傷害減免	explicit.stat_3119612865	召喚物有 #% 額外物理傷害減免	name
+冰冷傷害	explicit.stat_3291658075	增加 #% 冰冷傷害	name
+護甲與能量護盾	explicit.stat_3321629045	增加 #% 護甲與能量護盾	name
+每秒生命回復	explicit.stat_3325883026	# 每秒生命回復	name
+火焰抗性	explicit.stat_3372524247	#% 火焰抗性	name
+火焰持續傷害加成	explicit.stat_3382807662	#% 火焰持續傷害加成	name
+此物品插槽中火焰寶石等級	explicit.stat_339179093	此物品插槽中火焰寶石等級 #	name
+護甲、閃避與能量護盾	explicit.stat_3523867985	增加 #% 護甲、閃避與能量護盾	name
+全域暴擊加成	explicit.stat_3556824919	#% 全域暴擊加成	name
+能力值需求	explicit.stat_3639275092	增加 #% 能力值需求	name
+最大冰冷抗性	explicit.stat_3676141501	#% 最大冰冷抗性	name
+壓抑法術傷害率	explicit.stat_3680664274	#% 壓抑法術傷害率	name
+每個被擊殺的敵人，生命	explicit.stat_3695891184	每個被擊殺的敵人，獲得 # 生命	name
+藥劑效果持續時間	explicit.stat_3741323227	增加 #% 藥劑效果持續時間	name
+投射物速度	explicit.stat_3759663284	增加 #% 投射物速度	name
+額外物理傷害減免	explicit.stat_3771516363	#% 額外物理傷害減免	name
+承受的暴擊傷害	explicit.stat_3855016469	減少 #% 承受的暴擊傷害	name
+攻擊技能元素傷害	explicit.stat_387439868	攻擊技能增加 #% 元素傷害	name
+弓攻擊發射個額外箭矢	explicit.stat_3885405204	弓攻擊發射 # 個額外箭矢	name
+物品稀度	explicit.stat_3917489142	增加 #% 物品稀有度	name
+火焰傷害	explicit.stat_3962278098	增加 #% 火焰傷害	name
+持續傷害加成	explicit.stat_3988349707	#% 持續傷害加成	name
+能量護盾	explicit.stat_4015621042	增加 #% 能量護盾	name
+此物品插槽中閃電寶石等級	explicit.stat_4043416969	此物品插槽中閃電寶石等級 #	name
+混沌持續傷害加成	explicit.stat_4055307827	#% 混沌持續傷害加成	name
+最大火焰抗性	explicit.stat_4095671657	#% 最大火焰抗性	name
+冰冷抗性	explicit.stat_4220027924	#% 冰冷抗性	name
+全部混沌法術技能寶石等級	explicit.stat_4226189338	全部混沌法術技能寶石等級 #	name
+全部技能寶石等級	explicit.stat_4283407333	全部技能寶石等級 #	name
+召喚物暴擊率	explicit.stat_491450213	召喚物增加 #% 暴擊率	name
+藥劑生命恢復率	explicit.stat_51994685	增加 #% 藥劑生命恢復率	name
+最大全部抗性	explicit.stat_569299859	#% 最大全部抗性	name
+全域暴擊率	explicit.stat_587431675	增加 #% 全域暴擊率	name
+全部火焰法術技能寶石等級	explicit.stat_591105508	全部火焰法術技能寶石等級 #	name
+全部火焰技能寶石等級	explicit.stat_599749213	全部火焰技能寶石等級 #	name
+全部物理技能寶石等級	explicit.stat_619213329	全部物理技能寶石等級 #	name
+藥劑充能使用	explicit.stat_644456512	增加 #% 藥劑充能使用	name
+全部混沌技能寶石等級	explicit.stat_67169579	全部混沌技能寶石等級 #	name
+攻擊技能持續傷害加成	explicit.stat_693959086	攻擊技能 #% 持續傷害加成	name
+法術暴擊率	explicit.stat_737908626	增加 #% 法術暴擊率	name
+召喚物最大生命	explicit.stat_770672621	召喚物增加 #% 最大生命	name
+每擊中一個敵人，生命	explicit.stat_821021828	每擊中一個敵人，獲得 # 生命	name
+此物品插槽中近戰寶石等級	explicit.stat_829382474	此物品插槽中近戰寶石等級 #	name

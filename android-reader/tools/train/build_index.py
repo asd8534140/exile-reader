@@ -34,7 +34,9 @@ def main():
                 stat_id = cand
                 break
         if lang == "cmn-Hant":
-            zh.setdefault(stat_id, text)
+            # several Chinese variants share one id (e.g. a "no …" form): prefer the one with the # placeholder
+            if stat_id not in zh or ("#" not in zh[stat_id] and "#" in text):
+                zh[stat_id] = text
         else:
             en.setdefault(stat_id, r[4])
         kind.setdefault(stat_id, typ)
