@@ -124,6 +124,7 @@ final class ReaderView extends LinearLayout {
         preferences = context.getSharedPreferences("reader", Context.MODE_PRIVATE);
         personal = new PersonalEntries(context);
         AliasLearner.load(context);
+        LearnedTerms.load(context);
         io.execute(this::loadReaderTables);
         setOrientation(VERTICAL);
         setBackground(shape(BG,LINE,12));
@@ -523,9 +524,18 @@ final class ReaderView extends LinearLayout {
         for (String line:TradeFinder.describe(plan,forRealm)) box.addView(label(line,15,INK,false));
         if (aiNote!=null) box.addView(label(aiNote,12,MUTED,false));
         addRow(content,box);
+        if (plan.question!=null) {
+            // Ambiguous phrase (「三抗30」): ask, don't guess. The search waits for the answer.
+            addRow(content,label(plan.question.text,15,GOLD,true));
+            for (String[] option:plan.question.options) addRow(content,action(option[0],()->finder(option[1])));
+            learnedLink(self);
+            return;
+        }
         if (aiNote==null && !plan.leftover.isEmpty()) {
-            // Typos / slang the local parser did not use: say so instead of silently dropping them.
+            // Typos / slang the local parser did not use: say so, offer corrections and learning, never drop silently.
             addRow(content,label("沒看懂：「"+plan.leftover+"」（沒放進搜尋）",14,GOLD,false));
+            for (String[] fix:TradeFinder.suggestions(plan.leftover,sentence)) addRow(content,action(fix[0],()->finder(fix[1])));
+            for (String word:TradeFinder.leftoverWords(sentence,plan.leftover)) addRow(content,action("教我「"+word+"」是什麼",()->teachWord(word,sentence)));
             addRow(content,action("讓 AI 看整句（Haiku，約 NT$0.01）",()->askFinderAi(sentence)));
         }
         String text=plan.priceOnly()?TradeFinder.priceText(plan):null;
@@ -550,6 +560,51 @@ final class ReaderView extends LinearLayout {
             addRow(content,go);
         }
         addRow(content,label("條件不對？改字再搜一次，或在交易網頁裡直接調整。",12,MUTED,false));
+        learnedLink(self);
+    }
+
+    /** 「已教過的詞」 entry (only when there are any). */
+    private void learnedLink(Runnable back) {
+        int n=LearnedTerms.all().size();
+        if (n>0) addRow(content,action("已教過的詞（"+n+"）",()->learnedTermsPage(back)));
+    }
+
+    /** The player explains a word 幫我找 did not understand: a rarity, an item kind, a stat word or "ignore". */
+    private void teachWord(String word,String sentence) {
+        android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),content);
+        android.view.Menu m=menu.getMenu();
+        List<Runnable> picks=new ArrayList<>();
+        for (String[] r:TradeFinder.RARITIES) {m.add(0,picks.size(),picks.size(),"稀有度："+r[1]);picks.add(()->learn(word,"rarity",r[0],r[1],sentence));}
+        for (String[] k:TradeFinder.CATEGORIES) {m.add(0,picks.size(),picks.size(),"種類："+k[1]);picks.add(()->learn(word,"category",k[0],k[1],sentence));}
+        for (String[] st:TradeFinder.STATS) {m.add(0,picks.size(),picks.size(),"詞綴："+st[1]);picks.add(()->learn(word,"stat",st[0],st[1],sentence));}
+        m.add(0,picks.size(),picks.size(),"沒有意義，忽略");picks.add(()->learn(word,"ignore","","忽略",sentence));
+        menu.setOnMenuItemClickListener(item->{picks.get(item.getItemId()).run();return true;});
+        menu.show();
+    }
+
+    private void learn(String word,String kind,String value,String label,String sentence) {
+        String why=LearnedTerms.add(getContext(),new LearnedTerms.Term(word,kind,value,label));
+        if (why!=null) {Toast.makeText(getContext(),"沒有記下：「"+word+"」"+why,Toast.LENGTH_SHORT).show();return;}
+        Toast.makeText(getContext(),"記住了：「"+word+"」＝"+label,Toast.LENGTH_SHORT).show();
+        finder(sentence);
+    }
+
+    /** Learned words: each can be removed, or all cleared. */
+    private void learnedTermsPage(Runnable back) {
+        clear();
+        backBar(back);
+        addRow(content,label("已教過的詞",19,INK,true));
+        addRow(content,label("只記你自己選的；刪掉就不再套用。內建的詞不會被蓋掉。",12,MUTED,false));
+        for (LearnedTerms.Term t:LearnedTerms.list()) {
+            LinearLayout row=horizontal();
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            String meaning=t.kind.equals("ignore")?"忽略":("rarity".equals(t.kind)?"稀有度 ":"category".equals(t.kind)?"種類 ":"詞綴 ")+t.label;
+            row.addView(label("「"+t.text+"」＝"+meaning,14,INK,false),new LayoutParams(0,-2,1));
+            row.addView(action("刪除",()->{LearnedTerms.remove(getContext(),t.text);learnedTermsPage(back);}),new LayoutParams(dp(70),dp(38)));
+            addRow(content,row);
+        }
+        if (LearnedTerms.all().isEmpty()) addRow(content,label("目前沒有。",14,MUTED,false));
+        else addRow(content,action("全部清除",()->{LearnedTerms.clear(getContext());learnedTermsPage(back);}));
     }
 
     private void switchRealmIfNeeded(String wanted) {
@@ -1302,6 +1357,8 @@ final class ReaderView extends LinearLayout {
         if (PobSources.pageHost(term)) {endInput();openTradeWeb(term.trim(),this::startCharacter);return;}
         if (TradeFinder.isFindRequest(term)) {endInput();finderBack=null;finder(term);return;}
         if (ReaderTerms.priceQuestion(term)) {enterPrice();return;}
+        TopicCatalog.Topic topic=TopicCatalog.find(term);   // 「種子」→ 花園（Harvest）: a mechanic, not an item
+        if (topic!=null && !topic.id.equals("ascendancy") && atlas==null && tradeBox==null) {endInput();open(topic.pages.get(0),this::home);return;}
         endInput();
         if (atlas!=null) {searchAtlas(term);return;}
         if (tradeBox!=null) {tradeHints(term);return;}

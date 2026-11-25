@@ -84,6 +84,39 @@ final class TradeFinderCheck {
         TradeFinder.Plan aiLinks = TradeFinder.fromAi("{\"item\":\"\",\"category\":\"armour.chest\",\"links\":6,\"stats\":[]}", cands, items);
         expect(aiLinks != null && aiLinks.links == 6, "AI links");
         System.out.println("  ok  6連／6L、護甲、沒看懂的字");
+        // v1.25.1: rarity / flags / each-vs-total resist / learned words / typos
+        TradeFinder.Plan uniq = TradeFinder.parse("幫我找混抗30的傳奇裝備", items);
+        String uniqBody = TradeFinder.request(uniq, "tw").toString();
+        expect("unique".equals(uniq.rarity) && uniq.conditions.size() == 1 && uniq.conditions.get(0).min == 30 && uniq.leftover.isEmpty()
+            && uniq.question == null && uniq.category == null && uniqBody.contains("\"rarity\":{\"option\":\"unique\"}")
+            && uniqBody.contains("pseudo_total_chaos_resistance"), "混抗30的傳奇裝備 → unique + chaos res 30: " + uniqBody + " left=" + uniq.leftover);
+        for (String word : new String[]{"暗金", "橘裝", "橘色"}) expect("unique".equals(TradeFinder.parse("找 " + word + " 戒指 血量80", items).rarity), word + " = unique");
+        expect("rare".equals(TradeFinder.parse("找 稀有戒指 血量80", items).rarity), "稀有 = rare");
+        TradeFinder.Plan amb = TradeFinder.parse("找 三抗30 的戒指", items);
+        expect(amb.question != null && amb.conditions.isEmpty() && amb.question.options.size() == 2, "三抗30 is ambiguous, nothing guessed");
+        TradeFinder.Plan each = TradeFinder.parse(amb.question.options.get(0)[1], items);
+        expect(each.question == null && each.conditions.size() == 3 && each.conditions.stream().allMatch(c -> c.min == 30), "三抗各30 → three conditions: " + amb.question.options.get(0)[1]);
+        TradeFinder.Plan total = TradeFinder.parse(amb.question.options.get(1)[1], items);
+        expect(total.question == null && total.conditions.size() == 1 && "pseudo.pseudo_total_elemental_resistance".equals(total.conditions.get(0).id), "三抗總共30 → total: " + amb.question.options.get(1)[1]);
+        TradeFinder.Plan eachDirect = TradeFinder.parse("找混抗30 三抗各50 的項鍊", items);
+        expect(eachDirect.conditions.size() == 4 && eachDirect.question == null, "混抗30 + 三抗各50 = 4 conditions");
+        TradeFinder.Plan corr = TradeFinder.parse("找 未腐化 的弓 暴擊", items);
+        expect(Boolean.FALSE.equals(corr.corrupted) && "weapon.bow".equals(corr.category)
+            && TradeFinder.request(corr, "tw").toString().contains("\"corrupted\":{\"option\":\"false\"}"), "未腐化 弓");
+        // learned words: explicit only, built-in words cannot be overridden, removable
+        expect(LearnedTerms.refuse("混抗") != null && LearnedTerms.refuse("祭") != null && LearnedTerms.refuse("祭寫") == null, "learned: built-in / too short refused");
+        java.util.Map<String, LearnedTerms.Term> learned = new java.util.LinkedHashMap<>();
+        learned.put("祭寫", new LearnedTerms.Term("祭寫", "rarity", "unique", "傳奇"));
+        org.json.JSONObject stored = null;
+        try {stored = LearnedTerms.toJson(learned);} catch (org.json.JSONException e) {throw new AssertionError(e);}
+        expect(LearnedTerms.parse(stored.toString()).size() == 1 && LearnedTerms.parse("garbage").isEmpty() && LearnedTerms.parse("{\"terms\":[{\"t\":\"x\",\"k\":\"bad\"}]}").isEmpty(), "learned json round trip, bad data skipped");
+        TradeFinder.Plan before2 = TradeFinder.parse("找 祭寫 戒指 血量80", items);
+        expect(before2.rarity == null && before2.leftover.contains("祭寫"), "unknown word is reported before it is taught");
+        // typo suggestion: 混亢 → 混抗, never applied silently
+        TradeFinder.Plan typo2 = TradeFinder.parse("找 混亢30 的戒指", items);
+        java.util.List<String[]> fixes = TradeFinder.suggestions(typo2.leftover, "找 混亢30 的戒指");
+        expect(fixes.stream().anyMatch(f -> f[1].contains("混抗30")) , "typo 混亢 → suggests 混抗: leftover=" + typo2.leftover + " " + fixes.size());
+        System.out.println("  ok  傳奇／各／腐化／教詞／錯字建議");
         System.out.println("PASS: 幫我找 sentences (price / conditions / alias / 穢生 / intl names), trade body, AI JSON guard");
     }
 

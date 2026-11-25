@@ -33,6 +33,13 @@ final class TradeFinder {
         }
     }
 
+    /** An ambiguous phrase: each option is the sentence with the phrase rewritten unambiguously. */
+    static final class Question {
+        final String text;
+        final List<String[]> options=new ArrayList<>();   // {button label, rewritten sentence}
+        Question(String text) {this.text=text;}
+    }
+
     static final class Plan {
         String realm;                 // "tw" / "intl", null = current
         Item unique;                  // a unique the sentence names
@@ -42,11 +49,17 @@ final class TradeFinder {
         Integer links;
         /** Words the parser could not use (typos, slang), shown so the player can ask the AI. */
         String leftover="";
+        /** Trade rarity option ("unique", "rare", "magic", "normal") from 傳奇／暗金／橘裝…, or null. */
+        String rarity, rarityLabel;
+        /** 腐化 / 未腐化, or null (don't care). */
+        Boolean corrupted;
+        /** A condition that could mean two things (「三抗30」): the search waits until the player picks. */
+        Question question;
         String category, categoryLabel;
         final List<Condition> conditions=new ArrayList<>();
-        boolean understood() {return unique!=null || other!=null || category!=null || !conditions.isEmpty() || links!=null;}
+        boolean understood() {return unique!=null || other!=null || category!=null || !conditions.isEmpty() || links!=null || rarity!=null || corrupted!=null || question!=null;}
         /** Only "how much is X": goes to the normal price screen. */
-        boolean priceOnly() {return (unique!=null || other!=null) && category==null && conditions.isEmpty() && links==null;}
+        boolean priceOnly() {return (unique!=null || other!=null) && category==null && conditions.isEmpty() && links==null && rarity==null && corrupted==null && question==null;}
     }
 
     static final class Item {
@@ -137,12 +150,35 @@ final class TradeFinder {
         {"armour.shield","盾","盾牌|盾|shield"},
         {"armour.quiver","箭袋","箭袋|quiver"},
         {"jewel","珠寶","珠寶|珠宝|jewel"},
+        // trade category options checked against the price core's own list (upstream pathofexile-trade.ts)
+        {"weapon.bow","弓","弓|bow"},
+        {"weapon.wand","法杖","法杖|魔杖|wand"},
+        {"weapon.staff","長杖","長杖|长杖|staff"},
+        {"weapon.dagger","匕首","匕首|dagger"},
+        {"weapon.claw","爪","爪|claw"},
+        {"weapon.sceptre","權杖","權杖|权杖|sceptre"},
+    };
+
+    /** Rarity words → {trade option, label}. Longest words first within a row. */
+    static final String[][] RARITIES={
+        {"unique","傳奇","傳奇|传奇|暗金|橘裝|橘装|橘色|橘|unique"},
+        {"rare","稀有","稀有|黃裝|黄装|黃色|黄色|rare"},
+        {"magic","魔法","魔法|藍裝|蓝装|藍色|蓝色|magic"},
+        {"normal","普通","普通|白裝|白装|白色|normal"},
+    };
+
+    private static final Pattern EACH_ELE=Pattern.compile("(三抗|三元素抗性|元素抗性|元素抗|元抗)\\s*(?:各|每個|每个|每種|每种|分別|分别|都|皆)\\s*(?:至少|最少|要|有|大於|大于|超過|超过|達到|达到|在)?\\s*(\\d{1,3})\\s*(?:%|％)?\\s*(以上|以下|以內|以内|起|\\+|up)?");
+    private static final Pattern BARE_ELE=Pattern.compile("(三抗|三元素抗性|元素抗性|元素抗|元抗)\\s*(?:至少|最少|要|有|大於|大于|超過|超过|達到|达到|在)?\\s*(\\d{1,3})\\s*(?:%|％)?\\s*(以上|以下|以內|以内|起|\\+|up)?");
+    private static final String[][] ELE_EACH={
+        {"pseudo.pseudo_total_fire_resistance","火焰抗性"},
+        {"pseudo.pseudo_total_cold_resistance","冰冷抗性"},
+        {"pseudo.pseudo_total_lightning_resistance","閃電抗性"},
     };
 
     private static final Pattern LINKS=Pattern.compile("([3-6])\\s*(?:連|连|l(?![a-z])|link)|([三四五六])(?:連|连)");
 
     /** Glue words that mean nothing on their own; what is left after removing them is shown as 「沒看懂」. */
-    private static final String LEFTOVER_FILLER="(的話|的|要|有|以上|以下|以內|左右|超過|超过|至少|最少|大於|大于|達到|和|跟|與|与|及|且|還要|还要|而且|並且|还有|還有|一件|一個|一个|一條|一条|件|個|條|可以|最好|就好|給我|给我|一下|謝謝|谢谢|[/／+＋、，,。.!！~～:：=])";
+    private static final String LEFTOVER_FILLER="(的話|裝備|物品|東西|道具|的|要|有|以上|以下|以內|左右|超過|超过|至少|最少|大於|大于|達到|和|跟|與|与|及|且|還要|还要|而且|並且|还有|還有|一件|一個|一个|一條|一条|件|個|條|可以|最好|就好|給我|给我|一下|謝謝|谢谢|[/／+＋、，,。.!！~～:：=])";
 
     private static final Pattern NUMBER=Pattern.compile("(\\d{1,5})\\s*(%|％)?\\s*(以上|以下|以內|以内|左右|上下|起|\\+|up|多)?");
 
@@ -173,6 +209,41 @@ final class TradeFinder {
             rest=rest.substring(0,link.start())+" "+rest.substring(link.end());
         }
 
+        // words the player explained earlier (explicit choices only)
+        String lowered=rest;
+        for (LearnedTerms.Term t:LearnedTerms.all().values()) {
+            String w=t.text.toLowerCase(Locale.ROOT);
+            if (!lowered.contains(w)) continue;
+            if (t.kind.equals("rarity") && plan.rarity==null) {plan.rarity=t.value;plan.rarityLabel=t.label;}
+            else if (t.kind.equals("category") && plan.category==null) {plan.category=t.value;plan.categoryLabel=t.label;}
+            else if (!t.kind.equals("ignore") && !t.kind.equals("rarity") && !t.kind.equals("category")) continue;   // stat words are read with the numbers
+            lowered=lowered.replace(w," ");
+        }
+        rest=lowered;
+
+        // 「三抗各30」 = each of fire / cold / lightning; 「三抗30」 alone is ambiguous: ask instead of guessing.
+        Matcher each=EACH_ELE.matcher(rest);
+        while (each.find()) {
+            for (String[] ele:ELE_EACH) {
+                Condition c=condition(ele,Integer.parseInt(each.group(2)),each.group(3));
+                if (plan.conditions.stream().noneMatch(x->x.id.equals(c.id))) plan.conditions.add(c);
+            }
+        }
+        rest=each.replaceAll(" ");
+        Matcher bare=BARE_ELE.matcher(rest);
+        if (bare.find()) {
+            String phrase=bare.group(1), n=bare.group(2), bound=bare.group(3)==null?"":bare.group(3);
+            Question q=new Question("「"+phrase+n+bound+"」是哪一種？");
+            String before=text.substring(0,Math.min(text.length(),text.toLowerCase(Locale.ROOT).indexOf(phrase.toLowerCase(Locale.ROOT)))), 
+                after=text.substring(Math.min(text.length(),before.length()+bare.group(0).length()));
+            q.options.add(new String[]{"火、冰、電抗各 "+n,before+phrase+"各"+n+bound+after});
+            q.options.add(new String[]{"三種加起來 "+n,before+phrase+"總共"+n+bound+after});
+            plan.question=q;
+            rest=rest.substring(0,bare.start())+" "+rest.substring(bare.end());
+        }
+
+        rest=readCorrupted(rest,plan);
+
         // conditions: find every stat word and every number, then pair them (see pair())
         rest=readConditions(rest,plan);
 
@@ -199,6 +270,9 @@ final class TradeFinder {
             }
         }
 
+        // rarity (傳奇／暗金／橘裝…) only when no item was named
+        if (plan.unique==null && plan.other==null) compact=readRarity(compact,plan);
+
         // item kind (戒指…) only when no unique was named
         if (plan.unique==null) {
             for (String[] kind:CATEGORIES) {
@@ -209,6 +283,80 @@ final class TradeFinder {
         }
         plan.leftover=compact.replaceAll(LEFTOVER_FILLER,"");
         return plan;
+    }
+
+    /** 腐化／未腐化: set on the plan, blanked out of the text. */
+    static String readCorrupted(String text,Plan plan) {
+        String t=text;
+        Matcher not=Pattern.compile("(未腐化|沒腐化|没腐化|不要腐化|不腐化|非腐化)").matcher(t);
+        if (not.find()) {plan.corrupted=Boolean.FALSE;t=not.replaceAll(" ");}
+        else if (t.contains("腐化")) {plan.corrupted=Boolean.TRUE;t=t.replace("腐化"," ");}
+        return t;
+    }
+
+    /** 傳奇／稀有／魔法／普通 words (only when no item was named): set on the plan, blanked out of the text. */
+    static String readRarity(String text,Plan plan) {
+        String t=text;
+        for (String[] r:RARITIES) {
+            if (plan.rarity!=null) break;
+            for (String word:r[2].split("\\|")) {
+                boolean latin=word.matches("[a-z]+");
+                Matcher m=(latin?Pattern.compile("(?<![a-z])"+word+"(?![a-z])"):Pattern.compile(Pattern.quote(word))).matcher(t);
+                if (m.find()) {plan.rarity=r[0];plan.rarityLabel=r[1];t=m.replaceFirst("");break;}
+            }
+        }
+        return t;
+    }
+
+    /** Every word the parser already understands (normalised), for "is this a typo of …" and "already known". */
+    static java.util.Set<String> knownWords() {
+        java.util.Set<String> out=new java.util.LinkedHashSet<>();
+        for (String[] row:STATS) for (String w:row[2].split("\\|")) out.add(norm(w));
+        for (String[] row:CATEGORIES) for (String w:row[2].split("\\|")) out.add(norm(w));
+        for (String[] row:RARITIES) for (String w:row[2].split("\\|")) out.add(norm(w));
+        for (String w:new String[]{"國際服","国际服","台服","臺服","穢生","腐化","未腐化","三抗","連","6l"}) out.add(norm(w));
+        return out;
+    }
+
+    static boolean isBuiltIn(String normalizedWord) {return knownWords().contains(normalizedWord);}
+
+    /** Edit distance (small strings). */
+    static int distance(String a,String b) {return ClaudeVision.distance(a,b);}
+
+    /**
+     * 「你是指…嗎？」 candidates for what the parser could not use: a known word within one edit of a
+     * piece of the left-over text (two characters: the first must match). Returns {label, rewritten sentence}.
+     * Never applied silently; the player picks.
+     */
+    static List<String[]> suggestions(String leftover,String sentence) {
+        List<String[]> out=new ArrayList<>();
+        if (leftover==null || leftover.isEmpty()) return out;
+        java.util.Set<String> seen=new java.util.HashSet<>();
+        for (String known:knownWords()) {
+            int n=known.length();
+            if (n<2 || known.matches("[a-z0-9]+")) continue;
+            for (int i=0;i+n<=leftover.length() && out.size()<3;i++) {
+                String piece=leftover.substring(i,i+n);
+                if (piece.equals(known)) continue;
+                int d=distance(piece,known);
+                if (d!=1 || (n==2 && piece.charAt(0)!=known.charAt(0))) continue;
+                if (!seen.add(piece) || !sentence.contains(piece)) continue;
+                out.add(new String[]{"「"+piece+"」是「"+known+"」嗎？",sentence.replace(piece,known)});
+            }
+        }
+        return out;
+    }
+
+    /** The words of the sentence that make up the left-over text (for 「這個詞是…」). */
+    static List<String> leftoverWords(String sentence,String leftover) {
+        List<String> out=new ArrayList<>();
+        if (leftover==null || leftover.isEmpty()) return out;
+        for (String token:sentence.split("[\\s,，、。/／+＋]+")) {
+            String k=norm(token);
+            if (k.length()>=2 && k.length()<=12 && leftover.contains(k) && !out.contains(token)) out.add(token);
+        }
+        if (out.isEmpty() && leftover.length()>=2 && leftover.length()<=12) out.add(leftover);
+        return out;
     }
 
     private static final class Hit {
@@ -235,6 +383,7 @@ final class TradeFinder {
         boolean[] taken=new boolean[text.length()];
         List<String[]> words=new ArrayList<>();
         for (String[] stat:STATS) for (String word:stat[2].split("\\|")) words.add(new String[]{word.toLowerCase(Locale.ROOT),stat[0]});
+        for (LearnedTerms.Term t:LearnedTerms.all().values()) if (t.kind.equals("stat")) words.add(new String[]{t.text.toLowerCase(Locale.ROOT),t.value});
         words.sort((a,b)->b[0].length()-a[0].length());
         for (String[] w:words) {
             String[] stat=null;
@@ -345,9 +494,12 @@ final class TradeFinder {
             query.put("stats",new JSONArray().put(new JSONObject().put("type","and").put("filters",filters)));
             JSONObject type=new JSONObject();
             if (plan.category!=null) type.put("category",new JSONObject().put("option",plan.category));
-            if (plan.unique==null && plan.category!=null) type.put("rarity",new JSONObject().put("option","nonunique"));
+            if (plan.rarity!=null && plan.unique==null) type.put("rarity",new JSONObject().put("option",plan.rarity));
+            else if (plan.unique==null && plan.category!=null) type.put("rarity",new JSONObject().put("option","nonunique"));
             JSONObject all=new JSONObject();
             if (type.length()>0) all.put("type_filters",new JSONObject().put("filters",type));
+            if (plan.corrupted!=null) all.put("misc_filters",new JSONObject().put("filters",
+                new JSONObject().put("corrupted",new JSONObject().put("option",String.valueOf(plan.corrupted)))));
             if (armour.length()>0) all.put("armour_filters",new JSONObject().put("filters",armour));
             if (plan.links!=null) all.put("socket_filters",new JSONObject().put("filters",
                 new JSONObject().put("links",new JSONObject().put("min",plan.links))));
@@ -380,6 +532,9 @@ final class TradeFinder {
         if (plan.categoryLabel!=null) out.add("種類："+plan.categoryLabel+"（非傳奇）");
         for (Condition c:plan.conditions) out.add("條件："+c.describe());
         if (plan.links!=null) out.add("連線："+plan.links+" 連以上");
+        if (plan.rarity!=null && plan.unique==null) out.add("稀有度："+plan.rarityLabel);
+        if (plan.corrupted!=null) out.add(plan.corrupted?"腐化：是":"腐化：否");
+        if (plan.question!=null) out.add("待確認："+plan.question.text);
         return out;
     }
 
