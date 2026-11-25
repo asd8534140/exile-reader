@@ -7,6 +7,7 @@ import android.graphics.RectF;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.ReplacementSpan;
+import java.util.List;
 
 /** PoEDB-style mod tag chips (生命 / 傷害 / 元素 / 冰冷 …) drawn inline after a mod name. */
 final class TagChips {
@@ -50,6 +51,19 @@ final class TagChips {
             out.append(' ');
             int start=out.length();
             out.append(label);
+            out.setSpan(new Chip(color(tag),density),start,out.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        return out;
+    }
+
+    /** PoEDB badges ({data-tag, text}); the tag picks the colour ("craftingcold" etc. also work). */
+    static CharSequence withBadges(String name,List<String[]> badges,float density) {
+        SpannableStringBuilder out=new SpannableStringBuilder(name);
+        for (String[] badge:badges) {
+            out.append(' ');
+            int start=out.length();
+            out.append(badge[1]);
+            String tag=badge[0]==null?"":badge[0].replaceFirst("^crafting","");
             out.setSpan(new Chip(color(tag),density),start,out.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         return out;

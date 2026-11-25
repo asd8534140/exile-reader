@@ -91,9 +91,21 @@ final class Poedb {
             return new Entry(slug,title,category,null,aliases);
         }
     }
+    /** One table row kept as cells (first cell: name + PoEDB tag badges + link). */
+    static final class Row {
+        final List<String> cells = new ArrayList<>();
+        /** {data-tag, badge text} pairs from the first cell. */
+        final List<String[]> tags = new ArrayList<>();
+        String link;
+        boolean header;
+        /** Index of the wide cell (name / mod text with the tags). */
+        int main;
+    }
     static final class Section {
         final String title;
         final List<String> lines = new ArrayList<>();
+        /** Same size as {@link #lines}: the table row behind each line, or null for plain text. */
+        final List<Row> rows = new ArrayList<>();
         Section(String title) { this.title = title; }
     }
     static final class Page {
@@ -438,16 +450,74 @@ final class Poedb {
             if (section.lines.size() >= 560) break;
             if (row.closest("tr") != null && !"tr".equals(row.tagName())) continue;
             String value = row.text();
-            if ("tr".equals(row.tagName())) {
+            Row table = null;
+            if ("tr".equals(row.tagName()) && !row.select("table").isEmpty()) {
+                // Outer row of a nested table: keep only its own title; the inner rows follow as rows.
+                Element own = row.clone();
+                own.select("table").remove();
+                value = own.text().trim();
+            } else if ("tr".equals(row.tagName())) {
                 List<String> cells = new ArrayList<>();
                 for (Element cell : row.children()) if (!cell.text().isEmpty()) cells.add(cell.text());
                 value = String.join("  ·  ", cells);
+                table = tableRow(row);
             }
             if (value.isEmpty() || value.equals(article) || value.matches("(?i)^(編輯|edit|more\\.\\.|市集)$")) continue;
             if (value.length() > 1300) value = value.substring(0, 1300) + "…";
-            if (section.lines.isEmpty() || !value.equals(section.lines.get(section.lines.size()-1))) section.lines.add(value);
+            if (section.lines.isEmpty() || !value.equals(section.lines.get(section.lines.size()-1))) {
+                section.lines.add(value);
+                section.rows.add(table);
+            }
         }
         if (!section.lines.isEmpty()) sections.add(section);
+    }
+
+    /**
+     * A <tr> as cells. The main cell is the one with PoEDB badges (span.badge) or else the longest;
+     * its badges become tags and its first link the target.
+     */
+    private static Row tableRow(Element tr) {
+        Row out = new Row();
+        List<Element> cells = new ArrayList<>();
+        for (Element cell : tr.children()) {
+            if ("td".equals(cell.tagName()) || "th".equals(cell.tagName())) cells.add(cell);
+            if ("th".equals(cell.tagName())) out.header = true;
+        }
+        int main = -1, longest = -1, longestLength = -1;
+        for (int i = 0; i < cells.size(); i++) {
+            if (main < 0 && !cells.get(i).select("span.badge").isEmpty()) main = i;
+            int length = cells.get(i).text().length();
+            if (length > longestLength) {longest = i; longestLength = length;}
+        }
+        if (main < 0) main = Math.max(0, longest);
+        for (int i = 0; i < cells.size(); i++) {
+            Element cell = cells.get(i);
+            Element copy = cell.clone();
+            if (i == main) {
+                for (Element badge : cell.select("span.badge")) {
+                    String text = badge.text().trim();
+                    if (!text.isEmpty()) out.tags.add(new String[]{badge.attr("data-tag"), text});
+                }
+                copy.select("span.badge").remove();
+                Element link = cell.selectFirst("a[href]");
+                if (link != null) {
+                    String slug = slugFromLink(link.absUrl("href"), ROOT);
+                    if (slug != null) out.link = slug;
+                }
+            }
+            String text = copy.text().trim();
+            if (text.length() > 400) text = text.substring(0, 400) + "…";
+            out.cells.add(text);
+        }
+        // Drop empty cells (keeping the main index right).
+        for (int i = out.cells.size() - 1; i >= 0; i--) {
+            if (out.cells.get(i).isEmpty() && i != main) {
+                out.cells.remove(i);
+                if (i < main) main--;
+            }
+        }
+        out.main = main;
+        return out.cells.isEmpty() ? null : out;
     }
 
     private Poedb() {}

@@ -2150,6 +2150,7 @@ final class ReaderView extends LinearLayout {
     /** With focus words: open the tab with the most matching lines and show only those lines first. */
     private void article(Poedb.Page page, Runnable parent, Poedb.Entry topic, String focusName, String[] focus) {
         clear();
+        rowOpener=slug->open(slug,()->article(page,parent,topic,focusName,focus));
         detailBar(parent,topic==null?page.entry:topic);
         addRow(content,label(topic==null?page.entry.name:topic.name,21,INK,true));
         int focusTab=-1;
@@ -2228,26 +2229,105 @@ final class ReaderView extends LinearLayout {
     private void sectionRows(LinearLayout list, Poedb.Section section, int offset) {
         if (offset==0) list.removeAllViews();
         int end=Math.min(offset+65,section.lines.size());
-        for(int i=offset;i<end;i++) {
-            TextView row=label(section.lines.get(i),14,INK,false);
-            row.setPadding(dp(8),dp(6),dp(8),dp(6));
-            row.setBackground(shape(PANEL,Color.TRANSPARENT,5));
-            addRow(list,row);
-        }
+        for(int i=offset;i<end;i++) list.addView(sectionLine(section,i,false),new LayoutParams(-1,-2));
         if (end<section.lines.size()) more(list,()->sectionRows(list,section,end));
+    }
+
+    /** Opens a link from a PoEDB table row (set by article()). */
+    private java.util.function.Consumer<String> rowOpener;
+
+    /**
+     * One line of a PoEDB section. Table rows become a PoEDB-style row: name + coloured tag chips,
+     * then the other cells (比重 / 等級 / 前綴…) in narrow columns; tapping a linked name opens it.
+     */
+    private View sectionLine(Poedb.Section section,int i,boolean highlight) {
+        Poedb.Row row=section.rows.size()>i?section.rows.get(i):null;
+        boolean table=row!=null && row.cells.size()>=2 && row.cells.size()<=6 && row.main<row.cells.size();
+        if (table) for (int c=0;c<row.cells.size();c++) if (c!=row.main && row.cells.get(c).length()>14) table=false;
+        if (!table) {
+            // A short line right before a table header is that table's title (e.g. 「增加 12% 燃燒傷害 核心天賦」).
+            Poedb.Row next=section.rows.size()>i+1?section.rows.get(i+1):null;
+            if (row==null && next!=null && next.header && section.lines.get(i).length()<=40) {
+                TextView heading=label(section.lines.get(i),15,GOLD,true);
+                heading.setPadding(dp(4),dp(10),dp(4),dp(4));
+                return heading;
+            }
+            TextView plain=label(section.lines.get(i),14,INK,false);
+            plain.setPadding(dp(8),dp(6),dp(8),dp(6));
+            plain.setBackground(shape(PANEL,highlight?GOLD:Color.TRANSPARENT,5));
+            return wrapGap(plain);
+        }
+        LinearLayout line=horizontal();
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        line.setPadding(dp(6),dp(6),dp(4),dp(6));
+        if (row.header) line.setBackground(shape(PANEL,LINE,4));
+        else if (highlight) line.setBackground(shape(Color.rgb(31,27,23),GOLD,4));
+        else line.setBackgroundColor(i%2==0?Color.rgb(31,27,23):BG);
+        int[] widths=columnWidths(section);
+        for (int c=0;c<row.cells.size();c++) {
+            if (c==row.main) {
+                TextView name=new TextView(getContext());
+                name.setText(TagChips.withBadges(row.cells.get(c),row.tags,getResources().getDisplayMetrics().density));
+                name.setTextSize(row.header?12:14);
+                name.setTextColor(row.header?INK:row.link!=null?GOLD:INK);
+                if (row.header) name.setTypeface(Typeface.DEFAULT_BOLD);
+                name.setLineSpacing(dp(3),1f);
+                name.setPadding(dp(2),0,dp(4),0);
+                line.addView(name,new LayoutParams(0,-2,1));
+                continue;
+            }
+            TextView cellView=cell(row.cells.get(c),row.header?12:13,row.header?INK:c==row.cells.size()-1?MUTED:INK,row.header);
+            cellView.setPadding(dp(2),0,dp(2),0);
+            line.addView(cellView,new LayoutParams(c<widths.length?widths[c]:dp(40),-2));
+        }
+        if (row.link!=null && !row.header && rowOpener!=null) {
+            String slug=row.link;
+            java.util.function.Consumer<String> opener=rowOpener;
+            line.setOnClickListener(view->opener.accept(slug));
+        }
+        return line;
+    }
+
+    private final java.util.Map<Poedb.Section,int[]> widthCache=new java.util.WeakHashMap<>();
+
+    /** Column widths per section so the columns line up (longest cell, CJK counted double). */
+    private int[] columnWidths(Poedb.Section section) {
+        int[] cached=widthCache.get(section);
+        if (cached!=null) return cached;
+        int[] units=new int[6];
+        for (Poedb.Row row:section.rows) {
+            if (row==null) continue;
+            for (int c=0;c<row.cells.size() && c<6;c++) {
+                if (c==row.main) continue;
+                int u=0;
+                for (char ch:row.cells.get(c).toCharArray()) u+=ch>0x2e80?2:1;
+                units[c]=Math.max(units[c],u);
+            }
+        }
+        int[] out=new int[6];
+        for (int c=0;c<6;c++) out[c]=Math.max(dp(30),Math.min(dp(84),dp(8)+units[c]*dp(4)+dp(units[c])*3/2));
+        widthCache.put(section,out);
+        return out;
+    }
+
+    private View wrapGap(View view) {
+        LinearLayout box=new LinearLayout(getContext());
+        box.setOrientation(VERTICAL);
+        box.setPadding(0,dp(2),0,dp(2));
+        box.addView(view,new LayoutParams(-1,-2));
+        return box;
     }
 
     /** Only the lines that mention the type, plus a button for the whole tab. */
     private void focusedRows(LinearLayout list, Poedb.Section section, String name, String[] words) {
         list.removeAllViews();
         int shown=0;
-        for (String line:section.lines) {
-            if (!contains(line,words)) continue;
-            TextView row=label(line,14,INK,false);
-            row.setPadding(dp(8),dp(6),dp(8),dp(6));
-            row.setBackground(shape(PANEL,GOLD,5));
-            addRow(list,row);
-            shown++;
+        for (int i=0;i<section.lines.size();i++) {
+            Poedb.Row row=section.rows.size()>i?section.rows.get(i):null;
+            boolean header=row!=null && row.header;
+            if (!header && !contains(section.lines.get(i),words)) continue;
+            list.addView(sectionLine(section,i,!header),new LayoutParams(-1,-2));
+            if (!header) shown++;
         }
         addRow(list,action("顯示這頁全部（目前只顯示含「"+name+"」的 "+shown+" 行）",()->sectionRows(list,section,0)));
     }
