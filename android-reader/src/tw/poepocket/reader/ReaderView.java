@@ -1603,7 +1603,10 @@ final class ReaderView extends LinearLayout {
 
     private LinearLayout backBar(Runnable parent) {
         LinearLayout bar=horizontal();
-        bar.addView(action("返回",parent),new LayoutParams(dp(59),dp(37)));
+        bar.addView(action("上一頁",parent),new LayoutParams(dp(66),dp(37)));
+        LayoutParams homeSize=new LayoutParams(dp(54),dp(37));
+        homeSize.setMarginStart(dp(4));
+        bar.addView(action("首頁",this::home),homeSize);
         addRow(content,bar);
         return bar;
     }
@@ -1699,7 +1702,7 @@ final class ReaderView extends LinearLayout {
         query.setText("");
         query.setHint("輸入地圖名或 T3");
         LinearLayout toolbar=horizontal();
-        toolbar.addView(action("返回",parent),new LayoutParams(dp(53),dp(36)));
+        toolbar.addView(action("上一頁",parent),new LayoutParams(dp(62),dp(36)));
         TextView title=label("  輿圖地圖分佈",16,INK,true);
         toolbar.addView(title,new LayoutParams(0,-2,1));
         toolbar.addView(action("全覽",()->{
@@ -1787,7 +1790,8 @@ final class ReaderView extends LinearLayout {
                 TextView stack=label("×"+card.stack,10,MUTED,false);
                 stack.setGravity(Gravity.CENTER_HORIZONTAL);
                 cell.addView(stack,new LayoutParams(width,-2));
-                cell.setOnClickListener(view->find(card.name()));
+                Runnable back=atlasBack;
+                cell.setOnClickListener(view->open(card.en.replace("'","").replace(' ','_'),()->openAtlas(back,node.slug)));
                 LayoutParams cellSize=new LayoutParams(-2,-2);
                 cellSize.setMarginEnd(dp(4));
                 row.addView(cell,cellSize);
@@ -1859,7 +1863,11 @@ final class ReaderView extends LinearLayout {
     /** Offline tables of the reader tab (io thread): cluster enchants, map divination cards. */
     private void loadReaderTables() {
         try {
-            if (ClusterEnchants.get()==null) ClusterEnchants.install(new ClusterEnchants(getContext().getAssets().open("itemdb/cluster-enchants.tsv")));
+            if (ClusterEnchants.get()==null) {
+                java.io.InputStream notables=null;
+                try {notables=getContext().getAssets().open("itemdb/cluster-notables.tsv");} catch (java.io.IOException missing) {}
+                ClusterEnchants.install(new ClusterEnchants(getContext().getAssets().open("itemdb/cluster-enchants.tsv"),notables));
+            }
         } catch (java.io.IOException ignored) {}
         try {
             if (divinationDrops==null) divinationDrops=new DivinationDrops(getContext().getAssets().open("itemdb/divination-drops.tsv"));
@@ -1881,17 +1889,29 @@ final class ReaderView extends LinearLayout {
         if (!enchant.notables.isEmpty()) {
             int total=0;
             for (ClusterEnchants.Notable n:enchant.notables) total+=n.weight;
-            addRow(content,label("可出的大天賦（越上面越常見，點了查編年史）",13,GOLD,true));
+            addRow(content,label("可出的大天賦（越上面越常見）· 點一下看效果，長按開 PoEDB",13,GOLD,true));
             for (ClusterEnchants.Notable n:enchant.notables) {
                 String chance=Math.max(1,Math.round(n.weight*100f/total))+"%";
                 String need=n.level>1?" · 物等 ≥"+n.level:"";
+                String passive=table.passiveName(n), effect=table.effect(n);
+                String name=passive==null?n.zh:passive;
                 LinearLayout row=new LinearLayout(getContext());
                 row.setOrientation(VERTICAL);
                 row.setPadding(dp(10),dp(6),dp(9),dp(6));
                 row.setBackground(shape(PANEL,LINE,8));
-                row.addView(label(n.zh+"   "+chance,15,INK,true));
-                row.addView(label(n.en+need,12,MUTED,false));
-                row.setOnClickListener(view->find(n.zh));
+                row.addView(label(name+"   "+chance+(effect==null?"":"  ▾"),15,INK,true));
+                String sub=n.en+need+(passive!=null && !passive.equals(n.zh)?" · 詞綴寫作「"+n.zh+"」":"");
+                row.addView(label(sub,12,MUTED,false));
+                TextView detail=label(effect==null?"":effect.replace(" / ","\n"),14,GOLD,false);
+                detail.setPadding(0,dp(4),0,0);
+                detail.setVisibility(GONE);
+                row.addView(detail);
+                // Tap: show / hide the effect in place. Long press: the notable's PoEDB page.
+                row.setOnClickListener(view->{
+                    if (effect==null) {open(n.en.replace("'","").replace(' ','_'),self);return;}
+                    detail.setVisibility(detail.getVisibility()==GONE?VISIBLE:GONE);
+                });
+                row.setOnLongClickListener(view->{open(n.en.replace("'","").replace(' ','_'),self);return true;});
                 addRow(content,row);
             }
         }

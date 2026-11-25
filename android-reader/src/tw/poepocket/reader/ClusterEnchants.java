@@ -48,15 +48,32 @@ final class ClusterEnchants {
     }
 
     final List<Enchant> all=new ArrayList<>();
+    /** English notable → {PoEDB 中文名 (passive name in game), effect lines joined by " / "}. */
+    private final java.util.Map<String,String[]> effects=new java.util.HashMap<>();
 
-    ClusterEnchants(InputStream in) throws IOException {
+    ClusterEnchants(InputStream in) throws IOException {this(in,null);}
+
+    /** @param notables itemdb/cluster-notables.tsv (may be null) */
+    ClusterEnchants(InputStream in,InputStream notables) throws IOException {
         try (BufferedReader reader=new BufferedReader(new InputStreamReader(in,StandardCharsets.UTF_8))) {
             for (String line;(line=reader.readLine())!=null;) {
                 String[] f=line.split("\t",-1);
                 if (f.length>=5) all.add(new Enchant(f));
             }
         }
+        if (notables!=null) try (BufferedReader reader=new BufferedReader(new InputStreamReader(notables,StandardCharsets.UTF_8))) {
+            for (String line;(line=reader.readLine())!=null;) {
+                String[] f=line.split("\t",-1);
+                if (f.length>=3) effects.put(f[0],new String[]{f[1],f[2]});
+            }
+        }
     }
+
+    /** PoEDB passive name (may differ from the mod text name), or null. */
+    String passiveName(Notable n) {String[] e=effects.get(n.en);return e==null?null:e[0];}
+
+    /** Effect lines ("增加 15% 召喚物所造成的傷害 / …"), or null. */
+    String effect(Notable n) {String[] e=effects.get(n.en);return e==null?null:e[1];}
 
     static void install(ClusterEnchants table) {loaded=table;}
     static ClusterEnchants get() {return loaded;}
