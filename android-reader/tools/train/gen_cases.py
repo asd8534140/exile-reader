@@ -135,7 +135,7 @@ def main():
     ap.add_argument("--model", default="claude-haiku-5-5", choices=list(PRICES))
     ap.add_argument("--rounds", type=int, default=3, help="aliases: passes over all stats, each with another style")
     ap.add_argument("--requests", type=int, default=60, help="compound: number of requests")
-    ap.add_argument("--budget-usd", type=float, default=1.0)
+    ap.add_argument("--budget-usd", type=float, default=1.0, help="TOTAL cap across all runs and phases")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--run", action="store_true", help="really call the API (paid)")
     a = ap.parse_args()
@@ -160,7 +160,15 @@ def main():
     done = set()
     if os.path.exists(path):
         done = {json.loads(l)["key"] for l in open(path, encoding="utf-8")}
-    spent, schema = 0.0, (ALIAS_SCHEMA if a.phase == "aliases" else COMPOUND_SCHEMA)
+    schema = ALIAS_SCHEMA if a.phase == "aliases" else COMPOUND_SCHEMA
+    # the budget is a TOTAL across every run and phase: start from what the saved records already cost
+    spent = 0.0
+    for name in os.listdir(OUT):
+        if name.startswith("raw-") and name.endswith(".jsonl"):
+            for l in open(os.path.join(OUT, name), encoding="utf-8"):
+                r = json.loads(l)
+                spent += cost(r["model"] if r["model"] in PRICES else a.model, r["usage"][0], r["usage"][1])
+    print(f"already spent in earlier runs (from saved usage): ${spent:.4f}")
     with open(path, "a", encoding="utf-8") as out:
         for j in jobs:
             if j["key"] in done:
