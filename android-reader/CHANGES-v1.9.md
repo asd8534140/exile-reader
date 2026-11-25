@@ -215,3 +215,6 @@
 - 天賦資料：新增 assets/itemdb/passives.tsv（1437 個節點：大天賦 808、關鍵 57、昇華大天賦 219…），來源 Path of Building TreeData 3.30（MIT）；台服名稱 1115 個（查價核心「配置 …」詞綴、關鍵天賦別名、PoEDB 昇華／大天賦頁），其餘顯示英文。工具 tools/build_passives.py、tools/passives-zh-poedb.tsv。
 - pobb.in／pastebin 連結還不支援（網域不在允許清單），只支援分享碼本身。
 - 測試：PobCodeCheck 改寫（自製含兩個天賦版本、兩個技能組、兩個裝備組、顏色筆記的 PoB XML，驗證 base64url＋zlib 來回編解碼、台服名稱、新增天賦、主技能、收藏清單）。尚未用真實玩家的分享碼與手機實測。
+
+## PoB-2 可行性（2026-11-25，不改 App）
+- 在開發環境用 JVM＋LuaJ 跑 PoB 官方 HeadlessWrapper 成功：載入角色、算出 DPS／生命／ES／抗性，改 Config（感電、暴擊球）數字會跟著變。細節、資源用量與工作量估計見 POB-PLAN.md，工具在 tools/pob-headless/。尚未與桌面版 PoB 對照數字，也尚未在手機上試。
