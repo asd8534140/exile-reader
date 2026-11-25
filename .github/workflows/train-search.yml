@@ -6,6 +6,8 @@ name: Train search knowledge
 # The spend cap is a TOTAL across runs: gen_cases.py reads the saved usage in tools/train/data and stops before
 # going over. "check" costs nothing: it only says whether a key secret exists.
 on:
+  push:
+    paths: ['.github/workflows/train-search.yml']   # only registers the workflow; a push is always the free key check
   workflow_dispatch:
     inputs:
       phase:
@@ -27,6 +29,8 @@ jobs:
   train:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      PHASE: ${{ github.event_name == 'workflow_dispatch' && inputs.phase || 'check' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,10 +55,10 @@ jobs:
           echo "found=$found" >> "$GITHUB_OUTPUT"
           if [ -z "$found" ]; then echo "No Anthropic key secret. Add one named ANTHROPIC_API_KEY in Settings → Secrets and variables → Actions."; fi
       - name: Stat index (free)
-        if: inputs.phase != 'check' && steps.key.outputs.found != ''
+        if: env.PHASE != 'check' && steps.key.outputs.found != ''
         run: python3 -I android-reader/tools/train/build_index.py
       - name: Generate (paid, capped)
-        if: inputs.phase != 'check' && steps.key.outputs.found != ''
+        if: env.PHASE != 'check' && steps.key.outputs.found != ''
         run: |
           python3 - <<'PY'
           import sys
@@ -62,23 +66,23 @@ jobs:
           PY
           pip install -q anthropic
           cd android-reader/tools/train
-          if [ "${{ inputs.phase }}" = aliases ]; then
+          if [ "$PHASE" = aliases ]; then
             python3 gen_cases.py --phase aliases --rounds 3 --run --budget-usd "${{ inputs.budget_usd }}"
           else
             python3 gen_cases.py --phase compound --requests "${{ inputs.requests }}" --run --budget-usd "${{ inputs.budget_usd }}"
           fi
       - name: Validate and export (free)
-        if: inputs.phase != 'check' && steps.key.outputs.found != ''
+        if: env.PHASE != 'check' && steps.key.outputs.found != ''
         run: |
           cd android-reader/tools/train
           python3 -I validate_cases.py | tee "$GITHUB_STEP_SUMMARY"
           python3 -I export_knowledge.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save results to the branch (no key in any file)
-        if: inputs.phase != 'check' && steps.key.outputs.found != ''
+        if: env.PHASE != 'check' && steps.key.outputs.found != ''
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add android-reader/tools/train/data android-reader/assets/itemdb/search-knowledge.tsv
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
-          git commit -m "Search training results (${{ inputs.phase }}): raw replies, validated aliases and cases"
+          git commit -m "Search training results ($PHASE): raw replies, validated aliases and cases"
           git push origin HEAD:claude/exile-appraiser-android-59eiil
