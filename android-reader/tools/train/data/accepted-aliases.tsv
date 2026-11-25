@@ -1,0 +1,198 @@
+最大閃抗	explicit.stat_1011760251	#% 最大閃電抗性	3
+雷抗上限	explicit.stat_1011760251	#% 最大閃電抗性	2
+魔力上限	explicit.stat_1050105434	# 最大魔力	2
+全冰寶	explicit.stat_1078455967	全部冰冷技能寶石等級 #	3
+保護回復	explicit.stat_1130670241	保護回復加速 #%	2
+藥效	explicit.stat_114734841	作用於你的藥劑增加 #% 效果	3
+弓傷%	explicit.stat_1241625305	增加 #% 弓技能的傷害	2
+流血加成	explicit.stat_1314617696	#% 物理持續傷害加成	2
+物dot	explicit.stat_1314617696	#% 物理持續傷害加成	3
+物理dot	explicit.stat_1314617696	#% 物理持續傷害加成	2
+ignite%	explicit.stat_1335054179	#% 機率使用火焰傷害擊中敵人造成點燃效果	2
+ign機率	explicit.stat_1335054179	#% 機率使用火焰傷害擊中敵人造成點燃效果	2
+點燃機率	explicit.stat_1335054179	#% 機率使用火焰傷害擊中敵人造成點燃效果	2
+點燃率	explicit.stat_1335054179	#% 機率使用火焰傷害擊中敵人造成點燃效果	2
+擊殺回魔	explicit.stat_1368271171	每個被擊殺的敵人，獲得 # 魔力	2
+殺怪回魔	explicit.stat_1368271171	每個被擊殺的敵人，獲得 # 魔力	2
+殺怪魔	explicit.stat_1368271171	每個被擊殺的敵人，獲得 # 魔力	2
+殺敵回魔	explicit.stat_1368271171	每個被擊殺的敵人，獲得 # 魔力	2
+allattr	explicit.stat_1379411836	# 全能力	2
+藥魔回	explicit.stat_1412217137	增加 #% 藥劑魔力恢復率	2
+召喚全抗	explicit.stat_1423639565	召喚物有 #% 全部元素抗性	3
+召物全抗	explicit.stat_1423639565	召喚物有 #% 全部元素抗性	2
+寵物全抗	explicit.stat_1423639565	召喚物有 #% 全部元素抗性	3
+暈眩門檻	explicit.stat_1443060084	減少 #% 敵人暈眩門檻	2
+減暈門檻	explicit.stat_1443060084	減少 #% 敵人暈眩門檻	2
+傷害回血	explicit.stat_1444556985	承受 #% 傷害補償為生命	2
+物傷	explicit.stat_1509134228	沒有物理傷害	2
+物理傷害	explicit.stat_1509134228	沒有物理傷害	2
+shock%	explicit.stat_1538773178	#% 機率使用閃電傷害擊中敵人造成感電效果	2
+感電機率	explicit.stat_1538773178	#% 機率使用閃電傷害擊中敵人造成感電效果	3
+感電率	explicit.stat_1538773178	#% 機率使用閃電傷害擊中敵人造成感電效果	2
+物法等級	explicit.stat_1600707273	全部物理法術技能寶石等級 #	2
+插冰寶等	explicit.stat_1645459191	此物品插槽中冰冷寶石等級 #	2
+闪抗	explicit.stat_1671376347	#% 閃電抗性	2
+弓暴倍	explicit.stat_1712221299	持弓時 #% 暴擊加成	2
+弓暴傷	explicit.stat_1712221299	持弓時 #% 暴擊加成	3
+弓爆傷	explicit.stat_1712221299	持弓時 #% 暴擊加成	2
+提前充能	explicit.stat_1782086450	提前 #% 開始充能能量護盾	2
+召喚暴傷	explicit.stat_1854213750	召喚物 #% 暴擊加成	2
+召爆傷	explicit.stat_1854213750	召喚物 #% 暴擊加成	2
+冰dot	explicit.stat_1950806024	#% 冰冷持續傷害加成	3
+閃避es	explicit.stat_1999113824	增加 #% 閃避與能量護盾	2
+閃避能盾	explicit.stat_1999113824	增加 #% 閃避與能量護盾	2
+弓寶lv	explicit.stat_2027269580	此物品插槽中弓寶石等級 #	2
+弓暴擊	explicit.stat_2091591880	使用弓類武器時增加 #% 暴擊率	2
+閃傷	explicit.stat_2231156303	增加 #% 閃電傷害	2
+閃電傷	explicit.stat_2231156303	增加 #% 閃電傷害	3
+電傷	explicit.stat_2231156303	增加 #% 閃電傷害	2
+移動速	explicit.stat_2250533757	增加 #% 移動速度	2
+移速%	explicit.stat_2250533757	增加 #% 移動速度	2
+冰法lv	explicit.stat_2254480358	全部冰冷法術技能寶石等級 #	2
+冰法寶石	explicit.stat_2254480358	全部冰冷法術技能寶石等級 #	3
+冰法等級	explicit.stat_2254480358	全部冰冷法術技能寶石等級 #	2
+es充能	explicit.stat_2339757871	增加 #% 能量護盾充能率	3
+充能率	explicit.stat_2339757871	增加 #% 能量護盾充能率	2
+盾充能	explicit.stat_2339757871	增加 #% 能量護盾充能率	2
+甲+閃	explicit.stat_2451402625	增加 #% 護甲與閃避	2
+甲閃	explicit.stat_2451402625	增加 #% 護甲與閃避	2
+護甲閃避	explicit.stat_2451402625	增加 #% 護甲與閃避	2
+block%	explicit.stat_2481353198	增加 #% 格擋率	2
+擋率	explicit.stat_2481353198	增加 #% 格擋率	2
+格擋	explicit.stat_2481353198	增加 #% 格擋率	2
+暈眩回復	explicit.stat_2511217560	增加 #% 暈眩恢復和格擋恢復	2
+暈眩恢復	explicit.stat_2511217560	增加 #% 暈眩恢復和格擋恢復	3
+格擋恢復	explicit.stat_2511217560	增加 #% 暈眩恢復和格擋恢復	2
+敵暈	explicit.stat_2517001139	增加 #% 敵人暈眩時間	2
+暈眩時間	explicit.stat_2517001139	增加 #% 敵人暈眩時間	2
+混寶等級	explicit.stat_2675603254	此物品插槽中混沌寶石等級 #	2
+攻擊回血	explicit.stat_2797971005	每用攻擊擊中一個敵人，獲得 # 生命	2
+施法速	explicit.stat_2891184298	增加 #% 施放速度	2
+混抗性	explicit.stat_2923486259	#% 混沌抗性	3
+避異常	explicit.stat_3005472710	#% 機率避免元素異常狀態	2
+minion物減	explicit.stat_3119612865	召喚物有 #% 額外物理傷害減免	2
+召喚減傷	explicit.stat_3119612865	召喚物有 #% 額外物理傷害減免	3
+召物減傷	explicit.stat_3119612865	召喚物有 #% 額外物理傷害減免	3
+cold%	explicit.stat_3291658075	增加 #% 冰冷傷害	2
+冰傷	explicit.stat_3291658075	增加 #% 冰冷傷害	2
+甲盾	explicit.stat_3321629045	增加 #% 護甲與能量護盾	2
+護甲es	explicit.stat_3321629045	增加 #% 護甲與能量護盾	2
+火dot	explicit.stat_3382807662	#% 火焰持續傷害加成	3
+火持傷	explicit.stat_3382807662	#% 火焰持續傷害加成	3
+火焰dot	explicit.stat_3382807662	#% 火焰持續傷害加成	2
+火寶lv	explicit.stat_339179093	此物品插槽中火焰寶石等級 #	2
+火寶等	explicit.stat_339179093	此物品插槽中火焰寶石等級 #	2
+areves	explicit.stat_3523867985	增加 #% 護甲、閃避與能量護盾	2
+三防	explicit.stat_3523867985	增加 #% 護甲、閃避與能量護盾	2
+全域暴傷	explicit.stat_3556824919	#% 全域暴擊加成	3
+全域爆傷	explicit.stat_3556824919	#% 全域暴擊加成	3
+屬性需求	explicit.stat_3639275092	增加 #% 能力值需求	2
+能力需求	explicit.stat_3639275092	增加 #% 能力值需求	3
+max冰抗	explicit.stat_3676141501	#% 最大冰冷抗性	2
+冰上限	explicit.stat_3676141501	#% 最大冰冷抗性	2
+冰抗max	explicit.stat_3676141501	#% 最大冰冷抗性	3
+冰抗上限	explicit.stat_3676141501	#% 最大冰冷抗性	3
+最大冰抗	explicit.stat_3676141501	#% 最大冰冷抗性	3
+suppress	explicit.stat_3680664274	#% 壓抑法術傷害率	2
+壓制率	explicit.stat_3680664274	#% 壓抑法術傷害率	2
+壓抑率	explicit.stat_3680664274	#% 壓抑法術傷害率	2
+擊殺回血	explicit.stat_3695891184	每個被擊殺的敵人，獲得 # 生命	2
+殺怪回血	explicit.stat_3695891184	每個被擊殺的敵人，獲得 # 生命	2
+藥劑持續	explicit.stat_3741323227	增加 #% 藥劑效果持續時間	3
+藥持續	explicit.stat_3741323227	增加 #% 藥劑效果持續時間	2
+藥效持續	explicit.stat_3741323227	增加 #% 藥劑效果持續時間	2
+藥效時間	explicit.stat_3741323227	增加 #% 藥劑效果持續時間	2
+投射物速	explicit.stat_3759663284	增加 #% 投射物速度	2
+投速	explicit.stat_3759663284	增加 #% 投射物速度	2
+物減	explicit.stat_3771516363	#% 額外物理傷害減免	2
+物理減傷	explicit.stat_3771516363	#% 額外物理傷害減免	2
+額外物減	explicit.stat_3771516363	#% 額外物理傷害減免	2
+減暴傷	explicit.stat_3855016469	減少 #% 承受的暴擊傷害	2
+攻擊元傷	explicit.stat_387439868	攻擊技能增加 #% 元素傷害	2
+攻擊元素傷	explicit.stat_387439868	攻擊技能增加 #% 元素傷害	2
+多一箭	explicit.stat_3885405204	弓攻擊發射 # 個額外箭矢	2
+弓+箭	explicit.stat_3885405204	弓攻擊發射 # 個額外箭矢	2
+弓多發	explicit.stat_3885405204	弓攻擊發射 # 個額外箭矢	2
+弓箭數	explicit.stat_3885405204	弓攻擊發射 # 個額外箭矢	2
+iir	explicit.stat_3917489142	增加 #% 物品稀有度	2
+稀有度	explicit.stat_3917489142	增加 #% 物品稀有度	3
+fire%	explicit.stat_3962278098	增加 #% 火焰傷害	2
+火傷	explicit.stat_3962278098	增加 #% 火焰傷害	2
+火傷%	explicit.stat_3962278098	增加 #% 火焰傷害	2
+dot%	explicit.stat_3988349707	#% 持續傷害加成	2
+dotmulti	explicit.stat_3988349707	#% 持續傷害加成	2
+混dot	explicit.stat_4055307827	#% 混沌持續傷害加成	3
+混沌dot	explicit.stat_4055307827	#% 混沌持續傷害加成	3
+max火抗	explicit.stat_4095671657	#% 最大火焰抗性	2
+最大火抗	explicit.stat_4095671657	#% 最大火焰抗性	2
+火抗max	explicit.stat_4095671657	#% 最大火焰抗性	2
+火抗上限	explicit.stat_4095671657	#% 最大火焰抗性	2
+全混沌等級	explicit.stat_4226189338	全部混沌法術技能寶石等級 #	2
+全寶石	explicit.stat_4283407333	全部技能寶石等級 #	2
+全技能	explicit.stat_4283407333	全部技能寶石等級 #	2
+全技能lv	explicit.stat_4283407333	全部技能寶石等級 #	2
+minion暴擊	explicit.stat_491450213	召喚物增加 #% 暴擊率	2
+藥回復	explicit.stat_51994685	增加 #% 藥劑生命恢復率	2
+全火法寶	explicit.stat_591105508	全部火焰法術技能寶石等級 #	2
+全火法等	explicit.stat_591105508	全部火焰法術技能寶石等級 #	2
+火法寶石等	explicit.stat_591105508	全部火焰法術技能寶石等級 #	2
+火法等級	explicit.stat_591105508	全部火焰法術技能寶石等級 #	2
+火技能等級	explicit.stat_599749213	全部火焰技能寶石等級 #	2
+全物技能	explicit.stat_619213329	全部物理技能寶石等級 #	2
+藥充	explicit.stat_644456512	增加 #% 藥劑充能使用	2
+全混沌	explicit.stat_67169579	全部混沌技能寶石等級 #	2
+攻擊dot	explicit.stat_693959086	攻擊技能 #% 持續傷害加成	2
+攻擊持傷	explicit.stat_693959086	攻擊技能 #% 持續傷害加成	2
+法暴率	explicit.stat_737908626	增加 #% 法術暴擊率	3
+法爆	explicit.stat_737908626	增加 #% 法術暴擊率	2
+minion血	explicit.stat_770672621	召喚物增加 #% 最大生命	2
+召喚物血	explicit.stat_770672621	召喚物增加 #% 最大生命	2
+保護值	explicit.stat_774059442	# 保護	2
+平保	explicit.stat_774059442	# 保護	2
+近寶等級	explicit.stat_829382474	此物品插槽中近戰寶石等級 #	2
+近戰寶等	explicit.stat_829382474	此物品插槽中近戰寶石等級 #	2
+ward%	explicit.stat_830161081	增加 #% 保護	3
+保護%	explicit.stat_830161081	增加 #% 保護	2
+生命%	explicit.stat_983749596	增加 #% 最大生命	2
+空格子	pseudo.pseudo_number_of_empty_affix_mods	# 空詞綴	2
+空缀	pseudo.pseudo_number_of_empty_affix_mods	# 空詞綴	2
+空詞綴	pseudo.pseudo_number_of_empty_affix_mods	# 空詞綴	3
+空前	pseudo.pseudo_number_of_empty_prefix_mods	# 空前綴	3
+空前綴	pseudo.pseudo_number_of_empty_prefix_mods	# 空前綴	2
+空後	pseudo.pseudo_number_of_empty_suffix_mods	# 空後綴	2
+空後綴	pseudo.pseudo_number_of_empty_suffix_mods	# 空後綴	2
+光環lv	pseudo.pseudo_total_additional_aura_gem_levels	+# 插槽中光環寶石等級	2
+弓lv	pseudo.pseudo_total_additional_bow_gem_levels	+# 插槽中弓寶石等級	2
+插槽混沌	pseudo.pseudo_total_additional_chaos_gem_levels	+# 插槽中混沌寶石等級	2
+詛咒lv	pseudo.pseudo_total_additional_curse_gem_levels	+# 插槽中詛咒寶石等級	2
+詛咒寶等	pseudo.pseudo_total_additional_curse_gem_levels	+# 插槽中詛咒寶石等級	2
+敏寶等級	pseudo.pseudo_total_additional_dexterity_gem_levels	+# 插槽中敏捷寶石等級	2
+敏捷寶石等級	pseudo.pseudo_total_additional_dexterity_gem_levels	+# 插槽中敏捷寶石等級	2
+插槽寶石等級	pseudo.pseudo_total_additional_gem_levels	+# 插槽中寶石等級	2
+魔像寶石	pseudo.pseudo_total_additional_golem_gem_levels	+# 插槽中魔像寶石等級	2
+魔像等級	pseudo.pseudo_total_additional_golem_gem_levels	+# 插槽中魔像寶石等級	2
+近戰等級	pseudo.pseudo_total_additional_melee_gem_levels	+# 插槽中近戰寶石等級	2
+位移lv	pseudo.pseudo_total_additional_movement_gem_levels	+# 插槽中位移寶石等級	3
+位移寶等	pseudo.pseudo_total_additional_movement_gem_levels	+# 插槽中位移寶石等級	2
+投射lv	pseudo.pseudo_total_additional_projectile_gem_levels	+# 插槽中投射物寶石等級	2
+投射物lv	pseudo.pseudo_total_additional_projectile_gem_levels	+# 插槽中投射物寶石等級	2
+投射物寶等	pseudo.pseudo_total_additional_projectile_gem_levels	+# 插槽中投射物寶石等級	2
+技能lv	pseudo.pseudo_total_additional_skill_gem_levels	+# 插槽中技能寶石等級	2
+技能寶石等級	pseudo.pseudo_total_additional_skill_gem_levels	+# 插槽中技能寶石等級	2
+插槽技能等級	pseudo.pseudo_total_additional_skill_gem_levels	+# 插槽中技能寶石等級	2
+法術lv	pseudo.pseudo_total_additional_spell_gem_levels	+# 插槽中法術寶石等級	2
+法術寶石	pseudo.pseudo_total_additional_spell_gem_levels	+# 插槽中法術寶石等級	2
+力寶等級	pseudo.pseudo_total_additional_strength_gem_levels	+# 插槽中力量寶石等級	2
+力量寶石	pseudo.pseudo_total_additional_strength_gem_levels	+# 插槽中力量寶石等級	2
+輔助lv	pseudo.pseudo_total_additional_support_gem_levels	+# 插槽中輔助寶石等級	2
+輔助等級	pseudo.pseudo_total_additional_support_gem_levels	+# 插槽中輔助寶石等級	2
+瓦爾寶石	pseudo.pseudo_total_additional_vaal_gem_levels	+# 插槽中瓦爾寶石等級	2
+warcrylv	pseudo.pseudo_total_additional_warcry_gem_levels	+# 插槽中戰吼寶石等級	2
+戰吼寶等級	pseudo.pseudo_total_additional_warcry_gem_levels	+# 插槽中戰吼寶石等級	2
+總攻速	pseudo.pseudo_total_attack_speed	+#% 攻擊速度	2
+總混抗	pseudo.pseudo_total_chaos_resistance	+#% 總混沌抗性	2
+pseudo元抗	pseudo.pseudo_total_elemental_resistance	+#% 元素抗性	2
++智	pseudo.pseudo_total_intelligence	+# 智慧	2
+總智	pseudo.pseudo_total_intelligence	+# 智慧	2
+力量總和	pseudo.pseudo_total_strength	+# 力量	2
+總力量	pseudo.pseudo_total_strength	+# 力量	2

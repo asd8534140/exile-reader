@@ -1,0 +1,6 @@
+aliases proposed 1281  accepted (>= 2 votes) 198  dropped as ambiguous 104
+sentences checked 1296  accepted cases 1284
+rejected: alias collides with a built-in word of another stat × 85
+rejected: alias already built-in × 67
+rejected: alias shape × 24
+rejected: sentence number not in text / out of range × 12
