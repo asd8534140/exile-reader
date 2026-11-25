@@ -40,9 +40,15 @@
 - 每次提交前跑 `android-reader/tools/run-checks.sh`（CI 也會跑）。
 - Actions 產出 Artifact（ZIP）。要 GitHub Release：Actions → Android APK → Run workflow → 勾 `publish`。
   - `test`：任何分支，標為 Pre-release，不影響 `/releases/latest`。
-  - `formal`：只限 `main`，且必須有原本的簽章金鑰（Secrets `POE_KEYSTORE_BASE64`、`POE_KEYSTORE_PASSWORD`），否則拒絕發布。
+  - `formal`：只限 `main`。兩種都必須用固定簽章金鑰，否則拒絕發布。
   - 建置或檢查失敗不會發布。開發分支的 push 不會建立或覆蓋 Release。
-- **簽章金鑰不得擅自更換。** 沒設 Secrets 時建出的是除錯簽章，每次憑證都不同，更新要先解除安裝。
+- **固定簽章金鑰（2026-11-25 起，取代遺失的 v1.8.0 舊金鑰）**
+  - 所有版本與測試版都用同一把金鑰、Package Name `tw.poepocket.reader`；`versionCode` 只增不減，升版時 `AndroidManifest.xml` 與 `build.gradle` 要一致。
+  - 金鑰只放在 GitHub Secrets（`POE_KEYSTORE_BASE64`、`POE_KEYSTORE_PASSWORD`），**不得進入儲存庫、Issue、PR 或聊天**。別名 `poe-reader`，PKCS12，憑證指紋釘在 workflow 的 `want=`。
+  - 金鑰備份由使用者保管（`.p12` 與密碼分開存放在兩處以上）。遺失＝無法覆蓋安裝，沒有其他辦法；不得擅自換新金鑰，要換先經使用者同意並寫進 Issue。
+  - CI 自動驗證：簽章指紋不符、Package 變了、versionCode 不一致，建置失敗；沒有簽章 Secrets 時拒絕發布（測試版也一樣，不發除錯簽章的 APK）。
+  - 覆蓋更新要保留 API Key、收藏、歷史、設定：不得改 Package Name 或簽章；SharedPreferences 名稱與鍵、`ClaudeKey` 儲存格式不得更動，要改必須先寫遷移並測試。
+  - 這是金鑰換新後的第一版：最後一次需要先解除安裝舊版（匯出自訂資料再裝）；之後都直接覆蓋。
 - 正式下載入口：https://github.com/asd8534140/exile-reader/releases/latest
 
 ## 安全（不可違反）

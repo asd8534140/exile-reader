@@ -17,7 +17,7 @@
 | 物品過濾 | 暫停（只有計畫） |
 
 ## 已知問題
-- 每次 GitHub 建置的簽章不同（沒設簽章 Secrets）：更新要先解除安裝。需使用者把原本的簽章金鑰設成 `POE_KEYSTORE_BASE64`／`POE_KEYSTORE_PASSWORD`。
+- 簽章：已改用新的固定金鑰（待使用者把兩個 Secrets 設好後生效）；新金鑰的第一版需解除安裝舊版一次，之後覆蓋安裝。
 - 交易網頁偶爾一直轉圈，原因未查明。
 - poe.ninja 角色頁（有 Cloudflare）讀不了；mobalytics 需在浮窗按「Copy PoB」，未實測。
 - PoB 計算：永恆珠寶效果、3.25 以前天賦樹不支援。
