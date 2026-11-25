@@ -20,7 +20,7 @@ import android.view.View;
  * Not based on any official logo, mascot or fan art: simple shapes in a warm orange palette.
  */
 final class PetView extends View {
-    enum Pose {IDLE, THINK, HAPPY}
+    enum Pose {IDLE, THINK, HAPPY, DRAG, LAND, ERROR, WAVE, READING}
 
     static final int ORANGE=Color.rgb(0xD9,0x77,0x57);      // Claude-like terracotta
     static final int HAIR=Color.rgb(0xE0,0x7B,0x4E);
@@ -41,6 +41,11 @@ final class PetView extends View {
     private boolean maid=true;
     private Drawable custom;
     private boolean animating;
+    private PetSprite sprite;
+    private String shown="";
+    private long lastActive=SystemClock.elapsedRealtime(), idleSince=lastActive;
+    private long idleWindow;
+    private boolean asleep;
 
     PetView(Context context) {
         super(context);
@@ -68,29 +73,57 @@ final class PetView extends View {
 
     @Override protected boolean verifyDrawable(Drawable who) {return who==custom || super.verifyDrawable(who);}
 
+    /** The orange-maid sprite player (null = Canvas character). Played instead of the Canvas pet unless the user picked a picture. */
+    void setSprite(PetSprite next) {
+        if (sprite!=null && sprite!=next) sprite.close();
+        sprite=next;
+        shown="";
+        invalidate();
+    }
+
+    boolean spriteActive() {return sprite!=null && !sprite.failed() && custom==null;}
+
+    /** A touch or an event: the pet is awake and the idle timer starts again. */
+    void poke() {
+        lastActive=SystemClock.elapsedRealtime();
+        if (asleep) {asleep=false;if (sprite!=null) startSprite("wake");}
+    }
+
     /** Pose for a while (0 = until changed again). */
     void setPose(Pose next,long millis) {
         pose=next;
         poseUntil=millis>0?SystemClock.elapsedRealtime()+millis:0;
+        if (next!=Pose.IDLE) poke();
+        if (sprite!=null && !shown.equals("wake")) shown="";   // restart on the new pose's action (after waking up)
         invalidate();
     }
 
     Pose pose() {return pose;}
 
     @Override protected void onAttachedToWindow() {super.onAttachedToWindow();animating=true;invalidate();}
-    @Override protected void onDetachedFromWindow() {animating=false;super.onDetachedFromWindow();}
+    @Override protected void onDetachedFromWindow() {
+        animating=false;
+        if (sprite!=null) {sprite.release();shown="";}
+        super.onDetachedFromWindow();
+    }
     @Override protected void onVisibilityChanged(View changed,int visibility) {
         super.onVisibilityChanged(changed,visibility);
         animating=isAttachedToWindow() && isShown();
         if (animating) invalidate();
+        else if (sprite!=null) {sprite.release();shown="";}   // hidden / capturing / panel open: free the atlas pages
     }
 
     @Override protected void onDraw(Canvas canvas) {
         long now=SystemClock.elapsedRealtime();
-        if (poseUntil>0 && now>poseUntil) {pose=Pose.IDLE;poseUntil=0;}
+        if (poseUntil>0 && now>poseUntil) {pose=Pose.IDLE;poseUntil=0;if (sprite!=null) shown="";}
         double t=(now-born)/1000.0;
         float w=getWidth(), h=getHeight();
         float breath=PetMath.breath(t);
+        if (custom==null && sprite!=null && !sprite.failed()) {
+            long wait=drawSprite(canvas,now,w,h);
+            if (animating) postInvalidateDelayed(wait==Long.MAX_VALUE?1000:Math.max(16,Math.min(wait,1000)));
+            return;
+        }
         if (custom!=null) drawCustom(canvas,breath,w,h);
         else {
             float s=Math.min(w/100f,h/120f);
@@ -103,6 +136,54 @@ final class PetView extends View {
         // ~20 fps is plenty for a small idle animation and keeps the battery cost low.
         if (animating) postInvalidateDelayed(50);
     }
+
+    private static String actionFor(Pose p) {
+        switch (p) {
+            case THINK: return "think";
+            case HAPPY: return "happy";
+            case DRAG: return "drag";
+            case LAND: return "land";
+            case ERROR: return "error";
+            case WAVE: return "wave";
+            case READING: return "reading";
+            default: return "idle";
+        }
+    }
+
+    private void startSprite(String id) {
+        shown=sprite.has(id)?id:"idle";
+        sprite.play(shown,SystemClock.elapsedRealtime());
+        idleSince=SystemClock.elapsedRealtime();
+    }
+
+    /** Sprite frame for this moment; returns ms until the picture changes. */
+    private long drawSprite(Canvas canvas,long now,float w,float h) {
+        if (shown.isEmpty()) startSprite(asleep?"sleep":actionFor(pose));
+        if (sprite.finished()) {
+            // A one-shot ended: back to whatever state is current.
+            if (shown.equals("sleep_enter")) startSprite("sleep");
+            else {
+                if (pose!=Pose.IDLE && !shown.equals("wake") && !isLooping(pose)) pose=Pose.IDLE;
+                startSprite(actionFor(pose));
+            }
+        } else if (pose==Pose.IDLE && shown.equals("idle")) {
+            // Idle: now and then a tea / look around / yawn / stretch; asleep after a long quiet time.
+            if (now-lastActive>PetMath.SLEEP_AFTER_MS) {asleep=true;startSprite("sleep_enter");}
+            else if (now-idleSince>PetMath.idleGapMs(idleWindow)) {
+                startSprite(PetMath.idleExtra(idleWindow));
+                idleWindow++;
+            }
+        }
+        float k=Math.min(w/sprite.manifest.tile,h/sprite.manifest.tile);
+        float dw=sprite.manifest.tile*k, dh=sprite.manifest.tile*k;
+        spriteDest.set((w-dw)/2f,h-dh,(w+dw)/2f,h);
+        return sprite.draw(canvas,spriteDest,spritePaint,now);
+    }
+
+    private static boolean isLooping(Pose p) {return p==Pose.THINK || p==Pose.READING || p==Pose.DRAG;}
+
+    private final RectF spriteDest=new RectF();
+    private final Paint spritePaint=new Paint(Paint.FILTER_BITMAP_FLAG);
 
     /** The user's picture, fitted inside the view without stretching, standing on the bottom edge. */
     private void drawCustom(Canvas canvas,float breath,float w,float h) {
@@ -119,6 +200,7 @@ final class PetView extends View {
 
     /** Picture size (for the view size), or {0,0} without a picture. */
     int[] customSize() {
+        if (custom==null && spriteActive()) return new int[]{sprite.manifest.tile,sprite.manifest.tile};
         return custom==null?new int[]{0,0}:new int[]{custom.getIntrinsicWidth(),custom.getIntrinsicHeight()};
     }
 

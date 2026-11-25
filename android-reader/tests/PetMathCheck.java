@@ -13,6 +13,13 @@ final class PetMathCheck {
         expect(square[0]==68 && square[1]==68,"square picture 68×68");
         expect(tall[0]==28 && tall[1]==56,"tall picture keeps 1:2");
         expect(wide[0]==151 && wide[1]==84,"very wide picture clamped to 1.8×");
+        expect(PetMath.spriteDp(PetMath.SMALL)==84 && PetMath.spriteDp(PetMath.MEDIUM)==102 && PetMath.spriteDp(PetMath.LARGE)==126,"sprite 1.5× size");
+        java.util.Set<String> extras=new java.util.HashSet<>();
+        for (long w=0;w<200;w++) {
+            extras.add(PetMath.idleExtra(w));
+            expect(PetMath.idleGapMs(w)>=25000 && PetMath.idleGapMs(w)<45000,"idle gap 25–45 s");
+        }
+        expect(extras.equals(new java.util.HashSet<>(java.util.Arrays.asList("tea","look_around","yawn","stretch"))),"idle extras: "+extras);
         // snapping to the nearer side
         expect(PetMath.snapX(100,200,1080)==0,"left half → left edge");
         expect(PetMath.snapX(700,200,1080)==880,"right half → right edge");

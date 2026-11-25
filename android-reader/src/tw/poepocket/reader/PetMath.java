@@ -29,6 +29,20 @@ final class PetMath {
         return new int[]{Math.max(1,Math.round(height*aspect)),height};
     }
 
+    /** The sprite tile is square and holds the figure with some margin: drawn 1.5 × the chibi height. */
+    static int spriteDp(int size) {return Math.round(characterDp(size)*1.5f);}
+
+    /** Idle for this long (no touch, no event) and the pet falls asleep. */
+    static final long SLEEP_AFTER_MS=10*60*1000L;
+
+    private static final String[] IDLE_EXTRAS={"tea","look_around","yawn","stretch"};
+
+    /** The low-frequency idle action for the n-th idle window (deterministic, so it can be tested). */
+    static String idleExtra(long window) {return IDLE_EXTRAS[(int)(hash(window)*IDLE_EXTRAS.length)];}
+
+    /** Gap before the n-th idle extra: 25–45 s. */
+    static long idleGapMs(long window) {return 25000+(long)(hash(window+977)*20000);}
+
     /** Toolbar button size in dp (scales a little with the pet). */
     static int toolDp(int size) {return size<=SMALL?22:size>=LARGE?28:25;}
 

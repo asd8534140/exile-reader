@@ -788,7 +788,7 @@ public final class OverlayService extends Service {
         root.setVisibility(View.VISIBLE);
         reader.showCaptureStatus(reason==null?"Android 沒有回傳可用畫面。":reason);
         if (petShowing()) {
-            petView.setPose(PetView.Pose.IDLE,0);
+            petView.setPose(PetView.Pose.ERROR,0);
             petSay("沒查到",reason==null?"Android 沒有回傳可用畫面。":reason,8000);
         }
     }
@@ -1016,7 +1016,7 @@ public final class OverlayService extends Service {
 
     /** The user's own picture: PNG, or animated GIF / WebP (Android 9+). Decoded off the UI thread. */
     private void loadCustomPet() {
-        if (!petSettings.useCustom()) {petView.setCustom(null);sizePet();return;}
+        if (!petSettings.useCustom()) {petView.setCustom(null);ensureSprite();sizePet();return;}
         java.io.File file=petSettings.customFile();
         int limit=dp(PetMath.characterDp(PetMath.LARGE))*2;
         new Thread(()->{
@@ -1033,11 +1033,21 @@ public final class OverlayService extends Service {
         },"poe-pet-image").start();
     }
 
+    private PetSprite petSprite;
+    private boolean petGreeted;
+
+    /** The orange-maid animation set (assets/pet/orange-maid); the Canvas pet stays as the fallback. */
+    private void ensureSprite() {
+        if (petSprite==null) petSprite=PetSprite.open(getAssets(),()->{if (petView!=null) petView.postInvalidate();});
+        petView.setSprite(petSprite);
+        if (petSprite!=null && !petGreeted) {petGreeted=true;petView.setPose(PetView.Pose.WAVE,0);}
+    }
+
     /** Pet view size: built-in 100:120, or the picture's own aspect (touch area follows the picture). */
     private void sizePet() {
         int size=petSettings.size();
         int[] picture=petView.customSize();
-        int[] dps=picture[0]>0?PetMath.customSizeDp(size,picture[0],picture[1])
+        int[] dps=petView.spriteActive()?new int[]{PetMath.spriteDp(size),PetMath.spriteDp(size)}:picture[0]>0?PetMath.customSizeDp(size,picture[0],picture[1])
             :new int[]{PetMath.characterWidthDp(size),PetMath.characterDp(size)};
         petView.setLayoutParams(new LinearLayout.LayoutParams(dp(dps[0]),dp(dps[1])));
         updateWindow();
@@ -1095,6 +1105,7 @@ public final class OverlayService extends Service {
         @Override public boolean onTouch(View view,MotionEvent event) {
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
+                    petView.poke();
                     startX=event.getRawX();startY=event.getRawY();
                     fromX=layout.x;fromY=layout.y;moved=false;longPressed=false;
                     ui.postDelayed(longPress,ViewConfiguration.getLongPressTimeout());
@@ -1104,6 +1115,7 @@ public final class OverlayService extends Service {
                     if (!moved && Math.hypot(dx,dy)>ViewConfiguration.get(view.getContext()).getScaledTouchSlop()) {
                         moved=true;
                         ui.removeCallbacks(longPress);
+                        petView.setPose(PetView.Pose.DRAG,0);
                     }
                     if (moved && !longPressed) {
                         layout.x=fromX+Math.round(dx);
@@ -1115,6 +1127,7 @@ public final class OverlayService extends Service {
                     ui.removeCallbacks(longPress);
                     if (longPressed) return true;
                     if (moved) {
+                        petView.setPose(PetView.Pose.LAND,0);
                         layout.x=PetMath.snapX(layout.x,layout.width,usableArea().width());
                         updateWindow();
                         saveGeometry();
@@ -1125,6 +1138,7 @@ public final class OverlayService extends Service {
                     return true;
                 case MotionEvent.ACTION_CANCEL:
                     ui.removeCallbacks(longPress);
+                    if (moved) petView.setPose(PetView.Pose.LAND,0);
                     return true;
                 default:
                     return false;
@@ -1205,7 +1219,7 @@ public final class OverlayService extends Service {
         hideSelection();
         hideSnapshot();
         if (petBubble!=null) petBubble.hide();
-        if (petView!=null) petView.setCustom(null);
+        if (petView!=null) {petView.setCustom(null);petView.setSprite(null);}
         if (lastSnapshot!=null) {lastSnapshot.recycle();lastSnapshot=null;}
         if (capture!=null) capture.close();
         if (ocr!=null) ocr.close();
