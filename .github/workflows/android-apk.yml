@@ -140,6 +140,11 @@ jobs:
           bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$bt/aapt" dump badging "$apk" | head -3
           "$bt/apksigner" verify --print-certs "$apk" | head -2
+          # The real key's certificate (the one in release/POE-Reader-Float-v1.9.7.apk). A release build must match it.
+          want=5b18088dbf0a2d210f6ee47cdb9a289d9ab9e49440fa96f473b1bf8faaa742e9
+          got=$("$bt/apksigner" verify --print-certs "$apk" | grep -m1 'SHA-256 digest' | sed 's/.*digest: //')
+          if [ "$VARIANT" = release ] && [ "$got" != "$want" ]; then echo "Signing key is NOT the original one ($got)"; exit 1; fi
+          [ "$VARIANT" = release ] && echo "Signed with the original key: OK"
 
       - name: Commit restored PP-OCRv6 model to this branch (once)
         if: steps.v6.outcome == 'success' && github.event_name == 'push'
