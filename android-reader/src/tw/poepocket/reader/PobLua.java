@@ -175,6 +175,20 @@ final class PobLua {
         return out;
     }
 
+    /** Every numeric / boolean entry of build.calcsTab.mainOutput (booleans as 1 / 0), for field-by-field comparison with real LuaJIT (tools/pob-reference). */
+    java.util.Map<String, Double> dumpAll() throws java.io.IOException {
+        if (!loaded) throw new java.io.IOException("尚未載入角色");
+        LuaValue output = g.get("build").get("calcsTab").get("mainOutput");
+        if (output.isnil()) throw new java.io.IOException("PoB 沒有算出結果");
+        java.util.Map<String, Double> out = new java.util.TreeMap<>();
+        for (LuaValue k = LuaValue.NIL; !(k = output.next(k).arg1()).isnil(); ) {
+            LuaValue v = output.get(k);
+            if (v.type() == LuaValue.TNUMBER) out.put(k.tojstring(), v.todouble());
+            else if (v.isboolean()) out.put(k.tojstring(), v.toboolean() ? 1.0 : 0.0);
+        }
+        return out;
+    }
+
     /** Name of the skill PoB calculates (main socket group's active skill), or "". */
     String mainSkill() {
         try {

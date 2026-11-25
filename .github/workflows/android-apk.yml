@@ -83,6 +83,7 @@ jobs:
 
       - name: Offline checks (upstream tests, bundle, golden queries, JVM)
         run: |
+          sudo apt-get install -y -q luajit   # real LuaJIT: reference for the PoB parity check
           (cd upstream && npm ci --ignore-scripts --no-audit --no-fund --workspace=poe1 --workspace=core)
           tools=$RUNNER_TEMP/tools; mkdir -p "$tools"
           curl -fsSL -o "$tools/json.jar" https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar

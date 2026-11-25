@@ -54,7 +54,7 @@ sed 's/ \&\& item.name.contains("原文待確認")//' android-reader/tests/ItemE
 grep -v '"OCR roll rejected"' android-reader/tests/EquipmentHintsCheck.java > "$work/EquipmentHintsCheck.java"
 javac -nowarn -encoding UTF-8 -proc:none -cp "$cp_:$TOOLS/ort.jar" -d "$work/classes" \
   $(find android-reader/src -name '*.java') "$work/ItemEvidenceCheck.java" "$work/EquipmentHintsCheck.java" \
-  android-reader/tests/{AffixFilterCheck,OverlayBoundsCheck,AppraisalCheck,AiHeadingCheck,ClusterTermsCheck,PoedbTableCheck,TradeZhCheck,PetMathCheck,AffixCatalogCheck,AliasLearnerCheck,TradeFinderCheck,StashAppraiserCheck,ChatSessionCheck,PobCodeCheck,PoedbDirectoryCheck,PobSourcesCheck,PobLuaCheck,PoedbGridCheck,SpriteManifestCheck,PobTimelessCheck,TopicCatalogCheck,FarmingLedgerCheck,PetCompanionRulesCheck}.java 2>&1 | grep -v '^Note' || true
+  android-reader/tests/{AffixFilterCheck,OverlayBoundsCheck,AppraisalCheck,AiHeadingCheck,ClusterTermsCheck,PoedbTableCheck,TradeZhCheck,PetMathCheck,AffixCatalogCheck,AliasLearnerCheck,TradeFinderCheck,StashAppraiserCheck,ChatSessionCheck,PobCodeCheck,PoedbDirectoryCheck,PobSourcesCheck,PobLuaCheck,PoedbGridCheck,SpriteManifestCheck,PobTimelessCheck,TopicCatalogCheck,FarmingLedgerCheck,PetCompanionRulesCheck,PobDump}.java 2>&1 | grep -v '^Note' || true
 node android-reader/appraiser/test/dump.cjs "$UPSTREAM" android-reader/appraiser/build/exile-core.cjs "$work/dump" \
   "$F/quality/body-armour-q20-rare.txt" "$F/cmn-Hant/boots-unique-vestigial-01.txt" "$F/cmn-Hant/gem-support-01.txt" \
   android-reader/tests/fixtures/body-armour-plain.txt android-reader/tests/fixtures/body-armour-misread.txt \
@@ -89,6 +89,16 @@ echo "-- PobLuaCheck (Path of Building calculator; needs POB_PACK = unpacked ass
 if [[ -n "${POB_PACK:-}" ]]; then
   run java -Xss64m -Xmx2g -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.PobLuaCheck "$POB_PACK" android-reader/tests/fixtures/pob-fireball.xml
 else echo "skipped (POB_PACK not set)"; fi
+echo "-- PobParity (app's LuaJ vs real LuaJIT on the same PoB version, every output field; needs POB_PACK and luajit)"
+if [[ -n "${POB_PACK:-}" ]] && command -v luajit >/dev/null; then
+  ref_tree="$work/pobref"
+  python3 -I android-reader/tools/pob-reference/make_ref_tree.py "$POB_PACK" "$ref_tree"
+  for scenario in "" "conditionEnemyShocked=true conditionShockEffect=30 enemyIsBoss=Pinnacle"; do
+    (cd "$ref_tree/src" && luajit "$OLDPWD/android-reader/tools/pob-reference/ref.lua" "$OLDPWD/android-reader/tests/fixtures/pob-fireball.xml" $scenario > "$work/ref.txt")
+    java -Xss512m -Xmx2g -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.PobDump "$POB_PACK" android-reader/tests/fixtures/pob-fireball.xml $scenario > "$work/luaj.txt" 2>/dev/null
+    run python3 -I android-reader/tools/pob-reference/compare.py "$work/ref.txt" "$work/luaj.txt"
+  done
+else echo "skipped (needs POB_PACK and luajit)"; fi
 echo "-- AppraisalCheck"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.AppraisalCheck "$work/dump"
 echo "-- Java edits → upstream query (round trip)"
