@@ -2,6 +2,8 @@
 
 App：純 Java Android（`android-reader/`，package `tw.poepocket.reader`），無 Kotlin。原始碼 `android-reader/src/tw/poepocket/reader/`。
 
+開工前先讀 [共同開發規則](DEVELOPMENT_RULES.md) 和 [目前狀態](PROJECT_STATUS.md)，再依下表局部讀取所需模組。需求與進度統一記在 [GitHub Issues](https://github.com/asd8534140/exile-reader/issues)。
+
 | 功能 | 主要檔案 |
 |---|---|
 | 浮窗、桌寵、截圖流程 | `OverlayService.java`、`ReaderView.java`（大，畫面全在這）、`ScreenshotService.java`、`CaptureSession.java`、`SnapshotOverlay.java`、`RegionOverlay.java` |
@@ -17,6 +19,6 @@ App：純 Java Android（`android-reader/`，package `tw.poepocket.reader`），
 | 資產讀取 | `AssetStreams.java`（Gradle 會把 `.gz` 資產解壓並去掉副檔名，兩種都要能讀） |
 | 資料庫 | `assets/itemdb/*`、`assets/appraiser/data/` |
 | 測試 | `android-reader/tests/`（JVM 檢查）、`android-reader/tools/run-checks.sh` |
-| 建置 | `.github/workflows/android-apk.yml`、`android-reader/build.gradle`、`tools/pack_pob.sh`（PoB 套件，CI 產生不進 git） |
+| 建置與發布 | `.github/workflows/android-apk.yml`（測試、建置、Artifacts、手動 Release）、`android-reader/build.gradle`、`android-reader/tools/pack_pob.sh`（PoB 套件由 CI 產生）；版本記錄見 [CHANGELOG.md](CHANGELOG.md) |
 | 其他計畫 | `android-reader/FILTER-PLAN.md`（物品過濾，暫停） |
 | 第 0 階段 Steam Overlay 驗證 | 另一條分支 `ccr-a7b4e968-qvhr2y` 的 `probe/`（未合併，另一條線） |
