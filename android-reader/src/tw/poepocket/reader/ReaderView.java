@@ -1492,7 +1492,10 @@ final class ReaderView extends LinearLayout {
             String dict=TradeZh.dictionary(context);
             post(()->{
                 if (dict==null) {Toast.makeText(getContext(),"中文化資料暫時無法取得",Toast.LENGTH_SHORT).show();return;}
-                if (tradeWeb==web && intlTradeUrl(String.valueOf(web.getUrl()))) web.evaluateJavascript(ZH_SCRIPT,null);
+                if (tradeWeb==web && intlTradeUrl(String.valueOf(web.getUrl()))) {
+                    web.evaluateJavascript(ZH_SCRIPT,null);
+                    web.evaluateJavascript(ZH_INPUT,null);
+                }
             });
         });
     }
@@ -1514,6 +1517,28 @@ final class ReaderView extends LinearLayout {
         +"if(m.type==='characterData')pending.push(m.target);else for(var j=0;j<m.addedNodes.length;j++)pending.push(m.addedNodes[j])}"
         +"if(!busy){busy=true;requestAnimationFrame(function(){busy=false;var l=pending;pending=[];for(var k=0;k<l.length;k++)walk(l[k])})}})"
         +".observe(document.body,{childList:true,subtree:true,characterData:true});walk(document.body)})();";
+
+    /**
+     * Chinese typed into any text box of the international site: a small list under the box with
+     * 中文 → English (items, stats, filters); picking one puts the English text in the box so the
+     * site's own suggestions appear (and are shown in Chinese by ZH_SCRIPT).
+     */
+    private static final String ZH_INPUT="(function(){if(window.__poeZhInput)return;var raw=PoeReader.zhDict();if(!raw)return;var d;"
+        +"try{d=JSON.parse(raw)}catch(e){return}window.__poeZhInput=1;var R=[];"
+        +"function add(m){for(var en in m){var zh=m[en];if(/[\\u3400-\\u9fff]/.test(zh))R.push([zh,en,zh.replace(/[\\s#+%]/g,'')])}}add(d.t||{});add(d.p||{});"
+        +"var box=document.createElement('div');box.setAttribute('data-poe-reader','1');"
+        +"box.style.cssText='position:fixed;z-index:2147483647;background:#221d18;border:1px solid #e8b779;max-height:45vh;overflow:auto;display:none;font-size:15px;line-height:1.3';"
+        +"document.body.appendChild(box);function hide(){box.style.display='none'}"
+        +"document.addEventListener('input',function(e){var t=e.target;if(!t||t.tagName!=='INPUT'||t.__poeSetting)return;var v=(t.value||'').trim();"
+        +"if(!/[\\u3400-\\u9fff]/.test(v)){hide();return}var q=v.replace(/[\\s#+%]/g,'');var hits=[];"
+        +"for(var i=0;i<R.length;i++){if(R[i][2].indexOf(q)>=0)hits.push(R[i])}"
+        +"hits.sort(function(a,b){return a[2].length-b[2].length});hits=hits.slice(0,8);box.innerHTML='';if(!hits.length){hide();return}"
+        +"hits.forEach(function(h){var row=document.createElement('div');row.textContent=h[0]+'  →  '+h[1];"
+        +"row.style.cssText='padding:9px 10px;color:#f7ebd9;border-bottom:1px solid #564433';"
+        +"row.addEventListener('pointerdown',function(ev){ev.preventDefault();var en=h[1].replace(/#/g,'').replace(/\\s+/g,' ').trim();"
+        +"t.__poeSetting=1;t.value=en;t.dispatchEvent(new Event('input',{bubbles:true}));t.__poeSetting=0;hide();t.focus()});box.appendChild(row)});"
+        +"var r=t.getBoundingClientRect();box.style.left=r.left+'px';box.style.top=(r.bottom+2)+'px';box.style.width=Math.max(r.width,260)+'px';box.style.display='block'},true);"
+        +"document.addEventListener('pointerdown',function(e){if(!box.contains(e.target)&&e.target.tagName!=='INPUT')hide()},true)})();";
 
     /** Remembers the page's last focused text box, for 中文→英文 fill-in. */
     private static final String FOCUS_HOOK="(function(){if(window.__poeFocus)return;window.__poeFocus=1;"
@@ -1657,7 +1682,7 @@ final class ReaderView extends LinearLayout {
         barScroll.setHorizontalScrollBarEnabled(false);
         barScroll.addView(bar);
         tradeBox.addView(barScroll,new LayoutParams(-1,-2));
-        tradeBox.addView(label(intl?"國際服交易站 · 中文化依台服官方用字 · 中文搜尋：在最上面輸入框打中文按查詢，點結果自動填英文 · Whisper 自動複製"
+        tradeBox.addView(label(intl?"國際服 · 網頁搜尋框可直接打中文，從下面跳出的選項點一下 · Whisper 自動複製"
             :"台服交易站（中文）· 按「密語」會自動複製，到遊戲聊天貼上",11,MUTED,false));
         tradeHints=new LinearLayout(getContext());
         tradeHints.setOrientation(VERTICAL);
@@ -1667,7 +1692,6 @@ final class ReaderView extends LinearLayout {
         scroll.setVisibility(GONE);
         addView(tradeBox,indexOfChild(scroll)+1,new LayoutParams(-1,0,1));
         keyboard.webInput(true);
-        if (maximizeOverlay!=null && !overlayMaximized) maximizeOverlay.run();
         if (!url.equals(tradeWebUrl) || web.getUrl()==null) {tradeWebUrl=url;web.loadUrl(url);}
     }
 
