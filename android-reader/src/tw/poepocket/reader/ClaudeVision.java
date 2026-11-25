@@ -43,23 +43,26 @@ final class ClaudeVision {
         Result(String text,String model,int in,int out,long ms) {this.text=text;this.model=model;inputTokens=in;outputTokens=out;millis=ms;}
     }
 
-    static Result read(String apiKey,String model,byte[] jpeg) throws IOException {
-        try {return read(apiKey,model,jpeg,true);}
+    static Result read(String apiKey,String model,byte[] jpeg) throws IOException {return readWith(apiKey,model,jpeg,PROMPT,2048);}
+
+    /** Same screenshot call with another instruction (倉庫估價 uses its own prompt). */
+    static Result readWith(String apiKey,String model,byte[] jpeg,String prompt,int maxTokens) throws IOException {
+        try {return read(apiKey,model,jpeg,true,prompt,maxTokens);}
         catch (IOException error) {
             // If this API version ever rejects the thinking-off setting, fall back to the default once.
             if (error.getMessage()!=null && error.getMessage().contains("HTTP 400") && error.getMessage().toLowerCase(java.util.Locale.ROOT).contains("thinking"))
-                return read(apiKey,model,jpeg,false);
+                return read(apiKey,model,jpeg,false,prompt,maxTokens);
             throw error;
         }
     }
 
-    private static Result read(String apiKey,String model,byte[] jpeg,boolean thinkingOff) throws IOException {
+    private static Result read(String apiKey,String model,byte[] jpeg,boolean thinkingOff,String prompt,int maxTokens) throws IOException {
         long start=android.os.SystemClock.elapsedRealtime();
         JSONObject body;
         try {
             body=new JSONObject()
                 .put("model",model)
-                .put("max_tokens",2048)
+                .put("max_tokens",maxTokens)
                 .put("output_config",new JSONObject().put("effort","low"))
                 // Transcription needs no reasoning: thinking off is the biggest latency saving.
                 // Haiku 5.5 accepts "disabled" at low effort; Sonnet 5.5 turns it off with "between_tools".
@@ -68,7 +71,7 @@ final class ClaudeVision {
                     .put(new JSONObject().put("type","image").put("source",new JSONObject()
                         .put("type","base64").put("media_type","image/jpeg")
                         .put("data",android.util.Base64.encodeToString(jpeg,android.util.Base64.NO_WRAP))))
-                    .put(new JSONObject().put("type","text").put("text",PROMPT)))));
+                    .put(new JSONObject().put("type","text").put("text",prompt)))));
         } catch (org.json.JSONException impossible) {throw new IOException(impossible);}
         return send(apiKey,model,body,start);
     }

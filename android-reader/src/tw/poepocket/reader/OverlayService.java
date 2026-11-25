@@ -291,6 +291,7 @@ public final class OverlayService extends Service {
         resizeHandle.setOnTouchListener(new Resize());
         reader.installResizeHandle(resizeHandle);
         reader.installCapture(this::beginSelection,this::takeSnapshot,this::showSnapshot);
+        reader.installStash(this::stashQuick);
         running=true;
         ItemText.listen(itemListener);
         // Warm up so the first 「查」 doesn't wait for the item databases and the price core.
@@ -450,7 +451,7 @@ public final class OverlayService extends Service {
                 }
                 if (frame==null) {captureFailed(error);return;}
                 root.setVisibility(View.VISIBLE);
-                if (new ClaudeKey(this).enabled()) aiSnapshot(frame); else acceptSnapshot(frame);
+                if (stashNext) {stashNext=false;stashSnapshot(frame);} else if (new ClaudeKey(this).enabled()) aiSnapshot(frame); else acceptSnapshot(frame);
             });
         },180);
         ui.postDelayed(()->{
@@ -488,7 +489,7 @@ public final class OverlayService extends Service {
                     return;
                 }
                 if (region==null) {
-                    if (new ClaudeKey(this).enabled()) aiSnapshot(crop); else acceptSnapshot(crop);
+                    if (stashNext) {stashNext=false;stashSnapshot(crop);} else if (new ClaudeKey(this).enabled()) aiSnapshot(crop); else acceptSnapshot(crop);
                 } else {
                     captureMillis=android.os.SystemClock.elapsedRealtime()-captureStarted;
                     recognize(crop,0,null,"");
@@ -613,6 +614,76 @@ public final class OverlayService extends Service {
         },"poe-claude-vision").start();
     }
 
+    // ---------------------------------------------------------------- 倉庫估價
+
+    private boolean stashNext;
+
+    /** Pet menu / panel 「倉庫估價」: one screenshot of the open stash tab, only when asked. */
+    void stashQuick() {
+        if (destroying || reader==null) return;
+        ClaudeKey key=new ClaudeKey(this);
+        if (!key.configured()) {
+            if (!expanded) expand(true);
+            reader.showAiStatus("倉庫估價要用 AI 看圖：先到主畫面「AI 設定」貼上 Anthropic 金鑰。");
+            return;
+        }
+        if (busy) {petSay("等我一下","上一次還在處理中…",3000);return;}
+        if (!CaptureOptions.projection(this) && !ScreenshotService.available()) {
+            if (!expanded) expand(true);
+            reader.showAiStatus("無障礙截圖未開啟：手機設定 → 無障礙 →「流亡查閱器單張截圖」打開後再試。");
+            return;
+        }
+        if (expanded) expand(false);
+        stashNext=true;
+        if (petShowing()) petView.setPose(PetView.Pose.THINK,0);
+        busySince=android.os.SystemClock.elapsedRealtime();
+        // Give the panel a moment to collapse so the stash is visible in the screenshot.
+        ui.postDelayed(()->{if (!destroying) takeSnapshot();},250);
+    }
+
+    private void stashSnapshot(Bitmap frame) {
+        byte[] image=jpeg(frame);
+        frame.recycle();
+        ClaudeKey key=new ClaudeKey(this);
+        String model=key.model();
+        if (petShowing()) petSay("我數數看…","AI 看倉庫中（"+(model.equals(ClaudeKey.SONNET)?"Sonnet":"Haiku")+"）",0);
+        busy=true;
+        new Thread(()->{
+            String failure=null;
+            ClaudeVision.Result result=null;
+            try {
+                String apiKey=key.read();
+                if (apiKey==null) throw new java.io.IOException("尚未設定 Anthropic 金鑰");
+                result=ClaudeVision.readWith(apiKey,model,image,StashAppraiser.PROMPT,4096);
+            } catch (Exception error) {
+                failure=error instanceof java.io.IOException?error.getMessage():"AI 讀圖失敗："+error.getClass().getSimpleName();
+            }
+            ClaudeVision.Result done=result;
+            String message=failure;
+            ui.post(()->{
+                busy=false;
+                if (destroying) return;
+                if (petView!=null) petView.setPose(PetView.Pose.IDLE,0);
+                if (petBubble!=null) petBubble.hide();
+                if (!expanded) expand(true);
+                if (message!=null) {reader.showAiStatus("倉庫估價失敗："+message);return;}
+                reader.showStash(StashAppraiser.parse(done.text),String.format(java.util.Locale.ROOT,"AI 看圖（%s · %.1f 秒 · 約 NT$%.3f）",
+                    done.model.equals(ClaudeKey.SONNET)?"Sonnet":"Haiku",done.millis/1000.0,ClaudeVision.costTwd(done)));
+            });
+        },"poe-stash-vision").start();
+    }
+
+    /** Screenshot → JPEG at the API's own long-edge limit. */
+    private static byte[] jpeg(Bitmap frame) {
+        float scale=Math.min(1f,1568f/Math.max(frame.getWidth(),frame.getHeight()));
+        Bitmap small=Bitmap.createScaledBitmap(frame,Math.max(8,Math.round(frame.getWidth()*scale)),
+            Math.max(8,Math.round(frame.getHeight()*scale)),true);
+        java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();
+        small.compress(Bitmap.CompressFormat.JPEG,92,out);
+        if (small!=frame) small.recycle();
+        return out.toByteArray();
+    }
+
     private void acceptSnapshot(Bitmap frame) {
         busy=false;
         if (lastSnapshot!=null) lastSnapshot.recycle();
@@ -692,6 +763,7 @@ public final class OverlayService extends Service {
 
     private void captureFailed(String reason) {
         busy=false;
+        stashNext=false;
         root.setVisibility(View.VISIBLE);
         reader.showCaptureStatus(reason==null?"Android 沒有回傳可用畫面。":reason);
         if (petShowing()) {
@@ -955,6 +1027,7 @@ public final class OverlayService extends Service {
             switch (items[item.getItemId()]) {
                 case PetMath.SCREENSHOT: aiQuick(); break;
                 case PetMath.FIND: expand(true); reader.startFinder(); break;
+                case PetMath.STASH: stashQuick(); break;
                 case PetMath.TRADE: expand(true); reader.openTradeHome(); break;
                 case PetMath.CHRONICLE: expand(true); reader.openChronicle(); break;
                 case PetMath.SETTINGS:

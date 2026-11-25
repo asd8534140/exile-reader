@@ -432,6 +432,33 @@ export async function ninja () {
   return { ok: false, notFound: true, league }
 }
 
+/**
+ * 倉庫估價: poe.ninja prices for many items at once (the Java side already resolved each name to the
+ * core's namespace + English refName). Same tables, cache and league rule as ninja().
+ */
+export async function ninjaMany (realm: Realm, league: string, list: Array<{ ns: string, name: string }>) {
+  const ninjaLg = await ninjaLeague(realm, league)
+  let divineRate: number | undefined
+  try { divineRate = (await ninjaTable(ninjaLg, 'Currency')).divineRate } catch {}
+  const out: Array<{ chaos: number | null, lowConfidence?: boolean }> = []
+  for (const item of list) {
+    let types: string[]
+    if (item.ns === 'UNIQUE') types = UNIQUE_TYPES
+    else if (item.ns === 'DIVINATION_CARD') types = ['DivinationCard']
+    else if (item.ns === 'ITEM') types = EXCHANGE_TYPES
+    else { out.push({ chaos: null }); continue }
+    let found: { chaos: number | null, lowConfidence?: boolean } = { chaos: null }
+    for (const type of types) {
+      let table: NinjaTable
+      try { table = await ninjaTable(ninjaLg, type) } catch { continue }
+      const hit = lookupPrice(table, { ns: item.ns, name: item.name } as NinjaQuery)
+      if (hit) { found = { chaos: hit.entry.c, lowConfidence: hit.entry.lc }; break }
+    }
+    out.push(found)
+  }
+  return { ok: true, league: ninjaLg, intl: realm === 'tw', divineRate: divineRate ?? null, prices: out }
+}
+
 export function resetSessions (): void {
   resetTradeSessions()
 }

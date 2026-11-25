@@ -827,6 +827,7 @@ list should be an Array.`), e3.length === 0) return new f(0);
     configure: () => configure,
     leagues: () => leagues,
     ninja: () => ninja,
+    ninjaMany: () => ninjaMany,
     resetSessions: () => resetSessions,
     search: () => search,
     tradeSearch: () => tradeSearch,
@@ -12420,6 +12421,40 @@ list should be an Array.`), e3.length === 0) return new f(0);
       };
     }
     return { ok: !1, notFound: !0, league };
+  }
+  async function ninjaMany(realm, league, list) {
+    let ninjaLg = await ninjaLeague(realm, league), divineRate;
+    try {
+      divineRate = (await ninjaTable(ninjaLg, "Currency")).divineRate;
+    } catch {
+    }
+    let out = [];
+    for (let item of list) {
+      let types;
+      if (item.ns === "UNIQUE") types = UNIQUE_TYPES;
+      else if (item.ns === "DIVINATION_CARD") types = ["DivinationCard"];
+      else if (item.ns === "ITEM") types = EXCHANGE_TYPES;
+      else {
+        out.push({ chaos: null });
+        continue;
+      }
+      let found = { chaos: null };
+      for (let type of types) {
+        let table;
+        try {
+          table = await ninjaTable(ninjaLg, type);
+        } catch {
+          continue;
+        }
+        let hit = lookupPrice(table, { ns: item.ns, name: item.name });
+        if (hit) {
+          found = { chaos: hit.entry.c, lowConfidence: hit.entry.lc };
+          break;
+        }
+      }
+      out.push(found);
+    }
+    return { ok: !0, league: ninjaLg, intl: realm === "tw", divineRate: divineRate ?? null, prices: out };
   }
   function resetSessions() {
     resetTradeSessions();

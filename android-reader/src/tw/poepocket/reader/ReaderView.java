@@ -606,6 +606,99 @@ final class ReaderView extends LinearLayout {
         });
     }
 
+    // ---------------------------------------------------------------- 倉庫估價
+
+    private Runnable stashAction;
+
+    void installStash(Runnable action) {stashAction=action;home();}
+
+    private static volatile StashAppraiser.Index stashIndex;
+
+    private StashAppraiser.Index stashIndex() throws java.io.IOException {
+        if (stashIndex==null) {
+            synchronized (ReaderView.class) {
+                if (stashIndex==null) stashIndex=StashAppraiser.Index.load(getContext().getAssets().open("appraiser/data/poe1/cmn-Hant/items.ndjson"));
+            }
+        }
+        return stashIndex;
+    }
+
+    /** AI-read stash stacks → poe.ninja unit prices → 「這頁 ≈ X D / Y C」 and the most valuable stacks. */
+    void showStash(List<StashAppraiser.Stack> stacks,String aiInfo) {
+        endInput();
+        resetRequest();
+        cancelLookup();
+        clear();
+        backBar(this::home);
+        addRow(content,label("倉庫估價",19,INK,true));
+        addRow(content,label(aiInfo,12,MUTED,false));
+        if (stacks.isEmpty()) {
+            addRow(content,label("AI 在畫面上沒看到倉庫物品。打開倉庫頁、讓格子完整露出後再試。",14,INK,false));
+            if (stashAction!=null) addRow(content,action("再截一次",stashAction));
+            return;
+        }
+        addRow(content,label("查 poe.ninja 單價中…",14,MUTED,false));
+        int current=ticket;
+        pending=io.submit(()->{
+            try {
+                List<StashAppraiser.Stack> ask=StashAppraiser.resolve(stacks,stashIndex());
+                org.json.JSONArray list=new org.json.JSONArray();
+                for (StashAppraiser.Stack s:ask) list.put(new org.json.JSONObject().put("ns",s.ns).put("name",s.ref));
+                post(()->{
+                    if (disposed || current!=ticket) return;
+                    if (ask.isEmpty()) {renderStash(stacks,0,"",aiInfo);return;}
+                    appraiser().ninjaMany(realm(),league().isEmpty()?"Standard":league(),list,(result,error)->{
+                        if (disposed || current!=ticket) return;
+                        if (error!=null || !result.optBoolean("ok")) {
+                            renderStash(stacks,0,"poe.ninja 暫時查不到價格："+(error!=null?error:result.optString("error")),aiInfo);
+                            return;
+                        }
+                        org.json.JSONArray prices=result.optJSONArray("prices");
+                        for (int i=0;i<ask.size() && prices!=null && i<prices.length();i++) {
+                            org.json.JSONObject p=prices.optJSONObject(i);
+                            if (p!=null && !p.isNull("chaos")) ask.get(i).unitChaos=p.optDouble("chaos");
+                        }
+                        renderStash(stacks,result.optDouble("divineRate",0),(result.optBoolean("intl")?"國際服 ":"")+result.optString("league"),aiInfo);
+                    });
+                });
+            } catch (Exception error) {
+                post(()->{if (!disposed && current==ticket) failure("物品資料讀取失敗："+error.getClass().getSimpleName(),()->showStash(stacks,aiInfo),this::home);});
+            }
+        });
+    }
+
+    private void renderStash(List<StashAppraiser.Stack> stacks,double divineRate,String source,String aiInfo) {
+        clear();
+        backBar(this::home);
+        addRow(content,label("倉庫估價",19,INK,true));
+        StashAppraiser.Summary sum=StashAppraiser.summarize(stacks,divineRate,6);
+        LinearLayout box=new LinearLayout(getContext());
+        box.setOrientation(VERTICAL);
+        box.setBackground(shape(PANEL,GOLD,9));
+        box.setPadding(dp(9),dp(6),dp(9),dp(8));
+        box.addView(label(sum.line(),19,GOLD,true));
+        String note="已計價 "+sum.priced+" 種"+(sum.unsure>0?" · 不確定 "+sum.unsure+" 格（不算）":"")+(sum.unknown>0?" · 查不到價 "+sum.unknown+" 種":"");
+        box.addView(label(note,12,MUTED,false));
+        addRow(content,box);
+        if (!sum.top.isEmpty()) addRow(content,label("最值錢",14,GOLD,true));
+        for (StashAppraiser.Stack s:sum.top) {
+            String each=String.format(java.util.Locale.ROOT,"%s × %d　≈ %,.0f C（單價 %s C）",s.shown,s.count,s.totalChaos(),
+                s.unitChaos>=10?String.format(java.util.Locale.ROOT,"%,.0f",s.unitChaos):String.format(java.util.Locale.ROOT,"%.2f",s.unitChaos));
+            addRow(content,label(each,14,INK,false));
+        }
+        LinearLayout others=new LinearLayout(getContext());
+        others.setOrientation(VERTICAL);
+        others.setVisibility(GONE);
+        for (StashAppraiser.Stack s:stacks) {
+            String state=!s.sure?"（不確定，不算）":s.unitChaos==null?"（查不到價）":String.format(java.util.Locale.ROOT,"≈ %,.0f C",s.totalChaos());
+            others.addView(label((s.sure?"":"? ")+s.shown+" × "+s.count+"　"+state,13,s.sure?INK:MUTED,false));
+        }
+        addRow(content,action("全部 "+stacks.size()+" 項（展開／收起）",()->others.setVisibility(others.getVisibility()==GONE?VISIBLE:GONE)));
+        addRow(content,others);
+        addRow(content,label("價格：poe.ninja"+(source.isEmpty()?"":" · "+source)+"（台服沒有 poe.ninja，用國際服行情）。"+aiInfo+"。AI 可能看錯數量，重要的請自己核對。",12,MUTED,false));
+        if (stashAction!=null) addRow(content,action("換一頁再估",stashAction));
+    }
+
     /** Desk pet → 交易網頁 (current server and league). */
     void openTradeHome() {openTradeWeb(tradeHome(),this::home);}
 
@@ -620,6 +713,7 @@ final class ReaderView extends LinearLayout {
         trade.setTextColor(BG);
         addRow(content,trade);
         addRow(content,action("幫我找（買東西）：一句話找交易",this::startFinder));
+        if (stashAction!=null) addRow(content,action("倉庫估價（打開倉庫頁後按，截一張圖）",stashAction));
         addRow(content,action("詞綴（依部位／力敏智）· 紅王 藍王 工藝台",()->showAffixBrowser(this::home)));
         if (compact) return;
         LinearLayout top = horizontal();
