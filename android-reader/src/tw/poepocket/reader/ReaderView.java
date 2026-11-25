@@ -1756,6 +1756,7 @@ final class ReaderView extends LinearLayout {
 
     private void open(String slug, Runnable parent) {
         if (PlayerTerms.FIRE_CLUSTER.equals(slug)) {showFireCluster(parent);return;}
+        if (slug.startsWith(PlayerTerms.CLUSTER_PREFIX)) {openCluster(slug,parent);return;}
         if (PlayerTerms.ATLAS.equals(slug) || PlayerTerms.ATLAS.equals(Poedb.slugFromLink(slug,Poedb.ROOT))) {
             openAtlas(parent,null);
             return;
@@ -1789,6 +1790,43 @@ final class ReaderView extends LinearLayout {
         });
     }
 
+    /** "cluster:Large_Cluster_Jewel:召喚": the PoEDB page, opened on the lines for that type. */
+    private void openCluster(String slug,Runnable parent) {
+        String[] parts=slug.substring(PlayerTerms.CLUSTER_PREFIX.length()).split(":",2);
+        if (parts.length<2) {open(parts[0],parent);return;}
+        String page=parts[0], type=parts[1];
+        String size=page.startsWith("Large")?"巨型星團珠寶":page.startsWith("Medium")?"中型星團珠寶":page.startsWith("Small")?"小型星團珠寶":"星團珠寶";
+        Poedb.Entry topic=Poedb.Entry.topic(slug,size+" · "+type,"",type);
+        endInput();
+        resetRequest();
+        int current=ticket;
+        clear();
+        backBar(parent);
+        addRow(content,label("正在讀取編年史資料…",15,MUTED,false));
+        pending=io.submit(()->{
+            try {
+                Poedb.Page loaded=Poedb.page(page);
+                post(()->{if (!disposed && current==ticket) article(loaded,parent,topic,type,PlayerTerms.clusterWords(type));});
+            } catch (Exception error) {
+                post(()->{
+                    if (!disposed && current==ticket) failure(error.getMessage()==null?"這個條目暫時無法讀取。":error.getMessage(),
+                        ()->openCluster(slug,parent),parent);
+                });
+            }
+        });
+    }
+
+    private static int matches(Poedb.Section section,String[] words) {
+        int count=0;
+        for (String line:section.lines) if (contains(line,words)) count++;
+        return count;
+    }
+
+    private static boolean contains(String line,String[] words) {
+        for (String word:words) if (line.contains(word)) return true;
+        return false;
+    }
+
     private void showFireCluster(Runnable parent) {
         endInput();
         resetRequest();
@@ -1810,10 +1848,22 @@ final class ReaderView extends LinearLayout {
         addRow(content,bar);
     }
 
-    private void article(Poedb.Page page, Runnable parent) {
+    private void article(Poedb.Page page, Runnable parent) {article(page,parent,null,null,null);}
+
+    /** With focus words: open the tab with the most matching lines and show only those lines first. */
+    private void article(Poedb.Page page, Runnable parent, Poedb.Entry topic, String focusName, String[] focus) {
         clear();
-        detailBar(parent,page.entry);
-        addRow(content,label(page.entry.name,21,INK,true));
+        detailBar(parent,topic==null?page.entry:topic);
+        addRow(content,label(topic==null?page.entry.name:topic.name,21,INK,true));
+        int focusTab=-1;
+        if (focus!=null) {
+            int best=0;
+            for (int i=0;i<page.sections.size();i++) {
+                int found=matches(page.sections.get(i),focus);
+                if (found>best) {best=found;focusTab=i;}
+            }
+            if (focusTab<0) addRow(content,label("這頁沒有找到「"+focusName+"」相關的內容，下面是整頁資料。",13,GOLD,false));
+        }
         if (!page.stats.isEmpty()) {
             LinearLayout info=new LinearLayout(getContext());
             info.setOrientation(VERTICAL);
@@ -1835,7 +1885,12 @@ final class ReaderView extends LinearLayout {
             for (int i=0; i<page.sections.size(); i++) {
                 Poedb.Section section=page.sections.get(i);
                 int selection=i;
-                Button tab=action(section.title,()->{selectTab(buttons,selection);sectionRows(rows,section,0);});
+                boolean focused=i==focusTab;
+                Button tab=action(section.title,()->{
+                    selectTab(buttons,selection);
+                    if (focused) focusedRows(rows,section,focusName,focus);
+                    else sectionRows(rows,section,0);
+                });
                 buttons.add(tab);
             }
             if (!page.links.isEmpty()) {
@@ -1847,7 +1902,11 @@ final class ReaderView extends LinearLayout {
                 p.setMarginEnd(dp(5));
                 tabs.addView(tab,p);
             }
-            if (!buttons.isEmpty()) buttons.get(0).performClick();
+            if (!buttons.isEmpty()) buttons.get(Math.max(focusTab,0)).performClick();
+            if (focusTab>0) {
+                Button chosen=buttons.get(focusTab);
+                tabScroll.post(()->tabScroll.smoothScrollTo(Math.max(0,chosen.getLeft()-dp(12)),0));
+            }
         }
         LinearLayout attribution=horizontal();
         attribution.addView(label("資料來源  PoEDB",12,MUTED,false),new LayoutParams(0,-2,1));
@@ -1879,6 +1938,21 @@ final class ReaderView extends LinearLayout {
             addRow(list,row);
         }
         if (end<section.lines.size()) more(list,()->sectionRows(list,section,end));
+    }
+
+    /** Only the lines that mention the type, plus a button for the whole tab. */
+    private void focusedRows(LinearLayout list, Poedb.Section section, String name, String[] words) {
+        list.removeAllViews();
+        int shown=0;
+        for (String line:section.lines) {
+            if (!contains(line,words)) continue;
+            TextView row=label(line,14,INK,false);
+            row.setPadding(dp(8),dp(6),dp(8),dp(6));
+            row.setBackground(shape(PANEL,GOLD,5));
+            addRow(list,row);
+            shown++;
+        }
+        addRow(list,action("顯示這頁全部（目前只顯示含「"+name+"」的 "+shown+" 行）",()->sectionRows(list,section,0)));
     }
 
     private void related(LinearLayout list, Poedb.Page page, Runnable parent, int offset) {
