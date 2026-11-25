@@ -462,6 +462,7 @@ final class ReaderView extends LinearLayout {
         trade.setBackground(shape(GOLD,LINE,7));
         trade.setTextColor(BG);
         addRow(content,trade);
+        addRow(content,action("詞綴（依部位／力敏智）· 紅王 藍王 工藝台",()->showAffixBrowser(this::home)));
         if (compact) return;
         LinearLayout top = horizontal();
         TextView title = label("最近開過",17,INK,true);
@@ -505,7 +506,7 @@ final class ReaderView extends LinearLayout {
         showLookup(next);
         boolean exact = local.stream().anyMatch(entry->ReaderTerms.exact(entry,Poedb.norm(term)));
         if (next.mode!=ReaderTerms.AI && !ReaderTerms.needsAnalysis(term)
-            && !ReaderTerms.needsCurrentSource(term) && (exact || PlayerTerms.resolve(term)!=null)) {
+            && !ReaderTerms.needsCurrentSource(term) && (exact || PlayerTerms.resolve(term)!=null || AffixCatalog.resolve(term)!=null)) {
             next.found=new Poedb.SearchResults(new ArrayList<>(),false);
             renderLookupTab(next);
             return;
@@ -2135,6 +2136,7 @@ final class ReaderView extends LinearLayout {
         if (PlayerTerms.FIRE_CLUSTER.equals(slug)) {showFireCluster(parent);return;}
         if (slug.startsWith(ClusterEnchants.PREFIX)) {showClusterEnchant(slug,parent);return;}
         if (slug.startsWith(PlayerTerms.CLUSTER_PREFIX)) {openCluster(slug,parent);return;}
+        if (slug.startsWith(AffixCatalog.PREFIX)) {openAffix(slug,parent);return;}
         if (PlayerTerms.ATLAS.equals(slug) || PlayerTerms.ATLAS.equals(Poedb.slugFromLink(slug,Poedb.ROOT))) {
             openAtlas(parent,null);
             return;
@@ -2454,6 +2456,104 @@ final class ReaderView extends LinearLayout {
 
     private void article(Poedb.Page page, Runnable parent) {article(page,parent,null,null,null);}
 
+    /** Opens the page on the tab whose title starts with {@code tabTitle} (affix pages: 紅王, 藍王…). */
+    private String preferredTab;
+
+    // ------------------------------------------------------------------ 詞綴瀏覽
+
+    /** Part list (胸甲、頭部…), then attributes, then the PoEDB affix page. */
+    private void showAffixBrowser(Runnable parent) {
+        endInput();
+        resetRequest();
+        cancelLookup();
+        clear();
+        Runnable self=()->showAffixBrowser(parent);
+        backBar(parent);
+        addRow(content,label("詞綴瀏覽",19,INK,true));
+        addRow(content,label("選部位 → 選屬性（力量、敏捷、智慧…），打開 PoEDB 該種裝備的詞綴：前綴、後綴、紅王、藍王、追憶、工藝台、精髓。也可以直接搜「智慧胸甲」「ES 手套」「紅王詞 胸甲」。",13,MUTED,false));
+        String group=null;
+        LinearLayout grid=null;
+        int inRow=0;
+        for (AffixCatalog.Part part:AffixCatalog.PARTS) {
+            if (!part.group.equals(group)) {
+                group=part.group;
+                addRow(content,label(group,14,GOLD,true));
+                grid=null;
+            }
+            if (grid==null || inRow==4) {
+                grid=horizontal();
+                addRow(content,grid);
+                inRow=0;
+            }
+            LayoutParams cell=new LayoutParams(0,dp(40),1);
+            cell.setMarginEnd(dp(4));
+            grid.addView(action(part.name,()->{
+                if (part.hasAttributes()) showAffixAttributes(part,null,self);
+                else open(AffixCatalog.entry(part,null,null).slug,self);
+            }),cell);
+            inRow++;
+        }
+        if (grid!=null) while (inRow++<4) grid.addView(new View(getContext()),new LayoutParams(0,dp(40),1));
+        addRow(content,label("其他詞綴頁",14,GOLD,true));
+        for (Poedb.Entry shortcut:AffixCatalog.SHORTCUTS) addRow(content,entryRow(shortcut,()->open(shortcut.slug,self)));
+    }
+
+    private void showAffixAttributes(AffixCatalog.Part part,String tab,Runnable parent) {
+        endInput();
+        resetRequest();
+        clear();
+        Runnable self=()->showAffixAttributes(part,tab,parent);
+        backBar(parent);
+        addRow(content,label(part.name+" · 選屬性"+(tab==null||tab.isEmpty()?"":"（"+AffixCatalog.shortTab(tab)+"）"),19,INK,true));
+        addRow(content,label("力量＝護甲、敏捷＝閃避、智慧＝能量護盾；混合基底選兩個屬性。",13,MUTED,false));
+        LinearLayout grid=null;
+        int inRow=0;
+        for (String code:part.attributes) {
+            AffixCatalog.Attribute attribute=AffixCatalog.attribute(code);
+            if (grid==null || inRow==3) {grid=horizontal();addRow(content,grid);inRow=0;}
+            LayoutParams cell=new LayoutParams(0,dp(44),1);
+            cell.setMarginEnd(dp(4));
+            grid.addView(action(AffixCatalog.title(part,attribute),()->open(AffixCatalog.entry(part,attribute,tab).slug,self)),cell);
+            inRow++;
+        }
+        if (grid!=null) while (inRow++<3) grid.addView(new View(getContext()),new LayoutParams(0,dp(44),1));
+    }
+
+    /** "affix:Body_Armours_int:紅王 灼烙總督" → PoEDB page on that tab; part only → attribute choice. */
+    private void openAffix(String slug,Runnable parent) {
+        String[] parts=slug.substring(AffixCatalog.PREFIX.length()).split(":",2);
+        String page=parts[0], tab=parts.length>1?parts[1]:"";
+        Object[] kind=AffixCatalog.split(page);
+        if (kind!=null && kind[1]==null && ((AffixCatalog.Part)kind[0]).hasAttributes()) {
+            showAffixAttributes((AffixCatalog.Part)kind[0],tab,parent);
+            return;
+        }
+        String title=kind==null?page:AffixCatalog.title((AffixCatalog.Part)kind[0],(AffixCatalog.Attribute)kind[1])+" 詞綴";
+        Poedb.Entry topic=new Poedb.Entry(page,title,"");
+        endInput();
+        resetRequest();
+        int current=ticket;
+        clear();
+        backBar(parent);
+        addRow(content,label("正在讀取 "+title+"（PoEDB 頁面較大，約需幾秒）…",15,MUTED,false));
+        pending=io.submit(()->{
+            try {
+                Poedb.Page loaded=Poedb.page(page);
+                post(()->{
+                    if (disposed || current!=ticket) return;
+                    preferredTab=tab.isEmpty()?null:tab;
+                    article(loaded,parent,topic,null,null);
+                    preferredTab=null;
+                });
+            } catch (Exception error) {
+                post(()->{
+                    if (!disposed && current==ticket) failure(error.getMessage()==null?"這個條目暫時無法讀取。":error.getMessage(),
+                        ()->openAffix(slug,parent),parent);
+                });
+            }
+        });
+    }
+
     /** With focus words: open the tab with the most matching lines and show only those lines first. */
     private void article(Poedb.Page page, Runnable parent, Poedb.Entry topic, String focusName, String[] focus) {
         clear();
@@ -2481,6 +2581,10 @@ final class ReaderView extends LinearLayout {
                 if (found>best) {best=found;focusTab=i;}
             }
             if (focusTab<0) addRow(content,label("這頁沒有找到「"+focusName+"」相關的內容，下面是整頁資料。",13,GOLD,false));
+        }
+        int openTab=focusTab;
+        if (preferredTab!=null) {
+            for (int i=0;i<page.sections.size();i++) if (page.sections.get(i).title.startsWith(preferredTab)) {openTab=i;break;}
         }
         if (!page.stats.isEmpty()) {
             LinearLayout info=new LinearLayout(getContext());
@@ -2520,9 +2624,9 @@ final class ReaderView extends LinearLayout {
                 p.setMarginEnd(dp(5));
                 tabs.addView(tab,p);
             }
-            if (!buttons.isEmpty()) buttons.get(Math.max(focusTab,0)).performClick();
-            if (focusTab>0) {
-                Button chosen=buttons.get(focusTab);
+            if (!buttons.isEmpty()) buttons.get(Math.max(openTab,0)).performClick();
+            if (openTab>0) {
+                Button chosen=buttons.get(openTab);
                 tabScroll.post(()->tabScroll.smoothScrollTo(Math.max(0,chosen.getLeft()-dp(12)),0));
             }
         }

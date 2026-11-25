@@ -46,7 +46,7 @@ sed 's/ \&\& item.name.contains("原文待確認")//' android-reader/tests/ItemE
 grep -v '"OCR roll rejected"' android-reader/tests/EquipmentHintsCheck.java > "$work/EquipmentHintsCheck.java"
 javac -nowarn -encoding UTF-8 -proc:none -cp "$cp_:$TOOLS/ort.jar" -d "$work/classes" \
   $(find android-reader/src -name '*.java') "$work/ItemEvidenceCheck.java" "$work/EquipmentHintsCheck.java" \
-  android-reader/tests/{AffixFilterCheck,OverlayBoundsCheck,AppraisalCheck,AiHeadingCheck,ClusterTermsCheck,PoedbTableCheck,TradeZhCheck,PetMathCheck}.java 2>&1 | grep -v '^Note' || true
+  android-reader/tests/{AffixFilterCheck,OverlayBoundsCheck,AppraisalCheck,AiHeadingCheck,ClusterTermsCheck,PoedbTableCheck,TradeZhCheck,PetMathCheck,AffixCatalogCheck}.java 2>&1 | grep -v '^Note' || true
 node android-reader/appraiser/test/dump.cjs "$UPSTREAM" android-reader/appraiser/build/exile-core.cjs "$work/dump" \
   "$F/quality/body-armour-q20-rare.txt" "$F/cmn-Hant/boots-unique-vestigial-01.txt" "$F/cmn-Hant/gem-support-01.txt" \
   android-reader/tests/fixtures/body-armour-plain.txt android-reader/tests/fixtures/body-armour-misread.txt \
@@ -54,6 +54,8 @@ node android-reader/appraiser/test/dump.cjs "$UPSTREAM" android-reader/appraiser
 for t in ItemEvidenceCheck EquipmentHintsCheck AffixFilterCheck OverlayBoundsCheck AiHeadingCheck ClusterTermsCheck PoedbTableCheck TradeZhCheck PetMathCheck; do
   echo "-- $t"; run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.$t
 done
+echo "-- AffixCatalogCheck"
+run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.AffixCatalogCheck android-reader/tests/fixtures/poedb-body-armours-int.html
 echo "-- AppraisalCheck"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.AppraisalCheck "$work/dump"
 echo "-- Java edits → upstream query (round trip)"

@@ -288,7 +288,14 @@ final class Poedb {
         choices.addAll(Arrays.asList(PlayerTerms.TOPICS));
         choices.addAll(Arrays.asList(SHORTCUTS));
         choices.addAll(BossCatalog.entries());
-        return prioritizeKnown(rank(choices,query),query);
+        choices.addAll(Arrays.asList(AffixCatalog.SHORTCUTS));
+        List<Entry> found=prioritizeKnown(rank(choices,query),query);
+        Entry affix=AffixCatalog.resolve(query);
+        if (affix!=null) {
+            found.removeIf(entry->entry.slug.equals(affix.slug));
+            found.add(0,affix);
+        }
+        return found;
     }
 
     private static List<Entry> prioritizeKnown(List<Entry> found,String query) {
@@ -347,7 +354,7 @@ final class Poedb {
 
     static SearchResults search(String query) throws IOException {
         Entry topic=PlayerTerms.resolve(query);
-        if (topic!=null) return new SearchResults(suggestions(query,new ArrayList<>()),false);
+        if (topic!=null || AffixCatalog.resolve(query)!=null) return new SearchResults(suggestions(query,new ArrayList<>()),false);
         List<Entry> choices = withAliasTable(ALIASES);
         choices.addAll(Arrays.asList(SHORTCUTS));
         List<Entry> quick = rank(choices, query);
@@ -411,6 +418,7 @@ final class Poedb {
         String resolved = slugFromLink(doc.location(),ROOT);
         Element area = doc.selectFirst(".page-content");
         if (resolved == null || area == null) throw new IOException("編年史找不到這個公開條目。");
+        List<Section> mods = modsView(area);
         area.select("script, style, noscript, template, nav, footer, form, iframe, svg, .version-history").remove();
         String title = doc.title().split("\\s+(?:-|–|—|\\|)\\s+", 2)[0].trim();
         if (title.isEmpty()) title = resolved.replace('_',' ');
@@ -437,6 +445,7 @@ final class Poedb {
             }
             if (sections.isEmpty()) addSection(sections,area,"條目資料",title);
         }
+        if (!mods.isEmpty()) sections = affixSections(mods, sections);
         List<Entry> related = links(area,doc.location(),"",800);
         related.removeIf(entry -> entry.slug.equalsIgnoreCase(resolved));
         if (stats.isEmpty() && sections.isEmpty() && related.isEmpty()) {
@@ -448,7 +457,7 @@ final class Poedb {
     private static void addSection(List<Section> sections, Element area, String title, String article) {
         Section section = new Section(title.isEmpty() ? "條目資料" : title);
         for (Element row : area.select("h2,h3,h4,h5,h6,p,li,tr,dt,dd")) {
-            if (section.lines.size() >= 560) break;
+            if (section.lines.size() >= 1500) break;
             if (row.closest("tr") != null && !"tr".equals(row.tagName())) continue;
             String value = row.text();
             Row table = null;
@@ -471,6 +480,154 @@ final class Poedb {
             }
         }
         if (!section.lines.isEmpty()) sections.add(section);
+    }
+
+    /** Tab titles shown first on an equipment affix page, in this order (see {@link #affixSections}). */
+    static final String[] AFFIX_TABS = {"前綴", "後綴", "紅王 灼烙總督", "藍王 吞噬天地", "追憶", "工藝台", "精髓"};
+
+    /** ModsView categories turned into tabs (searing/eater/synthesis/vaal come from the page's own tables). */
+    private static final String[][] MOD_GROUPS = {
+        {"master","工藝台"}, {"essence","精髓"}, {"veiled","隱匿"}, {"delve","地心化石"}, {"incursion","神殿"},
+        {"shaper","塑界者"}, {"elder","異界尊師"}, {"crusader","聖戰軍王"}, {"redeemer","救贖者"},
+        {"hunter","狩獵者"}, {"warlord","總督軍"}, {"infamous","萬惡詞綴"}, {"haunted","作祟"},
+        {"bestiary","獸獵"}, {"sentinel","守望"},
+    };
+
+    /**
+     * PoEDB equipment affix pages (e.g. Body_Armours_int) build their prefix/suffix tables in the
+     * browser from a JSON blob: {@code new ModsView({...})}. The app has no JavaScript there, so the
+     * normal affixes were missing. This reads that JSON into ordinary table sections.
+     */
+    static List<Section> modsView(Element area) {
+        List<Section> out = new ArrayList<>();
+        for (Element script : area.select("script")) {
+            String code = script.data();
+            int at = code.indexOf("new ModsView(");
+            if (at < 0) continue;
+            org.json.JSONObject data;
+            try {
+                data = (org.json.JSONObject) new org.json.JSONTokener(code.substring(at + "new ModsView(".length())).nextValue();
+            } catch (RuntimeException error) {return out;}
+            org.json.JSONObject gen = data.optJSONObject("gen");
+            org.json.JSONObject config = data.optJSONObject("config");
+            String prefix = gen == null ? "前綴" : gen.optString("1", "前綴");
+            String suffix = gen == null ? "後綴" : gen.optString("2", "後綴");
+            List<org.json.JSONObject> normal = mods(data.opt("normal"));
+            Section pre = new Section(prefix), suf = new Section(suffix);
+            for (org.json.JSONObject mod : normal) {
+                Section target = "1".equals(mod.optString("ModGenerationTypeID")) ? pre : "2".equals(mod.optString("ModGenerationTypeID")) ? suf : null;
+                if (target == null) continue;
+                if (target.lines.isEmpty()) addModHeader(target, target.title, "比重");
+                addMod(target, mod, String.valueOf(mod.optInt("DropChance")));
+            }
+            if (!pre.lines.isEmpty()) out.add(pre);
+            if (!suf.lines.isEmpty()) out.add(suf);
+            for (String[] group : MOD_GROUPS) {
+                List<org.json.JSONObject> list = mods(data.opt(group[0]));
+                if (list.isEmpty()) continue;
+                String title = group[1];
+                if (config != null && config.optJSONObject(group[0]) != null) {
+                    String named = org.jsoup.Jsoup.parse(config.optJSONObject(group[0]).optString("title")).text().trim();
+                    if (!named.isEmpty()) title = named;
+                }
+                boolean essence = "essence".equals(group[0]);
+                boolean weighted = false;
+                for (org.json.JSONObject mod : list) weighted |= mod.has("DropChance");
+                Section section = new Section(title);
+                for (String kind : new String[]{"1", "2"}) {
+                    boolean first = true;
+                    for (org.json.JSONObject mod : list) {
+                        if (!kind.equals(mod.optString("ModGenerationTypeID"))) continue;
+                        if (first) addModHeader(section, kind.equals("1") ? prefix : suffix, essence ? "精髓" : weighted ? "比重" : "");
+                        first = false;
+                        String last = essence ? org.jsoup.Jsoup.parse(mod.optString("Name")).text().trim()
+                            : mod.has("DropChance") ? String.valueOf(mod.optInt("DropChance")) : "";
+                        addMod(section, mod, last);
+                    }
+                }
+                if (!section.lines.isEmpty()) out.add(section);
+            }
+            break;
+        }
+        return out;
+    }
+
+    private static List<org.json.JSONObject> mods(Object value) {
+        List<org.json.JSONObject> out = new ArrayList<>();
+        if (value instanceof org.json.JSONArray) {
+            org.json.JSONArray array = (org.json.JSONArray) value;
+            for (int i = 0; i < array.length(); i++) if (array.optJSONObject(i) != null) out.add(array.optJSONObject(i));
+        } else if (value instanceof org.json.JSONObject) {
+            org.json.JSONObject map = (org.json.JSONObject) value;
+            for (java.util.Iterator<String> keys = map.keys(); keys.hasNext(); ) {
+                org.json.JSONObject mod = map.optJSONObject(keys.next());
+                if (mod != null) out.add(mod);
+            }
+        }
+        return out;
+    }
+
+    private static void addModHeader(Section section, String kind, String last) {
+        Row header = new Row();
+        header.header = true;
+        header.cells.add("物品等級");
+        header.cells.add(kind);
+        header.cells.add(last);
+        header.main = 1;
+        section.lines.add(String.join("  ·  ", header.cells));
+        section.rows.add(header);
+    }
+
+    private static void addMod(Section section, org.json.JSONObject mod, String last) {
+        Row row = new Row();
+        String text = org.jsoup.Jsoup.parse(mod.optString("str").replaceAll("(?i)<br\\s*/?>", " / ")).text().trim();
+        if (text.isEmpty()) return;
+        org.json.JSONArray badges = mod.optJSONArray("mod_no");
+        if (badges != null) {
+            StringBuilder html = new StringBuilder();
+            for (int i = 0; i < badges.length(); i++) html.append(badges.optString(i));
+            for (Element badge : org.jsoup.Jsoup.parseBodyFragment(html.toString()).select("span.badge")) {
+                if (!badge.text().trim().isEmpty()) row.tags.add(new String[]{badge.attr("data-tag"), badge.text().trim()});
+            }
+        }
+        row.cells.add(mod.optString("Level"));
+        row.cells.add(text);
+        row.cells.add(last == null ? "" : last);
+        row.main = 1;
+        StringBuilder line = new StringBuilder(mod.optString("Level")).append("  ·  ").append(text);
+        for (String[] tag : row.tags) line.append(' ').append(tag[1]);
+        if (last != null && !last.isEmpty()) line.append("  ·  ").append(last);
+        section.lines.add(line.toString());
+        section.rows.add(row);
+    }
+
+    /**
+     * Affix page tab order: 前綴, 後綴, 紅王, 藍王, 追憶, 工藝台, 精髓, then the rest. The page's own
+     * tables get short names (灼烙總督 固定 → 紅王 灼烙總督, … 尋夢追憶 固定 → 追憶); the empty
+     * calculator tab is dropped.
+     */
+    static List<Section> affixSections(List<Section> mods, List<Section> page) {
+        List<Section> all = new ArrayList<>(mods);
+        for (Section section : page) {
+            String title = section.title;
+            if (title.startsWith("Modifiers Calc") || title.equals("匯入 物品")) continue;
+            if (section.lines.size() <= 1 && title.contains("BaseItem")) continue;
+            String renamed = title;
+            if (title.startsWith("灼烙總督 固定")) renamed = "紅王 灼烙總督";
+            else if (title.startsWith("吞噬天地 固定")) renamed = "藍王 吞噬天地";
+            else if (title.contains("尋夢追憶 固定") && !title.contains("汙染")) renamed = "追憶";
+            if (renamed.equals(title)) {all.add(section); continue;}
+            Section copy = new Section(renamed);
+            copy.lines.addAll(section.lines);
+            copy.rows.addAll(section.rows);
+            all.add(copy);
+        }
+        List<Section> ordered = new ArrayList<>();
+        for (String wanted : AFFIX_TABS) {
+            for (Section section : all) if (section.title.equals(wanted) && !ordered.contains(section)) ordered.add(section);
+        }
+        for (Section section : all) if (!ordered.contains(section)) ordered.add(section);
+        return ordered;
     }
 
     /**
