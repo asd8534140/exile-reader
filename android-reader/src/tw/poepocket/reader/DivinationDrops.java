@@ -21,9 +21,9 @@ final class DivinationDrops {
     }
 
     private final Map<String,List<Card>> byMap=new HashMap<>();
-    private static final String[] ART_HOSTS={"www.poewiki.net","web.poecdn.com"};
+    private static final String[] ART_HOSTS={"cdn.poedb.tw","www.poewiki.net","web.poecdn.com"};
 
-    /** Card art is fetched only over https from poewiki / poecdn. */
+    /** Art is fetched only over https from PoEDB images, poewiki and poecdn. */
     static boolean allowedArt(String address) {
         try {
             java.net.URL url=new java.net.URL(address);

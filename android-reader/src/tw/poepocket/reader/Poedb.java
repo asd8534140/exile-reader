@@ -102,8 +102,23 @@ final class Poedb {
         /** Index of the wide cell (name / mod text with the tags). */
         int main;
     }
+    /** A PoEDB item card (傳奇／基底 lists): picture, name, base, coloured lines; taps open {@link #slug}. */
+    static final class Card {
+        String slug, name="", base="", image;
+        /** {css class, text}: requirements, property, implicitMod, explicitMod, separator… */
+        final List<String[]> lines = new ArrayList<>();
+    }
+
+    /** A titled list of links (PoEDB 「itemList」 groups and the top menu). */
+    static final class LinkGroup {
+        final String title;
+        final List<Entry> links = new ArrayList<>();
+        LinkGroup(String title) {this.title = title;}
+    }
+
     static final class Section {
         final String title;
+        final List<Card> cards = new ArrayList<>();
         final List<String> lines = new ArrayList<>();
         /** Same size as {@link #lines}: the table row behind each line, or null for plain text. */
         final List<Row> rows = new ArrayList<>();
@@ -114,6 +129,8 @@ final class Poedb {
         final List<String> stats;
         final List<Section> sections;
         final List<Entry> links;
+        /** 目錄 groups on the page (e.g. 物品 → 單手武器：爪、匕首…) and the site menu (物品／詞綴／任務…). */
+        final List<LinkGroup> groups = new ArrayList<>(), menu = new ArrayList<>();
         final long loadedAt = System.currentTimeMillis();
         Page(Entry entry, List<String> stats, List<Section> sections, List<Entry> links) {
             this.entry = entry;
@@ -452,6 +469,8 @@ final class Poedb {
         Element area = doc.selectFirst(".page-content");
         if (resolved == null || area == null) throw new IOException("編年史找不到這個公開條目。");
         List<Section> mods = modsView(area);
+        List<LinkGroup> menu = siteMenu(doc);
+        List<LinkGroup> groups = itemLists(area);
         area.select("script, style, noscript, template, nav, footer, form, iframe, svg, .version-history").remove();
         String title = doc.title().split("\\s+(?:-|–|—|\\|)\\s+", 2)[0].trim();
         if (title.isEmpty()) title = resolved.replace('_',' ');
@@ -481,14 +500,23 @@ final class Poedb {
         if (!mods.isEmpty()) sections = affixSections(mods, sections);
         List<Entry> related = links(area,doc.location(),"",800);
         related.removeIf(entry -> entry.slug.equalsIgnoreCase(resolved));
-        if (stats.isEmpty() && sections.isEmpty() && related.isEmpty()) {
+        if (stats.isEmpty() && sections.isEmpty() && related.isEmpty() && groups.isEmpty()) {
             throw new IOException("這個條目目前沒有可讀取的資料。");
         }
-        return new Page(new Entry(resolved,title,""),stats,sections,related);
+        Page page = new Page(new Entry(resolved,title,""),stats,sections,related);
+        page.groups.addAll(groups);
+        page.menu.addAll(menu);
+        return page;
     }
 
     private static void addSection(List<Section> sections, Element area, String title, String article) {
         Section section = new Section(title.isEmpty() ? "條目資料" : title);
+        for (Element box : area.select("div.d-flex")) {
+            Element body = box.selectFirst("> div.flex-grow-1");
+            if (body == null) continue;
+            Card card = card(box, body);
+            if (card != null && section.cards.size() < 600) section.cards.add(card);
+        }
         for (Element row : area.select("h2,h3,h4,h5,h6,p,li,tr,dt,dd")) {
             if (section.lines.size() >= 1500) break;
             if (row.closest("tr") != null && !"tr".equals(row.tagName())) continue;
@@ -512,7 +540,68 @@ final class Poedb {
                 section.rows.add(table);
             }
         }
-        if (!section.lines.isEmpty()) sections.add(section);
+        if (!section.lines.isEmpty() || !section.cards.isEmpty()) sections.add(section);
+    }
+
+    private static Card card(Element box, Element body) {
+        Card card = new Card();
+        Element img = box.selectFirst("> div.flex-shrink-0 img[src]");
+        if (img != null) card.image = img.absUrl("src").isEmpty() ? img.attr("src") : img.absUrl("src");
+        Element link = body.selectFirst("a[href]");
+        if (link != null) card.slug = slugFromLink(link.absUrl("href"), ROOT);
+        Element name = body.selectFirst(".uniqueName");
+        Element base = body.selectFirst(".uniqueTypeLine");
+        if (name != null) {
+            card.name = name.text().trim();
+            if (base != null) card.base = base.text().trim();
+        } else if (link != null) card.name = link.text().trim();
+        if (card.name.isEmpty()) return null;
+        // Item lines carry PoEDB classes (property, requirements, implicitMod, explicitMod, separator…), sometimes
+        // one level deeper (base items); read them in page order.
+        for (Element line : body.select("div.property, div.requirements, div.implicitMod, div.explicitMod, div.enchantMod, "
+                + "div.craftedMod, div.fracturedMod, div.utilityMod, div.separator, div.item_description, div.flavourText")) {
+            if (card.lines.size() >= 40) break;
+            String cls = line.className().trim();
+            if (cls.contains("separator")) {
+                if (!card.lines.isEmpty() && !"separator".equals(card.lines.get(card.lines.size() - 1)[0])) card.lines.add(new String[]{"separator", ""});
+                continue;
+            }
+            String text = line.text().trim();
+            if (!text.isEmpty()) card.lines.add(new String[]{cls, text});
+        }
+        return card;
+    }
+
+    /** PoEDB 「itemList」 blocks: an optional grey heading and a row of links. */
+    static List<LinkGroup> itemLists(Element area) {
+        List<LinkGroup> out = new ArrayList<>();
+        for (Element list : area.select("div.itemList")) {
+            Element head = list.selectFirst("span.disabled");
+            LinkGroup group = new LinkGroup(head == null ? "" : head.text().trim());
+            for (Element a : list.select("a[href]")) {
+                String slug = slugFromLink(a.absUrl("href").isEmpty() ? ROOT + a.attr("href") : a.absUrl("href"), ROOT);
+                String text = a.text().trim();
+                if (slug != null && !text.isEmpty()) group.links.add(new Entry(slug, text, group.title));
+            }
+            if (!group.links.isEmpty()) out.add(group);
+        }
+        return out;
+    }
+
+    /** The site's top menu: each dropdown (物品、詞綴、任務…) with its links. */
+    static List<LinkGroup> siteMenu(Document doc) {
+        List<LinkGroup> out = new ArrayList<>();
+        for (Element drop : doc.select("nav .nav-item.dropdown")) {
+            Element toggle = drop.selectFirst("> a.dropdown-toggle");
+            LinkGroup group = new LinkGroup(toggle == null ? "" : toggle.text().trim());
+            for (Element a : drop.select(".dropdown-menu a.dropdown-item[href]")) {
+                String slug = slugFromLink(a.absUrl("href").isEmpty() ? SOURCE + a.attr("href") : a.absUrl("href"), ROOT);
+                String text = a.text().trim();
+                if (slug != null && !text.isEmpty() && !slug.equals("#")) group.links.add(new Entry(slug, text, group.title));
+            }
+            if (!group.links.isEmpty() && !group.title.isEmpty()) out.add(group);
+        }
+        return out;
     }
 
     /** Tab titles shown first on an equipment affix page, in this order (see {@link #affixSections}). */
@@ -644,18 +733,21 @@ final class Poedb {
         for (Section section : page) {
             String title = section.title;
             if (title.startsWith("Modifiers Calc") || title.equals("匯入 物品")) continue;
-            if (section.lines.size() <= 1 && title.contains("BaseItem")) continue;
+            if (section.lines.size() <= 1 && section.cards.isEmpty() && title.contains("BaseItem")) continue;
             String renamed = title;
             if (title.startsWith("灼烙總督 固定")) renamed = "紅王 灼烙總督";
             else if (title.startsWith("吞噬天地 固定")) renamed = "藍王 吞噬天地";
             else if (title.contains("尋夢追憶 固定") && !title.contains("汙染")) renamed = "追憶";
             if (renamed.equals(title)) {all.add(section); continue;}
             Section copy = new Section(renamed);
+            copy.cards.addAll(section.cards);
             copy.lines.addAll(section.lines);
             copy.rows.addAll(section.rows);
             all.add(copy);
         }
         List<Section> ordered = new ArrayList<>();
+        // PoEDB order on item class pages: the item lists (傳奇、基底) come before the affix tabs
+        for (Section section : all) if (!section.cards.isEmpty()) ordered.add(section);
         for (String wanted : AFFIX_TABS) {
             for (Section section : all) if (section.title.equals(wanted) && !ordered.contains(section)) ordered.add(section);
         }

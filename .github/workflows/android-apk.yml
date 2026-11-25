@@ -103,7 +103,7 @@ jobs:
           gradle --no-daemon "$task"
           apk=$(find build/outputs/apk -name '*.apk' | head -1)
           mkdir -p "$RUNNER_TEMP/out"
-          cp "$apk" "$RUNNER_TEMP/out/POE-Reader-Float-v1.21.0-$VARIANT-ci.apk"
+          cp "$apk" "$RUNNER_TEMP/out/POE-Reader-Float-v1.22.0-$VARIANT-ci.apk"
           sha256sum "$RUNNER_TEMP/out/"*.apk
           ls -la "$RUNNER_TEMP/out"
 
@@ -129,6 +129,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: POE-Reader-Float-v1.21.0-apk
+          name: POE-Reader-Float-v1.22.0-apk
           path: ${{ runner.temp }}/out/*.apk
           retention-days: 30

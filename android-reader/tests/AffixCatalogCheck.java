@@ -51,18 +51,21 @@ final class AffixCatalogCheck {
         String html = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(args[0])), "UTF-8");
         Poedb.Page page = Poedb.parsePage(org.jsoup.Jsoup.parse(html, "https://poedb.tw/tw/Body_Armours_int"));
         java.util.List<String> titles = new java.util.ArrayList<>();
-        for (Poedb.Section s : page.sections) titles.add(s.title);
+        for (Poedb.Section s : page.sections) if (s.cards.isEmpty()) titles.add(s.title);   // item-card tabs come first
         expect(titles.subList(0, 7).equals(java.util.Arrays.asList("前綴", "後綴", "紅王 灼烙總督", "藍王 吞噬天地", "追憶", "工藝台", "精髓")),
             "tab order " + titles);
         expect(!titles.contains("Modifiers Calc"), "empty calculator tab dropped");
-        Poedb.Section prefix = page.sections.get(0);
+        java.util.List<Poedb.Section> affix = new java.util.ArrayList<>();
+        for (Poedb.Section s : page.sections) if (s.cards.isEmpty()) affix.add(s);
+        expect(page.sections.get(0).cards.size() > 0 && page.sections.get(0).title.contains("BaseItem"), "基底 cards first: " + page.sections.get(0).title);
+        Poedb.Section prefix = affix.get(0);
         Poedb.Row header = prefix.rows.get(0), first = prefix.rows.get(1);
         expect(header.header && header.cells.get(1).equals("前綴"), "prefix header");
         expect(first.cells.get(0).equals("1") && first.cells.get(1).equals("+(3—9) 最大生命") && first.cells.get(2).equals("1000"), "first prefix " + first.cells);
         expect(first.tags.size() == 1 && first.tags.get(0)[0].equals("life") && first.tags.get(0)[1].equals("生命"), "tag chip");
-        Poedb.Row suffix = page.sections.get(1).rows.get(1);
+        Poedb.Row suffix = affix.get(1).rows.get(1);
         expect(suffix.cells.get(1).equals("+(8—12) 智慧"), "first suffix " + suffix.cells);
-        Poedb.Section essence = page.sections.get(6);
+        Poedb.Section essence = affix.get(6);
         expect(essence.rows.get(1).cells.get(2).endsWith("精髓"), "essence name column " + essence.rows.get(1).cells);
         expect(titles.contains("異界尊師") && titles.contains("隱匿"), "influence + veiled tabs " + titles);
         System.out.println("  ok  PoEDB 胸甲(智)：" + titles.subList(0, 9));

@@ -1089,7 +1089,8 @@ final class ReaderView extends LinearLayout {
         addRow(content,action("和 Claude 聊天",this::startChat));
         addRow(content,action("角色／練等看 PoB（天賦、技能、裝備、筆記）",this::startCharacter));
         if (stashAction!=null) addRow(content,action("倉庫估價（打開倉庫頁後按，截一張圖）",stashAction));
-        addRow(content,action("詞綴（依部位／力敏智）· 紅王 藍王 工藝台",()->showAffixBrowser(this::home)));
+        Button directory=action("編年史目錄（物品、詞綴、任務…像 PoEDB 一樣逐層點）",()->open("Items",this::home));
+        addRow(content,directory);
         if (compact) return;
         LinearLayout top = horizontal();
         TextView title = label("最近開過",17,INK,true);
@@ -3266,18 +3267,28 @@ final class ReaderView extends LinearLayout {
             head.addView(price,new LayoutParams(-2,dp(38)));
             addRow(content,head);
         } else addRow(content,label(topic==null?page.entry.name:topic.name,21,INK,true));
+        // Sections that only repeat the 目錄 grid (e.g. the 物品 page's own list) are not shown as a tab.
+        java.util.Set<String> groupNames=new java.util.HashSet<>();
+        for (Poedb.LinkGroup g:page.groups) {groupNames.add(g.title);for (Poedb.Entry e:g.links) groupNames.add(e.name);}
+        List<Poedb.Section> shownSections=new ArrayList<>();
+        for (Poedb.Section section:page.sections) {
+            int dup=0;
+            for (String line:section.lines) if (groupNames.contains(line)) dup++;
+            if (section.cards.isEmpty() && !groupNames.isEmpty() && dup*10>=section.lines.size()*6) continue;
+            shownSections.add(section);
+        }
         int focusTab=-1;
         if (focus!=null) {
             int best=0;
-            for (int i=0;i<page.sections.size();i++) {
-                int found=matches(page.sections.get(i),focus);
+            for (int i=0;i<shownSections.size();i++) {
+                int found=matches(shownSections.get(i),focus);
                 if (found>best) {best=found;focusTab=i;}
             }
             if (focusTab<0) addRow(content,label("這頁沒有找到「"+focusName+"」相關的內容，下面是整頁資料。",13,GOLD,false));
         }
         int openTab=focusTab;
         if (preferredTab!=null) {
-            for (int i=0;i<page.sections.size();i++) if (page.sections.get(i).title.startsWith(preferredTab)) {openTab=i;break;}
+            for (int i=0;i<shownSections.size();i++) if (shownSections.get(i).title.startsWith(preferredTab)) {openTab=i;break;}
         }
         if (!page.stats.isEmpty()) {
             LinearLayout info=new LinearLayout(getContext());
@@ -3287,7 +3298,17 @@ final class ReaderView extends LinearLayout {
             for (String stat : page.stats) addRow(info,label(stat,15,INK,false));
             addRow(content,info);
         }
-        if (!page.sections.isEmpty() || !page.links.isEmpty()) {
+        Runnable here=()->article(page,parent,topic,focusName,focus);
+        boolean directory=page.entry.slug.equals("Items");
+        if (directory && !page.menu.isEmpty()) {
+            addRow(content,label("選單",16,INK,true));
+            linkGroups(page.menu,here);
+        }
+        if (!page.groups.isEmpty()) {
+            addRow(content,label(directory?"物品分類":"分類",16,INK,true));
+            linkGroups(page.groups,here);
+        }
+        if (!shownSections.isEmpty() || !page.links.isEmpty()) {
             HorizontalScrollView tabScroll=new HorizontalScrollView(getContext());
             tabScroll.setHorizontalScrollBarEnabled(false);
             LinearLayout tabs=horizontal();
@@ -3297,8 +3318,8 @@ final class ReaderView extends LinearLayout {
             rows.setOrientation(VERTICAL);
             addRow(content,rows);
             List<Button> buttons = new ArrayList<>();
-            for (int i=0; i<page.sections.size(); i++) {
-                Poedb.Section section=page.sections.get(i);
+            for (int i=0; i<shownSections.size(); i++) {
+                Poedb.Section section=shownSections.get(i);
                 int selection=i;
                 boolean focused=i==focusTab;
                 Button tab=action(section.title,()->{
@@ -3345,9 +3366,81 @@ final class ReaderView extends LinearLayout {
 
     private void sectionRows(LinearLayout list, Poedb.Section section, int offset) {
         if (offset==0) list.removeAllViews();
+        if (!section.cards.isEmpty()) {cardRows(list,section,offset);return;}
         int end=Math.min(offset+65,section.lines.size());
         for(int i=offset;i<end;i++) list.addView(sectionLine(section,i,false),new LayoutParams(-1,-2));
         if (end<section.lines.size()) more(list,()->sectionRows(list,section,end));
+    }
+
+    /** PoEDB item cards (傳奇／基底 lists), 20 at a time. */
+    private void cardRows(LinearLayout list,Poedb.Section section,int offset) {
+        int end=Math.min(offset+20,section.cards.size());
+        for (int i=offset;i<end;i++) list.addView(cardView(section.cards.get(i)),new LayoutParams(-1,-2));
+        if (end<section.cards.size()) more(list,()->cardRows(list,section,end));
+    }
+
+    static final int UNIQUE_COLOR=Color.rgb(0xAF,0x60,0x25), MOD_COLOR=Color.rgb(0x88,0x88,0xFF), CRAFT_COLOR=Color.rgb(0xB4,0xB4,0xFF);
+
+    private View cardView(Poedb.Card card) {
+        LinearLayout row=horizontal();
+        row.setGravity(Gravity.TOP);
+        row.setPadding(dp(6),dp(6),dp(8),dp(7));
+        row.setBackground(shape(PANEL,LINE,8));
+        if (card.image!=null && CardArt.allowed(card.image)) {
+            android.widget.ImageView art=new android.widget.ImageView(getContext());
+            art.setAdjustViewBounds(true);
+            art.setScaleType(android.widget.ImageView.ScaleType.FIT_START);
+            CardArt.load(art,card.image,dp(52));
+            LayoutParams p=new LayoutParams(dp(46),-2);
+            p.setMarginEnd(dp(8));
+            row.addView(art,p);
+        }
+        LinearLayout text=new LinearLayout(getContext());
+        text.setOrientation(VERTICAL);
+        boolean unique=!card.base.isEmpty();
+        text.addView(label(card.name,15,unique?UNIQUE_COLOR:INK,true));
+        if (unique) text.addView(label(card.base,13,MUTED,false));
+        for (String[] line:card.lines) {
+            if (line[0].equals("separator")) {
+                View rule=new View(getContext());
+                rule.setBackgroundColor(LINE);
+                LayoutParams p=new LayoutParams(-1,dp(1));
+                p.topMargin=dp(3);p.bottomMargin=dp(3);
+                text.addView(rule,p);
+                continue;
+            }
+            int color=line[0].contains("Mod")?(line[0].contains("crafted")||line[0].contains("enchant")?CRAFT_COLOR:MOD_COLOR)
+                :line[0].contains("requirements")?MUTED:INK;
+            text.addView(label(line[1],13,color,false));
+        }
+        row.addView(text,new LayoutParams(0,-2,1));
+        if (card.slug!=null && rowOpener!=null) {
+            java.util.function.Consumer<String> opener=rowOpener;
+            row.setOnClickListener(view->opener.accept(card.slug));
+        }
+        LinearLayout wrap=new LinearLayout(getContext());
+        wrap.setOrientation(VERTICAL);
+        LayoutParams gap=new LayoutParams(-1,-2);
+        gap.topMargin=dp(4);
+        wrap.addView(row,gap);
+        return wrap;
+    }
+
+    /** 目錄: titled groups of link buttons (PoEDB itemList blocks / site menu), 3 per row. */
+    private void linkGroups(List<Poedb.LinkGroup> groups,Runnable back) {
+        for (Poedb.LinkGroup group:groups) {
+            if (!group.title.isEmpty()) addRow(content,label(group.title,14,GOLD,true));
+            LinearLayout grid=null;
+            int inRow=0;
+            for (Poedb.Entry link:group.links) {
+                if (grid==null || inRow==3) {grid=horizontal();addRow(content,grid);inRow=0;}
+                LayoutParams cell=new LayoutParams(0,dp(40),1);
+                cell.setMarginEnd(dp(4));
+                grid.addView(action(link.name,()->open(link.slug,back)),cell);
+                inRow++;
+            }
+            if (grid!=null) while (inRow++<3) grid.addView(new View(getContext()),new LayoutParams(0,dp(40),1));
+        }
     }
 
     /** Opens a link from a PoEDB table row (set by article()). */
