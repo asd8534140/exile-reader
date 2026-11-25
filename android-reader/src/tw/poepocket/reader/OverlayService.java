@@ -1090,7 +1090,7 @@ public final class OverlayService extends Service {
         },400);
     }
 
-    /** Tap = menu, long press = advanced menu, drag = move (snaps to the nearer side on release). */
+    /** Tap = resume the current page, long press = advanced menu, drag = move. The toolbar retains the feature menu. */
     private final class PetTouch implements View.OnTouchListener {
         private float startX,startY;
         private int fromX,fromY;
@@ -1133,7 +1133,7 @@ public final class OverlayService extends Service {
                         saveGeometry();
                     } else {
                         view.performClick();
-                        showPetMenu();
+                        expand(true);
                     }
                     return true;
                 case MotionEvent.ACTION_CANCEL:
