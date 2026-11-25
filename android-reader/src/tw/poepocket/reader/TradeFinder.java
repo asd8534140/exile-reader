@@ -153,23 +153,8 @@ final class TradeFinder {
             .replaceAll("^(幫我|帮我|我要|想要|請|请)?\\s*(找|查|買|买|搜)?(一下|一個|一个|一條|一条)?"," ")
             .replaceAll("(多少錢|多少钱|多少|價格|价格|價錢|价钱|行情|市價|市价|現在|现在|大概|的價|嗎|吗|呢|？|\\?)"," ");
 
-        // conditions: "<stat word> <number> <以上|以下|左右>" or "<number> <stat word>"
-        for (String[] stat:STATS) {
-            for (String word:stat[2].split("\\|")) {
-                String w=word.toLowerCase(Locale.ROOT);
-                int at=indexOfWord(rest,w);
-                while (at>=0) {
-                    Condition found=readNumber(rest,at,w.length(),stat);
-                    if (found!=null) {
-                        plan.conditions.add(found);
-                        rest=blank(rest,consumedStart,consumedEnd);
-                        break;
-                    }
-                    at=indexOfWord(rest,w,at+1);
-                }
-                if (plan.conditions.stream().anyMatch(c->c.id.equals(stat[0]))) break;
-            }
-        }
+        // conditions: find every stat word and every number, then pair them (see pair())
+        rest=readConditions(rest,plan);
 
         // a unique by its 台服 name (longest match), then the player alias table
         String compact=norm(rest);
@@ -205,8 +190,80 @@ final class TradeFinder {
         return plan;
     }
 
-    /** Span of the last condition read (word + number), blanked so the number is not read twice. */
-    private static int consumedStart, consumedEnd;
+    private static final class Hit {
+        final int start,end;final String[] stat;
+        Hit(int start,int end,String[] stat) {this.start=start;this.end=end;this.stat=stat;}
+    }
+
+    private static final class Num {
+        final int start,end,value;final String bound;boolean used;
+        Num(int start,int end,int value,String bound) {this.start=start;this.end=end;this.value=value;this.bound=bound;}
+    }
+
+    /** Words allowed between a stat word and its number: 「全抗加起來30」「生命至少 90」「混抗要30」. */
+    private static final Pattern FILLER=Pattern.compile("[\\s]*(加起來|加起来|總共|总共|合計|合计|至少|最少|要|有|大於|大于|超過|超过|達到|达到|在|=|:|：|\\s)*[\\s]*");
+
+    /**
+     * Pairs stat words with numbers. First every word takes the number right after it (fillers allowed);
+     * only a word still without a number may take an unused number written just before it ("100血").
+     * Returns the text with the used words and numbers blanked out.
+     */
+    static String readConditions(String text,Plan plan) {
+        // stat words, longest first, no overlaps
+        List<Hit> hits=new ArrayList<>();
+        boolean[] taken=new boolean[text.length()];
+        List<String[]> words=new ArrayList<>();
+        for (String[] stat:STATS) for (String word:stat[2].split("\\|")) words.add(new String[]{word.toLowerCase(Locale.ROOT),stat[0]});
+        words.sort((a,b)->b[0].length()-a[0].length());
+        for (String[] w:words) {
+            String[] stat=null;
+            for (String[] st:STATS) if (st[0].equals(w[1])) stat=st;
+            for (int at=indexOfWord(text,w[0]);at>=0;at=indexOfWord(text,w[0],at+1)) {
+                boolean free=true;
+                for (int i=at;i<at+w[0].length();i++) if (taken[i]) free=false;
+                if (!free) continue;
+                for (int i=at;i<at+w[0].length();i++) taken[i]=true;
+                hits.add(new Hit(at,at+w[0].length(),stat));
+            }
+        }
+        hits.sort((a,b)->a.start-b.start);
+        List<Num> numbers=new ArrayList<>();
+        Matcher m=NUMBER.matcher(text);
+        while (m.find()) numbers.add(new Num(m.start(),m.end(),Integer.parseInt(m.group(1)),m.group(3)));
+        java.util.Map<Hit,Num> paired=new java.util.LinkedHashMap<>();
+        // Style of the sentence: 「100血 30混抗」 (number first) or 「生命90 混抗30」 (word first), from the first condition.
+        boolean numberFirst=false;
+        if (!hits.isEmpty()) {
+            Hit first=hits.get(0);
+            for (Num n:numbers) if (n.end<=first.start && text.substring(n.end,first.start).trim().isEmpty()) numberFirst=true;
+        }
+        for (int pass=0;pass<2;pass++) {
+            boolean before=(pass==0)==numberFirst;
+            for (Hit hit:hits) {
+                if (paired.containsKey(hit)) continue;
+                if (before) {
+                    Num best=null;
+                    for (Num n:numbers) if (!n.used && n.end<=hit.start && text.substring(n.end,hit.start).trim().isEmpty()) best=n;
+                    if (best!=null) {best.used=true;paired.put(hit,best);}
+                } else {
+                    for (Num n:numbers) {
+                        if (n.used || n.start<hit.end) continue;
+                        if (FILLER.matcher(text.substring(hit.end,n.start)).matches()) {n.used=true;paired.put(hit,n);}
+                        break;
+                    }
+                }
+            }
+        }
+        StringBuilder out=new StringBuilder(text);
+        for (Hit hit:hits) {
+            Num n=paired.get(hit);
+            if (n==null) continue;
+            if (plan.conditions.stream().anyMatch(c->c.id.equals(hit.stat[0]))) continue;
+            plan.conditions.add(condition(hit.stat,n.value,n.bound));
+            for (int i=Math.min(hit.start,n.start);i<Math.max(hit.end,n.end);i++) out.setCharAt(i,' ');
+        }
+        return out.toString();
+    }
 
     private static int indexOfWord(String text,String word) {return indexOfWord(text,word,0);}
 
@@ -224,31 +281,6 @@ final class TradeFinder {
         return -1;
     }
 
-    /** Number right after the word (or right before it). Sets {@link #consumedEnd}. */
-    private static Condition readNumber(String text,int at,int length,String[] stat) {
-        Matcher after=NUMBER.matcher(text);
-        int start=at+length;
-        while (start<text.length() && (text.charAt(start)==' ' || text.charAt(start)=='要' || text.charAt(start)=='至')) start++;
-        if (after.find(start) && after.start()==start) {
-            consumedStart=at;
-            consumedEnd=after.end();
-            return condition(stat,Integer.parseInt(after.group(1)),after.group(3));
-        }
-        // "100血" / "30% 混抗"
-        Matcher before=Pattern.compile("(\\d{1,5})\\s*(%|％)?\\s*$").matcher(text.substring(0,at));
-        if (before.find()) {
-            consumedStart=before.start();
-            consumedEnd=at+length;
-            Matcher tail=Pattern.compile("^\\s*(以上|以下|以內|以内|左右|上下|起|\\+)").matcher(text.substring(consumedEnd));
-            String bound=null;
-            if (tail.find()) {bound=tail.group(1);consumedEnd+=tail.end();}
-            Condition c=condition(stat,Integer.parseInt(before.group(1)),bound);
-            consumedEnd=Math.max(consumedEnd,at+length);
-            return c;
-        }
-        return null;
-    }
-
     private static Condition condition(String[] stat,int value,String bound) {
         Condition c=new Condition(stat[0],stat[1]);
         if (bound!=null && (bound.equals("以下") || bound.equals("以內") || bound.equals("以内"))) c.max=value;
@@ -259,11 +291,6 @@ final class TradeFinder {
         return c;
     }
 
-    private static String blank(String text,int from,int to) {
-        StringBuilder out=new StringBuilder(text);
-        for (int i=Math.max(0,from);i<Math.min(to,out.length());i++) out.setCharAt(i,' ');
-        return out.toString();
-    }
 
     /** Official trade search body (same shape the upstream core sends). */
     static JSONObject request(Plan plan,String realm) {

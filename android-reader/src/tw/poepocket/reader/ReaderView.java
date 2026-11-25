@@ -532,10 +532,14 @@ final class ReaderView extends LinearLayout {
             });
             price.setBackground(shape(GOLD,LINE,7));
             price.setTextColor(BG);
+            price.setMinHeight(dp(44));
+            price.setMinimumHeight(dp(44));
             addRow(content,price);
             addRow(content,action("改成在交易網頁搜尋",()->runFinderSearch(sentence,plan,forRealm,self)));
         } else {
             Button go=action("在浮窗開交易網頁搜尋",()->runFinderSearch(sentence,plan,forRealm,self));
+            go.setMinHeight(dp(44));
+            go.setMinimumHeight(dp(44));
             go.setBackground(shape(GOLD,LINE,7));
             go.setTextColor(BG);
             addRow(content,go);
