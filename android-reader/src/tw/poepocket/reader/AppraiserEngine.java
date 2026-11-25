@@ -36,7 +36,7 @@ import java.util.concurrent.Executors;
  * requests go through Java so they are limited to the two official trade hosts.
  */
 final class AppraiserEngine {
-    static final String APP_AGENT="exile-reader/1.17.1 ExileAppraiser-core/0.3.13";
+    static final String APP_AGENT="exile-reader/1.18.0 ExileAppraiser-core/0.3.13";
     /** WebView UA + app token, shared by API calls and TradeVerifyActivity so a Cloudflare cookie stays valid. */
     private static volatile String userAgent=APP_AGENT;
 
@@ -97,6 +97,13 @@ final class AppraiserEngine {
 
     /** poe.ninja reference price for the item from the last appraise (uniques, gems, cards, currency, maps). */
     void ninja(Done done) {call("ninja",new JSONArray(),done);}
+
+    /** 幫我找: send a prepared trade search body; result {ok, id, total}. */
+    void tradeSearch(String realm,String league,JSONObject body,Done done) {
+        JSONArray args=new JSONArray();
+        args.put(realm);args.put(league);args.put(body);
+        call("tradeSearch",args,done);
+    }
 
     void leagues(String realm,Done done) {
         JSONArray args=new JSONArray();

@@ -829,6 +829,7 @@ list should be an Array.`), e3.length === 0) return new f(0);
     ninja: () => ninja,
     resetSessions: () => resetSessions,
     search: () => search,
+    tradeSearch: () => tradeSearch,
     warm: () => warm
   });
 
@@ -12288,6 +12289,15 @@ list should be an Array.`), e3.length === 0) return new f(0);
   }
   async function warm(lang = "cmn-Hant") {
     return await ensureData(lang), { ok: !0 };
+  }
+  async function tradeSearch(realm, league, body) {
+    if (!http) return { ok: !1, error: "網路尚未設定" };
+    let found = await requestTradeResultList(
+      { http, realm, latencySeconds: 0, accountName: "" },
+      body,
+      league
+    );
+    return { ok: !0, id: found.id, total: found.total, inexact: found.inexact ?? !1 };
   }
   async function leagues(realm, current) {
     if (!http) return { ok: !1, error: "網路尚未設定" };

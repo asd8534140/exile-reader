@@ -954,6 +954,7 @@ public final class OverlayService extends Service {
             if (petBubble!=null) petBubble.hide();
             switch (items[item.getItemId()]) {
                 case PetMath.SCREENSHOT: aiQuick(); break;
+                case PetMath.FIND: expand(true); reader.startFinder(); break;
                 case PetMath.TRADE: expand(true); reader.openTradeHome(); break;
                 case PetMath.CHRONICLE: expand(true); reader.openChronicle(); break;
                 case PetMath.SETTINGS:

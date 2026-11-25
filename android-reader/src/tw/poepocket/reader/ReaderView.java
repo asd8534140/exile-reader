@@ -454,6 +454,158 @@ final class ReaderView extends LinearLayout {
     /** Desk pet → 編年史: back to the home page and ready to type. */
     void openChronicle() {home();beginInput();}
 
+    /** 幫我找: the search box with 「幫我找 」 typed and the keyboard up. */
+    void startFinder() {
+        home();
+        query.setText("幫我找 ");
+        beginInput();
+        query.setSelection(query.getText().length());
+        Toast.makeText(getContext(),"例：血量100以上 混抗30 的戒指／魔血國際服多少",Toast.LENGTH_LONG).show();
+    }
+
+    private static volatile TradeFinder.Items finderItems;
+
+    private TradeFinder.Items finderItems() throws java.io.IOException {
+        if (finderItems==null) {
+            synchronized (ReaderView.class) {
+                if (finderItems==null) finderItems=TradeFinder.Items.load(getContext().getAssets().open("appraiser/data/poe1/cmn-Hant/items.ndjson"));
+            }
+        }
+        return finderItems;
+    }
+
+    /** 「幫我找 …」: understand the sentence offline, then price check or open the trade search. */
+    private void finder(String sentence) {
+        resetRequest();
+        cancelLookup();
+        clear();
+        backBar(this::home);
+        addRow(content,label("幫我找",19,INK,true));
+        addRow(content,label("「"+sentence+"」",14,MUTED,false));
+        addRow(content,label("解析中…",14,MUTED,false));
+        int current=ticket;
+        pending=io.submit(()->{
+            try {
+                TradeFinder.Items items=finderItems();
+                TradeFinder.Plan plan=TradeFinder.parse(sentence,items);
+                post(()->{if (!disposed && current==ticket) showPlan(sentence,plan,null);});
+            } catch (Exception error) {
+                post(()->{if (!disposed && current==ticket) failure("物品資料讀取失敗："+error.getClass().getSimpleName(),()->finder(sentence),this::home);});
+            }
+        });
+    }
+
+    private void showPlan(String sentence,TradeFinder.Plan plan,String aiNote) {
+        clear();
+        Runnable self=()->showPlan(sentence,plan,aiNote);
+        backBar(this::home);
+        addRow(content,label("幫我找",19,INK,true));
+        addRow(content,label("「"+sentence+"」",14,MUTED,false));
+        if (!plan.understood()) {
+            addRow(content,label("看不懂這句要找什麼。可以寫成「血量100以上 混抗30 的戒指」「魔血國際服多少」，或讓 AI 試試。",14,INK,false));
+            Button ask=action("問 AI 解析（Haiku，約 NT$0.01）",()->askFinderAi(sentence));
+            addRow(content,ask);
+            return;
+        }
+        String forRealm=plan.realm==null?realm():plan.realm;
+        LinearLayout box=new LinearLayout(getContext());
+        box.setOrientation(VERTICAL);
+        box.setBackground(shape(PANEL,LINE,9));
+        box.setPadding(dp(9),dp(5),dp(9),dp(8));
+        for (String line:TradeFinder.describe(plan,forRealm)) box.addView(label(line,15,INK,false));
+        if (aiNote!=null) box.addView(label(aiNote,12,MUTED,false));
+        addRow(content,box);
+        String text=plan.priceOnly()?TradeFinder.priceText(plan):null;
+        if (text!=null) {
+            Button price=action("查價（交易站＋poe.ninja）",()->{
+                switchRealmIfNeeded(forRealm);
+                priceBack=self;
+                showItemText(new ItemText.Entry(text,"幫我找 · "+sentence,true));
+            });
+            price.setBackground(shape(GOLD,LINE,7));
+            price.setTextColor(BG);
+            addRow(content,price);
+            addRow(content,action("改成在交易網頁搜尋",()->runFinderSearch(sentence,plan,forRealm,self)));
+        } else {
+            Button go=action("在浮窗開交易網頁搜尋",()->runFinderSearch(sentence,plan,forRealm,self));
+            go.setBackground(shape(GOLD,LINE,7));
+            go.setTextColor(BG);
+            addRow(content,go);
+        }
+        addRow(content,label("條件不對？改字再搜一次，或在交易網頁裡直接調整。",12,MUTED,false));
+    }
+
+    private void switchRealmIfNeeded(String wanted) {
+        if (wanted.equals(realm())) return;
+        CaptureOptions.prefs(getContext()).edit().putString("realm",wanted).apply();
+        Toast.makeText(getContext(),"已切到"+(wanted.equals("tw")?"台服":"國際服"),Toast.LENGTH_SHORT).show();
+    }
+
+    /** Gets the realm's league (fetching it once), sends the search, opens /trade/search/{league}/{id}. */
+    private void runFinderSearch(String sentence,TradeFinder.Plan plan,String forRealm,Runnable parent) {
+        clear();
+        backBar(parent);
+        addRow(content,label("搜尋交易站中…",15,MUTED,false));
+        String league=preferences.getString("trade_league_"+forRealm,"");
+        if (league.isEmpty()) {
+            appraiser().leagues(forRealm,(result,error)->{
+                if (disposed) return;
+                String picked=error==null && result.optBoolean("ok")?result.optString("picked"):"";
+                if (picked.isEmpty()) picked="Standard";
+                else preferences.edit().putString("trade_league_"+forRealm,picked).apply();
+                sendFinderSearch(plan,forRealm,picked,parent);
+            });
+        } else sendFinderSearch(plan,forRealm,league,parent);
+    }
+
+    private void sendFinderSearch(TradeFinder.Plan plan,String forRealm,String league,Runnable parent) {
+        org.json.JSONObject body=TradeFinder.request(plan,forRealm);
+        String site=(forRealm.equals("tw")?"https://pathofexile.tw":"https://www.pathofexile.com")+"/trade/search/"+android.net.Uri.encode(league);
+        appraiser().tradeSearch(forRealm,league,body,(result,error)->{
+            if (disposed) return;
+            if (error==null && result.optBoolean("ok") && !result.optString("id").isEmpty()) {
+                Toast.makeText(getContext(),"找到 "+result.optInt("total")+" 筆",Toast.LENGTH_SHORT).show();
+                openTradeWeb(site+"/"+result.optString("id"),parent);
+            } else {
+                // The site also takes the query in the address (?q=); it shows its own error if any.
+                Toast.makeText(getContext(),"交易站回應："+(error!=null?error:result.optString("error","失敗"))+"，改用網址帶條件開啟",Toast.LENGTH_LONG).show();
+                openTradeWeb(site+"?q="+android.net.Uri.encode(body.optJSONObject("query").toString()),parent);
+            }
+        });
+    }
+
+    private void askFinderAi(String sentence) {
+        clear();
+        backBar(this::home);
+        addRow(content,label("AI 解析中…",15,MUTED,false));
+        int current=ticket;
+        Context context=getContext();
+        lookupIo.execute(()->{
+            String problem=null;
+            TradeFinder.Plan plan=null;
+            String note=null;
+            try {
+                ClaudeKey key=new ClaudeKey(context);
+                String apiKey;
+                try {apiKey=key.read();} catch (Exception bad) {apiKey=null;}
+                if (apiKey==null) throw new java.io.IOException("尚未設定 Anthropic 金鑰（主畫面「AI 設定」）");
+                TradeFinder.Items items=finderItems();
+                List<Poedb.Entry> candidates=Poedb.fuzzyCandidates(sentence,30);
+                ClaudeVision.Result result=ClaudeVision.ask(apiKey,ClaudeKey.HAIKU,TradeFinder.aiPrompt(sentence,candidates),500);
+                plan=TradeFinder.fromAi(result.text,candidates,items);
+                note=String.format(java.util.Locale.ROOT,"AI 解析 · Haiku · 約 NT$%.3f",ClaudeVision.costTwd(result));
+                if (plan==null) problem="AI 也看不懂這句（"+note+"）。";
+            } catch (Exception error) {problem=error.getMessage()==null?error.getClass().getSimpleName():error.getMessage();}
+            TradeFinder.Plan done=plan;
+            String fail=problem, cost=note;
+            post(()->{
+                if (disposed || current!=ticket) return;
+                if (done!=null) showPlan(sentence,done,cost);
+                else failure(fail,()->askFinderAi(sentence),this::home);
+            });
+        });
+    }
+
     /** Desk pet → 交易網頁 (current server and league). */
     void openTradeHome() {openTradeWeb(tradeHome(),this::home);}
 
@@ -467,6 +619,7 @@ final class ReaderView extends LinearLayout {
         trade.setBackground(shape(GOLD,LINE,7));
         trade.setTextColor(BG);
         addRow(content,trade);
+        addRow(content,action("幫我找（買東西）：一句話找交易",this::startFinder));
         addRow(content,action("詞綴（依部位／力敏智）· 紅王 藍王 工藝台",()->showAffixBrowser(this::home)));
         if (compact) return;
         LinearLayout top = horizontal();
@@ -482,6 +635,7 @@ final class ReaderView extends LinearLayout {
         if (priceMode) {returnToDatabase();return;}
         String term = query.getText().toString().trim();
         if (term.isEmpty()) { beginInput(); return; }
+        if (TradeFinder.isFindRequest(term)) {endInput();finder(term);return;}
         if (ReaderTerms.priceQuestion(term)) {enterPrice();return;}
         endInput();
         if (atlas!=null) {searchAtlas(term);return;}
@@ -1033,7 +1187,7 @@ final class ReaderView extends LinearLayout {
     /** Entry point for item text from the AI screenshot reader, Android share, clipboard or paste. */
     void showItemText(ItemText.Entry entry) {
         if (disposed || entry==null) return;
-        if (!entry.origin.startsWith("編年史")) priceBack=null;
+        if (!entry.origin.startsWith("編年史") && !entry.origin.startsWith("幫我找")) priceBack=null;
         endInput();
         if (!priceMode) {
             resetRequest();

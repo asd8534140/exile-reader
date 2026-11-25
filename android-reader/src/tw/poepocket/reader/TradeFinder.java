@@ -1,0 +1,370 @@
+package tw.poepocket.reader;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * 「幫我找」 (buying): one sentence → what to search on the official trade site.
+ *   幫我查魔血國際服多少           → price check of 魔血 on the international server
+ *   血量100以上 混抗30 總抗性80左右的混抗戒 → rare rings with pseudo life ≥ 100, chaos res ≥ 30, total res 72–88
+ *   穢生魔血                        → price check of the Foulborn 魔血
+ * Offline rules first (item names from the price core's items.ndjson, player aliases, pseudo stat
+ * words); only when nothing is understood does the UI offer to ask Claude (see {@link #aiPrompt}).
+ */
+final class TradeFinder {
+    private TradeFinder() {}
+
+    static final class Condition {
+        final String id, label;
+        Integer min, max;
+        Condition(String id,String label) {this.id=id;this.label=label;}
+        String describe() {
+            if (min!=null && max!=null) return label+" "+min+"～"+max;
+            if (min!=null) return label+" ≥ "+min;
+            if (max!=null) return label+" ≤ "+max;
+            return label;
+        }
+    }
+
+    static final class Plan {
+        String realm;                 // "tw" / "intl", null = current
+        Item unique;                  // a unique the sentence names
+        Poedb.Entry other;            // currency / gem / card … from the alias table (price only)
+        boolean foulborn;
+        String category, categoryLabel;
+        final List<Condition> conditions=new ArrayList<>();
+        boolean understood() {return unique!=null || other!=null || category!=null || !conditions.isEmpty();}
+        /** Only "how much is X": goes to the normal price screen. */
+        boolean priceOnly() {return (unique!=null || other!=null) && category==null && conditions.isEmpty();}
+    }
+
+    static final class Item {
+        final String name, ref, baseName, baseRef, itemClass;
+        Item(String name,String ref,String baseName,String baseRef,String itemClass) {
+            this.name=name;this.ref=ref;this.baseName=baseName;this.baseRef=baseRef;this.itemClass=itemClass;
+        }
+    }
+
+    /** Uniques from the price core's data (台服 name, English name, base in both languages, item class). */
+    static final class Items {
+        final Map<String,Item> byName=new LinkedHashMap<>();
+        final Map<String,Item> byRef=new LinkedHashMap<>();
+
+        static Items load(java.io.InputStream ndjson) throws java.io.IOException {
+            Items out=new Items();
+            Map<String,String[]> bases=new java.util.HashMap<>();
+            List<JSONObject> uniques=new ArrayList<>();
+            try (java.io.BufferedReader in=new java.io.BufferedReader(new java.io.InputStreamReader(ndjson,java.nio.charset.StandardCharsets.UTF_8))) {
+                for (String line;(line=in.readLine())!=null;) {
+                    if (!line.startsWith("{")) continue;
+                    try {
+                        JSONObject row=new JSONObject(line);
+                        String ns=row.optString("namespace");
+                        if ("UNIQUE".equals(ns)) uniques.add(row);
+                        else if ("ITEM".equals(ns) && row.optJSONObject("craftable")!=null)
+                            bases.put(row.optString("refName"),new String[]{row.optString("name"),row.getJSONObject("craftable").optString("category")});
+                    } catch (org.json.JSONException ignored) {}
+                }
+            }
+            for (JSONObject row:uniques) {
+                JSONObject unique=row.optJSONObject("unique");
+                String baseRef=unique==null?"":unique.optString("base");
+                String[] base=bases.get(baseRef);
+                Item item=new Item(row.optString("name"),row.optString("refName"),base==null?"":base[0],baseRef,
+                    base==null?"":CLASS_ZH.getOrDefault(base[1],""));
+                if (item.name.length()>=2 && !out.byName.containsKey(item.name)) out.byName.put(item.name,item);
+                out.byRef.putIfAbsent(norm(item.ref),item);
+            }
+            return out;
+        }
+    }
+
+    /** Item class (craftable.category) → 台服 Ctrl+C 物品種類. */
+    static final Map<String,String> CLASS_ZH=new java.util.HashMap<>();
+    static {
+        String[][] pairs={{"Belt","腰帶"},{"Ring","戒指"},{"Amulet","項鍊"},{"Body Armour","胸甲"},{"Helmet","頭盔"},
+            {"Gloves","手套"},{"Boots","鞋子"},{"Shield","盾"},{"Quiver","箭袋"},{"Jewel","珠寶"},{"Abyss Jewel","深淵珠寶"},
+            {"Flask","藥劑"},{"Bow","弓"},{"Wand","法杖"},{"Staff","長杖"},{"Warstaff","征戰長杖"},{"Claw","爪"},{"Dagger","匕首"},
+            {"Rune Dagger","符紋匕首"},{"Sceptre","權杖"},{"One-Handed Sword","單手劍"},{"One-Handed Axe","單手斧"},
+            {"One-Handed Mace","單手錘"},{"Two-Handed Sword","雙手劍"},{"Two-Handed Axe","雙手斧"},{"Two-Handed Mace","雙手錘"},
+            {"Tincture","萃取物"}};
+        for (String[] pair:pairs) CLASS_ZH.put(pair[0],pair[1]);
+    }
+
+    /** Pseudo stats (both trade sites use these ids): words → id, label. Longer words first. */
+    static final String[][] STATS={
+        {"pseudo.pseudo_total_resistance","總抗性","總抗性|總抗|全部抗性|全抗|总抗性|总抗|total res"},
+        {"pseudo.pseudo_total_elemental_resistance","元素抗性","元素抗性|元素抗|三抗|元抗|ele res"},
+        {"pseudo.pseudo_total_chaos_resistance","混沌抗性","混沌抗性|混沌抗|混抗|chaos res"},
+        {"pseudo.pseudo_total_fire_resistance","火焰抗性","火焰抗性|火抗|fire res"},
+        {"pseudo.pseudo_total_cold_resistance","冰冷抗性","冰冷抗性|冰抗|cold res"},
+        {"pseudo.pseudo_total_lightning_resistance","閃電抗性","閃電抗性|閃電抗|電抗|闪电抗|电抗|lightning res"},
+        {"pseudo.pseudo_total_life","最大生命","最大生命|生命值|生命|血量|血|life"},
+        {"pseudo.pseudo_total_mana","最大魔力","最大魔力|魔力|藍量|mana"},
+        {"pseudo.pseudo_total_energy_shield","能量護盾","能量護盾|能量护盾|能盾|護盾|es"},
+        {"pseudo.pseudo_total_all_attributes","全能力","全能力|全屬性|全属性"},
+        {"pseudo.pseudo_total_strength","力量","力量|str"},
+        {"pseudo.pseudo_total_dexterity","敏捷","敏捷|dex"},
+        {"pseudo.pseudo_total_intelligence","智慧","智慧|智力|int"},
+        {"pseudo.pseudo_increased_movement_speed","移動速度","移動速度|移速|跑速|移动速度|ms"},
+        {"pseudo.pseudo_total_attack_speed","攻擊速度","攻擊速度|攻速|攻击速度"},
+        {"pseudo.pseudo_total_cast_speed","施放速度","施放速度|施法速度|施速|cast speed"},
+    };
+
+    /** Item kinds → trade category option. */
+    static final String[][] CATEGORIES={
+        {"accessory.ring","戒指","戒指|戒子|戒|ring"},
+        {"accessory.amulet","項鍊","項鍊|项链|護身符|护身符|項鏈|amulet|ammy"},
+        {"accessory.belt","腰帶","腰帶|腰带|belt"},
+        {"armour.chest","胸甲","胸甲|衣服|body armour|chest"},
+        {"armour.helmet","頭盔","頭盔|头盔|帽子|helmet"},
+        {"armour.gloves","手套","手套|gloves"},
+        {"armour.boots","鞋子","鞋子|靴子|鞋|boots"},
+        {"armour.shield","盾","盾牌|盾|shield"},
+        {"armour.quiver","箭袋","箭袋|quiver"},
+        {"jewel","珠寶","珠寶|珠宝|jewel"},
+    };
+
+    private static final Pattern NUMBER=Pattern.compile("(\\d{1,5})\\s*(%|％)?\\s*(以上|以下|以內|以内|左右|上下|起|\\+|up|多)?");
+
+    static String norm(String text) {return text.toLowerCase(Locale.ROOT).replaceAll("[\\s　'’,，、。·．\\-]+","");}
+
+    /** Search-box sentence that means "find me something to buy". */
+    static boolean isFindRequest(String text) {
+        String t=text.trim();
+        return t.matches("^(找|買|买|幫我|帮我|我要買|我要买|想買|想买)[\\s\\S]*") && t.length()>=3;
+    }
+
+    static Plan parse(String sentence,Items items) {
+        Plan plan=new Plan();
+        String text=sentence.trim();
+        String lower=text.toLowerCase(Locale.ROOT);
+        if (lower.matches(".*(國際服|国际服|國際|国际|intl|global).*")) plan.realm="intl";
+        else if (lower.matches(".*(台服|臺服|台版|tw服).*")) plan.realm="tw";
+        if (lower.contains("穢生") || lower.contains("秽生") || lower.contains("foulborn")) plan.foulborn=true;
+        String rest=lower.replaceAll("(國際服|国际服|國際|国际|intl|global|台服|臺服|台版|tw服|穢生|秽生|foulborn)"," ")
+            .replaceAll("^(幫我|帮我|我要|想要|請|请)?\\s*(找|查|買|买|搜)?(一下|一個|一个|一條|一条)?"," ")
+            .replaceAll("(多少錢|多少钱|多少|價格|价格|價錢|价钱|行情|市價|市价|現在|现在|大概|的價|嗎|吗|呢|？|\\?)"," ");
+
+        // conditions: "<stat word> <number> <以上|以下|左右>" or "<number> <stat word>"
+        for (String[] stat:STATS) {
+            for (String word:stat[2].split("\\|")) {
+                String w=word.toLowerCase(Locale.ROOT);
+                int at=indexOfWord(rest,w);
+                while (at>=0) {
+                    Condition found=readNumber(rest,at,w.length(),stat);
+                    if (found!=null) {
+                        plan.conditions.add(found);
+                        rest=blank(rest,consumedStart,consumedEnd);
+                        break;
+                    }
+                    at=indexOfWord(rest,w,at+1);
+                }
+                if (plan.conditions.stream().anyMatch(c->c.id.equals(stat[0]))) break;
+            }
+        }
+
+        // a unique by its 台服 name (longest match), then the player alias table
+        String compact=norm(rest);
+        Item best=null;
+        for (Item item:items.byName.values()) {
+            if (compact.contains(norm(item.name)) && (best==null || item.name.length()>best.name.length())) best=item;
+        }
+        if (best!=null) {plan.unique=best;compact=compact.replace(norm(best.name),"");}
+        else {
+            String guess=compact.replaceAll("(的|戒指|戒|項鍊|腰帶|胸甲|頭盔|手套|鞋子|鞋|盾牌|盾|箭袋|珠寶)$","");
+            if (guess.length()>=2 && guess.length()<=12) {
+                Poedb.Entry entry=AliasLearner.learned(guess);
+                if (entry==null) {
+                    List<Poedb.Entry> found=Poedb.localCatalog(guess);
+                    if (!found.isEmpty() && ReaderTerms.exact(found.get(0),Poedb.norm(guess))) entry=found.get(0);
+                }
+                if (entry!=null) {
+                    Item item=items.byRef.get(norm(entry.slug.replace('_',' ')));
+                    if (item!=null) {plan.unique=item;compact=compact.replace(norm(guess),"");}
+                    else if (!entry.slug.contains(":")) {plan.other=entry;compact=compact.replace(norm(guess),"");}
+                }
+            }
+        }
+
+        // item kind (戒指…) only when no unique was named
+        if (plan.unique==null) {
+            for (String[] kind:CATEGORIES) {
+                String hit=null;
+                for (String word:kind[2].split("\\|")) if (compact.contains(word)) {hit=word;break;}
+                if (hit!=null) {plan.category=kind[0];plan.categoryLabel=kind[1];break;}
+            }
+        }
+        return plan;
+    }
+
+    /** Span of the last condition read (word + number), blanked so the number is not read twice. */
+    private static int consumedStart, consumedEnd;
+
+    private static int indexOfWord(String text,String word) {return indexOfWord(text,word,0);}
+
+    /** Latin words (es, int, ms…) must stand alone; CJK words match anywhere. */
+    private static int indexOfWord(String text,String word,int from) {
+        int at=text.indexOf(word,from);
+        if (at<0 || !word.matches("[a-z ]+")) return at;
+        while (at>=0) {
+            boolean left=at==0 || !Character.isLetter(text.charAt(at-1));
+            int end=at+word.length();
+            boolean right=end>=text.length() || !Character.isLetter(text.charAt(end));
+            if (left && right) return at;
+            at=text.indexOf(word,at+1);
+        }
+        return -1;
+    }
+
+    /** Number right after the word (or right before it). Sets {@link #consumedEnd}. */
+    private static Condition readNumber(String text,int at,int length,String[] stat) {
+        Matcher after=NUMBER.matcher(text);
+        int start=at+length;
+        while (start<text.length() && (text.charAt(start)==' ' || text.charAt(start)=='要' || text.charAt(start)=='至')) start++;
+        if (after.find(start) && after.start()==start) {
+            consumedStart=at;
+            consumedEnd=after.end();
+            return condition(stat,Integer.parseInt(after.group(1)),after.group(3));
+        }
+        // "100血" / "30% 混抗"
+        Matcher before=Pattern.compile("(\\d{1,5})\\s*(%|％)?\\s*$").matcher(text.substring(0,at));
+        if (before.find()) {
+            consumedStart=before.start();
+            consumedEnd=at+length;
+            Matcher tail=Pattern.compile("^\\s*(以上|以下|以內|以内|左右|上下|起|\\+)").matcher(text.substring(consumedEnd));
+            String bound=null;
+            if (tail.find()) {bound=tail.group(1);consumedEnd+=tail.end();}
+            Condition c=condition(stat,Integer.parseInt(before.group(1)),bound);
+            consumedEnd=Math.max(consumedEnd,at+length);
+            return c;
+        }
+        return null;
+    }
+
+    private static Condition condition(String[] stat,int value,String bound) {
+        Condition c=new Condition(stat[0],stat[1]);
+        if (bound!=null && (bound.equals("以下") || bound.equals("以內") || bound.equals("以内"))) c.max=value;
+        else if (bound!=null && (bound.equals("左右") || bound.equals("上下"))) {
+            c.min=(int)Math.floor(value*0.9);
+            c.max=(int)Math.ceil(value*1.1);
+        } else c.min=value;
+        return c;
+    }
+
+    private static String blank(String text,int from,int to) {
+        StringBuilder out=new StringBuilder(text);
+        for (int i=Math.max(0,from);i<Math.min(to,out.length());i++) out.setCharAt(i,' ');
+        return out.toString();
+    }
+
+    /** Official trade search body (same shape the upstream core sends). */
+    static JSONObject request(Plan plan,String realm) {
+        try {
+            JSONObject query=new JSONObject().put("status",new JSONObject().put("option","online"));
+            boolean intl="intl".equals(realm);
+            if (plan.unique!=null) {
+                query.put("name",intl?plan.unique.ref:plan.unique.name);
+                String type=intl?plan.unique.baseRef:plan.unique.baseName;
+                if (!type.isEmpty()) query.put("type",type);
+            }
+            JSONArray filters=new JSONArray();
+            for (Condition c:plan.conditions) {
+                JSONObject value=new JSONObject();
+                if (c.min!=null) value.put("min",c.min);
+                if (c.max!=null) value.put("max",c.max);
+                filters.put(new JSONObject().put("id",c.id).put("value",value).put("disabled",false));
+            }
+            query.put("stats",new JSONArray().put(new JSONObject().put("type","and").put("filters",filters)));
+            JSONObject type=new JSONObject();
+            if (plan.category!=null) type.put("category",new JSONObject().put("option",plan.category));
+            if (plan.unique==null && plan.category!=null) type.put("rarity",new JSONObject().put("option","nonunique"));
+            JSONObject all=new JSONObject();
+            if (type.length()>0) all.put("type_filters",new JSONObject().put("filters",type));
+            // 穢生: the trade sites no longer have a foulborn filter (upstream note, 2026-11), so the
+            // search lists both; the price screen (Ctrl+C text with 「穢生」) handles it properly.
+            query.put("filters",all);
+            return new JSONObject().put("query",query).put("sort",new JSONObject().put("price","asc"));
+        } catch (org.json.JSONException impossible) {throw new IllegalStateException(impossible);}
+    }
+
+    /** Ctrl+C-style text for the normal price screen (uniques; currency / gems / cards via PriceText). */
+    static String priceText(Plan plan) {
+        if (plan.unique!=null) {
+            Item item=plan.unique;
+            if (item.baseName.isEmpty()) return null;
+            return "物品種類: "+(item.itemClass.isEmpty()?"腰帶":item.itemClass)+"\n稀有度: 傳奇\n"
+                +(plan.foulborn?"穢生 ":"")+item.name+"\n"+item.baseName+"\n--------\n物品等級: 84\n";
+        }
+        if (plan.other!=null) return PriceText.fromPage(plan.other.name,new ArrayList<>(),Poedb.aliasCategory(plan.other.slug));
+        return null;
+    }
+
+    /** Human-readable summary lines for the confirmation screen. */
+    static List<String> describe(Plan plan,String realm) {
+        List<String> out=new ArrayList<>();
+        out.add("伺服器："+("intl".equals(realm)?"國際服":"台服"));
+        if (plan.unique!=null) out.add("物品："+(plan.foulborn?"穢生 ":"")+plan.unique.name+"（"+plan.unique.ref+"）");
+        if (plan.foulborn && !plan.priceOnly()) out.add("注意：交易站沒有「穢生」篩選，結果會混一般版本");
+        else if (plan.other!=null) out.add("物品："+plan.other.name);
+        if (plan.categoryLabel!=null) out.add("種類："+plan.categoryLabel+"（非傳奇）");
+        for (Condition c:plan.conditions) out.add("條件："+c.describe());
+        return out;
+    }
+
+    // ---------------------------------------------------------------- AI fallback
+
+    /** Prompt for Claude: the sentence plus the only ids it may use. */
+    static String aiPrompt(String sentence,List<Poedb.Entry> items) {
+        StringBuilder stats=new StringBuilder(), kinds=new StringBuilder(), names=new StringBuilder();
+        for (String[] s:STATS) stats.append(s[0]).append(" = ").append(s[1]).append('\n');
+        for (String[] k:CATEGORIES) kinds.append(k[0]).append(" = ").append(k[1]).append('\n');
+        for (Poedb.Entry e:items) names.append(e.slug).append(" = ").append(e.name).append('\n');
+        return "你是 Path of Exile 1（流亡黯道）交易站搜尋助手。把玩家的一句話轉成搜尋條件。\n"
+            +"玩家：「"+sentence+"」\n"
+            +"可用的詞綴（只能用這些 id）：\n"+stats
+            +"可用的物品種類：\n"+kinds
+            +"可能的物品（slug = 名稱，只能用這些 slug）：\n"+names
+            +"只輸出一行 JSON：{\"item\":\"slug 或空字串\",\"category\":\"種類 id 或空字串\",\"realm\":\"tw、intl 或空字串\","
+            +"\"stats\":[{\"id\":\"…\",\"min\":數字或null,\"max\":數字或null}],\"note\":\"看不懂的部分，一句話\"}";
+    }
+
+    /** Applies Claude's JSON onto a plan, keeping only ids from the lists above. */
+    static Plan fromAi(String reply,List<Poedb.Entry> items,Items index) {
+        String text=ClaudeVision.clean(reply==null?"":reply);
+        int open=text.indexOf('{'), close=text.lastIndexOf('}');
+        if (open<0 || close<=open) return null;
+        try {
+            JSONObject json=new JSONObject(text.substring(open,close+1));
+            Plan plan=new Plan();
+            String realm=json.optString("realm");
+            if (realm.equals("tw") || realm.equals("intl")) plan.realm=realm;
+            String slug=json.optString("item");
+            for (Poedb.Entry e:items) if (e.slug.equals(slug) && !slug.isEmpty()) {
+                Item unique=index.byRef.get(norm(slug.replace('_',' ')));
+                if (unique!=null) plan.unique=unique; else plan.other=e;
+            }
+            String category=json.optString("category");
+            for (String[] k:CATEGORIES) if (k[0].equals(category) && plan.unique==null) {plan.category=k[0];plan.categoryLabel=k[1];}
+            JSONArray stats=json.optJSONArray("stats");
+            if (stats!=null) for (int i=0;i<stats.length();i++) {
+                JSONObject s=stats.optJSONObject(i);
+                if (s==null) continue;
+                for (String[] known:STATS) if (known[0].equals(s.optString("id"))) {
+                    Condition c=new Condition(known[0],known[1]);
+                    if (s.has("min") && !s.isNull("min")) c.min=(int)Math.round(s.optDouble("min"));
+                    if (s.has("max") && !s.isNull("max")) c.max=(int)Math.round(s.optDouble("max"));
+                    if (c.min!=null || c.max!=null) plan.conditions.add(c);
+                }
+            }
+            return plan.understood()?plan:null;
+        } catch (org.json.JSONException bad) {return null;}
+    }
+}

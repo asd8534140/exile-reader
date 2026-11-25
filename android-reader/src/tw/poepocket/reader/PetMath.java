@@ -57,9 +57,9 @@ final class PetMath {
     }
 
     /** The ^ menu, in order. Later features insert themselves before 設定. */
-    static final String SCREENSHOT="截圖查價", TRADE="交易網頁", CHRONICLE="編年史", SETTINGS="桌寵設定", CLOSE="關閉桌寵";
+    static final String SCREENSHOT="截圖查價", FIND="問 AI／幫我找", TRADE="交易網頁", CHRONICLE="編年史", SETTINGS="桌寵設定", CLOSE="關閉桌寵";
 
-    static String[] menu() {return new String[]{SCREENSHOT,TRADE,CHRONICLE,SETTINGS,CLOSE};}
+    static String[] menu() {return new String[]{SCREENSHOT,FIND,TRADE,CHRONICLE,SETTINGS,CLOSE};}
 
     // ---- idle animation timeline (seconds since the pet appeared) ----
 

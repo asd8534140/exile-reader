@@ -23,6 +23,7 @@ import {
   ninjaDetailsUrl, autoCurrencyPoe1, NINJA_CACHE_TTL_MS
 } from '@exile-appraiser/core/ninja'
 import type { NinjaSnapshotEntry, NinjaQuery } from '@exile-appraiser/core/ninja'
+import { requestTradeResultList } from '../poe1/src/web/price-check/trade/pathofexile-trade'
 
 export const UPSTREAM = 'ExileAppraiser v0.3.13 (9c08051922e538780ddc0099a0374ab4808d36d7)'
 
@@ -298,6 +299,19 @@ export async function search (presetId: string, stats: StatEdit[], filters: Filt
 export async function warm (lang: Language = 'cmn-Hant') {
   await ensureData(lang)
   return { ok: true }
+}
+
+/**
+ * 「幫我找」: send a trade search built by the Java side (pseudo stats, category, name/type) through
+ * the upstream trade client (rate limits, 台服 unknown-id filtering, cache) and return the search id,
+ * so the floating trade page can open /trade/search/{league}/{id}.
+ */
+export async function tradeSearch (realm: Realm, league: string, body: unknown) {
+  if (!http) return { ok: false, error: '網路尚未設定' }
+  const ctx = { http, realm, latencySeconds: 0, accountName: '' }
+  const found = await requestTradeResultList(ctx as Parameters<typeof requestTradeResultList>[0],
+    body as Parameters<typeof requestTradeResultList>[1], league)
+  return { ok: true, id: found.id, total: found.total, inexact: found.inexact ?? false }
 }
 
 export async function leagues (realm: Realm, current?: string) {
