@@ -155,6 +155,39 @@ final class Poedb {
         Scored(Entry entry, int score) { this.entry = entry; this.score = score; }
     }
 
+    // ---- tables (ReaderView.tableBlock) ----
+
+    static Row rowAt(Poedb.Section section,int i) {
+        return i>=0 && i<section.rows.size()?section.rows.get(i):null;
+    }
+
+    /** End (exclusive) of the table run starting at line i: a header and the rows under it; i when line i is not a table row. */
+    static int tableBlockEnd(Poedb.Section section,int i) {
+        Row row=rowAt(section,i);
+        if (row==null) return i;
+        int j=row.header?i+1:i;
+        while (j<section.lines.size() && rowAt(section,j)!=null && !rowAt(section,j).header) j++;
+        return j;
+    }
+
+    /** The header row of the table that line i belongs to, or -1. */
+    static int headerOf(Poedb.Section section,int i) {
+        for (int j=i;j>=0;j--) {
+            Row row=rowAt(section,j);
+            if (row==null) return -1;
+            if (row.header) return j;
+        }
+        return -1;
+    }
+
+    /** A row's cells padded to the table width; a header one cell short gets an empty corner first. */
+    static List<String> gridCells(Row row,int columns,boolean header) {
+        List<String> cells=new ArrayList<>(row.cells);
+        if (header) while (cells.size()<columns) cells.add(0,"");
+        while (cells.size()<columns) cells.add("");
+        return cells;
+    }
+
     static String slugFromLink(String raw, String base) {
         try {
             if (raw.isEmpty() || raw.startsWith("#") || raw.length() > 650) return null;

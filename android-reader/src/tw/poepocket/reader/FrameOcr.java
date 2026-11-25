@@ -65,7 +65,7 @@ final class FrameOcr implements AutoCloseable {
                     android.content.res.AssetManager assets=host.getContext().getAssets();
                     EquipmentHints hints=new EquipmentHints(assets.open("itemdb/base-categories.tsv"),
                         assets.open("itemdb/unique-fingerprints.tsv")).loadRare(assets.open("itemdb/rare-roll-bands.tsv")).loadGems(assets.open("itemdb/gem-catalog.tsv"));
-                    catalog=new ItemEvidence(assets.open("itemdb/poe1-330.tsv.gz"),hints,ReaderTerms::foldHan);
+                    catalog=new ItemEvidence(AssetStreams.open(assets,"itemdb/poe1-330.tsv.gz"),hints,ReaderTerms::foldHan);
                 }
                 if (preferPaddle && !paddleUnavailable) {
                     try {
@@ -190,7 +190,7 @@ final class FrameOcr implements AutoCloseable {
                     ||path==null||!path.matches("/[a-zA-Z0-9_.-]+")||path.contains("..")) return blocked();
                 String type=path.endsWith(".html")?"text/html":path.endsWith(".js")?"text/javascript":"application/octet-stream";
                 try {
-                    return new WebResourceResponse(type,path.endsWith(".gz")?null:"UTF-8",context.getAssets().open("ocr"+path));
+                    return new WebResourceResponse(type,path.endsWith(".gz")?null:"UTF-8",AssetStreams.open(context.getAssets(),"ocr"+path));
                 } catch (IOException ignored) {return blocked();}
             }
             @Override public void onPageFinished(WebView client,String address) {

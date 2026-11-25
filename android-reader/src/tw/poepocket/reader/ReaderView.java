@@ -453,8 +453,8 @@ final class ReaderView extends LinearLayout {
     /** Desk pet ✎: the search box with the keyboard up. */
     void startTyping() {beginInput();}
 
-    /** Desk pet → 編年史: back to the home page and ready to type. */
-    void openChronicle() {home();beginInput();}
+    /** Desk pet → 編年史: the chronicle directory (same as the home button). */
+    void openChronicle() {endInput();open("Items",this::home);}
 
     /** 幫我找: the search box with 「幫我找 」 typed and the keyboard up. */
     void startFinder() {
@@ -1836,7 +1836,7 @@ final class ReaderView extends LinearLayout {
 
     /** Tier ladders and unique roll ranges (io thread). */
     private void loadTables() {
-        try {if (tierLadders==null) tierLadders=new TierLadders(getContext().getAssets().open("itemdb/tier-ladders.tsv.gz"));}
+        try {if (tierLadders==null) tierLadders=new TierLadders(AssetStreams.open(getContext().getAssets(),"itemdb/tier-ladders.tsv.gz"));}
         catch (java.io.IOException ignored) {}
         try {if (uniqueRanges==null) uniqueRanges=new UniqueRanges(getContext().getAssets().open("itemdb/unique-fingerprints.tsv"),getContext().getAssets().open("itemdb/unique-ranges.tsv"));}
         catch (java.io.IOException ignored) {}
@@ -3566,8 +3566,153 @@ final class ReaderView extends LinearLayout {
         if (offset==0) list.removeAllViews();
         if (!section.cards.isEmpty()) {cardRows(list,section,offset);return;}
         int end=Math.min(offset+65,section.lines.size());
-        for(int i=offset;i<end;i++) list.addView(sectionLine(section,i,false),new LayoutParams(-1,-2));
-        if (end<section.lines.size()) more(list,()->sectionRows(list,section,end));
+        int i=offset;
+        while (i<end) {
+            int blockEnd=Poedb.tableBlockEnd(section,i);
+            if (blockEnd>i) {
+                // A whole table (or 150 rows of a long one) at once, so its header can stay on top.
+                int stop=Math.min(blockEnd,i+150);
+                list.addView(tableBlock(section,Poedb.headerOf(section,i),i,stop),new LayoutParams(-1,-2));
+                i=stop;
+                continue;
+            }
+            list.addView(sectionLine(section,i,false),new LayoutParams(-1,-2));
+            i++;
+        }
+        int next=i;
+        if (next<section.lines.size()) more(list,()->sectionRows(list,section,next));
+    }
+
+    /** True when every row fits the one-line name + narrow columns layout of {@link #sectionLine}. */
+    private static boolean compactRow(Poedb.Row row) {
+        if (row==null || row.cells.size()<2 || row.cells.size()>6 || row.main>=row.cells.size()) return false;
+        for (int c=0;c<row.cells.size();c++) if (c!=row.main && row.cells.get(c).length()>14) return false;
+        return true;
+    }
+
+    /**
+     * Lines from..to of one table with its header kept on screen while scrolling. Narrow tables
+     * (mod lists) keep the PoEDB row look; wide ones (密教獎勵 etc.) become a bordered grid that
+     * scrolls sideways with the first column fixed.
+     */
+    private View tableBlock(Poedb.Section section,int header,int from,int to) {
+        int start=header==from?from+1:from;
+        boolean compact=header<0 || compactRow(Poedb.rowAt(section,header));
+        for (int i=start;i<to && compact;i++) compact=compactRow(Poedb.rowAt(section,i));
+        if (compact) {
+            LinearLayout body=new LinearLayout(getContext());
+            body.setOrientation(VERTICAL);
+            if (header>=0) body.addView(sectionLine(section,header,false),new LayoutParams(-1,-2));
+            for (int i=start;i<to;i++) body.addView(sectionLine(section,i,false),new LayoutParams(-1,-2));
+            return sticky(body,header>=0?sectionLine(section,header,false):null,null,new ArrayList<>());
+        }
+        List<Poedb.Row> rows=new ArrayList<>();
+        for (int i=start;i<to;i++) rows.add(Poedb.rowAt(section,i));
+        Poedb.Row head=header>=0?Poedb.rowAt(section,header):null;
+        int columns=head==null?0:head.cells.size();
+        for (Poedb.Row r:rows) columns=Math.max(columns,r.cells.size());
+        int[] widths=new int[columns];
+        for (int c=0;c<columns;c++) widths[c]=dp(c==0?60:64);
+        List<List<String>> all=new ArrayList<>();
+        if (head!=null) all.add(Poedb.gridCells(head,columns,true));
+        for (Poedb.Row r:rows) all.add(Poedb.gridCells(r,columns,false));
+        for (List<String> cells:all) for (int c=0;c<columns;c++) {
+            int units=0;
+            for (String part:cells.get(c).split("\n")) {
+                int u=0;
+                for (char ch:part.toCharArray()) u+=ch>0x2e80?2:1;
+                units=Math.max(units,u);
+            }
+            widths[c]=Math.max(widths[c],Math.min(dp(c==0?92:150),dp(16)+units*dp(13)/2));
+        }
+        List<View> frozen=new ArrayList<>();
+        LinearLayout body=new LinearLayout(getContext());
+        body.setOrientation(VERTICAL);
+        int k=0;
+        if (head!=null) body.addView(gridRow(all.get(k++),widths,true,null,0,frozen));
+        for (int r=0;r<rows.size();r++) body.addView(gridRow(all.get(k++),widths,false,rows.get(r).link,r,frozen));
+        View overlay=head==null?null:gridRow(all.get(0),widths,true,null,0,frozen);
+        HorizontalScrollView sideways=new HorizontalScrollView(getContext());
+        sideways.setHorizontalScrollBarEnabled(true);
+        sideways.setFillViewport(false);
+        View block=sticky(body,overlay,sideways,frozen);
+        sideways.addView(block);
+        LinearLayout wrap=new LinearLayout(getContext());
+        wrap.setOrientation(VERTICAL);
+        wrap.setPadding(0,dp(3),0,dp(6));
+        wrap.addView(sideways,new LayoutParams(-1,-2));
+        if (totalWidth(widths)>getWidth() && getWidth()>0) wrap.addView(label("← 左右滑動看其他欄 →",11,MUTED,false));
+        return wrap;
+    }
+
+    private static int totalWidth(int[] widths) {int t=0;for (int w:widths) t+=w;return t;}
+
+    private View gridRow(List<String> cells,int[] widths,boolean header,String link,int index,List<View> frozen) {
+        LinearLayout line=horizontal();
+        float density=getResources().getDisplayMetrics().density;
+        for (int c=0;c<cells.size();c++) {
+            TextView cell=new TextView(getContext());
+            cell.setText(cells.get(c));
+            cell.setTextSize(header?13:c==0?13:12.5f);
+            boolean first=c==0;
+            cell.setTextColor(header?GOLD:first?(link!=null?GOLD:INK):INK);
+            if (header || first) cell.setTypeface(Typeface.DEFAULT_BOLD);
+            cell.setGravity(first?Gravity.CENTER_VERTICAL|Gravity.START:Gravity.CENTER);
+            cell.setPadding(dp(5),dp(6),dp(5),dp(6));
+            cell.setLineSpacing(dp(2),1f);
+            GradientDrawable box=new GradientDrawable();
+            box.setColor(header?PANEL:first?Color.rgb(36,30,24):index%2==0?Color.rgb(31,27,23):BG);
+            box.setStroke(Math.max(1,Math.round(density)),LINE);
+            cell.setBackground(box);
+            if (first) {
+                // Stays at the left edge while the other columns scroll sideways (translationX set by sticky()).
+                cell.setTranslationZ(dp(2));
+                cell.setOutlineProvider(null);
+                frozen.add(cell);
+                if (link!=null && rowOpener!=null) {
+                    java.util.function.Consumer<String> opener=rowOpener;
+                    cell.setOnClickListener(view->opener.accept(link));
+                }
+            }
+            line.addView(cell,new LayoutParams(widths[c],LayoutParams.MATCH_PARENT));
+        }
+        return line;
+    }
+
+    /**
+     * body with a copy of its header row that appears at the top of the panel once the real header
+     * scrolled away, and stays until the table ends; frozen views follow the sideways scroll.
+     */
+    private View sticky(View body,View overlay,HorizontalScrollView sideways,List<View> frozen) {
+        android.widget.FrameLayout frame=new android.widget.FrameLayout(getContext());
+        frame.addView(body,new android.widget.FrameLayout.LayoutParams(-2,-2));
+        if (overlay!=null) {
+            overlay.setVisibility(INVISIBLE);
+            frame.addView(overlay,new android.widget.FrameLayout.LayoutParams(sideways==null?-1:-2,-2,Gravity.TOP));
+        }
+        if (sideways==null) body.setLayoutParams(new android.widget.FrameLayout.LayoutParams(-1,-2));
+        int[] outer=new int[2], mine=new int[2];
+        android.view.ViewTreeObserver.OnScrollChangedListener follow=()->{
+            if (overlay!=null && frame.isAttachedToWindow()) {
+                scroll.getLocationOnScreen(outer);
+                frame.getLocationOnScreen(mine);
+                int delta=outer[1]-mine[1];
+                int max=frame.getHeight()-overlay.getHeight()*2;
+                if (delta>0 && max>0) {
+                    overlay.setTranslationY(Math.min(delta,max));
+                    overlay.setVisibility(VISIBLE);
+                } else overlay.setVisibility(INVISIBLE);
+            }
+            if (sideways!=null) {
+                float x=sideways.getScrollX();
+                for (View v:frozen) v.setTranslationX(x);
+            }
+        };
+        frame.addOnAttachStateChangeListener(new OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) {v.getViewTreeObserver().addOnScrollChangedListener(follow);}
+            @Override public void onViewDetachedFromWindow(View v) {v.getViewTreeObserver().removeOnScrollChangedListener(follow);}
+        });
+        return frame;
     }
 
     /** PoEDB item cards (傳奇／基底 lists), 20 at a time. */

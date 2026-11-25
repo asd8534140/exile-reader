@@ -504,7 +504,7 @@ public final class OverlayService extends Service {
     /** Item database for AI heading correction (loaded once, off the UI thread). */
     private ItemEvidence catalog() throws java.io.IOException {
         synchronized (OverlayService.class) {
-            if (catalogCache==null) catalogCache=new ItemEvidence(getAssets().open("itemdb/poe1-330.tsv.gz"));
+            if (catalogCache==null) catalogCache=new ItemEvidence(AssetStreams.open(getAssets(),"itemdb/poe1-330.tsv.gz"));
             return catalogCache;
         }
     }
@@ -822,7 +822,8 @@ public final class OverlayService extends Service {
                 windowOrientation="";
                 restoreGeometry(usableArea());
             }
-            reader.resetOverlay();
+            // Keep the page: reopening shows it again without loading anything.
+            reader.endInput();
         }
         bubble.setVisibility(next||petMode?View.GONE:View.VISIBLE);
         petBox.setVisibility(!next&&petMode?View.VISIBLE:View.GONE);
@@ -897,7 +898,7 @@ public final class OverlayService extends Service {
         }
         root.setAlpha(petMode && !expanded?PetMath.alpha(petSettings.alphaPercent()):1f);
         layout.width=Math.min(availableWidth,!expanded?collapsedWidth:maximized?availableWidth:
-            preferredWidth>0?preferredWidth:dp(325));
+            preferredWidth>0?preferredWidth:defaultWidth(screen));
         layout.height=Math.min(availableHeight,!expanded?collapsedHeight:maximized?availableHeight:
             preferredHeight>0?preferredHeight:reader.overlayHeight()+dp(24));
         if (expanded && maximized) {layout.x=0;layout.y=0;}
@@ -907,6 +908,11 @@ public final class OverlayService extends Service {
         try { manager.updateViewLayout(root,layout); }
         catch (IllegalArgumentException | SecurityException ignored) { stopSelf(); return; }
         if (petBubble!=null) petBubble.anchor(layout.x,layout.y,layout.width,layout.height,availableWidth,screen.height());
+    }
+
+    /** Portrait: 325 dp. Landscape (the game): about half the screen, so tables have room. */
+    private int defaultWidth(Rect screen) {
+        return screen.width()>screen.height()?Math.max(dp(325),Math.min(dp(640),screen.width()*11/20)):dp(325);
     }
 
     @Override public void onConfigurationChanged(Configuration config) {

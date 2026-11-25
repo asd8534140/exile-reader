@@ -6,7 +6,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.zip.GZIPInputStream;
 
 /** Natural prefix/suffix tier ladders per base (assets/itemdb/tier-ladders.tsv.gz, from PoB data). */
 final class TierLadders {
@@ -14,7 +13,7 @@ final class TierLadders {
     private final Map<String,List<AffixFilter.Band>> ladders=new HashMap<>();
 
     TierLadders(InputStream gz) throws IOException {
-        try (BufferedReader in=new BufferedReader(new InputStreamReader(new GZIPInputStream(gz),StandardCharsets.UTF_8))) {
+        try (BufferedReader in=new BufferedReader(new InputStreamReader(AssetStreams.text(gz),StandardCharsets.UTF_8))) {
             for (String line;(line=in.readLine())!=null;) {
                 String[] f=line.split("\t",-1);
                 if (f.length==3 && f[0].equals("B")) tagSetByBase.put(f[1],f[2]);

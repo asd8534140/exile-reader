@@ -4,7 +4,6 @@ import java.io.*;
 import java.text.Normalizer;
 import java.util.*;
 import java.util.regex.*;
-import java.util.zip.GZIPInputStream;
 
 final class ItemEvidence {
     private static final Pattern NUMBER=Pattern.compile("[+−-]?[0-9]+(?:\\.[0-9]+)?");
@@ -30,7 +29,7 @@ final class ItemEvidence {
     ItemEvidence(InputStream source,EquipmentHints hints,java.util.function.UnaryOperator<String> fold) throws IOException {
         this.hints=hints;
         this.fold=fold;
-        try (BufferedReader input=new BufferedReader(new InputStreamReader(new GZIPInputStream(source),java.nio.charset.StandardCharsets.UTF_8))) {
+        try (BufferedReader input=new BufferedReader(new InputStreamReader(AssetStreams.text(source),java.nio.charset.StandardCharsets.UTF_8))) {
             for (String line;(line=input.readLine())!=null;) {
                 String[] fields=line.split("\t",-1);
                 if (fields.length!=6) continue;
