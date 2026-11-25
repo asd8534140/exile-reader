@@ -52,6 +52,12 @@ final class TradeFinderCheck {
         expect(tight.conditions.size() == 2 && tight.conditions.stream().allMatch(c -> c.id.endsWith("life") ? c.min == 90 : c.min == 30), "no spaces");
         TradeFinder.Plan filler = TradeFinder.parse("找 生命至少 100 冰抗要40以上的鞋子", items);
         expect(filler.conditions.size() == 2 && filler.conditions.stream().allMatch(c -> c.id.endsWith("life") ? c.min == 100 : c.min == 40), "fillers");
+        TradeFinder.Plan both = TradeFinder.parse("幫我找 80血 混抗20 總抗性40以上的戒指", items);
+        java.util.Map<String, Integer> b2 = new java.util.HashMap<>();
+        for (TradeFinder.Condition c : both.conditions) b2.put(c.id, c.min);
+        expect(b2.size() == 3 && b2.get("pseudo.pseudo_total_life") == 80 && b2.get("pseudo.pseudo_total_chaos_resistance") == 20
+            && b2.get("pseudo.pseudo_total_resistance") == 40, "mixed styles: " + TradeFinder.describe(both, "tw"));
+        System.out.println("  ok  80血 混抗20 總抗性40以上 → " + TradeFinder.describe(both, "tw"));
         System.out.println("  ok  生命90 混抗30 全抗加起來30 → " + TradeFinder.describe(mixed, "tw"));
         expect(!TradeFinder.parse("找個好東西", items).understood(), "nothing understood → AI offer");
         expect(TradeFinder.isFindRequest("幫我找 混抗戒") && TradeFinder.isFindRequest("買 魔血") && !TradeFinder.isFindRequest("魔血"), "find prefix");

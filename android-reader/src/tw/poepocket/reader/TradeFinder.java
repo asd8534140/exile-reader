@@ -229,30 +229,34 @@ final class TradeFinder {
         hits.sort((a,b)->a.start-b.start);
         List<Num> numbers=new ArrayList<>();
         Matcher m=NUMBER.matcher(text);
-        while (m.find()) numbers.add(new Num(m.start(),m.end(),Integer.parseInt(m.group(1)),m.group(3)));
-        java.util.Map<Hit,Num> paired=new java.util.LinkedHashMap<>();
-        // Style of the sentence: 「100血 30混抗」 (number first) or 「生命90 混抗30」 (word first), from the first condition.
-        boolean numberFirst=false;
-        if (!hits.isEmpty()) {
-            Hit first=hits.get(0);
-            for (Num n:numbers) if (n.end<=first.start && text.substring(n.end,first.start).trim().isEmpty()) numberFirst=true;
+        while (m.find()) {
+            int e=m.end();
+            while (e>m.start() && Character.isWhitespace(text.charAt(e-1))) e--;   // 「100 冰抗」 is not glued
+            numbers.add(new Num(m.start(),e,Integer.parseInt(m.group(1)),m.group(3)));
         }
-        for (int pass=0;pass<2;pass++) {
-            boolean before=(pass==0)==numberFirst;
-            for (Hit hit:hits) {
-                if (paired.containsKey(hit)) continue;
-                if (before) {
-                    Num best=null;
-                    for (Num n:numbers) if (!n.used && n.end<=hit.start && text.substring(n.end,hit.start).trim().isEmpty()) best=n;
-                    if (best!=null) {best.used=true;paired.put(hit,best);}
-                } else {
-                    for (Num n:numbers) {
-                        if (n.used || n.start<hit.end) continue;
-                        if (FILLER.matcher(text.substring(hit.end,n.start)).matches()) {n.used=true;paired.put(hit,n);}
-                        break;
-                    }
-                }
+        java.util.Map<Hit,Num> paired=new java.util.LinkedHashMap<>();
+        // 1) numbers glued to a word win: 「80血」「混抗20」「總抗性40以上」. A number glued on both sides
+        //    (「生命90混抗30」) belongs to the word before it.
+        for (Hit hit:hits) for (Num n:numbers) if (!n.used && n.start==hit.end) {n.used=true;paired.put(hit,n);break;}
+        for (Hit hit:hits) {
+            if (paired.containsKey(hit)) continue;
+            for (Num n:numbers) if (!n.used && n.end==hit.start) {n.used=true;paired.put(hit,n);break;}
+        }
+        // 2) word, fillers, number: 「全抗加起來30」「生命至少 100」
+        for (Hit hit:hits) {
+            if (paired.containsKey(hit)) continue;
+            for (Num n:numbers) {
+                if (n.start<hit.end) continue;
+                if (!n.used && FILLER.matcher(text.substring(hit.end,n.start)).matches()) {n.used=true;paired.put(hit,n);}
+                break;
             }
+        }
+        // 3) number, spaces, word: 「100 血」
+        for (Hit hit:hits) {
+            if (paired.containsKey(hit)) continue;
+            Num best=null;
+            for (Num n:numbers) if (!n.used && n.end<=hit.start && text.substring(n.end,hit.start).trim().isEmpty()) best=n;
+            if (best!=null) {best.used=true;paired.put(hit,best);}
         }
         StringBuilder out=new StringBuilder(text);
         for (Hit hit:hits) {
