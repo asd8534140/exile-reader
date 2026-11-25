@@ -523,6 +523,11 @@ final class ReaderView extends LinearLayout {
         for (String line:TradeFinder.describe(plan,forRealm)) box.addView(label(line,15,INK,false));
         if (aiNote!=null) box.addView(label(aiNote,12,MUTED,false));
         addRow(content,box);
+        if (aiNote==null && !plan.leftover.isEmpty()) {
+            // Typos / slang the local parser did not use: say so instead of silently dropping them.
+            addRow(content,label("沒看懂：「"+plan.leftover+"」（沒放進搜尋）",14,GOLD,false));
+            addRow(content,action("讓 AI 看整句（Haiku，約 NT$0.01）",()->askFinderAi(sentence)));
+        }
         String text=plan.priceOnly()?TradeFinder.priceText(plan):null;
         if (text!=null) {
             Button price=action("查價（交易站＋poe.ninja）",()->{
@@ -2585,7 +2590,7 @@ final class ReaderView extends LinearLayout {
         tradeBox.addView(barScroll,new LayoutParams(-1,-2));
         if (buildPage) tradeBox.addView(label("按頁面上的「Copy PoB」或複製分享碼／連結，會自動在 PoB 頁打開",11,GOLD,false));
         else tradeBox.addView(label(intl?"國際服 · 網頁搜尋框可直接打中文，從下面跳出的選項點一下 · Whisper 自動複製"
-            :"台服交易站（中文）· 按「密語」會自動複製，到遊戲聊天貼上",11,MUTED,false));
+            :"台服交易站（中文）· 按「密語」會自動複製，到遊戲聊天貼上 · 一直轉圈：按 ↻ 或「外部」",11,MUTED,false));
         tradeHints=new LinearLayout(getContext());
         tradeHints.setOrientation(VERTICAL);
         tradeBox.addView(tradeHints,new LayoutParams(-1,-2));
@@ -3572,7 +3577,18 @@ final class ReaderView extends LinearLayout {
             if (blockEnd>i) {
                 // A whole table (or 150 rows of a long one) at once, so its header can stay on top.
                 int stop=Math.min(blockEnd,i+150);
-                list.addView(tableBlock(section,Poedb.headerOf(section,i),i,stop),new LayoutParams(-1,-2));
+                int header=Poedb.headerOf(section,i);
+                if (header==i && Poedb.repeatsHeader(section,header)) {
+                    // Same columns again (密教獎勵 second table: long encounter names): folded away.
+                    int from=i, to=stop;
+                    LinearLayout holder=new LinearLayout(getContext());
+                    holder.setOrientation(VERTICAL);
+                    holder.addView(action("同欄位的另一張表（"+(to-from-1)+" 列，展開）",()->{
+                        holder.removeAllViews();
+                        holder.addView(tableBlock(section,header,from,to),new LayoutParams(-1,-2));
+                    }),new LayoutParams(-1,dp(40)));
+                    list.addView(holder,new LayoutParams(-1,-2));
+                } else list.addView(tableBlock(section,header,i,stop),new LayoutParams(-1,-2));
                 i=stop;
                 continue;
             }
@@ -3599,6 +3615,7 @@ final class ReaderView extends LinearLayout {
         int start=header==from?from+1:from;
         boolean compact=header<0 || compactRow(Poedb.rowAt(section,header));
         for (int i=start;i<to && compact;i++) compact=compactRow(Poedb.rowAt(section,i));
+        if (Poedb.matrix(section,header,to)) compact=false;
         if (compact) {
             LinearLayout body=new LinearLayout(getContext());
             body.setOrientation(VERTICAL);

@@ -27,6 +27,8 @@ public final class PoedbGridCheck {
         check(Poedb.headerOf(rewards,header+5)==header,"a body row finds its header");
         check(Poedb.tableBlockEnd(rewards,end)>end && Poedb.rowAt(rewards,end).header,"second table starts with its own header");
         check(Poedb.tableBlockEnd(rewards,0)==0 || Poedb.rowAt(rewards,0)!=null,"title line is not a table");
+        check(Poedb.matrix(rewards,header,end),"short rewards table drawn as a grid");
+        check(!Poedb.repeatsHeader(rewards,header) && Poedb.repeatsHeader(rewards,end),"second table (same columns) folded");
         List<String> head=Poedb.gridCells(Poedb.rowAt(rewards,header),5,true);
         check(head.get(0).isEmpty() && head.get(1).equals("禦防使") && head.get(4).equals("修研使"),"header gets an empty corner: "+head);
         List<String> haku=Poedb.gridCells(Poedb.rowAt(rewards,header+1),5,false);

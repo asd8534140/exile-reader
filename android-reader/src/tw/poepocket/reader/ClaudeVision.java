@@ -163,6 +163,52 @@ final class ClaudeVision {
         return String.join("\n",lines);
     }
 
+    /**
+     * Gems: the AI sometimes writes 稀有度: 通貨 and adds a 的 to the name (「貝達特的誓約」 for
+     * 貝達特誓約). When 物品種類 says 寶石, the rarity becomes 寶石 and the name is matched to the gem
+     * list (exact after removing 的／spaces, else the closest name within 2 edits).
+     */
+    static String correctGem(String text,java.util.Collection<String> gemNames,StringBuilder notes) {
+        String[] lines=text.split("\n",-1);
+        int kind=-1, rarity=-1;
+        for (int i=0;i<lines.length;i++) {
+            if (kind<0 && lines[i].matches("\\s*(物品種類|Item Class)\\s*[:：].*")) kind=i;
+            if (rarity<0 && lines[i].matches("\\s*(稀有度|Rarity)\\s*[:：].*")) rarity=i;
+        }
+        if (kind<0 || rarity<0 || !lines[kind].contains("寶石") || rarity+1>=lines.length) return text;
+        if (!lines[rarity].replaceFirst("^.*?[:：]\\s*","").trim().equals("寶石")) {
+            notes.append("稀有度校正→寶石 ");
+            lines[rarity]="稀有度: 寶石";
+        }
+        String name=lines[rarity+1].trim();
+        if (gemNames!=null && !gemNames.contains(name)) {
+            String best=null;
+            int bestScore=3;
+            String plain=name.replace("的","").replaceAll("\\s+","");
+            for (String g:gemNames) {
+                String gp=g.replaceAll("\\s+","");
+                int d=gp.equals(plain)?0:Math.abs(gp.length()-plain.length())>2?9:distance(gp,plain);
+                if (d<bestScore) {bestScore=d;best=g;}
+            }
+            if (best!=null) {
+                notes.append("名稱校正 ").append(name).append("→").append(best).append(" ");
+                lines[rarity+1]=best;
+            }
+        }
+        return String.join("\n",lines);
+    }
+
+    static int distance(String a,String b) {
+        int[] prev=new int[b.length()+1], cur=new int[b.length()+1];
+        for (int j=0;j<=b.length();j++) prev[j]=j;
+        for (int i=1;i<=a.length();i++) {
+            cur[0]=i;
+            for (int j=1;j<=b.length();j++) cur[j]=Math.min(Math.min(cur[j-1]+1,prev[j]+1),prev[j-1]+(a.charAt(i-1)==b.charAt(j-1)?0:1));
+            int[] t=prev;prev=cur;cur=t;
+        }
+        return prev[b.length()];
+    }
+
     /** Strip code fences the model might add anyway. Package-private for tests. */
     static String clean(String text) {
         String t=text.trim();

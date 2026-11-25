@@ -509,6 +509,26 @@ public final class OverlayService extends Service {
         }
     }
 
+    private static java.util.Set<String> gemNamesCache;
+
+    /** Chinese gem names (itemdb/gem-catalog.tsv) for the AI gem name check; empty if unreadable. */
+    private java.util.Set<String> gemNames() {
+        synchronized (OverlayService.class) {
+            if (gemNamesCache==null) {
+                java.util.Set<String> names=new java.util.HashSet<>();
+                try (java.io.BufferedReader in=new java.io.BufferedReader(new java.io.InputStreamReader(
+                        getAssets().open("itemdb/gem-catalog.tsv"),java.nio.charset.StandardCharsets.UTF_8))) {
+                    for (String row;(row=in.readLine())!=null;) {
+                        String[] f=row.split("\t",-1);
+                        if (f.length==3 && f[0].equals("cmn-Hant")) names.add(f[1]);
+                    }
+                } catch (java.io.IOException ignored) {}
+                gemNamesCache=names;
+            }
+            return gemNamesCache;
+        }
+    }
+
     /** 「查」: always shows a status in the panel, never fails silently. */
     private boolean aiQuick() {
         if (destroying || reader==null) return true;
@@ -590,7 +610,8 @@ public final class OverlayService extends Service {
                 }
                 if (ItemText.looksLikeItem(result.text)) {
                     StringBuilder notes=new StringBuilder();
-                    String corrected=ClaudeVision.correctHeadings(result.text,catalog(),notes);
+                    String corrected=ClaudeVision.correctGem(result.text,gemNames(),notes);
+                    corrected=ClaudeVision.correctHeadings(corrected,catalog(),notes);
                     result=new ClaudeVision.Result(corrected,result.model,result.inputTokens,result.outputTokens,result.millis);
                     fixNotes=notes.toString().trim();
                 }

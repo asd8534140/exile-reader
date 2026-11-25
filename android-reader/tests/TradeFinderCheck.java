@@ -68,6 +68,22 @@ final class TradeFinderCheck {
         expect(TradeFinder.fromAi("{\"item\":\"Invented_Item\",\"stats\":[]}", cands, items) == null, "invented slug rejected");
         expect(TradeFinder.aiPrompt("RGB獵首", cands).contains("pseudo.pseudo_total_life = 最大生命"), "prompt lists ids");
         System.out.println("  ok  AI 回覆只採用清單內的 id（編造的詞綴與物品被丟掉）");
+        TradeFinder.Plan six = TradeFinder.parse("找 生命100的胸甲 要6連", items);
+        String sixBody = TradeFinder.request(six, "tw").toString();
+        expect(six.links == 6 && "armour.chest".equals(six.category) && six.conditions.size() == 1 && six.leftover.isEmpty()
+            && sixBody.contains("\"socket_filters\":{\"filters\":{\"links\":{\"min\":6}}}"), "6連 in the trade body, nothing left over: " + six.leftover + " " + sixBody);
+        TradeFinder.Plan cov = TradeFinder.parse("6L穢生血誓 要祭寫", items);
+        expect(cov.unique != null && cov.unique.name.equals("血誓") && cov.foulborn && cov.links == 6 && cov.leftover.equals("祭寫"),
+            "6L 穢生 血誓, unknown word shown: " + cov.leftover);
+        TradeFinder.Plan boots = TradeFinder.parse("要護甲超過100的鞋子 混抗50以上", items);
+        String bootsBody = TradeFinder.request(boots, "tw").toString();
+        expect("armour.boots".equals(boots.category) && bootsBody.contains("\"armour_filters\":{\"filters\":{\"ar\":{\"min\":100}}}")
+            && bootsBody.contains("pseudo_total_chaos_resistance") && boots.leftover.isEmpty(), "護甲 as base defence: " + bootsBody + " left " + boots.leftover);
+        TradeFinder.Plan typo = TradeFinder.parse("要保護超過100的鞋子 混抗50以上", items);
+        expect(!typo.leftover.isEmpty(), "unknown 保護 is reported, not silently dropped: " + typo.leftover);
+        TradeFinder.Plan aiLinks = TradeFinder.fromAi("{\"item\":\"\",\"category\":\"armour.chest\",\"links\":6,\"stats\":[]}", cands, items);
+        expect(aiLinks != null && aiLinks.links == 6, "AI links");
+        System.out.println("  ok  6連／6L、護甲、沒看懂的字");
         System.out.println("PASS: 幫我找 sentences (price / conditions / alias / 穢生 / intl names), trade body, AI JSON guard");
     }
 

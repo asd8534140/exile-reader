@@ -170,6 +170,28 @@ final class Poedb {
         return j;
     }
 
+    /** A header one cell short of its rows (empty corner): a row × column matrix such as 密教獎勵. */
+    static boolean matrix(Section section,int header,int to) {
+        Row head=rowAt(section,header);
+        if (head==null || !head.header) return false;
+        for (int i=header+1;i<to;i++) {
+            Row r=rowAt(section,i);
+            if (r!=null && r.cells.size()==head.cells.size()+1) return true;
+        }
+        return false;
+    }
+
+    /** An earlier table in the same section has exactly these column titles. */
+    static boolean repeatsHeader(Section section,int header) {
+        Row head=rowAt(section,header);
+        if (head==null || !head.header) return false;
+        for (int j=0;j<header;j++) {
+            Row r=rowAt(section,j);
+            if (r!=null && r.header && r.cells.equals(head.cells)) return true;
+        }
+        return false;
+    }
+
     /** The header row of the table that line i belongs to, or -1. */
     static int headerOf(Poedb.Section section,int i) {
         for (int j=i;j>=0;j--) {

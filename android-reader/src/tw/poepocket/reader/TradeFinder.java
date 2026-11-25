@@ -38,11 +38,15 @@ final class TradeFinder {
         Item unique;                  // a unique the sentence names
         Poedb.Entry other;            // currency / gem / card … from the alias table (price only)
         boolean foulborn;
+        /** Linked sockets wanted (「6連」「6L」), or null. */
+        Integer links;
+        /** Words the parser could not use (typos, slang), shown so the player can ask the AI. */
+        String leftover="";
         String category, categoryLabel;
         final List<Condition> conditions=new ArrayList<>();
-        boolean understood() {return unique!=null || other!=null || category!=null || !conditions.isEmpty();}
+        boolean understood() {return unique!=null || other!=null || category!=null || !conditions.isEmpty() || links!=null;}
         /** Only "how much is X": goes to the normal price screen. */
-        boolean priceOnly() {return (unique!=null || other!=null) && category==null && conditions.isEmpty();}
+        boolean priceOnly() {return (unique!=null || other!=null) && category==null && conditions.isEmpty() && links==null;}
     }
 
     static final class Item {
@@ -116,6 +120,9 @@ final class TradeFinder {
         {"pseudo.pseudo_increased_movement_speed","移動速度","移動速度|移速|跑速|移动速度|ms"},
         {"pseudo.pseudo_total_attack_speed","攻擊速度","攻擊速度|攻速|攻击速度"},
         {"pseudo.pseudo_total_cast_speed","施放速度","施放速度|施法速度|施速|cast speed"},
+        // Base defences (trade armour_filters, not stats): 「護甲500以上的鞋子」
+        {"armour.ar","護甲值","護甲值|護甲|armour"},
+        {"armour.ev","閃避值","閃避值|閃避|evasion"},
     };
 
     /** Item kinds → trade category option. */
@@ -131,6 +138,11 @@ final class TradeFinder {
         {"armour.quiver","箭袋","箭袋|quiver"},
         {"jewel","珠寶","珠寶|珠宝|jewel"},
     };
+
+    private static final Pattern LINKS=Pattern.compile("([3-6])\\s*(?:連|连|l(?![a-z])|link)|([三四五六])(?:連|连)");
+
+    /** Glue words that mean nothing on their own; what is left after removing them is shown as 「沒看懂」. */
+    private static final String LEFTOVER_FILLER="(的話|的|要|有|以上|以下|以內|左右|超過|超过|至少|最少|大於|大于|達到|和|跟|與|与|及|且|還要|还要|而且|並且|还有|還有|一件|一個|一个|一條|一条|件|個|條|可以|最好|就好|給我|给我|一下|謝謝|谢谢|[/／+＋、，,。.!！~～:：=])";
 
     private static final Pattern NUMBER=Pattern.compile("(\\d{1,5})\\s*(%|％)?\\s*(以上|以下|以內|以内|左右|上下|起|\\+|up|多)?");
 
@@ -152,6 +164,14 @@ final class TradeFinder {
         String rest=lower.replaceAll("(國際服|国际服|國際|国际|intl|global|台服|臺服|台版|tw服|穢生|秽生|foulborn)"," ")
             .replaceAll("^(幫我|帮我|我要|想要|請|请)?\\s*(找|查|買|买|搜)?(一下|一個|一个|一條|一条)?"," ")
             .replaceAll("(多少錢|多少钱|多少|價格|价格|價錢|价钱|行情|市價|市价|現在|现在|大概|的價|嗎|吗|呢|？|\\?)"," ");
+
+        // linked sockets: 「6連」「6L」「六連」
+        Matcher link=LINKS.matcher(rest);
+        if (link.find()) {
+            String n=link.group(1)!=null?link.group(1):link.group(2);
+            plan.links="六".equals(n)?6:"五".equals(n)?5:"四".equals(n)?4:"三".equals(n)?3:Integer.parseInt(n);
+            rest=rest.substring(0,link.start())+" "+rest.substring(link.end());
+        }
 
         // conditions: find every stat word and every number, then pair them (see pair())
         rest=readConditions(rest,plan);
@@ -184,9 +204,10 @@ final class TradeFinder {
             for (String[] kind:CATEGORIES) {
                 String hit=null;
                 for (String word:kind[2].split("\\|")) if (compact.contains(word)) {hit=word;break;}
-                if (hit!=null) {plan.category=kind[0];plan.categoryLabel=kind[1];break;}
+                if (hit!=null) {plan.category=kind[0];plan.categoryLabel=kind[1];compact=compact.replaceFirst(Pattern.quote(hit),"");break;}
             }
         }
+        plan.leftover=compact.replaceAll(LEFTOVER_FILLER,"");
         return plan;
     }
 
@@ -307,7 +328,15 @@ final class TradeFinder {
                 if (!type.isEmpty()) query.put("type",type);
             }
             JSONArray filters=new JSONArray();
+            JSONObject armour=new JSONObject();
             for (Condition c:plan.conditions) {
+                if (c.id.startsWith("armour.")) {
+                    JSONObject range=new JSONObject();
+                    if (c.min!=null) range.put("min",c.min);
+                    if (c.max!=null) range.put("max",c.max);
+                    armour.put(c.id.substring(7),range);
+                    continue;
+                }
                 JSONObject value=new JSONObject();
                 if (c.min!=null) value.put("min",c.min);
                 if (c.max!=null) value.put("max",c.max);
@@ -319,6 +348,9 @@ final class TradeFinder {
             if (plan.unique==null && plan.category!=null) type.put("rarity",new JSONObject().put("option","nonunique"));
             JSONObject all=new JSONObject();
             if (type.length()>0) all.put("type_filters",new JSONObject().put("filters",type));
+            if (armour.length()>0) all.put("armour_filters",new JSONObject().put("filters",armour));
+            if (plan.links!=null) all.put("socket_filters",new JSONObject().put("filters",
+                new JSONObject().put("links",new JSONObject().put("min",plan.links))));
             // 穢生: the trade sites no longer have a foulborn filter (upstream note, 2026-11), so the
             // search lists both; the price screen (Ctrl+C text with 「穢生」) handles it properly.
             query.put("filters",all);
@@ -347,6 +379,7 @@ final class TradeFinder {
         else if (plan.other!=null) out.add("物品："+plan.other.name);
         if (plan.categoryLabel!=null) out.add("種類："+plan.categoryLabel+"（非傳奇）");
         for (Condition c:plan.conditions) out.add("條件："+c.describe());
+        if (plan.links!=null) out.add("連線："+plan.links+" 連以上");
         return out;
     }
 
@@ -363,7 +396,9 @@ final class TradeFinder {
             +"可用的詞綴（只能用這些 id）：\n"+stats
             +"可用的物品種類：\n"+kinds
             +"可能的物品（slug = 名稱，只能用這些 slug）：\n"+names
+            +"玩家常打錯字、用口語或簡稱（例：血＝生命、混抗＝混沌抗性、6L／6連＝6 連線、穢生＝Foulborn），請照意思推測；真的猜不到的寫在 note。\n"
             +"只輸出一行 JSON：{\"item\":\"slug 或空字串\",\"category\":\"種類 id 或空字串\",\"realm\":\"tw、intl 或空字串\","
+            +"\"links\":連線數或null,\"foulborn\":true或false,"
             +"\"stats\":[{\"id\":\"…\",\"min\":數字或null,\"max\":數字或null}],\"note\":\"看不懂的部分，一句話\"}";
     }
 
@@ -377,6 +412,11 @@ final class TradeFinder {
             Plan plan=new Plan();
             String realm=json.optString("realm");
             if (realm.equals("tw") || realm.equals("intl")) plan.realm=realm;
+            if (json.has("links") && !json.isNull("links")) {
+                int n=(int)Math.round(json.optDouble("links",0));
+                if (n>=2 && n<=6) plan.links=n;
+            }
+            plan.foulborn=json.optBoolean("foulborn",false);
             String slug=json.optString("item");
             for (Poedb.Entry e:items) if (e.slug.equals(slug) && !slug.isEmpty()) {
                 Item unique=index.byRef.get(norm(slug.replace('_',' ')));
