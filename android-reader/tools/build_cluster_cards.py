@@ -9,6 +9,9 @@ divination-drops.tsv  English map name (without " Map"), card English, card 中�
   from deathbeam/maps-of-exile site/src/data/{cards,maps}.json (MIT), Chinese card names from
   ExileAppraiser data/poe1 items.ndjson. Only map areas (MapWorlds* ids listed in maps.json).
 
+Card art: tools/card-art-poecdn.json (card → official web.poecdn.com art URL, each checked HTTP 200
+on 2026-11-25) is preferred; poewiki URLs from cards.json are the fallback (poewiki blocks some clients).
+
 Usage: build_cluster_cards.py <ClusterJewels.lua> <ModJewelCluster.lua> <cards.json> <maps.json> <exile-appraiser data/poe1> <out dir>
 """
 import json, re, sys, pathlib
@@ -72,12 +75,14 @@ def main(cluster_lua, mod_lua, cards_json, maps_json, data, out):
     for m in json.load(open(maps_json, encoding='utf-8')):
         for i in m.get('ids', []):
             area_name[i] = re.sub(r' Map$', '', m['name'])
+    art_file = pathlib.Path(__file__).with_name('card-art-poecdn.json')
+    official = json.load(open(art_file, encoding='utf-8')) if art_file.exists() else {}
     lines = set()
     for card in json.load(open(cards_json, encoding='utf-8')):
         for area in card.get('drop', {}).get('areas', []):
             if not area.startswith('MapWorlds') or area not in area_name:
                 continue
-            art = card.get('art') or ''
+            art = official.get(card['name']) or card.get('art') or ''
             if not art.startswith('https://'):
                 art = ''
             lines.add('\t'.join([area_name[area], card['name'], names.get(card['name'], ''), str(card.get('stack') or 1), art]))
