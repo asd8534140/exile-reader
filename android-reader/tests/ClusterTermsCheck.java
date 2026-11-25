@@ -65,6 +65,16 @@ public final class ClusterTermsCheck {
                     if (l.ring.size()!=p || l.ring.get(0).index!=0) throw new AssertionError(size+" "+p+"/"+k+" → "+l.ring.size()+" nodes");
                 }
         System.out.println("  ok  省點配置：巨型 8 天賦 "+ring.toString().trim()+" → 兩大天賦＋1 洞 5 點；12 天賦 7 點；各尺寸節點數都正確");
+        // Tag chips like PoEDB (Medium 持續性冰冷傷害 table, user screenshot): 冷血殺手 390/50 生命 傷害 元素 冰冷.
+        ClusterEnchants.Enchant coldDot=ClusterEnchants.get().bySlug(ClusterEnchants.PREFIX+"Medium:affliction_cold_damage_over_time_multiplier");
+        ClusterEnchants.Mod killer=coldDot.mods.get(0);
+        StringBuilder chips=new StringBuilder();
+        for (String t:killer.tags) chips.append(TagChips.name(t)).append(' ');
+        if (!killer.zh.equals("冷血殺手") || killer.weight!=390 || killer.level!=50 || !chips.toString().trim().equals("生命 傷害 元素 冰冷"))
+            throw new AssertionError("chips "+killer.zh+" "+killer.weight+" "+chips);
+        for (ClusterEnchants.Enchant e:ClusterEnchants.get().all) for (ClusterEnchants.Mod m:e.mods) for (String t:m.tags)
+            if (TagChips.name(t)==null) throw new AssertionError("tag without 中文: "+t);
+        System.out.println("  ok  詞綴表：冷血殺手 390 · 50 · "+chips.toString().trim()+"（與 PoEDB 相同）");
         int with=0,all=0;
         for (ClusterEnchants.Enchant e:ClusterEnchants.get().all) for (ClusterEnchants.Notable n:e.notables) {all++;if (ClusterEnchants.get().effect(n)!=null) with++;}
         if (with*100<all*95) throw new AssertionError("notable effects "+with+"/"+all);

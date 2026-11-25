@@ -30,9 +30,11 @@ final class ClusterEnchants {
         final boolean prefix;
         final String group, en, zh;
         final int weight, level;
+        final String[] tags;
         Mod(String[] f) {
             prefix=f[2].equals("Prefix");group=f[3];en=f[4];zh=f[5];
             weight=Integer.parseInt(f[6]);level=Integer.parseInt(f[7]);
+            tags=f.length>8 && !f[8].isEmpty()?f[8].split(","):new String[0];
         }
         boolean notable() {return en.startsWith("1 Added Passive Skill is ");}
         /** Without "附加的小天賦給予：" etc. */

@@ -1899,60 +1899,7 @@ final class ReaderView extends LinearLayout {
         addRow(content,label(enchant.sizeName()+" · "+enchant.bonus(),19,INK,true));
         addRow(content,label(enchant.zh+"\n附加天賦 "+enchant.passives+" 個",13,MUTED,false));
         clusterPlanner(enchant,table,slug,parent);
-        if (!enchant.notables.isEmpty()) {
-            int total=0;
-            for (ClusterEnchants.Notable n:enchant.notables) total+=n.weight;
-            addRow(content,label("大天賦（點一下看效果，長按開 PoEDB）",13,GOLD,true));
-            for (ClusterEnchants.Notable n:enchant.notables) {
-                ClusterEnchants.Mod mod=enchant.mod(n);
-                String chance=mod==null?Math.max(1,Math.round(n.weight*100f/total))+"%"
-                    :(mod.prefix?"前綴 ":"後綴 ")+percent(enchant.share(mod));
-                String need=n.level>1?" · 物等 ≥"+n.level:"";
-                String passive=table.passiveName(n), effect=table.effect(n);
-                String name=passive==null?n.zh:passive;
-                LinearLayout row=new LinearLayout(getContext());
-                row.setOrientation(VERTICAL);
-                row.setPadding(dp(10),dp(6),dp(9),dp(6));
-                row.setBackground(shape(PANEL,LINE,8));
-                LinearLayout top=horizontal();
-                top.addView(label(name+"   "+chance+(effect==null?"":"  ▾"),15,INK,true),new LayoutParams(0,-2,1));
-                android.widget.CheckBox pick=new android.widget.CheckBox(getContext());
-                pick.setText("配");
-                pick.setTextColor(MUTED);
-                pick.setTextSize(12);
-                pick.setChecked(plannerChosen.contains(n.en));
-                pick.setOnCheckedChangeListener((box,on)->{
-                    if (on) plannerChosen.add(n.en); else plannerChosen.remove(n.en);
-                    int limit=ClusterLayout.maxNotables(enchant.size,plannerPassives,plannerSockets);
-                    while (plannerChosen.size()>limit) plannerChosen.remove(plannerChosen.iterator().next());
-                    rerenderKeepingScroll(()->showClusterEnchant(slug,parent));
-                });
-                top.addView(pick);
-                row.addView(top);
-                String sub="權重 "+n.weight+need+" · "+n.en+(passive!=null && !passive.equals(n.zh)?" · 詞綴寫作「"+n.zh+"」":"");
-                row.addView(label(sub,12,MUTED,false));
-                StringBuilder lines=new StringBuilder();
-                if (effect!=null) for (String line:effect.split(" / ")) {
-                    if (line.trim().startsWith("（")) continue; // rule reminder text: keep the row short
-                    lines.append(lines.length()==0?"":"\n").append("· ").append(line.trim());
-                }
-                TextView detail=label(lines.toString(),14,GOLD,false);
-                detail.setPadding(0,dp(4),0,0);
-                detail.setVisibility(GONE);
-                row.addView(detail);
-                // Tap: show / hide the effect in place. Long press: the notable's PoEDB page.
-                row.setOnClickListener(view->{
-                    if (effect==null) {open(n.en.replace("'","").replace(' ','_'),self);return;}
-                    detail.setVisibility(detail.getVisibility()==GONE?VISIBLE:GONE);
-                });
-                row.setOnLongClickListener(view->{open(n.en.replace("'","").replace(' ','_'),self);return true;});
-                addRow(content,row);
-            }
-        }
-        if (!enchant.mods.isEmpty()) {
-            clusterModSection(enchant,true);
-            clusterModSection(enchant,false);
-        }
+        clusterModTable(enchant,table,slug,parent,self);
         String page=enchant.size+"_Cluster_Jewel";
         addRow(content,action(enchant.size.equals("Large")?"巨型星團全部詞綴 · PoEDB":enchant.size.equals("Medium")?"中型星團全部詞綴 · PoEDB":"小型星團全部詞綴 · PoEDB",
             ()->open(page,self)));
@@ -2055,32 +2002,90 @@ final class ReaderView extends LinearLayout {
         return value>=10?Math.round(value)+"%":String.format(java.util.Locale.ROOT,"%.1f%%",value);
     }
 
-    /** Collapsible list of the non-notable prefixes (or suffixes), one line per tier with weight and share. */
-    private void clusterModSection(ClusterEnchants.Enchant enchant,boolean prefix) {
-        List<ClusterEnchants.Mod> list=new ArrayList<>();
-        for (ClusterEnchants.Mod m:enchant.mods) if (m.prefix==prefix && !m.notable()) list.add(m);
-        if (list.isEmpty()) return;
-        LinearLayout body=new LinearLayout(getContext());
-        body.setOrientation(VERTICAL);
-        body.setVisibility(GONE);
-        String title=(prefix?"其他前綴":"其他後綴")+"（"+list.size()+" 條）";
-        Button toggle=action(title+"  ▸",()->{});
-        toggle.setOnClickListener(view->{
-            boolean open=body.getVisibility()==GONE;
-            body.setVisibility(open?VISIBLE:GONE);
-            toggle.setText(title+(open?"  ▾":"  ▸"));
-        });
-        addRow(content,toggle);
-        String group=null;
-        for (ClusterEnchants.Mod m:list) {
-            TextView line=label(m.shortZh()+"   "+percent(enchant.share(m)),13,INK,false);
-            if (!m.group.equals(group) && group!=null) line.setPadding(0,dp(7),0,0);
-            group=m.group;
-            body.addView(line);
-            body.addView(label("權重 "+m.weight+(m.level>1?" · 物等 ≥"+m.level:""),11,MUTED,false));
+    /**
+     * PoEDB-style table of every mod this enchant can roll: name + tag chips, weight (share of the
+     * prefix / suffix pool under it), level, prefix / suffix. Notables: tap = effect, long press = PoEDB,
+     * 「配」 = add to the point planner above.
+     */
+    private void clusterModTable(ClusterEnchants.Enchant enchant,ClusterEnchants table,String slug,Runnable parent,Runnable self) {
+        if (enchant.mods.isEmpty()) return;
+        addRow(content,label("全部詞綴（點大天賦看效果、長按開 PoEDB；勾「配」放進上面的省點配置）",12,MUTED,false));
+        LinearLayout header=horizontal();
+        header.setPadding(dp(6),dp(4),dp(4),dp(4));
+        header.addView(label("天賦／詞綴",12,INK,true),new LayoutParams(0,-2,1));
+        header.addView(cell("比重",12,INK,true),new LayoutParams(dp(46),-2));
+        header.addView(cell("等級",12,INK,true),new LayoutParams(dp(32),-2));
+        header.addView(cell("前後",12,INK,true),new LayoutParams(dp(34),-2));
+        header.addView(cell("配",12,INK,true),new LayoutParams(dp(32),-2));
+        header.setBackground(shape(PANEL,LINE,4));
+        addRow(content,header);
+        float density=getResources().getDisplayMetrics().density;
+        int stripe=0;
+        for (ClusterEnchants.Mod mod:enchant.mods) {
+            ClusterEnchants.Notable notable=null;
+            if (mod.notable()) for (ClusterEnchants.Notable n:enchant.notables) if (mod.en.equals("1 Added Passive Skill is "+n.en)) notable=n;
+            String passive=notable==null?null:table.passiveName(notable);
+            String effect=notable==null?null:table.effect(notable);
+            String name=notable==null?mod.shortZh():passive==null?notable.zh:passive;
+            LinearLayout box=new LinearLayout(getContext());
+            box.setOrientation(VERTICAL);
+            box.setPadding(dp(6),dp(5),dp(4),dp(5));
+            box.setBackgroundColor(stripe++%2==0?Color.rgb(31,27,23):BG);
+            LinearLayout row=horizontal();
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            TextView title=new TextView(getContext());
+            title.setText(TagChips.withChips(name,mod.tags,density));
+            title.setTextSize(notable==null?13:15);
+            title.setTextColor(notable==null?INK:GOLD);
+            title.setLineSpacing(dp(3),1f);
+            row.addView(title,new LayoutParams(0,-2,1));
+            TextView weight=cell(mod.weight+"\n"+percent(enchant.share(mod)),13,INK,false);
+            row.addView(weight,new LayoutParams(dp(46),-2));
+            row.addView(cell(Integer.toString(mod.level),13,INK,false),new LayoutParams(dp(32),-2));
+            row.addView(cell(mod.prefix?"前綴":"後綴",12,MUTED,false),new LayoutParams(dp(34),-2));
+            if (notable!=null) {
+                ClusterEnchants.Notable n=notable;
+                android.widget.CheckBox pick=new android.widget.CheckBox(getContext());
+                pick.setChecked(plannerChosen.contains(n.en));
+                pick.setContentDescription("放進省點配置 "+name);
+                pick.setOnCheckedChangeListener((view,on)->{
+                    if (on) plannerChosen.add(n.en); else plannerChosen.remove(n.en);
+                    int limit=ClusterLayout.maxNotables(enchant.size,plannerPassives,plannerSockets);
+                    while (plannerChosen.size()>limit) plannerChosen.remove(plannerChosen.iterator().next());
+                    rerenderKeepingScroll(()->showClusterEnchant(slug,parent));
+                });
+                row.addView(pick,new LayoutParams(dp(32),dp(32)));
+            } else row.addView(new View(getContext()),new LayoutParams(dp(32),1));
+            box.addView(row);
+            if (notable!=null) {
+                ClusterEnchants.Notable n=notable;
+                if (passive!=null && !passive.equals(n.zh)) box.addView(label("詞綴寫作「"+n.zh+"」 · "+n.en,11,MUTED,false));
+                StringBuilder lines=new StringBuilder();
+                if (effect!=null) for (String line:effect.split(" / ")) {
+                    if (line.trim().startsWith("（")) continue;
+                    lines.append(lines.length()==0?"":"\n").append("· ").append(line.trim());
+                }
+                TextView detail=label(lines.toString(),13,GOLD,false);
+                detail.setPadding(0,dp(3),0,0);
+                detail.setVisibility(GONE);
+                box.addView(detail);
+                String page=n.en.replace("'","").replace(' ','_');
+                box.setOnClickListener(view->{
+                    if (lines.length()==0) {open(page,self);return;}
+                    detail.setVisibility(detail.getVisibility()==GONE?VISIBLE:GONE);
+                });
+                box.setOnLongClickListener(view->{open(page,self);return true;});
+            }
+            content.addView(box,new LayoutParams(-1,-2));
         }
-        addRow(content,body);
     }
+
+    private TextView cell(String text,int size,int color,boolean bold) {
+        TextView view=label(text,size,color,bold);
+        view.setGravity(Gravity.CENTER_HORIZONTAL);
+        return view;
+    }
+
 
     /** "cluster:Large_Cluster_Jewel:召喚": the PoEDB page, opened on the lines for that type. */
     private void openCluster(String slug,Runnable parent) {

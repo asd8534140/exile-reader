@@ -49,6 +49,9 @@ def notables(mod_text):
                 by_tag.setdefault(k, {})[name] = (v, level)
     return by_tag
 
+# PoB modTags that PoEDB does not show as chips (checked against poedb.tw Medium_Cluster_Jewel).
+HIDDEN_TAGS = {'resource', 'flask', 'vaal', 'blue_herring'}
+
 def all_mods(mod_text):
     mods = []
     for line in mod_text.splitlines():
@@ -59,8 +62,11 @@ def all_mods(mod_text):
         keys = re.findall(r'"([^"]+)"', re.search(r'weightKey = \{([^}]*)\}', line).group(1))
         vals = [int(v) for v in re.findall(r'-?\d+', re.search(r'weightVal = \{([^}]*)\}', line).group(1))]
         group = re.search(r'group = "([^"]+)"', line).group(1)
+        tag_match = re.search(r'modTags = \{([^}]*)\}', line)
+        mod_tags = [t for t in re.findall(r'"([^"]*)"', tag_match.group(1) if tag_match else '')
+                    if t and t not in HIDDEN_TAGS and not t.endswith('_damage')]
         level = int(re.search(r'level = (\d+)', line).group(1))
-        mods.append((typ, affix, texts, keys, vals, group, level))
+        mods.append((typ, affix, texts, keys, vals, group, level, mod_tags))
     return mods
 
 RANGE_OR_NUMBER = re.compile(r'\((-?[\d.]+)-(-?[\d.]+)\)|(?<![\w#])-?\d+(?:\.\d+)?')
@@ -106,7 +112,7 @@ def main(cluster_lua, mod_lua, cards_json, maps_json, data, out):
         if not zh.get(enchant):
             continue
         tags = {tag, 'expansion_jewel_' + size.lower(), 'default'}
-        for typ, affix, texts, keys, vals, group, level in mods:
+        for typ, affix, texts, keys, vals, group, level, mod_tags in mods:
             if typ not in ('Prefix', 'Suffix'):
                 continue
             key = next((k for k in keys if k in tags), None)
@@ -120,7 +126,7 @@ def main(cluster_lua, mod_lua, cards_json, maps_json, data, out):
                 zh_text = ' / '.join(translate(t, zh) for t in texts)
             if not zh_text.replace(' / ', ''):
                 missing += 1
-            mod_rows.append('\t'.join([size, tag, typ, group, en, zh_text, str(weight), str(level)]))
+            mod_rows.append('\t'.join([size, tag, typ, group, en, zh_text, str(weight), str(level), ','.join(mod_tags)]))
     (out / 'cluster-mods.tsv').write_text('\n'.join(mod_rows) + '\n', encoding='utf-8')
     print(len(mod_rows), 'enchant mods,', missing, 'without 中文')
 
