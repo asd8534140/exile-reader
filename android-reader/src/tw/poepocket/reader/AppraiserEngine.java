@@ -36,7 +36,7 @@ import java.util.concurrent.Executors;
  * requests go through Java so they are limited to the two official trade hosts.
  */
 final class AppraiserEngine {
-    static final String APP_AGENT="exile-reader/1.9.7 ExileAppraiser-core/0.3.13";
+    static final String APP_AGENT="exile-reader/1.9.8 ExileAppraiser-core/0.3.13";
     /** WebView UA + app token, shared by API calls and TradeVerifyActivity so a Cloudflare cookie stays valid. */
     private static volatile String userAgent=APP_AGENT;
 
@@ -49,7 +49,7 @@ final class AppraiserEngine {
     }
     private static final String HOST="appraiser.poelocal.invalid";
     private static final String PAGE="https://"+HOST+"/index.html";
-    private static final String[] TRADE_HOSTS={"www.pathofexile.com","pathofexile.tw"};
+    private static final String[] TRADE_HOSTS={"www.pathofexile.com","pathofexile.tw","poe.ninja"};
 
     interface Done {void done(JSONObject result,String error);}
 
@@ -92,6 +92,9 @@ final class AppraiserEngine {
         args.put("cmn-Hant");
         call("warm",args,done);
     }
+
+    /** poe.ninja reference price for the item from the last appraise (uniques, gems, cards, currency, maps). */
+    void ninja(Done done) {call("ninja",new JSONArray(),done);}
 
     void leagues(String realm,Done done) {
         JSONArray args=new JSONArray();
@@ -199,7 +202,7 @@ final class AppraiserEngine {
 
         @JavascriptInterface public void request(int id,String address,String method,String headers,String body,int timeout) {
             if (!allowedTradeUrl(address)) {
-                reply(id,"window.__httpFail("+id+","+JSONObject.quote("只允許官方交易站")+")");
+                reply(id,"window.__httpFail("+id+","+JSONObject.quote("只允許官方交易站與 poe.ninja")+")");
                 return;
             }
             network.execute(()->{

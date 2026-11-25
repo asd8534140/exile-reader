@@ -18,6 +18,11 @@ import {
   webExchangeUrl, searchPrices, bulkPrices, resetTradeSessions
 } from '../poe1/src/index'
 import type { ParsedItem, FilterPreset, FilterOrGroup } from '../poe1/src/index'
+import {
+  parseItemOverview, parseExchangeOverview, ninjaItemOverviewUrl, ninjaExchangeUrl, lookupPrice,
+  ninjaDetailsUrl, autoCurrencyPoe1, NINJA_CACHE_TTL_MS
+} from '@exile-appraiser/core/ninja'
+import type { NinjaSnapshotEntry, NinjaQuery } from '@exile-appraiser/core/ninja'
 
 export const UPSTREAM = 'ExileAppraiser v0.3.13 (9c08051922e538780ddc0099a0374ab4808d36d7)'
 
@@ -59,11 +64,13 @@ interface Session {
 
 let session: Session | undefined
 let http: HttpFetch | undefined
+let rawHttp: HttpFetch | undefined
 let loadedLang: Language | undefined
 let dataSource: DataSource | undefined
 
 export function configure (source: DataSource, fetcher: HttpFetch): void {
   dataSource = source
+  rawHttp = fetcher
   http = withRetryAfter(fetcher, {})
 }
 
@@ -297,6 +304,118 @@ export async function leagues (realm: Realm, current?: string) {
   if (!http) return { ok: false, error: '網路尚未設定' }
   const list = await fetchLeagues(http, realm)
   return { ok: true, leagues: list.map(l => l.id), picked: pickLeague(list, current) }
+}
+
+// ---- poe.ninja reference price (upstream core/src/ninja parsers + lookup; one category per request) ----
+
+interface NinjaTable { at: number, prices: Record<string, NinjaSnapshotEntry>, divineRate?: number }
+const ninjaTables = new Map<string, NinjaTable>()
+const ninjaPending = new Map<string, Promise<NinjaTable>>()
+let intlLeague: { at: number, id: string } | undefined
+
+const EXCHANGE_TYPES = ['Currency', 'Fragment', 'Essence', 'Fossil', 'Oil', 'Resonator', 'DeliriumOrb',
+  'Omen', 'Tattoo', 'Runegraft', 'Thread']
+const UNIQUE_TYPES = ['UniqueWeapon', 'UniqueArmour', 'UniqueAccessory', 'UniqueJewel', 'UniqueFlask', 'UniqueMap']
+
+function uniqueTypeFor (category: string | undefined): string {
+  switch (category) {
+    case 'Flask': return 'UniqueFlask'
+    case 'Jewel': case 'Abyss Jewel': case 'Cluster Jewel': return 'UniqueJewel'
+    case 'Amulet': case 'Ring': case 'Belt': case 'Trinket': return 'UniqueAccessory'
+    case 'Map': return 'UniqueMap'
+    case 'Helmet': case 'Body Armour': case 'Gloves': case 'Boots': case 'Shield': case 'Quiver': return 'UniqueArmour'
+    default: return 'UniqueWeapon'
+  }
+}
+
+async function ninjaTable (league: string, type: string): Promise<NinjaTable> {
+  const key = league + '|' + type
+  const cached = ninjaTables.get(key)
+  if (cached && Date.now() - cached.at < NINJA_CACHE_TTL_MS) return cached
+  const running = ninjaPending.get(key)
+  if (running) return await running
+  const job = (async () => {
+    if (!rawHttp) throw new Error('網路尚未設定')
+    const exchange = type === 'DivinationCard' || EXCHANGE_TYPES.includes(type)
+    const url = exchange ? ninjaExchangeUrl('poe1', league, type) : ninjaItemOverviewUrl('poe1', league, type)
+    const res = await rawHttp(url, { headers: { Accept: 'application/json' }, timeoutMs: 30000 })
+    if (!res.ok) throw new Error('poe.ninja HTTP ' + res.status)
+    const doc = JSON.parse(await res.text())
+    const parsed = exchange ? parseExchangeOverview(doc, type) : parseItemOverview(doc, type)
+    const prices: Record<string, NinjaSnapshotEntry> = {}
+    for (const l of parsed.lines) {
+      const prev = prices[l.key]
+      if (!prev || l.count > prev.n) prices[l.key] = { c: l.chaos, n: l.count, lc: l.lowConfidence, id: l.detailsId, t: l.type }
+    }
+    const table: NinjaTable = { at: Date.now(), prices, divineRate: parsed.chaosPerDivine }
+    ninjaTables.set(key, table)
+    return table
+  })()
+  ninjaPending.set(key, job)
+  try { return await job } finally { ninjaPending.delete(key) }
+}
+
+/** poe.ninja only covers the international realm: for 台服 use the current international league. */
+async function ninjaLeague (realm: Realm, league: string): Promise<string> {
+  if (realm !== 'tw') return league
+  if (intlLeague && Date.now() - intlLeague.at < 3600_000) return intlLeague.id
+  if (!http) throw new Error('網路尚未設定')
+  const id = pickLeague(await fetchLeagues(http, 'intl'), undefined) ?? 'Standard'
+  intlLeague = { at: Date.now(), id }
+  return id
+}
+
+/** One-line reference price for the current item (uniques, gems, cards, currency, maps). */
+export async function ninja () {
+  if (!session) return { ok: false, error: '尚未解析物品' }
+  const item = session.item
+  const ns = item.info.namespace
+  const name = item.info.refName
+  let types: string[]
+  const query: NinjaQuery = { ns, name }
+  if (ns === 'UNIQUE') {
+    const first = uniqueTypeFor(item.category)
+    types = [first, ...UNIQUE_TYPES.filter(t => t !== first)]
+    if (item.uniqueBase?.refName) query.baseType = item.uniqueBase.refName
+    if (item.sockets?.linked) query.links = item.sockets.linked
+  } else if (ns === 'GEM') {
+    types = ['SkillGem']
+    query.variant = `${item.gemLevel ?? 1}/${item.quality ?? 0}${item.isCorrupted ? 'c' : ''}`
+  } else if (ns === 'DIVINATION_CARD') {
+    types = ['DivinationCard']
+  } else if (ns === 'ITEM' && item.category === 'Map' && item.mapTier) {
+    types = ['Map']
+    query.variant = 'T' + item.mapTier
+  } else if (ns === 'ITEM' && item.rarity === 'Normal' && (item.stackSize || item.category === 'Currency' || !item.category)) {
+    types = EXCHANGE_TYPES
+  } else {
+    return { ok: false, skip: true }
+  }
+  const league = await ninjaLeague(session.realm, session.league)
+  let divineRate: number | undefined
+  for (const type of types) {
+    let table: NinjaTable
+    try { table = await ninjaTable(league, type) } catch { continue }
+    divineRate = divineRate ?? table.divineRate
+    const hit = lookupPrice(table, query)
+    if (!hit) continue
+    if (!divineRate) {
+      try { divineRate = (await ninjaTable(league, 'Currency')).divineRate } catch {}
+    }
+    const shown = autoCurrencyPoe1(hit.entry.c, { divineRate })
+    return {
+      ok: true,
+      league,
+      intl: session.realm === 'tw',
+      chaos: hit.entry.c,
+      amount: shown.min,
+      currency: shown.currency,
+      count: hit.entry.n,
+      lowConfidence: hit.entry.lc,
+      url: ninjaDetailsUrl('poe1', league, hit, query)
+    }
+  }
+  return { ok: false, notFound: true, league }
 }
 
 export function resetSessions (): void {

@@ -15,7 +15,13 @@ final class Appraisal {
     static final class Row {
         final int index;
         final Integer child;
-        final String text, tag, generation, affixName;
+        final String text, tag, generation, affixName, statRef;
+        final boolean negated;
+        /** Value outside the legal range (probably misread by the AI): "" when fine. */
+        String suspect="";
+        /** true = clearly impossible (red); false = unusual but possible (e.g. two mods merged). */
+        boolean impossible;
+        double sourceMin=Double.NaN, sourceMax=Double.NaN;
         final List<String> tradeIds=new ArrayList<>();
         final List<AffixFilter.Band> bands=new ArrayList<>();
         final boolean hasRoll, decimals, ladder;
@@ -31,12 +37,14 @@ final class Appraisal {
             this.index=index;this.child=child;
             text=stat.optString("text");
             tag=stat.optString("tag");
+            statRef=stat.optString("statRef");
             JSONArray ids=stat.optJSONArray("tradeId");
             if (ids!=null) for (int i=0;i<ids.length();i++) tradeIds.add(ids.getString(i));
             enabled=!stat.optBoolean("disabled",true);
             JSONObject roll=stat.optJSONObject("roll");
             hasRoll=roll!=null;
             decimals=roll!=null && roll.optBoolean("dp");
+            negated=roll!=null && roll.optBoolean("negated");
             observed=roll==null?"":number(roll.opt("value"));
             range=new ItemReadout.Range(observed);
             if (roll!=null) {range.min=number(roll.opt("min"));range.max=number(roll.opt("max"));}
@@ -48,6 +56,7 @@ final class Appraisal {
             boolean single=only!=null && only.optInt("statCount",1)<=1;
             boolean sourceRange=only!=null && only.has("min") && only.has("max");
             fixed=sourceRange && only.optDouble("min")==only.optDouble("max");
+            if (sourceRange) {sourceMin=Math.min(only.optDouble("min"),only.optDouble("max"));sourceMax=Math.max(only.optDouble("min"),only.optDouble("max"));}
             ladder=single && sourceRange && tier>0 && (generation.equals("prefix")||generation.equals("suffix"));
             if (sourceRange && !fixed) {
                 int low=(int)Math.floor(Math.min(only.optDouble("min"),only.optDouble("max")));
@@ -73,7 +82,12 @@ final class Appraisal {
     JSONObject filters;
     boolean itemLevelEnabled, gemLevelEnabled, qualityEnabled, linksEnabled, onlineOnly=true;
 
-    Appraisal(JSONObject result,TierLadders ladders) throws JSONException {
+    private final UniqueRanges uniques;
+
+    Appraisal(JSONObject result,TierLadders ladders) throws JSONException {this(result,ladders,null);}
+
+    Appraisal(JSONObject result,TierLadders ladders,UniqueRanges uniques) throws JSONException {
+        this.uniques=uniques;
         raw=result;
         item=result.getJSONObject("item");
         rarity=item.optString("rarity");
@@ -112,6 +126,44 @@ final class Appraisal {
             // reports min==max==value for every stat, which is not "fixed".
             if (!rarity.equals("Unique")) row.fixed=false;
             applyRareRule(row,ladders);
+            checkRange(row,ladders);
+        }
+    }
+
+    /**
+     * Flag values that cannot be on this item: outside the unique's roll range, or outside every
+     * tier of the base's ladder for rare/magic items. A misread digit (88 → 8) usually lands here.
+     */
+    private void checkRange(Row row,TierLadders ladders) {
+        if (!row.hasRoll || row.observed.isEmpty() || row.negated || !row.natural()) return;
+        double value;
+        try {value=Double.parseDouble(row.observed);} catch (NumberFormatException bad) {return;}
+        // Advanced text prints the roll's own range: a value inside it is what the game shows.
+        if (!Double.isNaN(row.sourceMin) && row.sourceMin!=row.sourceMax && value>=row.sourceMin && value<=row.sourceMax) return;
+        double low=Double.NaN,high=Double.NaN;
+        String what;
+        if (rarity.equals("Unique")) {
+            double[] known=uniques==null?null:uniques.range(item.optString("refName"),row.statRef);
+            if (known!=null) {low=known[0];high=known[1];}
+            else if (!Double.isNaN(row.sourceMin) && row.sourceMin!=row.sourceMax) {low=row.sourceMin;high=row.sourceMax;}
+            what="這件傳奇的範圍";
+        } else if (rarity.equals("Rare")||rarity.equals("Magic")) {
+            List<AffixFilter.Band> known=ladders==null?Collections.<AffixFilter.Band>emptyList():ladders.bands(baseRef,row.tradeIds);
+            for (AffixFilter.Band band:known) {
+                low=Double.isNaN(low)?band.min:Math.min(low,band.min);
+                high=Double.isNaN(high)?band.max:Math.max(high,band.max);
+            }
+            what="所有階級範圍";
+        } else return;
+        if (Double.isNaN(low)) return;
+        String span=number(low)+"~"+number(high);
+        if (value<low) {
+            row.suspect="⚠ "+row.observed+" 低於"+what+" "+span+"，可能讀錯";
+            row.impossible=true;
+        } else if (value>high) {
+            boolean unique=rarity.equals("Unique");
+            row.suspect="⚠ "+row.observed+" 高於"+what+" "+span+(unique?"，可能讀錯":"（可能讀錯，或兩條詞綴合併）");
+            row.impossible=unique;
         }
     }
 
@@ -250,6 +302,43 @@ final class Appraisal {
         if (error.contains("429")) return "交易站限流（HTTP 429），請稍後再查。";
         if (error.contains("complex")) return "查詢條件太多，請取消部分詞綴後再查。";
         return "查價失敗："+error;
+    }
+
+
+    /**
+     * "建議 20 神聖石 · 最低 18": the currency most listings use, then the median of its cheapest
+     * five listings (one very cheap listing alone does not set the price).
+     */
+    static String suggestion(JSONArray rows) {
+        java.util.Map<String,java.util.List<Double>> byCurrency=new java.util.LinkedHashMap<>();
+        for (int i=0;i<rows.length();i++) {
+            org.json.JSONObject row=rows.optJSONObject(i);
+            if (row==null || !row.has("amount")) continue;
+            byCurrency.computeIfAbsent(row.optString("currency"),k->new java.util.ArrayList<>()).add(row.optDouble("amount"));
+        }
+        String best=null;
+        for (java.util.Map.Entry<String,java.util.List<Double>> e:byCurrency.entrySet())
+            if (best==null || e.getValue().size()>byCurrency.get(best).size()) best=e.getKey();
+        if (best==null) return "";
+        java.util.List<Double> values=byCurrency.get(best);
+        java.util.Collections.sort(values);
+        int cheap=Math.min(5,values.size());
+        double suggested=values.get(cheap/2);
+        String unit=currencyLabel(best);
+        String text="建議 "+Appraisal.number(suggested)+" "+unit;
+        if (values.get(0)<suggested) text+=" · 最低 "+Appraisal.number(values.get(0));
+        return text;
+    }
+
+    static String currencyLabel(String id) {
+        switch (id) {
+            case "chaos": return "混沌石";
+            case "divine": return "神聖石";
+            case "exalted": return "崇高石";
+            case "alch": return "點金石";
+            case "mirror": return "卡蘭德的魔鏡";
+            default: return id;
+        }
     }
 
 }

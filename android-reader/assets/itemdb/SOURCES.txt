@@ -21,3 +21,4 @@ v1.8.0 regeneration (the v1.7.9 Lite hand-off omitted these files):
 - unique-fingerprints.tsv: tools/build_unique_fingerprints.py with PoB pin 0d3691db Data/Uniques, then unique-manual.tsv overrides (--manual). Not byte-identical to v1.7.9.
 - rare-roll-bands.tsv, tier-ladders.tsv.gz: tools/build_tier_ladders.py from PoB pin 0d3691db Data/ModExplicit.lua + Data/Bases. Natural single-stat prefix/suffix only; tier 1 = highest level mod of a group that can spawn on the base's tag set. Influence, essence, delve, veiled, jewel (ModJewel) and hybrid mods are not ranked.
 https://github.com/PathOfBuildingCommunity/PathOfBuilding/tree/0d3691db2f99f415a249d2ea3dc362d8af2b68db/src/Data
+- unique-ranges.tsv (v1.9.8): tools/build_unique_ranges.py from the same Path of Building Community Data/Uniques files. English stat templates with one (a-b) range; ranges of all variants are merged. Used only to flag AI-misread numbers.

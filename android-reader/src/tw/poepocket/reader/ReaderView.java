@@ -41,6 +41,7 @@ final class ReaderView extends LinearLayout {
     static final int MUTED = Color.rgb(200,182,155);
     static final int GOLD = Color.rgb(232,183,121);
     static final int LINE = Color.rgb(86,68,51);
+    static final int WARN = Color.rgb(255,107,94);
 
     interface InputMode {
         void enable(EditText input);
@@ -883,7 +884,11 @@ final class ReaderView extends LinearLayout {
 
     private AppraiserEngine appraiser;
     private TierLadders tierLadders;
+    private UniqueRanges uniqueRanges;
     private Appraisal appraisal;
+    /** poe.ninja reference for the current item (null = none / not loaded). */
+    private org.json.JSONObject ninjaResult;
+    private boolean listingsOpen;
     private ItemText.Entry itemEntry;
     private String appraisalStatus="";
     private org.json.JSONObject searchResult;
@@ -907,9 +912,16 @@ final class ReaderView extends LinearLayout {
         // Load the 2×~5 MB data set now (data only: never replaces the item being priced).
         appraiser().warmData((result,error)->{});
         io.execute(()->{
-            try {if (tierLadders==null) tierLadders=new TierLadders(getContext().getAssets().open("itemdb/tier-ladders.tsv.gz"));}
-            catch (java.io.IOException ignored) {}
+            loadTables();
         });
+    }
+
+    /** Tier ladders and unique roll ranges (io thread). */
+    private void loadTables() {
+        try {if (tierLadders==null) tierLadders=new TierLadders(getContext().getAssets().open("itemdb/tier-ladders.tsv.gz"));}
+        catch (java.io.IOException ignored) {}
+        try {if (uniqueRanges==null) uniqueRanges=new UniqueRanges(getContext().getAssets().open("itemdb/unique-fingerprints.tsv"),getContext().getAssets().open("itemdb/unique-ranges.tsv"));}
+        catch (java.io.IOException ignored) {}
     }
 
     /** Entry point for item text from the AI screenshot reader, Android share, clipboard or paste. */
@@ -923,6 +935,7 @@ final class ReaderView extends LinearLayout {
         }
         itemEntry=entry;
         appraisal=null;
+        ninjaResult=null;
         searchResult=null;
         searchError="";
         appraisalStatus="解析中…（首次載入物品資料庫約需數秒）";
@@ -938,21 +951,29 @@ final class ReaderView extends LinearLayout {
                 return;
             }
             io.execute(()->{
-                try {
-                    if (tierLadders==null) tierLadders=new TierLadders(getContext().getAssets().open("itemdb/tier-ladders.tsv.gz"));
-                } catch (java.io.IOException ignored) {}
+                loadTables();
                 post(()->{
                     if (disposed || itemEntry!=entry) return;
                     try {
-                        appraisal=new Appraisal(result,tierLadders);
+                        appraisal=new Appraisal(result,tierLadders,uniqueRanges);
                         appraisalStatus="";
                     } catch (org.json.JSONException bad) {appraisalStatus="解析結果格式錯誤";}
                     renderAppraisal();
+                    if (appraisal!=null) loadNinja(entry);
                     if (appraisal!=null && preferences.getBoolean("auto_search",true)) runSearch();
                 });
             });
         });
         if (league().isEmpty()) refreshLeague(parse); else parse.run();
+    }
+
+    /** One-line poe.ninja reference (uniques, gems, cards, currency, maps); silent when there is none. */
+    private void loadNinja(ItemText.Entry entry) {
+        appraiser().ninja((result,error)->{
+            if (disposed || itemEntry!=entry || error!=null || result==null || !result.optBoolean("ok")) return;
+            ninjaResult=result;
+            renderAppraisal();
+        });
     }
 
     private void refreshLeague(Runnable then) {
@@ -1137,11 +1158,36 @@ final class ReaderView extends LinearLayout {
 
         addRow(content,label("價格",16,GOLD,true));
         renderPriceHeader();
-        if (searchResult!=null) renderListings(searchResult);
+        if (searchResult!=null) {
+            int count=listingCount(searchResult);
+            if (count>0) {
+                addRow(content,action((listingsOpen?"收起":"展開 "+count+" 筆")+"掛單",()->{listingsOpen=!listingsOpen;renderAppraisal();}));
+                if (listingsOpen) renderListings(searchResult);
+            }
+        }
+    }
+
+    private static int listingCount(org.json.JSONObject result) {
+        org.json.JSONArray rows=result.optJSONArray("results");
+        return rows==null?0:rows.length();
+    }
+
+    /** "參考價 12 神聖石（poe.ninja）": tap opens the poe.ninja page. */
+    private void renderNinja() {
+        org.json.JSONObject n=ninjaResult;
+        if (n==null) return;
+        String unit="div".equals(n.optString("currency"))?"神聖石":"混沌石";
+        String text="參考價 "+Appraisal.number(n.optDouble("amount"))+" "+unit+"（poe.ninja"
+            +(n.optBoolean("intl")?" 國際服":"")+(n.optBoolean("lowConfidence")?" · 樣本少":"")+"）";
+        TextView line=label(text,13,MUTED,false);
+        String url=n.optString("url");
+        if (!url.isEmpty()) line.setOnClickListener(view->openUrl(url));
+        addRow(content,line);
     }
 
     /** Price summary and the search buttons, shown right under the item identity. */
     private void renderPriceHeader() {
+        renderNinja();
         LinearLayout go=horizontal();
         go.addView(action(searchResult==null?"查價":"重新查價",this::runSearch),new LayoutParams(0,dp(42),2));
         go.addView(action("交易網頁",this::openTradeSite),new LayoutParams(0,dp(42),1));
@@ -1155,7 +1201,6 @@ final class ReaderView extends LinearLayout {
             }));
         }
         if (searchResult!=null) renderSearchResult(searchResult);
-        addRow(content,label("改了上面的詞綴區間後按「重新查價」。",11,MUTED,false));
     }
 
     private String presetLabel(String id) {
@@ -1190,8 +1235,10 @@ final class ReaderView extends LinearLayout {
         long marks=row.text.chars().filter(c->c=='#').count();
         String shown=row.observed.isEmpty()?row.text:marks==1?row.text.replaceFirst("#",java.util.regex.Matcher.quoteReplacement(row.observed))
             :row.observed+"  "+row.text;
-        TextView name=label(shown+(row.tier>0?"  T"+row.tier:""),13,INK,row.enabled);
+        boolean odd=!row.suspect.isEmpty();
+        TextView name=label((odd?"⚠ ":"")+shown+(row.tier>0?"  T"+row.tier:""),13,odd?(row.impossible?WARN:GOLD):INK,row.enabled);
         name.setPadding(0,0,dp(4),0);
+        if (odd) name.setOnClickListener(view->Toast.makeText(getContext(),row.suspect.substring(2),Toast.LENGTH_LONG).show());
         actions.addView(name,new LayoutParams(0,-2,1));
         if (row.hasRoll && !row.fixed) {
             Button pick=action(rangeCaption(row)+" ▾",()->{});
@@ -1299,6 +1346,7 @@ final class ReaderView extends LinearLayout {
         if (item==null) return;
         searchError="";
         searchResult=null;
+        listingsOpen=false;
         appraisalStatus="查價中…（"+(realm().equals("tw")?"台服":"國際服")+" · "+(league().isEmpty()?"Standard":league())+"）";
         renderAppraisal();
         try {
@@ -1321,33 +1369,19 @@ final class ReaderView extends LinearLayout {
         int total=result.optInt("total");
         org.json.JSONArray rows=result.optJSONArray("results");
         int shown=rows==null?0:rows.length();
-        addRow(content,label("共 "+total+" 筆"+(result.optBoolean("inexact")?"以上":"")+"，顯示前 "+shown+" 筆",14,INK,true));
         if (rows==null || shown==0) {
-            addRow(content,label("沒有符合條件的掛單。可放寬區間或取消部分詞綴。",13,MUTED,false));
+            addRow(content,label("沒有符合條件的掛單。可放寬區間或取消部分詞綴後重新查價。",13,MUTED,false));
             return;
         }
-        java.util.Map<String,java.util.List<Double>> byCurrency=new java.util.LinkedHashMap<>();
-        for (int i=0;i<shown;i++) {
-            org.json.JSONObject row=rows.optJSONObject(i);
-            if (row==null || !row.has("amount")) continue;
-            byCurrency.computeIfAbsent(row.optString("currency"),k->new java.util.ArrayList<>()).add(row.optDouble("amount"));
-        }
-        StringBuilder summary=new StringBuilder();
-        for (java.util.Map.Entry<String,java.util.List<Double>> e:byCurrency.entrySet()) {
-            java.util.List<Double> values=e.getValue();
-            java.util.Collections.sort(values);
-            summary.append(summary.length()==0?"":"\n").append(currencyLabel(e.getKey())).append("：最低 ")
-                .append(Appraisal.number(values.get(0))).append(" · 中位 ").append(Appraisal.number(values.get(values.size()/2)))
-                .append("（").append(values.size()).append(" 筆）");
-        }
-        if (summary.length()>0) addRow(content,label(summary.toString(),14,GOLD,true));
+        String summary=Appraisal.suggestion(rows);
+        String all="共 "+total+" 筆"+(result.optBoolean("inexact")?"以上":"");
+        addRow(content,label(summary.isEmpty()?all:summary+" · "+all,15,GOLD,true));
     }
 
     private void renderListings(org.json.JSONObject result) {
         org.json.JSONArray rows=result.optJSONArray("results");
         int shown=rows==null?0:rows.length();
         if (shown==0) return;
-        addRow(content,label("掛單明細",12,GOLD,true));
         for (int i=0;i<shown;i++) {
             org.json.JSONObject row=rows.optJSONObject(i);
             if (row==null) continue;
@@ -1360,16 +1394,7 @@ final class ReaderView extends LinearLayout {
         }
     }
 
-    private static String currencyLabel(String id) {
-        switch (id) {
-            case "chaos": return "混沌石";
-            case "divine": return "神聖石";
-            case "exalted": return "崇高石";
-            case "alch": return "點金石";
-            case "mirror": return "卡蘭德的魔鏡";
-            default: return id;
-        }
-    }
+    static String currencyLabel(String id) {return Appraisal.currencyLabel(id);}
 
     private void openTradeSite() {
         Appraisal item=appraisal;

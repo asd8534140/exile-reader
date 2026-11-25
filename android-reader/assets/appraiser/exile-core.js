@@ -826,6 +826,7 @@ list should be an Array.`), e3.length === 0) return new f(0);
     appraise: () => appraise,
     configure: () => configure,
     leagues: () => leagues,
+    ninja: () => ninja,
     resetSessions: () => resetSessions,
     search: () => search,
     warm: () => warm
@@ -1173,7 +1174,7 @@ list should be an Array.`), e3.length === 0) return new f(0);
 `, matchPos) + 1;
         let end = ndjson.indexOf(`
 `, matchPos), jsonLine = ndjson.slice(start, end);
-        andIncludes.every((str) => jsonLine.includes(str)) && (yield JSON.parse(jsonLine)), start = end + 1;
+        andIncludes.every((str2) => jsonLine.includes(str2)) && (yield JSON.parse(jsonLine)), start = end + 1;
       }
     };
   }
@@ -1989,9 +1990,9 @@ list should be an Array.`), e3.length === 0) return new f(0);
         }
         if (!reminderString) {
           for (let end = start; end < lines.length; end += 1) {
-            let str = lines.slice(start, end + 1).join(`
-`), unscalable = str.endsWith(CLIENT_STRINGS.UNSCALABLE_VALUE);
-            if (unscalable && (str = str.slice(0, -CLIENT_STRINGS.UNSCALABLE_VALUE.length)), yield { string: str, unscalable }) {
+            let str2 = lines.slice(start, end + 1).join(`
+`), unscalable = str2.endsWith(CLIENT_STRINGS.UNSCALABLE_VALUE);
+            if (unscalable && (str2 = str2.slice(0, -CLIENT_STRINGS.UNSCALABLE_VALUE.length)), yield { string: str2, unscalable }) {
               start += end - start;
               continue outer;
             }
@@ -2696,12 +2697,12 @@ list should be an Array.`), e3.length === 0) return new f(0);
       }
       if (line.startsWith(CLIENT_STRINGS.PHYSICAL_DAMAGE)) {
         item.weaponPHYSICAL = getRollOrMinmaxAvg(
-          line.slice(CLIENT_STRINGS.PHYSICAL_DAMAGE.length).split("-").map((str) => parseInt(str, 10))
+          line.slice(CLIENT_STRINGS.PHYSICAL_DAMAGE.length).split("-").map((str2) => parseInt(str2, 10))
         ), isParsed = "SECTION_PARSED";
         continue;
       }
       if (line.startsWith(CLIENT_STRINGS.ELEMENTAL_DAMAGE)) {
-        item.weaponELEMENTAL = line.slice(CLIENT_STRINGS.ELEMENTAL_DAMAGE.length).split(", ").map((element) => getRollOrMinmaxAvg(element.split("-").map((str) => parseInt(str, 10)))).reduce((sum, x) => sum + x, 0), isParsed = "SECTION_PARSED";
+        item.weaponELEMENTAL = line.slice(CLIENT_STRINGS.ELEMENTAL_DAMAGE.length).split(", ").map((element) => getRollOrMinmaxAvg(element.split("-").map((str2) => parseInt(str2, 10)))).reduce((sum, x) => sum + x, 0), isParsed = "SECTION_PARSED";
         continue;
       }
     }
@@ -3726,8 +3727,8 @@ list should be an Array.`), e3.length === 0) return new f(0);
   function partsOffset(dtf, date) {
     let formatted = dtf.formatToParts(date), filled = [];
     for (let i = 0; i < formatted.length; i++) {
-      let { type, value } = formatted[i], pos = typeToPos[type];
-      type === "era" ? filled[pos] = value : isUndefined(pos) || (filled[pos] = parseInt(value, 10));
+      let { type, value } = formatted[i], pos2 = typeToPos[type];
+      type === "era" ? filled[pos2] = value : isUndefined(pos2) || (filled[pos2] = parseInt(value, 10));
     }
     return filled;
   }
@@ -4350,14 +4351,14 @@ list should be an Array.`), e3.length === 0) return new f(0);
     thai: [3664, 3673],
     tibt: [3872, 3881]
   }, hanidecChars = numberingSystems.hanidec.replace(/[\[|\]]/g, "").split("");
-  function parseDigits(str) {
-    let value = parseInt(str, 10);
+  function parseDigits(str2) {
+    let value = parseInt(str2, 10);
     if (isNaN(value)) {
       value = "";
-      for (let i = 0; i < str.length; i++) {
-        let code = str.charCodeAt(i);
-        if (str[i].search(numberingSystems.hanidec) !== -1)
-          value += hanidecChars.indexOf(str[i]);
+      for (let i = 0; i < str2.length; i++) {
+        let code = str2.charCodeAt(i);
+        if (str2[i].search(numberingSystems.hanidec) !== -1)
+          value += hanidecChars.indexOf(str2[i]);
         else
           for (let key in numberingSystemsUTF16) {
             let [min, max] = numberingSystemsUTF16[key];
@@ -5194,8 +5195,8 @@ list should be an Array.`), e3.length === 0) return new f(0);
   var offsetRegex = /(?:([Zz])|([+-]\d\d)(?::?(\d\d))?)/, isoExtendedZone = `(?:${offsetRegex.source}?(?:\\[(${ianaRegex.source})\\])?)?`, isoTimeBaseRegex = /(\d\d)(?::?(\d\d)(?::?(\d\d)(?:[.,](\d{1,30}))?)?)?/, isoTimeRegex = RegExp(`${isoTimeBaseRegex.source}${isoExtendedZone}`), isoTimeExtensionRegex = RegExp(`(?:[Tt]${isoTimeRegex.source})?`), isoYmdRegex = /([+-]\d{6}|\d{4})(?:-?(\d\d)(?:-?(\d\d))?)?/, isoWeekRegex = /(\d{4})-?W(\d\d)(?:-?(\d))?/, isoOrdinalRegex = /(\d{4})-?(\d{3})/, extractISOWeekData = simpleParse("weekYear", "weekNumber", "weekDay"), extractISOOrdinalData = simpleParse("year", "ordinal"), sqlYmdRegex = /(\d{4})-(\d\d)-(\d\d)/, sqlTimeRegex = RegExp(
     `${isoTimeBaseRegex.source} ?(?:${offsetRegex.source}|(${ianaRegex.source}))?`
   ), sqlTimeExtensionRegex = RegExp(`(?: ${sqlTimeRegex.source})?`);
-  function int(match2, pos, fallback) {
-    let m = match2[pos];
+  function int(match2, pos2, fallback) {
+    let m = match2[pos2];
     return isUndefined(m) ? fallback : parseInteger(m);
   }
   function extractISOYmd(match2, cursor) {
@@ -5223,7 +5224,7 @@ list should be an Array.`), e3.length === 0) return new f(0);
   }
   var isoTimeOnly = RegExp(`^T?${isoTimeBaseRegex.source}$`), isoDuration = /^-?P(?:(?:(-?\d{1,20}(?:\.\d{1,20})?)Y)?(?:(-?\d{1,20}(?:\.\d{1,20})?)M)?(?:(-?\d{1,20}(?:\.\d{1,20})?)W)?(?:(-?\d{1,20}(?:\.\d{1,20})?)D)?(?:T(?:(-?\d{1,20}(?:\.\d{1,20})?)H)?(?:(-?\d{1,20}(?:\.\d{1,20})?)M)?(?:(-?\d{1,20})(?:[.,](-?\d{1,20}))?S)?)?)$/;
   function extractISODuration(match2) {
-    let [s2, yearStr, monthStr, weekStr, dayStr, hourStr, minuteStr, secondStr, millisecondsStr] = match2, hasNegativePrefix = s2[0] === "-", negativeSeconds = secondStr && secondStr[0] === "-", maybeNegate = (num, force = !1) => num !== void 0 && (force || num && hasNegativePrefix) ? -num : num;
+    let [s2, yearStr, monthStr, weekStr, dayStr, hourStr, minuteStr, secondStr, millisecondsStr] = match2, hasNegativePrefix = s2[0] === "-", negativeSeconds = secondStr && secondStr[0] === "-", maybeNegate = (num2, force = !1) => num2 !== void 0 && (force || num2 && hasNegativePrefix) ? -num2 : num2;
     return [
       {
         years: maybeNegate(parseFloating(yearStr)),
@@ -10464,8 +10465,8 @@ list should be an Array.`), e3.length === 0) return new f(0);
         set || byEn.set(s2.en, set = /* @__PURE__ */ new Set()), set.add(s2.zh);
       }
       out.stringZh = new Map([...byEn].filter(([, set]) => set.size === 1).map(([en, set]) => [en, [...set][0]]));
-      let label = byId.get("ItemRequirementsLabel"), level = byId.get("Level"), str = byId.get("StrengthShort"), dex = byId.get("DexterityShort"), int2 = byId.get("IntelligenceShort");
-      label && level && str && dex && int2 && (out.requiresZh = { label, level, attrs: { 63: str, 64: dex, 65: int2 } });
+      let label = byId.get("ItemRequirementsLabel"), level = byId.get("Level"), str2 = byId.get("StrengthShort"), dex = byId.get("DexterityShort"), int2 = byId.get("IntelligenceShort");
+      label && level && str2 && dex && int2 && (out.requiresZh = { label, level, attrs: { 63: str2, 64: dex, 65: int2 } });
     }
     return out;
   }
@@ -11542,19 +11543,19 @@ list should be an Array.`), e3.length === 0) return new f(0);
   }
   function floorToBracket(value, brackets) {
     let prev = brackets[0];
-    for (let num of brackets) {
-      if (num > value)
+    for (let num2 of brackets) {
+      if (num2 > value)
         return prev;
-      prev = num;
+      prev = num2;
     }
     return prev;
   }
   function ceilToBracket(value, brackets) {
     let prev = brackets[0];
-    for (let num of brackets) {
-      if (num < value)
+    for (let num2 of brackets) {
+      if (num2 < value)
         return prev;
-      prev = num;
+      prev = num2;
     }
     return prev;
   }
@@ -11850,10 +11851,274 @@ list should be an Array.`), e3.length === 0) return new f(0);
     webSearchUrl: (realm, league, request) => webSearchUrl(realm, league, request)
   };
 
+  // core/src/ninja/keys.ts
+  function currencyKey(name) {
+    return "currency|" + name;
+  }
+  function cardKey(name) {
+    return "card|" + name;
+  }
+  function gemLevelBucket(level) {
+    return level >= 21 ? 21 : level >= 20 ? 20 : 1;
+  }
+  function gemQualityBucket(quality) {
+    return quality >= 23 ? 23 : quality >= 20 ? 20 : 0;
+  }
+  function gemKey(name, level, quality, corrupted) {
+    let k = `gem|${name}|${gemLevelBucket(level)}|${gemQualityBucket(quality)}`;
+    return corrupted && (k += "|c"), k;
+  }
+  function uniqueKey(name, baseType, links = 0) {
+    let k = `unique|${name}|${baseType}`;
+    return links >= 6 && (k += "|6L"), k;
+  }
+  function mapKey(name, tier) {
+    return `map|${name}|T${tier}`;
+  }
+
+  // core/src/ninja/client.ts
+  var NINJA_ORIGIN = "https://poe.ninja", IMAGE_ORIGIN = "https://web.poecdn.com";
+  var LOW_CONFIDENCE_MIN_COUNT = 5;
+  function isObj(v) {
+    return typeof v == "object" && v !== null && !Array.isArray(v);
+  }
+  function str(o, k) {
+    let v = o[k];
+    return typeof v == "string" ? v : "";
+  }
+  function num(o, k, def) {
+    let v = o[k];
+    return typeof v == "number" && Number.isFinite(v) ? v : def;
+  }
+  function bool(o, k) {
+    return o[k] === !0;
+  }
+  function sparklineOf(o, k) {
+    let s2 = o[k];
+    if (!(!isObj(s2) || !Array.isArray(s2.data)))
+      return s2.data.map((v) => typeof v == "number" && Number.isFinite(v) ? v : null);
+  }
+  function sparklineChangeOf(o, k) {
+    let s2 = o[k];
+    if (!isObj(s2)) return;
+    let v = s2.totalChange;
+    return typeof v == "number" && Number.isFinite(v) ? v : void 0;
+  }
+  function itemSparkKey(o) {
+    return isObj(o.sparkLine) ? "sparkLine" : "sparkline";
+  }
+  function rateOf(rates, unit) {
+    let v = rates[unit];
+    return typeof v == "number" && Number.isFinite(v) ? v : 0;
+  }
+  function chaosFactor(doc) {
+    if (!isObj(doc) || !isObj(doc.core)) return { factor: 1 };
+    let core = doc.core, primary = str(core, "primary"), rates = isObj(core.rates) ? core.rates : {}, rChaos = rateOf(rates, "chaos"), rDivine = rateOf(rates, "divine"), rExalted = rateOf(rates, "exalted"), withExalted = (r) => r.factor > 0 ? primary === "exalted" ? { ...r, chaosPerExalted: r.factor } : rExalted > 0 ? { ...r, chaosPerExalted: r.factor / rExalted } : r : r;
+    return primary === "" || primary === "chaos" ? withExalted({ factor: 1, chaosPerDivine: rDivine > 0 ? 1 / rDivine : void 0 }) : primary === "divine" ? rChaos <= 0 ? { factor: 0 } : withExalted({ factor: rChaos, chaosPerDivine: rChaos }) : rChaos <= 0 ? { factor: 0 } : withExalted({ factor: rChaos, chaosPerDivine: rDivine > 0 ? rChaos / rDivine : void 0 });
+  }
+  function lowConfidence(count) {
+    return count > 0 && count < LOW_CONFIDENCE_MIN_COUNT;
+  }
+  function parseExchangeOverview(doc, type) {
+    if (!isObj(doc)) throw new Error("exchange 回應不是物件");
+    let { factor, chaosPerDivine, chaosPerExalted } = chaosFactor(doc);
+    if (factor <= 0) throw new Error("exchange 回應的計價單位無法換算成混沌石");
+    if (!Array.isArray(doc.lines)) throw new Error("exchange 回應缺 lines");
+    let toKey = type === "DivinationCard" ? cardKey : currencyKey, idOf = (o) => {
+      let v = o.id;
+      return typeof v == "string" ? v : typeof v == "number" && Number.isInteger(v) ? String(v) : "";
+    }, byId = /* @__PURE__ */ new Map();
+    if (Array.isArray(doc.items))
+      for (let it of doc.items) {
+        if (!isObj(it)) continue;
+        let id = idOf(it);
+        id && str(it, "name") && byId.set(id, it);
+      }
+    let lines = [];
+    for (let l2 of doc.lines) {
+      if (!isObj(l2)) continue;
+      let id = idOf(l2), v = num(l2, "primaryValue", 0), item = byId.get(id);
+      if (!id || !item || !(v > 0)) continue;
+      let image = str(item, "image"), line = {
+        key: toKey(str(item, "name")),
+        chaos: v * factor,
+        count: 0,
+        lowConfidence: !1,
+        type,
+        detailsId: str(item, "detailsId") || void 0,
+        icon: image ? image.startsWith("/") ? IMAGE_ORIGIN + image : image : void 0,
+        sparkline: sparklineOf(l2, "sparkline")
+      }, change = sparklineChangeOf(l2, "sparkline");
+      change !== void 0 && (line.sparklineChange = change);
+      let vol = num(l2, "volumePrimaryValue", -1);
+      vol >= 0 && (line.volumeChaos = vol * factor);
+      let mvc = str(l2, "maxVolumeCurrency");
+      mvc && (line.maxVolumeCurrency = mvc);
+      let mvr = num(l2, "maxVolumeRate", 0);
+      mvr > 0 && (line.maxVolumeRate = mvr), lines.push(line);
+    }
+    return { lines, chaosPerDivine, chaosPerExalted };
+  }
+  function parseItemOverview(doc, type) {
+    if (!isObj(doc)) throw new Error("item overview 回應不是物件");
+    let { factor, chaosPerDivine, chaosPerExalted } = chaosFactor(doc);
+    if (!Array.isArray(doc.lines)) throw new Error("item overview 回應缺 lines");
+    let lines = [];
+    for (let l2 of doc.lines) {
+      if (!isObj(l2)) continue;
+      let name = str(l2, "name"), chaos = num(l2, "chaosValue", 0);
+      if (chaos <= 0 && factor > 0 && (chaos = num(l2, "primaryValue", 0) * factor), !name || !(chaos > 0)) continue;
+      let count = Math.trunc(num(l2, "count", num(l2, "listingCount", 0))), key;
+      if (type === "SkillGem")
+        key = gemKey(name, Math.trunc(num(l2, "gemLevel", 1)), Math.trunc(num(l2, "gemQuality", 0)), bool(l2, "corrupted"));
+      else if (type === "DivinationCard")
+        key = cardKey(name);
+      else if (type === "Map") {
+        let tier = Math.trunc(num(l2, "mapTier", 0));
+        if (tier <= 0) continue;
+        key = mapKey(name, tier);
+      } else type === "UniqueMap" ? key = uniqueKey(name, str(l2, "baseType"), 0) : key = uniqueKey(name, str(l2, "baseType"), Math.trunc(num(l2, "links", 0)));
+      let spark = itemSparkKey(l2), line = {
+        key,
+        chaos,
+        count,
+        lowConfidence: lowConfidence(count),
+        type,
+        detailsId: str(l2, "detailsId") || void 0,
+        icon: str(l2, "icon") || void 0,
+        sparkline: sparklineOf(l2, spark)
+      }, change = sparklineChangeOf(l2, spark);
+      change !== void 0 && (line.sparklineChange = change), lines.push(line);
+    }
+    return { lines, chaosPerDivine, chaosPerExalted };
+  }
+  function ninjaItemOverviewUrl(game, league, type) {
+    return `${NINJA_ORIGIN}/${game}/api/economy/stash/current/item/overview?league=${encodeURIComponent(league)}&type=${encodeURIComponent(type)}`;
+  }
+  function ninjaExchangeUrl(game, league, type) {
+    return `${NINJA_ORIGIN}/${game}/api/economy/exchange/current/overview?league=${encodeURIComponent(league)}&type=${encodeURIComponent(type)}`;
+  }
+
+  // core/src/ninja/lookup.ts
+  function variantParts(variant) {
+    return (variant ?? "").split(",").map((s2) => s2.trim()).filter(Boolean);
+  }
+  function linksOf(query) {
+    if (query.links != null) return query.links;
+    let m = variantParts(query.variant).map((p) => /^(\d)L$/.exec(p)).find(Boolean);
+    return m ? Number(m[1]) : 0;
+  }
+  var uniqueFirstIndex = /* @__PURE__ */ new WeakMap();
+  function uniqueFirstKey(prices, name, want6L) {
+    let idx = uniqueFirstIndex.get(prices);
+    if (!idx) {
+      idx = /* @__PURE__ */ new Map();
+      for (let k of Object.keys(prices)) {
+        if (!k.startsWith("unique|")) continue;
+        let slot = k.endsWith("|6L") ? "six" : "plain", from = 7;
+        for (; ; ) {
+          let bar = k.indexOf("|", from);
+          if (bar < 0) break;
+          let prefix = k.slice(0, bar + 1), e2 = idx.get(prefix);
+          e2 || idx.set(prefix, e2 = {}), e2[slot] === void 0 && (e2[slot] = k), from = bar + 1;
+        }
+      }
+      uniqueFirstIndex.set(prices, idx);
+    }
+    let e = idx.get(`unique|${name}|`);
+    return e ? e[want6L ? "six" : "plain"] : void 0;
+  }
+  function candidateKeys(query, prices) {
+    let { ns, name } = query;
+    switch (ns) {
+      case "DIVINATION_CARD":
+        return [cardKey(name)];
+      case "GEM": {
+        let m = /^(\d+)(?:\/(\d+))?(c)?$/.exec((query.variant ?? "").trim());
+        return m ? [gemKey(name, Number(m[1]), m[2] ? Number(m[2]) : 0, !!m[3])] : [gemKey(name, 1, 0, !1)];
+      }
+      case "ITEM": {
+        let tier = variantParts(query.variant).map((p) => /^T(\d+)$/.exec(p)).find(Boolean);
+        return tier && Number(tier[1]) > 0 ? [mapKey(name, Number(tier[1]))] : [currencyKey(name)];
+      }
+      case "UNIQUE": {
+        let links = linksOf(query), keys = (query.baseType ? [query.baseType] : variantParts(query.variant).filter((p) => !/^\dL$/.test(p))).map((b) => uniqueKey(name, b, links));
+        if (!query.baseType) {
+          let first = uniqueFirstKey(prices, name, links >= 6);
+          first && keys.push(first);
+        }
+        return keys;
+      }
+      default:
+        return [];
+    }
+  }
+  function lookupPrice(snapshot, query) {
+    if (!snapshot) return null;
+    for (let key of candidateKeys(query, snapshot.prices)) {
+      let entry = snapshot.prices[key];
+      if (entry) return { key, entry };
+    }
+    return null;
+  }
+  var CATEGORY_SLUG = {
+    Currency: "currency",
+    Fragment: "fragments",
+    DeliriumOrb: "delirium-orbs",
+    Fossil: "fossils",
+    Resonator: "resonators",
+    Oil: "oils",
+    Essence: "essences",
+    Map: "maps",
+    Tattoo: "tattoos",
+    Omen: "omens",
+    Thread: "threads",
+    Runegraft: "runegrafts",
+    DivinationCard: "divination-cards",
+    UniqueJewel: "unique-jewels",
+    UniqueFlask: "unique-flasks",
+    UniqueWeapon: "unique-weapons",
+    UniqueArmour: "unique-armours",
+    UniqueAccessory: "unique-accessories",
+    UniqueMap: "unique-maps",
+    SkillGem: "skill-gems"
+  };
+  function ninjaCategorySlug(type) {
+    return CATEGORY_SLUG[type] ?? type.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+  }
+  function ninjaLeagueSlug(league) {
+    switch (league) {
+      case "Standard":
+        return "standard";
+      case "Hardcore":
+        return "hardcore";
+      default: {
+        let slug = league.replace("Hardcore ", "").toLowerCase();
+        return league.startsWith("Hardcore ") && (slug += "hc"), slug;
+      }
+    }
+  }
+  function denseInfoToDetailsId(info) {
+    return (info.variant ? `${info.name}, ${info.variant}` : info.name).normalize("NFKD").replace(/[^a-zA-Z0-9:\- ]/g, "").toLowerCase().replace(/ /g, "-");
+  }
+  function ninjaDetailsUrl(game, league, hit, query) {
+    let detailsId = hit.entry.id ?? denseInfoToDetailsId(query);
+    return `https://poe.ninja/${game}/economy/${ninjaLeagueSlug(league)}/${ninjaCategorySlug(hit.entry.t)}/${detailsId}`;
+  }
+
+  // core/src/ninja/units.ts
+  function pos(n2) {
+    return typeof n2 == "number" && Number.isFinite(n2) && n2 > 0 ? n2 : void 0;
+  }
+  function autoCurrencyPoe1(value, rates) {
+    let div = pos(rates.divineRate) ?? 9999;
+    return Array.isArray(value) ? value[1] > div ? { min: value[0] / div, max: value[1] / div, currency: "div" } : { min: value[0], max: value[1], currency: "chaos" } : value > div * 0.94 ? value < div * 1.06 ? { min: 1, max: 1, currency: "div" } : { min: value / div, max: value / div, currency: "div" } : { min: value, max: value, currency: "chaos" };
+  }
+
   // android-entry/entry.ts
-  var UPSTREAM = "ExileAppraiser v0.3.13 (9c08051922e538780ddc0099a0374ab4808d36d7)", session, http, loadedLang2, dataSource2;
+  var UPSTREAM = "ExileAppraiser v0.3.13 (9c08051922e538780ddc0099a0374ab4808d36d7)", session, http, rawHttp, loadedLang2, dataSource2;
   function configure(source2, fetcher) {
-    dataSource2 = source2, http = withRetryAfter(fetcher, {});
+    dataSource2 = source2, rawHttp = fetcher, http = withRetryAfter(fetcher, {});
   }
   async function ensureData(lang) {
     if (!dataSource2) throw new Error("資料來源尚未設定");
@@ -12028,6 +12293,123 @@ list should be an Array.`), e3.length === 0) return new f(0);
     if (!http) return { ok: !1, error: "網路尚未設定" };
     let list = await fetchLeagues(http, realm);
     return { ok: !0, leagues: list.map((l2) => l2.id), picked: pickLeague(list, current) };
+  }
+  var ninjaTables = /* @__PURE__ */ new Map(), ninjaPending = /* @__PURE__ */ new Map(), intlLeague, EXCHANGE_TYPES = [
+    "Currency",
+    "Fragment",
+    "Essence",
+    "Fossil",
+    "Oil",
+    "Resonator",
+    "DeliriumOrb",
+    "Omen",
+    "Tattoo",
+    "Runegraft",
+    "Thread"
+  ], UNIQUE_TYPES = ["UniqueWeapon", "UniqueArmour", "UniqueAccessory", "UniqueJewel", "UniqueFlask", "UniqueMap"];
+  function uniqueTypeFor(category) {
+    switch (category) {
+      case "Flask":
+        return "UniqueFlask";
+      case "Jewel":
+      case "Abyss Jewel":
+      case "Cluster Jewel":
+        return "UniqueJewel";
+      case "Amulet":
+      case "Ring":
+      case "Belt":
+      case "Trinket":
+        return "UniqueAccessory";
+      case "Map":
+        return "UniqueMap";
+      case "Helmet":
+      case "Body Armour":
+      case "Gloves":
+      case "Boots":
+      case "Shield":
+      case "Quiver":
+        return "UniqueArmour";
+      default:
+        return "UniqueWeapon";
+    }
+  }
+  async function ninjaTable(league, type) {
+    let key = league + "|" + type, cached = ninjaTables.get(key);
+    if (cached && Date.now() - cached.at < 9e5) return cached;
+    let running = ninjaPending.get(key);
+    if (running) return await running;
+    let job = (async () => {
+      if (!rawHttp) throw new Error("網路尚未設定");
+      let exchange = type === "DivinationCard" || EXCHANGE_TYPES.includes(type), url = exchange ? ninjaExchangeUrl("poe1", league, type) : ninjaItemOverviewUrl("poe1", league, type), res = await rawHttp(url, { headers: { Accept: "application/json" }, timeoutMs: 3e4 });
+      if (!res.ok) throw new Error("poe.ninja HTTP " + res.status);
+      let doc = JSON.parse(await res.text()), parsed = exchange ? parseExchangeOverview(doc, type) : parseItemOverview(doc, type), prices = {};
+      for (let l2 of parsed.lines) {
+        let prev = prices[l2.key];
+        (!prev || l2.count > prev.n) && (prices[l2.key] = { c: l2.chaos, n: l2.count, lc: l2.lowConfidence, id: l2.detailsId, t: l2.type });
+      }
+      let table = { at: Date.now(), prices, divineRate: parsed.chaosPerDivine };
+      return ninjaTables.set(key, table), table;
+    })();
+    ninjaPending.set(key, job);
+    try {
+      return await job;
+    } finally {
+      ninjaPending.delete(key);
+    }
+  }
+  async function ninjaLeague(realm, league) {
+    if (realm !== "tw") return league;
+    if (intlLeague && Date.now() - intlLeague.at < 36e5) return intlLeague.id;
+    if (!http) throw new Error("網路尚未設定");
+    let id = pickLeague(await fetchLeagues(http, "intl"), void 0) ?? "Standard";
+    return intlLeague = { at: Date.now(), id }, id;
+  }
+  async function ninja() {
+    if (!session) return { ok: !1, error: "尚未解析物品" };
+    let item = session.item, ns = item.info.namespace, name = item.info.refName, types, query = { ns, name };
+    if (ns === "UNIQUE") {
+      let first = uniqueTypeFor(item.category);
+      types = [first, ...UNIQUE_TYPES.filter((t2) => t2 !== first)], item.uniqueBase?.refName && (query.baseType = item.uniqueBase.refName), item.sockets?.linked && (query.links = item.sockets.linked);
+    } else if (ns === "GEM")
+      types = ["SkillGem"], query.variant = `${item.gemLevel ?? 1}/${item.quality ?? 0}${item.isCorrupted ? "c" : ""}`;
+    else if (ns === "DIVINATION_CARD")
+      types = ["DivinationCard"];
+    else if (ns === "ITEM" && item.category === "Map" && item.mapTier)
+      types = ["Map"], query.variant = "T" + item.mapTier;
+    else if (ns === "ITEM" && item.rarity === "Normal" && (item.stackSize || item.category === "Currency" || !item.category))
+      types = EXCHANGE_TYPES;
+    else
+      return { ok: !1, skip: !0 };
+    let league = await ninjaLeague(session.realm, session.league), divineRate;
+    for (let type of types) {
+      let table;
+      try {
+        table = await ninjaTable(league, type);
+      } catch {
+        continue;
+      }
+      divineRate = divineRate ?? table.divineRate;
+      let hit = lookupPrice(table, query);
+      if (!hit) continue;
+      if (!divineRate)
+        try {
+          divineRate = (await ninjaTable(league, "Currency")).divineRate;
+        } catch {
+        }
+      let shown = autoCurrencyPoe1(hit.entry.c, { divineRate });
+      return {
+        ok: !0,
+        league,
+        intl: session.realm === "tw",
+        chaos: hit.entry.c,
+        amount: shown.min,
+        currency: shown.currency,
+        count: hit.entry.n,
+        lowConfidence: hit.entry.lc,
+        url: ninjaDetailsUrl("poe1", league, hit, query)
+      };
+    }
+    return { ok: !1, notFound: !0, league };
   }
   function resetSessions() {
     resetTradeSessions();

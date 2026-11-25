@@ -46,7 +46,7 @@
   ExileCore.configure(source, http)
   window.__call = async function (callId, fn, argsJson) {
     try {
-      if (!['appraise', 'search', 'leagues', 'warm'].includes(fn)) throw new Error('unknown call ' + fn)
+      if (!['appraise', 'search', 'leagues', 'warm', 'ninja'].includes(fn)) throw new Error('unknown call ' + fn)
       const out = await ExileCore[fn].apply(null, JSON.parse(argsJson))
       AndroidAppraiser.deliver(callId, JSON.stringify(out === undefined ? null : out), '')
     } catch (e) {

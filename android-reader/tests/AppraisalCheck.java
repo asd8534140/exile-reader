@@ -61,6 +61,25 @@ public final class AppraisalCheck {
         expect(variable>0,"unique variable rolls carry their legal range ("+variable+" variable, "+fixed+" fixed)");
         expect(unique.rows.stream().noneMatch(r->r.tier>0 && r.enabled && r.note.startsWith("T")),"rare rule not applied to uniques");
 
+        // Misread numbers: impossible values are flagged; real values are not.
+        UniqueRanges uniques=new UniqueRanges(Files.newInputStream(Path.of("android-reader/assets/itemdb/unique-fingerprints.tsv")),Files.newInputStream(Path.of("android-reader/assets/itemdb/unique-ranges.tsv")));
+        expect(plain.rows.stream().noneMatch(r->!r.suspect.isEmpty() && r.impossible),"plain rare: no impossible values");
+        Appraisal misread=new Appraisal(new JSONObject(Files.readString(dir.resolve("body-armour-misread.json"))),ladders,uniques);
+        Appraisal.Row badCold=row(misread,"explicit","冰冷抗性");
+        expect(badCold.impossible && badCold.suspect.contains("低於"),"rare +4% cold res flagged: "+badCold.suspect);
+        Appraisal goodUnique=new Appraisal(new JSONObject(Files.readString(dir.resolve("boots-unique-vestigial-01.json"))),ladders,uniques);
+        expect(goodUnique.rows.stream().allMatch(r->r.suspect.isEmpty()),"advanced unique text: nothing flagged");
+        Appraisal badUnique=new Appraisal(new JSONObject(Files.readString(dir.resolve("boots-unique-misread.json"))),ladders,uniques);
+        Appraisal.Row badEvasion=row(badUnique,"explicit","閃避值");
+        expect(badEvasion.impossible && badEvasion.suspect.contains("80~120"),"plain unique 8% evasion flagged: "+badEvasion.suspect);
+        expect(row(badUnique,"explicit","火焰抗性").suspect.isEmpty(),"plain unique 36% fire res ok");
+
+        // Price summary line: dominant currency, median of the cheapest five.
+        org.json.JSONArray listings=new org.json.JSONArray("[{amount:1,currency:'chaos'},{amount:18,currency:'divine'},{amount:20,currency:'divine'},"
+            +"{amount:21,currency:'divine'},{amount:25,currency:'divine'},{amount:30,currency:'divine'},{amount:90,currency:'divine'}]");
+        String summary=Appraisal.suggestion(listings);
+        expect(summary.equals("建議 21 神聖石 · 最低 18"),"price summary: "+summary);
+
         // Gem: level/quality come from item JSON, no stat rows required.
         Appraisal gem=new Appraisal(new JSONObject(Files.readString(dir.resolve("gem-support-01.json"))),ladders);
         expect(gem.item.has("gemLevel"),"gem level parsed ("+gem.item.optInt("gemLevel")+", q"+gem.item.optInt("quality")+")");

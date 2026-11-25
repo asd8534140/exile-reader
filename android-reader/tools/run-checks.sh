@@ -26,6 +26,7 @@ git -C android-reader diff --quiet -- assets/appraiser/exile-core.js && echo "bu
 
 step "4. Golden queries: Android bundle vs upstream snapshots"
 run node android-reader/appraiser/test/golden.cjs "$UPSTREAM" android-reader/appraiser/build/exile-core.cjs
+run node android-reader/appraiser/test/ninja.cjs "$UPSTREAM" android-reader/appraiser/build/exile-core.cjs
 
 step "5. Tier ladders vs advanced-copy fixtures"
 node android-reader/appraiser/test/tiers.cjs "$UPSTREAM" android-reader/appraiser/build/exile-core.cjs \
@@ -46,7 +47,8 @@ javac -nowarn -encoding UTF-8 -proc:none -cp "$cp_:$TOOLS/ort.jar" -d "$work/cla
   android-reader/tests/{AffixFilterCheck,OverlayBoundsCheck,AppraisalCheck,AiHeadingCheck}.java 2>&1 | grep -v '^Note' || true
 node android-reader/appraiser/test/dump.cjs "$UPSTREAM" android-reader/appraiser/build/exile-core.cjs "$work/dump" \
   "$F/quality/body-armour-q20-rare.txt" "$F/cmn-Hant/boots-unique-vestigial-01.txt" "$F/cmn-Hant/gem-support-01.txt" \
-  android-reader/tests/fixtures/body-armour-plain.txt
+  android-reader/tests/fixtures/body-armour-plain.txt android-reader/tests/fixtures/body-armour-misread.txt \
+  android-reader/tests/fixtures/boots-unique-misread.txt
 for t in ItemEvidenceCheck EquipmentHintsCheck AffixFilterCheck OverlayBoundsCheck AiHeadingCheck; do
   echo "-- $t"; run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.$t
 done
