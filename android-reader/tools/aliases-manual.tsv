@@ -1,0 +1,72 @@
+# slug<TAB>player slang / abbreviations (comma separated)[<TAB>台服名<TAB>分類 for a page not on any index].
+# Every slug is checked by build_aliases.py (verified on poedb.tw 2026-11-25).
+# Only widely used terms (Reddit / 巴哈 / B站 common usage); official names are added automatically.
+Exalted_Orb	ex,exalt,exalted,崇高
+Divine_Orb	div,divine,大D,神聖
+Chaos_Orb	chaos,混沌
+Mirror_of_Kalandra	mirror,鏡子,镜子,魔鏡
+Orb_of_Alchemy	alch,alchemy,點金
+Orb_of_Alteration	alt,alteration,改造
+Orb_of_Augmentation	aug,增幅
+Regal_Orb	regal,富豪
+Orb_of_Annulment	annul,剝離
+Orb_of_Fusing	fuse,fusing
+Jewellers_Orb	jew,jeweller
+Chromatic_Orb	chrome,chromatic
+Orb_of_Scouring	scour,scouring
+Vaal_Orb	vaal orb
+Gemcutters_Prism	gcp,gemcutter
+Awakeners_Orb	awakener
+Orb_of_Chance	chance
+Blessed_Orb	blessed
+Headhunter	hh,獵頭,猎头
+Mageblood	mb
+Tabula_Rasa	tabula,tabula rasa,白板,白板衣	無盡之衣	傳奇
+Kaoms_Heart	kaom
+Shavronnes_Wrappings	shav,shavs
+Aegis_Aurora	aegis
+Ashes_of_the_Stars	ashes
+Thread_of_Hope	thread of hope
+Watchers_Eye	watcher,watchers eye
+Impossible_Escape	ie,impossible escape
+Goldrim	goldrim
+Wanderlust	wanderlust
+Righteous_Fire	rf,正火
+Kinetic_Blast	kb
+Lightning_Arrow	la
+Tornado_Shot	ts
+Blade_Vortex	bv
+Explosive_Arrow	ea
+Detonate_Dead	dd
+Volatile_Dead	vd
+Summon_Raging_Spirit	srs
+Herald_of_Ash	hoa
+Herald_of_Ice	hoi
+Herald_of_Thunder	hot
+Herald_of_Purity	hop
+Herald_of_Agony	hoag
+Greater_Multiple_Projectiles_Support	gmp
+Multiple_Projectiles_Support	lmp,mp
+Cast_On_Critical_Strike_Support	coc
+Cast_while_Channelling_Support	cwc
+Cast_when_Damage_Taken_Support	cwdt
+Spectral_Shield_Throw	sst
+Lightning_Strike	ls
+Caustic_Arrow	ca
+Essence_Drain	ed
+Freezing_Pulse	fp
+Raise_Spectre	spectre
+Animate_Guardian	ag
+Chaos_Inoculation	ci
+Mind_Over_Matter	mom
+Eldritch_Battery	eb
+Resolute_Technique	rt
+Vaal_Pact	vp
+Elemental_Equilibrium	ee
+Iron_Reflexes	ir
+Elemental_Overload	eo
+Point_Blank	pb
+Acrobatics	acro
+The_Doctor	doctor,doc
+House_of_Mirrors	hom
+The_Apothecary	apothecary

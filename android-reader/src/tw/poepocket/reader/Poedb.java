@@ -267,7 +267,7 @@ final class Poedb {
     }
 
     static List<Entry> suggestions(String query, List<Entry> personal) {
-        List<Entry> choices = new ArrayList<>(Arrays.asList(ALIASES));
+        List<Entry> choices = withAliasTable(ALIASES);
         choices.addAll(Arrays.asList(PlayerTerms.TOPICS));
         choices.addAll(BossCatalog.entries());
         choices.addAll(Arrays.asList(SHORTCUTS));
@@ -284,7 +284,7 @@ final class Poedb {
     }
 
     static List<Entry> localCatalog(String query) {
-        List<Entry> choices=new ArrayList<>(Arrays.asList(ALIASES));
+        List<Entry> choices=withAliasTable(ALIASES);
         choices.addAll(Arrays.asList(PlayerTerms.TOPICS));
         choices.addAll(Arrays.asList(SHORTCUTS));
         choices.addAll(BossCatalog.entries());
@@ -315,7 +315,7 @@ final class Poedb {
     static String retrievalTerm(String query) {
         if (!BossCatalog.matches(query).isEmpty()) return query;
         String normalized=norm(query);
-        List<Entry> known=new ArrayList<>(Arrays.asList(ALIASES));
+        List<Entry> known=withAliasTable(ALIASES);
         known.addAll(Arrays.asList(SHORTCUTS));
         for (Entry entry : known) {
             if (entry.searchableName.length()>=2 && normalized.contains(entry.searchableName)) return entry.name;
@@ -348,7 +348,7 @@ final class Poedb {
     static SearchResults search(String query) throws IOException {
         Entry topic=PlayerTerms.resolve(query);
         if (topic!=null) return new SearchResults(suggestions(query,new ArrayList<>()),false);
-        List<Entry> choices = new ArrayList<>(Arrays.asList(ALIASES));
+        List<Entry> choices = withAliasTable(ALIASES);
         choices.addAll(Arrays.asList(SHORTCUTS));
         List<Entry> quick = rank(choices, query);
         String wanted = norm(query);
@@ -519,6 +519,38 @@ final class Poedb {
         }
         out.main = main;
         return out.cells.isEmpty() ? null : out;
+    }
+
+    /**
+     * itemdb/aliases.tsv: every PoEDB index entry with its 台服 name, 國服 name and player slang
+     * (tools/build_aliases.py). Installed once from assets; built-in ALIASES stay first.
+     */
+    private static volatile List<Entry> aliasTable = new ArrayList<>();
+
+    static void installAliases(java.io.InputStream in) throws IOException {
+        List<Entry> out = new ArrayList<>();
+        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))) {
+            for (String line; (line = reader.readLine()) != null; ) {
+                String[] f = line.split("\t", -1);
+                if (f.length < 4 || f[0].isEmpty() || f[1].isEmpty()) continue;
+                out.add(Entry.topic(f[0], f[1], f[2], f[3].isEmpty() ? f[2] : f[3]));
+            }
+        }
+        aliasTable = out;
+    }
+
+    static int aliasCount() {return aliasTable.size();}
+
+    /** Category of a slug in the alias table (傳奇 / 技能寶石 / 命運卡 / 通貨 …), or null. */
+    static String aliasCategory(String slug) {
+        for (Entry entry : aliasTable) if (entry.slug.equalsIgnoreCase(slug)) return entry.category;
+        return null;
+    }
+
+    private static List<Entry> withAliasTable(Entry[] builtIn) {
+        List<Entry> out = new ArrayList<>(Arrays.asList(builtIn));
+        out.addAll(aliasTable);
+        return out;
     }
 
     private Poedb() {}

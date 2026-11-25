@@ -651,9 +651,15 @@ final class ReaderView extends LinearLayout {
         addRow(content,row);
     }
 
+    /** Where 「上一頁」 on the price page goes when it was opened from a PoEDB page. */
+    private Runnable priceBack;
+
     private void returnToDatabase() {
         String draft=query.getText().toString();
         setPriceMode(false);
+        Runnable back=priceBack;
+        priceBack=null;
+        if (back!=null) {back.run();return;}
         if (lookup!=null) showLookup(lookup);
         else home();
         query.setText(draft);
@@ -936,6 +942,7 @@ final class ReaderView extends LinearLayout {
     /** Entry point for item text from the AI screenshot reader, Android share, clipboard or paste. */
     void showItemText(ItemText.Entry entry) {
         if (disposed || entry==null) return;
+        if (!entry.origin.startsWith("編年史")) priceBack=null;
         endInput();
         if (!priceMode) {
             resetRequest();
@@ -1867,6 +1874,9 @@ final class ReaderView extends LinearLayout {
     /** Offline tables of the reader tab (io thread): cluster enchants, map divination cards. */
     private void loadReaderTables() {
         try {
+            if (Poedb.aliasCount()==0) Poedb.installAliases(getContext().getAssets().open("itemdb/aliases.tsv"));
+        } catch (java.io.IOException ignored) {}
+        try {
             if (ClusterEnchants.get()==null) {
                 java.io.InputStream notables=null;
                 try {notables=getContext().getAssets().open("itemdb/cluster-notables.tsv");} catch (java.io.IOException missing) {}
@@ -2152,7 +2162,20 @@ final class ReaderView extends LinearLayout {
         clear();
         rowOpener=slug->open(slug,()->article(page,parent,topic,focusName,focus));
         detailBar(parent,topic==null?page.entry:topic);
-        addRow(content,label(topic==null?page.entry.name:topic.name,21,INK,true));
+        String itemText=topic==null?PriceText.fromPage(page.entry.name,page.stats,Poedb.aliasCategory(page.entry.slug)):null;
+        if (itemText!=null) {
+            LinearLayout head=horizontal();
+            head.setGravity(Gravity.CENTER_VERTICAL);
+            head.addView(label(page.entry.name,21,INK,true),new LayoutParams(0,-2,1));
+            Button price=action("查市場價",()->{
+                priceBack=()->article(page,parent,null,null,null);
+                showItemText(new ItemText.Entry(itemText,"編年史 · "+page.entry.name,true));
+            });
+            price.setBackground(shape(GOLD,LINE,7));
+            price.setTextColor(BG);
+            head.addView(price,new LayoutParams(-2,dp(38)));
+            addRow(content,head);
+        } else addRow(content,label(topic==null?page.entry.name:topic.name,21,INK,true));
         int focusTab=-1;
         if (focus!=null) {
             int best=0;

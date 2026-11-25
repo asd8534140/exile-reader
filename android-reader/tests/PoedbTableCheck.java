@@ -31,6 +31,29 @@ public final class PoedbTableCheck {
             if (found.isEmpty() || !found.get(0).slug.equals("Timeless_Jewel")) throw new AssertionError(query+" → "+(found.isEmpty()?"none":found.get(0).slug));
         }
         System.out.println("  ok  戰亂珠寶／軍團珠寶／timeless jewel → 永恆珠寶 (Timeless_Jewel)");
-        System.out.println("PASS: PoEDB table rows with tag chips, player aliases");
+        Poedb.installAliases(Files.newInputStream(Path.of("android-reader/assets/itemdb/aliases.tsv")));
+        String[][] cases={{"hh","Headhunter"},{"獵頭","Headhunter"},{"猎首","Headhunter"},{"mb","Mageblood"},{"法师之血","Mageblood"},
+            {"rf","Righteous_Fire"},{"正火","Righteous_Fire"},{"ex","Exalted_Orb"},{"大D","Divine_Orb"},{"白板","Tabula_Rasa"},
+            {"coc","Cast_On_Critical_Strike_Support"},{"ci","Chaos_Inoculation"},{"疯医","The_Doctor"},{"岡姆的壯志","Kaoms_Heart"},{"冈姆的壮志","Kaoms_Heart"}};
+        for (String[] c:cases) {
+            java.util.List<Poedb.Entry> found=Poedb.localCatalog(c[0]);
+            if (found.isEmpty() || !found.get(0).slug.equals(c[1])) throw new AssertionError(c[0]+" → "+(found.isEmpty()?"none":found.get(0).slug+" "+found.get(0).name));
+        }
+        System.out.println("  ok  別名表 "+Poedb.aliasCount()+" 條：hh/獵頭/猎首→獵首、mb/法师之血→魔血、正火、大D、白板、coc、ci、疯医…");
+        // 「查市場價」 item text from real PoEDB item boxes (each text checked with the appraiser core).
+        java.util.List<String> hh=java.util.Arrays.asList("皮革腰帶","腰帶","品質: +20%","需要 等級 40");
+        expectText(PriceText.fromPage("獵首",hh,"傳奇"),"物品種類: 腰帶\n稀有度: 傳奇\n獵首\n皮革腰帶\n--------\n物品等級: 84\n");
+        expectText(PriceText.fromPage("暴擊時施放輔助",java.util.Arrays.asList("暴擊時施放輔助","暴擊"),"輔助寶石"),
+            "物品種類: 輔助寶石\n稀有度: 寶石\n暴擊時施放輔助\n--------\n等級: 20\n品質: +20%\n");
+        expectText(PriceText.fromPage("力量爆破",java.util.Arrays.asList("力量爆破","攻擊"),"技能寶石"),
+            "物品種類: 技能寶石\n稀有度: 寶石\n力量爆破\n--------\n等級: 20\n品質: +20%\n");
+        if (PriceText.fromPage("輿圖",java.util.Arrays.asList("x"),"輿圖天賦")!=null) throw new AssertionError("non-item page");
+        if (!"傳奇".equals(Poedb.aliasCategory("Headhunter")) || !"命運卡".equals(Poedb.aliasCategory("The_Doctor"))) throw new AssertionError("categories");
+        System.out.println("  ok  查市場價文字：獵首（傳奇）、暴擊時施放輔助、力量爆破；非物品頁沒有按鈕");
+        System.out.println("PASS: PoEDB table rows with tag chips, player aliases, market price text");
+    }
+
+    private static void expectText(String got,String wanted) {
+        if (!wanted.equals(got)) throw new AssertionError("price text:\n"+got);
     }
 }

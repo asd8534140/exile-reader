@@ -15,6 +15,7 @@
   "assets/appraiser/data/poe1/en/stats.ndjson": "a5a4ba8eee6f408c8d5511a9c08ad0390811eafaba52674d0480168602f89d16",
   "assets/appraiser/data/poe1/item-drop.json": "cc4f415caeec781a291f3b1f36c5bacc74207b25aca599438ac520e905687ba8",
   "assets/appraiser/exile-core.js": "25f2c2bfde1c57e376c216503f497decb231587943d3ef5cdf0d6ddd5c911594",
+  "assets/itemdb/aliases.tsv": "9b6ce3ea1a15d2da921bceadb391b5aa102c9d178fc7bafd1718d28287c97f42",
   "assets/itemdb/base-categories.tsv": "ead3a5e3d2a924b7dc4634d3da3e1c2d7d90e2b4aaaef87144c3ff2eed201c38",
   "assets/itemdb/cluster-enchants.tsv": "181e8ae6cc057775e23ad7a40b8399416086168e35608b723a1acc839d88b1c2",
   "assets/itemdb/cluster-mods.tsv": "16605abb1db5029465d6ffebcea44efc65ad3e6ed6c42652a4e1dc99b8d1bcc3",
