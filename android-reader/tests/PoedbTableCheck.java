@@ -34,7 +34,7 @@ public final class PoedbTableCheck {
         Poedb.installAliases(Files.newInputStream(Path.of("android-reader/assets/itemdb/aliases.tsv")));
         String[][] cases={{"hh","Headhunter"},{"獵頭","Headhunter"},{"猎首","Headhunter"},{"mb","Mageblood"},{"法师之血","Mageblood"},
             {"rf","Righteous_Fire"},{"正火","Righteous_Fire"},{"ex","Exalted_Orb"},{"大D","Divine_Orb"},{"白板","Tabula_Rasa"},
-            {"coc","Cast_On_Critical_Strike_Support"},{"ci","Chaos_Inoculation"},{"疯医","The_Doctor"},{"岡姆的壯志","Kaoms_Heart"},{"冈姆的壮志","Kaoms_Heart"}};
+            {"coc","Cast_On_Critical_Strike_Support"},{"aa盾","Aegis_Aurora"},{"aa","Aegis_Aurora"},{"ci","Chaos_Inoculation"},{"疯医","The_Doctor"},{"岡姆的壯志","Kaoms_Heart"},{"冈姆的壮志","Kaoms_Heart"}};
         for (String[] c:cases) {
             java.util.List<Poedb.Entry> found=Poedb.localCatalog(c[0]);
             if (found.isEmpty() || !found.get(0).slug.equals(c[1])) throw new AssertionError(c[0]+" → "+(found.isEmpty()?"none":found.get(0).slug+" "+found.get(0).name));
