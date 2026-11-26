@@ -16,6 +16,7 @@ final class GuideReaderPanel extends LinearLayout {
     interface Actions {
         void openOriginal(String url);
         void importPob(String codeOrLink);
+        default void importGuideStage(String codeOrLink,String heading) {importPob(codeOrLink);}
         void pasteOriginal();
         void saveReading(GuideProgress.Saved saved);
     }
@@ -92,7 +93,7 @@ final class GuideReaderPanel extends LinearLayout {
         section("作者原文",stage.original,true);
         if (!stage.translation.isEmpty()) section("繁中翻譯",stage.translation,false);
         String pob=document.confirmedPob(selected);
-        if (pob!=null) body.addView(button("匯入此階段 PoB",()->actions.importPob(pob)));
+        if (pob!=null) body.addView(button("匯入此階段 PoB",()->actions.importGuideStage(pob,stage.heading)));
         else body.addView(text("這個階段尚無已確認的 PoB 分享碼。",13,false));
     }
 
