@@ -1,0 +1,25 @@
+{
+  "parent": {
+    "version": "gpt-pure-3.30-2026.11.26.6-handoff.2",
+    "catalog_sha256": "654ec4cd0611d951ca88273fad60898def65d2d33a29510a73d774d94b6cd41b"
+  },
+  "version": "gpt-pure-3.30-2026.11.26.6-handoff.3",
+  "catalog_sha256": "129b6b1aa0d416d4efcdd99ec1fcefcf436a1bb6c9035b67bb0b0508dea5e242",
+  "granted_skill_wording": {
+    "counts": {
+      "reviewed_unlinked": 1500,
+      "grant_wording_candidates": 86,
+      "ambiguous_or_unmatched_grants": 2,
+      "wording_links": 84,
+      "distinct_effect_ids": 61,
+      "remaining_unlinked": 1416
+    },
+    "source": "locked affix_pool and official TW/EN snapshots",
+    "references": [
+      "https://poedb.tw/us/Maw_of_Mischief",
+      "https://poedb.tw/tw/Doryanis_Fist",
+      "https://poedb.tw/us/Icestorm"
+    ],
+    "script_sha256": "65e5e18123b5fef872830af97e8ef4a966ee28062e1be564351ae1b27139bea5"
+  }
+}

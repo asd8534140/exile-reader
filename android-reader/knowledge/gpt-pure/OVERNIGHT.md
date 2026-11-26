@@ -6,10 +6,11 @@
 
 唯一施工分支為草稿 PR #40 的 `work/gpt-pure-330-handoff`。PR #39 的最終交接點為 `e112a72a`，含 r6 資料及 5 筆獨立保留題。正式整合保留 #40 的後續研究，重疊紫晶戒指研究只計一次。
 
-原夜間排程已停用，新排程台灣時間 00:00–07:00 每小時接續，08:00 獨立交付。最新完整驗證包為 [r6 加獸園祝福](https://chatgpt.com/library?file_id=libfile_b68d663917bc8191b9fae2319c309ef8&account_id=personal)，SHA-256 `86f07dac30d982ac19762398ce7294913debaa0d490eaf6546e04747c4fd77e9`。後續使用本檔由上往下第一個已驗證完整封裝。
+原夜間排程已停用，新排程台灣時間 00:00–07:00 每小時接續，08:00 獨立交付。先前完整驗證包為 [r6 加獸園祝福](https://chatgpt.com/library?file_id=libfile_b68d663917bc8191b9fae2319c309ef8&account_id=personal)，SHA-256 `86f07dac30d982ac19762398ce7294913debaa0d490eaf6546e04747c4fd77e9`。最新完整驗證包為 [handoff.3](https://chatgpt.com/library?file_id=libfile_7aeafe26d8fc8191be5f532e632ce48a&account_id=personal)，SHA-256 `f1440bcd66496c2844b87a87c6883be339d7cb16f8ab682a79b31a48abaa3123`。
 
 ## 接管後研究進展
 
+- `granted-skill/` 由 1,500 筆未連結來源新增 84 筆授予技能詞綴的雙服官方用語對應，剩 1,416 筆。保留已驗證 957 舊知識與全部前版表。主機完成驗證、壞包拒絕，以及實際 handoff.2 ↔ handoff.3 回滾。
 - `semantic-signed/` 修正負號、帶號區間及比較詞，13 組既有與 12 組新增主機回歸通過。保留符號原意、矛盾條件與過去保留題成績。此批改參考解析，SQLite 包無資料變更。
 
 ## 接手批次 2
