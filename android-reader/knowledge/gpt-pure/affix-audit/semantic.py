@@ -10,16 +10,17 @@ import unicodedata
 
 HERE = Path(__file__).resolve().parent
 CONTRACT = json.loads((HERE / "concepts.json").read_text())
-LOWER = ("至少", "不低於", "不低于", "大於等於", "大于等于", ">=", "≥", "以上", "at least", "or more")
-UPPER = ("最多", "不超過", "不超过", "小於等於", "小于等于", "<=", "≤", "以下", "at most", "or less")
+LOWER = ("至少", "不低於", "不低于", "大於等於", "大于等于", ">=", "≥", "以上", "at least", "or more", "not less than")
+UPPER = ("最多", "不超過", "不超过", "小於等於", "小于等于", "<=", "≤", "以下", "at most", "or less", "not more than", "not greater than")
 EXACT = ("等於", "等于", "=", "exactly")
 GT = ("高於", "大於", "大于", ">", "more than", "greater than")
 LT = ("低於", "小於", "小于", "<", "less than", "fewer than")
 OPERATORS = {word: op for op, words in (("min", LOWER), ("max", UPPER), ("exact", EXACT),
                                        ("gt", GT), ("lt", LT)) for word in words}
 COMPARE = re.compile("|".join(re.escape(x) for x in sorted(OPERATORS,key=len,reverse=True)),re.I)
+MAX_COMPARISON_GAP = max(map(len, OPERATORS)) + 4
 POSTFIX = re.compile(r"\s*(?P<op>以上|以下|or more\b|or less\b)", re.I)
-NUMERIC = r"[0-9]+(?:\.[0-9]+)?"
+NUMERIC = r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?"
 LEADING_NUMERIC = r"(?:(?<![0-9.])[+-]\s*|(?<![A-Za-z0-9.+-]))" + NUMERIC
 NUMBER = re.compile(r"(?P<n>"+LEADING_NUMERIC+r")(?![A-Za-z0-9.])"
                     r"(?:\s*(?:~|至|到|[–—-])\s*(?P<hi>(?:[+-]\s*)?"+NUMERIC+
@@ -43,7 +44,7 @@ def is_gap(text):
 
 
 def numeric(value):
-    value="".join(value.split())
+    value="".join(value.split()).replace(",","")
     return float(value) if "." in value else int(value)
 
 
@@ -158,7 +159,7 @@ class Matcher:
                     continue
                 a,b=(n.end(),m.start()) if before else (m.end(),n.start())
                 gap=text[a:b]
-                if len(gap)<=12 and is_gap(gap) and not any(overlaps((a,b),span) for span in used):
+                if len(gap)<=MAX_COMPARISON_GAP and is_gap(gap) and not any(overlaps((a,b),span) for span in used):
                     # When the number is glued to the next stat, prefer that explicit placement.
                     distance=len(gap.strip(" +%"))
                     nearby.append((0 if COMPARE.search(gap) else 1,distance,b-a,not before,i,a,b))
@@ -175,8 +176,8 @@ class Matcher:
             head=None
             if not after:
                 # Phrases such as "最多 70生命" put the operator before the number.
-                for token in COMPARE.finditer(text[max(0,n.start()-14):n.start()]):
-                    offset=max(0,n.start()-14)
+                for token in COMPARE.finditer(text[max(0,n.start()-MAX_COMPARISON_GAP):n.start()]):
+                    offset=max(0,n.start()-MAX_COMPARISON_GAP)
                     if not text[offset+token.end():n.start()].strip() and not any(overlaps((offset+token.start(),offset+token.end()),span) for span in used):
                         head=(token.group(),(offset+token.start(),offset+token.end()))
             operators = [OPERATORS[token] for token in (
