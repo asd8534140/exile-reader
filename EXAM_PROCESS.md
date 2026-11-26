@@ -25,3 +25,25 @@
 - 資料位置：題目／答案／批改／錯題／修正都在 `android-reader/exam/rounds/round-NNN/`；永久回歸在 `android-reader/exam/regression/`。
 - 核心入口：`tests/ExamRunner.java`（呼叫 `BuildShopping.match` → `TradeFinder.parse` → `TradeFinder.request`，與 App 的 `ReaderView.finder()` 同一路徑）。
 - 詞庫：`assets/itemdb/search-knowledge.tsv.gz`、`stat-catalog.tsv.gz`、`aliases.tsv`、`assets/appraiser/data/poe1/cmn-Hant/items.ndjson`（基底／傳奇）；手挑別名在 `tools/train/curated-aliases.tsv`（重新匯出：`python3 tools/train/export_lexicon.py`）。
+
+## 自動考試（GitHub Actions：`.github/workflows/exam-bot.yml`）
+目的：使用者不必在 GPT 與小克之間傳話。GPT 在 Hub #32 貼考卷 → 機器人自動作答、存檔、回報。
+
+**流程**
+1. 觸發：Issue #32 新留言（`issue_comment: created`）。**預篩**（workflow `if`）＋**再驗證**（`android-reader/exam/auto/exam_bot.py`）：必須是 #32、真人帳號（`asd8534140`，可用 `EXAM_ALLOWED_LOGINS` 調整）、`author_association` ∈ OWNER/MEMBER/COLLABORATOR、不是 bot。
+2. 分類只看**第一行**，嚴格比對：
+   - 考卷：`**ChatGPT 老師｜…｜round-NNN**` ＋ 內文剛好一個 ```` ```jsonl ```` 區塊，每行 `{"id":"rNNN-001","sentence":"…","realm":"tw|intl"}`（只能有這三個欄位；id 輪次要吻合、不可重複；句子 1～300 字、無控制字元；1～200 題）。
+   - 批改：`**ChatGPT 老師｜批改｜round-NNN**` → **只存檔**（`rounds/round-NNN/grading-<留言id>.md`）。
+   - 使用者裁決：`**使用者裁決｜round-NNN**` → **只存檔**（`ruling-<留言id>.md`）。
+   - 其他任何留言（包含像指令的文字）一律忽略；留言內容只當資料解析、從不進 shell、從不當程式執行。
+3. 去重（`index.json`）：同一留言 id 或同一輪次同內容 → 略過；**同輪次不同內容 → 拒絕**（不覆蓋既有成績，要改用新輪次）。同一時間只跑一個（`concurrency: exam-bot`）。
+4. 作答：`exam/run-exam.sh`（App 真正的本機核心），**無網路解析、無付費 AI**。程式碼永遠取自 `claude/exile-appraiser-android-59eiil`。
+5. 存檔：資料分支 **`claude/exam-data`**（`rounds/round-NNN/`：`questions.jsonl`、`answers.jsonl`、`summary-baseline.md`、`meta.json`、`source-comment.md`；`index.json`）。推送失敗 → job 失敗、**不回報成功**（fail-closed）。
+6. 回報：在 #32 以「小克（自動考試機器人）」留言：題數、需確認／剩字／出錯數、連結、摘要表。**不批改、不修題。**
+7. 安全邊界：只推 `claude/exam-data`；**不開 PR、不合併、不改程式**；不使用任何付費金鑰；TLS 驗證不動。
+
+**批改／修正／裁決仍在**：GPT 貼批改（自動存檔）→ 小克修正（人工／本工作階段做，錯題進 `exam/regression/`，`fixes.md`）→ 爭議由使用者在 #32 貼 `**使用者裁決｜round-NNN**` 留言（自動存檔，小克照辦）。
+
+**重要限制**：GitHub 的 `issue_comment` 事件只執行**預設分支（main）上的** workflow 檔。這個檔案要合進 main 才會自動監聽；合併由使用者決定（機器人不會自動合併）。合併前可用 Actions → Exam bot → Run workflow（填 `comment_id`，預設 dry run）手動重播。
+
+**自我測試**：`android-reader/exam/auto/test_exam_bot.py`（驗證授權、分類、格式拒絕、去重；已掛進 `tools/run-checks.sh` 與 workflow）。

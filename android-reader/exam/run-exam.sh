@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROUND="${1:?輪次，例如 001}"
-DIR="exam/rounds/round-$ROUND"
+DIR="${OUT_DIR:-exam/rounds/round-$ROUND}"
 Q="${2:-$DIR/questions.jsonl}"
 TOOLS="${TOOLS:?TOOLS 目錄（含 json.jar android-compile.jar jsoup.jar）}"
 CP="$TOOLS/json.jar:$TOOLS/android-compile.jar:$TOOLS/jsoup.jar"

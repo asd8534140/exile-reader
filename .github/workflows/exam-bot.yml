@@ -1,0 +1,74 @@
+name: Exam bot
+
+# 智慧搜尋自動考試（Issue #32）：ChatGPT 老師在 #32 貼出「考卷」留言 → 驗證留言者與格式 → 去重 →
+# 用 App 真正的本機解析核心作答 → 存到資料分支 claude/exam-data → 在 #32 回報。
+# 不用任何付費 API／金鑰；留言內容只當資料解析，從不進 shell；不開 PR、不合併、不改程式。
+# 批改留言與使用者裁決留言只存檔。細節與安全規則見 EXAM_PROCESS.md「自動考試」。
+#
+# 注意：GitHub 的 issue_comment 事件只會執行「預設分支（main）上的」workflow 檔；
+# 這個檔案要合進 main 才會自動監聽。在那之前可用 workflow_dispatch（comment_id）手動重播同一流程。
+on:
+  push:
+    paths: ['.github/workflows/exam-bot.yml']   # 只為了讓 GitHub 登記這個 workflow（push 事件下 job 會被 if 略過）
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      comment_id:
+        description: 'Issue #32 上要處理的留言 id（手動重播／測試）'
+        required: true
+      dry_run:
+        description: '只算不存、不留言'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: exam-bot
+  cancel-in-progress: false
+
+jobs:
+  exam:
+    # 廉價預篩（真正的驗證在 exam_bot.py 內再做一次）：只處理 #32 上、本人帳號、真人、以粗體標題開頭的新留言
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.issue.number == 32 &&
+       github.event.sender.type == 'User' &&
+       github.event.comment.user.login == 'asd8534140' &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+       startsWith(github.event.comment.body, '**'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/exile-appraiser-android-59eiil   # 程式碼永遠來自開發分支，不是留言
+      - name: Tools (json/jsoup + Android API stubs for compiling)
+        run: |
+          tools=$RUNNER_TEMP/tools; mkdir -p "$tools"
+          curl -fsSL -o "$tools/json.jar" https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar
+          curl -fsSL -o "$tools/jsoup.jar" https://repo.maven.apache.org/maven2/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+          sdkm=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes | "$sdkm" "platforms;android-35" > /dev/null
+          python3 -I - "$ANDROID_HOME/platforms/android-35/android.jar" "$tools/android-compile.jar" <<'PY'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as s, zipfile.ZipFile(sys.argv[2], 'w') as o:
+              for e in s.infolist():
+                  if e.filename.endswith('.class') and not e.filename.startswith(('java/', 'javax/', 'org/w3c/', 'org/xml/sax/')):
+                      o.writestr(e, s.read(e))
+          PY
+          echo "TOOLS=$tools" >> "$GITHUB_ENV"
+      - name: Offline self-test of the gatekeeping
+        run: python3 android-reader/exam/auto/test_exam_bot.py
+      - name: Run the exam bot
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXAM_COMMENT_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.comment_id || '' }}
+          EXAM_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '' }}
+        run: |
+          export CORE_COMMIT="$(git rev-parse --short HEAD)"
+          export CORE_VERSION="$(grep -o 'versionName="[^"]*"' android-reader/AndroidManifest.xml | head -1 | cut -d'"' -f2)"
+          python3 android-reader/exam/auto/exam_bot.py
