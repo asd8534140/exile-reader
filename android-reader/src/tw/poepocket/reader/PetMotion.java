@@ -9,7 +9,7 @@ import java.util.Random;
 final class PetMotion {
     static final int MIN_SECONDS=12, MAX_SECONDS=90, DEFAULT_SECONDS=28;
     private final Random random;
-    private final List<String> actions=Arrays.asList("breathe","blink","wave","tea","walk_in_place",
+    private final List<String> actions=Arrays.asList("breathe","blink","wave","tea",
         "stretch","look_around","reading","yawn");
     private int cursor=actions.size();
     private String last;

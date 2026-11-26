@@ -12,12 +12,12 @@ public final class PetMotionCheck {
         String last="";
         for (int cycle=0;cycle<40;cycle++) {
             Set<String> clips=new HashSet<>();
-            for (int action=0;action<9;action++) {
+            for (int action=0;action<8;action++) {
                 String next=motion.next();
                 check(!last.equals(next) && clips.add(next),"no consecutive or cycle repeats");
                 last=next;
             }
-            check(clips.contains("walk_in_place") && clips.contains("wave") && clips.contains("tea"),"all rotation clips");
+            check(clips.contains("stretch") && clips.contains("wave") && clips.contains("tea"),"all rotation clips");
         }
         check(PetMotion.normalize(0)==12 && PetMotion.normalize(180)==90,"frequency range");
         for (int i=0;i<100;i++) {
