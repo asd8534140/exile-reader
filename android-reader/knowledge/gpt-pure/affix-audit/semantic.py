@@ -58,6 +58,12 @@ class Matcher:
         self.db=sqlite3.connect(Path(database).resolve().as_uri()+"?mode=ro",uri=True)
         self.db.row_factory=sqlite3.Row
         self.by_key={x["key"]:x for x in CONTRACT["concepts"]}
+        if self.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='affix_vocabulary'"
+        ).fetchone():
+            for key,data in self.db.execute("SELECT concept,data FROM affix_vocabulary ORDER BY concept"):
+                assert key not in self.by_key,key
+                self.by_key[key]=json.loads(data)
         self.labels={}
         known={row[0] for row in self.db.execute("SELECT id FROM stats WHERE realm=?",(realm,))}
         for concept in self.by_key.values():
@@ -103,7 +109,20 @@ class Matcher:
                 "raw_pool_evidence":modifiers,"exact_base_tiers":tiers,
                 "wording_pool_links":self.wording_links(id),
                 "tier_source_candidates":self.tier_sources(id,base_en),
+                "bench_recipes":self.bench_recipes(id),
                 "base_tier_status":"matched" if tiers else "unverified"}
+
+    def bench_recipes(self, stat_id):
+        if not self.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='affix_bench_recipe'"
+        ).fetchone():
+            return []
+        rows = self.db.execute("""
+            SELECT craft_tier,value_min,value_max,data FROM affix_bench_recipe
+            WHERE stat_id=? ORDER BY craft_tier
+        """, (stat_id,))
+        return [{"recipe_tier":row["craft_tier"],"range":[row["value_min"],row["value_max"]],
+                 **json.loads(row["data"])} for row in rows]
 
     def tier_sources(self, stat_id, base_en):
         if not base_en or not self.db.execute(

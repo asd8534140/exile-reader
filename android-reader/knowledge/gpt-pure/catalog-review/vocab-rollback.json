@@ -1,0 +1,261 @@
+{
+  "actual_update_rollback_pass": true,
+  "examples": [
+    {
+      "phrase": "釦釘手套 45火抗 35敏捷 攻速12%",
+      "result": {
+        "base": "釦釘手套",
+        "base_candidates": [
+          "釦釘手套"
+        ],
+        "conditions": [
+          {
+            "concept": "fire_resistance",
+            "term": "火抗",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance"
+            ],
+            "choices": [],
+            "value": 45
+          },
+          {
+            "concept": "dexterity",
+            "term": "敏捷",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_dexterity"
+            ],
+            "choices": [],
+            "value": 35
+          },
+          {
+            "concept": "attack_speed",
+            "term": "攻速",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_increased_attack_speed",
+            "official_ids": [
+              "explicit.stat_681332047"
+            ],
+            "choices": [],
+            "value": 12
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "phrase": "術士長靴 跑速至少30 35電抗 50智慧",
+      "result": {
+        "base": "術士長靴",
+        "base_candidates": [
+          "術士長靴"
+        ],
+        "conditions": [
+          {
+            "concept": "movement_speed",
+            "term": "跑速",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_increased_movement_speed",
+            "official_ids": [
+              "explicit.stat_2250533757"
+            ],
+            "choices": [],
+            "value": 30
+          },
+          {
+            "concept": "lightning_resistance",
+            "term": "電抗",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_lightning_resistance"
+            ],
+            "choices": [],
+            "value": 35
+          },
+          {
+            "concept": "intelligence",
+            "term": "智慧",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_intelligence"
+            ],
+            "choices": [],
+            "value": 50
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "phrase": "柴斧 120區域物理傷害 20全域物理傷害",
+      "result": {
+        "base": "柴斧",
+        "base_candidates": [
+          "柴斧"
+        ],
+        "conditions": [
+          {
+            "concept": "explicit_local_weapon_physical",
+            "term": "區域物理傷害",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_increased_local_weapon_physical",
+            "official_ids": [
+              "explicit.stat_1509134228"
+            ],
+            "choices": [],
+            "value": 120
+          },
+          {
+            "concept": "explicit_global_physical",
+            "term": "全域物理傷害",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_increased_global_physical",
+            "official_ids": [
+              "explicit.stat_1310194496"
+            ],
+            "choices": [],
+            "value": 20
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "phrase": "Twilight Regalia with 60 cold resistance and 35 strength",
+      "result": {
+        "base": "Twilight Regalia",
+        "base_candidates": [
+          "Twilight Regalia"
+        ],
+        "conditions": [
+          {
+            "concept": "cold_resistance",
+            "term": "cold resistance",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_cold_resistance"
+            ],
+            "choices": [],
+            "value": 60
+          },
+          {
+            "concept": "strength",
+            "term": "strength",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_strength"
+            ],
+            "choices": [],
+            "value": 35
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    }
+  ],
+  "bench_recipes": [
+    {
+      "recipe_tier": 1,
+      "range": [
+        -4,
+        -4
+      ],
+      "game": "POE1",
+      "target_version": "3.30",
+      "method": "bench",
+      "classes": [
+        "Rings",
+        "Amulets"
+      ],
+      "side": "Prefix",
+      "family": "IncreaseFlatManaCost",
+      "natural_default_weight": 0,
+      "references": [
+        "https://poedb.tw/tw/Crafting_Bench",
+        "https://poedb.tw/Crafting_Bench"
+      ],
+      "scope": "non_channelling",
+      "evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+    },
+    {
+      "recipe_tier": 2,
+      "range": [
+        -5,
+        -5
+      ],
+      "game": "POE1",
+      "target_version": "3.30",
+      "method": "bench",
+      "classes": [
+        "Rings",
+        "Amulets"
+      ],
+      "side": "Prefix",
+      "family": "IncreaseFlatManaCost",
+      "natural_default_weight": 0,
+      "references": [
+        "https://poedb.tw/tw/Crafting_Bench",
+        "https://poedb.tw/Crafting_Bench"
+      ],
+      "scope": "non_channelling",
+      "evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+    },
+    {
+      "recipe_tier": 3,
+      "range": [
+        -7,
+        -6
+      ],
+      "game": "POE1",
+      "target_version": "3.30",
+      "method": "bench",
+      "classes": [
+        "Rings",
+        "Amulets"
+      ],
+      "side": "Prefix",
+      "family": "IncreaseFlatManaCost",
+      "natural_default_weight": 0,
+      "references": [
+        "https://poedb.tw/tw/Crafting_Bench",
+        "https://poedb.tw/Crafting_Bench"
+      ],
+      "scope": "non_channelling",
+      "evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+    }
+  ],
+  "generic_ambiguity_preserved": true
+}
