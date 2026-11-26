@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 import re
 
+from equipment_scope import EquipmentScope
+
 KB = Path(__file__).resolve().parent.parent
 
 
@@ -25,7 +27,7 @@ GROUPED = re.compile(
     r"加權(?:總和|總分)|任一(?:項|條)|或者?|\b(?:weighted\s+sum|either)\b|"
     r"\bor\b(?!\s+(?:more|less)\b)", re.I
 )
-NEGATIVE_SCOPE = re.compile(r"不要|不含|不包含|不計入|排除|\b(?:exclude|excluding|without|not)\b", re.I)
+NEGATIVE_SCOPE = re.compile(r"不要|不需要|不含|不包含|不計入|排除|沒有|没有|不是|\b(?:exclude|excluding|without|not)\b", re.I)
 NEGATIVE_COMPARISONS = re.compile(r"\bnot\s+(?:less|greater|more)\s+than\b", re.I)
 GRANT_EN = re.compile(r"grants level # (.+)")
 GRANT_TW = re.compile(r"賦予等級 # 的 (.+)")
@@ -52,6 +54,7 @@ class CompositeMatcher:
     def __init__(self, database, realm):
         self.affixes = affixes.Matcher(database, realm)
         self.keys = possible_grants(self.affixes.db)
+        self.equipment = EquipmentScope(self.affixes.db, realm)
 
     def lookup_grant(self, phrase):
         text = aspects.normalized(phrase)
@@ -75,34 +78,57 @@ class CompositeMatcher:
         return None
 
     def match(self, phrase):
-        parts = SPLIT.split(phrase)
-        effects, residual, unhandled = [], [], []
+        plain = phrase.rstrip().removesuffix("。")
+        effects, supports, residual, unhandled = [], [], [], []
+        categories = {}
         if GROUPED.search(phrase):
             result = empty()
             unhandled.append({"text":phrase,"reason":"weighted_or_alternative_scope"})
         else:
-            for part in parts:
+            for part in SPLIT.split(plain):
                 text = part.strip()
                 if not text:
                     continue
                 if NEGATIVE_SCOPE.search(NEGATIVE_COMPARISONS.sub("", text)):
                     unhandled.append({"text":text,"reason":"exclusion_scope"})
                     continue
-                if (effect := self.lookup_grant(text)) is None:
-                    residual.append(text)
-                else:
+                category, text = self.equipment.split_category(text)
+                if category:
+                    categories[category["id"]] = category
+                if not text:
+                    continue
+                if (effect := self.lookup_grant(text)) is not None:
                     effects.append(effect)
+                elif (support := self.equipment.support(text)) is not None:
+                    supports.append(support)
+                else:
+                    residual.append(text)
+            consumed = bool(effects or supports or categories or unhandled)
             if residual:
-                cleaned = "、".join(residual) if effects or unhandled else phrase
+                cleaned = "、".join(residual) if consumed else plain
                 result = self.affixes.match(cleaned)
             else:
-                result = empty() if effects or unhandled else self.affixes.match(phrase)
+                result = empty() if consumed else self.affixes.match(plain)
         if unhandled:
             result["reasons"].append("加權、排除或選項條件需要確認作用範圍")
         if any(len(effect["official_ids"]) > 1 for effect in effects):
             result["reasons"].append("同一授予技能描述指向多個官方效果")
+        if any(len(support["source_candidates"]) > 1 for support in supports):
+            result["reasons"].append("請確認需要裝備內建輔助、灌注輔助或任一來源")
+        levels = defaultdict(set)
+        for support in supports:
+            if support["requested_level"] is not None:
+                for source in support["source_candidates"]:
+                    for stat_id in source["official_ids"]:
+                        levels[stat_id].add(support["requested_level"])
+        if any(len(requested)>1 for requested in levels.values()):
+            result["reasons"].append("同一輔助又指定不同等級，請確認")
+        if len(categories)>1 or (categories and result["base_candidates"]):
+            result["reasons"].append("裝備類別與指定基底的關係需核對")
         result["needs_confirmation"] = bool(result["reasons"])
+        result["item_categories"] = list(categories.values())
         result["granted_skills"] = effects
+        result["socketed_supports"] = supports
         result["unresolved_groups"] = unhandled
         return result
 

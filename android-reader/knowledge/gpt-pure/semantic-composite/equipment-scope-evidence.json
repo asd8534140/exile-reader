@@ -1,0 +1,431 @@
+{
+  "cases": 12,
+  "samples": {
+    "找自帶高階多重投射輔助、攻速21%以上、物理傷害210%以上的弓。": {
+      "base": null,
+      "base_candidates": [],
+      "conditions": [
+        {
+          "concept": "attack_speed",
+          "term": "攻速",
+          "operator": "min",
+          "unit": "percent",
+          "domain": "explicit_increased_attack_speed",
+          "official_ids": [
+            "explicit.stat_681332047"
+          ],
+          "choices": [],
+          "value": 21
+        }
+      ],
+      "intent": "search",
+      "source_conditions": [],
+      "leftover": "物理傷害210%以上",
+      "needs_confirmation": true,
+      "reasons": [
+        "有未辨識條件",
+        "請確認需要裝備內建輔助、灌注輔助或任一來源"
+      ],
+      "item_categories": [
+        {
+          "id": "weapon.bow",
+          "text": "弓"
+        }
+      ],
+      "granted_skills": [],
+      "socketed_supports": [
+        {
+          "kind": "item_support",
+          "term": "高階多重投射輔助",
+          "requested_level": null,
+          "level_operator": "present",
+          "source_candidates": [
+            {
+              "scope": "imbued",
+              "official_ids": [
+                "imbued.pseudo_built_in_support|3950169394"
+              ],
+              "catalog_level": 1
+            },
+            {
+              "scope": "socketed",
+              "official_ids": [
+                "explicit.indexable_support_1"
+              ],
+              "catalog_level": null
+            }
+          ]
+        }
+      ],
+      "unresolved_groups": []
+    },
+    "Socketed gems are supported by level 18 Faster Projectiles Support on a Bow": {
+      "base": null,
+      "base_candidates": [],
+      "conditions": [],
+      "intent": "search",
+      "source_conditions": [],
+      "leftover": "",
+      "needs_confirmation": false,
+      "reasons": [],
+      "item_categories": [
+        {
+          "id": "weapon.bow",
+          "text": "Bow"
+        }
+      ],
+      "granted_skills": [],
+      "socketed_supports": [
+        {
+          "kind": "item_support",
+          "term": "faster projectiles support",
+          "requested_level": 18,
+          "level_operator": "exact",
+          "source_candidates": [
+            {
+              "scope": "socketed",
+              "official_ids": [
+                "explicit.effect_1770376530",
+                "explicit.indexable_support_84"
+              ],
+              "catalog_level": null
+            }
+          ]
+        }
+      ],
+      "unresolved_groups": []
+    },
+    "imbued with Greater Volley Support on a Bow": {
+      "base": null,
+      "base_candidates": [],
+      "conditions": [],
+      "intent": "search",
+      "source_conditions": [],
+      "leftover": "",
+      "needs_confirmation": false,
+      "reasons": [],
+      "item_categories": [
+        {
+          "id": "weapon.bow",
+          "text": "Bow"
+        }
+      ],
+      "granted_skills": [],
+      "socketed_supports": [
+        {
+          "kind": "item_support",
+          "term": "greater volley support",
+          "requested_level": null,
+          "level_operator": "present",
+          "source_candidates": [
+            {
+              "scope": "imbued",
+              "official_ids": [
+                "imbued.pseudo_built_in_support|1088438448"
+              ],
+              "catalog_level": 1
+            }
+          ]
+        }
+      ],
+      "unresolved_groups": []
+    },
+    "自帶等級18的快速投射輔助、弓": {
+      "base": null,
+      "base_candidates": [],
+      "conditions": [],
+      "intent": "search",
+      "source_conditions": [],
+      "leftover": "",
+      "needs_confirmation": false,
+      "reasons": [],
+      "item_categories": [
+        {
+          "id": "weapon.bow",
+          "text": "弓"
+        }
+      ],
+      "granted_skills": [],
+      "socketed_supports": [
+        {
+          "kind": "item_support",
+          "term": "快速投射輔助",
+          "requested_level": 18,
+          "level_operator": "exact",
+          "source_candidates": [
+            {
+              "scope": "socketed",
+              "official_ids": [
+                "explicit.effect_1770376530",
+                "explicit.indexable_support_84"
+              ],
+              "catalog_level": null
+            }
+          ]
+        }
+      ],
+      "unresolved_groups": []
+    },
+    "不需要自帶高階齊射輔助、弓": {
+      "base": null,
+      "base_candidates": [],
+      "conditions": [],
+      "intent": "search",
+      "source_conditions": [],
+      "leftover": "",
+      "needs_confirmation": true,
+      "reasons": [
+        "加權、排除或選項條件需要確認作用範圍"
+      ],
+      "item_categories": [
+        {
+          "id": "weapon.bow",
+          "text": "弓"
+        }
+      ],
+      "granted_skills": [],
+      "socketed_supports": [],
+      "unresolved_groups": [
+        {
+          "text": "不需要自帶高階齊射輔助",
+          "reason": "exclusion_scope"
+        }
+      ]
+    },
+    "Helmet or Gloves, built-in Faster Projectiles Support": {
+      "base": null,
+      "base_candidates": [],
+      "conditions": [],
+      "intent": "search",
+      "source_conditions": [],
+      "leftover": "",
+      "needs_confirmation": true,
+      "reasons": [
+        "加權、排除或選項條件需要確認作用範圍"
+      ],
+      "item_categories": [],
+      "granted_skills": [],
+      "socketed_supports": [],
+      "unresolved_groups": [
+        {
+          "text": "Helmet or Gloves, built-in Faster Projectiles Support",
+          "reason": "weighted_or_alternative_scope"
+        }
+      ]
+    },
+    "自帶宇宙火箭輔助的弓": {
+      "base": null,
+      "base_candidates": [],
+      "conditions": [],
+      "intent": "search",
+      "source_conditions": [],
+      "leftover": "自帶宇宙火箭輔助",
+      "needs_confirmation": true,
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴"
+      ],
+      "item_categories": [
+        {
+          "id": "weapon.bow",
+          "text": "弓"
+        }
+      ],
+      "granted_skills": [],
+      "socketed_supports": [],
+      "unresolved_groups": []
+    },
+    "紫晶戒指 生命79以上。": {
+      "base": "紫晶戒指",
+      "base_candidates": [
+        "紫晶戒指"
+      ],
+      "conditions": [
+        {
+          "concept": "maximum_life",
+          "term": "生命",
+          "operator": "min",
+          "unit": "flat",
+          "domain": "total_on_item",
+          "official_ids": [
+            "pseudo.pseudo_total_life"
+          ],
+          "choices": [],
+          "value": 79
+        }
+      ],
+      "intent": "search",
+      "source_conditions": [],
+      "leftover": "",
+      "needs_confirmation": false,
+      "reasons": [],
+      "item_categories": [],
+      "granted_skills": [],
+      "socketed_supports": [],
+      "unresolved_groups": []
+    },
+    "弓、頭盔": {
+      "base": null,
+      "base_candidates": [],
+      "conditions": [],
+      "intent": "search",
+      "source_conditions": [],
+      "leftover": "",
+      "needs_confirmation": true,
+      "reasons": [
+        "裝備類別與指定基底的關係需核對"
+      ],
+      "item_categories": [
+        {
+          "id": "weapon.bow",
+          "text": "弓"
+        },
+        {
+          "id": "armour.helmet",
+          "text": "頭盔"
+        }
+      ],
+      "granted_skills": [],
+      "socketed_supports": [],
+      "unresolved_groups": []
+    },
+    "高階多重投射輔助": {
+      "base": null,
+      "base_candidates": [],
+      "conditions": [],
+      "intent": "search",
+      "source_conditions": [],
+      "leftover": "高階多重投射輔助",
+      "needs_confirmation": true,
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴"
+      ],
+      "item_categories": [],
+      "granted_skills": [],
+      "socketed_supports": [],
+      "unresolved_groups": []
+    },
+    "賦予等級1的冰風暴、自帶高階齊射輔助": {
+      "base": null,
+      "base_candidates": [],
+      "conditions": [],
+      "intent": "search",
+      "source_conditions": [],
+      "leftover": "",
+      "needs_confirmation": true,
+      "reasons": [
+        "請確認需要裝備內建輔助、灌注輔助或任一來源"
+      ],
+      "item_categories": [],
+      "granted_skills": [
+        {
+          "kind": "item_granted_skill",
+          "term": "冰風暴",
+          "official_ids": [
+            "explicit.effect_3952702255"
+          ],
+          "operator": "exact",
+          "skill_level": 1
+        }
+      ],
+      "socketed_supports": [
+        {
+          "kind": "item_support",
+          "term": "高階齊射輔助",
+          "requested_level": null,
+          "level_operator": "present",
+          "source_candidates": [
+            {
+              "scope": "imbued",
+              "official_ids": [
+                "imbued.pseudo_built_in_support|1088438448"
+              ],
+              "catalog_level": 1
+            },
+            {
+              "scope": "socketed",
+              "official_ids": [
+                "explicit.effect_2447178998",
+                "explicit.indexable_support_75"
+              ],
+              "catalog_level": null
+            }
+          ]
+        }
+      ],
+      "unresolved_groups": []
+    },
+    "built-in level 16 Faster Projectiles, built-in level 18 Faster Projectiles": {
+      "base": null,
+      "base_candidates": [],
+      "conditions": [],
+      "intent": "search",
+      "source_conditions": [],
+      "leftover": "",
+      "needs_confirmation": true,
+      "reasons": [
+        "同一輔助又指定不同等級，請確認"
+      ],
+      "item_categories": [],
+      "granted_skills": [],
+      "socketed_supports": [
+        {
+          "kind": "item_support",
+          "term": "faster projectiles",
+          "requested_level": 16,
+          "level_operator": "exact",
+          "source_candidates": [
+            {
+              "scope": "socketed",
+              "official_ids": [
+                "explicit.effect_1770376530",
+                "explicit.indexable_support_84"
+              ],
+              "catalog_level": null
+            }
+          ]
+        },
+        {
+          "kind": "item_support",
+          "term": "faster projectiles",
+          "requested_level": 18,
+          "level_operator": "exact",
+          "source_candidates": [
+            {
+              "scope": "socketed",
+              "official_ids": [
+                "explicit.effect_1770376530",
+                "explicit.indexable_support_84"
+              ],
+              "catalog_level": null
+            }
+          ]
+        }
+      ],
+      "unresolved_groups": []
+    }
+  },
+  "reverse": {
+    "stat_id": "explicit.indexable_support_1",
+    "wording": "插槽中的寶石被等級 # 的 高階多重投射 輔助",
+    "scope": "socketed",
+    "related_scopes": [
+      "imbued",
+      "socketed"
+    ]
+  },
+  "catalog_support_names": {
+    "tw": 198,
+    "en": 198
+  },
+  "existing_regression": {
+    "cases": 11,
+    "host_ms": {
+      "two_realms_cold_init": 135.32,
+      "runs": 220,
+      "warm_median": 0.28,
+      "warm_p95": 0.69
+    }
+  }
+}
