@@ -1,0 +1,27 @@
+{
+  "channelling": {
+    "wordings": {
+      "en": "Channelling Skills have +# to Total Mana Cost",
+      "tw": "+# 引導施放技能的總魔力消耗"
+    },
+    "stat_id": "crafted.stat_2421446548",
+    "craftable_values": [
+      -3,
+      -2,
+      -1
+    ]
+  },
+  "non_channelling": {
+    "wordings": {
+      "en": "Non-Channelling Skills have +# to Total Mana Cost",
+      "tw": "非引導施放技能 +# 總魔力消耗"
+    },
+    "stat_id": "crafted.stat_677564538",
+    "craftable_values": [
+      -7,
+      -6,
+      -5,
+      -4
+    ]
+  }
+}
