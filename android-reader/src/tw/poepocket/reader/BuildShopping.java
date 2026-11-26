@@ -27,6 +27,8 @@ final class BuildShopping {
     private static final Pattern RF_SOCKET=Pattern.compile("正火[放插]頭盔?|正火[放插]头盔?|正義之火[放插]頭盔?|rf in (the )?helmet");
     private static final Pattern NO_CONCENTRATED=Pattern.compile("(不要|排除|不帶|不带|沒有|没有|no|without)\\s*(集中(效應|效应)?(輔助|辅助)?|concentrated effect)");
     private static final Pattern OPEN_SUFFIX=Pattern.compile("(留|空)\\s*(至少\\s*)?[一1]\\s*(個|个)?\\s*(空)?後(綴)?|(留|空)\\s*(至少\\s*)?[一1]\\s*(个)?\\s*(空)?后(缀)?|\\b(one |1 )?open suffix\\b");
+    private static final Pattern NO_CORRUPT=Pattern.compile("(不要|排除|不帶|不带|沒有|没有|非|未|no|without)\\s*腐化(的)?|不腐化|uncorrupted|non-?corrupted");
+    private static final Pattern OTHER_SLOT=Pattern.compile("盾牌|盾|鞋子|鞋|靴|戒指|戒|手套|胸甲|衣服|腰帶|腰带|項鍊|项链|護符|护符|武器|弓|劍|剑|斧|錘|锤|杖|匕首|爪|箭袋");
     private static final Pattern TAIWAN=Pattern.compile("台服|臺服|台湾服|台灣服|\\btw\\b");
     private static final Pattern INTERNATIONAL=Pattern.compile("國際服|国际服|\\bintl\\b|international");
     private static final Pattern FILLER=Pattern.compile("我要|我想|想要|幫我|帮我|買|买|找|一下|的|幫忙|帮忙|酋長|酋长|\\b(i|want|to|buy|find|a|the|chieftain)\\b|[\\s，,。.!！?？]+");
@@ -46,7 +48,12 @@ final class BuildShopping {
         final List<Option> options;
         /** Text to show for clarification; empty when a preset can be confirmed as shown. */
         final String question;
-        Match(List<Option> options,String question) {this.options=Collections.unmodifiableList(options);this.question=question;}
+        /** Buttons for a question with no preset: {label, sentence to search instead}. Never sent without a click. */
+        final List<String[]> choices;
+        Match(List<Option> options,String question) {this(options,question,Collections.<String[]>emptyList());}
+        Match(List<Option> options,String question,List<String[]> choices) {
+            this.options=Collections.unmodifiableList(options);this.question=question;this.choices=Collections.unmodifiableList(choices);
+        }
     }
 
     private final JSONObject catalog;
@@ -89,11 +96,21 @@ final class BuildShopping {
     Match match(String sentence) throws JSONException {
         if (sentence==null) return null;
         String query=Normalizer.normalize(sentence,Normalizer.Form.NFKC).toLowerCase(Locale.ROOT);
-        if (!has(BUILD,query) || !has(HEAD,query)) return null;
+        if (!has(BUILD,query)) return null;
+        if (!has(HEAD,query)) {
+            // 「正火用的盾牌」「正火鞋 跑速30」「正火裝備」: the preset data only covers the helmet. Ask; never search the plain item as if it were a preset.
+            List<String[]> choices=new ArrayList<>();
+            boolean slot=has(OTHER_SLOT,query);
+            String plain=BUILD.matcher(query).replaceAll(" ").replaceAll("(用的|用來|用来|專用|专用|流派)"," ").replaceAll("\\s+"," ").trim();
+            if (slot && !plain.isEmpty()) choices.add(new String[]{"改用一般搜尋（拿掉「正火」，保留你其他條件）：「"+plain+"」",plain});
+            choices.add(new String[]{"查正火頭盔（過渡／火焰陷阱／正義之火三種方案）","正火頭"});
+            return new Match(new ArrayList<Option>(),slot?"正火導購目前只有「頭盔」的資料，這個部位還沒有。要怎麼做？":"正火裝備要查哪個部位／階段？目前有資料的是頭盔。",choices);
+        }
         boolean cheap=has(CHEAP,query), endgame=has(ENDGAME,query);
         boolean trap=has(FIRE_TRAP,query), rf=has(RF_SOCKET,query);
         boolean tw=has(TAIWAN,query), intl=has(INTERNATIONAL,query);
         boolean excludesConcentrated=has(NO_CONCENTRATED,query), openSuffix=has(OPEN_SUFFIX,query);
+        boolean uncorrupted=has(NO_CORRUPT,query);
         String realm=tw==intl?null:tw?"tw":"intl";
         boolean ambiguous=(cheap && endgame) || (trap && rf) || (cheap && (trap || rf));
         List<String> selected=ALL_PROFILES;
@@ -105,14 +122,18 @@ final class BuildShopping {
         }
 
         String extra=query;
-        for (Pattern term:new Pattern[]{RF_SOCKET,NO_CONCENTRATED,OPEN_SUFFIX,FIRE_TRAP,BUILD,HEAD,CHEAP,ENDGAME,TAIWAN,INTERNATIONAL,FILLER}) {
+        for (Pattern term:new Pattern[]{RF_SOCKET,NO_CONCENTRATED,NO_CORRUPT,OPEN_SUFFIX,FIRE_TRAP,BUILD,HEAD,CHEAP,ENDGAME,TAIWAN,INTERNATIONAL,FILLER}) {
             extra=term.matcher(extra).replaceAll("");
         }
         List<Option> options=new ArrayList<>();
         JSONArray profiles=catalog.getJSONArray("profiles");
         for (int i=0;i<profiles.length();i++) {
             JSONObject profile=profiles.getJSONObject(i);
-            if (selected.contains(profile.getString("id"))) options.add(option(profile,realm,excludesConcentrated,openSuffix));
+            if (selected.contains(profile.getString("id"))) {
+                Option built=option(profile,realm,excludesConcentrated,openSuffix);
+                if (uncorrupted) built.plan.corrupted=Boolean.FALSE;   // 「不要腐化」 applies to every preset
+                options.add(built);
+            }
         }
         String question=!extra.isEmpty()?"有條件需確認："+extra
             :tw && intl?"請選台服或國際服。"

@@ -738,6 +738,7 @@ final class ReaderView extends LinearLayout {
         addRow(content,label("「"+sentence+"」",14,MUTED,false));
         addRow(content,label("正義之火酋長 · 3.30 · 本機流派資料（下限只是起點，可以改）",12,MUTED,false));
         if (!match.question.isEmpty()) addRow(content,label(match.question,15,GOLD,true));
+        for (String[] choice:match.choices) addRow(content,action(choice[0],()->finder(choice[1])));
         for (BuildShopping.Option option:match.options) {
             LinearLayout box=new LinearLayout(getContext());
             box.setOrientation(VERTICAL);
@@ -798,6 +799,13 @@ final class ReaderView extends LinearLayout {
             // Ambiguous phrase (「三抗30」): ask, don't guess. The search waits for the answer.
             addRow(content,label(plan.question.text,15,GOLD,true));
             for (String[] option:plan.question.options) addRow(content,action(option[0],()->finder(option[1])));
+            learnedLink(self);
+            return;
+        }
+        String clash=TradeFinder.conflict(plan);
+        if (clash!=null) {
+            // contradictory conditions: nothing is searched until one of them is removed (✕ above)
+            addRow(content,label(clash,15,GOLD,true));
             learnedLink(self);
             return;
         }

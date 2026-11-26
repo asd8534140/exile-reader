@@ -40,6 +40,29 @@ public final class ExamRegressionCheck {
             if (e.has("build_options")) {
                 int n = build == null ? 0 : build.options.size();
                 if (n != e.getInt("build_options")) why.append(" build_options=").append(n);
+                if (build != null && e.has("build_corrupted"))
+                    for (BuildShopping.Option op : build.options) if (!java.util.Objects.equals(op.plan.corrupted, e.getBoolean("build_corrupted"))) why.append(" corrupted not applied to ").append(op.id);
+                if (build != null && e.has("build_choices")) {
+                    JSONArray w = e.getJSONArray("build_choices");
+                    for (int i = 0; i < w.length(); i++) {
+                        boolean found = false;
+                        for (String[] ch : build.choices) if (ch[1].equals(w.getString(i))) found = true;
+                        if (!found) why.append(" missing choice ").append(w.getString(i));
+                    }
+                }
+                if (build != null && e.has("build_fallback_conditions")) {   // the plain-search fallback keeps the player's own conditions
+                    String fb = null;
+                    for (String[] ch : build.choices) if (!ch[1].equals("正火頭")) fb = ch[1];
+                    TradeFinder.Plan fp = fb == null ? null : TradeFinder.parse(fb, items);
+                    JSONArray w = e.getJSONArray("build_fallback_conditions");
+                    for (int i = 0; i < w.length(); i++) {
+                        boolean found = false;
+                        if (fp != null) for (TradeFinder.Condition x : fp.conditions)
+                            if (x.id.equals(w.getJSONObject(i).getString("id")) && (!w.getJSONObject(i).has("min") || (x.min != null && x.min == w.getJSONObject(i).getInt("min")))) found = true;
+                        if (!found) why.append(" fallback lost ").append(w.getJSONObject(i).getString("id"));
+                    }
+                }
+                if (build != null && e.optBoolean("build_blocks_plain", false) && !build.options.isEmpty()) why.append(" should not offer presets");
             } else {
                 if (build != null) why.append(" routed to build-shopping");
                 TradeFinder.Plan p = TradeFinder.parse(s, items);
@@ -49,12 +72,19 @@ public final class ExamRegressionCheck {
                     if (e.has(k) && !same(e.get(k), got.get(k))) why.append(' ').append(k).append('=').append(got.get(k));
                 if (e.optBoolean("leftover_empty", false) && !p.leftover.isEmpty()) why.append(" leftover=").append(p.leftover);
                 if (e.has("leftover_contains") && !p.leftover.contains(e.getString("leftover_contains"))) why.append(" leftover=").append(p.leftover);
+                if (e.has("conflict") && e.getBoolean("conflict") != (TradeFinder.conflict(p) != null)) why.append(" conflict=").append(TradeFinder.conflict(p));
+                if (e.has("question") && e.getBoolean("question") != (p.question != null)) why.append(" question=").append(p.question != null);
+                if (e.has("suggest_contains")) {
+                    boolean found = false;
+                    for (String[] x : TradeFinder.suggestions(p.leftover, p.source)) if (x[0].contains(e.getString("suggest_contains"))) found = true;
+                    if (!found) why.append(" no suggestion ").append(e.getString("suggest_contains"));
+                }
                 if (e.has("needs_confirmation") && e.getBoolean("needs_confirmation") != got.getBoolean("needs_confirmation")) why.append(" needs_confirmation=").append(got.getBoolean("needs_confirmation"));
                 if (e.has("conditions")) {
                     Set<String> want = new HashSet<>(), have = new HashSet<>();
                     JSONArray w = e.getJSONArray("conditions");
-                    for (int i = 0; i < w.length(); i++) {JSONObject x = w.getJSONObject(i); want.add(x.getString("id") + "|" + (x.has("min") ? x.get("min") : "-") + "|" + (x.has("max") ? x.get("max") : "-") + "|" + x.optBoolean("not", false));}
-                    for (TradeFinder.Condition x : p.conditions) have.add(x.id + "|" + (x.min == null ? "-" : x.min) + "|" + (x.max == null ? "-" : x.max) + "|" + x.not);
+                    for (int i = 0; i < w.length(); i++) {JSONObject x = w.getJSONObject(i); want.add(x.getString("id") + "|" + (x.has("min") ? x.get("min") : "-") + "|" + (x.has("max") ? x.get("max") : "-") + "|" + x.optBoolean("not", false) + "|" + x.optBoolean("or", false));}
+                    for (TradeFinder.Condition x : p.conditions) have.add(x.id + "|" + (x.min == null ? "-" : x.min) + "|" + (x.max == null ? "-" : x.max) + "|" + x.not + "|" + (x.orGroup > 0));
                     if (!want.equals(have)) why.append(" conditions=").append(have);
                 }
             }

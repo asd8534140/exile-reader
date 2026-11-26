@@ -16,7 +16,7 @@ public final class ExamRunner {
         JSONObject o = new JSONObject();
         JSONArray conds = new JSONArray();
         for (TradeFinder.Condition c : p.conditions) {
-            JSONObject j = new JSONObject().put("id", c.id).put("label", TradeFinder.scrub(c.label)).put("not", c.not).put("describe", TradeFinder.scrub(c.describe()));
+            JSONObject j = new JSONObject().put("id", c.id).put("label", TradeFinder.scrub(c.label)).put("not", c.not).put("or_group", c.orGroup).put("describe", TradeFinder.scrub(c.describe()));
             j.put("min", c.min == null ? JSONObject.NULL : c.min).put("max", c.max == null ? JSONObject.NULL : c.max);
             conds.put(j);
         }
@@ -39,8 +39,14 @@ public final class ExamRunner {
             o.put("question", new JSONObject().put("text", TradeFinder.scrub(p.question.text)).put("options", opts));
         } else o.put("question", JSONObject.NULL);
         // the app does not send silently when something is unexplained or ambiguous
-        boolean confirm = !p.understood() || !p.leftover.isEmpty() || p.question != null || p.uncertain;
+        String clash = TradeFinder.conflict(p);
+        o.put("conflict", clash == null ? JSONObject.NULL : TradeFinder.scrub(clash));
+        JSONArray sug = new JSONArray();
+        for (String[] x : TradeFinder.suggestions(p.leftover, p.source)) sug.put(new JSONObject().put("label", x[0]).put("sentence", x[1]));
+        o.put("suggestions", sug);
+        boolean confirm = !p.understood() || !p.leftover.isEmpty() || p.question != null || p.uncertain || clash != null;
         o.put("needs_confirmation", confirm);
+        o.put("send_allowed", !confirm);
         if (p.understood() && !p.priceOnly()) o.put("request", TradeFinder.request(p, realm));
         return o;
     }
@@ -65,6 +71,17 @@ public final class ExamRunner {
                 try {build = shop.match(sentence);} catch (RuntimeException ignore) {}
                 if (build != null) {
                     r.put("route", "build-shopping").put("build_question", TradeFinder.scrub(build.question));
+                    JSONArray ch = new JSONArray();
+                    for (String[] c : build.choices) ch.put(new JSONObject().put("label", c[0]).put("sentence", c[1]));
+                    r.put("choices", ch).put("send_allowed", false);
+                    if (!build.choices.isEmpty() && build.options.isEmpty()) {
+                        String first = null;
+                        for (String[] c : build.choices) if (!c[1].equals("正火頭")) first = c[1];
+                        if (first != null) {
+                            TradeFinder.Plan fp = TradeFinder.parse(first, items);
+                            r.put("fallback_plan", plan(fp, fp.realm != null ? fp.realm : q.optString("realm", "tw")));
+                        }
+                    }
                     JSONArray opts = new JSONArray();
                     for (BuildShopping.Option op : build.options) {
                         String realm = op.plan.realm == null ? q.optString("realm", "tw") : op.plan.realm;

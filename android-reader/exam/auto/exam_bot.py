@@ -173,33 +173,12 @@ def summarize(answers):
     return rows, n_conf, n_left, n_err
 
 
-def main():
-    event_path = os.environ.get("GITHUB_EVENT_PATH")
-    comment, sender_type, comment_id = None, "User", None
-    if os.environ.get("EXAM_COMMENT_ID"):
-        comment_id = int(os.environ["EXAM_COMMENT_ID"])
-        comment = api("GET", f"/repos/{os.environ['GITHUB_REPOSITORY']}/issues/comments/{comment_id}")
-        if not comment["issue_url"].endswith(f"/issues/{ISSUE}"):
-            print("comment is not on the exam issue; ignored"); return
-    else:
-        ev = json.load(open(event_path))
-        if ev.get("action") != "created" or ev["issue"]["number"] != ISSUE:
-            print("not a new comment on the exam issue; ignored"); return
-        comment, sender_type, comment_id = ev["comment"], ev["sender"].get("type", ""), ev["comment"]["id"]
-    if not authorized(comment, sender_type):
-        print("commenter not authorized; ignored"); return
+def handle(comment, comment_id, data, index, dry):
+    """Process one comment (already authorized). Idempotent through index.json."""
     kind, rnd = classify(comment["body"])
     if kind is None:
-        print("not an exam / grading / ruling comment; ignored"); return
-
-    dry = os.environ.get("EXAM_DRY_RUN") == "1"
-    data = os.environ.get("EXAM_DATA_DIR", "exam-data")
-    if not dry:
-        checkout_data_branch(data)
-    else:
-        os.makedirs(data, exist_ok=True)
+        return False
     idx_path = os.path.join(data, "index.json")
-    index = json.load(open(idx_path)) if os.path.exists(idx_path) else {"rounds": {}, "comments": []}
     rdir = os.path.join(data, "rounds", f"round-{rnd}")
     os.makedirs(rdir, exist_ok=True)
     repo, url = os.environ["GITHUB_REPOSITORY"], comment["html_url"]
@@ -216,7 +195,7 @@ def main():
     if kind in ("grading", "ruling"):
         name = f"{'grading' if kind == 'grading' else 'ruling'}-{comment_id}.md"
         if comment_id in index["comments"]:
-            print("already archived"); return
+            print("already archived"); return False
         open(os.path.join(rdir, name), "w", encoding="utf-8").write(f"<!-- source: {url} -->\n{comment['body']}\n")
         fixes = extract_corrections(comment["body"], rnd) if kind == "grading" else []
         if fixes:
@@ -227,19 +206,27 @@ def main():
         if not dry:
             push(data, f"archive {kind} for round-{rnd} (comment {comment_id})")
         say(f"已存檔{'批改／訂正／裁決' if kind == 'grading' else '使用者裁決'}：`rounds/round-{rnd}/{name}`" + (f"＋`errors-{comment_id}.jsonl`（{len(fixes)} 題）" if fixes else "") + f"（資料分支 `{DATA_BRANCH}`）。不會執行任何指令；小克會在下一次處理時依此修正。")
-        return
+        return True
 
     try:
         questions = parse_exam(comment["body"], rnd)
     except Reject as e:
+        index["comments"].append(comment_id)
+        json.dump(index, open(idx_path, "w"), ensure_ascii=False, indent=1)
+        if not dry:
+            push(data, f"rejected malformed exam comment {comment_id}")
         say(f"考卷格式不符，**沒有執行**：{e}")
-        return
+        return True
     text = canonical(questions)
     digest = sha(text)
     verdict, msg = decide(index, rnd, comment_id, digest)
     if verdict != "run":
+        index["comments"].append(comment_id)
+        json.dump(index, open(idx_path, "w"), ensure_ascii=False, indent=1)
+        if not dry:
+            push(data, f"skipped {verdict} comment {comment_id}")
         say(f"{'略過（重複）' if verdict == 'duplicate' else '拒絕'}：{msg}")
-        return
+        return True
 
     qfile = os.path.join(rdir, "questions.jsonl")
     open(qfile, "w", encoding="utf-8").write(text)
@@ -266,6 +253,51 @@ def main():
     if len(body) > 60000:
         body = body[:55000] + "\n\n…（摘要過長已截斷，完整內容見連結）"
     say(body)
+    return True
+
+
+def main():
+    event_path = os.environ.get("GITHUB_EVENT_PATH")
+    repo = os.environ["GITHUB_REPOSITORY"]
+    dry = os.environ.get("EXAM_DRY_RUN") == "1"
+    targets = []
+    if os.environ.get("EXAM_COMMENT_ID"):
+        c = api("GET", f"/repos/{repo}/issues/comments/{int(os.environ['EXAM_COMMENT_ID'])}")
+        if not c["issue_url"].endswith(f"/issues/{ISSUE}"):
+            print("comment is not on the exam issue; ignored"); return
+        targets.append((c, "User"))
+    else:
+        ev = json.load(open(event_path))
+        if ev.get("action") != "created" or ev["issue"]["number"] != ISSUE:
+            print("not a new comment on the exam issue; ignored"); return
+        targets.append((ev["comment"], ev["sender"].get("type", "")))
+        # a run can be dropped by the concurrency queue: pick up any earlier unprocessed valid comment too (idempotent)
+        for page in range(1, 6):
+            batch = api("GET", f"/repos/{repo}/issues/{ISSUE}/comments?per_page=100&page={page}")
+            for c in batch:
+                if c["id"] != ev["comment"]["id"]:
+                    targets.append((c, "User"))
+            if len(batch) < 100:
+                break
+    data = os.environ.get("EXAM_DATA_DIR", "exam-data")
+    if not dry:
+        checkout_data_branch(data)
+    else:
+        os.makedirs(data, exist_ok=True)
+    idx_path = os.path.join(data, "index.json")
+    index = json.load(open(idx_path)) if os.path.exists(idx_path) else {"rounds": {}, "comments": []}
+    seen, queue = set(), []
+    for c, st in targets:
+        if c["id"] in seen or c["id"] in index["comments"]:
+            continue
+        seen.add(c["id"])
+        if authorized(c, st) and classify(c["body"])[0] is not None:
+            queue.append(c)
+    queue.sort(key=lambda c: c["id"])
+    if not queue:
+        print("nothing to do (not authorized / not an exam, grading or ruling comment / already processed)"); return
+    for c in queue:
+        handle(c, c["id"], data, index, dry)
 
 
 if __name__ == "__main__":

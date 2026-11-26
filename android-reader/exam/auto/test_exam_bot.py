@@ -76,5 +76,38 @@ class Gate(unittest.TestCase):
             self.assertEqual(len(b.parse_exam(exam(lines), "001")), 100)
 
 
+class Handle(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        self.d = tempfile.mkdtemp()
+        os.environ["GITHUB_REPOSITORY"] = "x/y"
+
+    def comment(self, body, cid):
+        return dict(OK, body=body, id=cid, html_url=f"https://x/{cid}")
+
+    def test_grading_archived_with_errors_and_idempotent(self):
+        idx = {"rounds": {}, "comments": []}
+        body = "**ChatGPT 老師｜round-001 最終裁決及完整訂正交接**\n結論\n```jsonl\n{\"id\":\"r001-010\",\"expected\":\"e\"}\n```"
+        self.assertTrue(b.handle(self.comment(body, 7), 7, self.d, idx, True))
+        names = sorted(os.listdir(os.path.join(self.d, "rounds", "round-001")))
+        self.assertEqual(names, ["errors-7.jsonl", "grading-7.md"])
+        self.assertIn(7, idx["comments"])
+
+    def test_malformed_exam_is_recorded_and_not_run(self):
+        idx = {"rounds": {}, "comments": []}
+        bad = "**ChatGPT 老師｜正式 round-005**\n沒有 jsonl 區塊"
+        self.assertTrue(b.handle(self.comment(bad, 9), 9, self.d, idx, True))
+        self.assertEqual(idx["rounds"], {})
+        self.assertIn(9, idx["comments"])
+        self.assertFalse(os.path.exists(os.path.join(self.d, "rounds", "round-005", "answers.jsonl")))
+
+    def test_duplicate_exam_skipped_without_running(self):
+        q = '{"id":"r006-001","sentence":"x"}'
+        digest = b.sha(b.canonical(b.parse_exam(exam([q], "**ChatGPT 老師｜x｜round-006**"), "006")))
+        idx = {"rounds": {"006": {"hash": digest, "comment_id": 1}}, "comments": [1]}
+        self.assertTrue(b.handle(self.comment(exam([q], "**ChatGPT 老師｜x｜round-006**"), 2), 2, self.d, idx, True))
+        self.assertFalse(os.path.exists(os.path.join(self.d, "rounds", "round-006", "answers.jsonl")))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

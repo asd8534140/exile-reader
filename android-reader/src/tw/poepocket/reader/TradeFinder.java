@@ -26,9 +26,11 @@ final class TradeFinder {
         Integer min, max;
         /** 「不要／沒有 X」: the listing must NOT have this stat (trade "not" group). */
         boolean not;
+        /** &gt;0: 「火抗或冰抗30」 — conditions sharing a group id are alternatives (trade "count" group, at least one). */
+        int orGroup;
         Condition(String id,String label) {this.id=id;this.label=label;}
         String describe() {
-            String label=prettyLabel(this.label);
+            String label=(orGroup>0?"其中之一：":"")+prettyLabel(this.label);
             if (not) return "排除 "+label;
             if (min!=null && max!=null) return label+" "+min+"～"+max;
             if (min!=null) return label+" ≥ "+min;
@@ -74,6 +76,17 @@ final class TradeFinder {
         boolean understood() {return unique!=null || baseName!=null || other!=null || category!=null || !conditions.isEmpty() || links!=null || rarity!=null || corrupted!=null || question!=null;}
         /** Only "how much is X": goes to the normal price screen. */
         boolean priceOnly() {return (unique!=null || other!=null) && category==null && conditions.isEmpty() && links==null && rarity==null && corrupted==null && question==null;}
+    }
+
+    /** Why the conditions cannot all hold (「生命70」＋「不要生命」, min above max), or null. Recomputed after every edit. */
+    static String conflict(Plan plan) {
+        for (Condition a:plan.conditions) {
+            if (!a.not && a.min!=null && a.max!=null && a.min>a.max)
+                return "「"+prettyLabel(a.label)+"」的下限（"+a.min+"）比上限（"+a.max+"）還大，不可能同時成立。請刪掉或改掉其中一個條件。";
+            if (a.not) for (Condition b:plan.conditions)
+                if (!b.not && (b.id.equals(a.id) || (NOT_TWIN.get(b.id)!=null && NOT_TWIN.get(b.id)[0].equals(a.id)))) return "「"+prettyLabel(a.label)+"」同時要有又不要，互相矛盾。請刪掉其中一個條件。";
+        }
+        return null;
     }
 
     static final class Item {
@@ -181,6 +194,7 @@ final class TradeFinder {
         {"weapon.dagger","匕首","匕首|dagger"},
         {"weapon.claw","爪","爪|claw"},
         {"weapon.sceptre","權杖","權杖|权杖|sceptre"},
+        {"weapon","武器","武器|weapon"},   // any weapon (trade category option "weapon"); checked by trade-verify
     };
 
     /** Rarity words → {trade option, label}. Longest words first within a row. */
@@ -318,9 +332,28 @@ final class TradeFinder {
     private static final Pattern LINKS=Pattern.compile("([3-6])\\s*(?:連|连|l(?![a-z])|link)|([三四五六])(?:連|连)");
 
     /** Glue words that mean nothing on their own; what is left after removing them is shown as 「沒看懂」. */
+    private static final Pattern WEAPON_ALONE=Pattern.compile("(?<![a-z])(?<![\\p{IsHan}&&[^求收找要有想的到買买]])(?:武器|weapon)(?![時时的傷伤攻擊击命效果增減减類类裝装])");
+    private static final Pattern VAGUE=Pattern.compile("好用|好的|不錯|不错|推薦|推荐|適合|适合|實用|实用|厲害|厉害|划算|划算|cp值|最強|最强");
     private static final String LEFTOVER_FILLER="(玩家自身|玩家本身|自身|自己的|本人|的話|詞綴|裝備|物品|東西|道具|私我|密我|有的|來交易|價格好談|價格好說|好談|好說|不要垃圾|收|求|的|要|有|以上|以下|以內|左右|超過|超过|至少|最少|大於|大于|達到|和|跟|與|与|及|且|還要|还要|而且|並且|还有|還有|一件|一個|一个|一條|一条|件|個|條|可以|最好|就好|給我|给我|一下|謝謝|谢谢|[/／+＋、，,。.!！~～:：=])";
 
     private static final Pattern LEFTOVER_FILLER_RE=Pattern.compile(LEFTOVER_FILLER+"|(?i)\\b(looking for|wtb|wts|need|want|please|thanks|thank you|thx|ty|anyone|have|any price|international server|gear|item|with|and|the|for|that|has|have|also)\\b|請問|有沒有|麻煩|謝謝|感謝|拜託|私我|密我|有的話|價格|好談|大佬|大神|新手|我想|想找|找一|要有|還要|而且|並且");
+    private static final Pattern OR_JOIN=Pattern.compile("\\s*(?:或者|或是|或|還是|还是|or)\\s*");
+    private static final Pattern CN_NUMBER=Pattern.compile("^\\s*(加|至少|最少|＋|\\+)?\\s*([零〇一二兩两三四五六七八九十百]{1,4})(?![零〇一二兩两三四五六七八九十百])");
+    private static final Pattern CONJ=Pattern.compile("\\s*(又|而且|並且|并且|且|同時|同时|但|但是)?\\s*");
+    /** 「七十」「二十三」「一百二十」「兩百」 → number, or -1. */
+    static int chineseNumber(String t) {
+        int total=0,current=0;
+        for (char c:t.toCharArray()) {
+            int d="零一二三四五六七八九".indexOf(c);
+            if (c=='〇') d=0; else if (c=='兩' || c=='两') d=2;
+            if (d>=0) {current=d;continue;}
+            if (c=='十') {total+=(current==0?1:current)*10;current=0;}
+            else if (c=='百') {total+=(current==0?1:current)*100;current=0;}
+            else return -1;
+        }
+        return total+current;
+    }
+    private static final Pattern RANGE=Pattern.compile("(?<![\\d.])(\\d{1,5})\\s*(?:到|至|~|～|－|-|–|—)\\s*(\\d{1,5})(?![\\d.])");
     private static final Pattern NUMBER=Pattern.compile("(\\d{1,5})\\s*(%|％)?\\s*(以上|以下|以內|以内|左右|上下|起|\\+|up|多)?");
 
     private static final String SIMP="头颈脚爱护伤击暴减药剂时间双发态异灵敌兽动风灾毁冻结烧抗盾魔围导织环诅术续链缘损坏乐骑宝连传级个数过无没复钱买见价请谢给变层绿红蓝气师圣龙网铁马鸟鱼门开关对当万与么后缀属强显为从仓库让现则邮点异们这还这样条号转状预带获杀击总计质产专业观检测处标随带响应闪电项剑触唤范额却阶机终极贯残兑钻针镜种类颗战斗视觉误验经积压";
@@ -553,11 +586,34 @@ final class TradeFinder {
         if (plan.unique==null) {
             for (String[] kind:CATEGORIES) {
                 String hit=null;
-                for (String word:kind[2].split("\\|")) if (compact.contains(fold(word))) {hit=fold(word);break;}
+                for (String word:kind[2].split("\\|")) {
+                    String w=fold(word);
+                    if (!compact.contains(w)) continue;
+                    // 「近戰武器」「持單手武器時」 qualify a stat; only a stand-alone 「武器」 names the item kind
+                    if (kind[0].equals("weapon") && !WEAPON_ALONE.matcher(plan.source).find()) continue;
+                    hit=w;break;
+                }
                 if (hit!=null) {plan.category=kind[0];plan.categoryLabel=kind[1];compact=compact.replaceFirst(Pattern.quote(hit),"");break;}
             }
         }
-        plan.leftover=compact.replaceAll(LEFTOVER_FILLER,"");
+        plan.leftover=compact.replaceAll(LEFTOVER_FILLER,"").replaceAll("^(又|而且|並且|并且)$","");
+        // the same number twice (「生命70 70」): say so and offer the de-duplicated sentence, never guess
+        if (plan.question==null && plan.leftover.matches("\\d{1,5}")) {
+            int dup=Integer.parseInt(plan.leftover);
+            for (Condition c:plan.conditions) if (!c.not && ((c.min!=null && c.min==dup) || (c.max!=null && c.max==dup))) {
+                int at=plan.source.lastIndexOf(plan.leftover);
+                if (at<0) break;
+                Question q=new Question("「"+dup+"」重複出現了：");
+                q.options.add(new String[]{"只要「"+c.describe()+"」（拿掉重複的 "+dup+"）",(plan.source.substring(0,at)+plan.source.substring(at+plan.leftover.length())).trim()});
+                plan.question=q;
+                break;
+            }
+        }
+        // 「好用」「推薦」: a wish with no condition in it — ask what is wanted instead of searching blindly
+        if (plan.question==null && plan.conditions.isEmpty() && plan.unique==null && plan.other==null) {
+            Matcher vague=VAGUE.matcher(plan.leftover);
+            if (vague.find()) plan.question=new Question("「"+vague.group()+"」太籠統，沒辦法直接搜尋。你想要哪些詞綴（生命？抗性？移速？），門檻大概多少，或預算多少？補充條件後再搜尋。");
+        }
         return plan;
     }
 
@@ -646,11 +702,12 @@ final class TradeFinder {
         List<SearchKnowledge.Cand> cands;   // several stats share this word (null = one)
         boolean fromLexicon;                // not a built-in word: may stand without a number
         int weight;                         // lexicon weight of the best meaning (100 curated, N votes, 3 official name)
+        int group;                          // 「火抗或冰抗30」: hits sharing a group are alternatives
         Hit(int start,int end,String[] stat) {this.start=start;this.end=end;this.stat=stat;}
     }
 
     private static final class Num {
-        final int start,end,value;final String bound;boolean used,pct;
+        final int start,end,value;final String bound;boolean used,pct;Integer rangeMax;
         Num(int start,int end,int value,String bound) {this.start=start;this.end=end;this.value=value;this.bound=bound;}
     }
 
@@ -782,11 +839,29 @@ final class TradeFinder {
         }
         text=blank.toString();
         List<Num> numbers=new ArrayList<>();
-        Matcher m=NUMBER.matcher(text);
+        // 「60到90」「60~90」: one number with an upper end (both ends kept; reversed pairs are not a range)
+        StringBuilder noRange=new StringBuilder(text);
+        Matcher rng=RANGE.matcher(text);
+        while (rng.find()) {
+            int lo=Integer.parseInt(rng.group(1)),hi=Integer.parseInt(rng.group(2));
+            if (lo>=hi) continue;
+            Num num=new Num(rng.start(),rng.end(),lo,null);num.rangeMax=hi;numbers.add(num);
+            for (int i=rng.start();i<rng.end();i++) noRange.setCharAt(i,' ');
+        }
+        Matcher m=NUMBER.matcher(noRange.toString());
         while (m.find()) {
             int e=m.end();
             while (e>m.start() && Character.isWhitespace(text.charAt(e-1))) e--;   // 「100 冰抗」 is not glued
             {Num num=new Num(m.start(),e,Integer.parseInt(m.group(1)),m.group(3));num.pct=m.group(2)!=null;numbers.add(num);}
+        }
+        numbers.sort((x,y)->x.start-y.start);
+        // 「火抗或冰抗30」: neighbouring stat words joined by 或 are alternatives sharing the number after the last one
+        int groups=0;
+        for (int i=0;i+1<hits.size();i++) {
+            Hit a=hits.get(i),b=hits.get(i+1);
+            if (a.end>b.start || !OR_JOIN.matcher(text.substring(a.end,b.start)).matches()) continue;
+            if (a.group==0) a.group=++groups;
+            b.group=a.group;
         }
         java.util.Map<Hit,Num> paired=new java.util.LinkedHashMap<>();
         // 1) numbers glued to a word win: 「80血」「混抗20」「總抗性40以上」. A number glued on both sides
@@ -811,6 +886,35 @@ final class TradeFinder {
             Num best=null;
             for (Num n:numbers) if (!n.used && n.end<=hit.start && text.substring(n.end,hit.start).trim().isEmpty()) best=n;
             if (best!=null) {best.used=true;paired.put(hit,best);}
+        }
+        // 4) a Chinese numeral right after a word still without a number: 「血七十」「紅球下限加一」 (a lone digit needs 加／至少)
+        for (Hit hit:hits) {
+            if (paired.containsKey(hit) || hit.group>0) continue;
+            Matcher cn=CN_NUMBER.matcher(text.substring(hit.end));
+            if (!cn.find()) continue;
+            String digits=cn.group(2);
+            boolean multi=digits.length()>1 || digits.contains("十") || digits.contains("百");
+            if (!multi && cn.group(1)==null) continue;
+            int value=chineseNumber(digits);
+            if (value<=0 || value>99999) continue;
+            Num num=new Num(hit.end+cn.start(2),hit.end+cn.end(2),value,null);
+            num.used=true;paired.put(hit,num);
+        }
+        // alternatives share the number of the last word of the group
+        for (Hit hit:hits) {
+            if (hit.group==0 || paired.containsKey(hit)) continue;
+            for (Hit other:hits) if (other.group==hit.group && paired.containsKey(other)) {paired.put(hit,paired.get(other));break;}
+        }
+        // 「生命70以上又低於50」: a second bound on the same stat (a bare 「50以下」 right after the first number)
+        java.util.Map<Hit,Num> second=new java.util.HashMap<>();
+        for (Hit hit:hits) {
+            Num first=paired.get(hit);
+            if (first==null || hit.group>0) continue;
+            for (Num n:numbers) {
+                if (n.used || n.start<first.end || n.bound==null || !(n.bound.equals("以上") || n.bound.equals("以下") || n.bound.equals("以內") || n.bound.equals("以内"))) continue;
+                if (CONJ.matcher(text.substring(first.end,n.start)).matches()) {n.used=true;second.put(hit,n);}
+                break;
+            }
         }
         StringBuilder out=new StringBuilder(text);
         for (Hit hit:hits) {
@@ -850,9 +954,21 @@ final class TradeFinder {
             }
             String[] percent=n.pct?PERCENT_TWIN.get(stat[0]):null;   // 「能量護盾60%」 is the % increase, not the flat total
             if (percent!=null) stat=new String[]{percent[0],percent[1],""};
-            plan.conditions.add(condition(stat,n.value,n.bound));
+            Condition made=condition(stat,n.value,n.bound);
+            if (n.rangeMax!=null) {made.min=n.value;made.max=n.rangeMax;}
+            Num more=second.get(hit);
+            if (more!=null) {
+                if (more.bound.equals("以上")) made.min=more.value; else made.max=more.value;
+                for (int i=more.start;i<more.end;i++) out.setCharAt(i,' ');
+            }
+            made.orGroup=hit.group;
+            plan.conditions.add(made);
             for (int i=Math.min(hit.start,n.start);i<Math.max(hit.end,n.end);i++) out.setCharAt(i,' ');
         }
+        // a group left with one member is no alternative at all
+        java.util.Map<Integer,Integer> size=new java.util.HashMap<>();
+        for (Condition c:plan.conditions) if (c.orGroup>0) size.merge(c.orGroup,1,Integer::sum);
+        for (Condition c:plan.conditions) if (c.orGroup>0 && size.get(c.orGroup)<2) c.orGroup=0;
         return out.toString();
     }
 
@@ -1060,7 +1176,7 @@ final class TradeFinder {
     private static synchronized java.util.Set<String> kindWords() {
         if (kindWords==null) {
             java.util.Set<String> out=new java.util.HashSet<>();
-            for (String[][] table:new String[][][]{RARITIES,CATEGORIES}) for (String[] row:table) for (String w:row[2].split("\\|")) out.add(fold(w.toLowerCase(Locale.ROOT)));
+            for (String[][] table:new String[][][]{RARITIES,CATEGORIES}) for (String[] row:table) if (!row[0].equals("weapon")) for (String w:row[2].split("\\|")) out.add(fold(w.toLowerCase(Locale.ROOT)));
             kindWords=out;
         }
         return kindWords;
@@ -1158,6 +1274,7 @@ final class TradeFinder {
             JSONArray notFilters=new JSONArray();
             for (Condition c:plan.conditions) {
                 if (c.not) {notFilters.put(new JSONObject().put("id",c.id).put("disabled",false));continue;}
+                if (c.orGroup>0 && !c.id.startsWith("armour.")) continue;   // sent in its own "count" group below
                 if (c.id.startsWith("armour.")) {
                     JSONObject range=new JSONObject();
                     if (c.min!=null) range.put("min",c.min);
@@ -1171,6 +1288,15 @@ final class TradeFinder {
                 filters.put(new JSONObject().put("id",c.id).put("value",value).put("disabled",false));
             }
             JSONArray groups=new JSONArray().put(new JSONObject().put("type","and").put("filters",filters));
+            java.util.Map<Integer,JSONArray> anyOf=new java.util.TreeMap<>();
+            for (Condition c:plan.conditions) {
+                if (c.not || c.orGroup==0 || c.id.startsWith("armour.")) continue;
+                JSONObject value=new JSONObject();
+                if (c.min!=null) value.put("min",c.min);
+                if (c.max!=null) value.put("max",c.max);
+                anyOf.computeIfAbsent(c.orGroup,k->new JSONArray()).put(new JSONObject().put("id",c.id).put("value",value).put("disabled",false));
+            }
+            for (JSONArray alternatives:anyOf.values()) groups.put(new JSONObject().put("type","count").put("filters",alternatives).put("value",new JSONObject().put("min",1)));
             if (notFilters.length()>0) groups.put(new JSONObject().put("type","not").put("filters",notFilters));
             query.put("stats",groups);
             if (plan.baseName!=null && plan.unique==null) query.put("type",intl?plan.baseRef:plan.baseName);

@@ -315,3 +315,18 @@ maximum power charges	explicit.stat_227523295	+# 最大暴擊球
 max power charge	explicit.stat_227523295	+# 最大暴擊球
 max power charges	explicit.stat_227523295	+# 最大暴擊球
 max power	explicit.stat_227523295	+# 最大暴擊球
+紅球下限	explicit.stat_3706959521	+# 最小耐力球
+紅球低標	explicit.stat_3706959521	+# 最小耐力球
+紅球下限值	explicit.stat_3706959521	+# 最小耐力球
+紅球上限	explicit.stat_1515657623	+# 最大耐力球
+紅球上限值	explicit.stat_1515657623	+# 最大耐力球
+綠球下限	explicit.stat_658456881	+# 最小狂怒球
+綠球低標	explicit.stat_658456881	+# 最小狂怒球
+綠球下限值	explicit.stat_658456881	+# 最小狂怒球
+綠球上限	explicit.stat_4078695	+# 最大狂怒球
+綠球上限值	explicit.stat_4078695	+# 最大狂怒球
+藍球下限	explicit.stat_1999711879	+# 最小暴擊球
+藍球低標	explicit.stat_1999711879	+# 最小暴擊球
+藍球下限值	explicit.stat_1999711879	+# 最小暴擊球
+藍球上限	explicit.stat_227523295	+# 最大暴擊球
+藍球上限值	explicit.stat_227523295	+# 最大暴擊球

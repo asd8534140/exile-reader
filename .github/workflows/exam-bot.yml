@@ -26,12 +26,12 @@ permissions:
   contents: write
   issues: write
 
-concurrency:
-  group: exam-bot
-  cancel-in-progress: false
-
 jobs:
   exam:
+    # job 層級：被 if 略過的事件（例如 push 登記）不會佔位或擠掉排隊中的留言；漏掉的留言由下一次執行補處理（exam_bot.py 會回掃）
+    concurrency:
+      group: exam-bot
+      cancel-in-progress: false
     # 廉價預篩（真正的驗證在 exam_bot.py 內再做一次）：只處理 #32 上、本人帳號、真人、以粗體標題開頭的新留言
     if: >-
       github.event_name == 'workflow_dispatch' ||

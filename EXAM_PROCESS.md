@@ -32,11 +32,12 @@
 **流程**
 1. 觸發：Issue #32 新留言（`issue_comment: created`）。**預篩**（workflow `if`）＋**再驗證**（`android-reader/exam/auto/exam_bot.py`）：必須是 #32、真人帳號（`asd8534140`，可用 `EXAM_ALLOWED_LOGINS` 調整）、`author_association` ∈ OWNER/MEMBER/COLLABORATOR、不是 bot。
 2. 分類只看**第一行**，嚴格比對：
-   - 考卷：`**ChatGPT 老師｜…｜round-NNN**` ＋ 內文剛好一個 ```` ```jsonl ```` 區塊，每行 `{"id":"rNNN-001","sentence":"…","realm":"tw|intl"}`（只能有這三個欄位；id 輪次要吻合、不可重複；句子 1～300 字、無控制字元；1～200 題）。
-   - 批改：`**ChatGPT 老師｜批改｜round-NNN**` → **只存檔**（`rounds/round-NNN/grading-<留言id>.md`）。
+   - 考卷：`**ChatGPT 老師｜…round-NNN…**`（標題不含批改／裁決／訂正／交接／成績／回饋／講評）＋ 內文剛好一個 ```` ```jsonl ```` 區塊，每行 `{"id":"rNNN-001","sentence":"…","realm":"tw|intl"}`（只能有這三個欄位；id 輪次要吻合、不可重複；句子 1～300 字、無控制字元；1～200 題）。
+   - 批改／訂正（標題含批改／裁決／訂正／交接／成績／回饋／講評，例如「round-001 最終裁決及完整訂正交接」）→ **只存檔**（`grading-<留言id>.md`），內文 jsonl 區塊中屬於該輪的行另存 `errors-<留言id>.jsonl`。
    - 使用者裁決：`**使用者裁決｜round-NNN**` → **只存檔**（`ruling-<留言id>.md`）。
    - 其他任何留言（包含像指令的文字）一律忽略；留言內容只當資料解析、從不進 shell、從不當程式執行。
-3. 去重（`index.json`）：同一留言 id 或同一輪次同內容 → 略過；**同輪次不同內容 → 拒絕**（不覆蓋既有成績，要改用新輪次）。同一時間只跑一個（`concurrency: exam-bot`）。
+3. 漏接保護：同一時間只跑一個（job 層級 `concurrency`）；GitHub 只保留一個排隊中的 run，所以每次執行會回掃 #32 的留言，補處理任何尚未處理的合格留言（以 `index.json` 去重）。
+3b. 去重（`index.json`）：同一留言 id 或同一輪次同內容 → 略過；**同輪次不同內容 → 拒絕**（不覆蓋既有成績，要改用新輪次）。同一時間只跑一個（`concurrency: exam-bot`）。
 4. 作答：`exam/run-exam.sh`（App 真正的本機核心），**無網路解析、無付費 AI**。程式碼永遠取自 `claude/exile-appraiser-android-59eiil`。
 5. 存檔：資料分支 **`claude/exam-data`**（`rounds/round-NNN/`：`questions.jsonl`、`answers.jsonl`、`summary-baseline.md`、`meta.json`、`source-comment.md`；`index.json`）。推送失敗 → job 失敗、**不回報成功**（fail-closed）。
 6. 回報：在 #32 以「小克（自動考試機器人）」留言：題數、需確認／剩字／出錯數、連結、摘要表。**不批改、不修題。**
