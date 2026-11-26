@@ -69,7 +69,7 @@ def checkpoint(every=60, force=False):
             subprocess.run(["git", "-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
                             "commit", "-qm", "Search training checkpoint (saved replies + usage log)"], cwd=root, check=False)
             for _ in range(3):
-                if subprocess.run(["git", "pull", "--rebase", "-q", "origin", "claude/exile-appraiser-android-59eiil"], cwd=root).returncode == 0 \
+                if subprocess.run(["git", "pull", "--rebase", "--autostash", "-q", "origin", "claude/exile-appraiser-android-59eiil"], cwd=root).returncode == 0 \
                         and subprocess.run(["git", "push", "-q", "origin", "HEAD:claude/exile-appraiser-android-59eiil"], cwd=root).returncode == 0:
                     break
     except Exception as e:   # a failed checkpoint must never lose the run
