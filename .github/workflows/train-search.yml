@@ -73,9 +73,9 @@ jobs:
           cd android-reader/tools/train
           python3 build_catalog.py
           case "$PHASE" in
-            aliases2) python3 -I gen_aliases.py --run --cap "${{ inputs.cap_usd }}" ${{ inputs.args }} ;;
-            specs)    python3 -I gen_specs.py --run --cap "${{ inputs.cap_usd }}" ${{ inputs.args }} ;;
-            verify)   python3 -I gen_specs.py --verify --run --cap "${{ inputs.cap_usd }}" ${{ inputs.args }} ;;
+            aliases2) python3 gen_aliases.py --run --cap "${{ inputs.cap_usd }}" ${{ inputs.args }} ;;
+            specs)    python3 gen_specs.py --run --cap "${{ inputs.cap_usd }}" ${{ inputs.args }} ;;
+            verify)   python3 gen_specs.py --verify --run --cap "${{ inputs.cap_usd }}" ${{ inputs.args }} ;;
           esac
       - name: Save results to the branch (no key in any file)
         if: always() && env.PHASE != 'check' && steps.key.outputs.found != ''

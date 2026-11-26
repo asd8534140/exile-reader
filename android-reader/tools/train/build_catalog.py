@@ -23,6 +23,8 @@ def main():
         if not o["zh"] or not o["en"]:
             continue
         pseudo = o["id"].startswith("pseudo.")
+        if pseudo and not o["id"].startswith("pseudo.pseudo_"):
+            continue   # lake / league-event pseudo ids are not gear stats
         if not pseudo and o["kind"] not in ("explicit", "implicit"):
             continue
         if not pseudo and (NOT_GEAR.search(o["en"]) or NOT_GEAR_ZH.search(o["zh"])):
