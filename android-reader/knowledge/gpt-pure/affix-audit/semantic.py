@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""Local reference for evidence-bearing affix search. Returns semantic values, not trade JSON."""
+import argparse
+import json
+from pathlib import Path
+import re
+import sqlite3
+from time import perf_counter
+import unicodedata
+
+HERE = Path(__file__).resolve().parent
+CONTRACT = json.loads((HERE / "concepts.json").read_text())
+LOWER = ("至少", "不低於", "不低于", "大於等於", "大于等于", ">=", "≥", "以上", "at least")
+UPPER = ("最多", "不超過", "不超过", "小於等於", "小于等于", "<=", "≤", "以下", "at most")
+COMPARATORS = (*LOWER, *UPPER, "等於", "等于", "=", "高於", "低於", ">", "<")
+COMPARE = re.compile("|".join(re.escape(x) for x in sorted(COMPARATORS,key=len,reverse=True)),re.I)
+NUMERIC = r"[0-9]+(?:\.[0-9]+)?"
+NUMBER = re.compile(r"(?<![A-Za-z0-9.])(?P<n>"+NUMERIC+r")(?![A-Za-z0-9.])"
+                    r"(?:\s*(?:~|至|到|–|-)\s*(?P<hi>"+NUMERIC+r")(?![A-Za-z0-9.]))?(?P<pct>\s*%)?")
+TIER = re.compile(r"(?<![A-Za-z0-9])t([1-9][0-9]?)(?![A-Za-z0-9])",re.I)
+
+
+def clean(text):
+    return unicodedata.normalize("NFKC",text).strip().casefold()
+
+
+def pattern(raw):
+    text=clean(raw)
+    return ((r"(?<![A-Za-z])" if text[0].isascii() and text[0].isalpha() else "")
+            +re.escape(text)
+            +(r"(?![A-Za-z])" if text[-1].isascii() and text[-1].isalpha() else ""))
+
+
+def is_gap(text):
+    return not text.strip(" +%").strip() or COMPARE.fullmatch(text.strip()) is not None
+
+
+def numeric(value):
+    return float(value) if "." in value else int(value)
+
+
+def overlaps(a,b):
+    return a[0]<b[1] and b[0]<a[1]
+
+
+class Matcher:
+    def __init__(self, database, realm):
+        self.realm=realm
+        self.db=sqlite3.connect(Path(database).resolve().as_uri()+"?mode=ro",uri=True)
+        self.db.row_factory=sqlite3.Row
+        self.by_key={x["key"]:x for x in CONTRACT["concepts"]}
+        self.labels={}
+        known={row[0] for row in self.db.execute("SELECT id FROM stats WHERE realm=?",(realm,))}
+        for concept in self.by_key.values():
+            assert set(concept.get("ids",()))<=known,concept["key"]
+        for row in self.db.execute("SELECT id,text FROM stat_wordings WHERE realm=?",(realm,)):
+            self.labels.setdefault(clean(row["text"]),set()).add(row["id"])
+        pairs={(clean(row["name"]),row["name"]) for row in self.db.execute(
+            "SELECT DISTINCT name FROM items WHERE realm=? AND kind='base'",(realm,))}
+        for row in self.db.execute("SELECT DISTINCT tw,en FROM paired_entities WHERE kind='base'"):
+            destination=row[realm]
+            pairs.add((clean(row["tw"]),destination))
+            pairs.add((clean(row["en"]),destination))
+        self.bases=list(pairs)
+        self.bases.sort(key=lambda row:(-len(row[0]),row[0]))
+        self.aliases={clean(alias):data for data in self.by_key.values() for alias in data["terms"]}
+        self.alias_pattern=re.compile("|".join(pattern(a) for a in sorted(self.aliases,key=lambda a:(-len(a),a))))
+
+    def describe(self,id,base_en=None):
+        words=[dict(row) for row in self.db.execute(
+            "SELECT realm,text FROM stat_wordings WHERE id=? ORDER BY realm,text",(id,))]
+        if not words:
+            return None
+        concepts=[row["key"] for row in self.by_key.values() if id in row.get("ids",())]
+        modifiers=[]
+        query="""SELECT source,id,affix_group,side,item_level,ranges,spawn_tags,spawn_weights
+                 FROM affix_pool WHERE verified_trade_ids LIKE ?
+                 AND EXISTS (SELECT 1 FROM json_each(affix_pool.verified_trade_ids) WHERE value=?)
+                 ORDER BY source,id"""
+        for row in self.db.execute(query,('%'+id+'%',id)):
+            data=dict(row)
+            for field in ("ranges","spawn_tags","spawn_weights"):
+                data[field]=json.loads(data[field])
+            # Pool evidence is separate from the official stat category and eligibility.
+            modifiers.append(data)
+        tiers=[]
+        if base_en:
+            tiers=[dict(row) for row in self.db.execute(
+                "SELECT * FROM natural_tier WHERE base_en=? AND id=? ORDER BY tier",(base_en,id,))]
+        local_terms=[dict(row) for row in self.db.execute(
+            "SELECT DISTINCT alias,locale,status,source FROM terms WHERE kind='stat' AND target=? ORDER BY alias",(id,))]
+        return {"stat_id":id,"official_wordings":words,"concepts":[self.by_key[key] for key in concepts],
+                "catalog_terms":local_terms,
+                "raw_pool_evidence":modifiers,"exact_base_tiers":tiers,
+                "base_tier_status":"matched" if tiers else "unverified"}
+
+    def exact(self,text):
+        ids=self.labels.get(clean(text),set())
+        return {"official_ids":sorted(ids),"needs_confirmation":len(ids)>1}
+
+    def _base_matches(self,text):
+        candidates=[]
+        for token,name in self.bases:
+            if token in text:
+                found=re.search(pattern(token),text)
+                if found:
+                    candidates.append((found.span(),name))
+        chosen=[]
+        for span,name in candidates:
+            if not any(overlaps(span,other[0]) for other in chosen):
+                chosen.append((span,name))
+            elif any(span==other[0] and name!=other[1] for other in chosen):
+                chosen.append((span,name))
+        return chosen
+
+    def match(self,input_text):
+        text=clean(input_text)
+        exact=self.exact(text)["official_ids"]
+        if exact:
+            choice={"concept":"official_wording","term":text,"operator":"present","unit":None,
+                    "domain":"official_exact","official_ids":exact,"choices":[]}
+            return {"base":None,"base_candidates":[],"conditions":[choice],"intent":"search",
+                    "source_conditions":[],"leftover":"","needs_confirmation":len(exact)>1,
+                    "reasons":["正式用語有多種官方來源，請選擇"] if len(exact)>1 else []}
+        used=[]
+        reasons=[]
+        bases=self._base_matches(text)
+        used.extend(span for span,_ in bases)
+        selected=list(dict.fromkeys(name for _,name in bases))
+        if len(selected)>1:
+            reasons.append("多個基底或多種基底版本")
+        matches=[m for m in self.alias_pattern.finditer(text)
+                 if not any(overlaps(m.span(),span) for span in used)]
+        conditions=[]
+        for m in matches:
+            row=self.aliases[m.group()]
+            conditions.append({"concept":row["key"],"term":m.group(),"operator":"present","unit":row["measure"],
+                               "domain":row["domain"],"official_ids":row.get("ids",[]),"choices":row.get("choices",[])})
+            if row.get("choices"):
+                reasons.append("請指定全抗是顯性詞、固定詞、每種至少或三抗合計")
+        used.extend(m.span() for m in matches)
+
+        for n in NUMBER.finditer(text):
+            if any(overlaps(n.span(),span) for span in used):
+                continue
+            nearby=[]
+            for i,m in enumerate(matches):
+                before=n.end()<=m.start()
+                if not before and n.start()<m.end():
+                    continue
+                a,b=(n.end(),m.start()) if before else (m.end(),n.start())
+                gap=text[a:b]
+                if len(gap)<=12 and is_gap(gap) and not any(overlaps((a,b),span) for span in used):
+                    # When the number is glued to the next stat, prefer that explicit placement.
+                    distance=len(gap.strip(" +%"))
+                    nearby.append((0 if COMPARE.search(gap) else 1,distance,b-a,not before,i,a,b))
+            if not nearby:
+                continue
+            _,_,_,after,i,a,b=min(nearby)
+            cond=conditions[i]
+            if cond["operator"]!="present":
+                reasons.append("同一詞綴有多個數值")
+                continue
+            mark=COMPARE.search(text[a:b])
+            tail_offset=n.end() if after else matches[i].end()
+            tail=COMPARE.match(text,tail_offset)
+            head=None
+            if not after:
+                # Phrases such as "最多 70生命" put the operator before the number.
+                for token in COMPARE.finditer(text[max(0,n.start()-14):n.start()]):
+                    offset=max(0,n.start()-14)
+                    if not text[offset+token.end():n.start()].strip() and not any(overlaps((offset+token.start(),offset+token.end()),span) for span in used):
+                        head=(token.group(),(offset+token.start(),offset+token.end()))
+            op=(mark or tail)
+            op_text=op.group() if op else head[0] if head else ""
+            operator={"=":"exact","等於":"exact","等于":"exact",">":"gt","<":"lt","高於":"gt","低於":"lt"}
+            cond["operator"]="max" if op_text in UPPER else operator.get(op_text,"min")
+            cond["value"]=numeric(n["n"])
+            if n["hi"]:
+                cond.update(operator="range",upper=numeric(n["hi"]))
+                if cond["upper"]<cond["value"]:
+                    reasons.append("數值範圍順序需確認")
+            if head: used.append(head[1])
+            if n["pct"] and cond["unit"]!="percent":
+                reasons.append("數字單位需要確認")
+            if cond["unit"] in ("charge","slot") and cond["value"]%1:
+                reasons.append("球數與空詞綴格數應是整數")
+            used.append((a,b))
+            used.append(n.span())
+            if tail: used.append(tail.span())
+
+        for t in TIER.finditer(text):
+            next_mod=[(m.start()-t.end(),i) for i,m in enumerate(matches)
+                      if 0<=m.start()-t.end()<=4 and is_gap(text[t.end():m.start()])]
+            if next_mod:
+                conditions[min(next_mod)[1]]["tier"]=int(t[1])
+                used.append(t.span())
+        for cond in conditions:
+            if cond["concept"] in ("open_suffix","open_prefix") and "一" in cond["term"] and cond["operator"]=="present":
+                cond.update(operator="min",value=1)
+
+        crafted=False
+        for phrase in sorted(CONTRACT["intent"]["craft"],key=len,reverse=True):
+            m=re.search(pattern(phrase),text)
+            if m and not any(overlaps(m.span(),span) for span in used):
+                crafted=True
+                used.append(m.span())
+        if crafted:
+            en_candidates=[]
+            if len(selected)==1:
+                if self.realm=="en":
+                    en_candidates=selected
+                else:
+                    en_candidates=[row[0] for row in self.db.execute(
+                        "SELECT en FROM paired_entities WHERE kind='base' AND tw=?",(selected[0],))]
+            for cond in conditions:
+                if "tier" not in cond:
+                    continue
+                if cond["concept"]=="maximum_life":
+                    row=self.by_key["explicit_flat_life"]
+                    cond.update(concept=row["key"],domain=row["domain"],official_ids=row["ids"])
+                cond["availability"]="unverified"
+                if len(en_candidates)==1 and len(cond["official_ids"])==1:
+                    rows=self.db.execute(
+                        """SELECT item_level,min,max,side FROM natural_tier
+                           WHERE base_en=? AND id=? AND tier=?""",
+                        (en_candidates[0],cond["official_ids"][0],cond["tier"])).fetchall()
+                    if rows:
+                        cond["availability"]="natural_pool_evidence"
+                        cond["tier_evidence"]=[dict(row) for row in rows]
+                if cond["availability"]=="unverified":
+                    reasons.append("指定基底的詞綴階級或來源待查")
+        sources=[]
+        for source,aliases in CONTRACT["intent"]["special"].items():
+            for term in aliases:
+                m=re.search(pattern(term),text)
+                if not m or any(overlaps(m.span(),span) for span in used):
+                    continue
+                sources.append({"source":source,"text":m.group(),"applies_to":"unresolved"})
+                used.append(m.span())
+                reasons.append("請確認特殊來源套用在哪一條詞綴")
+                break
+
+        rest=list(text)
+        for a,b in used:
+            rest[a:b]=" "*(b-a)
+        leftover=re.sub(r"(幫我找|帮我找|需要|找一下|請找|请找|想找|的|please find|find|with|and|、|[，,;；])"," ","".join(rest))
+        leftover=re.sub(r"\s+"," ",leftover).strip(" +")
+        if leftover:
+            reasons.append("有未辨識條件")
+        if not conditions and not selected:
+            reasons.append("未找到可靠的物品或詞綴")
+        return {"base":selected[0] if len(selected)==1 else None,"base_candidates":selected,
+                "conditions":conditions,"intent":"craft" if crafted else "search","source_conditions":sources,
+                "leftover":leftover,"needs_confirmation":bool(reasons),"reasons":list(dict.fromkeys(reasons))}
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("database",type=Path)
+    p.add_argument("text")
+    p.add_argument("--realm",choices=("tw","en"),default="tw")
+    p.add_argument("--mode",choices=("match","exact","describe"),default="match")
+    p.add_argument("--base-en")
+    a=p.parse_args()
+    start=perf_counter()
+    matcher=Matcher(a.database,a.realm)
+    loaded=perf_counter()
+    if a.mode=="describe":
+        result=matcher.describe(a.text,a.base_en)
+    else:
+        result=getattr(matcher,a.mode)(a.text)
+    print(json.dumps({"result":result,"ms":{"load":round((loaded-start)*1000,2),
+                       "lookup":round((perf_counter()-loaded)*1000,2)}},ensure_ascii=False,indent=2))
+
+
+if __name__=="__main__":
+    main()
