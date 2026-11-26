@@ -12,7 +12,7 @@ public final class SpriteManifestCheck {
         Path dir=Path.of(args[0]);
         SpriteManifest m=SpriteManifest.parse(new String(Files.readAllBytes(dir.resolve("manifest.json")),java.nio.charset.StandardCharsets.UTF_8));
         check(m.tile==192 && m.anchorX==96 && m.anchorY==180,"tile 192, anchor 96,180");
-        check(m.actions.size()==29,"29 actions: "+m.actions.size());
+        check(m.actions.size()==30,"30 actions: "+m.actions.size());
         for (String id:new String[]{"idle","think","happy","drag","land","error","wave","reading","sleep","sleep_enter","wake","tea","look_around","yawn","stretch"})
             check(m.actions.containsKey(id),"has "+id);
         long pageBytes=0;
@@ -45,10 +45,9 @@ public final class SpriteManifestCheck {
         check(total<6L*1024*1024,"atlas files under 6 MiB: "+total);
         SpriteManifest.Action idle=m.actions.get("idle");
         check(SpriteManifest.untilNext(idle,0)==idle.frames.get(0).ms,"untilNext at 0");
-        SpriteManifest.Action jelly=m.actions.get("jelly_bounce");
-        check(jelly!=null && SpriteManifest.prefixDuration(jelly,13)==1083
-            && SpriteManifest.frameAt(jelly,1082)==12,"single tap includes the first complete jump and landing");
-        check(!m.actions.containsKey("walk") && !m.actions.containsKey("run"),"no walking or running assets");
+        SpriteManifest.Action q=m.actions.get("jelly_bounce"), walk=m.actions.get("walk_in_place");
+        check(q!=null && q.frames.size()==48 && q.totalMs==4000,"the tap uses the complete 48-frame Q bounce");
+        check(walk!=null && walk.frames.size()==24 && walk.totalMs==1920,"new walk cycle retains its frame timing");
         if (failures>0) {System.out.println(failures+" failure(s)");System.exit(1);}
         System.out.println("SpriteManifestCheck OK: "+m.actions.size()+" actions, "+files.size()+" pages, "+(total/1024)+" KiB");
     }

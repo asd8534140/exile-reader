@@ -319,6 +319,7 @@ public final class OverlayService extends Service {
         petBubble=new PetBubble(windowContext,manager);
         macro=new TapMacro(windowContext,manager,this::aiQuick,hidden->{
             if (root==null) return;
+            if (hidden) cancelPetInteraction();
             root.setAlpha(hidden?0f:1f);
             if (hidden) layout.flags|=WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
             else layout.flags&=~WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
@@ -328,14 +329,14 @@ public final class OverlayService extends Service {
         applyPetSettings();
         companion=new PetCompanion(this,new PetCompanion.Host() {
             @Override public boolean canSpeak() {
-                return petShowing() && petBubble!=null && !petBubble.showing() && !busy && root.getVisibility()==View.VISIBLE;
+                return petShowing() && petQuickMenu==null && !petView.playingClip() && petBubble!=null && !petBubble.showing() && !busy && root.getVisibility()==View.VISIBLE;
             }
             @Override public void show(String title,String detail,long millis) {
                 if (petShowing() && petBubble!=null) {petView.setPose(PetView.Pose.HAPPY,1400);petBubble.show(title,detail,millis);}
             }
         },petSettings);
         companion.start();
-        ui.postDelayed(()->petSay("水水，我在這","點我回到剛剛的頁面 · ︿ 開選單 · 長按進階 · 可拖曳",4500),700);
+        ui.postDelayed(()->petSay("水水，我在這","點我 Q 彈開選單 · 長按進階 · 可拖曳",4500),700);
         lastScreen=fullScreen();
         lastRotation=rotation();
         displays.registerDisplayListener(displayListener,ui);
@@ -368,6 +369,7 @@ public final class OverlayService extends Service {
         Rect next=fullScreen();
         int rotation=rotation();
         if (!next.equals(lastScreen) || rotation!=lastRotation) {
+            cancelPetInteraction();
             lastScreen=next;
             lastRotation=rotation;
             previousRegion=null;
@@ -394,6 +396,7 @@ public final class OverlayService extends Service {
             reader.showCaptureStatus("已取消，可再次點「框選」。");
         },this::readSelection);
         try {
+            cancelPetInteraction();
             root.setVisibility(View.INVISIBLE);
             manager.addView(frame, fullscreenWindow("遊戲內透明框選"));
             selection=frame;
@@ -431,11 +434,13 @@ public final class OverlayService extends Service {
         captureFrame(region);
     }
 
-    private void takeSnapshot() {
+    private void takeSnapshot() {takeSnapshot(false);}
+
+    private void takeSnapshot(boolean localOnly) {
         if (busy) return;
         captureStarted=android.os.SystemClock.elapsedRealtime();
         reader.endInput();
-        if (CaptureOptions.projection(this)) {captureFrame(null);return;}
+        if (CaptureOptions.projection(this)) {captureFrame(null,localOnly);return;}
         if (!ScreenshotService.available()) {
             captureFailed("無障礙截圖未就緒。請在首頁「截圖設定」啟用，或自行選擇備用分享。");
             return;
@@ -443,6 +448,7 @@ public final class OverlayService extends Service {
         busy=true;
         int request=++snapshotRequest;
         if (petBubble!=null) petBubble.hide();
+        cancelPetInteraction();
         root.setVisibility(View.INVISIBLE);
         ui.postDelayed(()->{
             if (destroying || request!=snapshotRequest) return;
@@ -461,7 +467,7 @@ public final class OverlayService extends Service {
                 }
                 if (frame==null) {captureFailed(error);return;}
                 root.setVisibility(View.VISIBLE);
-                if (stashGridNext) {stashGridNext=false;stashGridSnapshot(frame);} else if (stashNext) {stashNext=false;stashSnapshot(frame);} else if (new ClaudeKey(this).enabled()) aiSnapshot(frame); else acceptSnapshot(frame);
+                if (stashGridNext) {stashGridNext=false;stashGridSnapshot(frame);} else if (stashNext) {stashNext=false;stashSnapshot(frame);} else if (!localOnly && new ClaudeKey(this).enabled()) aiSnapshot(frame); else acceptSnapshot(frame);
             });
         },180);
         ui.postDelayed(()->{
@@ -471,7 +477,9 @@ public final class OverlayService extends Service {
         },4500);
     }
 
-    private void captureFrame(Rect region) {
+    private void captureFrame(Rect region) {captureFrame(region,false);}
+
+    private void captureFrame(Rect region,boolean localOnly) {
         if (!captureActive()) {reader.showCaptureStatus(unavailable);return;}
         if (busy) return;
         Rect screen=fullScreen();
@@ -479,6 +487,7 @@ public final class OverlayService extends Service {
         CaptureSession session=capture;
         busy=true;
         if (petBubble!=null) petBubble.hide();
+        cancelPetInteraction();
         root.setVisibility(View.INVISIBLE);
         // Let both overlay layers leave the compositor before attaching a fresh frame surface.
         ui.postDelayed(()->{
@@ -499,7 +508,7 @@ public final class OverlayService extends Service {
                     return;
                 }
                 if (region==null) {
-                    if (stashGridNext) {stashGridNext=false;stashGridSnapshot(crop);} else if (stashNext) {stashNext=false;stashSnapshot(crop);} else if (new ClaudeKey(this).enabled()) aiSnapshot(crop); else acceptSnapshot(crop);
+                    if (stashGridNext) {stashGridNext=false;stashGridSnapshot(crop);} else if (stashNext) {stashNext=false;stashSnapshot(crop);} else if (!localOnly && new ClaudeKey(this).enabled()) aiSnapshot(crop); else acceptSnapshot(crop);
                 } else {
                     captureMillis=android.os.SystemClock.elapsedRealtime()-captureStarted;
                     recognize(crop,0,null,"");
@@ -567,7 +576,7 @@ public final class OverlayService extends Service {
             return true;
         }
         // With the pet, the panel opens only when the result is ready; the pet "thinks" meanwhile.
-        if (petShowing()) petView.setPose(PetView.Pose.THINK,0);
+        if (petShowing()) petView.setPose(PetView.Pose.SEARCHING,0);
         else if (!expanded) expand(true);
         reader.showAiStatus("截圖中…");
         busySince=android.os.SystemClock.elapsedRealtime();
@@ -668,7 +677,7 @@ public final class OverlayService extends Service {
         }
         if (expanded) expand(false);
         stashNext=true;
-        if (petShowing()) petView.setPose(PetView.Pose.THINK,0);
+        if (petShowing()) petView.setPose(PetView.Pose.SEARCHING,0);
         busySince=android.os.SystemClock.elapsedRealtime();
         // Give the panel a moment to collapse so the stash is visible in the screenshot.
         ui.postDelayed(()->{if (!destroying) takeSnapshot();},250);
@@ -722,7 +731,7 @@ public final class OverlayService extends Service {
         if (expanded) expand(false);
         stashGridNext=true;
         if (stashGrid!=null) stashGrid.hideForCapture();
-        if (petShowing()) petView.setPose(PetView.Pose.THINK,0);
+        if (petShowing()) petView.setPose(PetView.Pose.SEARCHING,0);
         busySince=android.os.SystemClock.elapsedRealtime();
         ui.postDelayed(()->{if (!destroying) takeSnapshot();},250);
     }
@@ -783,6 +792,7 @@ public final class OverlayService extends Service {
         SnapshotOverlay viewer=new SnapshotOverlay(root.getContext(),lastSnapshot,snapshotRegion,
             this::hideSnapshot,this::stopSharing,this::readSnapshot,null);
         try {
+            cancelPetInteraction();
             root.setVisibility(View.INVISIBLE);
             manager.addView(viewer,fullscreenWindow("擷取畫面預覽"));
             preview=viewer;
@@ -807,6 +817,7 @@ public final class OverlayService extends Service {
         String language=CaptureOptions.language(this)+":"+CaptureOptions.paddle(this);
         if (cachedRecognition!=null && region.equals(cachedRegion) && language.equals(cachedLanguage)) {
             hideSnapshot();
+            if (!expanded) expand(true);
             reader.showRecognized(cachedRecognition,"重用同張圖與框選，未重跑 OCR。");
             return;
         }
@@ -816,6 +827,7 @@ public final class OverlayService extends Service {
         if (crop==frame) crop=frame.copy(Bitmap.Config.ARGB_8888,false);
         if (crop==null) {reader.showCaptureStatus("無法複製框選範圍。");return;}
         hideSnapshot();
+        if (!expanded) expand(true);
         recognize(crop,android.os.SystemClock.elapsedRealtime()-cropStarted,new Rect(region),language);
     }
 
@@ -895,7 +907,7 @@ public final class OverlayService extends Service {
     }
 
     private void expand(boolean next) {
-        ui.removeCallbacks(openPetPage);
+        cancelPetInteraction();
         if (petMode && next!=expanded && !maximized) {
             // The pet and the panel each keep their own place on screen.
             if (next) {petX=layout.x;petY=layout.y;layout.x=panelX;layout.y=panelY;}
@@ -1004,6 +1016,7 @@ public final class OverlayService extends Service {
 
     @Override public void onConfigurationChanged(Configuration config) {
         super.onConfigurationChanged(config);
+        cancelPetInteraction();
         queueDisplayUpdate();
     }
 
@@ -1022,12 +1035,7 @@ public final class OverlayService extends Service {
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         petView=new PetView(context);
         petView.setOnTouchListener(new PetTouch());
-        petView.setOnClickListener(view->{
-            ui.removeCallbacks(openPetPage);
-            long animation=petView.bounceOnTap();
-            if (animation>0) ui.postDelayed(openPetPage,animation);
-            else openPetPage.run();
-        });
+        petView.setOnClickListener(view->onPetClick());
         box.addView(petView,new LinearLayout.LayoutParams(dp(57),dp(68)));
         petTools=new LinearLayout(context);
         petTools.setOrientation(LinearLayout.HORIZONTAL);
@@ -1075,6 +1083,8 @@ public final class OverlayService extends Service {
         }
         petTools.setVisibility(petSettings.toolbar()?View.VISIBLE:View.GONE);
         petView.setMaid(petSettings.maid());
+        petView.configureRotation(petSettings.autoMotion(),petSettings.motionSeconds());
+        if (!petMode) closePetQuickMenu();
         loadCustomPet();
         if (!petMode && petBubble!=null) petBubble.hide();
         bubble.setVisibility(!expanded&&!petMode?View.VISIBLE:View.GONE);
@@ -1126,7 +1136,7 @@ public final class OverlayService extends Service {
     }
 
     private void showPetMenu() {
-        ui.removeCallbacks(openPetPage);
+        cancelPetInteraction();
         if (petView==null) return;
         petSay("水水，要查什麼？","選一個功能",4000);
         android.widget.PopupMenu menu=new android.widget.PopupMenu(root.getContext(),petView);
@@ -1165,19 +1175,69 @@ public final class OverlayService extends Service {
         },400);
     }
 
-    private final Runnable openPetPage=()->{
-        if (!petShowing() || !petView.isShown() || destroying) return;
-        if (petSettings.toolbar()) expand(true); else showPetMenu();
-    };
+    private PetQuickMenu petQuickMenu;
 
-    /** Tap = resume the current page, long press = advanced menu, drag = move. The toolbar retains the feature menu. */
+    private void onPetClick() {
+        if (petQuickMenu!=null) {closePetQuickMenu();return;}
+        if (petView.playingClip() || busy) return;
+        if (petBubble!=null) petBubble.hide();
+        if (!petView.playClip("jelly_bounce",this::openPetQuickMenu)) openPetQuickMenu();
+    }
+
+    private void openPetQuickMenu() {
+        if (!petShowing() || !petView.isShown() || destroying || busy || petQuickMenu!=null) return;
+        PetQuickMenu menu=new PetQuickMenu(root.getContext(),manager,this::selectPetAction);
+        if (menu.show(petView,usableArea())) {
+            petQuickMenu=menu;
+            petView.setMenuOpen(true);
+        } else {
+            menu.close();
+            petSay("選單暫時無法顯示","可再點一次試試",2500);
+        }
+    }
+
+    private void closePetQuickMenu() {
+        if (petQuickMenu==null) return;
+        PetQuickMenu menu=petQuickMenu;
+        petQuickMenu=null;
+        menu.close();
+        if (petView!=null) petView.setMenuOpen(false);
+    }
+
+    private void cancelPetInteraction() {
+        closePetQuickMenu();
+        if (petView!=null) petView.cancelClip();
+    }
+
+    private void selectPetAction(String command) {
+        closePetQuickMenu();
+        switch (command) {
+            case "reader": expand(true); break;
+            case "price":
+                reader.showAiStatus("正在擷取畫面供本機框選…");
+                takeSnapshot(true);
+                break;
+            case "income": expand(true);reader.openIncome();break;
+            case "reminders": openPetSettings("reminders");break;
+            case "motions": openPetSettings("motions");break;
+            case "settings": openPetSettings("");break;
+            default: break;
+        }
+    }
+
+    private void openPetSettings(String section) {
+        Intent intent=new Intent(this,PetSettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent.putExtra(PetSettingsActivity.EXTRA_SECTION,section));
+    }
+
+    /** Long press = advanced menu. Drag never opens the quick menu. */
     private final class PetTouch implements View.OnTouchListener {
         private float startX,startY;
         private int fromX,fromY;
         private boolean moved,longPressed;
         private final Runnable longPress=()->{
             longPressed=true;
-            ui.removeCallbacks(openPetPage);
+            cancelPetInteraction();
             if (petView!=null) {
                 petView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
                 TapMacro.advancedMenu(root.getContext(),petView);
@@ -1195,7 +1255,7 @@ public final class OverlayService extends Service {
                     float dx=event.getRawX()-startX, dy=event.getRawY()-startY;
                     if (!moved && Math.hypot(dx,dy)>ViewConfiguration.get(view.getContext()).getScaledTouchSlop()) {
                         moved=true;
-                        ui.removeCallbacks(openPetPage);
+                        cancelPetInteraction();
                         ui.removeCallbacks(longPress);
                         petView.setPose(PetView.Pose.DRAG,0);
                     }
@@ -1293,6 +1353,7 @@ public final class OverlayService extends Service {
 
     @Override public void onDestroy() {
         destroying=true;
+        cancelPetInteraction();
         if (companion!=null) companion.stop();
         running=false;
         ItemText.unlisten(itemListener);

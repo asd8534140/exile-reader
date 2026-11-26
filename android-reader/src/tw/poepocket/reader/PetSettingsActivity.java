@@ -15,6 +15,7 @@ import android.widget.TextView;
 
 /** 桌寵設定: look (Claude pet / original dot / own picture), size, opacity, toolbar, bubble. */
 public final class PetSettingsActivity extends Activity {
+    static final String EXTRA_SECTION="desk_pet_section";
     private static final int PICK=771;
     private static final long MAX_BYTES=8L*1024*1024;
     private PetSettings settings;
@@ -36,11 +37,12 @@ public final class PetSettingsActivity extends Activity {
         setContentView(scroll);
 
         form.addView(label("桌寵設定",23,ReaderView.GOLD));
-        form.addView(label("浮窗收起來時，畫面上會是 Claude 小桌寵：點一下開功能選單，長按是原本的進階選單（模型、AI 設定），拖曳可移動，放開會貼到左右邊。",14,ReaderView.INK));
+        form.addView(label("浮窗收起來時，畫面上會是 Claude 小桌寵：點一下 Q 彈後開頭頂選單，長按開進階選單，拖曳可移動，放開會貼到左右邊。",14,ReaderView.INK));
 
         preview=new PetView(this);
         preview.setSprite(PetSprite.open(getAssets(),preview::postInvalidate));
-        preview.setOnClickListener(view->preview.bounceOnTap());
+        preview.configureRotation(false,PetMotion.DEFAULT_SECONDS);
+        preview.setOnClickListener(view->preview.playClip("jelly_bounce",null));
         LinearLayout previewRow=new LinearLayout(this);
         previewRow.setGravity(android.view.Gravity.CENTER);
         previewRow.setBackground(roundedLight());
@@ -51,8 +53,29 @@ public final class PetSettingsActivity extends Activity {
         Button bounce=new Button(this);
         bounce.setAllCaps(false);
         bounce.setText("試播 Q 彈");
-        bounce.setOnClickListener(view->preview.bounceOnTap());
+        bounce.setOnClickListener(view->preview.playClip("jelly_bounce",null));
         form.addView(bounce);
+        Button allMotions=new Button(this);
+        allMotions.setText("全部動作預覽");
+        allMotions.setOnClickListener(view->PetMotionPreview.show(this));
+        form.addView(allMotions);
+        CheckBox autoMotion=check("自動輪換動作",settings.autoMotion());
+        form.addView(autoMotion);
+        TextView motionLabel=label("約每 "+settings.motionSeconds()+" 秒換個動作",14,ReaderView.INK);
+        form.addView(motionLabel);
+        SeekBar motionSeconds=new SeekBar(this);
+        motionSeconds.setMax(PetMotion.MAX_SECONDS-PetMotion.MIN_SECONDS);
+        motionSeconds.setProgress(settings.motionSeconds()-PetMotion.MIN_SECONDS);
+        motionSeconds.setEnabled(autoMotion.isChecked());
+        autoMotion.setOnCheckedChangeListener((view,checked)->motionSeconds.setEnabled(checked));
+        motionSeconds.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar bar,int value,boolean fromUser) {
+                motionLabel.setText("約每 "+(value+PetMotion.MIN_SECONDS)+" 秒換個動作");
+            }
+            public void onStartTrackingTouch(SeekBar bar) {}
+            public void onStopTrackingTouch(SeekBar bar) {}
+        });
+        form.addView(motionSeconds);
 
         CheckBox enabled=check("使用 Claude 桌寵（取消＝回到原本的「流」小圓點和金色「查」按鈕）",settings.enabled());
         form.addView(enabled);
@@ -150,6 +173,7 @@ public final class PetSettingsActivity extends Activity {
             for (int i=0;i<3;i++) if (sizes.getCheckedRadioButtonId()==sizeButtons[i].getId()) size=i;
             settings.save(enabled.isChecked(),size,alpha.getProgress()+40,toolbar.isChecked(),bubble.isChecked(),
                 maid.isChecked(),usePicture.isChecked() && settings.customFile().isFile());
+            settings.saveMotion(autoMotion.isChecked(),motionSeconds.getProgress()+PetMotion.MIN_SECONDS);
             settings.saveCompanion(chat.isChecked(),lootBubble.isChecked(),reminderBubble.isChecked(),bubbleSec.getProgress()+2,chatMin.getProgress()+1);
             if (OverlayService.running()) {
                 startService(new Intent(this,OverlayService.class).setAction(PetSettings.RELOAD));
@@ -158,6 +182,11 @@ public final class PetSettingsActivity extends Activity {
         });
         form.addView(save);
         form.addView(feedback);
+        if (state==null) {
+            String section=getIntent().getStringExtra(EXTRA_SECTION);
+            if ("motions".equals(section)) form.post(()->PetMotionPreview.show(this));
+            if ("reminders".equals(section)) form.post(()->new PetReminderManager(this,settings).show());
+        }
     }
 
     private void refreshPicture() {
