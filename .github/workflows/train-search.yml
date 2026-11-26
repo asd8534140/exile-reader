@@ -11,16 +11,20 @@ on:
   workflow_dispatch:
     inputs:
       phase:
-        description: 'check = only look for the key (free); aliases; compound'
+        description: 'check = only look for the key (free); aliases2 | specs | verify | all-free'
         type: choice
-        options: [check, aliases, compound]
+        options: [check, aliases2, specs, verify]
         default: check
-      budget_usd:
-        description: 'TOTAL cap in USD across all runs (max 1.00 for round 1)'
-        default: '1.00'
-      requests:
-        description: 'compound: number of requests'
-        default: '300'
+      cap_usd:
+        description: 'TOTAL cap in USD over everything ever spent (user decision 2026-11-26: 30)'
+        default: '30'
+      args:
+        description: 'extra arguments for the phase script (e.g. --rounds 3  /  --split train --n 2000)'
+        default: ''
+
+concurrency:
+  group: train-search            # one paid run at a time: the budget check reads the saved log
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -28,7 +32,7 @@ permissions:
 jobs:
   train:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 340
     env:
       PHASE: ${{ github.event_name == 'workflow_dispatch' && inputs.phase || 'check' }}
     steps:
@@ -57,32 +61,28 @@ jobs:
       - name: Stat index (free)
         if: env.PHASE != 'check' && steps.key.outputs.found != ''
         run: python3 -I android-reader/tools/train/build_index.py
-      - name: Generate (paid, capped)
+      - name: Generate (paid, capped by the shared budget in tools/train/common.py)
         if: env.PHASE != 'check' && steps.key.outputs.found != ''
+        env:
+          CHECKPOINT: '1'
         run: |
           python3 - <<'PY'
-          import sys
-          if float("${{ inputs.budget_usd }}") > 1.0: sys.exit("round 1 is capped at 1.00 USD")
+          if float("${{ inputs.cap_usd }}") > 30.0: raise SystemExit("the cap is 30 USD in total")
           PY
           pip install -q anthropic
           cd android-reader/tools/train
-          if [ "$PHASE" = aliases ]; then
-            python3 gen_cases.py --phase aliases --rounds 3 --run --budget-usd "${{ inputs.budget_usd }}"
-          else
-            python3 gen_cases.py --phase compound --requests "${{ inputs.requests }}" --run --budget-usd "${{ inputs.budget_usd }}"
-          fi
-      - name: Validate and export (free)
-        if: always() && env.PHASE != 'check' && steps.key.outputs.found != ''
-        run: |
-          cd android-reader/tools/train
-          python3 -I validate_cases.py | tee "$GITHUB_STEP_SUMMARY"
-          python3 -I export_knowledge.py | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 build_catalog.py
+          case "$PHASE" in
+            aliases2) python3 -I gen_aliases.py --run --cap "${{ inputs.cap_usd }}" ${{ inputs.args }} ;;
+            specs)    python3 -I gen_specs.py --run --cap "${{ inputs.cap_usd }}" ${{ inputs.args }} ;;
+            verify)   python3 -I gen_specs.py --verify --run --cap "${{ inputs.cap_usd }}" ${{ inputs.args }} ;;
+          esac
       - name: Save results to the branch (no key in any file)
         if: always() && env.PHASE != 'check' && steps.key.outputs.found != ''
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add android-reader/tools/train/data android-reader/assets/itemdb/search-knowledge.tsv
+          git add android-reader/tools/train/data
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
-          git commit -m "Search training results ($PHASE): raw replies, validated aliases and cases"
-          git push origin HEAD:claude/exile-appraiser-android-59eiil
+          git commit -m "Search training results ($PHASE): saved replies and usage log"
+          for i in 1 2 3 4; do git pull --rebase -q origin claude/exile-appraiser-android-59eiil && git push -q origin HEAD:claude/exile-appraiser-android-59eiil && break; sleep 5; done
