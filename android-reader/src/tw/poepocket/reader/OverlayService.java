@@ -325,7 +325,16 @@ public final class OverlayService extends Service {
         });
         if (!petMode) try {macro.show();} catch (RuntimeException error) {Log.w(TAG,"Macro button unavailable",error);}
         applyPetSettings();
-        ui.postDelayed(()->petSay("水水，我在這","點我開選單 · 長按進階 · 可拖曳",4500),700);
+        companion=new PetCompanion(this,new PetCompanion.Host() {
+            @Override public boolean canSpeak() {
+                return petShowing() && petBubble!=null && !petBubble.showing() && !busy && root.getVisibility()==View.VISIBLE;
+            }
+            @Override public void show(String title,String detail,long millis) {
+                if (petShowing() && petBubble!=null) {petView.setPose(PetView.Pose.HAPPY,1400);petBubble.show(title,detail,millis);}
+            }
+        },petSettings);
+        companion.start();
+        ui.postDelayed(()->petSay("水水，我在這","點我回到剛剛的頁面 · ︿ 開選單 · 長按進階 · 可拖曳",4500),700);
         lastScreen=fullScreen();
         lastRotation=rotation();
         displays.registerDisplayListener(displayListener,ui);
@@ -1070,6 +1079,7 @@ public final class OverlayService extends Service {
                 case PetMath.SCREENSHOT: aiQuick(); break;
                 case PetMath.FIND: expand(true); reader.startFinder(); break;
                 case PetMath.STASH: stashQuick(); break;
+                case PetMath.INCOME: expand(true); reader.openIncome(); break;
                 case PetMath.CHAT: expand(true); reader.startChat(); break;
                 case PetMath.CHARACTER: expand(true); reader.startCharacter(); break;
                 case PetMath.TRADE: expand(true); reader.openTradeHome(); break;
@@ -1214,8 +1224,11 @@ public final class OverlayService extends Service {
         return Math.max(1,Math.min(available,Math.max(minimum,requested)));
     }
 
+    private PetCompanion companion;
+
     @Override public void onDestroy() {
         destroying=true;
+        if (companion!=null) companion.stop();
         running=false;
         ItemText.unlisten(itemListener);
         if (macro!=null) macro.dismiss();

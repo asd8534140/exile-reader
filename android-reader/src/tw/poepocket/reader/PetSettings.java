@@ -28,6 +28,23 @@ final class PetSettings {
             .putBoolean("custom",custom).apply();
     }
 
+    // ---- companion (Issue #16): bubble lines, loot notices, reminders ----
+    boolean chat() {return prefs().getBoolean("chat",true);}
+    boolean lootBubble() {return prefs().getBoolean("loot_bubble",true);}
+    boolean reminderBubble() {return prefs().getBoolean("reminder_bubble",true);}
+    /** Bubble time 2–10 s (default 4). */
+    long bubbleMs() {return Math.max(2,Math.min(10,prefs().getInt("bubble_sec",4)))*1000L;}
+    /** Idle chat gap in minutes (default 5). */
+    int chatMinutes() {return Math.max(1,Math.min(60,prefs().getInt("chat_min",5)));}
+    String remindersJson() {return prefs().getString("reminders","[]");}
+
+    void saveCompanion(boolean chat,boolean loot,boolean reminder,int bubbleSec,int chatMin) {
+        prefs().edit().putBoolean("chat",chat).putBoolean("loot_bubble",loot).putBoolean("reminder_bubble",reminder)
+            .putInt("bubble_sec",bubbleSec).putInt("chat_min",chatMin).apply();
+    }
+
+    void saveReminders(String json) {prefs().edit().putString("reminders",json).apply();}
+
     /** The user's picture, only on this phone (app-private storage, never uploaded). */
     java.io.File customFile() {return new java.io.File(context.getFilesDir(),"pet/custom-image");}
 }

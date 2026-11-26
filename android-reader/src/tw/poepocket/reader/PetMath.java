@@ -71,9 +71,9 @@ final class PetMath {
     }
 
     /** The ^ menu, in order. Later features insert themselves before 設定. */
-    static final String SCREENSHOT="截圖查價", FIND="幫我買", STASH="倉庫估價", CHAT="聊天", CHARACTER="PoB", TRADE="交易網站", CHRONICLE="編年史", SETTINGS="桌寵設定", CLOSE="關閉桌寵";
+    static final String SCREENSHOT="截圖查價", FIND="幫我買", STASH="倉庫估價", CHAT="聊天", CHARACTER="PoB", INCOME="刷圖收益", TRADE="交易網站", CHRONICLE="編年史", SETTINGS="桌寵設定", CLOSE="關閉桌寵";
 
-    static String[] menu() {return new String[]{SCREENSHOT,FIND,TRADE,STASH,CHRONICLE,CHARACTER,SETTINGS,CLOSE};}
+    static String[] menu() {return new String[]{SCREENSHOT,FIND,TRADE,STASH,INCOME,CHRONICLE,CHARACTER,SETTINGS,CLOSE};}
 
     // ---- idle animation timeline (seconds since the pet appeared) ----
 
