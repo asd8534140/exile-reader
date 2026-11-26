@@ -32,7 +32,7 @@ public final class CandidateDump {
                 local.put(new JSONObject().put("id", k.id).put("not", k.not).put("min", k.min == null ? JSONObject.NULL : k.min).put("max", k.max == null ? JSONObject.NULL : k.max));
             c.put("candidates", cands).put("local", local);
             c.put("local_question", plan.question != null).put("local_leftover", plan.leftover);
-            c.put("local_confident", plan.understood() && plan.question == null && plan.leftover.isEmpty() && !plan.unsupportedQualifier);
+            c.put("local_confident", plan.understood() && plan.question == null && plan.leftover.isEmpty() && !plan.unsupportedQualifier && !plan.uncertain);
             c.put("prompt", TradeFinder.aiPrompt(find, java.util.Collections.emptyList()));
             out.append(c).append('\n');
         }

@@ -735,6 +735,10 @@ final class ReaderView extends LinearLayout {
             learnedLink(self);
             return;
         }
+        if (aiNote==null && plan.leftover.isEmpty() && plan.uncertain) {
+            addRow(content,label("有些詞綴是用相似度比對出來的，不是完全吻合；搜尋前可以讓 AI 再看一次。",12,MUTED,false));
+            addRow(content,action("讓 AI 再看一次（Haiku，約 NT$0.01）",()->askFinderAi(sentence)));
+        }
         if (aiNote==null && !plan.leftover.isEmpty()) {
             // Typos / slang the local parser did not use: say so, offer corrections and learning, never drop silently.
             addRow(content,label("沒看懂：「"+plan.leftover+"」（沒放進搜尋）",14,GOLD,false));

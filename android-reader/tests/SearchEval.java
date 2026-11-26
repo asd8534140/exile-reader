@@ -88,7 +88,7 @@ public final class SearchEval {
             if (!TradeFinder.isFindRequest(text)) text = "找 " + text;
             TradeFinder.Plan plan = TradeFinder.parse(text, items);
             boolean usedAi = false;
-            if (!aiReplies.isEmpty() && !(plan.understood() && plan.question == null && plan.leftover.isEmpty() && !plan.unsupportedQualifier)) {
+            if (!aiReplies.isEmpty() && !(plan.understood() && plan.question == null && plan.leftover.isEmpty() && !plan.unsupportedQualifier && !plan.uncertain)) {
                 String reply = aiReplies.get(c.getString("text"));
                 TradeFinder.Plan ai = reply == null ? null : TradeFinder.fromAi(reply, new ArrayList<>(), items);
                 if (ai != null) {plan = ai; usedAi = true;}
@@ -145,7 +145,7 @@ public final class SearchEval {
                 if (hit) askHit++;
                 outcome = "ASKED";
             } else if (ok) {exact++; b[1]++; outcome = "EXACT";}
-            else if (!plan.leftover.isEmpty() || plan.unsupportedQualifier) {flagged++; outcome = "FLAGGED";}
+            else if (!plan.leftover.isEmpty() || plan.unsupportedQualifier || plan.uncertain) {flagged++; outcome = "FLAGGED";}
             else {wrong++; outcome = "WRONG";}
             if (!outcome.equals("EXACT") && lines.size() < 6000)
                 lines.add(outcome + " [" + diff + "]  " + text + "  → got " + got + (gotNot.isEmpty() ? "" : " not" + gotNot) + (gotPre + gotSuf > 0 ? " empty " + gotPre + "/" + gotSuf : "")

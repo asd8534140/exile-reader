@@ -60,6 +60,8 @@ final class TradeFinder {
         Question question;
         /** A 召喚物／圖騰／敵人／武器… qualifier sat in front of a stat the table does not know: that stat was NOT applied. */
         boolean unsupportedQualifier;
+        /** A stat was chosen by similarity (or between near-twins), not by an exact word: worth a second look. */
+        boolean uncertain;
         /** Stats the player picked in an earlier question ("[[id]]" in the sentence). */
         final List<String> pinned=new ArrayList<>();
         /** The folded, lower-cased sentence (with its [[id]] picks), for rewriting it after a question. */
@@ -974,6 +976,7 @@ final class TradeFinder {
                 continue;
             }
             String id=sp.hit.id;
+            if (!strong && (sp.hit.recall<0.92 || sp.hit.score<2.0)) plan.uncertain=true;
             String zh=SearchKnowledge.catalogZh().get(id);
             if (zh==null) zh=id;
             final String fid=id;
