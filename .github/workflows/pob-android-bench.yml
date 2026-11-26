@@ -35,6 +35,8 @@ jobs:
         working-directory: rusty
         run: |
           set +e
+          # Android has no system OpenSSL for the curl crate: build it from source (TLS verification stays on)
+          sed -i 's/^\[dependencies\]/[dependencies]\nopenssl = { version = "0.10", features = ["vendored"] }/' Cargo.toml
           export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" ANDROID_NDK_ROOT="$ANDROID_NDK_LATEST_HOME"
           cargo ndk -t arm64-v8a build --release --features "${{ inputs.features }}" 2>&1 | tee ../build.log
           echo "exit=${PIPESTATUS[0]}" | tee -a ../build.log
