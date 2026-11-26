@@ -16,7 +16,7 @@ def req(url, body=None):
     data = json.dumps(body).encode() if body is not None else None
     r = urllib.request.Request(url, data=data, headers={"User-Agent": UA, "Content-Type": "application/json", "Accept": "application/json"})
     try:
-        with urllib.request.urlopen(r, timeout=30) as resp:
+        with urllib.request.urlopen(r, timeout=15) as resp:
             return resp.status, resp.read().decode("utf-8", "replace"), resp.headers
     except urllib.error.HTTPError as e:
         return e.code, e.read().decode("utf-8", "replace"), e.headers
@@ -25,8 +25,9 @@ def req(url, body=None):
 
 def league(site):
     code, txt, _ = req(site + "/api/trade/data/leagues")
+    print(f"{site} leagues -> HTTP {code} {txt[:160]!r}", flush=True)
     if code != 200:
-        return None, f"leagues HTTP {code}"
+        return None, f"leagues HTTP {code}: {txt[:120]}"
     names = [x["id"] for x in json.loads(txt)["result"]]
     pick = [n for n in names if "Standard" not in n and "Hardcore" not in n and "SSF" not in n and "Ruthless" not in n and "標準" not in n and "專家" not in n]
     return (pick or names)[0], None
