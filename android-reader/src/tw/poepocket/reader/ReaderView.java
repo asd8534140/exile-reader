@@ -721,6 +721,7 @@ final class ReaderView extends LinearLayout {
         if (aiNote==null && !plan.leftover.isEmpty()) {
             // Typos / slang the local parser did not use: say so, offer corrections and learning, never drop silently.
             addRow(content,label("沒看懂：「"+plan.leftover+"」（沒放進搜尋）",14,GOLD,false));
+            if (plan.unsupportedQualifier) addRow(content,label("你提到召喚物／圖騰／敵人／武器這類限定，但這個詞綴我還不確定是哪一條，所以沒有拿玩家自己的詞綴去搜（那會搜錯）。可以改成完整的詞綴名，或按下方教我。",12,MUTED,false));
             for (String[] fix:TradeFinder.suggestions(plan.leftover,sentence)) addRow(content,action(fix[0],()->finder(fix[1])));
             for (String word:TradeFinder.leftoverWords(sentence,plan.leftover)) addRow(content,action("教我「"+word+"」是什麼",()->teachWord(word,sentence)));
             addRow(content,action("讓 AI 看整句（Haiku，約 NT$0.01）",()->askFinderAi(sentence)));

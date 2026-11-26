@@ -58,6 +58,8 @@ final class TradeFinder {
         Boolean corrupted;
         /** A condition that could mean two things (「三抗30」): the search waits until the player picks. */
         Question question;
+        /** A 召喚物／圖騰／敵人／武器… qualifier sat in front of a stat the table does not know: that stat was NOT applied. */
+        boolean unsupportedQualifier;
         String category, categoryLabel;
         final List<Condition> conditions=new ArrayList<>();
         boolean understood() {return unique!=null || other!=null || category!=null || !conditions.isEmpty() || links!=null || rarity!=null || corrupted!=null || question!=null;}
@@ -144,12 +146,12 @@ final class TradeFinder {
     /** Item kinds → trade category option. */
     static final String[][] CATEGORIES={
         {"accessory.ring","戒指","戒指|戒子|戒|ring"},
-        {"accessory.amulet","項鍊","項鍊|项链|護身符|护身符|項鏈|amulet|ammy"},
+        {"accessory.amulet","項鍊","項鍊|项链|護身符|护身符|護符|項鏈|amulet|ammy"},
         {"accessory.belt","腰帶","腰帶|腰带|belt"},
         {"armour.chest","胸甲","胸甲|衣服|body armour|chest"},
-        {"armour.helmet","頭盔","頭盔|头盔|帽子|helmet"},
+        {"armour.helmet","頭盔","頭盔|头盔|帽子|頭|helmet"},
         {"armour.gloves","手套","手套|gloves"},
-        {"armour.boots","鞋子","鞋子|靴子|鞋|boots"},
+        {"armour.boots","鞋子","鞋子|靴子|鞋|靴|boots"},
         {"armour.shield","盾","盾牌|盾|shield"},
         {"armour.quiver","箭袋","箭袋|quiver"},
         {"jewel","珠寶","珠寶|珠宝|jewel"},
@@ -166,7 +168,7 @@ final class TradeFinder {
     static final String[][] RARITIES={
         {"unique","傳奇","傳奇|传奇|暗金|橘裝|橘装|橘色|橘|unique"},
         {"rare","稀有","稀有|黃裝|黄装|黃色|黄色|rare"},
-        {"magic","魔法","魔法|藍裝|蓝装|藍色|蓝色|magic"},
+        {"magic","魔法","魔法|魔發|藍裝|蓝装|藍色|蓝色|magic"},
         {"normal","普通","普通|白裝|白装|白色|normal"},
     };
 
@@ -179,7 +181,26 @@ final class TradeFinder {
     };
 
     /** 空前綴／空後綴／留一後／空兩個詞綴: the item still has N free prefix / suffix slots (trade pseudo stats). */
-    private static final Pattern EMPTY=Pattern.compile("(?:(?:留空|空出|空|留|剩|保留)\\s*([一二兩两三1-3])?|([一二兩两三1-3])\\s*個?\\s*空)\\s*個?\\s*(前綴|前缀|後綴|后缀|詞綴|词缀|前|後|后|綴|缀)");
+    private static final String E_KIND="(前綴|前缀|字首|後綴|后缀|字尾|詞綴|词缀|前|後|后|綴|缀|詞|词)";
+    private static final String E_NUM="(?<![0-9])([一二兩两三零0-3])(?![0-9])";
+    private static final String E_UNIT="(?:個|个|格|位|條|条|空位)?";
+    private static final String E_VERB="(?:留空|空出|空著|空着|保留|留|空|剩下|剩)";
+    private static final String E_SOFT="(?:最好|至少|最少|要|請|请|需要|希望|得|可以)?";
+    /** Slot-first: 「後綴留空2格」「前缀留2空」「後綴0空」「前綴最好留空 2 格」. */
+    private static final Pattern EMPTY_A=Pattern.compile(E_KIND+"\\s*"+E_SOFT+"\\s*"+E_VERB+"\\s*"+"(?:"+E_NUM+")?\\s*"+E_UNIT+"\\s*空?");
+    /** Verb-first: 「留空後綴1」「空字尾1」「留2個空前綴」「空2个后缀」「空前綴」「留一後」. */
+    private static final Pattern EMPTY_B=Pattern.compile(E_VERB+"\\s*"+"(?:"+E_NUM+")?\\s*"+E_UNIT+"\\s*空?\\s*"+E_KIND+"\\s*(?:"+E_NUM+"\\s*(?:個|个|格|位|條|条)?)?");
+    /** Count-first: 「3空前」「2個空後綴」. */
+    private static final Pattern EMPTY_C=Pattern.compile(E_NUM+"\\s*(?:個|个|格)?\\s*空\\s*"+E_KIND);
+    /** Both slots: 「前後綴各留1空」「前後綴都空一格」「前後各空1」. */
+    private static final Pattern EMPTY_BOTH=Pattern.compile("前\\s*[後后]\s*[綴缀]?\\s*(?:各|都|皆|要)?\\s*"+E_VERB+"\\s*"+"(?:"+E_NUM+")?\\s*"+E_UNIT+"\\s*空?");
+    /** Two counts: 「空前2後1」「前綴2後綴1空」. */
+    private static final Pattern EMPTY_PAIR=Pattern.compile(E_VERB+"?\\s*前[綴缀]?\\s*"+E_NUM+"\\s*[，,、 ]?\\s*[後后][綴缀]?\\s*"+E_NUM);
+    /** Count before the slot: 「兩前綴留空」「2後綴空」. */
+    private static final Pattern EMPTY_D=Pattern.compile(E_NUM+"\\s*"+E_UNIT+"\\s*"+E_KIND+"\\s*"+E_VERB);
+    /** 「前綴空位至少兩格」「後綴空格 1」. */
+    private static final Pattern EMPTY_E=Pattern.compile(E_KIND+"\\s*(?:空位|空格|空槽|空缺)\\s*(?:至少|最少|要)?\\s*"+"(?:"+E_NUM+")?\\s*"+E_UNIT);
+    private static final Pattern[] EMPTIES={EMPTY_PAIR,EMPTY_BOTH,EMPTY_E,EMPTY_C,EMPTY_D,EMPTY_A,EMPTY_B};
     /** Words that turn the stat right after them into "must not have". */
     private static final Pattern NEGATOR=Pattern.compile("(?:不要有|不要|不含|不帶|不带|不能有|不想要|沒有|没有|排除|無|无)\\s*(?:任何|有)?\\s*$");
     /** Plain trade stats that stand for a "total …" pseudo stat (a "not" group needs the plain affix). */
@@ -194,12 +215,110 @@ final class TradeFinder {
         NOT_TWIN.put("pseudo.pseudo_increased_movement_speed",new String[]{"explicit.stat_2250533757","移動速度"});
     }
 
+    /**
+     * Qualified stats: 「召喚物最大生命」「小人血」「召喚物增加30%移動速度」 are the minion's stat, not the player's.
+     * {qualifier words, stat words, trade id, label}. Everything here was checked against the trade stat list;
+     * a qualifier + stat that is not in this table is NOT guessed (see readConditions: it stays unread and is asked).
+     */
+    private static final String MINION="召喚物|小人|隨從|魔侍|minions?";
+    private static final String[][] QUALIFIED={
+        {MINION,"最大生命|生命值|生命|血量|血","explicit.stat_770672621","召喚物最大生命"},
+        {MINION,"移動速度|移速|跑速","explicit.stat_174664100","召喚物移動速度"},
+        {MINION,"暴擊率|暴率|暴擊","explicit.stat_491450213","召喚物暴擊率"},
+        {MINION,"暴擊加成|暴擊傷害|爆傷|暴傷","explicit.stat_1854213750","召喚物暴擊加成"},
+        {MINION,"全部元素抗性|元素抗性|全抗|三抗|元抗","explicit.stat_1423639565","召喚物全部元素抗性"},
+        {MINION,"全部最大元素抗性|最大元素抗性|最大抗性|最大元抗|大抗","explicit.stat_10224385","召喚物全部最大元素抗性"},
+        {MINION,"攻擊和施放速度|攻擊施放速度|攻施速|攻速和施速|攻速施速|攻速|施速|施法速度|攻擊速度|施放速度","explicit.stat_3091578504","召喚物攻擊和施放速度"},
+        {MINION,"額外物理傷害減免|物理傷害減免|額外物理減傷|物理減傷|物減|減傷","explicit.stat_3119612865","召喚物額外物理傷害減免"},
+        {MINION,"所造成的傷害|造成的傷害|傷害|傷","explicit.stat_1589917703","召喚物所造成的傷害"},
+        {MINION,"技能寶石等級|寶石等級|技能寶石|寶石|等級","pseudo.pseudo_total_additional_minion_gem_levels","召喚物寶石等級"},
+    };
+    /** Qualifier words that change whose stat it is; a stat word right after one is never applied as the player's own. */
+    private static final Pattern QUAL_BEFORE=Pattern.compile("(召喚物|小人|隨從|魔侍|minions?|圖騰|陷阱|地雷|光環)(?:增加|提高|提升|獲得|有|的|[+＋\\s]|\\d{1,4}\\s*[%％]?)*$");
+    private static final Pattern QUAL_ADJACENT=Pattern.compile("(敵人|武器)$");
+    /** 「玩家自身」: says it is the wearer's own stat; carries no extra meaning. */
+    private static final Pattern SELF_BEFORE=Pattern.compile("(玩家自身|玩家本身|玩家|自身|自己的|本人|我自己|我的)\\s*$");
+
+    // ---- gem levels: 「冰寶+2」「弓lv2」「位移寶石等級」「全火法寶」 (generated; every id is in the trade stat list)
+    private static final String[][] GEM_KINDS={   // {pseudo suffix, label, words}
+        {"aura","光環","光環"},{"bow","弓","弓"},{"chaos","混沌","混沌|混"},{"cold","冰冷","冰冷|冰"},{"curse","詛咒","詛咒|咒"},
+        {"dexterity","敏捷","敏捷|敏"},{"elemental","元素","元素|元"},{"fire","火焰","火焰|火"},{"golem","魔像","魔像"},
+        {"intelligence","智慧","智慧|智力|智"},{"lightning","閃電","閃電|電"},{"melee","近戰","近戰"},{"minion","召喚物","召喚物|召喚|小人"},
+        {"movement","位移","位移|移動"},{"projectile","投射物","投射物"},{"skill","技能","技能"},{"spell","法術","法術|法"},
+        {"strength","力量","力量"},{"support","輔助","輔助|輔"},{"vaal","瓦爾","瓦爾"},{"warcry","戰吼","戰吼"}};
+    private static final String[] GEM_TAILS={"寶石等級","寶石lv","寶石level","寶石","寶等級","寶lv","寶","等級","lv"};
+    /** 「全火焰法術技能寶石等級」-style global stats: {kind word set, spell?, id}. */
+    private static final String[][] GEM_GLOBAL={
+        {"冰冷|冰","0","explicit.stat_1078455967","全部冰冷技能寶石等級"},{"冰冷|冰","1","explicit.stat_2254480358","全部冰冷法術技能寶石等級"},
+        {"閃電|電","0","explicit.stat_1147690586","全部閃電技能寶石等級"},{"閃電|電","1","explicit.stat_1545858329","全部閃電法術技能寶石等級"},
+        {"火焰|火","0","explicit.stat_599749213","全部火焰技能寶石等級"},{"火焰|火","1","explicit.stat_591105508","全部火焰法術技能寶石等級"},
+        {"物理|物","0","explicit.stat_619213329","全部物理技能寶石等級"},{"物理|物","1","explicit.stat_1600707273","全部物理法術技能寶石等級"},
+        {"混沌|混","0","explicit.stat_67169579","全部混沌技能寶石等級"},{"混沌|混","1","explicit.stat_4226189338","全部混沌法術技能寶石等級"},
+        {"敏捷|敏","0","explicit.stat_146924886","全部敏捷技能寶石等級"},{"智慧|智力|智","0","explicit.stat_493812998","全部智慧技能寶石等級"},
+        {"力量","0","explicit.stat_2339012908","全部力量技能寶石等級"},{"近戰","0","explicit.stat_9187492","全部近戰技能寶石等級"},
+        {"法術|法","1","explicit.stat_124131830","全部法術技能寶石等級"},{"","0","explicit.stat_4283407333","全部技能寶石等級"},
+    };
+    private static final List<String[]> GEM_WORDS=new ArrayList<>();   // {word, id, label}
+    static {
+        for (String[] kind:GEM_KINDS) {
+            String id="pseudo.pseudo_total_additional_"+kind[0]+"_gem_levels", label="插槽中"+kind[1]+"寶石等級";
+            for (String w:kind[2].split("\\|")) for (String tail:GEM_TAILS) {
+                GEM_WORDS.add(new String[]{w+tail,id,label});
+                GEM_WORDS.add(new String[]{"插槽"+w+tail,id,label});
+                GEM_WORDS.add(new String[]{"插槽中"+w+tail,id,label});
+            }
+        }
+        for (String[] g:GEM_GLOBAL) {
+            String[] kinds=g[0].isEmpty()?new String[]{""}:g[0].split("\\|");
+            for (String w:kinds) for (String tail:GEM_TAILS) for (String all:new String[]{"全部","全"}) {
+                String spell=g[1].equals("1")&&!(w.equals("法術")||w.equals("法"))?"法術":g[1].equals("1")?"":"";
+                GEM_WORDS.add(new String[]{all+w+spell+tail,g[2],g[3]});
+                if (!spell.isEmpty()) GEM_WORDS.add(new String[]{all+w+"法"+tail,g[2],g[3]});
+                GEM_WORDS.add(new String[]{all+w+"技能"+tail,g[2],g[3]});
+                if (!w.isEmpty() && (g[1].equals("1") || tail.length()>=2 && w.length()>=2)) {
+                    GEM_WORDS.add(new String[]{w+(g[1].equals("1")?"法術":"")+"技能"+tail,g[2],g[3]});
+                    if (g[1].equals("1")) GEM_WORDS.add(new String[]{w+"法術"+tail,g[2],g[3]});
+                }
+            }
+        }
+    }
+    private static final Map<String,String[]> GEM_STAT=new java.util.HashMap<>();
+    static {for (String[] w:GEM_WORDS) GEM_STAT.putIfAbsent(w[1],new String[]{w[1],w[2],""});}
+    private static String[] gemStat(String id) {return GEM_STAT.get(id);}
+
+    /** 「生命40%」「能量護盾60%」: with a % the player means the percentage affix, not the flat total. */
+    private static final java.util.Map<String,String[]> PERCENT_TWIN=new java.util.HashMap<>();
+    static {
+        PERCENT_TWIN.put("pseudo.pseudo_total_energy_shield",new String[]{"explicit.stat_4015621042","增加能量護盾%"});
+        PERCENT_TWIN.put("pseudo.pseudo_total_life",new String[]{"explicit.stat_983749596","增加最大生命%"});
+        PERCENT_TWIN.put("pseudo.pseudo_total_mana",new String[]{"explicit.stat_2748665614","增加最大魔力%"});
+    }
+
     private static final Pattern LINKS=Pattern.compile("([3-6])\\s*(?:連|连|l(?![a-z])|link)|([三四五六])(?:連|连)");
 
     /** Glue words that mean nothing on their own; what is left after removing them is shown as 「沒看懂」. */
-    private static final String LEFTOVER_FILLER="(的話|詞綴|裝備|物品|東西|道具|私我|密我|有的|來交易|價格好談|價格好說|好談|好說|不要垃圾|收|求|的|要|有|以上|以下|以內|左右|超過|超过|至少|最少|大於|大于|達到|和|跟|與|与|及|且|還要|还要|而且|並且|还有|還有|一件|一個|一个|一條|一条|件|個|條|可以|最好|就好|給我|给我|一下|謝謝|谢谢|[/／+＋、，,。.!！~～:：=])";
+    private static final String LEFTOVER_FILLER="(玩家自身|玩家本身|自身|自己的|本人|的話|詞綴|裝備|物品|東西|道具|私我|密我|有的|來交易|價格好談|價格好說|好談|好說|不要垃圾|收|求|的|要|有|以上|以下|以內|左右|超過|超过|至少|最少|大於|大于|達到|和|跟|與|与|及|且|還要|还要|而且|並且|还有|還有|一件|一個|一个|一條|一条|件|個|條|可以|最好|就好|給我|给我|一下|謝謝|谢谢|[/／+＋、，,。.!！~～:：=])";
 
     private static final Pattern NUMBER=Pattern.compile("(\\d{1,5})\\s*(%|％)?\\s*(以上|以下|以內|以内|左右|上下|起|\\+|up|多)?");
+
+    private static final String SIMP="头颈脚爱护伤击暴减药剂时间双发态异灵敌兽动风灾毁冻结烧抗盾魔围导织环诅术续链缘损坏乐骑宝连传级个数过无没复钱买见价请谢给变层绿红蓝气师圣龙网铁马鸟鱼门开关对当万与么后缀属强显为从仓库让现则邮点异们这还这样条号转状预带获杀击总计质产专业观检测处标随带响应闪电项剑触唤范额却阶机终极贯残兑钻针镜种类颗战斗视觉误验经积压";
+    private static final String TRAD="頭頸腳愛護傷擊暴減藥劑時間雙發態異靈敵獸動風災毀凍結燒抗盾魔圍導織環詛術續鏈緣損壞樂騎寶連傳級個數過無沒復錢買見價請謝給變層綠紅藍氣師聖龍網鐵馬鳥魚門開關對當萬與麼後綴屬強顯為從倉庫讓現則郵點異們這還這樣條號轉狀預帶獲殺擊總計質產專業觀檢測處標隨帶響應閃電項劍觸喚範額卻階機終極貫殘兌鑽針鏡種類顆戰鬥視覺誤驗經積壓";
+    /** Simplified → traditional for the characters players type in item words (the app's data is traditional). */
+    static String fold(String text) {
+        StringBuilder out=null;
+        for (int i=0;i<text.length();i++) {
+            int at=SIMP.indexOf(text.charAt(i));
+            if (at>=0 && at<TRAD.length() && TRAD.charAt(at)!=text.charAt(i)) {
+                if (out==null) out=new StringBuilder(text);
+                out.setCharAt(i,TRAD.charAt(at));
+            }
+        }
+        return out==null?text:out.toString();
+    }
+
+    private static int emptyCount(String n) {
+        return n==null?1:"二".equals(n)||"兩".equals(n)||"两".equals(n)?2:"三".equals(n)?3:"一".equals(n)?1:"零".equals(n)?0:Integer.parseInt(n);
+    }
 
     static String norm(String text) {return text.toLowerCase(Locale.ROOT).replaceAll("[\\s　'’,，、。·．\\-]+","");}
 
@@ -211,7 +330,7 @@ final class TradeFinder {
 
     static Plan parse(String sentence,Items items) {
         Plan plan=new Plan();
-        String text=sentence.trim();
+        String text=fold(sentence.trim());
         String lower=text.toLowerCase(Locale.ROOT);
         if (lower.matches(".*(國際服|国际服|國際|国际|intl|global).*")) plan.realm="intl";
         else if (lower.matches(".*(台服|臺服|台版|tw服).*")) plan.realm="tw";
@@ -231,7 +350,7 @@ final class TradeFinder {
         // words the player explained earlier (explicit choices only)
         String lowered=rest;
         for (LearnedTerms.Term t:LearnedTerms.all().values()) {
-            String w=t.text.toLowerCase(Locale.ROOT);
+            String w=fold(t.text.toLowerCase(Locale.ROOT));
             if (!lowered.contains(w)) continue;
             if (t.kind.equals("rarity") && plan.rarity==null) {plan.rarity=t.value;plan.rarityLabel=t.label;}
             else if (t.kind.equals("category") && plan.category==null) {plan.category=t.value;plan.categoryLabel=t.label;}
@@ -241,20 +360,44 @@ final class TradeFinder {
         rest=lowered;
 
         // free affix slots: 「空前綴」「留一後」「空兩個詞綴」
-        Matcher empty=EMPTY.matcher(rest);
-        while (empty.find()) {
-            String n=empty.group(1)!=null?empty.group(1):empty.group(2);
-            int count=n==null?1:"二".equals(n)||"兩".equals(n)||"两".equals(n)?2:"三".equals(n)?3:"一".equals(n)?1:Integer.parseInt(n);
-            String kind=empty.group(3);
-            boolean prefix=kind.startsWith("前"), suffix=kind.startsWith("後")||kind.startsWith("后");
-            String id=prefix?"pseudo.pseudo_number_of_empty_prefix_mods":suffix?"pseudo.pseudo_number_of_empty_suffix_mods":"pseudo.pseudo_number_of_empty_affix_mods";
-            if (plan.conditions.stream().noneMatch(x->x.id.equals(id))) {
-                Condition c=new Condition(id,prefix?"空前綴":suffix?"空後綴":"空詞綴");
-                c.min=count;
-                plan.conditions.add(c);
+        for (int form=0;form<EMPTIES.length;form++) {
+            Pattern pattern=EMPTIES[form];
+            Matcher empty=pattern.matcher(rest);
+            StringBuilder cut=new StringBuilder(rest);
+            while (empty.find()) {
+                int[] counts=new int[2];   // prefix, suffix, (other)
+                String kind="";
+                if (pattern==EMPTY_PAIR) {counts[0]=emptyCount(empty.group(1));counts[1]=emptyCount(empty.group(2));}
+                else if (pattern==EMPTY_BOTH) counts[0]=counts[1]=emptyCount(empty.group(1));
+                else {
+                    String n;
+                    if (pattern==EMPTY_A || pattern==EMPTY_E) {kind=empty.group(1);n=empty.group(2);}
+                    else if (pattern==EMPTY_B) {kind=empty.group(2);n=empty.group(1)!=null?empty.group(1):empty.group(3);}
+                    else if (pattern==EMPTY_C) {kind=empty.group(2);n=empty.group(1);}
+                    else {kind=empty.group(2);n=empty.group(1);}
+                    if ((kind.equals("詞")||kind.equals("词")) && empty.group(0).length()<3) continue;
+                    int count=emptyCount(n);
+                    boolean prefix=kind.startsWith("前")||kind.equals("字首"), suffix=kind.startsWith("後")||kind.startsWith("后")||kind.equals("字尾");
+                    if (prefix) counts[0]=count; else if (suffix) counts[1]=count; else counts=new int[]{-count,-count};
+                }
+                int from=Math.max(0,empty.start()-6);
+                boolean negated=NEGATOR.matcher(cut.substring(from,empty.start())).find();
+                for (int i=empty.start();i<empty.end();i++) cut.setCharAt(i,' ');
+                if (negated) continue;   // 「沒有空後綴」: not a wish
+                String[][] ids={{"pseudo.pseudo_number_of_empty_prefix_mods","空前綴"},{"pseudo.pseudo_number_of_empty_suffix_mods","空後綴"}};
+                if (counts[0]<0) {   // slot unnamed: 「空2個詞綴」
+                    String id="pseudo.pseudo_number_of_empty_affix_mods";
+                    if (plan.conditions.stream().noneMatch(x->x.id.equals(id))) {Condition c=new Condition(id,"空詞綴");c.min=-counts[0];plan.conditions.add(c);}
+                    continue;
+                }
+                for (int k=0;k<2;k++) {
+                    if (counts[k]<=0) continue;   // 「後綴0空」: nothing to require
+                    final String id=ids[k][0];
+                    if (plan.conditions.stream().noneMatch(x->x.id.equals(id))) {Condition c=new Condition(id,ids[k][1]);c.min=counts[k];plan.conditions.add(c);}
+                }
             }
+            rest=cut.toString();
         }
-        rest=empty.replaceAll(" ");
 
         // 「三抗各30」 = each of fire / cold / lightning; 「三抗30」 alone is ambiguous: ask instead of guessing.
         Matcher each=EACH_ELE.matcher(rest);
@@ -290,7 +433,12 @@ final class TradeFinder {
         }
         if (best!=null) {plan.unique=best;compact=compact.replace(norm(best.name),"");}
         else {
-            String guess=compact.replaceAll("(的|戒指|戒|項鍊|腰帶|胸甲|頭盔|手套|鞋子|鞋|盾牌|盾|箭袋|珠寶)$","");
+            String stripped=compact;   // an item kind or rarity word is not an item name: 「傳奇項鍊」「靴子」
+            for (String[][] table:new String[][][]{RARITIES,CATEGORIES}) for (String[] row:table) for (String word:row[2].split("\\|")) {
+                String w=norm(fold(word));
+                if (w.length()>=2 || !w.matches("[a-z]+")) stripped=stripped.replace(w,"");
+            }
+            String guess=stripped.replaceAll("(的|戒指|戒|項鍊|腰帶|胸甲|頭盔|手套|鞋子|鞋|盾牌|盾|箭袋|珠寶)$","");
             if (guess.length()>=2 && guess.length()<=12) {
                 Poedb.Entry entry=AliasLearner.learned(guess);
                 if (entry==null) {
@@ -312,7 +460,7 @@ final class TradeFinder {
         if (plan.unique==null) {
             for (String[] kind:CATEGORIES) {
                 String hit=null;
-                for (String word:kind[2].split("\\|")) if (compact.contains(word)) {hit=word;break;}
+                for (String word:kind[2].split("\\|")) if (compact.contains(fold(word))) {hit=fold(word);break;}
                 if (hit!=null) {plan.category=kind[0];plan.categoryLabel=kind[1];compact=compact.replaceFirst(Pattern.quote(hit),"");break;}
             }
         }
@@ -334,7 +482,8 @@ final class TradeFinder {
         String t=text;
         for (String[] r:RARITIES) {
             if (plan.rarity!=null) break;
-            for (String word:r[2].split("\\|")) {
+            for (String word0:r[2].split("\\|")) {
+                String word=fold(word0);
                 boolean latin=word.matches("[a-z]+");
                 Matcher m=(latin?Pattern.compile("(?<![a-z])"+word+"(?![a-z])"):Pattern.compile(Pattern.quote(word))).matcher(t);
                 if (m.find()) {plan.rarity=r[0];plan.rarityLabel=r[1];t=m.replaceFirst("");break;}
@@ -400,12 +549,12 @@ final class TradeFinder {
     }
 
     private static final class Num {
-        final int start,end,value;final String bound;boolean used;
+        final int start,end,value;final String bound;boolean used,pct;
         Num(int start,int end,int value,String bound) {this.start=start;this.end=end;this.value=value;this.bound=bound;}
     }
 
     /** Words allowed between a stat word and its number: 「全抗加起來30」「生命至少 90」「混抗要30」. */
-    private static final Pattern FILLER=Pattern.compile("[\\s]*(加起來|加起来|總共|总共|合計|合计|至少|最少|要|有|大於|大于|超過|超过|達到|达到|在|=|:|：|\\s)*[\\s]*");
+    private static final Pattern FILLER=Pattern.compile("[\\s]*(加起來|\\+|＋|>=|≥|＞=|>|＞|大概|約|约|差不多|加起来|總共|总共|合計|合计|增加|提高|提升|獲得|額外|至少|最少|要|有|大於|大于|超過|超过|達到|达到|在|=|:|：|\\s)*[\\s]*");
 
     /**
      * Pairs stat words with numbers. First every word takes the number right after it (fillers allowed);
@@ -416,15 +565,31 @@ final class TradeFinder {
         // stat words, longest first, no overlaps
         List<Hit> hits=new ArrayList<>();
         boolean[] taken=new boolean[text.length()];
+        // qualifier + stat word (召喚物…): resolve to the qualified stat, keep the number where it is
+        StringBuilder pre=new StringBuilder(text);
+        for (String[] q:QUALIFIED) {
+            Matcher qm=Pattern.compile("("+q[0]+")((?:增加|提高|提升|獲得|有|的|[+＋\\s]|\\d{1,4}\\s*[%％]?)*)("+q[1]+")").matcher(text);
+            while (qm.find()) {
+                boolean free=true;
+                for (int i=qm.start(3);i<qm.end(3);i++) if (taken[i]) free=false;
+                if (!free) continue;
+                for (int i=qm.start(3);i<qm.end(3);i++) taken[i]=true;
+                for (int i=qm.start(1);i<qm.start(3);i++) if (!Character.isDigit(text.charAt(i)) && text.charAt(i)!='%' && text.charAt(i)!='％') pre.setCharAt(i,' ');
+                hits.add(new Hit(qm.start(3),qm.end(3),new String[]{q[2],q[3],""}));
+            }
+        }
+        text=pre.toString();
         List<String[]> words=new ArrayList<>();
-        for (String[] stat:STATS) for (String word:stat[2].split("\\|")) words.add(new String[]{word.toLowerCase(Locale.ROOT),stat[0]});
-        for (LearnedTerms.Term t:LearnedTerms.all().values()) if (t.kind.equals("stat")) words.add(new String[]{t.text.toLowerCase(Locale.ROOT),t.value});
-        for (Map.Entry<String,String[]> k:SearchKnowledge.all().entrySet()) words.add(new String[]{k.getKey(),k.getValue()[0]});
+        for (String[] stat:STATS) for (String word:stat[2].split("\\|")) words.add(new String[]{fold(word.toLowerCase(Locale.ROOT)),stat[0]});
+        for (LearnedTerms.Term t:LearnedTerms.all().values()) if (t.kind.equals("stat")) words.add(new String[]{fold(t.text.toLowerCase(Locale.ROOT)),t.value});
+        for (Map.Entry<String,String[]> k:SearchKnowledge.all().entrySet()) words.add(new String[]{fold(k.getKey()),k.getValue()[0]});
+        for (String[] g:GEM_WORDS) words.add(new String[]{fold(g[0]),g[1]});
         words.sort((a,b)->b[0].length()-a[0].length());
         for (String[] w:words) {
             String[] stat=null;
             for (String[] st:STATS) if (st[0].equals(w[1])) stat=st;
             if (stat==null) stat=SearchKnowledge.stat(w[1]);
+            if (stat==null) stat=gemStat(w[1]);
             if (stat==null) continue;
             for (int at=indexOfWord(text,w[0]);at>=0;at=indexOfWord(text,w[0],at+1)) {
                 boolean free=true;
@@ -435,6 +600,19 @@ final class TradeFinder {
             }
         }
         hits.sort((a,b)->a.start-b.start);
+        // 「召喚物…」「敵人…」「武器…」 in front of a stat word that is not in the qualified table: never apply the
+        // wearer's own stat. The words stay in the text, so the player is told they were not understood.
+        for (java.util.Iterator<Hit> it=hits.iterator();it.hasNext();) {
+            Hit hit=it.next();
+            if (isQualified(hit.stat[0])) continue;
+            String before=text.substring(Math.max(0,hit.start-16),hit.start);
+            if (SELF_BEFORE.matcher(before).find()) continue;
+            boolean builtin=!hit.stat[2].isEmpty();
+            if (QUAL_BEFORE.matcher(before).find() || (builtin && QUAL_ADJACENT.matcher(before).find())) {
+                plan.unsupportedQualifier=true;
+                it.remove();
+            }
+        }
         // 「不要生命」「沒有混抗」: the stat right after a negator is excluded, not wanted
         StringBuilder blank=new StringBuilder(text);
         for (java.util.Iterator<Hit> it=hits.iterator();it.hasNext();) {
@@ -459,7 +637,7 @@ final class TradeFinder {
         while (m.find()) {
             int e=m.end();
             while (e>m.start() && Character.isWhitespace(text.charAt(e-1))) e--;   // 「100 冰抗」 is not glued
-            numbers.add(new Num(m.start(),e,Integer.parseInt(m.group(1)),m.group(3)));
+            {Num num=new Num(m.start(),e,Integer.parseInt(m.group(1)),m.group(3));num.pct=m.group(2)!=null;numbers.add(num);}
         }
         java.util.Map<Hit,Num> paired=new java.util.LinkedHashMap<>();
         // 1) numbers glued to a word win: 「80血」「混抗20」「總抗性40以上」. A number glued on both sides
@@ -490,10 +668,18 @@ final class TradeFinder {
             Num n=paired.get(hit);
             if (n==null) continue;
             if (plan.conditions.stream().anyMatch(c->c.id.equals(hit.stat[0]))) continue;
-            plan.conditions.add(condition(hit.stat,n.value,n.bound));
+            String[] stat=hit.stat;
+            String[] percent=n.pct?PERCENT_TWIN.get(stat[0]):null;   // 「能量護盾60%」 is the % increase, not the flat total
+            if (percent!=null) stat=new String[]{percent[0],percent[1],""};
+            plan.conditions.add(condition(stat,n.value,n.bound));
             for (int i=Math.min(hit.start,n.start);i<Math.max(hit.end,n.end);i++) out.setCharAt(i,' ');
         }
         return out.toString();
+    }
+
+    private static boolean isQualified(String id) {
+        for (String[] q:QUALIFIED) if (q[2].equals(id)) return true;
+        return false;
     }
 
     private static int indexOfWord(String text,String word) {return indexOfWord(text,word,0);}

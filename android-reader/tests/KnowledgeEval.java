@@ -69,9 +69,10 @@ public final class KnowledgeEval {
             }
             want = canonAll(want);
             boolean extrasOk = gotNot.equals(wantNot) && gotPre == wantPre && gotSuf == wantSuf
-                && (c.optString("rarity", "").isEmpty() ? plan.rarity == null : c.optString("rarity").equals(plan.rarity))
-                && (c.optString("category", "").isEmpty() ? plan.category == null : c.optString("category").equals(plan.category))
-                && (c.isNull("links") ? plan.links == null : (plan.links != null && plan.links == c.optInt("links")));
+                && (!c.has("rarity") || (c.optString("rarity", "").isEmpty() ? plan.rarity == null : c.optString("rarity").equals(plan.rarity)))
+                && (!c.has("category") || (c.optString("category", "").isEmpty() ? plan.category == null : c.optString("category").equals(plan.category)))
+                && (!c.has("links") || (c.isNull("links") ? plan.links == null : (plan.links != null && plan.links == c.optInt("links"))));
+            // fields the case does not label (single-stat cases carry no rarity/category/links) are not scored
             String kind = c.optString("kind");
             bucketTotal.merge(kind + (wantNot.isEmpty() ? "" : "+not") + (wantPre + wantSuf == 0 ? "" : "+empty"), 1, Integer::sum);
             total++;
@@ -85,6 +86,10 @@ public final class KnowledgeEval {
         System.out.printf("cases %d  exact %d (%.1f%%)  partial %d  asked-to-clarify %d%n", total, pass, total == 0 ? 0 : 100.0 * pass / total, partial, asked);
         for (java.util.Map.Entry<String, Integer> b : bucketTotal.entrySet())
             System.out.printf("  %-24s %4d  exact %4d (%.1f%%)%n", b.getKey(), b.getValue(), bucketPass.getOrDefault(b.getKey(), 0), 100.0 * bucketPass.getOrDefault(b.getKey(), 0) / b.getValue());
-        for (String f : failures) System.out.println("  ✗ " + f);
+        if (args.length <= 4) for (String f : failures) System.out.println("  ✗ " + f);
+        if (args.length > 4) {   // regression guard: KnowledgeEval ... cases.jsonl MIN_EXACT_PERCENT
+            double min = Double.parseDouble(args[4]);
+            if (total == 0 || 100.0 * pass / total < min) {System.out.printf("FAIL: %.1f%% < required %.1f%%%n", total == 0 ? 0 : 100.0 * pass / total, min);System.exit(1);}
+        }
     }
 }

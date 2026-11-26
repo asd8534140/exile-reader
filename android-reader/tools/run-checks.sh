@@ -54,7 +54,7 @@ sed 's/ \&\& item.name.contains("原文待確認")//' android-reader/tests/ItemE
 grep -v '"OCR roll rejected"' android-reader/tests/EquipmentHintsCheck.java > "$work/EquipmentHintsCheck.java"
 javac -nowarn -encoding UTF-8 -proc:none -cp "$cp_:$TOOLS/ort.jar" -d "$work/classes" \
   $(find android-reader/src -name '*.java') "$work/ItemEvidenceCheck.java" "$work/EquipmentHintsCheck.java" \
-  android-reader/tests/{AffixFilterCheck,OverlayBoundsCheck,AppraisalCheck,AiHeadingCheck,ClusterTermsCheck,PoedbTableCheck,TradeZhCheck,PetMathCheck,AffixCatalogCheck,AliasLearnerCheck,TradeFinderCheck,StashAppraiserCheck,ChatSessionCheck,PobCodeCheck,PoedbDirectoryCheck,PobSourcesCheck,PobLuaCheck,PoedbGridCheck,SpriteManifestCheck,PobTimelessCheck,TopicCatalogCheck,ChronicleCheck,FarmingLedgerCheck,PetCompanionRulesCheck,PobDump,DiagnosticLogCheck,GuideDocumentCheck,StashGridCheck,StashFlowRulesCheck,MapRegexCatalogCheck,TimelessLutCheck,GuideAutoReaderCheck,PetRemindersCheck}.java 2>&1 | grep -v '^Note' || true
+  android-reader/tests/{AffixFilterCheck,OverlayBoundsCheck,AppraisalCheck,AiHeadingCheck,ClusterTermsCheck,PoedbTableCheck,TradeZhCheck,PetMathCheck,AffixCatalogCheck,AliasLearnerCheck,TradeFinderCheck,StashAppraiserCheck,ChatSessionCheck,PobCodeCheck,PoedbDirectoryCheck,PobSourcesCheck,PobLuaCheck,PoedbGridCheck,SpriteManifestCheck,PobTimelessCheck,TopicCatalogCheck,ChronicleCheck,FarmingLedgerCheck,PetCompanionRulesCheck,PobDump,DiagnosticLogCheck,GuideDocumentCheck,StashGridCheck,StashFlowRulesCheck,MapRegexCatalogCheck,TimelessLutCheck,GuideAutoReaderCheck,PetRemindersCheck,KnowledgeEval}.java 2>&1 | grep -v '^Note' || true
 node android-reader/appraiser/test/dump.cjs "$UPSTREAM" android-reader/appraiser/build/exile-core.cjs "$work/dump" \
   "$F/quality/body-armour-q20-rare.txt" "$F/cmn-Hant/boots-unique-vestigial-01.txt" "$F/cmn-Hant/gem-support-01.txt" \
   android-reader/tests/fixtures/body-armour-plain.txt android-reader/tests/fixtures/body-armour-misread.txt \
@@ -73,6 +73,9 @@ run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.St
 echo "-- ChatSessionCheck"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.ChatSessionCheck
 for t in PetRemindersCheck TopicCatalogCheck ChronicleCheck DiagnosticLogCheck GuideDocumentCheck StashGridCheck StashFlowRulesCheck FarmingLedgerCheck PetCompanionRulesCheck; do echo "-- $t"; run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.$t; done
+echo "-- KnowledgeEval (smart search regression guard: hand-written set, then the 3,311 training sentences)"
+run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.KnowledgeEval android-reader/assets/appraiser/data/poe1/cmn-Hant/items.ndjson android-reader/assets/itemdb/aliases.tsv android-reader/assets/itemdb/search-knowledge.tsv android-reader/tools/train/data/handwritten-eval.jsonl 90
+run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.KnowledgeEval android-reader/assets/appraiser/data/poe1/cmn-Hant/items.ndjson android-reader/assets/itemdb/aliases.tsv android-reader/assets/itemdb/search-knowledge.tsv android-reader/tools/train/data/accepted-cases.jsonl 45
 echo "-- MapRegexCatalogCheck"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.MapRegexCatalogCheck android-reader/assets/mapregex/catalog.json
 echo "-- TimelessLutCheck"
