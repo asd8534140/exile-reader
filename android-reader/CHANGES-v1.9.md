@@ -307,3 +307,10 @@
 - 幫我找新增：「空前綴／空後綴／留一後／兩空綴」；「不要／沒有 X」（交易站排除群組）；買賣閒聊字（收、求、私我…）不再算沒看懂。
 - 訓練成果與費用、正確率、失敗案例：`tools/train/data/RESULTS.md`（總花費 $0.8357／$1；其中 $0.2656 因我的流程錯誤損失）。解析器嚴格正確率 6.0% → 15.0%。
 - 工具：`train-search.yml`（手動、金鑰用 GitHub Secret、總預算上限跨次累計、被中斷也會存檔）。
+
+## 1.25.3（整合 ChatGPT 的 PR #23／#24／#25／#27 與 #22 後續）
+- PR #23 編年史：本機入口、昇華直達（3.30 六職業、貴族、血裔）、機制別名（獸園、花園…）、迷宮重置日與來源、永恆珠寶正反查入口與 PoB 分享匯入、工具箱（雙語地圖 Regex、按基底找製作詞綴）。ChronicleCheck、TopicCatalogCheck 納入 CI。
+- PR #24 診斷日誌：`DiagnosticLog` 模組（128 則本機日誌、欄位白名單、原子寫入、手動 CSV 匯出），**畫面與事件接線尚未做**（見 DIAGNOSTICS-INTEGRATION.md）。
+- PR #25 攻略閱讀：`GuideDocument`／`GuideProgress`／`GuideReaderPanel` 模組，**接線尚未做**（見 GUIDE-INTEGRATION.md）。
+- PR #27 倉庫格價：`stash-core`（ExileAppraiser MIT 模板，52 格碎片、10 格綢帶、1–5 位數字）、StashLocalScanner／StashGridPrices／StashGridOverlay／StashMarketAdapter 與離線擷取頁，**擷取與疊層接線尚未做**，通貨頁座標要依實際畫面校正（見 stash-core/README.md）。Node 模板檢查（esbuild）納入 run-checks。
+- 新增檢查：DiagnosticLogCheck、GuideDocumentCheck、StashGridCheck、stash-core。
