@@ -102,7 +102,28 @@ class Matcher:
                 "catalog_terms":local_terms,
                 "raw_pool_evidence":modifiers,"exact_base_tiers":tiers,
                 "wording_pool_links":self.wording_links(id),
+                "tier_source_candidates":self.tier_sources(id,base_en),
                 "base_tier_status":"matched" if tiers else "unverified"}
+
+    def tier_sources(self, stat_id, base_en):
+        if not base_en or not self.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='affix_tier_source_evidence'"
+        ).fetchone():
+            return []
+        rows = self.db.execute("""
+            SELECT e.tier,e.item_level,e.roll_min,e.roll_max,e.side,e.source,e.mod_id,
+                   p.affix_group,p.spawn_tags,p.spawn_weights
+            FROM affix_tier_source_evidence e JOIN affix_pool p ON p.source=e.source AND p.id=e.mod_id
+            WHERE e.base_en=? AND e.stat_id=? ORDER BY e.tier,e.source,e.mod_id
+        """, (base_en,stat_id))
+        candidates = []
+        for row in rows:
+            source = dict(row)
+            tags = json.loads(source.pop("spawn_tags"))
+            weights = map(int,json.loads(source.pop("spawn_weights")))
+            source["raw_tag_weights"] = list(zip(tags,weights,strict=True))
+            candidates.append(source)
+        return candidates
 
     def wording_links(self, stat_id):
         if not self.db.execute(
