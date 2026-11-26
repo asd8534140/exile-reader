@@ -6,7 +6,6 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
-import android.graphics.drawable.Drawable;
 import android.os.SystemClock;
 import android.view.View;
 
@@ -14,8 +13,7 @@ import android.view.View;
  * The desk pet: an original chibi "Claude" drawn on a Canvas in parts (hair, head, face, dress,
  * arms, cup) so each part can move: breathing, blinking, sipping from a cup, a swaying hair strand
  * and a slowly pulsing star-flower hair ornament. Thinking = hand on chin and a small spark
- * circling above the head. Optionally shows the user's own picture (PNG / animated GIF / WebP)
- * instead, with the same breathing.
+ * circling above the head.
  *
  * Not based on any official logo, mascot or fan art: simple shapes in a warm orange palette.
  */
@@ -39,7 +37,6 @@ final class PetView extends View {
     private Pose pose=Pose.IDLE;
     private long poseUntil;
     private boolean maid=true;
-    private Drawable custom;
     private boolean animating;
     private final Runnable redraw=this::invalidate;
     private PetSprite sprite;
@@ -65,24 +62,7 @@ final class PetView extends View {
 
     void setMaid(boolean on) {maid=on;invalidate();}
 
-    /** The user's own picture (null = built-in character). Animated drawables are started here. */
-    void setCustom(Drawable drawable) {
-        if (custom!=null) {
-            custom.setCallback(null);
-            if (custom instanceof android.graphics.drawable.Animatable) ((android.graphics.drawable.Animatable)custom).stop();
-        }
-        custom=drawable;
-        if (drawable!=null) cancelClip();
-        if (custom!=null) {
-            custom.setCallback(this);
-            if (custom instanceof android.graphics.drawable.Animatable) ((android.graphics.drawable.Animatable)custom).start();
-        }
-        invalidate();
-    }
-
-    @Override protected boolean verifyDrawable(Drawable who) {return who==custom || super.verifyDrawable(who);}
-
-    /** The orange-maid sprite player (null = Canvas character). Played instead of the Canvas pet unless the user picked a picture. */
+    /** The selected character sprite (null = Canvas character). */
     void setSprite(PetSprite next) {
         if (sprite!=null && sprite!=next) sprite.close();
         sprite=next;
@@ -94,7 +74,7 @@ final class PetView extends View {
         invalidate();
     }
 
-    boolean spriteActive() {return sprite!=null && !sprite.failed() && custom==null;}
+    boolean spriteActive() {return sprite!=null && !sprite.failed();}
 
     void configureRotation(boolean enabled,int seconds) {
         rotation=enabled;
@@ -204,15 +184,12 @@ final class PetView extends View {
             return;
         }
         if (selectedClip!=null) finishClip();
-        if (custom!=null) drawCustom(canvas,w,h);
-        else {
-            float s=Math.min(w/100f,h/120f);
-            canvas.save();
-            canvas.translate((w-100*s)/2f,h-120*s);
-            canvas.scale(s,s);
-            drawCharacter(canvas,t,breath);
-            canvas.restore();
-        }
+        float s=Math.min(w/100f,h/120f);
+        canvas.save();
+        canvas.translate((w-100*s)/2f,h-120*s);
+        canvas.scale(s,s);
+        drawCharacter(canvas,t,breath);
+        canvas.restore();
         if (animating) postDelayed(redraw,50);
     }
 
@@ -269,47 +246,8 @@ final class PetView extends View {
     private final RectF spriteDest=new RectF();
     private final Paint spritePaint=new Paint(Paint.FILTER_BITMAP_FLAG);
 
-    /** The user's picture, fitted inside the view without stretching, standing on the bottom edge. */
-    private void drawCustom(Canvas canvas,float w,float h) {
-        int iw=Math.max(1,custom.getIntrinsicWidth()), ih=Math.max(1,custom.getIntrinsicHeight());
-        float k=Math.min(w/iw,h/ih);
-        int dw=Math.round(iw*k), dh=Math.round(ih*k);
-        int left=Math.round((w-dw)/2f), top=Math.round(h-dh);
-        custom.setBounds(left,top,left+dw,top+dh);
-        custom.draw(canvas);
-    }
-
-    /** Picture size (for the view size), or {0,0} without a picture. */
-    int[] customSize() {
-        if (custom==null && spriteActive()) return new int[]{sprite.manifest.tile,sprite.manifest.height};
-        return custom==null?new int[]{0,0}:new int[]{custom.getIntrinsicWidth(),custom.getIntrinsicHeight()};
-    }
-
-    /**
-     * Decodes the user's picture keeping transparency: PNG, or animated GIF / WebP (Android 9+,
-     * AnimatedImageDrawable, looping). Long edge limited to {@code limit} px. Call off the UI thread.
-     */
-    static Drawable decode(Context context,java.io.File file,int limit) throws java.io.IOException {
-        if (android.os.Build.VERSION.SDK_INT>=28) {
-            Drawable picture=android.graphics.ImageDecoder.decodeDrawable(android.graphics.ImageDecoder.createSource(file),
-                (decoder,info,source)->{
-                    int iw=info.getSize().getWidth(), ih=info.getSize().getHeight();
-                    float k=Math.min(1f,limit/(float)Math.max(1,Math.max(iw,ih)));
-                    if (k<1f) decoder.setTargetSize(Math.max(1,Math.round(iw*k)),Math.max(1,Math.round(ih*k)));
-                });
-            if (picture instanceof android.graphics.drawable.AnimatedImageDrawable)
-                ((android.graphics.drawable.AnimatedImageDrawable)picture).setRepeatCount(
-                    android.graphics.drawable.AnimatedImageDrawable.REPEAT_INFINITE);
-            return picture;
-        }
-        android.graphics.BitmapFactory.Options bounds=new android.graphics.BitmapFactory.Options();
-        bounds.inJustDecodeBounds=true;
-        android.graphics.BitmapFactory.decodeFile(file.getPath(),bounds);
-        android.graphics.BitmapFactory.Options options=new android.graphics.BitmapFactory.Options();
-        options.inSampleSize=Math.max(1,Math.max(bounds.outWidth,bounds.outHeight)/Math.max(1,limit));
-        android.graphics.Bitmap bitmap=android.graphics.BitmapFactory.decodeFile(file.getPath(),options);
-        if (bitmap==null) throw new java.io.IOException("圖片讀不到");
-        return new android.graphics.drawable.BitmapDrawable(context.getResources(),bitmap);
+    float spriteAspectRatio() {
+        return spriteActive()?sprite.manifest.tile/(float)sprite.manifest.height:0f;
     }
 
     private void drawCharacter(Canvas c,double t,float breath) {

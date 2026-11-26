@@ -1106,7 +1106,8 @@ public final class OverlayService extends Service {
         petView.setMaid(petSettings.maid());
         petView.configureRotation(petSettings.autoMotion(),petSettings.motionSeconds());
         if (!petMode) closePetQuickMenu();
-        loadCustomPet();
+        ensureSprite();
+        sizePet();
         if (!petMode && petBubble!=null) petBubble.hide();
         bubble.setVisibility(!expanded&&!petMode?View.VISIBLE:View.GONE);
         petBox.setVisibility(!expanded&&petMode?View.VISIBLE:View.GONE);
@@ -1115,26 +1116,6 @@ public final class OverlayService extends Service {
             else try {macro.show();} catch (RuntimeException error) {Log.w(TAG,"Macro button unavailable",error);}
         }
         updateWindow();
-    }
-
-    /** The user's own picture: PNG, or animated GIF / WebP (Android 9+). Decoded off the UI thread. */
-    private void loadCustomPet() {
-        if (!petSettings.useCustom()) {petView.setCustom(null);ensureSprite();sizePet();return;}
-        java.io.File file=petSettings.customFile();
-        int limit=dp(PetMath.characterDp(PetMath.LARGE))*2;
-        new Thread(()->{
-            android.graphics.drawable.Drawable picture=null;
-            try {picture=PetView.decode(this,file,limit);}
-            catch (Exception | OutOfMemoryError error) {Log.w(TAG,"Custom pet image unreadable",error);}
-            android.graphics.drawable.Drawable done=picture;
-            ui.post(()->{
-                if (destroying || petView==null || !petSettings.useCustom()) return;
-                petView.setCustom(done);
-                if (done==null) ensureSprite();
-                sizePet();
-                if (done==null) petSay("圖片讀不到","改用所選角色",4000);
-            });
-        },"poe-pet-image").start();
     }
 
     private boolean petGreeted;
@@ -1150,11 +1131,10 @@ public final class OverlayService extends Service {
     /** Size each character to its original canvas aspect ratio. */
     private void sizePet() {
         int size=petSettings.size();
-        int[] picture=petView.customSize();
-        int displayHeight=PetMath.spriteDp(size);
-        int[] dps=petView.spriteActive()?new int[]{Math.round(displayHeight*picture[0]/(float)picture[1]),displayHeight}:picture[0]>0?PetMath.customSizeDp(size,picture[0],picture[1])
-            :new int[]{PetMath.characterWidthDp(size),PetMath.characterDp(size)};
-        petView.setLayoutParams(new LinearLayout.LayoutParams(dp(dps[0]),dp(dps[1])));
+        float aspect=petView.spriteAspectRatio();
+        int height=aspect>0f?PetMath.spriteDp(size):PetMath.characterDp(size);
+        int width=aspect>0f?Math.round(height*aspect):PetMath.characterWidthDp(size);
+        petView.setLayoutParams(new LinearLayout.LayoutParams(dp(width),dp(height)));
         updateWindow();
     }
 
@@ -1393,7 +1373,7 @@ public final class OverlayService extends Service {
         hideSelection();
         hideSnapshot();
         if (petBubble!=null) petBubble.hide();
-        if (petView!=null) {petView.setCustom(null);petView.setSprite(null);}
+        if (petView!=null) petView.setSprite(null);
         if (lastSnapshot!=null) {lastSnapshot.recycle();lastSnapshot=null;}
         if (capture!=null) capture.close();
         if (stashGrid!=null) stashGrid.dispose();

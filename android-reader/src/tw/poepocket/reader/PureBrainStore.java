@@ -23,7 +23,7 @@ import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
-/** Version-2 pure package slot. No dependency on the existing two profiles or the search parser. */
+/** Version-2 pure package slot. Independent of the shared search parser. */
 final class PureBrainStore {
     private static final long MAX_CATALOG=48L*1024*1024;
     private static final long MAX_ZIP=20L*1024*1024;
@@ -40,8 +40,14 @@ final class PureBrainStore {
 
     private String current() {return prefs.getString("current","");}
     private String previous() {return prefs.getString("previous","");}
-    boolean installed() {return file(current())!=null;}
-    boolean hasPrevious() {return file(previous())!=null;}
+    boolean installed() {return catalogExists(current());}
+    boolean hasPrevious() {return catalogExists(previous());}
+    String installedHash() {String hash=current();return catalogExists(hash)?hash:"";}
+
+    private boolean catalogExists(String hash) {
+        File candidate=file(hash);
+        return candidate!=null && candidate.isFile();
+    }
 
     private File file(String key) {
         return key.matches("[a-f0-9]{64}")?new File(dir,key+".sqlite"):null;
@@ -129,12 +135,18 @@ final class PureBrainStore {
         return SQLiteDatabase.openDatabase(file.getPath(),null,SQLiteDatabase.OPEN_READONLY|SQLiteDatabase.NO_LOCALIZED_COLLATORS);
     }
 
-    List<String> lookup(String input,String realm) throws IOException {
+    /** Opens only the selected GPT catalog. The caller owns the connection. */
+    SQLiteDatabase openActiveCatalog() throws IOException {
         File selected=file(current());
-        if (selected==null || !selected.isFile()) throw new IOException("no catalog");
+        if (selected==null || !selected.isFile()) throw new IOException("no GPT catalog installed");
+        try {return open(selected);}
+        catch (RuntimeException error) {throw new IOException("cannot open GPT catalog",error);}
+    }
+
+    List<String> lookup(String input,String realm) throws IOException {
         String key=key(input);
         if (key.isEmpty()) return Collections.emptyList();
-        try (SQLiteDatabase db=open(selected)) {
+        try (SQLiteDatabase db=openActiveCatalog()) {
             List<String> rows=new ArrayList<>();
             try (Cursor c=db.rawQuery("SELECT DISTINCT name,base,kind FROM items WHERE realm=? AND name_key=? LIMIT 20",new String[]{realm,key})) {
                 while (c.moveToNext()) rows.add(c.getString(0)+(c.getString(2).equals("unique")?" · "+c.getString(1):""));
