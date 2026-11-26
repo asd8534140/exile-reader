@@ -857,7 +857,7 @@ final class ReaderView extends LinearLayout {
                 if (apiKey==null) throw new java.io.IOException("尚未設定 Anthropic 金鑰（主畫面「AI 設定」）");
                 TradeFinder.Items items=finderItems();
                 List<Poedb.Entry> candidates=Poedb.fuzzyCandidates(sentence,30);
-                ClaudeVision.Result result=ClaudeVision.ask(apiKey,ClaudeKey.HAIKU,TradeFinder.aiPrompt(sentence,candidates),500);
+                ClaudeVision.Result result=ClaudeVision.ask(apiKey,ClaudeKey.HAIKU,TradeFinder.aiPrompt(sentence,candidates),800);
                 plan=TradeFinder.fromAi(result.text,candidates,items);
                 note=String.format(java.util.Locale.ROOT,"AI 解析 · Haiku · 約 NT$%.3f",ClaudeVision.costTwd(result));
                 if (plan==null) problem="AI 也看不懂這句（"+note+"）。";

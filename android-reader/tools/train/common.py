@@ -78,6 +78,8 @@ def make_client():
     return anthropic.Anthropic(api_key=key, base_url="https://api.anthropic.com", max_retries=5)   # only api.anthropic.com
 
 def call(client, model, prompt, schema, max_tokens=8000):
+    if schema is None:   # plain text reply, exactly like the app's own call (ClaudeVision.ask)
+        return client.messages.create(model=model, max_tokens=max_tokens, messages=[{"role": "user", "content": prompt}])
     return client.messages.create(model=model, max_tokens=max_tokens,
                                   output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema}},
                                   messages=[{"role": "user", "content": prompt}])

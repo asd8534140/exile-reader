@@ -37,7 +37,23 @@ public final class SearchEval {
         SAME.put("explicit.stat_328541901", "pseudo.pseudo_total_intelligence");
         SAME.put("explicit.stat_4080418644", "pseudo.pseudo_total_strength");
     }
-    private static String canon(String id) {return SAME.getOrDefault(id, id);}
+    private static Map<String, String> twins;
+    /** Stats the trade site words identically (explicit vs pseudo twin, "+#%" vs "#%") are one wish: compare by wording. */
+    private static String canon(String id) {
+        if (twins == null) {
+            twins = new HashMap<>();
+            Map<String, String> first = new HashMap<>();
+            java.util.TreeMap<String, String> sorted = new java.util.TreeMap<>(SearchKnowledge.catalogZh());
+            for (Map.Entry<String, String> e : sorted.entrySet()) {
+                String w = e.getValue().replaceAll("[#%+＋\\s]|^此物品|增加|獲得", "");
+                String f = first.putIfAbsent(w, e.getKey());
+                twins.put(e.getKey(), f == null ? e.getKey() : f);
+            }
+        }
+        String base = id.split("\\|")[0];
+        String c = SAME.getOrDefault(base, base);
+        return twins.getOrDefault(c, c) + (id.contains("|") ? id.substring(id.indexOf('|')) : "");
+    }
 
     private static String key(String id, Integer min, Integer max) {return canon(id) + "|" + min + "|" + max;}
 
@@ -50,11 +66,19 @@ public final class SearchEval {
         double minExact = args.length > 4 && !args[4].startsWith("--") ? Double.parseDouble(args[4]) : -1;
         int show = 0;
         boolean quiet = args[3].contains("test");
+        java.util.Map<String, String> aiReplies = new HashMap<>();   // sentence → the AI second opinion (JSON text)
         for (int i = 4; i < args.length; i++) {
             if (args[i].equals("--show") && i + 1 < args.length) show = Integer.parseInt(args[++i]);
             if (args[i].equals("--quiet")) quiet = true;
+            if (args[i].equals("--ai") && i + 1 < args.length) {
+                for (String l : Files.readAllLines(Path.of(args[++i]))) {
+                    if (l.isEmpty()) continue;
+                    JSONObject r = new JSONObject(l);
+                    if (r.has("text") && r.has("reply")) aiReplies.put(r.getString("text"), r.getString("reply"));
+                }
+            }
         }
-        int total = 0, exact = 0, asked = 0, askHit = 0, flagged = 0, wrong = 0;
+        int total = 0, exact = 0, asked = 0, askHit = 0, flagged = 0, wrong = 0, aiUsed = 0, aiExact = 0;
         Map<String, int[]> byKind = new java.util.TreeMap<>();
         List<String> lines = new ArrayList<>();
         for (String line : Files.readAllLines(Path.of(args[3]))) {
@@ -63,6 +87,12 @@ public final class SearchEval {
             String text = c.getString("text");
             if (!TradeFinder.isFindRequest(text)) text = "找 " + text;
             TradeFinder.Plan plan = TradeFinder.parse(text, items);
+            boolean usedAi = false;
+            if (!aiReplies.isEmpty() && !(plan.understood() && plan.question == null && plan.leftover.isEmpty() && !plan.unsupportedQualifier)) {
+                String reply = aiReplies.get(c.getString("text"));
+                TradeFinder.Plan ai = reply == null ? null : TradeFinder.fromAi(reply, new ArrayList<>(), items);
+                if (ai != null) {plan = ai; usedAi = true;}
+            }
             Set<String> want = new HashSet<>(), got = new HashSet<>(), wantNot = new HashSet<>(), gotNot = new HashSet<>();
             JSONArray conds = c.getJSONArray("conditions");
             for (int i = 0; i < conds.length(); i++) {
@@ -117,6 +147,7 @@ public final class SearchEval {
         }
         System.out.printf("cases %d  EXACT %d (%.1f%%)  asked %d (%.1f%%, right stat among buttons %d)  flagged %d (%.1f%%)  WRONG-silent %d (%.1f%%)%n", total, exact, pct(exact, total),
             asked, pct(asked, total), askHit, flagged, pct(flagged, total), wrong, pct(wrong, total));
+        if (aiUsed > 0) System.out.printf("  AI second opinion used on %d cases (%.1f%%), %d of them exact (%.1f%%)%n", aiUsed, pct(aiUsed, total), aiExact, pct(aiExact, aiUsed));
         for (Map.Entry<String, int[]> e : byKind.entrySet()) System.out.printf("  %-14s %5d  exact %5d (%.1f%%)%n", e.getKey(), e.getValue()[0], e.getValue()[1], pct(e.getValue()[1], e.getValue()[0]));
         if (!quiet) for (int i = 0; i < Math.min(show, lines.size()); i++) System.out.println("  ✗ " + lines.get(i));
         if (minExact >= 0 && pct(exact, total) < minExact) {System.out.printf("FAIL: %.1f%% < required %.1f%%%n", pct(exact, total), minExact); System.exit(1);}

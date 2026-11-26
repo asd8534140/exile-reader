@@ -13,7 +13,7 @@ on:
       phase:
         description: 'check = only look for the key (free); aliases2 | specs | verify | all-free'
         type: choice
-        options: [check, aliases2, specs, verify]
+        options: [check, aliases2, specs, verify, hybrid]
         default: check
       cap_usd:
         description: 'TOTAL cap in USD over everything ever spent (user decision 2026-11-26: 30)'
@@ -87,6 +87,7 @@ jobs:
             aliases2) python3 gen_aliases.py --run --cap "${{ inputs.cap_usd }}" ${{ inputs.args }} ;;
             specs)    python3 gen_specs.py --run --cap "${{ inputs.cap_usd }}" ${{ inputs.args }} ;;
             verify)   python3 gen_specs.py --verify --run --cap "${{ inputs.cap_usd }}" ${{ inputs.args }} ;;
+            hybrid)   python3 gen_hybrid.py --run --cap "${{ inputs.cap_usd }}" ${{ inputs.args }} ;;
           esac
       - name: Final save, verified against the remote branch (fails the job if it cannot be verified)
         if: always() && env.PHASE != 'check' && steps.key.outputs.found != ''

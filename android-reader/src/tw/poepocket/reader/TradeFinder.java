@@ -823,6 +823,44 @@ final class TradeFinder {
      * a close call becomes a question for the player; anything weaker stays as 「沒看懂」. Never a silent guess.
      */
     /** Runs the weak fuzzy pass but never over item-kind / rarity words (they are read after this). */
+    /**
+     * Candidate stat ids for a sentence (for the AI second opinion): every stat an exact word could mean, plus the best
+     * fuzzy matches of the whole sentence and of every short run of its pieces. Best first, at most {@code max}.
+     */
+    static List<String> candidateIds(String sentence,int max) {
+        String text=boundWords(fold(sentence.trim()).toLowerCase(Locale.ROOT));
+        java.util.LinkedHashMap<String,Double> score=new java.util.LinkedHashMap<>();
+        StatSearch index=StatSearch.get();
+        if (index!=null) {
+            List<int[]> frags=new ArrayList<>();
+            Matcher m=FRAG.matcher(text);
+            while (m.find()) frags.add(new int[]{m.start(),m.end()});
+            for (int a=0;a<frags.size();a++) for (int b=a;b<Math.min(frags.size(),a+4);b++) {
+                String piece=text.substring(frags.get(a)[0],frags.get(b)[1]);
+                String query=NUMBER.matcher(LEFTOVER_FILLER_RE.matcher(piece).replaceAll(" ")).replaceAll(" ");
+                if (query.replaceAll("[^\\p{IsHan}a-z]","").length()<2) continue;
+                for (StatSearch.Hit h:index.search(query,3)) if (h.recall>=0.5 && h.queryMass>=3.5) score.merge(h.id,h.score*h.recall,Math::max);
+            }
+            for (StatSearch.Hit h:index.search(NUMBER.matcher(LEFTOVER_FILLER_RE.matcher(text).replaceAll(" ")).replaceAll(" "),8)) score.merge(h.id,h.score*0.8,Math::max);
+        }
+        // every alias word found in the sentence (built-in words are in STATS)
+        String compact=text.replaceAll("[\\s，,、。;；!！?？()（）\\[\\]「」]+","");
+        int top=SearchKnowledge.maxAliasLength();
+        for (int i=0;i<compact.length();i++) for (int len=Math.min(top,compact.length()-i);len>=2;len--) {
+            List<SearchKnowledge.Cand> cs=SearchKnowledge.lookup(compact.substring(i,i+len));
+            if (cs!=null) for (SearchKnowledge.Cand c:cs) score.merge(c.id,1.0+Math.min(c.weight,10)/10.0,Math::max);
+        }
+        for (String[] st:STATS) for (String w:st[2].split("\\|")) {
+            String fw=fold(w.toLowerCase(Locale.ROOT));
+            if (fw.length()>=2 && compact.contains(fw)) score.merge(st[0],3.0,Math::max);
+        }
+        List<Map.Entry<String,Double>> list=new ArrayList<>(score.entrySet());
+        list.sort((a,b)->Double.compare(b.getValue(),a.getValue()));
+        List<String> out=new ArrayList<>();
+        for (Map.Entry<String,Double> e:list) {if (out.size()>=max) break;out.add(e.getKey());}
+        return out;
+    }
+
     private static String fuzzyGuarded(String rest,Plan plan) {
         char[] guarded=rest.toCharArray();
         for (String[][] table:new String[][][]{RARITIES,CATEGORIES}) for (String[] row:table) for (String word:row[2].split("\\|")) {
@@ -1126,18 +1164,32 @@ final class TradeFinder {
     /** Prompt for Claude: the sentence plus the only ids it may use. */
     static String aiPrompt(String sentence,List<Poedb.Entry> items) {
         StringBuilder stats=new StringBuilder(), kinds=new StringBuilder(), names=new StringBuilder();
-        for (String[] s:STATS) stats.append(s[0]).append(" = ").append(s[1]).append('\n');
+        java.util.Set<String> shown=new java.util.LinkedHashSet<>();
+        for (String[] s:STATS) {stats.append(s[0]).append(" = ").append(s[1]).append('\n');shown.add(s[0]);}
+        // the stats the local search thinks the sentence may mean (every searchable gear stat is in the catalog)
+        for (String id:candidateIds(sentence,40)) {
+            if (!shown.add(id)) continue;
+            String zh=SearchKnowledge.catalogZh().get(id),en=SearchKnowledge.catalogEn().get(id);
+            stats.append(id).append(" = ").append(zh==null?id:zh);
+            if (en!=null && !en.isEmpty()) stats.append(" | ").append(en);
+            stats.append('\n');
+        }
         for (String[] k:CATEGORIES) kinds.append(k[0]).append(" = ").append(k[1]).append('\n');
         for (Poedb.Entry e:items) names.append(e.slug).append(" = ").append(e.name).append('\n');
         return "你是 Path of Exile 1（流亡黯道）交易站搜尋助手。把玩家的一句話轉成搜尋條件。\n"
             +"玩家：「"+sentence+"」\n"
-            +"可用的詞綴（只能用這些 id）：\n"+stats
+            +"可用的詞綴（只能用這些 id；一個 id 對應清單裡那一行的意思，請選意思最貼近的）：\n"+stats
             +"可用的物品種類：\n"+kinds
-            +"可能的物品（slug = 名稱，只能用這些 slug）：\n"+names
-            +"玩家常打錯字、用口語或簡稱（例：血＝生命、混抗＝混沌抗性、6L／6連＝6 連線、穢生＝Foulborn），請照意思推測；真的猜不到的寫在 note。\n"
-            +"只輸出一行 JSON：{\"item\":\"slug 或空字串\",\"category\":\"種類 id 或空字串\",\"realm\":\"tw、intl 或空字串\","
-            +"\"links\":連線數或null,\"foulborn\":true或false,"
-            +"\"stats\":[{\"id\":\"…\",\"min\":數字或null,\"max\":數字或null}],\"note\":\"看不懂的部分，一句話\"}";
+            +(items.isEmpty()?"":"可能的物品（slug = 名稱，只能用這些 slug）：\n"+names)
+            +"規則：\n"
+            +"- 玩家常打錯字、用口語、簡體或簡稱（例：血＝生命、混抗＝混沌抗性、6L／6連＝6 連線、穢生＝Foulborn），請照意思推測。\n"
+            +"- 限定詞要分清楚：「召喚物／小人／隨從」「圖騰」「陷阱／地雷」「光環」「敵人」「武器」「技能」是限定對象的詞綴，不能換成玩家自己的同名詞綴；清單裡沒有對應的就不要硬選，寫在 note。\n"
+            +"- 數值：op 用 min（以上、至少、+N 起）、max（以下、最多）、about（左右、大約）、none（沒講數字）；value 是句子裡講的數字。\n"
+            +"- 「不要／不含／沒有／排除」的詞綴放 exclude（只放 id），不要放進 stats。「空前綴／空後綴／留空」填 empty_prefix／empty_suffix 的個數。\n"
+            +"- 沒講的欄位留空字串或 null，不要編造；真的看不懂的部分寫在 note。\n"
+            +"只輸出一行 JSON：{\"item\":\"slug 或空字串\",\"category\":\"種類 id 或空字串\",\"rarity\":\"unique、rare、magic、normal 或空字串\",\"realm\":\"tw、intl 或空字串\","
+            +"\"links\":連線數或null,\"corrupted\":true、false或null,\"foulborn\":true或false,\"empty_prefix\":個數或null,\"empty_suffix\":個數或null,"
+            +"\"stats\":[{\"id\":\"…\",\"op\":\"min|max|about|none\",\"value\":數字或null}],\"exclude\":[\"id\"],\"note\":\"看不懂的部分，一句話\"}";
     }
 
     /** Applies Claude's JSON onto a plan, keeping only ids from the lists above. */
@@ -1162,16 +1214,52 @@ final class TradeFinder {
             }
             String category=json.optString("category");
             for (String[] k:CATEGORIES) if (k[0].equals(category) && plan.unique==null) {plan.category=k[0];plan.categoryLabel=k[1];}
+            String rarity=json.optString("rarity");
+            if (plan.unique==null) for (String[] r:RARITIES) if (r[0].equals(rarity)) {plan.rarity=r[0];plan.rarityLabel=r[1];}
+            if (json.has("corrupted") && !json.isNull("corrupted")) plan.corrupted=json.optBoolean("corrupted");
+            int[] empty={0,0};
+            if (json.has("empty_prefix") && !json.isNull("empty_prefix")) empty[0]=json.optInt("empty_prefix",0);
+            if (json.has("empty_suffix") && !json.isNull("empty_suffix")) empty[1]=json.optInt("empty_suffix",0);
+            if (empty[0]>0) {Condition c=new Condition("pseudo.pseudo_number_of_empty_prefix_mods","空前綴");c.min=empty[0];plan.conditions.add(c);}
+            if (empty[1]>0) {Condition c=new Condition("pseudo.pseudo_number_of_empty_suffix_mods","空後綴");c.min=empty[1];plan.conditions.add(c);}
             JSONArray stats=json.optJSONArray("stats");
             if (stats!=null) for (int i=0;i<stats.length();i++) {
                 JSONObject s=stats.optJSONObject(i);
                 if (s==null) continue;
-                for (String[] known:STATS) if (known[0].equals(s.optString("id"))) {
-                    Condition c=new Condition(known[0],known[1]);
+                String id=s.optString("id");
+                String label=null;
+                for (String[] known:STATS) if (known[0].equals(id)) label=known[1];
+                if (label==null && SearchKnowledge.knows(id)) label=SearchKnowledge.catalogZh().get(id);
+                if (label==null) continue;   // an id the lists did not offer: dropped, never trusted
+                final String fid=id;
+                if (plan.conditions.stream().anyMatch(c->c.id.equals(fid))) continue;
+                Condition c;
+                if (s.has("op")) {
+                    String op=s.optString("op");
+                    Integer v=s.has("value") && !s.isNull("value")?(int)Math.round(s.optDouble("value")):null;
+                    if (op.equals("none") || v==null) c=new Condition(id,label);
+                    else c=condition(new String[]{id,label,""},v,op.equals("max")?"以下":op.equals("about")?"左右":"以上");
+                } else {   // older replies: min / max
+                    c=new Condition(id,label);
                     if (s.has("min") && !s.isNull("min")) c.min=(int)Math.round(s.optDouble("min"));
                     if (s.has("max") && !s.isNull("max")) c.max=(int)Math.round(s.optDouble("max"));
-                    if (c.min!=null || c.max!=null) plan.conditions.add(c);
+                    if (c.min==null && c.max==null) continue;
                 }
+                plan.conditions.add(c);
+            }
+            JSONArray exclude=json.optJSONArray("exclude");
+            if (exclude!=null) for (int i=0;i<exclude.length();i++) {
+                String id=exclude.optString(i);
+                String label=null;
+                for (String[] known:STATS) if (known[0].equals(id)) label=known[1];
+                if (label==null && SearchKnowledge.knows(id)) label=SearchKnowledge.catalogZh().get(id);
+                if (label==null) continue;
+                String[] twin=NOT_TWIN.get(id);
+                final String fid=twin!=null?twin[0]:id;
+                if (plan.conditions.stream().anyMatch(c->c.id.equals(fid))) continue;
+                Condition c=new Condition(fid,twin!=null?twin[1]:label);
+                c.not=true;
+                plan.conditions.add(c);
             }
             return plan.understood()?plan:null;
         } catch (org.json.JSONException bad) {return null;}
