@@ -122,6 +122,15 @@ public final class SearchEval {
                 && (c.optString("category", "").isEmpty() ? plan.category == null : c.optString("category").equals(plan.category))
                 && (c.isNull("links") ? plan.links == null : (plan.links != null && plan.links == c.optInt("links")))
                 && (wantCor == null ? plan.corrupted == null : wantCor.equals(plan.corrupted));
+            String diff = "";
+            if (!want.equals(got)) diff += "stats,";
+            if (!wantNot.equals(gotNot)) diff += "not,";
+            if (gotPre != wantPre || gotSuf != wantSuf) diff += "empty,";
+            if (!sameRealm) diff += "realm(" + plan.realm + "),";
+            if (!(c.optString("rarity", "").isEmpty() ? plan.rarity == null : c.optString("rarity").equals(plan.rarity))) diff += "rarity(" + plan.rarity + "/" + c.optString("rarity", "") + "),";
+            if (!(c.optString("category", "").isEmpty() ? plan.category == null : c.optString("category").equals(plan.category))) diff += "category(" + plan.category + "/" + c.optString("category", "") + "),";
+            if (!(c.isNull("links") ? plan.links == null : (plan.links != null && plan.links == c.optInt("links")))) diff += "links,";
+            if (!(wantCor == null ? plan.corrupted == null : wantCor.equals(plan.corrupted))) diff += "corrupted(" + plan.corrupted + "),";
             total++;
             boolean allCommon = true;
             for (int i = 0; i < c.getJSONArray("conditions").length(); i++) allCommon &= SearchKnowledge.isCommon(c.getJSONArray("conditions").getJSONObject(i).getString("id"));
@@ -139,7 +148,7 @@ public final class SearchEval {
             else if (!plan.leftover.isEmpty() || plan.unsupportedQualifier) {flagged++; outcome = "FLAGGED";}
             else {wrong++; outcome = "WRONG";}
             if (!outcome.equals("EXACT") && lines.size() < 6000)
-                lines.add(outcome + "  " + text + "  → got " + got + (gotNot.isEmpty() ? "" : " not" + gotNot) + (gotPre + gotSuf > 0 ? " empty " + gotPre + "/" + gotSuf : "")
+                lines.add(outcome + " [" + diff + "]  " + text + "  → got " + got + (gotNot.isEmpty() ? "" : " not" + gotNot) + (gotPre + gotSuf > 0 ? " empty " + gotPre + "/" + gotSuf : "")
                     + " want " + want + (wantNot.isEmpty() ? "" : " not" + wantNot) + (wantPre + wantSuf > 0 ? " empty " + wantPre + "/" + wantSuf : "")
                     + (plan.leftover.isEmpty() ? "" : "  left=" + plan.leftover)
                     + (plan.question == null ? "" : "  Q=" + plan.question.text + " " + labels(plan.question))

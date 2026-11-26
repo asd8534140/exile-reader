@@ -459,7 +459,7 @@ final class TradeFinder {
 
         // conditions: find every stat word and every number, then pair them (see pair())
         rest=readConditions(rest,plan);
-        rest=fuzzyGuarded(rest,plan);
+        rest=fuzzyGuarded(rest,plan,false);
 
         // a unique by its 台服 name (longest match), then the player alias table
         String compact=norm(rest);
@@ -605,7 +605,7 @@ final class TradeFinder {
      * Returns the text with the used words and numbers blanked out.
      */
     static String readConditions(String text,Plan plan) {
-        text=fuzzyPass(text,plan,true);
+        text=fuzzyGuarded(text,plan,true);
         // stat words, longest first, no overlaps
         List<Hit> hits=new ArrayList<>();
         boolean[] taken=new boolean[text.length()];
@@ -667,7 +667,7 @@ final class TradeFinder {
                     if (cs==null) continue;
                     if (sub.matches("[a-z0-9]+") && !((i==0 || !Character.isLetter(ctext.charAt(i-1))) && (i+len>=ctext.length() || !Character.isLetter(ctext.charAt(i+len))))) continue;
                     int os=back[i],oe=back[i+len-1]+1;
-                    if (crossesKindWord(text,os,oe) || negatedPlainWord(sub)) continue;
+                    if (crossesKindWord(text,os,oe) || negatedPlainWord(sub) || kindWords().contains(sub)) continue;
                     lex.add(new Object[]{os,oe,cs,len});
                 }
             }
@@ -861,7 +861,7 @@ final class TradeFinder {
         return out;
     }
 
-    private static String fuzzyGuarded(String rest,Plan plan) {
+    private static String fuzzyGuarded(String rest,Plan plan,boolean strong) {
         char[] guarded=rest.toCharArray();
         for (String[][] table:new String[][][]{RARITIES,CATEGORIES}) for (String[] row:table) for (String word:row[2].split("\\|")) {
             String w=fold(word.toLowerCase(Locale.ROOT));
@@ -872,7 +872,7 @@ final class TradeFinder {
             }
         }
         String g=new String(guarded);
-        String after=fuzzyPass(g,plan,false);
+        String after=fuzzyPass(g,plan,strong);
         char[] out=new char[rest.length()];
         for (int i=0;i<out.length;i++) out[i]=after.charAt(i)==g.charAt(i)?rest.charAt(i):' ';
         return new String(out);
