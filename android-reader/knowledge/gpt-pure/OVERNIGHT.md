@@ -6,10 +6,11 @@
 
 唯一施工分支為草稿 PR #40 的 `work/gpt-pure-330-handoff`。PR #39 的最終交接點為 `e112a72a`，含 r6 資料及 5 筆獨立保留題。正式整合保留 #40 的後續研究，重疊紫晶戒指研究只計一次。
 
-原夜間排程已停用，新排程台灣時間 00:00–07:00 每小時接續，08:00 獨立交付。先前完整驗證包為 [r6 加獸園祝福](https://chatgpt.com/library?file_id=libfile_b68d663917bc8191b9fae2319c309ef8&account_id=personal)，SHA-256 `86f07dac30d982ac19762398ce7294913debaa0d490eaf6546e04747c4fd77e9`。最新完整驗證包為 [handoff.11](https://chatgpt.com/library?file_id=libfile_e3bc70eafa908191bf580a8184589341&account_id=personal)，SHA-256 `a977460214881d750c16885d427cf1ab28be4265de0b08d90c95d09bfb1ad303`。前版回滾包為 [handoff.10](https://chatgpt.com/library?file_id=libfile_723ef4674ad8819185922a1c83f7cff9&account_id=personal)，SHA-256 `bd4b79739811c72f238255c352ea68d65714c5c7f4f2dbbcefd45ffbe1a7b5ef`。
+原夜間排程已停用，新排程台灣時間 00:00–07:00 每小時接續，08:00 獨立交付。先前完整驗證包為 [r6 加獸園祝福](https://chatgpt.com/library?file_id=libfile_b68d663917bc8191b9fae2319c309ef8&account_id=personal)，SHA-256 `86f07dac30d982ac19762398ce7294913debaa0d490eaf6546e04747c4fd77e9`。最新完整驗證包為 [handoff.12](https://chatgpt.com/library?file_id=libfile_1f1d67f90de481919af0df50c60eba2d&account_id=personal)，SHA-256 `74f2fad3c87fb65fca9794613e577e3e2e9d4a46355bd63babe6b7fa28dc961f`。前版回滾包為 [handoff.11](https://chatgpt.com/library?file_id=libfile_e3bc70eafa908191bf580a8184589341&account_id=personal)，SHA-256 `a977460214881d750c16885d427cf1ab28be4265de0b08d90c95d09bfb1ad303`。
 
 ## 接管後研究進展
 
+- `catalog-review/DAMAGE-ENDPOINTS.md` 支援雙端傷害正式詞綴。兩服各 197 條模板往返，另有 6 組整句及既有回歸。脊弓與柴斧新增 36 筆區域物傷生成配對，18 筆雙手正權重及 18 筆零權重對照。handoff.11 ↔ handoff.12 匯入、完整性、壞包拒絕、逐表保留和回滾通過。
 - `semantic-composite/NUMERIC-WORDING.md` 由原快照解析帶值的完整正式詞綴。台服 6,182、國際服 6,187 條單數值模板逐條往返通過，另有 7 組整句、3 組來源和 35 組既有回歸。保留同文候選與比較方向，主機暖查 P95 0.76 ms，Android 仍待實測。本批為解析原型，格式 2 仍為 handoff.11，已重驗完整性及與 handoff.10 匯入回滾。
 - `catalog-review/SCOPED-STATS.md` 補 9 個持續傷害加成與召喚物語意，含 28 個中英表達及 18 筆雙服正式用語。修正並列條件的比較數值歸屬，保留尚無正式匹配的限定詞。8 組新增驗證、9 個正式 ID 反查、35 組相關回歸及 handoff.10 ↔ handoff.11 主機匯入、完整性、壞包拒絕和回滾通過。生成池正式或組成效果連結為 13,817／15,001。
 - `catalog-review/BASE-SPAWN.md` 以編年史標籤和鎖定生成池核對 8 種未改造基底的 626 筆階級來源關聯，624 筆首個標籤有正權重，2 筆零權重。保留沒涵蓋的基底和來源候選，未把原始權重當作掉落率或交易條件。handoff.10 匯入、壞包拒絕、逐表保留及與 handoff.9 回滾通過。

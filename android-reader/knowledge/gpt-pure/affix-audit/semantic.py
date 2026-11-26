@@ -28,6 +28,8 @@ NUMBER = re.compile(r"(?P<n>"+LEADING_NUMERIC+r")(?![A-Za-z0-9.])"
 OFFICIAL_CLAUSE = re.compile(r"[^、;]+")
 OFFICIAL_COMPARISON = re.compile(r"(?P<op>以上|以下|\bor more|\bor less)$", re.I)
 OFFICIAL_NUMBER = re.compile(r"(?<![0-9.])(?P<sign>[+-]?)(?P<value>" + NUMERIC + r")(?![0-9.])")
+OFFICIAL_ENDPOINT_TEMPLATE = re.compile(r"#(?:\s*至\s*#| to #)")
+OFFICIAL_ENDPOINT_SEPARATOR = re.compile(r"(?:\s*至\s*| to )")
 OFFICIAL_STAT_PREFIXES = tuple(source+".stat_" for source in (
     "explicit","implicit","crafted","fractured","enchant","delve","scourge","veiled",
 ))
@@ -102,13 +104,22 @@ class Matcher:
         for row in self.db.execute("SELECT id,text FROM stat_wordings WHERE realm=?",(realm,)):
             self.labels.setdefault(clean(row["text"]),set()).add(row["id"])
         self.numeric_wordings={}
+        self.endpoint_wordings={}
         for wording,ids in self.labels.items():
-            if wording.count("#")!=1 or "\n" in wording or not any(c.isalpha() for c in wording):
+            if "\n" in wording:
+                continue
+            signature=" ".join(wording.split())
+            placeholders=signature.count("#")
+            if placeholders==1 and any(c.isalpha() for c in signature):
+                index=self.numeric_wordings
+            elif (placeholders==2 and OFFICIAL_ENDPOINT_TEMPLATE.search(signature)
+                  and ("傷害" in signature or "damage" in signature)):
+                index=self.endpoint_wordings
+            else:
                 continue
             equipment_ids={stat_id for stat_id in ids if stat_id.startswith(OFFICIAL_STAT_PREFIXES)}
             if equipment_ids:
-                signature=" ".join(wording.split())
-                self.numeric_wordings.setdefault(signature,set()).update(equipment_ids)
+                index.setdefault(signature,set()).update(equipment_ids)
         pairs={(clean(row["name"]),row["name"]) for row in self.db.execute(
             "SELECT DISTINCT name FROM items WHERE realm=? AND kind='base'",(realm,))}
         for row in self.db.execute("SELECT DISTINCT tw,en FROM paired_entities WHERE kind='base'"):
@@ -149,8 +160,22 @@ class Matcher:
                 "wording_pool_links":self.wording_links(id),
                 "fixed_wording_candidates":self.fixed_wording_candidates(id),
                 "tier_source_candidates":self.tier_sources(id,base_en),
+                "damage_endpoint_pool":self.damage_endpoint_pool(id,base_en),
                 "bench_recipes":self.bench_recipes(id),
                 "base_tier_status":"matched" if tiers else "unverified"}
+
+    def damage_endpoint_pool(self,stat_id,base_en):
+        if not base_en or not self.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='affix_damage_endpoint_pool'"
+        ).fetchone():
+            return []
+        rows=self.db.execute("""
+            SELECT source,mod_id,tier,item_level,side,lower_min,lower_max,upper_min,upper_max,
+                   matched_tag,raw_weight
+            FROM affix_damage_endpoint_pool
+            WHERE base_en=? AND stat_id=? ORDER BY tier,raw_weight DESC,source,mod_id
+        """, (base_en,stat_id))
+        return [dict(row) for row in rows]
 
     def bench_recipes(self, stat_id):
         if not self.db.execute(
@@ -229,13 +254,14 @@ class Matcher:
         return {"official_ids":sorted(ids),"needs_confirmation":len(ids)>1}
 
     def numeric_official_condition(self,clause):
-        """Resolve a whole clause to one exact official template with a numeric placeholder."""
+        """Resolve a whole clause to an official scalar or damage-endpoint template."""
         text=" ".join(clause.split())
         comparison=OFFICIAL_COMPARISON.search(text)
         operator=OPERATORS[comparison["op"]] if comparison else "exact"
         wording=text[:comparison.start()].rstrip() if comparison else text
         candidates=[]
-        for number in OFFICIAL_NUMBER.finditer(wording):
+        numbers=list(OFFICIAL_NUMBER.finditer(wording))
+        for number in numbers:
             start,end=number.span("value")
             signature=wording[:start]+"#"+wording[end:]
             ids=self.numeric_wordings.get(signature)
@@ -246,8 +272,31 @@ class Matcher:
                                    "operator":operator,"unit":measure,
                                    "domain":"official_numeric","official_ids":sorted(ids),"choices":[],
                                    "value":value,"official_template":signature})
+        for lower,upper in zip(numbers,numbers[1:]):
+            if not OFFICIAL_ENDPOINT_SEPARATOR.fullmatch(wording[lower.end():upper.start()]):
+                continue
+            signature=(wording[:lower.start("value")]+"#"+wording[lower.end():upper.start("value")]
+                       +"#"+wording[upper.end():])
+            ids=self.endpoint_wordings.get(signature)
+            if not ids:
+                continue
+            endpoints=[numeric(number["sign"]+number["value"]) for number in (lower,upper)]
+            candidates.append({"concept":"official_wording","term":text,"operator":"exact_pair",
+                               "unit":None,"domain":"official_damage_endpoints","official_ids":sorted(ids),
+                               "choices":[],"values":endpoints,"official_template":signature})
         if len(candidates)==1:
-            return candidates[0]
+            condition=candidates[0]
+            if condition["operator"]=="exact_pair":
+                low,high=condition["values"]
+                if comparison or low>high:
+                    condition["operator"]="unresolved_pair"
+                    condition["pair_issue"]="comparison_scope" if comparison else "reversed_endpoints"
+            return condition
+        if candidates:
+            return {"concept":"official_wording","term":text,"operator":"unresolved_template",
+                    "unit":None,"domain":"official_template_ambiguity","choices":[],
+                    "official_ids":sorted({stat_id for candidate in candidates for stat_id in candidate["official_ids"]}),
+                    "template_candidates":candidates}
         return None
 
     def _base_matches(self,text):
@@ -289,6 +338,10 @@ class Matcher:
             official_conditions.append((span[0],condition))
             if len(condition["official_ids"])>1:
                 reasons.append("正式用語有多種官方來源，請選擇")
+            if condition["operator"]=="unresolved_pair":
+                reasons.append("傷害兩端數值的順序或比較作用範圍需要確認")
+            if condition["operator"]=="unresolved_template":
+                reasons.append("相同文字有多種正式數值模板，請確認")
         base_text=list(text)
         for start,end in used:
             base_text[start:end]=" "*(end-start)

@@ -1,0 +1,37 @@
+{
+  "freeze": {
+    "parent": {
+      "version": "gpt-pure-3.30-2026.11.27-handoff.11",
+      "catalog_sha256": "c11e2ec6874f59232a53ceb3c5b3ba0fba4465171343e9fa45ff5c1ba1a53157"
+    },
+    "version": "gpt-pure-3.30-2026.11.27-handoff.12",
+    "catalog_sha256": "ce560e1d05ba2d8f0c1fb9faac6b41a665d2183cb1d1093ba2fa339d0e0e1e56",
+    "damage_endpoint_pool": {
+      "counts": {
+        "bases": 2,
+        "pool_mods": 18,
+        "base_pool_pairs": 36,
+        "positive_weight": 18,
+        "zero_weight": 18
+      },
+      "references": [
+        "https://poedb.tw/us/Physical_damage",
+        "https://poedb.tw/us/Spine_Bow",
+        "https://poedb.tw/us/Woodsplitter"
+      ],
+      "script_sha256": "47836a1353c6cc54fee0316e19e91a1e1ed5f8a1b5439438e32832bbc14e3c99",
+      "packager_sha256": "0df471df7673bc595c107595a8d298a443888957eef3b39d84d9b42f77d08965"
+    }
+  },
+  "counts": {
+    "bases": 2,
+    "pool_mods": 18,
+    "base_pool_pairs": 36,
+    "positive_weight": 18,
+    "zero_weight": 18
+  },
+  "wordings": {
+    "en": "Adds # to # Physical Damage (Local)",
+    "tw": "附加 # 至 # 物理傷害 (部分)"
+  }
+}
