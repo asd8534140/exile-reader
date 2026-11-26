@@ -13,7 +13,7 @@ on:
         default: 'vendored-lua'
 
 permissions:
-  contents: read
+  contents: write   # only to attach the benchmark APK to a pre-release
 
 jobs:
   compile:
@@ -82,3 +82,12 @@ jobs:
           name: PobBench-apk
           path: out/PobBench.apk
           if-no-files-found: warn
+      - name: Publish the benchmark APK as a pre-release (test build, own package tw.poepocket.pobbench)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="pobbench-$(git -C app rev-parse --short HEAD)-r${{ github.run_number }}"
+          gh release create "$tag" out/PobBench.apk --repo "$GITHUB_REPOSITORY" --prerelease \
+            --title "PoB Android 基準測試 $tag" \
+            --notes "rusty-path-of-building（MIT）＋原版 PoB 社群版（MIT，commit 5606cc64）＋LuaJIT，Android arm64 原型。獨立套件 tw.poepocket.pobbench，可與流亡查閱器並存。未簽永久金鑰（臨時金鑰）。僅供手機實機測試（Issue #32）。"
+          echo "release: $tag" >> "$GITHUB_STEP_SUMMARY"
