@@ -48,6 +48,29 @@ def numeric(value):
     return float(value) if "." in value else int(value)
 
 
+MINION_PREFIX = re.compile(
+    r"(?:召喚物(?:增加|減少)?|\bminions?(?:\s+have)?)"
+    r"(?:\s*[+-]?[0-9.]+\s*%)?(?:\s+(?:increased|reduced))?\s*$", re.I
+)
+TYPED_DOT_PREFIX = re.compile(
+    r"(?:火焰|冰冷|寒冰|閃電|雷電|物理|混沌|元素|燃燒|中毒|點燃|流血|"
+    r"\b(?:fire|cold|lightning|physical|chaos|elemental|burning|poison|bleeding|ignite))\s*$", re.I
+)
+AILMENT_PREFIX = re.compile(r"(?:非異常狀態(?:的)?|異常狀態(?:的)?|\b(?:non-)?ailment)\s*$", re.I)
+PLAYER_STATS = {"maximum_life","explicit_flat_life","attack_speed","cast_speed","movement_speed"}
+
+
+def has_unhandled_qualifier(key,left):
+    # Leave the source text available if the broad alias only matches a scoped suffix.
+    if key in PLAYER_STATS:
+        return MINION_PREFIX.search(left) is not None
+    if key=="dot_multiplier":
+        return TYPED_DOT_PREFIX.search(left) is not None
+    if key=="chaos_dot_multiplier":
+        return AILMENT_PREFIX.search(left) is not None
+    return False
+
+
 def overlaps(a,b):
     return a[0]<b[1] and b[0]<a[1]
 
@@ -58,10 +81,12 @@ class Matcher:
         self.db=sqlite3.connect(Path(database).resolve().as_uri()+"?mode=ro",uri=True)
         self.db.row_factory=sqlite3.Row
         self.by_key={x["key"]:x for x in CONTRACT["concepts"]}
-        if self.db.execute(
-            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='affix_vocabulary'"
-        ).fetchone():
-            for key,data in self.db.execute("SELECT concept,data FROM affix_vocabulary ORDER BY concept"):
+        for table in ("affix_vocabulary","affix_scoped_vocabulary"):
+            if not self.db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)
+            ).fetchone():
+                continue
+            for key,data in self.db.execute(f"SELECT concept,data FROM {table} ORDER BY concept"):
                 assert key not in self.by_key,key
                 self.by_key[key]=json.loads(data)
         self.labels={}
@@ -221,7 +246,8 @@ class Matcher:
         if len(selected)>1:
             reasons.append("多個基底或多種基底版本")
         matches=[m for m in self.alias_pattern.finditer(text)
-                 if not any(overlaps(m.span(),span) for span in used)]
+                 if not any(overlaps(m.span(),span) for span in used)
+                 and not has_unhandled_qualifier(self.aliases[m.group()]["key"],text[:m.start()])]
         conditions=[]
         for m in matches:
             row=self.aliases[m.group()]
@@ -242,9 +268,13 @@ class Matcher:
                 a,b=(n.end(),m.start()) if before else (m.end(),n.start())
                 gap=text[a:b]
                 if len(gap)<=MAX_COMPARISON_GAP and is_gap(gap) and not any(overlaps((a,b),span) for span in used):
-                    # When the number is glued to the next stat, prefer that explicit placement.
+                    # A suffix comparison also belongs to the preceding condition when it exists.
+                    # Keep number-first wording available when there is no eligible preceding stat.
+                    rank=1
+                    if COMPARE.search(gap):
+                        rank=2 if before and POSTFIX.fullmatch(gap.strip()) else 0
                     distance=len(gap.strip(" +%"))
-                    nearby.append((0 if COMPARE.search(gap) else 1,distance,b-a,not before,i,a,b))
+                    nearby.append((rank,distance,b-a,not before,i,a,b))
             if not nearby:
                 continue
             _,_,_,after,i,a,b=min(nearby)
