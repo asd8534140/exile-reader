@@ -108,6 +108,7 @@ class Matcher:
                 "catalog_terms":local_terms,
                 "raw_pool_evidence":modifiers,"exact_base_tiers":tiers,
                 "wording_pool_links":self.wording_links(id),
+                "fixed_wording_candidates":self.fixed_wording_candidates(id),
                 "tier_source_candidates":self.tier_sources(id,base_en),
                 "bench_recipes":self.bench_recipes(id),
                 "base_tier_status":"matched" if tiers else "unverified"}
@@ -143,6 +144,19 @@ class Matcher:
             source["raw_tag_weights"] = list(zip(tags,weights,strict=True))
             candidates.append(source)
         return candidates
+
+    def fixed_wording_candidates(self, stat_id):
+        if not self.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='affix_fixed_wording'"
+        ).fetchone():
+            return []
+        rows = self.db.execute("""
+            SELECT l.source,l.mod_id,l.evidence,l.reference,p.affix_group,p.side,p.item_level,p.ranges
+            FROM affix_fixed_wording l JOIN affix_pool p ON p.source=l.source AND p.id=l.mod_id
+            WHERE l.stat_id=? ORDER BY l.evidence,l.source,l.mod_id
+        """, (stat_id,))
+        return [{key:row[key] for key in row.keys() if key!="ranges"} |
+                {"raw_effects":json.loads(row["ranges"])} for row in rows]
 
     def wording_links(self, stat_id):
         if not self.db.execute(

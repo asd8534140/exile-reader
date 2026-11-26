@@ -1,0 +1,20 @@
+{
+  "actual_update_rollback_pass": true,
+  "corroborated": 2,
+  "candidate_only": 83,
+  "unleash": [
+    {
+      "source": "ModExplicit",
+      "mod_id": "SpellsAdditionalUnleashSealInfluence1",
+      "evidence": "poedb_corroborated_wording",
+      "reference": "https://poedb.tw/Modifiers_list",
+      "affix_group": "SpellsAdditionalUnleashSeal",
+      "side": "Prefix",
+      "item_level": 80,
+      "raw_effects": [
+        "Skills supported by Unleash have +1 to maximum number of Seals"
+      ]
+    }
+  ],
+  "bleed_candidates": 6
+}
