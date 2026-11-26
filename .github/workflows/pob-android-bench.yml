@@ -48,15 +48,13 @@ jobs:
           ls -la ../rusty/assets-bench/pob.zip
       - name: Patch the checked-out copy for Android (benchmark only)
         run: python3 app/android-reader/pob-bench/patch_rusty.py rusty
-      - name: Cross-compile for arm64 Android (the log is the result)
+      - name: Cross-compile for arm64 Android (fails the job when it fails)
         working-directory: rusty
         run: |
-          set +e
+          set -o pipefail
           export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" ANDROID_NDK_ROOT="$ANDROID_NDK_LATEST_HOME"
           cargo ndk -t arm64-v8a build --release --lib --features "${{ inputs.features }}" 2>&1 | tee ../build.log
-          echo "exit=${PIPESTATUS[0]}" | tee -a ../build.log
-          { echo '### rusty → aarch64-linux-android (cdylib)'; echo '```'; grep -E "^(error|warning: unused)|exit=|Finished" ../build.log | head -30; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          exit 0
+          ls -la target/aarch64-linux-android/release/librusty_pob.so
       - name: Package a benchmark APK by hand (aapt2 + zip + zipalign -P 16 + apksigner v1/v2/v3; own package and throw-away key)
         working-directory: rusty
         run: |
@@ -100,6 +98,7 @@ jobs:
             echo '```'
           } | tee ../verify.txt | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: rusty-android-build-log
           path: |

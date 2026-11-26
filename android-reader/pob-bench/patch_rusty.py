@@ -7,6 +7,8 @@ d = sys.argv[1]
 p = os.path.join(d, "Cargo.toml")
 s = open(p, encoding="utf-8").read()
 s = s.replace('winit = "0.30"', 'winit = { version = "0.30", features = ["android-native-activity"] }')
+s = s.replace('arboard = { version = "3.6.1", default-features = false }', '')
+s += '\n[target.\'cfg(not(target_os = "android"))\'.dependencies]\narboard = { version = "3.6.1", default-features = false }\n'
 s = s.replace("[dependencies]", '[dependencies]\nopenssl = { version = "0.10", features = ["vendored"] }\nzip = { version = "2", default-features = false, features = ["deflate"] }\nandroid_logger = "0.14"', 1)
 s += '''
 [lib]
@@ -31,6 +33,20 @@ orientation = "landscape"
 config_changes = "orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize|uiMode"
 '''
 open(p, "w", encoding="utf-8").write(s)
+# clipboard: arboard has no Android backend -> a stub with the same surface (clipboard falls back to the in-app buffer)
+c = os.path.join(d, "src", "clipboard.rs")
+ct = open(c, encoding="utf-8").read()
+ct = """#[cfg(target_os = "android")]
+mod arboard {
+    pub struct Clipboard;
+    impl Clipboard {
+        pub fn new() -> Result<Self, String> { Err("no system clipboard on android (benchmark)".into()) }
+        pub fn set_text(&mut self, _t: String) -> Result<(), ()> { Ok(()) }
+        pub fn get_text(&mut self) -> Result<String, ()> { Err(()) }
+    }
+}
+""" + ct
+open(c, "w", encoding="utf-8").write(ct)
 m = os.path.join(d, "src", "main.rs")
 t = open(m, encoding="utf-8").read()
 t += r'''
