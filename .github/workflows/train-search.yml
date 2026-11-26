@@ -61,10 +61,16 @@ jobs:
       - name: Stat index (free)
         if: env.PHASE != 'check' && steps.key.outputs.found != ''
         run: python3 -I android-reader/tools/train/build_index.py
+      - name: Checkpoint self-test (must pass before any paid call)
+        if: env.PHASE != 'check' && steps.key.outputs.found != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 android-reader/tools/train/checkpoint.py --selftest
       - name: Generate (paid, capped by the shared budget in tools/train/common.py)
         if: env.PHASE != 'check' && steps.key.outputs.found != ''
         env:
           CHECKPOINT: '1'
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 - <<'PY'
           if float("${{ inputs.cap_usd }}") > 30.0: raise SystemExit("the cap is 30 USD in total")
@@ -77,12 +83,15 @@ jobs:
             specs)    python3 gen_specs.py --run --cap "${{ inputs.cap_usd }}" ${{ inputs.args }} ;;
             verify)   python3 gen_specs.py --verify --run --cap "${{ inputs.cap_usd }}" ${{ inputs.args }} ;;
           esac
-      - name: Save results to the branch (no key in any file)
+      - name: Final save, verified against the remote branch (fails the job if it cannot be verified)
         if: always() && env.PHASE != 'check' && steps.key.outputs.found != ''
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add android-reader/tools/train/data
-          git diff --cached --quiet && { echo "nothing new"; exit 0; }
-          git commit -m "Search training results ($PHASE): saved replies and usage log"
-          for i in 1 2 3 4; do git pull --rebase -q origin claude/exile-appraiser-android-59eiil && git push -q origin HEAD:claude/exile-appraiser-android-59eiil && break; sleep 5; done
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 android-reader/tools/train/checkpoint.py --final
+      - name: Keep a copy as a build artifact too (belt and braces)
+        if: always() && env.PHASE != 'check' && steps.key.outputs.found != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: training-data-${{ github.run_id }}
+          path: android-reader/tools/train/data
+          retention-days: 30

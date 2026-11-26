@@ -54,7 +54,7 @@ def log_usage(script, model, tin, tout, key):
 
 _since_checkpoint = [0]
 def checkpoint(every=60, force=False):
-    """Commit + push data/ so an interrupted job keeps what it paid for (only inside CI: CHECKPOINT=1)."""
+    """Save data/ to the remote branch (CI only: CHECKPOINT=1) via checkpoint.py — fresh clone, verified. Never raises."""
     if os.environ.get("CHECKPOINT") != "1":
         return
     with _lock:
@@ -63,17 +63,11 @@ def checkpoint(every=60, force=False):
             return
         _since_checkpoint[0] = 0
     try:
-        root = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-        subprocess.run(["git", "add", "android-reader/tools/train/data"], cwd=root, check=False)
-        if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=root).returncode != 0:
-            subprocess.run(["git", "-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
-                            "commit", "-qm", "Search training checkpoint (saved replies + usage log)"], cwd=root, check=False)
-            for _ in range(3):
-                if subprocess.run(["git", "pull", "--rebase", "--autostash", "-q", "origin", "claude/exile-appraiser-android-59eiil"], cwd=root).returncode == 0 \
-                        and subprocess.run(["git", "push", "-q", "origin", "HEAD:claude/exile-appraiser-android-59eiil"], cwd=root).returncode == 0:
-                    break
-    except Exception as e:   # a failed checkpoint must never lose the run
-        print("checkpoint failed:", e, file=sys.stderr)
+        import checkpoint as ck
+        ok = ck.save()
+        print("[checkpoint]", "saved and verified" if ok else "NOT saved (will retry at the next one)", flush=True)
+    except Exception as e:   # a failed checkpoint must never lose the run — the final step is the backstop
+        print("[checkpoint] failed:", e, file=sys.stderr, flush=True)
 
 def load_saved(path):
     done = {}
