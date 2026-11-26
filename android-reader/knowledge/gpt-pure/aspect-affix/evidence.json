@@ -1,0 +1,157 @@
+{
+  "lookups": {
+    "傲貓祝福": {
+      "operator": "present",
+      "skill_level": null,
+      "id": "explicit.effect_771254875",
+      "levels": [
+        20,
+        30
+      ]
+    },
+    "３０等傲貓祝福": {
+      "operator": "exact",
+      "skill_level": 30,
+      "id": "explicit.effect_771254875",
+      "levels": [
+        30
+      ]
+    },
+    "賦予等級20的飛羽祝福": {
+      "operator": "exact",
+      "skill_level": 20,
+      "id": "explicit.effect_3115071909",
+      "levels": [
+        20
+      ]
+    },
+    "蟹將祝福30級": {
+      "operator": "exact",
+      "skill_level": 30,
+      "id": "explicit.effect_3385179923",
+      "levels": [
+        30
+      ]
+    },
+    "Level 20 Aspect of the Spider": {
+      "operator": "exact",
+      "skill_level": 20,
+      "id": "explicit.effect_149184016",
+      "levels": [
+        20
+      ]
+    },
+    "Grants Level # Aspect of the Avian": {
+      "operator": "present",
+      "skill_level": null,
+      "id": "explicit.effect_3115071909",
+      "levels": [
+        20,
+        30
+      ]
+    },
+    "21等毒蛛祝福": {
+      "operator": "exact",
+      "skill_level": 21,
+      "id": "explicit.effect_149184016",
+      "levels": []
+    }
+  },
+  "combined": {
+    "phrase": "紫晶戒指、生命至少70、三抗總和39、30等傲貓祝福",
+    "result": {
+      "base": "紫晶戒指",
+      "base_candidates": [
+        "紫晶戒指"
+      ],
+      "conditions": [
+        {
+          "concept": "maximum_life",
+          "term": "生命",
+          "operator": "min",
+          "unit": "flat",
+          "domain": "total_on_item",
+          "official_ids": [
+            "pseudo.pseudo_total_life"
+          ],
+          "choices": [],
+          "value": 70
+        },
+        {
+          "concept": "elemental_resistance_total",
+          "term": "三抗總和",
+          "operator": "min",
+          "unit": "percent",
+          "domain": "sum_fire_cold_lightning",
+          "official_ids": [
+            "pseudo.pseudo_total_elemental_resistance"
+          ],
+          "choices": [],
+          "value": 39
+        }
+      ],
+      "intent": "search",
+      "source_conditions": [],
+      "leftover": "",
+      "needs_confirmation": false,
+      "reasons": [],
+      "granted_skills": [
+        {
+          "stat_id": "explicit.effect_771254875",
+          "labels": [
+            {
+              "realm": "en",
+              "name": "Aspect of the Cat",
+              "wording": "Grants Level # Aspect of the Cat"
+            },
+            {
+              "realm": "tw",
+              "name": "傲貓祝福",
+              "wording": "賦予等級 # 的 傲貓祝福"
+            }
+          ],
+          "source_profiles": [
+            {
+              "source": "ModExplicit",
+              "mod_id": "GrantsCatAspectCrafted",
+              "method": "beastcraft",
+              "family": "GrantsCatAspect",
+              "side": "Suffix",
+              "skill_level": 20
+            },
+            {
+              "source": "ModExplicit",
+              "mod_id": "GrantsCatAspectCrafted30",
+              "method": "beastcraft",
+              "family": "GrantsCatAspect",
+              "side": "Suffix",
+              "skill_level": 30
+            }
+          ],
+          "source_rules": {
+            "references": [
+              "https://poedb.tw/tw/Bestiary_Recipe",
+              "https://poedb.tw/tw/Aspect",
+              "https://poedb.tw/tw/Modifiers_list"
+            ],
+            "game_version": "3.30",
+            "requirements": [
+              "CanHaveAspects",
+              "open_suffix"
+            ],
+            "inference": "A matching item effect alone does not prove beastcraft provenance or recipe eligibility."
+          },
+          "condition": {
+            "operator": "exact",
+            "skill_level": 30
+          },
+          "matching_beastcraft_levels": [
+            30
+          ]
+        }
+      ]
+    }
+  },
+  "unknown_preserved": "不要30等傲貓祝福 罕見未知條件9",
+  "actual_update_rollback_pass": true
+}
