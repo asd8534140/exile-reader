@@ -116,6 +116,18 @@ final class TradeFinderCheck {
         TradeFinder.Plan typo2 = TradeFinder.parse("找 混亢30 的戒指", items);
         java.util.List<String[]> fixes = TradeFinder.suggestions(typo2.leftover, "找 混亢30 的戒指");
         expect(fixes.stream().anyMatch(f -> f[1].contains("混抗30")) , "typo 混亢 → suggests 混抗: leftover=" + typo2.leftover + " " + fixes.size());
+        // v1.25.2: free affix slots and "must not have"
+        TradeFinder.Plan emp = TradeFinder.parse("找 空前綴 留一個後綴 的胸甲", items);
+        expect(emp.conditions.size() == 2 && emp.conditions.stream().anyMatch(c -> c.id.equals("pseudo.pseudo_number_of_empty_prefix_mods") && c.min == 1)
+            && emp.conditions.stream().anyMatch(c -> c.id.equals("pseudo.pseudo_number_of_empty_suffix_mods") && c.min == 1) && "armour.chest".equals(emp.category), "空前綴 + 留一個後綴");
+        TradeFinder.Plan emp2 = TradeFinder.parse("找 兩空綴 的戒指", items);
+        expect(emp2.conditions.size() == 1 && emp2.conditions.get(0).id.equals("pseudo.pseudo_number_of_empty_affix_mods") && emp2.conditions.get(0).min == 2, "兩空綴 = 2 empty affixes");
+        TradeFinder.Plan notLife = TradeFinder.parse("找 沒有生命詞綴 混抗30 的胸甲", items);
+        String notBody = TradeFinder.request(notLife, "tw").toString();
+        expect(notLife.conditions.stream().anyMatch(c -> c.not && c.id.equals("explicit.stat_3299347043")) && notLife.conditions.stream().anyMatch(c -> !c.not && c.min != null && c.min == 30)
+            && notBody.contains("\"type\":\"not\"") && notLife.leftover.isEmpty(), "沒有生命詞綴 → not-group on the plain life affix: " + notBody + " left=" + notLife.leftover);
+        TradeFinder.Plan notRes = TradeFinder.parse("找 不要混抗 血量80 的鞋子", items);
+        expect(notRes.conditions.stream().anyMatch(c -> c.not && c.id.equals("explicit.stat_2923486259")) && notRes.conditions.stream().anyMatch(c -> !c.not && c.min != null && c.min == 80), "不要混抗 + 血量80");
         // search knowledge (tools/train output): extra player words → explicit trade ids, built-ins untouched
         try {SearchKnowledge.install(new java.io.FileInputStream(args.length > 2 ? args[2] : "android-reader/assets/itemdb/search-knowledge.tsv"));}
         catch (java.io.IOException e) {throw new AssertionError(e);}

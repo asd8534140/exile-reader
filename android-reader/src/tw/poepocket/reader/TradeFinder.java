@@ -24,8 +24,11 @@ final class TradeFinder {
     static final class Condition {
         final String id, label;
         Integer min, max;
+        /** 「不要／沒有 X」: the listing must NOT have this stat (trade "not" group). */
+        boolean not;
         Condition(String id,String label) {this.id=id;this.label=label;}
         String describe() {
+            if (not) return "排除 "+label;
             if (min!=null && max!=null) return label+" "+min+"～"+max;
             if (min!=null) return label+" ≥ "+min;
             if (max!=null) return label+" ≤ "+max;
@@ -175,10 +178,26 @@ final class TradeFinder {
         {"pseudo.pseudo_total_lightning_resistance","閃電抗性"},
     };
 
+    /** 空前綴／空後綴／留一後／空兩個詞綴: the item still has N free prefix / suffix slots (trade pseudo stats). */
+    private static final Pattern EMPTY=Pattern.compile("(?:(?:留空|空出|空|留|剩|保留)\\s*([一二兩两三1-3])?|([一二兩两三1-3])\\s*個?\\s*空)\\s*個?\\s*(前綴|前缀|後綴|后缀|詞綴|词缀|前|後|后|綴|缀)");
+    /** Words that turn the stat right after them into "must not have". */
+    private static final Pattern NEGATOR=Pattern.compile("(?:不要有|不要|不含|不帶|不带|不能有|不想要|沒有|没有|排除|無|无)\\s*(?:任何|有)?\\s*$");
+    /** Plain trade stats that stand for a "total …" pseudo stat (a "not" group needs the plain affix). */
+    private static final java.util.Map<String,String[]> NOT_TWIN=new java.util.HashMap<>();
+    static {
+        NOT_TWIN.put("pseudo.pseudo_total_life",new String[]{"explicit.stat_3299347043","最大生命"});
+        NOT_TWIN.put("pseudo.pseudo_total_mana",new String[]{"explicit.stat_1050105434","最大魔力"});
+        NOT_TWIN.put("pseudo.pseudo_total_fire_resistance",new String[]{"explicit.stat_3372524247","火焰抗性"});
+        NOT_TWIN.put("pseudo.pseudo_total_cold_resistance",new String[]{"explicit.stat_4220027924","冰冷抗性"});
+        NOT_TWIN.put("pseudo.pseudo_total_lightning_resistance",new String[]{"explicit.stat_1671376347","閃電抗性"});
+        NOT_TWIN.put("pseudo.pseudo_total_chaos_resistance",new String[]{"explicit.stat_2923486259","混沌抗性"});
+        NOT_TWIN.put("pseudo.pseudo_increased_movement_speed",new String[]{"explicit.stat_2250533757","移動速度"});
+    }
+
     private static final Pattern LINKS=Pattern.compile("([3-6])\\s*(?:連|连|l(?![a-z])|link)|([三四五六])(?:連|连)");
 
     /** Glue words that mean nothing on their own; what is left after removing them is shown as 「沒看懂」. */
-    private static final String LEFTOVER_FILLER="(的話|裝備|物品|東西|道具|私我|密我|有的|來交易|價格好談|價格好說|好談|好說|不要垃圾|收|求|的|要|有|以上|以下|以內|左右|超過|超过|至少|最少|大於|大于|達到|和|跟|與|与|及|且|還要|还要|而且|並且|还有|還有|一件|一個|一个|一條|一条|件|個|條|可以|最好|就好|給我|给我|一下|謝謝|谢谢|[/／+＋、，,。.!！~～:：=])";
+    private static final String LEFTOVER_FILLER="(的話|詞綴|裝備|物品|東西|道具|私我|密我|有的|來交易|價格好談|價格好說|好談|好說|不要垃圾|收|求|的|要|有|以上|以下|以內|左右|超過|超过|至少|最少|大於|大于|達到|和|跟|與|与|及|且|還要|还要|而且|並且|还有|還有|一件|一個|一个|一條|一条|件|個|條|可以|最好|就好|給我|给我|一下|謝謝|谢谢|[/／+＋、，,。.!！~～:：=])";
 
     private static final Pattern NUMBER=Pattern.compile("(\\d{1,5})\\s*(%|％)?\\s*(以上|以下|以內|以内|左右|上下|起|\\+|up|多)?");
 
@@ -220,6 +239,22 @@ final class TradeFinder {
             lowered=lowered.replace(w," ");
         }
         rest=lowered;
+
+        // free affix slots: 「空前綴」「留一後」「空兩個詞綴」
+        Matcher empty=EMPTY.matcher(rest);
+        while (empty.find()) {
+            String n=empty.group(1)!=null?empty.group(1):empty.group(2);
+            int count=n==null?1:"二".equals(n)||"兩".equals(n)||"两".equals(n)?2:"三".equals(n)?3:"一".equals(n)?1:Integer.parseInt(n);
+            String kind=empty.group(3);
+            boolean prefix=kind.startsWith("前"), suffix=kind.startsWith("後")||kind.startsWith("后");
+            String id=prefix?"pseudo.pseudo_number_of_empty_prefix_mods":suffix?"pseudo.pseudo_number_of_empty_suffix_mods":"pseudo.pseudo_number_of_empty_affix_mods";
+            if (plan.conditions.stream().noneMatch(x->x.id.equals(id))) {
+                Condition c=new Condition(id,prefix?"空前綴":suffix?"空後綴":"空詞綴");
+                c.min=count;
+                plan.conditions.add(c);
+            }
+        }
+        rest=empty.replaceAll(" ");
 
         // 「三抗各30」 = each of fire / cold / lightning; 「三抗30」 alone is ambiguous: ask instead of guessing.
         Matcher each=EACH_ELE.matcher(rest);
@@ -400,6 +435,25 @@ final class TradeFinder {
             }
         }
         hits.sort((a,b)->a.start-b.start);
+        // 「不要生命」「沒有混抗」: the stat right after a negator is excluded, not wanted
+        StringBuilder blank=new StringBuilder(text);
+        for (java.util.Iterator<Hit> it=hits.iterator();it.hasNext();) {
+            Hit hit=it.next();
+            Matcher neg=NEGATOR.matcher(text.substring(Math.max(0,hit.start-8),hit.start));
+            if (!neg.find()) continue;
+            String[] twin=NOT_TWIN.get(hit.stat[0]);
+            String id=twin!=null?twin[0]:hit.stat[0], label=twin!=null?twin[1]:hit.stat[1];
+            final String fid=id;
+            if (plan.conditions.stream().noneMatch(c->c.id.equals(fid))) {
+                Condition c=new Condition(id,label);
+                c.not=true;
+                plan.conditions.add(c);
+            }
+            int from=Math.max(0,hit.start-8)+neg.start();
+            for (int i=from;i<hit.end;i++) blank.setCharAt(i,' ');
+            it.remove();
+        }
+        text=blank.toString();
         List<Num> numbers=new ArrayList<>();
         Matcher m=NUMBER.matcher(text);
         while (m.find()) {
@@ -481,7 +535,9 @@ final class TradeFinder {
             }
             JSONArray filters=new JSONArray();
             JSONObject armour=new JSONObject();
+            JSONArray notFilters=new JSONArray();
             for (Condition c:plan.conditions) {
+                if (c.not) {notFilters.put(new JSONObject().put("id",c.id).put("disabled",false));continue;}
                 if (c.id.startsWith("armour.")) {
                     JSONObject range=new JSONObject();
                     if (c.min!=null) range.put("min",c.min);
@@ -494,7 +550,9 @@ final class TradeFinder {
                 if (c.max!=null) value.put("max",c.max);
                 filters.put(new JSONObject().put("id",c.id).put("value",value).put("disabled",false));
             }
-            query.put("stats",new JSONArray().put(new JSONObject().put("type","and").put("filters",filters)));
+            JSONArray groups=new JSONArray().put(new JSONObject().put("type","and").put("filters",filters));
+            if (notFilters.length()>0) groups.put(new JSONObject().put("type","not").put("filters",notFilters));
+            query.put("stats",groups);
             JSONObject type=new JSONObject();
             if (plan.category!=null) type.put("category",new JSONObject().put("option",plan.category));
             if (plan.rarity!=null && plan.unique==null) type.put("rarity",new JSONObject().put("option",plan.rarity));

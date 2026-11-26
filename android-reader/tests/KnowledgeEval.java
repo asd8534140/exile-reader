@@ -42,6 +42,7 @@ public final class KnowledgeEval {
         TradeFinder.Items items = TradeFinder.Items.load(new java.io.FileInputStream(args[0]));
         SearchKnowledge.install(new java.io.FileInputStream(args[2]));
         int total = 0, pass = 0, partial = 0, asked = 0;
+        java.util.Map<String, Integer> bucketTotal = new java.util.TreeMap<>(), bucketPass = new java.util.HashMap<>();
         List<String> failures = new ArrayList<>();
         for (String line : Files.readAllLines(Path.of(args[3]))) {
             if (line.isEmpty()) continue;
@@ -55,17 +56,35 @@ public final class KnowledgeEval {
                 JSONObject x = conds.getJSONObject(i);
                 if (!x.getString("op").equals("none")) want.add(x.getString("id"));
             }
-            for (TradeFinder.Condition k : plan.conditions) got.add(canon(k.id));
+            Set<String> gotNot = new HashSet<>(), wantNot = new HashSet<>();
+            JSONArray ex = c.optJSONArray("exclude");
+            if (ex != null) for (int i = 0; i < ex.length(); i++) wantNot.add(canon(ex.getString(i)));
+            int wantPre = c.isNull("empty_prefix") ? 0 : c.optInt("empty_prefix", 0), wantSuf = c.isNull("empty_suffix") ? 0 : c.optInt("empty_suffix", 0);
+            int gotPre = 0, gotSuf = 0;
+            for (TradeFinder.Condition k : plan.conditions) {
+                if (k.not) {gotNot.add(canon(k.id));continue;}
+                if (k.id.equals("pseudo.pseudo_number_of_empty_prefix_mods")) {gotPre = k.min == null ? 0 : k.min;continue;}
+                if (k.id.equals("pseudo.pseudo_number_of_empty_suffix_mods")) {gotSuf = k.min == null ? 0 : k.min;continue;}
+                got.add(canon(k.id));
+            }
             want = canonAll(want);
+            boolean extrasOk = gotNot.equals(wantNot) && gotPre == wantPre && gotSuf == wantSuf
+                && (c.optString("rarity", "").isEmpty() ? plan.rarity == null : c.optString("rarity").equals(plan.rarity))
+                && (c.optString("category", "").isEmpty() ? plan.category == null : c.optString("category").equals(plan.category))
+                && (c.isNull("links") ? plan.links == null : (plan.links != null && plan.links == c.optInt("links")));
+            String kind = c.optString("kind");
+            bucketTotal.merge(kind + (wantNot.isEmpty() ? "" : "+not") + (wantPre + wantSuf == 0 ? "" : "+empty"), 1, Integer::sum);
             total++;
             if (plan.question != null) asked++;
-            if (want.equals(got)) pass++;
+            if (want.equals(got) && extrasOk) {pass++;bucketPass.merge(kind + (wantNot.isEmpty() ? "" : "+not") + (wantPre + wantSuf == 0 ? "" : "+empty"), 1, Integer::sum);}
             else {
                 if (!Set.copyOf(got).isEmpty() && want.containsAll(got)) partial++;
-                if (failures.size() < 400) failures.add(text + "  → got " + got + " want " + want + (plan.leftover.isEmpty() ? "" : "  left=" + plan.leftover));
+                if (failures.size() < 4000) failures.add(text + "  → got " + got + " want " + want + (plan.leftover.isEmpty() ? "" : "  left=" + plan.leftover));
             }
         }
         System.out.printf("cases %d  exact %d (%.1f%%)  partial %d  asked-to-clarify %d%n", total, pass, total == 0 ? 0 : 100.0 * pass / total, partial, asked);
+        for (java.util.Map.Entry<String, Integer> b : bucketTotal.entrySet())
+            System.out.printf("  %-24s %4d  exact %4d (%.1f%%)%n", b.getKey(), b.getValue(), bucketPass.getOrDefault(b.getKey(), 0), 100.0 * bucketPass.getOrDefault(b.getKey(), 0) / b.getValue());
         for (String f : failures) System.out.println("  ✗ " + f);
     }
 }
