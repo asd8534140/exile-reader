@@ -123,6 +123,21 @@ public final class PetSettingsActivity extends Activity {
         refreshPicture();
 
         TextView feedback=label("",14,ReaderView.GOLD);
+        form.addView(label("桌寵陪伴",16,ReaderView.GOLD));
+        CheckBox chat=check("偶爾閒聊（只在你沒在操作時）",settings.chat());
+        form.addView(chat);
+        CheckBox lootBubble=check("記入收益時顯示泡泡",settings.lootBubble());
+        form.addView(lootBubble);
+        CheckBox reminderBubble=check("顯示提醒泡泡（休息、喝水等）",settings.reminderBubble());
+        form.addView(reminderBubble);
+        form.addView(label("泡泡停留秒數（2–10）",13,ReaderView.MUTED));
+        android.widget.SeekBar bubbleSec=new android.widget.SeekBar(this);
+        bubbleSec.setMax(8);bubbleSec.setProgress((int)(settings.bubbleMs()/1000)-2);
+        form.addView(bubbleSec);
+        form.addView(label("閒聊間隔分鐘（1–60）",13,ReaderView.MUTED));
+        android.widget.SeekBar chatMin=new android.widget.SeekBar(this);
+        chatMin.setMax(59);chatMin.setProgress(settings.chatMinutes()-1);
+        form.addView(chatMin);
         Button save=new Button(this);
         save.setAllCaps(false);
         save.setText("儲存並套用");
@@ -131,6 +146,7 @@ public final class PetSettingsActivity extends Activity {
             for (int i=0;i<3;i++) if (sizes.getCheckedRadioButtonId()==sizeButtons[i].getId()) size=i;
             settings.save(enabled.isChecked(),size,alpha.getProgress()+40,toolbar.isChecked(),bubble.isChecked(),
                 maid.isChecked(),usePicture.isChecked() && settings.customFile().isFile());
+            settings.saveCompanion(chat.isChecked(),lootBubble.isChecked(),reminderBubble.isChecked(),bubbleSec.getProgress()+2,chatMin.getProgress()+1);
             if (OverlayService.running()) {
                 startService(new Intent(this,OverlayService.class).setAction(PetSettings.RELOAD));
                 feedback.setText("已套用到浮窗。");

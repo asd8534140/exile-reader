@@ -314,3 +314,10 @@
 - PR #25 攻略閱讀：`GuideDocument`／`GuideProgress`／`GuideReaderPanel` 模組，**接線尚未做**（見 GUIDE-INTEGRATION.md）。
 - PR #27 倉庫格價：`stash-core`（ExileAppraiser MIT 模板，52 格碎片、10 格綢帶、1–5 位數字）、StashLocalScanner／StashGridPrices／StashGridOverlay／StashMarketAdapter 與離線擷取頁，**擷取與疊層接線尚未做**，通貨頁座標要依實際畫面校正（見 stash-core/README.md）。Node 模板檢查（esbuild）納入 run-checks。
 - 新增檢查：DiagnosticLogCheck、GuideDocumentCheck、StashGridCheck、stash-core。
+
+## 1.26.0（桌寵收益、倉庫逐格價格、診斷／攻略接線）
+- 桌寵選單新增「刷圖收益」「倉庫逐格」。刷圖收益：開始／暫停／下一張圖／結束；只算你在查價畫面按「撿到了，記入收益」的物品（掛單估價毛收入，非已售）；D/h 未滿 1 小時標「暫估」；曲線、每張圖耗時、最低 C 只過濾明細。
+- 匯率：台服沒有同服 D/C 來源，不借用國際服數字（只顯示 C；divine 標價的物品因此不記入）。國際服用 poe.ninja。
+- 桌寵陪伴（PR #19）：閒聊、記入收益泡泡、提醒（PetReminders）；設定頁可開關與調秒數／間隔。**提醒清單的管理畫面尚未做**。
+- 倉庫逐格價格（PR #27/#31）：截圖→本機 OCR→StashLocalScanner→台服交易站／國際服 poe.ninja 報價→逐格價格疊層＋校正頁（碎片頁）。**通貨模式未提供；真機 OCR／疊層對位／台服實查皆未驗證。**
+- 新增檢查：PetRemindersCheck、StashFlowRulesCheck。
