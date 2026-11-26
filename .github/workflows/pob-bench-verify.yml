@@ -36,7 +36,9 @@ jobs:
           echo "--- apksigner verify"; "$BT/apksigner" verify --verbose --print-certs dl/PobBench.apk 2>&1 | grep -v '^WARNING' | head -20
           echo "--- zipalign -c -P 16"; "$BT/zipalign" -c -P 16 -v 4 dl/PobBench.apk 2>&1 | tail -3
           echo "--- aapt badging"; "$BT/aapt" dump badging dl/PobBench.apk 2>&1 | grep -E "^package|sdkVersion|targetSdk|native-code|launchable|uses-permission" | head -12
-          echo "--- native libs"; unzip -l dl/PobBench.apk | grep -E "lib/.*\.so" | head
+          echo "--- entries (largest 12)"; unzip -l dl/PobBench.apk | sort -k1 -n -r | head -12
+          echo "--- lib/ and dex entries"; unzip -l dl/PobBench.apk | grep -E " (lib/|classes[0-9]*\.dex|AndroidManifest)" | head
+          echo "--- manifest (activity / lib name)"; "$BT/aapt" dump xmltree dl/PobBench.apk AndroidManifest.xml 2>&1 | grep -E "lib_name|android.app.lib_name|hasCode|activity|orientation|value=" | head -12
       - name: Delete the old bench pre-release (own bench builds only)
         if: inputs.delete_tag != ''
         env:
