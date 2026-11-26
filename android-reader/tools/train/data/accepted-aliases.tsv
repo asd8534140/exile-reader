@@ -24,8 +24,8 @@ allattr	explicit.stat_1379411836	# 全能力	2
 暈眩門檻	explicit.stat_1443060084	減少 #% 敵人暈眩門檻	2
 減暈門檻	explicit.stat_1443060084	減少 #% 敵人暈眩門檻	2
 傷害回血	explicit.stat_1444556985	承受 #% 傷害補償為生命	2
-物傷	explicit.stat_1509134228	沒有物理傷害	2
-物理傷害	explicit.stat_1509134228	沒有物理傷害	2
+物傷	explicit.stat_1509134228	增加 #% 物理傷害	2
+物理傷害	explicit.stat_1509134228	增加 #% 物理傷害	2
 shock%	explicit.stat_1538773178	#% 機率使用閃電傷害擊中敵人造成感電效果	2
 感電機率	explicit.stat_1538773178	#% 機率使用閃電傷害擊中敵人造成感電效果	3
 感電率	explicit.stat_1538773178	#% 機率使用閃電傷害擊中敵人造成感電效果	2
