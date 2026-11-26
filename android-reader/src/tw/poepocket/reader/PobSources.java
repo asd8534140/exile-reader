@@ -22,7 +22,8 @@ final class PobSources {
         {"Pastebin", "^https?://pastebin\\.com/(?:raw/)?(\\w+)/?$", "https://pastebin.com/raw/%s"},
         {"PastebinP", "^https?://pastebinp\\.com/(?:raw/)?(\\w+)/?$", "https://pastebinp.com/raw/%s"},
         {"Rentry", "^https?://rentry\\.co/(\\w+)/?$", "https://rentry.co/paste/%s/raw"},
-        {"poedb.tw", "^https?://poedb\\.tw/pob/([^\\s?#/]+)/?$", "https://poedb.tw/pob/%s/raw"},
+        {"poedb.tw", "^https?://poedb\\.tw/pob/([A-Za-z0-9_-]{1,80})(?:/raw)?/?$", "https://poedb.tw/pob/%s/raw"},
+        {"poedb.tw", "^https://poedb\\.tw/(?:tw|us|en|cn)/PathOfBuilding\\?id=([A-Za-z0-9_-]{1,80})(?:#[^\\s]*)?$", "https://poedb.tw/pob/%s/raw"},
     };
 
     /** Build guide sites opened in the overlay web view (copy the code there). */

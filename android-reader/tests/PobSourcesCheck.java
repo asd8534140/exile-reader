@@ -13,13 +13,17 @@ final class PobSourcesCheck {
             {"https://pob.codes/b/zz99?x=1", "https://api.pob.codes/zz99/raw"},
             {"https://rentry.co/mybuild", "https://rentry.co/paste/mybuild/raw"},
             {"https://poedb.tw/pob/abcd", "https://poedb.tw/pob/abcd/raw"},
+            {"https://poedb.tw/pob/abcd/raw", "https://poedb.tw/pob/abcd/raw"},
+            {"https://poedb.tw/tw/PathOfBuilding?id=k2YdTUaG", "https://poedb.tw/pob/k2YdTUaG/raw"},
         };
         for (String[] c : cases) expect(c[1].equals(PobSources.rawUrl(c[0])), c[0] + " → " + PobSources.rawUrl(c[0]));
         expect(PobSources.rawUrl("https://evil.example/pobb.in/abc") == null && PobSources.rawUrl("魔血") == null, "only known sites");
+        expect(PobSources.rawUrl("https://poedb.tw/tw/PathOfBuilding?id=../login")==null
+            && PobSources.rawUrl("https://poedb.tw/tw/PathOfBuilding?id=valid&id=other")==null,"unambiguous PoEDB IDs");
         expect(PobSources.pageHost("https://mobalytics.gg/poe/builds/pohx-righteous-fire-chieftain") && !PobSources.pageHost("http://mobalytics.gg/x")
             && !PobSources.pageHost("https://example.com/"), "build pages");
         expect(PobSources.extractCode("  eNqrVkr\n  ").equals("eNqrVkr") && PobSources.extractCode("{\"code\":\"eNqrVkr\"}").equals("eNqrVkr"), "extract code");
-        System.out.println("  ok  9 種分享連結 → 原始碼網址（照 PoB 的 BuildSiteTools）；mobalytics 在浮窗開");
+        System.out.println("  ok  分享連結 → 原始碼網址（含 PoEDB 分享頁與 raw）；Mobalytics 在浮窗開");
 
         String xml = "<?xml version=\"1.0\"?><PathOfBuilding><Build level=\"70\" className=\"Marauder\" ascendClassName=\"Chieftain\"/></PathOfBuilding>";
         byte[] bytes = xml.getBytes("UTF-8");

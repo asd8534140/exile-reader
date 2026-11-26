@@ -231,6 +231,14 @@ final class Poedb {
         catch (Exception e) { throw new IllegalArgumentException("條目網址無效",e); }
     }
 
+    static String publicSlug(String input) {
+        if (input == null || input.trim().isEmpty()) return null;
+        String value=input.trim();
+        if (value.regionMatches(true,0,"https://",0,8)) return slugFromLink(value,ROOT);
+        if (value.contains("://") || value.startsWith("//")) return null;
+        return slugFromLink(canonical(value),ROOT);
+    }
+
     static String norm(String value) {
         return Normalizer.normalize(ReaderTerms.foldHan(value), Normalizer.Form.NFKC).toLowerCase(Locale.ROOT)
             .replaceAll("[_\\s'’．·\\-]+", "");
@@ -238,6 +246,7 @@ final class Poedb {
 
     static Document fetch(String url) throws IOException {
         for (int redirect = 0; redirect < 4; redirect++) {
+            if (Thread.currentThread().isInterrupted()) throw new java.io.InterruptedIOException();
             URI target = URI.create(url);
             if (!"https".equals(target.getScheme()) || !"poedb.tw".equals(target.getHost())
                 || target.getPort() != -1 || target.getUserInfo() != null || !target.getPath().startsWith("/tw/")) {
@@ -269,6 +278,7 @@ final class Poedb {
                     byte[] chunk = new byte[16000];
                     int count;
                     while ((count = input.read(chunk)) != -1) {
+                        if (Thread.currentThread().isInterrupted()) throw new java.io.InterruptedIOException();
                         if (output.size() + count > MAX_BYTES) throw new IOException("這個條目資料太多，請查比較精確的頁面。");
                         output.write(chunk, 0, count);
                     }
@@ -509,7 +519,7 @@ final class Poedb {
     }
 
     static Page page(String input) throws IOException {
-        String slug = slugFromLink(input.startsWith("https://") ? input : canonical(input),ROOT);
+        String slug = publicSlug(input);
         if (slug == null) throw new IOException("請貼上 PoEDB 的 POE1 條目連結。");
         Page cached = PAGE_CACHE.get(slug);
         if (cached != null && System.currentTimeMillis() - cached.loadedAt < CACHE_TIME) return cached;
@@ -526,6 +536,11 @@ final class Poedb {
         List<Section> mods = modsView(area);
         List<LinkGroup> menu = siteMenu(doc);
         List<LinkGroup> groups = itemLists(area);
+        if ("Bestiary_league".equalsIgnoreCase(resolved)) expandBestiaryRecipes(area,doc.location());
+        for (List<LinkGroup> directory : Arrays.asList(menu,groups)) {
+            for (LinkGroup group : directory) group.links.removeIf(e -> resolved.equalsIgnoreCase(e.slug));
+            directory.removeIf(g -> g.links.isEmpty());
+        }
         area.select("script, style, noscript, template, nav, footer, form, iframe, svg, .version-history").remove();
         String title = doc.title().split("\\s+(?:-|–|—|\\|)\\s+", 2)[0].trim();
         if (title.isEmpty()) title = resolved.replace('_',' ');
@@ -574,10 +589,36 @@ final class Poedb {
         if (stats.isEmpty() && sections.isEmpty() && related.isEmpty() && groups.isEmpty()) {
             throw new IOException("這個條目目前沒有可讀取的資料。");
         }
+        title = ChronicleDirectory.translatedLabel(resolved,title);
         Page page = new Page(new Entry(resolved,title,""),stats,sections,related);
         page.groups.addAll(groups);
         page.menu.addAll(menu);
         return page;
+    }
+
+    /** The recipe table supplies beasts as image-only links; use the localized names on the same page. */
+    private static void expandBestiaryRecipes(Element area,String origin) {
+        Element recipes=area.getElementById("獻祭獵譜");
+        if (recipes==null) return;
+        Map<String,String> names=new LinkedHashMap<>();
+        Element beasts=area.getElementById("Legendary獸獵");
+        if (beasts!=null) {
+            for (Element anchor:beasts.select("a[href]")) {
+                String slug=slugFromLink(anchor.absUrl("href"),origin);
+                if (slug!=null && !anchor.text().isEmpty()) names.putIfAbsent(slug,anchor.text());
+            }
+        }
+        for (Element row:recipes.select("tr")) {
+            Elements cells=row.select("> td");
+            if (cells.size()<2) continue;
+            Element ingredients=cells.get(1);
+            for (Element anchor:ingredients.select("a[href]")) {
+                String slug=slugFromLink(anchor.absUrl("href"),origin);
+                if (slug!=null && anchor.text().isEmpty()) {
+                    anchor.text(names.getOrDefault(slug,slug.replace('_',' ')+"（原名）"));
+                }
+            }
+        }
     }
 
     private static void addSection(List<Section> sections, Element area, String title, String article) {
