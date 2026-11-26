@@ -22,6 +22,7 @@
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".TradeVerifyActivity" android:exported="false" />
         <activity android:name=".PetSettingsActivity" android:exported="false" />
+        <activity android:name=".DiagnosticsActivity" android:exported="false" />
         <service android:name=".PobCalcService" android:process=":pob" android:exported="false" />
         <activity android:name=".ShareReceiverActivity" android:exported="true"
             android:label="流亡查閱器查價" android:theme="@android:style/Theme.Translucent.NoTitleBar"

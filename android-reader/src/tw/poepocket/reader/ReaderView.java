@@ -521,6 +521,8 @@ final class ReaderView extends LinearLayout {
     }
 
     private void showPlan(String sentence,TradeFinder.Plan plan,String aiNote) {
+        if (aiNote==null) Diagnostics.record(getContext(),DiagnosticLog.Category.SEMANTIC,plan.understood() && plan.leftover.isEmpty() && plan.question==null,
+            0,DiagnosticLog.Code.UNSUPPORTED,plan.conditions.size());
         clear();
         Runnable self=()->showPlan(sentence,plan,aiNote);
         backBar(finderBack());
@@ -649,7 +651,11 @@ final class ReaderView extends LinearLayout {
     private void sendFinderSearch(TradeFinder.Plan plan,String forRealm,String league,Runnable parent) {
         org.json.JSONObject body=TradeFinder.request(plan,forRealm);
         String site=(forRealm.equals("tw")?"https://pathofexile.tw":"https://www.pathofexile.com")+"/trade/search/"+android.net.Uri.encode(league);
+        long tradeStart=android.os.SystemClock.elapsedRealtime();
         appraiser().tradeSearch(forRealm,league,body,(result,error)->{
+            boolean found=error==null && result.optBoolean("ok") && !result.optString("id").isEmpty();
+            Diagnostics.record(getContext(),DiagnosticLog.Category.TRADE,found,android.os.SystemClock.elapsedRealtime()-tradeStart,
+                DiagnosticLog.Code.NETWORK,found?result.optInt("total"):0);
             if (disposed) return;
             if (error==null && result.optBoolean("ok") && !result.optString("id").isEmpty()) {
                 Toast.makeText(getContext(),"找到 "+result.optInt("total")+" 筆",Toast.LENGTH_SHORT).show();
@@ -686,6 +692,7 @@ final class ReaderView extends LinearLayout {
             } catch (Exception error) {problem=error.getMessage()==null?error.getClass().getSimpleName():error.getMessage();}
             TradeFinder.Plan done=plan;
             String fail=problem, cost=note;
+            Diagnostics.record(context,DiagnosticLog.Category.AI,done!=null,0,DiagnosticLog.Code.INVALID_DATA,done==null?0:done.conditions.size());
             post(()->{
                 if (disposed || current!=ticket) return;
                 if (done!=null) showPlan(sentence,done,cost);
@@ -909,6 +916,7 @@ final class ReaderView extends LinearLayout {
         String mainSkill="", status, error;
         boolean running;
         String xml, baseXml;
+        long calcStart;
     }
 
     private String className(String english) {
@@ -1008,6 +1016,7 @@ final class ReaderView extends LinearLayout {
         m.replyTo=pobReplies;
         v.running=true;
         v.error=null;
+        v.calcStart=android.os.SystemClock.elapsedRealtime();
         pobWaiting.add(v);
         if (pobService!=null) {
             try {pobService.send(m);return;} catch (android.os.RemoteException dead) {pobService=null;}
@@ -1035,6 +1044,8 @@ final class ReaderView extends LinearLayout {
                 } catch (Exception bad) {v.error="結果格式錯誤";}
                 v.mainSkill=data.getString("main","");
             } else v.error=data.getString("error","計算失敗");
+            Diagnostics.record(getContext(),DiagnosticLog.Category.POB,v.error==null,android.os.SystemClock.elapsedRealtime()-v.calcStart,
+                DiagnosticLog.Code.UNKNOWN,v.outputs==null?0:v.outputs.length());
         }
         if (!disposed && v==shownPob && shownPobTab==0 && pobRedraw!=null) pobRedraw.run();
         return true;

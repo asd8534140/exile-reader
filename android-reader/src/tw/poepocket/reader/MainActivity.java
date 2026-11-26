@@ -53,6 +53,11 @@ public final class MainActivity extends Activity {
         aiSettings.setText("AI 設定");
         aiSettings.setOnClickListener(view->startActivity(new Intent(this,AiSettingsActivity.class)));
         heading.addView(aiSettings,new LinearLayout.LayoutParams(-2,dp(44)));
+        Button diagnostics=new Button(this);
+        diagnostics.setAllCaps(false);
+        diagnostics.setText("診斷中心");
+        diagnostics.setOnClickListener(view->startActivity(new Intent(this,DiagnosticsActivity.class)));
+        heading.addView(diagnostics,new LinearLayout.LayoutParams(-2,dp(44)));
         Button petSettings=new Button(this);
         petSettings.setAllCaps(false);
         petSettings.setText("桌寵");

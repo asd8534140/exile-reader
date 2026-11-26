@@ -623,6 +623,8 @@ public final class OverlayService extends Service {
             }
             ClaudeVision.Result done=result;
             String message=failure;
+            Diagnostics.record(this,DiagnosticLog.Category.AI,message==null,done==null?0:done.millis,
+                DiagnosticLog.Code.NETWORK,done==null?0:done.outputTokens>0?1:0);
             String notes=fixNotes;
             ui.post(()->{
                 busy=false;
@@ -762,7 +764,10 @@ public final class OverlayService extends Service {
         busy=true;
         reader.showCaptureStatus("已擷取範圍，正在本機辨識文字…");
         if (ocr==null) ocr=new FrameOcr(root);
+        long ocrStart=android.os.SystemClock.elapsedRealtime();
         ocr.read(crop,(lines,failure)->{
+            Diagnostics.record(this,DiagnosticLog.Category.OCR,failure==null,android.os.SystemClock.elapsedRealtime()-ocrStart,
+                DiagnosticLog.Code.UNKNOWN,lines==null?0:1);
             busy=false;
             if (failure!=null) captureFailed(failure);
             else {
