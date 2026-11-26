@@ -306,5 +306,73 @@
         "reason": "unsupported item roll"
       }
     }
+  ],
+  "exact_alias_checks": [
+    {
+      "alias": "MB",
+      "name": "魔血"
+    },
+    {
+      "alias": "HH",
+      "name": "獵首"
+    },
+    {
+      "alias": "法师之血",
+      "name": "魔血"
+    },
+    {
+      "alias": "害人之口",
+      "name": "頑皮裂齒獸"
+    }
+  ],
+  "ambiguous_alias_checks": [
+    {
+      "input": "MoM",
+      "reference_candidate": null,
+      "needs_confirmation": true,
+      "trade_json": null,
+      "reasons": [
+        "有未辨識文字。",
+        "還沒有可用的物品或條件。"
+      ]
+    },
+    {
+      "input": "自爆頭",
+      "reference_candidate": null,
+      "needs_confirmation": true,
+      "trade_json": null,
+      "reasons": [
+        "俗稱「自爆頭」多義，請指定正式名稱。",
+        "有未辨識文字。",
+        "還沒有可用的物品或條件。"
+      ]
+    },
+    {
+      "input": "小獵首",
+      "reference_candidate": {
+        "kind": "unique",
+        "name": "獵首",
+        "base": "皮革腰帶",
+        "discriminator": ""
+      },
+      "needs_confirmation": true,
+      "trade_json": null,
+      "reasons": [
+        "俗稱「小獵首」多義，請指定正式名稱。",
+        "有未辨識文字。"
+      ]
+    }
+  ],
+  "prior_regression": [
+    {
+      "tested": 16,
+      "old_pass": 10,
+      "new_pass": 10
+    },
+    {
+      "tested": 8,
+      "old_pass": 3,
+      "new_pass": 3
+    }
   ]
 }

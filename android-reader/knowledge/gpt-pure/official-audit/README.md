@@ -26,3 +26,5 @@ python /path/to/r3/make_zip.py /path/to/r3.zip
 python import_check.py /path/to/r3.zip
 PYTHONPATH=. python official-audit/audit.py /path/to/r3/catalog.sqlite /path/to/r3/catalog.lock.json /path/to/official-snapshot
 ```
+
+原句回歸 24 題保住 r2 已過的 13 題。「小獵首」在舊離線參考程式會暫列獵首，但保留未確認與空交易 JSON。共用核心需先處理較長的多義詞再比對其內的正式名稱；App 離線查名只列經核對的候選，不當作已辨識。

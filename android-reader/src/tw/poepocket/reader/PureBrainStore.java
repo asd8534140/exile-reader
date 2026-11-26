@@ -153,6 +153,7 @@ final class PureBrainStore {
             }
             if (!rows.isEmpty()) return rows;
             boolean blocked=false;
+            Set<String> candidates=new java.util.LinkedHashSet<>();
             try (Cursor c=db.rawQuery("SELECT DISTINCT kind,target,canonical,status,note FROM terms WHERE key=? LIMIT 20",new String[]{key})) {
                 while (c.moveToNext()) {
                     String kind=c.getString(0), status=c.getString(3);
@@ -171,11 +172,22 @@ final class PureBrainStore {
                         try (Cursor context=db.rawQuery("SELECT facts FROM mechanics WHERE key=? LIMIT 3",new String[]{c.getString(1)})) {
                             while (context.moveToNext()) rows.add(context.getString(0));
                         }
-                    } else if (status.startsWith("hold")) blocked=true;
-                    else if (!c.getString(4).isEmpty()) rows.add(c.getString(4));
+                    } else if (status.startsWith("hold")) {
+                        blocked=true;
+                        if (status.equals("hold-ambiguous") && (kind.equals("unique") || kind.equals("base"))) {
+                            String name=realm.equals("en")?c.getString(1):c.getString(2);
+                            try (Cursor item=db.rawQuery("SELECT 1 FROM items WHERE realm=? AND name=? AND kind=? LIMIT 1",
+                                    new String[]{realm,name,kind})) {
+                                if (item.moveToFirst()) candidates.add(name);
+                            }
+                        }
+                    } else if (!c.getString(4).isEmpty()) rows.add(c.getString(4));
                 }
             }
-            if (rows.isEmpty() && blocked) rows.add("這個說法需要確認。請試正式名稱。");
+            if (rows.isEmpty() && blocked) {
+                rows.add("這個說法需要確認。請試正式名稱。");
+                for (String candidate:candidates) rows.add("候選名稱："+candidate);
+            }
             return new ArrayList<>(new java.util.LinkedHashSet<>(rows));
         }
     }
