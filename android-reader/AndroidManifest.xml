@@ -23,6 +23,7 @@
         <activity android:name=".TradeVerifyActivity" android:exported="false" />
         <activity android:name=".PetSettingsActivity" android:exported="false" />
         <activity android:name=".PureBrainActivity" android:exported="false" />
+        <activity android:name=".LabyrinthActivity" android:exported="false" />
         <activity android:name=".DiagnosticsActivity" android:exported="false" />
         <service android:name=".PobCalcService" android:process=":pob" android:exported="false" />
         <activity android:name=".ShareReceiverActivity" android:exported="true"
