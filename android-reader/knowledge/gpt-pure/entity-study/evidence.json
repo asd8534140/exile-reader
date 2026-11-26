@@ -1,0 +1,310 @@
+{
+  "independent_holdout": {
+    "tested": 3,
+    "passed": 1,
+    "cases": [
+      {
+        "id": "R3-01",
+        "pass": true,
+        "gaps": [],
+        "wrong_recognition": false,
+        "actual": {
+          "realm": "tw",
+          "item": {
+            "kind": "unique",
+            "name": "魔血",
+            "base": "重革腰帶",
+            "discriminator": ""
+          },
+          "identity_source": "official_span",
+          "filters": {},
+          "stats": {
+            "explicit.stat_2388347909": {
+              "min": 4,
+              "max": 4
+            }
+          },
+          "facts": [],
+          "recognized": [
+            "四個魔法功能藥劑",
+            "魔血"
+          ],
+          "leftover": "",
+          "needs_confirmation": false,
+          "reasons": [],
+          "trade_json": {
+            "query": {
+              "status": {
+                "option": "online"
+              },
+              "stats": [
+                {
+                  "type": "and",
+                  "filters": [
+                    {
+                      "id": "explicit.stat_2388347909",
+                      "value": {
+                        "min": 4,
+                        "max": 4
+                      },
+                      "disabled": false
+                    }
+                  ]
+                }
+              ],
+              "filters": {},
+              "name": "魔血",
+              "type": "重革腰帶"
+            },
+            "sort": {
+              "price": "asc"
+            }
+          },
+          "paid_ai_calls": 0
+        }
+      },
+      {
+        "id": "R3-02",
+        "pass": false,
+        "gaps": [
+          "explicit.stat_1085446536",
+          "confirmation",
+          "leftover",
+          "trade-json-missing"
+        ],
+        "wrong_recognition": false,
+        "actual": {
+          "realm": "tw",
+          "item": {
+            "kind": "unique",
+            "name": "嗓音",
+            "base": "巨型星團珠寶",
+            "discriminator": ""
+          },
+          "identity_source": "official_span",
+          "filters": {},
+          "stats": {},
+          "facts": [],
+          "recognized": [
+            "嗓音"
+          ],
+          "leftover": "1廢",
+          "needs_confirmation": true,
+          "reasons": [
+            "有未辨識文字。"
+          ],
+          "trade_json": null,
+          "paid_ai_calls": 0
+        }
+      },
+      {
+        "id": "R3-03",
+        "pass": false,
+        "gaps": [
+          "fact:build_tradeoff"
+        ],
+        "wrong_recognition": false,
+        "actual": {
+          "realm": "en",
+          "item": {
+            "kind": "unique",
+            "name": "Maw of Mischief",
+            "base": "Bone Helmet",
+            "discriminator": ""
+          },
+          "identity_source": "official_span",
+          "filters": {},
+          "stats": {},
+          "facts": [],
+          "recognized": [
+            "Maw of Mischief"
+          ],
+          "leftover": "Improve ignite boss damage on     Stone Golem",
+          "needs_confirmation": true,
+          "reasons": [
+            "俗稱「Maw」多義，請指定正式名稱。",
+            "有未辨識文字。"
+          ],
+          "trade_json": null,
+          "paid_ai_calls": 0
+        }
+      }
+    ]
+  },
+  "structured_contract_checks": [
+    {
+      "realm": "tw",
+      "entity": "Voices",
+      "count": 1,
+      "side": null,
+      "actual": {
+        "needs_confirmation": false,
+        "trade_json": {
+          "query": {
+            "name": "嗓音",
+            "type": "巨型星團珠寶",
+            "status": {
+              "option": "online"
+            },
+            "stats": [
+              {
+                "type": "and",
+                "filters": [
+                  {
+                    "id": "explicit.stat_1085446536",
+                    "value": {
+                      "min": 1,
+                      "max": 1
+                    },
+                    "disabled": false
+                  }
+                ]
+              }
+            ]
+          },
+          "sort": {
+            "price": "asc"
+          }
+        }
+      }
+    },
+    {
+      "realm": "en",
+      "entity": "Voices",
+      "count": 7,
+      "side": null,
+      "actual": {
+        "needs_confirmation": false,
+        "trade_json": {
+          "query": {
+            "name": "Voices",
+            "type": "Large Cluster Jewel",
+            "status": {
+              "option": "online"
+            },
+            "stats": [
+              {
+                "type": "and",
+                "filters": [
+                  {
+                    "id": "explicit.stat_1085446536",
+                    "value": {
+                      "min": 7,
+                      "max": 7
+                    },
+                    "disabled": false
+                  }
+                ]
+              }
+            ]
+          },
+          "sort": {
+            "price": "asc"
+          }
+        }
+      }
+    },
+    {
+      "realm": "tw",
+      "entity": "Mageblood",
+      "count": 4,
+      "side": "left",
+      "actual": {
+        "needs_confirmation": false,
+        "trade_json": {
+          "query": {
+            "name": "魔血",
+            "type": "重革腰帶",
+            "status": {
+              "option": "online"
+            },
+            "stats": [
+              {
+                "type": "and",
+                "filters": [
+                  {
+                    "id": "explicit.stat_2388347909",
+                    "value": {
+                      "min": 4,
+                      "max": 4
+                    },
+                    "disabled": false
+                  }
+                ]
+              }
+            ]
+          },
+          "sort": {
+            "price": "asc"
+          }
+        }
+      }
+    },
+    {
+      "realm": "en",
+      "entity": "Mageblood",
+      "count": 4,
+      "side": "right",
+      "actual": {
+        "needs_confirmation": false,
+        "trade_json": {
+          "query": {
+            "name": "Mageblood",
+            "type": "Heavy Belt",
+            "status": {
+              "option": "online"
+            },
+            "stats": [
+              {
+                "type": "and",
+                "filters": [
+                  {
+                    "id": "explicit.stat_2651470813",
+                    "value": {
+                      "min": 4,
+                      "max": 4
+                    },
+                    "disabled": false
+                  }
+                ]
+              }
+            ]
+          },
+          "sort": {
+            "price": "asc"
+          }
+        }
+      }
+    },
+    {
+      "entity": "Voices",
+      "count": 2,
+      "side": null,
+      "actual": {
+        "needs_confirmation": true,
+        "trade_json": null,
+        "reason": "unsupported item roll"
+      }
+    },
+    {
+      "entity": "Mageblood",
+      "count": 4,
+      "side": null,
+      "actual": {
+        "needs_confirmation": true,
+        "trade_json": null,
+        "reason": "confirm left or right variant"
+      }
+    },
+    {
+      "entity": "Mageblood",
+      "count": 5,
+      "side": "left",
+      "actual": {
+        "needs_confirmation": true,
+        "trade_json": null,
+        "reason": "unsupported item roll"
+      }
+    }
+  ]
+}
