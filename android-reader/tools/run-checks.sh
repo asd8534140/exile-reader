@@ -54,7 +54,7 @@ sed 's/ \&\& item.name.contains("原文待確認")//' android-reader/tests/ItemE
 grep -v '"OCR roll rejected"' android-reader/tests/EquipmentHintsCheck.java > "$work/EquipmentHintsCheck.java"
 javac -nowarn -encoding UTF-8 -proc:none -cp "$cp_:$TOOLS/ort.jar" -d "$work/classes" \
   $(find android-reader/src -name '*.java') "$work/ItemEvidenceCheck.java" "$work/EquipmentHintsCheck.java" \
-  android-reader/tests/{AffixFilterCheck,OverlayBoundsCheck,AppraisalCheck,AiHeadingCheck,ClusterTermsCheck,PoedbTableCheck,TradeZhCheck,PetMathCheck,AffixCatalogCheck,AliasLearnerCheck,TradeFinderCheck,StashAppraiserCheck,ChatSessionCheck,PobCodeCheck,PoedbDirectoryCheck,PobSourcesCheck,PobLuaCheck,PoedbGridCheck,SpriteManifestCheck,PobTimelessCheck,TopicCatalogCheck,ChronicleCheck,FarmingLedgerCheck,PetCompanionRulesCheck,PobDump,DiagnosticLogCheck,GuideDocumentCheck,StashGridCheck,StashFlowRulesCheck,MapRegexCatalogCheck,TimelessLutCheck,GuideAutoReaderCheck,PetRemindersCheck,KnowledgeEval}.java 2>&1 | grep -v '^Note' || true
+  android-reader/tests/{AffixFilterCheck,OverlayBoundsCheck,AppraisalCheck,AiHeadingCheck,ClusterTermsCheck,PoedbTableCheck,TradeZhCheck,PetMathCheck,AffixCatalogCheck,AliasLearnerCheck,TradeFinderCheck,StashAppraiserCheck,ChatSessionCheck,PobCodeCheck,PoedbDirectoryCheck,PobSourcesCheck,PobLuaCheck,PoedbGridCheck,SpriteManifestCheck,PobTimelessCheck,TopicCatalogCheck,ChronicleCheck,FarmingLedgerCheck,PetCompanionRulesCheck,PobDump,DiagnosticLogCheck,GuideDocumentCheck,StashGridCheck,StashFlowRulesCheck,MapRegexCatalogCheck,TimelessLutCheck,GuideAutoReaderCheck,PetRemindersCheck,KnowledgeEval,BuildShoppingCheck,StashCurrencyLayoutCheck,TimelessLocaleCheck}.java 2>&1 | grep -v '^Note' || true
 node android-reader/appraiser/test/dump.cjs "$UPSTREAM" android-reader/appraiser/build/exile-core.cjs "$work/dump" \
   "$F/quality/body-armour-q20-rare.txt" "$F/cmn-Hant/boots-unique-vestigial-01.txt" "$F/cmn-Hant/gem-support-01.txt" \
   android-reader/tests/fixtures/body-armour-plain.txt android-reader/tests/fixtures/body-armour-misread.txt \
@@ -84,9 +84,17 @@ echo "-- TimelessLutCheck"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.TimelessLutCheck android-reader/assets/timeless/index-330.json
 echo "-- GuideAutoReaderCheck"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.GuideAutoReaderCheck
+echo "-- TimelessLocaleCheck"
+run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.TimelessLocaleCheck android-reader/assets/timeless/effects-330-cmn-Hant.json android-reader/assets/timeless/index-330.json
+echo "-- BuildShoppingCheck"
+run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.BuildShoppingCheck android-reader/assets/build-shopping/righteous-fire-chieftain-330.json
+echo "-- StashCurrencyLayoutCheck"
+run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.StashCurrencyLayoutCheck android-reader/assets/appraiser/data/poe1/cmn-Hant/items.ndjson
 echo "-- stash-core (ExileAppraiser stash templates; esbuild bundle + Node check)"
 if command -v npm >/dev/null; then
-  (cd android-reader/stash-core && npm exec --yes --package esbuild@0.25.12 -- esbuild check.ts --bundle --platform=node --outfile="$work/exile-stash-check.cjs" >/dev/null 2>&1 && run node "$work/exile-stash-check.cjs")
+  run bash -c 'cd android-reader/stash-core &&
+    npm exec --yes --package esbuild@0.25.12 -- esbuild check.ts --bundle --platform=node --outfile="$1" >/dev/null 2>&1 &&
+    node "$1"' _ "$work/exile-stash-check.cjs"
 else echo "skipped (no npm)"; fi
 echo "-- PobTimelessCheck"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.PobTimelessCheck
