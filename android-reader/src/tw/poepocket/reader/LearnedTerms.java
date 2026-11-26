@@ -70,6 +70,8 @@ final class LearnedTerms {
     @SuppressWarnings("deprecation")
     private static SharedPreferences prefs(Context c) {return c.getApplicationContext().getSharedPreferences(PREFS,Context.MODE_PRIVATE|Context.MODE_MULTI_PROCESS);}
 
+    static void clear() {terms=parse("");}
+
     static void load(Context context) {terms=parse(prefs(context).getString("json",""));}
 
     private static void save(Context context) {

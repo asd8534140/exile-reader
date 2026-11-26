@@ -54,8 +54,8 @@ public final class BrainActivity extends Activity {
         root.addView(heading);
         RadioGroup modes=new RadioGroup(this);
         modes.setOrientation(RadioGroup.HORIZONTAL);
-        String[] names={"小克腦","GPT 腦","雙腦比較"};
-        String[] values={BrainPack.CLAUDE,BrainPack.GPT,COMPARE};
+        String[] names={"小克腦","GPT 腦","GPT 純淨腦","三腦比較"};
+        String[] values={BrainPack.CLAUDE,BrainPack.GPT,BrainPack.PURE,COMPARE};
         int selected=0;
         for (int i=0;i<names.length;i++) {
             RadioButton radio=new RadioButton(this);
@@ -177,18 +177,20 @@ public final class BrainActivity extends Activity {
         status.setText("本機解析中…");
         refreshControls();
         worker.execute(()->{
-            BrainEngine.Preview claude=null,gpt=null;
+            BrainEngine.Preview claude=null,gpt=null,pure=null;
             String message="";
             try {
-                if (!BrainPack.GPT.equals(mode)) claude=engine.query(BrainPack.CLAUDE,input,realm);
-                if (!BrainPack.CLAUDE.equals(mode)) gpt=engine.query(BrainPack.GPT,input,realm);
-                if (claude!=null && gpt!=null)
-                    message=claude.agrees(gpt)?"兩套交易條件與確認狀態一致。":"兩套交易條件或確認狀態不同。";
+                boolean all=COMPARE.equals(mode);
+                if (all || BrainPack.CLAUDE.equals(mode)) claude=engine.query(BrainPack.CLAUDE,input,realm);
+                if (all || BrainPack.GPT.equals(mode)) gpt=engine.query(BrainPack.GPT,input,realm);
+                if (all || BrainPack.PURE.equals(mode)) pure=engine.query(BrainPack.PURE,input,realm);
+                if (all && claude!=null && gpt!=null && pure!=null)
+                    message=claude.agrees(gpt) && gpt.agrees(pure)?"三套交易條件與確認狀態一致。":"三套交易條件或確認狀態有不同。";
             } catch (Exception error) {
                 android.util.Log.w("BrainActivity","Offline preview unavailable",error);
                 message="無法載入所選知識庫。可切換另一套，或在下方還原。";
             }
-            BrainEngine.Preview c=claude,g=gpt;
+            BrainEngine.Preview c=claude,g=gpt,u=pure;
             String result=message;
             runOnUiThread(()->{
                 if (isFinishing() || isDestroyed()) return;
@@ -198,6 +200,7 @@ public final class BrainActivity extends Activity {
                 status.setText(result);
                 show("小克腦",c);
                 show("GPT 腦",g);
+                show("GPT 純淨腦（官方資料＋GPT 957 筆）",u);
             });
         });
     }

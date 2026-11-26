@@ -190,14 +190,24 @@ final class BrainEngine {
         }
     }
 
+    /** The player's / AI's taught words feed every brain except the pure one. */
+    private void learned(String brain) {
+        if (BrainPack.PURE.equals(brain)) {AliasLearner.clear();LearnedTerms.clear();}
+        else {AliasLearner.load(app);LearnedTerms.load(app);}
+    }
+
     private void activate(String brain) throws IOException,JSONException {
         prepare();
-        String id=current(brain), key=brain+"/"+id;
+        boolean pure=BrainPack.PURE.equals(brain);
+        String source=pure?BrainPack.GPT:brain;   // the pure brain carries the GPT pack
+        String id=current(source), key=brain+"/"+id;
         if (key.equals(installed)) return;
-        BrainPack pack=read(brain,id);
+        BrainPack pack=read(source,id);
         if (pack!=null) pack.validate(existing,officialStats,items,officialCurrency);
         BrainText next=pack==null?null:BrainText.load(new StringReader(new String(pack.terms,StandardCharsets.UTF_8)),items);
-        InputStream lexicon=new ByteArrayInputStream(baseline);
+        byte[] stock=baseline;
+        if (pure) try (InputStream catalog=AssetStreams.text(AssetStreams.open(app.getAssets(),CATALOG))) {stock=OfficialLexicon.filter(baseline,catalog);}
+        InputStream lexicon=new ByteArrayInputStream(stock);
         if (pack!=null) lexicon=new SequenceInputStream(lexicon,new ByteArrayInputStream(pack.stats));
         List<String[]> notes=new ArrayList<>();
         if (pack!=null) for (String line:BrainPack.lines(pack.terms)) {
@@ -212,7 +222,7 @@ final class BrainEngine {
     }
 
     /** Which brain 「幫我找」 reads: GPT when chosen; 小克 for 小克 and for the side-by-side compare screen. */
-    String searchBrain() {return BrainPack.GPT.equals(mode())?BrainPack.GPT:BrainPack.CLAUDE;}
+    String searchBrain() {String m=mode();return BrainPack.GPT.equals(m)||BrainPack.PURE.equals(m)?m:BrainPack.CLAUDE;}
 
     /** False while the shared lexicon is still the stock one (nothing to switch): the normal path stays untouched. */
     synchronized boolean switching() {return !installed.isEmpty() || !BrainPack.CLAUDE.equals(searchBrain()) || imported(BrainPack.CLAUDE);}
@@ -221,15 +231,13 @@ final class BrainEngine {
     synchronized TradeFinder.Plan parse(String sentence) throws IOException,JSONException {
         String brain=searchBrain();
         activate(brain);
-        AliasLearner.load(app);
-        LearnedTerms.load(app);
+        learned(brain);
         return adapter==null?TradeFinder.parse(sentence,items):adapter.parse(sentence,items);
     }
 
     Preview query(String brain,String sentence,String realm) throws IOException,JSONException {
         activate(brain);
-        AliasLearner.load(app);   // a word taught in the other process shows up here too
-        LearnedTerms.load(app);
+        learned(brain);   // a word taught in the other process shows up here too
         BuildShopping.Match guide=shopping.match(sentence);
         if (guide!=null) {
             JSONArray payload=new JSONArray();

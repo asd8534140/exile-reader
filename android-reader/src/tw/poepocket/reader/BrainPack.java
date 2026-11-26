@@ -17,7 +17,7 @@ import org.json.JSONObject;
 
 /** Format for offline versioned packs. All entries are flat, bounded, and validated before installation. */
 final class BrainPack {
-    static final String CLAUDE="claude", GPT="gpt";
+    static final String CLAUDE="claude", GPT="gpt", PURE="gptpure";   // PURE: the GPT pack on the official lexicon only (no 小克 / AI aliases, no learned words)
     static final Set<String> ENTRIES=new HashSet<>(java.util.Arrays.asList("manifest.json","stat-delta.tsv","term-delta.tsv"));
     static final int MAX_ZIP=1024*1024;
     final String version, brain;

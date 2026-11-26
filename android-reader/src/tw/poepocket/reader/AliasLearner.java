@@ -29,6 +29,9 @@ final class AliasLearner {
 
     private AliasLearner() {}
 
+    /** 純淨腦: nothing the AI or the player taught this phone is read. */
+    static void clear() {learned=parse("");}
+
     static void load(Context context) {learned=parse(prefs(context).getString("tsv",""));}
 
     @SuppressWarnings("deprecation")

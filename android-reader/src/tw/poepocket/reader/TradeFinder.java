@@ -484,6 +484,8 @@ final class TradeFinder {
         }
         rest=lowered;
 
+        rest=lockItemNames(rest,plan,items);
+
         // free affix slots: 「空前綴」「留一後」「空兩個詞綴」
         for (int form=0;form<EMPTIES.length;form++) {
             Pattern pattern=EMPTIES[form];
@@ -615,6 +617,40 @@ final class TradeFinder {
             if (vague.find()) plan.question=new Question("「"+vague.group()+"」太籠統，沒辦法直接搜尋。你想要哪些詞綴（生命？抗性？移速？），門檻大概多少，或預算多少？補充條件後再搜尋。");
         }
         return plan;
+    }
+
+    /**
+     * An exact item name (a unique's name, or an exact alias/name from the item tables: 「魔血」「Mageblood」) is locked BEFORE any
+     * stat word or similarity match can read its letters — otherwise 「魔血」 resembles some stat text and wins as a modifier
+     * (field report: 魔血 → 奉獻女魔詞綴, Mageblood → 咒術災厄). Words the stat tables themselves know as exact words and
+     * item-kind words are never locked here, so 「生命」「戒指」 keep their meaning. The locked span is blanked from the text.
+     */
+    static String lockItemNames(String rest,Plan plan,Items items) {
+        if (plan.unique!=null || plan.other!=null) return rest;
+        Matcher m=FRAG.matcher(rest);
+        while (m.find()) {
+            String token=m.group();
+            String key=norm(token);
+            if (key.length()<2 || key.matches("[\\d.+%\\-]+") || isBuiltIn(key) || kindWords().contains(key) || SearchKnowledge.lookup(key)!=null && !key.matches("[a-z]+")) continue;
+            Item unique=items.byName.get(token.trim());
+            if (unique==null) for (Item u:items.byName.values()) if (u.name.length()>=3 && Poedb.norm(u.name).equals(Poedb.norm(token))) {unique=u;break;}
+            Poedb.Entry entry=null;
+            if (unique==null) {
+                String han=Poedb.norm(token);   // the item tables' own folding (simplified names: 战斗专注)
+                entry=AliasLearner.learned(key);
+                if (entry==null) {
+                    List<Poedb.Entry> found=Poedb.localCatalog(han);
+                    if (found.isEmpty()) found=Poedb.localCatalog(key);
+                    if (!found.isEmpty() && ReaderTerms.exact(found.get(0),han)) entry=found.get(0);
+                }
+                if (entry==null) continue;
+                unique=items.byRef.get(norm(entry.slug.replace('_',' ')));
+                if (unique==null) continue;   // gems / currency / cards keep the normal order (a skill name inside a modifier sentence is not the item)
+            }
+            plan.unique=unique;
+            return rest.substring(0,m.start())+" "+rest.substring(m.end());
+        }
+        return rest;
     }
 
     /** 腐化／未腐化: set on the plan, blanked out of the text. */
