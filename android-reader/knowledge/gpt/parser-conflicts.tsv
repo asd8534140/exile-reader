@@ -1,0 +1,12 @@
+# alias	stat id	reason
+global crit chance total	pseudo.pseudo_global_critical_strike_chance	shared-parser-did-not-produce-exact-query
+global crit multi total	pseudo.pseudo_global_critical_strike_multiplier	shared-parser-did-not-produce-exact-query
+前綴空格數	pseudo.pseudo_number_of_empty_prefix_mods	shared-parser-did-not-produce-exact-query
+後綴空格數	pseudo.pseudo_number_of_empty_suffix_mods	shared-parser-did-not-produce-exact-query
+有幾條空詞綴	pseudo.pseudo_number_of_empty_affix_mods	shared-parser-did-not-produce-exact-query
+毒傷%增加	explicit.stat_1290399200	shared-parser-did-not-produce-exact-query
+生名值	pseudo.pseudo_total_life	shared-parser-did-not-produce-exact-query
+空前綴位置數	pseudo.pseudo_number_of_empty_prefix_mods	shared-parser-did-not-produce-exact-query
+空後綴位置數	pseudo.pseudo_number_of_empty_suffix_mods	shared-parser-did-not-produce-exact-query
+空詞綴格數	pseudo.pseudo_number_of_empty_affix_mods	shared-parser-did-not-produce-exact-query
+詞綴空位數	pseudo.pseudo_number_of_empty_affix_mods	shared-parser-did-not-produce-exact-query
