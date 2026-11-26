@@ -32,7 +32,7 @@ public final class PetSettingsActivity extends Activity {
     private CheckBox sound;
     private Button packButton;
     private TextView packStatus;
-    private boolean packReady, installRequested;
+    private boolean packReady, installRequested, packCatalog;
     private final Handler refresh=new Handler(Looper.getMainLooper());
     private final Runnable downloadRefresh=new Runnable() {
         @Override public void run() {
@@ -71,11 +71,13 @@ public final class PetSettingsActivity extends Activity {
         form.addView(packStatus);
         packButton=new Button(this);
         packButton.setAllCaps(false);
+        try {ClaudePetPack.load(this);packCatalog=true;}
+        catch (java.io.IOException | org.json.JSONException ignored) {}
         packButton.setOnClickListener(view->{
             if (ClaudePetPack.installing()) ClaudePetPack.pause();
             else {
                 installRequested=true;
-                ClaudePetPack.install(this);
+                ClaudePetPack.install(this,ClaudePetPack.BASE_IDS);
             }
             updatePackStatus();
         });
@@ -224,7 +226,7 @@ public final class PetSettingsActivity extends Activity {
         save.setText("儲存並套用");
         save.setOnClickListener(view->{
             if (selectedClaude() && !ClaudePetPack.ready(this)) {
-                feedback.setText("請先下載小克的原版動作包。");
+                feedback.setText("請先下載小克的基礎包，或在預覽頁下載待機及元氣揮手。");
                 return;
             }
             int size=0;
@@ -260,17 +262,21 @@ public final class PetSettingsActivity extends Activity {
     private void showMotions() {PetMotionPreview.show(this,selectedClaude(),sound.isChecked());}
 
     private void updatePackStatus() {
-        boolean ready=ClaudePetPack.ready(this);
-        boolean installing=ClaudePetPack.installing();
-        packButton.setVisibility(ready?View.GONE:View.VISIBLE);
-        packButton.setText(installing?"暫停下載":"下載小克原版動作包（約 315 MiB）");
-        if (ready) packStatus.setText("小克的 166 種動作及 8 條音軌已安裝，可離線使用。");
-        else if (installing) packStatus.setText("下載並驗證原檔 "+ClaudePetPack.progress()+" / "+ClaudePetPack.FILES);
+        boolean ready=ClaudePetPack.ready(this), installing=ClaudePetPack.installing();
+        long missing=ClaudePetPack.bytes(this,ClaudePetPack.BASE_IDS,true);
+        packButton.setVisibility(packCatalog && (missing>0 || installing)?View.VISIBLE:View.GONE);
+        packButton.setText(installing?"暫停下載":"下載基礎包 · 20 種 · "+ClaudePetPack.size(missing));
+        if (!packCatalog) packStatus.setText("找不到小克原版動作清單。");
+        else if (installing) packStatus.setText(ClaudePetPack.progressText());
         else if (!ClaudePetPack.error().isEmpty()) packStatus.setText(ClaudePetPack.error());
-        else packStatus.setText("從原作者下載一次，安裝完成後可離線使用。");
+        else if (missing==0) packStatus.setText("基礎包已安裝，可離線播放。其他動作可在預覽頁下載。");
+        else packStatus.setText("首次只需下載基礎包。可在預覽頁單獨下載其他動作或下載全部。");
+        if (!installing && missing==0 && installRequested) {
+            installRequested=false;
+            character.setSelection(1);
+        }
         if (packReady!=ready) {
             packReady=ready;
-            if (ready && installRequested) character.setSelection(1);
             refreshCharacter();
         }
     }

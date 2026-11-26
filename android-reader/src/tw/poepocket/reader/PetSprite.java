@@ -48,7 +48,7 @@ final class PetSprite {
     private SpriteManifest.Action action;
     private long started,previousDraw;
     private int renderedFrame;
-    private boolean once;
+    private boolean once, shortTap;
     private boolean finished;
     private Bitmap lastBitmap;
     private final Rect lastSrc=new Rect();
@@ -77,13 +77,21 @@ final class PetSprite {
     }
 
     static PetSprite open(android.content.Context context,boolean claude,boolean audio,Runnable onLoaded) {
-        if (claude && ClaudePetPack.ready(context)) try {
+        if (claude) {
+            PetSprite player=openClaude(context,audio,onLoaded);
+            if (player!=null && ClaudePetPack.ready(context)) return player;
+        }
+        return open(context.getAssets(),onLoaded);
+    }
+
+    static PetSprite openClaude(android.content.Context context,boolean audio,Runnable onLoaded) {
+        try {
             return new PetSprite(context.getAssets(),ClaudePetPack.manifest(context.getAssets()),onLoaded,
                 ClaudePetPack.directory(context),audio);
         } catch (IOException | org.json.JSONException invalid) {
             android.util.Log.w("PetSprite","Original animation pack could not be opened",invalid);
+            return null;
         }
-        return open(context.getAssets(),onLoaded);
     }
 
     boolean claude() {return originalPack!=null;}
@@ -92,6 +100,7 @@ final class PetSprite {
 
     String resolve(String id) {
         if (has(id)) return id;
+        if (claude() && manifest.actions.containsKey(id)) return idleId();
         if (!claude()) return idleId();
         switch (id) {
             case "drag": return "被鼠标拖拽悬空反馈";
@@ -108,21 +117,35 @@ final class PetSprite {
     java.util.List<String> idleExtras() {
         java.util.List<String> extras=new java.util.ArrayList<>();
         if (claude()) for (SpriteManifest.Action clip:manifest.actions.values()) {
-            if ("小动作".equals(clip.category) || "娱乐休闲".equals(clip.category)) extras.add(clip.id);
+            if (has(clip.id) && ("小动作".equals(clip.category) || "娱乐休闲".equals(clip.category)
+                || "日常起居".equals(clip.category) || "吃喝".equals(clip.category) || "移动".equals(clip.category))) {
+                extras.add(clip.id);
+            }
         }
         return extras;
     }
 
-    boolean has(String id) {return manifest.actions.containsKey(id);}
+    boolean has(String id) {
+        SpriteManifest.Action clip=manifest.actions.get(id);
+        return clip!=null && (!claude() || ClaudePetPack.installed(originalPack,clip.pages.get(0)));
+    }
+
+    int downloadRevision() {return claude()?ClaudePetPack.revision():0;}
     boolean failed() {return failed;}
     boolean finished() {return finished;}
 
-    void play(String id,long now,boolean playOnce) {
+    void play(String id,long now,boolean playOnce,boolean tap) {
         SpriteManifest.Action next=manifest.actions.get(id);
-        if (next==null) next=manifest.actions.get(resolve(id));
+        if (!has(id)) {
+            String fallback=resolve(id);
+            next=has(fallback)?manifest.actions.get(fallback):has(idleId())?manifest.actions.get(idleId()):null;
+        }
+        shortTap=tap && claude() && next!=null && ClaudePetPack.TAP.equals(next.id);
+        if (shortTap) next=ClaudePetPack.tapExcerpt(next);
         stopAudio();
         audioStarted=false;
         action=next;
+        if (next==null) {release();return;}
         once=playOnce || "once".equals(next.mode);
         started=-1;
         previousDraw=now;
@@ -131,6 +154,7 @@ final class PetSprite {
         if (claude()) {
             generation++;
             wanted.clear();loading.clear();pages.clear();
+            lastBitmap=null;
             requestRegions(0);
         } else request(next.frames.get(0).page);
     }
@@ -139,9 +163,14 @@ final class PetSprite {
     long draw(Canvas canvas,RectF dest,Paint paint,long now) {
         if (action==null) return 200;
         long elapsed=started<0?0:now-started;
+        if (shortTap && elapsed>=action.totalMs) {
+            if (lastBitmap!=null) canvas.drawBitmap(lastBitmap,lastSrc,dest,paint);
+            finished=true;
+            return 0;
+        }
         int last=action.frames.size()-1;
         int index=SpriteManifest.frameAt(action,once?Math.min(elapsed,action.totalMs-1):elapsed);
-        if (claude() && renderedFrame>=0 && index!=renderedFrame) {
+        if (claude() && !shortTap && renderedFrame>=0 && index!=renderedFrame) {
             int consecutive=(renderedFrame+1)%action.frames.size();
             if (index!=consecutive) {
                 index=consecutive;
@@ -167,12 +196,12 @@ final class PetSprite {
             lastBitmap=page;
             if (claude()) lastSrc.set(0,0,page.getWidth(),page.getHeight());
             else lastSrc.set(frame.x,frame.y,frame.x+frame.w,frame.y+frame.h);
-        } else if (started>=0) {
+        } else if (started>=0 && !shortTap) {
             started+=now-previousDraw;
         }
         previousDraw=now;
         if (lastBitmap!=null) canvas.drawBitmap(lastBitmap,lastSrc,dest,paint);
-        if (page==null) return 125;
+        if (page==null) return shortTap && started>=0?Math.max(16,Math.min(33,action.totalMs-elapsed)):125;
         if (finished) return 0;
         long next=once?Math.min(action.totalMs-elapsed,SpriteManifest.untilNext(action,elapsed))
                       :SpriteManifest.untilNext(action,elapsed);
@@ -281,7 +310,7 @@ final class PetSprite {
     }
 
     private void startAudio() {
-        if (audioStarted || !audioEnabled || action.audio==null) return;
+        if (audioStarted || !audioEnabled || action.audio==null || !ClaudePetPack.installed(originalPack,action.audio)) return;
         audioStarted=true;
         try {
             MediaPlayer player=new MediaPlayer();

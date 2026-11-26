@@ -49,6 +49,8 @@ final class PetView extends View {
     private boolean rotation=true, menuOpen;
     private int rotationSeconds=PetMotion.DEFAULT_SECONDS;
     private String selectedClip;
+    private boolean shortTap;
+    private int motionRevision;
     private Runnable clipEnd;
     private boolean asleep;
 
@@ -84,6 +86,7 @@ final class PetView extends View {
         if (sprite!=null && sprite!=next) sprite.close();
         sprite=next;
         motion.setExtras(next==null?java.util.Collections.emptyList():next.idleExtras());
+        motionRevision=next==null?0:next.downloadRevision();
         asleep=false;
         cancelClip();
         shown="";
@@ -129,7 +132,9 @@ final class PetView extends View {
     boolean playingClip() {return selectedClip!=null;}
 
     boolean playTap(Runnable completion) {
-        return spriteActive() && playClip(sprite.clickId(),completion);
+        if (!spriteActive() || !playClip(sprite.clickId(),completion)) return false;
+        shortTap=sprite.claude();
+        return true;
     }
 
     void silence() {if (sprite!=null) sprite.stopAudio();}
@@ -141,6 +146,7 @@ final class PetView extends View {
         pose=Pose.IDLE;
         poseUntil=0;
         selectedClip=id;
+        shortTap=false;
         clipEnd=completion;
         shown="";
         invalidate();
@@ -150,6 +156,7 @@ final class PetView extends View {
     void cancelClip() {
         if (selectedClip!=null) shown="";
         selectedClip=null;
+        shortTap=false;
         clipEnd=null;
     }
 
@@ -157,6 +164,7 @@ final class PetView extends View {
         Runnable complete=clipEnd;
         cancelClip();
         if (complete!=null) post(complete);
+        invalidate();
     }
 
     Pose pose() {return pose;}
@@ -221,7 +229,7 @@ final class PetView extends View {
 
     private void startSprite(String id,boolean once) {
         shown=sprite.resolve(id);
-        sprite.play(shown,SystemClock.elapsedRealtime(),once);
+        sprite.play(shown,SystemClock.elapsedRealtime(),once,shortTap);
     }
 
     private long drawSprite(Canvas canvas,long now,float w,float h) {
@@ -235,6 +243,10 @@ final class PetView extends View {
                     asleep=true;
                     startSprite("sleep_enter",true);
                 } else if (pose==Pose.IDLE && rotation && !menuOpen && now>=nextMotion && nextMotion!=0) {
+                    if (motionRevision!=sprite.downloadRevision()) {
+                        motionRevision=sprite.downloadRevision();
+                        motion.setExtras(sprite.idleExtras());
+                    }
                     startSprite(motion.next(),true);
                     scheduleMotion(now);
                 } else {
