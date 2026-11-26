@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Benchmark-only patch for a CHECKED-OUT copy of meehl/rusty-path-of-building (MIT): makes it build as an Android NativeActivity
+library (winit android-native-activity, android_main entry, PoB Lua tree unpacked from our bundled pob.zip, logcat logging).
+Nothing here touches the app or the upstream repo. Usage: patch_rusty.py <rusty-dir>"""
+import re, sys, os
+d = sys.argv[1]
+p = os.path.join(d, "Cargo.toml")
+s = open(p, encoding="utf-8").read()
+s = s.replace('winit = "0.30"', 'winit = { version = "0.30", features = ["android-native-activity"] }')
+s = s.replace("[dependencies]", '[dependencies]\nopenssl = { version = "0.10", features = ["vendored"] }\nzip = { version = "2", default-features = false, features = ["deflate"] }\nandroid_logger = "0.14"', 1)
+s += '''
+[lib]
+name = "rusty_pob"
+path = "src/main.rs"
+crate-type = ["cdylib"]
+
+[package.metadata.android]
+package = "tw.poepocket.pobbench"
+build_targets = ["aarch64-linux-android"]
+
+[package.metadata.android.sdk]
+min_sdk_version = 28
+target_sdk_version = 34
+
+[package.metadata.android.application]
+label = "PoB Bench"
+
+[package.metadata.android.application.activity]
+orientation = "landscape"
+config_changes = "orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize|uiMode"
+'''
+open(p, "w", encoding="utf-8").write(s)
+m = os.path.join(d, "src", "main.rs")
+t = open(m, encoding="utf-8").read()
+t += r'''
+
+#[cfg(target_os = "android")]
+static POB_ZIP: &[u8] = include_bytes!("../assets-bench/pob.zip");
+
+#[cfg(target_os = "android")]
+fn unpack_pob(dir: &Path) -> anyhow::Result<()> {
+    use std::io::Read;
+    if dir.join("src").join("Launch.lua").exists() {
+        return Ok(());
+    }
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(POB_ZIP))?;
+    for i in 0..zip.len() {
+        let mut f = zip.by_index(i)?;
+        let Some(rel) = f.enclosed_name() else { continue };
+        let out = dir.join(rel);
+        if f.is_dir() {
+            std::fs::create_dir_all(&out)?;
+        } else {
+            if let Some(parent) = out.parent() {
+                std::fs::create_dir_all(parent)?;
+            }
+            let mut buf = Vec::new();
+            f.read_to_end(&mut buf)?;
+            std::fs::write(&out, buf)?;
+        }
+    }
+    Ok(())
+}
+
+#[cfg(target_os = "android")]
+#[unsafe(no_mangle)]
+fn android_main(android_app: winit::platform::android::activity::AndroidApp) {
+    use winit::platform::android::EventLoopBuilderExtAndroid;
+    android_logger::init_once(
+        android_logger::Config::default().with_max_level(log::LevelFilter::Info).with_tag("PobBench"),
+    );
+    let t0 = std::time::Instant::now();
+    let dir = android_app.internal_data_path().expect("internal data path");
+    if let Err(e) = unpack_pob(&dir) {
+        log::error!("unpack failed: {e:?}");
+        return;
+    }
+    log::info!("PobBench unpack {} ms", t0.elapsed().as_millis());
+    let _ = std::env::set_current_dir(&dir);
+    let script_dir = find_nearby_launch_script();
+    log::info!("PobBench script_dir={script_dir:?}");
+    let mut app = match App::new(crate::args::Game::Poe1, script_dir) {
+        Ok(a) => a,
+        Err(e) => {
+            log::error!("App::new failed: {e:?}");
+            return;
+        }
+    };
+    log::info!("PobBench App::new {} ms", t0.elapsed().as_millis());
+    let event_loop = EventLoop::with_user_event().with_android_app(android_app).build().unwrap();
+    if let Err(e) = event_loop.run_app(&mut app) {
+        log::error!("event loop ended: {e:?}");
+    }
+}
+'''
+open(m, "w", encoding="utf-8").write(t)
+print("patched", d)
