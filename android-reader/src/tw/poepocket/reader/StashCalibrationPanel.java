@@ -64,7 +64,7 @@ final class StashCalibrationPanel extends LinearLayout {
             picture.invalidate();
         });
         addView(zoom);
-        name=new Spinner(context);
+        name=new Spinner(context,Spinner.MODE_DROPDOWN);
         List<String> labels=new ArrayList<>();
         labels.add("選擇通貨品項");
         for (String ref:COMMON) if (names.containsKey(ref)) choices.add(ref);
