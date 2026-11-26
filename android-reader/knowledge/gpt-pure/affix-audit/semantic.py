@@ -10,18 +10,25 @@ import unicodedata
 
 HERE = Path(__file__).resolve().parent
 CONTRACT = json.loads((HERE / "concepts.json").read_text())
-LOWER = ("至少", "不低於", "不低于", "大於等於", "大于等于", ">=", "≥", "以上", "at least")
-UPPER = ("最多", "不超過", "不超过", "小於等於", "小于等于", "<=", "≤", "以下", "at most")
-COMPARATORS = (*LOWER, *UPPER, "等於", "等于", "=", "高於", "低於", ">", "<")
-COMPARE = re.compile("|".join(re.escape(x) for x in sorted(COMPARATORS,key=len,reverse=True)),re.I)
+LOWER = ("至少", "不低於", "不低于", "大於等於", "大于等于", ">=", "≥", "以上", "at least", "or more")
+UPPER = ("最多", "不超過", "不超过", "小於等於", "小于等于", "<=", "≤", "以下", "at most", "or less")
+EXACT = ("等於", "等于", "=", "exactly")
+GT = ("高於", "大於", "大于", ">", "more than", "greater than")
+LT = ("低於", "小於", "小于", "<", "less than", "fewer than")
+OPERATORS = {word: op for op, words in (("min", LOWER), ("max", UPPER), ("exact", EXACT),
+                                       ("gt", GT), ("lt", LT)) for word in words}
+COMPARE = re.compile("|".join(re.escape(x) for x in sorted(OPERATORS,key=len,reverse=True)),re.I)
+POSTFIX = re.compile(r"\s*(?P<op>以上|以下|or more\b|or less\b)", re.I)
 NUMERIC = r"[0-9]+(?:\.[0-9]+)?"
-NUMBER = re.compile(r"(?<![A-Za-z0-9.])(?P<n>"+NUMERIC+r")(?![A-Za-z0-9.])"
-                    r"(?:\s*(?:~|至|到|–|-)\s*(?P<hi>"+NUMERIC+r")(?![A-Za-z0-9.]))?(?P<pct>\s*%)?")
+LEADING_NUMERIC = r"(?:(?<![0-9.])[+-]\s*|(?<![A-Za-z0-9.+-]))" + NUMERIC
+NUMBER = re.compile(r"(?P<n>"+LEADING_NUMERIC+r")(?![A-Za-z0-9.])"
+                    r"(?:\s*(?:~|至|到|[–—-])\s*(?P<hi>(?:[+-]\s*)?"+NUMERIC+
+                    r")(?![A-Za-z0-9.]))?(?P<pct>\s*%)?")
 TIER = re.compile(r"(?<![A-Za-z0-9])t([1-9][0-9]?)(?![A-Za-z0-9])",re.I)
 
 
 def clean(text):
-    return unicodedata.normalize("NFKC",text).strip().casefold()
+    return unicodedata.normalize("NFKC",text).replace("−","-").strip().casefold()
 
 
 def pattern(raw):
@@ -36,6 +43,7 @@ def is_gap(text):
 
 
 def numeric(value):
+    value="".join(value.split())
     return float(value) if "." in value else int(value)
 
 
@@ -163,7 +171,7 @@ class Matcher:
                 continue
             mark=COMPARE.search(text[a:b])
             tail_offset=n.end() if after else matches[i].end()
-            tail=COMPARE.match(text,tail_offset)
+            tail=POSTFIX.match(text,tail_offset)
             head=None
             if not after:
                 # Phrases such as "最多 70生命" put the operator before the number.
@@ -171,19 +179,25 @@ class Matcher:
                     offset=max(0,n.start()-14)
                     if not text[offset+token.end():n.start()].strip() and not any(overlaps((offset+token.start(),offset+token.end()),span) for span in used):
                         head=(token.group(),(offset+token.start(),offset+token.end()))
-            op=(mark or tail)
-            op_text=op.group() if op else head[0] if head else ""
-            operator={"=":"exact","等於":"exact","等于":"exact",">":"gt","<":"lt","高於":"gt","低於":"lt"}
-            cond["operator"]="max" if op_text in UPPER else operator.get(op_text,"min")
+            operators = [OPERATORS[token] for token in (
+                mark.group() if mark else None,
+                tail["op"] if tail else None,
+                head[0] if head else None,
+            ) if token]
+            if len(set(operators)) > 1:
+                reasons.append("同一數值收到互相衝突的比較條件")
             cond["value"]=numeric(n["n"])
+            default="exact" if n["n"].startswith("-") else "min"
+            cond["operator"]=operators[0] if operators else default
             if n["hi"]:
                 cond.update(operator="range",upper=numeric(n["hi"]))
-                if cond["upper"]<cond["value"]:
-                    reasons.append("數值範圍順序需確認")
+                if cond["upper"]<cond["value"] or any(op != "min" for op in operators):
+                    reasons.append("數值範圍或比較條件需確認")
             if head: used.append(head[1])
             if n["pct"] and cond["unit"]!="percent":
                 reasons.append("數字單位需要確認")
-            if cond["unit"] in ("charge","slot") and cond["value"]%1:
+            if cond["unit"] in ("charge","slot") and (
+                    cond["value"]%1 or cond.get("upper",0)%1):
                 reasons.append("球數與空詞綴格數應是整數")
             used.append((a,b))
             used.append(n.span())
