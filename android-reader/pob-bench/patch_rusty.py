@@ -16,6 +16,7 @@ crate-type = ["cdylib"]
 
 [package.metadata.android]
 package = "tw.poepocket.pobbench"
+assets = "assets-bench"
 build_targets = ["aarch64-linux-android"]
 
 [package.metadata.android.sdk]
@@ -35,15 +36,17 @@ t = open(m, encoding="utf-8").read()
 t += r'''
 
 #[cfg(target_os = "android")]
-static POB_ZIP: &[u8] = include_bytes!("../assets-bench/pob.zip");
-
-#[cfg(target_os = "android")]
-fn unpack_pob(dir: &Path) -> anyhow::Result<()> {
+fn unpack_pob(dir: &Path, app: &winit::platform::android::activity::AndroidApp) -> anyhow::Result<()> {
     use std::io::Read;
     if dir.join("src").join("Launch.lua").exists() {
         return Ok(());
     }
-    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(POB_ZIP))?;
+    // the full PoB tree (Lua + images) ships as an APK asset; unpack it once into the app's private storage
+    let name = std::ffi::CString::new("pob.zip")?;
+    let mut asset = app.asset_manager().open(&name).ok_or_else(|| anyhow::anyhow!("asset pob.zip missing"))?;
+    let mut bytes = Vec::new();
+    asset.read_to_end(&mut bytes)?;
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(bytes))?;
     for i in 0..zip.len() {
         let mut f = zip.by_index(i)?;
         let Some(rel) = f.enclosed_name() else { continue };
@@ -71,7 +74,7 @@ fn android_main(android_app: winit::platform::android::activity::AndroidApp) {
     );
     let t0 = std::time::Instant::now();
     let dir = android_app.internal_data_path().expect("internal data path");
-    if let Err(e) = unpack_pob(&dir) {
+    if let Err(e) = unpack_pob(&dir, &android_app) {
         log::error!("unpack failed: {e:?}");
         return;
     }
