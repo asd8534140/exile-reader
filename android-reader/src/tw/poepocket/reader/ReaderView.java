@@ -708,12 +708,21 @@ final class ReaderView extends LinearLayout {
                     return;
                 }
                 TradeFinder.Items items=finderItems();
-                TradeFinder.Plan plan=TradeFinder.parse(sentence,items);
+                TradeFinder.Plan plan=parseWithBrain(sentence,items);
                 post(()->{if (!disposed && current==ticket) showPlan(sentence,plan,null);});
             } catch (Exception error) {
                 post(()->{if (!disposed && current==ticket) failure("物品資料讀取失敗："+error.getClass().getSimpleName(),()->finder(sentence),this::home);});
             }
         });
+    }
+
+    /** The chosen brain (小克／GPT) reads the sentence; the stock path is used while nothing was switched or on any problem. */
+    private TradeFinder.Plan parseWithBrain(String sentence,TradeFinder.Items items) {
+        try {
+            BrainEngine engine=BrainEngine.forSearch(getContext());
+            if (engine.switching()) return engine.parse(sentence);
+        } catch (Exception | LinkageError problem) {/* a broken pack never blocks the search */}
+        return TradeFinder.parse(sentence,items);
     }
 
     private BuildShopping buildShoppingData;

@@ -31,7 +31,15 @@ final class BrainEngine {
     private static final String CATALOG="itemdb/stat-catalog.tsv.gz";
     private static final String ASSET_NAME="knowledge/gpt-brain.zip";
     private final Context app;
-    private final SharedPreferences prefs;
+    /** Re-fetched on every use: the :brains process writes, the main process reads (MODE_MULTI_PROCESS re-reads a changed file). */
+    @SuppressWarnings("deprecation")
+    private SharedPreferences prefs() {return app.getSharedPreferences("brain_profiles",Context.MODE_PRIVATE|Context.MODE_MULTI_PROCESS);}
+    private static BrainEngine search;
+    /** The engine the main process uses for 「幫我找」 (the brain screen has its own in :brains). */
+    static synchronized BrainEngine forSearch(Context context) {
+        if (search==null) search=new BrainEngine(context);
+        return search;
+    }
     private final File folder;
     private final Set<String> existing=new HashSet<>();
     private final Map<String,String> officialCurrency=new HashMap<>();
@@ -46,12 +54,11 @@ final class BrainEngine {
 
     BrainEngine(Context context) {
         app=context.getApplicationContext();
-        prefs=app.getSharedPreferences("brain_profiles",Context.MODE_PRIVATE);
         folder=new File(app.getNoBackupFilesDir(),"brain_profiles");
     }
 
-    String mode() {return prefs.getString("mode",BrainPack.CLAUDE);}
-    void setMode(String mode) {prefs.edit().putString("mode",mode).apply();}
+    String mode() {return prefs().getString("mode",BrainPack.CLAUDE);}
+    void setMode(String mode) {prefs().edit().putString("mode",mode).apply();}
 
     private void prepare() throws IOException,JSONException {
         if (items!=null && baseline!=null && baseHash!=null) return;
@@ -134,8 +141,8 @@ final class BrainEngine {
         }
     }
 
-    private String current(String brain) {return prefs.getString(brain+".current",BUILTIN);}
-    private String previous(String brain) {return prefs.getString(brain+".previous","");}
+    private String current(String brain) {return prefs().getString(brain+".current",BUILTIN);}
+    private String previous(String brain) {return prefs().getString(brain+".previous","");}
     boolean canRestore(String brain) {return !previous(brain).isEmpty();}
     boolean imported(String brain) {return !BUILTIN.equals(current(brain));}
 
@@ -161,9 +168,9 @@ final class BrainEngine {
         try {
             Files.write(part.toPath(),data);
             Files.move(part.toPath(),new File(folder,id+".zip").toPath(),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
-            if (!prefs.edit().putString(brain+".current",id).putString(brain+".previous",old).commit()) {
+            if (!prefs().edit().putString(brain+".current",id).putString(brain+".previous",old).commit()) {
                 // Restore the last selection in memory as well if Android could not persist it.
-                prefs.edit().putString(brain+".current",old).putString(brain+".previous",older).commit();
+                prefs().edit().putString(brain+".current",old).putString(brain+".previous",older).commit();
                 throw new IOException("pack selection");
             }
             if (older.matches("[a-f0-9]{64}") && !older.equals(old) && !older.equals(id)) {
@@ -177,8 +184,8 @@ final class BrainEngine {
         String old=current(brain), prior=previous(brain);
         if (prior.isEmpty()) return;
         read(brain,prior);
-        if (!prefs.edit().putString(brain+".current",prior).putString(brain+".previous",old).commit()) {
-            prefs.edit().putString(brain+".current",old).putString(brain+".previous",prior).commit();
+        if (!prefs().edit().putString(brain+".current",prior).putString(brain+".previous",old).commit()) {
+            prefs().edit().putString(brain+".current",old).putString(brain+".previous",prior).commit();
             throw new IOException("pack selection");
         }
     }
@@ -204,8 +211,25 @@ final class BrainEngine {
         installed=key;
     }
 
+    /** Which brain 「幫我找」 reads: GPT when chosen; 小克 for 小克 and for the side-by-side compare screen. */
+    String searchBrain() {return BrainPack.GPT.equals(mode())?BrainPack.GPT:BrainPack.CLAUDE;}
+
+    /** False while the shared lexicon is still the stock one (nothing to switch): the normal path stays untouched. */
+    synchronized boolean switching() {return !installed.isEmpty() || !BrainPack.CLAUDE.equals(searchBrain()) || imported(BrainPack.CLAUDE);}
+
+    /** The formal search path: the chosen brain's lexicon and terms, the player's own learned words (re-read from disk). */
+    synchronized TradeFinder.Plan parse(String sentence) throws IOException,JSONException {
+        String brain=searchBrain();
+        activate(brain);
+        AliasLearner.load(app);
+        LearnedTerms.load(app);
+        return adapter==null?TradeFinder.parse(sentence,items):adapter.parse(sentence,items);
+    }
+
     Preview query(String brain,String sentence,String realm) throws IOException,JSONException {
         activate(brain);
+        AliasLearner.load(app);   // a word taught in the other process shows up here too
+        LearnedTerms.load(app);
         BuildShopping.Match guide=shopping.match(sentence);
         if (guide!=null) {
             JSONArray payload=new JSONArray();

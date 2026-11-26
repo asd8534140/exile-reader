@@ -225,6 +225,18 @@ final class ItemEvidence {
      * single candidate (exact, or one character off); for uniques the base must also agree.
      * Returns {name, base}; unchanged values when unsure.
      */
+    /** True when {@code name} (exactly, after the usual folding) is a unique's name and, if a base is given, that unique has that base. */
+    boolean knownUnique(String name,String base) {
+        Set<String> found=name==null?null:unique.get(key(name));
+        if (found==null || found.isEmpty()) return false;
+        if (base==null || base.isEmpty()) return true;
+        Set<String> refs=closeHeading(bases,base);
+        if (refs.size()!=1) return true;   // an unreadable base does not veto an exact unique name
+        String baseRef=refs.iterator().next();
+        for (String entry:found) {String[] id=entry.split("\t",2); if (id.length==2 && id[1].equals(baseRef)) return true;}
+        return false;
+    }
+
     String[] correctHeading(String name,String base,boolean isUnique) {
         String fixedBase=base;
         String baseRef="";

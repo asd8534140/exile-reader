@@ -31,6 +31,16 @@ public final class AiHeadingCheck {
         expect(ClaudeVision.correctGem(ok,gems,notes).equals(ok) && notes.length()==0,"correct gem untouched");
         String ring="物品種類: 戒指\n稀有度: 稀有\n暮色 風環\n紫晶戒指";
         expect(ClaudeVision.correctGem(ring,gems,notes).equals(ring),"non-gem untouched");
+        // user report: a unique jewel the AI called 通貨 (意涵之光 / 三相珠寶) — generic: any exact unique name with its base
+        notes.setLength(0);
+        String jewel="物品種類: 珠寶\n稀有度: 通貨\n意涵之光\n三相珠寶\n--------\n範圍: 大\n--------\n範圍內的天賦同時增加 6% 混沌傷害";
+        String jewelFixed=ClaudeVision.correctRarity(jewel,db,notes);
+        expect(jewelFixed.contains("稀有度: 傳奇\n意涵之光\n三相珠寶") && jewelFixed.contains("增加 6% 混沌傷害"),"unique jewel called 通貨 → 傳奇, modifier kept ("+notes+")");
+        notes.setLength(0);
+        String boots="物品種類: 鞋子\n稀有度: 通貨\n暗影闖蕩\n鐵靴\n--------\nx";   // fabricated pairing: unique name must exist with that base
+        String real="稀有度: 通貨\n混沌石\n--------\n堆疊數量: 3/10";
+        expect(ClaudeVision.correctRarity(real,db,notes).equals(real) && notes.length()==0,"real currency untouched");
+        expect(ClaudeVision.correctRarity("稀有度: 通貨\n完全不存在的名字\n三相珠寶\n--------",db,notes).contains("通貨"),"unknown name stays as written (no guess)");
         System.out.println("PASS: AI heading correction");
     }
     private static void expect(boolean ok,String what) {if (!ok) throw new AssertionError(what);System.out.println("  ok  "+what);}

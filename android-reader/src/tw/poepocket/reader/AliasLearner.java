@@ -31,8 +31,9 @@ final class AliasLearner {
 
     static void load(Context context) {learned=parse(prefs(context).getString("tsv",""));}
 
+    @SuppressWarnings("deprecation")
     private static SharedPreferences prefs(Context context) {
-        return context.getApplicationContext().getSharedPreferences(PREFS,Context.MODE_PRIVATE);
+        return context.getApplicationContext().getSharedPreferences(PREFS,Context.MODE_PRIVATE|Context.MODE_MULTI_PROCESS);
     }
 
     static boolean autoAsk(Context context) {return prefs(context).getBoolean("auto",false);}

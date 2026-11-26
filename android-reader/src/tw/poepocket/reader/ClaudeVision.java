@@ -146,6 +146,26 @@ final class ClaudeVision {
      * Correct the name/base lines of AI output with the item database. Returns the corrected text;
      * notes (e.g. 「名稱校正 A→B」) are appended to {@code notes}. Package-private for tests.
      */
+    /**
+     * The AI sometimes writes 稀有度: 通貨 for a unique that is not currency (user report: 意涵之光 / 三相珠寶 became 通貨, lost its
+     * modifier and priced the wrong thing). When the name is exactly a unique's name (and fits the base line), the rarity becomes 傳奇.
+     * Real currency never has a base line plus a unique's name, so nothing else is touched.
+     */
+    static String correctRarity(String text,ItemEvidence catalog,StringBuilder notes) {
+        String[] lines=text.split("\n",-1);
+        int rarity=-1;
+        for (int i=0;i<lines.length;i++) if (lines[i].matches("\\s*(稀有度|Rarity)\\s*[:：].*")) {rarity=i;break;}
+        if (rarity<0 || rarity+1>=lines.length) return text;
+        String kind=lines[rarity].replaceFirst("^.*?[:：]\\s*","").trim();
+        if (!kind.equals("通貨") && !kind.equalsIgnoreCase("Currency")) return text;
+        String name=lines[rarity+1].trim();
+        String base=rarity+2<lines.length && !lines[rarity+2].trim().startsWith("--")?lines[rarity+2].trim():"";
+        if (base.isEmpty() || !catalog.knownUnique(name,base)) return text;
+        notes.append("稀有度校正 通貨→傳奇 ");
+        lines[rarity]="稀有度: 傳奇";
+        return String.join("\n",lines);
+    }
+
     static String correctHeadings(String text,ItemEvidence catalog,StringBuilder notes) {
         String[] lines=text.split("\n",-1);
         int rarity=-1;
