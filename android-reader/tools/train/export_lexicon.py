@@ -52,18 +52,15 @@ def main():
     for l in open(os.path.join(OUT, "catalog.jsonl"), encoding="utf-8"):
         o = json.loads(l); cat[o["id"]] = o
     built = builtin_words()
-    # keep the hand-picked lines of the previous file
-    kept = []
     dst = os.path.join(ITEMDB, "search-knowledge.tsv.gz")
     old = os.path.join(ITEMDB, "search-knowledge.tsv")
-    for path, op in ((dst, gzip.open), (old, open)):
-        if os.path.exists(path):
-            with op(path, "rt", encoding="utf-8") as f:
-                for l in f:
-                    f2 = l.rstrip("\n").split("\t")
-                    if len(f2) >= 4 and f2[3] in ("seed", "curated-r2", "100") or (len(f2) >= 4 and f2[3].startswith("curated")):
-                        kept.append((f2[0], f2[1], f2[2], 100))
-            break
+    kept = []   # hand-picked words live in curated-aliases.tsv only (version-controlled); this script never re-reads its own output
+    curated = os.path.join(HERE, "curated-aliases.tsv")   # hand-curated common words (version-controlled, weight 100)
+    if os.path.exists(curated):
+        for l in open(curated, encoding="utf-8"):
+            f2 = l.rstrip("\n").split("\t")
+            if len(f2) >= 3 and not l.startswith("#") and f2[1] in cat:
+                kept.append((norm(f2[0]), f2[1], f2[2], 100))
     votes = collections.defaultdict(lambda: collections.defaultdict(set))   # alias -> id -> request keys
     rejected = collections.Counter()
     for name in ("raw-aliases2.jsonl", "raw-aliases.jsonl"):

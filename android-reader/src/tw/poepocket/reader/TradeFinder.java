@@ -28,11 +28,12 @@ final class TradeFinder {
         boolean not;
         Condition(String id,String label) {this.id=id;this.label=label;}
         String describe() {
+            String label=prettyLabel(this.label);
             if (not) return "排除 "+label;
             if (min!=null && max!=null) return label+" "+min+"～"+max;
             if (min!=null) return label+" ≥ "+min;
             if (max!=null) return label+" ≤ "+max;
-            return label;
+            return label+"（有這個詞綴即可，不限數值）";
         }
     }
 
@@ -128,8 +129,8 @@ final class TradeFinder {
 
     /** Pseudo stats (both trade sites use these ids): words → id, label. Longer words first. */
     static final String[][] STATS={
-        {"pseudo.pseudo_total_resistance","總抗性","總抗性|總抗|全部抗性|全抗|总抗性|总抗|total res"},
-        {"pseudo.pseudo_total_elemental_resistance","元素抗性","元素抗性|元素抗|三抗|元抗|ele res"},
+        {"pseudo.pseudo_total_resistance","總抗性","總抗性|總抗|总抗性|总抗|total res|total resistance"},
+        {"pseudo.pseudo_total_elemental_resistance","元素抗性","元素抗性|元素抗|三抗|元抗|全抗|全部抗性|全元素抗性|全部元素抗性|ele res|all res|all resistances|elemental resistance"},
         {"pseudo.pseudo_total_chaos_resistance","混沌抗性","混沌抗性|混沌抗|混抗|chaos res"},
         {"pseudo.pseudo_total_fire_resistance","火焰抗性","火焰抗性|火抗|fire res"},
         {"pseudo.pseudo_total_cold_resistance","冰冷抗性","冰冷抗性|冰抗|cold res"},
@@ -343,6 +344,30 @@ final class TradeFinder {
 
     private static int emptyCount(String n) {
         return n==null?1:"二".equals(n)||"兩".equals(n)||"两".equals(n)?2:"三".equals(n)?3:"一".equals(n)?1:"零".equals(n)?0:Integer.parseInt(n);
+    }
+
+    private static final Pattern RAW_ID=Pattern.compile("\\[\\[((?:explicit|pseudo|implicit|enchant|fractured|crafted|sanctum)\\.[A-Za-z0-9_|]+)\\]\\]|\\b((?:explicit|pseudo|implicit|enchant|fractured|crafted|sanctum)\\.[A-Za-z0-9_|]+)");
+
+    /** What a player may see of a stat: its Chinese name (placeholders as N), never the internal id. */
+    static String prettyLabel(String label) {
+        if (label==null) return "";
+        return label.replace("#%","N%").replace("+#","+N").replace("#","N").replaceAll("\\s+"," ").trim();
+    }
+
+    /** Internal ids and 「[[id]]」 pins never reach the screen: they become the stat's name (or 「某個詞綴」 when unknown). */
+    static String scrub(String text) {
+        if (text==null || text.indexOf('.')<0) return text;
+        Matcher m=RAW_ID.matcher(text);
+        StringBuffer out=new StringBuffer();
+        while (m.find()) {
+            String id=m.group(1)!=null?m.group(1):m.group(2);
+            String label=null;
+            for (String[] st:STATS) if (st[0].equals(id)) label=st[1];
+            if (label==null) label=SearchKnowledge.catalogZh().get(id);
+            m.appendReplacement(out,Matcher.quoteReplacement(label==null?"某個詞綴":prettyLabel(label)));
+        }
+        m.appendTail(out);
+        return out.toString();
     }
 
     static String norm(String text) {return text.toLowerCase(Locale.ROOT).replaceAll("[\\s　'’`´,，、。·．\\-_/／()（）\\[\\]「」『』\"“”:：;；!！?？~～%％+＋#]+","");}
@@ -590,6 +615,7 @@ final class TradeFinder {
         final int start,end;final String[] stat;
         List<SearchKnowledge.Cand> cands;   // several stats share this word (null = one)
         boolean fromLexicon;                // not a built-in word: may stand without a number
+        int weight;                         // lexicon weight of the best meaning (100 curated, N votes, 3 official name)
         Hit(int start,int end,String[] stat) {this.start=start;this.end=end;this.stat=stat;}
     }
 
@@ -760,7 +786,7 @@ final class TradeFinder {
         for (Hit hit:hits) {
             Num n=paired.get(hit);
             // a built-in word without a number is not a wish (「血」「生命」 in chatter); a lexicon stat can be (「避免元素異常」)
-            if (n==null && !(hit.fromLexicon && hit.end-hit.start>=3 && takesNoNumber(hit.stat[0]))) continue;
+            if (n==null && !(hit.fromLexicon && hit.end-hit.start>=3 && (takesNoNumber(hit.stat[0]) || hit.end-hit.start>=4 && hit.weight>=3))) continue;
             List<SearchKnowledge.Cand> pool=hit.cands;
             if (pool!=null && n!=null) {   // 「…%」 means the percent wording, a bare number the flat one
                 List<SearchKnowledge.Cand> fit=new ArrayList<>();
@@ -1050,6 +1076,7 @@ final class TradeFinder {
         SearchKnowledge.Cand best=cs.get(0);
         Hit h=new Hit(start,end,new String[]{best.id,best.label,""});
         h.fromLexicon=true;
+        h.weight=best.weight;
         if (cs.size()>1) h.cands=cs;
         hits.add(h);
     }

@@ -47,7 +47,7 @@ final class TradeFinderCheck {
         java.util.Map<String, Integer> got = new java.util.HashMap<>();
         for (TradeFinder.Condition c : mixed.conditions) got.put(c.id, c.min);
         expect(got.size() == 3 && got.get("pseudo.pseudo_total_life") == 90 && got.get("pseudo.pseudo_total_chaos_resistance") == 30
-            && got.get("pseudo.pseudo_total_resistance") == 30 && "accessory.ring".equals(mixed.category), "mixed: " + TradeFinder.describe(mixed, "tw"));
+            && got.get("pseudo.pseudo_total_elemental_resistance") == 30 && "accessory.ring".equals(mixed.category), "mixed: " + TradeFinder.describe(mixed, "tw"));
         TradeFinder.Plan tight = TradeFinder.parse("找 生命90混抗30 至少 的戒指", items);
         expect(tight.conditions.size() == 2 && tight.conditions.stream().allMatch(c -> c.id.endsWith("life") ? c.min == 90 : c.min == 30), "no spaces");
         TradeFinder.Plan filler = TradeFinder.parse("找 生命至少 100 冰抗要40以上的鞋子", items);

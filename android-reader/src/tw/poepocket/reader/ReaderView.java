@@ -309,7 +309,7 @@ final class ReaderView extends LinearLayout {
 
     private TextView label(String text, int size, int color, boolean bold) {
         TextView view = new TextView(getContext());
-        view.setText(text);
+        view.setText(TradeFinder.scrub(text));   // internal stat ids and [[pins]] are never shown
         view.setTextSize(size);
         view.setTextColor(color);
         if (bold) view.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
@@ -319,7 +319,7 @@ final class ReaderView extends LinearLayout {
     private Button action(String name, Runnable run) {
         Button button = new Button(getContext());
         button.setAllCaps(false);
-        button.setText(name);
+        button.setText(TradeFinder.scrub(name));
         button.setTextSize(13);
         button.setTextColor(GOLD);
         button.setPadding(dp(8),0,dp(8),0);
@@ -697,6 +697,16 @@ final class ReaderView extends LinearLayout {
         pending=io.submit(()->{
             try {
                 loadSearchLexicon(getContext());   // first use right after launch: wait for the words instead of parsing without them
+                BuildShopping.Match build=null;
+                try {
+                    BuildShopping shopping=buildShopping();
+                    build=shopping==null?null:shopping.match(sentence);
+                } catch (RuntimeException bad) {build=null;}   // a data problem keeps the normal search
+                if (build!=null) {
+                    BuildShopping.Match found=build;
+                    post(()->{if (!disposed && current==ticket) showBuildOptions(sentence,found);});
+                    return;
+                }
                 TradeFinder.Items items=finderItems();
                 TradeFinder.Plan plan=TradeFinder.parse(sentence,items);
                 post(()->{if (!disposed && current==ticket) showPlan(sentence,plan,null);});
@@ -704,6 +714,61 @@ final class ReaderView extends LinearLayout {
                 post(()->{if (!disposed && current==ticket) failure("物品資料讀取失敗："+error.getClass().getSimpleName(),()->finder(sentence),this::home);});
             }
         });
+    }
+
+    private BuildShopping buildShoppingData;
+    private boolean buildShoppingTried;
+
+    /** The local build-shopping presets (正火頭…), loaded once; null when the data is missing or unreadable. */
+    private synchronized BuildShopping buildShopping() {
+        if (!buildShoppingTried) {
+            buildShoppingTried=true;
+            try (java.io.InputStream in=getContext().getAssets().open("build-shopping/righteous-fire-chieftain-330.json")) {
+                buildShoppingData=BuildShopping.load(in);
+            } catch (java.io.IOException | RuntimeException bad) {buildShoppingData=null;}
+        }
+        return buildShoppingData;
+    }
+
+    /** 「我要買正火頭」: the player picks a preset (or confirms the only one), then edits the plan before searching. */
+    private void showBuildOptions(String sentence,BuildShopping.Match match) {
+        clear();
+        backBar(finderBack());
+        addRow(content,label("流派購裝",19,INK,true));
+        addRow(content,label("「"+sentence+"」",14,MUTED,false));
+        addRow(content,label("正義之火酋長 · 3.30 · 本機流派資料（下限只是起點，可以改）",12,MUTED,false));
+        if (!match.question.isEmpty()) addRow(content,label(match.question,15,GOLD,true));
+        for (BuildShopping.Option option:match.options) {
+            LinearLayout box=new LinearLayout(getContext());
+            box.setOrientation(VERTICAL);
+            box.setBackground(shape(PANEL,LINE,9));
+            box.setPadding(dp(9),dp(6),dp(9),dp(8));
+            box.addView(label(option.label,16,INK,true));
+            box.addView(label(option.note,12,MUTED,false));
+            for (TradeFinder.Condition c:option.plan.conditions) box.addView(label("• "+c.describe(),13,INK,false));
+            addRow(content,box);
+            addRow(content,action("用「"+option.label+"」→ 看條件並搜尋",()->showPlan(sentence,option.plan,"流派方案："+option.label+"（3.30 本機資料，可編輯）")));
+        }
+        StringBuilder sources=new StringBuilder("資料來源：");
+        for (String url:buildShoppingData==null?java.util.Collections.<String>emptyList():buildShoppingData.sources) sources.append(url.replaceFirst("^https?://","").replaceFirst("/.*$","")).append("  ");
+        addRow(content,label(sources.toString().trim(),11,MUTED,false));
+    }
+
+    /** A condition row the player can nudge (− / ＋) or drop (✕) before searching. */
+    private View conditionRow(TradeFinder.Condition c,TradeFinder.Plan plan,Runnable refresh) {
+        LinearLayout row=horizontal();
+        TextView text=label(c.describe(),14,INK,false);
+        row.addView(text,new LayoutParams(0,LayoutParams.WRAP_CONTENT,1));
+        int step=c.min==null?1:c.min<10?1:c.min<100?5:10;
+        if (!c.not && c.min!=null) {
+            Button less=action("−",()->{c.min=Math.max(0,c.min-step);refresh.run();});
+            Button more=action("＋",()->{c.min=c.min+step;refresh.run();});
+            row.addView(less,new LayoutParams(dp(40),dp(36)));
+            row.addView(more,new LayoutParams(dp(40),dp(36)));
+        }
+        Button drop=action("✕",()->{plan.conditions.remove(c);refresh.run();});
+        row.addView(drop,new LayoutParams(dp(40),dp(36)));
+        return row;
     }
 
     private void showPlan(String sentence,TradeFinder.Plan plan,String aiNote) {
@@ -725,7 +790,8 @@ final class ReaderView extends LinearLayout {
         box.setOrientation(VERTICAL);
         box.setBackground(shape(PANEL,LINE,9));
         box.setPadding(dp(9),dp(5),dp(9),dp(8));
-        for (String line:TradeFinder.describe(plan,forRealm)) box.addView(label(line,15,INK,false));
+        for (String line:TradeFinder.describe(plan,forRealm)) if (!line.startsWith("條件：")) box.addView(label(line,15,INK,false));
+        for (TradeFinder.Condition c:new ArrayList<>(plan.conditions)) box.addView(conditionRow(c,plan,self));
         if (aiNote!=null) box.addView(label(aiNote,12,MUTED,false));
         addRow(content,box);
         if (plan.question!=null) {
