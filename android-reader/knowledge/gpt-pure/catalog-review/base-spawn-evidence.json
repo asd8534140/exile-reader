@@ -1,0 +1,82 @@
+{
+  "freeze": {
+    "parent": {
+      "version": "gpt-pure-3.30-2026.11.27-handoff.9",
+      "catalog_sha256": "46ba8d06f3777cc4dd5d3db6dc496e7f1080a6e8fce7765989586d8b9736f748"
+    },
+    "version": "gpt-pure-3.30-2026.11.27-handoff.10",
+    "catalog_sha256": "58ec07816f8590fc01a6a592909dd58dcbe6e52b7884342dc992c40b8ae719ee",
+    "base_spawn_assessment": {
+      "counts": {
+        "bases": 8,
+        "base_pool_pairs": 626,
+        "positive_weight": 624,
+        "zero_weight": 2,
+        "no_matching_tag": 0
+      },
+      "references": [
+        "https://poedb.tw/pt/Modifiers",
+        "https://github.com/tskimmett/repoe/blob/master/RePoE/docs/mods.md",
+        "https://poedb.tw/us/Amethyst_Ring",
+        "https://poedb.tw/us/Bone_Ring",
+        "https://poedb.tw/us/Twilight_Regalia",
+        "https://poedb.tw/us/Glorious_Plate",
+        "https://poedb.tw/us/Spiked_Gloves",
+        "https://poedb.tw/us/Sorcerer_Boots",
+        "https://poedb.tw/us/Woodsplitter",
+        "https://poedb.tw/us/Spine_Bow"
+      ],
+      "script_sha256": "666920e8dbb2152d54b74755e6fb861d93df5ce25159cb2f5d69a7d5c4576d75",
+      "packager_sha256": "0df471df7673bc595c107595a8d298a443888957eef3b39d84d9b42f77d08965"
+    }
+  },
+  "counts": {
+    "bases": 8,
+    "base_pool_pairs": 626,
+    "positive_weight": 624,
+    "zero_weight": 2,
+    "no_matching_tag": 0
+  },
+  "by_base": {
+    "Amethyst Ring": {
+      "positive_weight": 13,
+      "zero_weight": 0,
+      "no_matching_tag": 0
+    },
+    "Bone Ring": {
+      "positive_weight": 181,
+      "zero_weight": 0,
+      "no_matching_tag": 0
+    },
+    "Twilight Regalia": {
+      "positive_weight": 76,
+      "zero_weight": 0,
+      "no_matching_tag": 0
+    },
+    "Glorious Plate": {
+      "positive_weight": 59,
+      "zero_weight": 0,
+      "no_matching_tag": 0
+    },
+    "Spiked Gloves": {
+      "positive_weight": 88,
+      "zero_weight": 0,
+      "no_matching_tag": 0
+    },
+    "Sorcerer Boots": {
+      "positive_weight": 74,
+      "zero_weight": 0,
+      "no_matching_tag": 0
+    },
+    "Woodsplitter": {
+      "positive_weight": 71,
+      "zero_weight": 1,
+      "no_matching_tag": 0
+    },
+    "Spine Bow": {
+      "positive_weight": 62,
+      "zero_weight": 1,
+      "no_matching_tag": 0
+    }
+  }
+}

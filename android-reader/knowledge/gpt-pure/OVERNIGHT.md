@@ -6,10 +6,11 @@
 
 唯一施工分支為草稿 PR #40 的 `work/gpt-pure-330-handoff`。PR #39 的最終交接點為 `e112a72a`，含 r6 資料及 5 筆獨立保留題。正式整合保留 #40 的後續研究，重疊紫晶戒指研究只計一次。
 
-原夜間排程已停用，新排程台灣時間 00:00–07:00 每小時接續，08:00 獨立交付。先前完整驗證包為 [r6 加獸園祝福](https://chatgpt.com/library?file_id=libfile_b68d663917bc8191b9fae2319c309ef8&account_id=personal)，SHA-256 `86f07dac30d982ac19762398ce7294913debaa0d490eaf6546e04747c4fd77e9`。最新完整驗證包為 [handoff.9](https://chatgpt.com/library?file_id=libfile_1af5bd01247881919763843a04abf2e1&account_id=personal)，SHA-256 `fc1f9689d7ae58910959dd4cc87b5105014b172e017c86f64a52a1adbd0ea0e8`。
+原夜間排程已停用，新排程台灣時間 00:00–07:00 每小時接續，08:00 獨立交付。先前完整驗證包為 [r6 加獸園祝福](https://chatgpt.com/library?file_id=libfile_b68d663917bc8191b9fae2319c309ef8&account_id=personal)，SHA-256 `86f07dac30d982ac19762398ce7294913debaa0d490eaf6546e04747c4fd77e9`。最新完整驗證包為 [handoff.10](https://chatgpt.com/library?file_id=libfile_723ef4674ad8819185922a1c83f7cff9&account_id=personal)，SHA-256 `bd4b79739811c72f238255c352ea68d65714c5c7f4f2dbbcefd45ffbe1a7b5ef`。
 
 ## 接管後研究進展
 
+- `catalog-review/BASE-SPAWN.md` 以編年史標籤和鎖定生成池核對 8 種未改造基底的 626 筆階級來源關聯，624 筆首個標籤有正權重，2 筆零權重。保留沒涵蓋的基底和來源候選，未把原始權重當作掉落率或交易條件。handoff.10 匯入、壞包拒絕、逐表保留及與 handoff.9 回滾通過。
 - `semantic-composite/EQUIPMENT-SCOPE.md` 增加明示裝備類別與自帶輔助的複合解析，兩服各 198 個名稱鍵。區分插槽和灌注，保留物傷、等級衝突與不明來源。12 筆新增和 11 筆既有主機回歸通過，220 次暖查 P95 約 0.69 ms。研究代碼批次，格式 2 包仍為 handoff.9，Android 和正式市集未驗證。
 - `catalog-review/FIXED-WORDING.md` 核對 1,186 筆待查來源，85 筆新增單數值正式詞綴候選，2 筆經編年史交叉確認，其餘 83 筆保留候選。現有來源池正式或組成效果連結為 13,817／15,001。handoff.8 ↔ handoff.9 主機匯入、逐表保留、壞包拒絕、反查與實際回滾通過。
 - `catalog-review/UNIQUE-USAGE.md` 入庫冰點低語、多里亞尼之拳和囚神杵機制，核可「冰語杖」，保留「冰雨」「神主拳」的技能／物品歧義。兩服名稱、主機匯入、壞包拒絕及 handoff.7 ↔ handoff.8 真實回滾通過。現有來源池 13,815／15,001 有官方用語或組成效果連結，1,186 筆待核對；階級證據與此數字分開。

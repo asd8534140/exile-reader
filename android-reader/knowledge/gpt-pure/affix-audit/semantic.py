@@ -136,14 +136,29 @@ class Matcher:
             FROM affix_tier_source_evidence e JOIN affix_pool p ON p.source=e.source AND p.id=e.mod_id
             WHERE e.base_en=? AND e.stat_id=? ORDER BY e.tier,e.source,e.mod_id
         """, (base_en,stat_id))
+        spawn_checks = self.base_spawn_weights(base_en)
         candidates = []
         for row in rows:
             source = dict(row)
+            weights_for_base = spawn_checks.get((source["source"],source["mod_id"]))
+            if weights_for_base is not None:
+                source["unmodified_base_spawn"] = weights_for_base
             tags = json.loads(source.pop("spawn_tags"))
             weights = map(int,json.loads(source.pop("spawn_weights")))
             source["raw_tag_weights"] = list(zip(tags,weights,strict=True))
             candidates.append(source)
         return candidates
+
+    def base_spawn_weights(self, base_en):
+        if not self.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='affix_tier_spawn_check'"
+        ).fetchone():
+            return {}
+        rows = self.db.execute("""
+            SELECT source,mod_id,matched_tag,raw_weight FROM affix_tier_spawn_check WHERE base_en=?
+        """, (base_en,))
+        return {(row["source"],row["mod_id"]):{"matched_tag":row["matched_tag"],"raw_weight":row["raw_weight"]}
+                for row in rows}
 
     def fixed_wording_candidates(self, stat_id):
         if not self.db.execute(
@@ -310,6 +325,14 @@ class Matcher:
                     if rows:
                         cond["availability"]="natural_pool_evidence"
                         cond["tier_evidence"]=[dict(row) for row in rows]
+                        candidates = [c for c in self.tier_sources(cond["official_ids"][0],en_candidates[0])
+                                      if c["tier"]==cond["tier"]]
+                        assessed = [c["unmodified_base_spawn"] for c in candidates if "unmodified_base_spawn" in c]
+                        if assessed:
+                            cond["tier_spawn_evidence"] = assessed
+                            if len(assessed)==len(candidates) and all(w["raw_weight"]==0 for w in assessed):
+                                cond["availability"]="all_reviewed_candidates_zero_weight"
+                                reasons.append("已核對候選的基底原始權重都為零，其他來源待查")
                 if cond["availability"]=="unverified":
                     reasons.append("指定基底的詞綴階級或來源待查")
         sources=[]
