@@ -21,8 +21,8 @@
    "sha256": "f9c13d8e8b2aa65a4a373d0ac9cfcbd084fa1fbfdb56f9fbe971936134aec827"
   },
   "raw-verify-train.jsonl": {
-   "lines": 380,
-   "sha256": "46ad3a15b38aabeee0fe4639395d99ad439e575994e764949ea3f26fa1d4501b"
+   "lines": 400,
+   "sha256": "6112c08c82a4f810c5104f080825be4ebff50ca8a9fb62cd5c980bb848ecff45"
   },
   "selftest.jsonl": {
    "lines": 1,
@@ -37,11 +37,11 @@
    "sha256": "fb8a31c8576d5c5c44a0d7e8e08d93db375b863b95e4008eba3b570174e0ade7"
   },
   "usage.jsonl": {
-   "lines": 5154,
-   "sha256": "cdbeff1de012711610d36d09bf4c5dffa67cbe42c90a7ce1135d6f464881b6b2"
+   "lines": 5174,
+   "sha256": "adef14b265183b4a3593db73527bd62a5431942da8c8b1408cc43671249f2a55"
   }
  },
- "ids_sha256": "0dabcfdd3e11b056e28c6dbf549a555b47263c6c600b07a8abb51ff70e3be351",
- "n_ids": 5481,
- "usd": 4.239602
+ "ids_sha256": "872ed74e0edb29fda41e71d75bb20675cd6062e5abc6e298d7859e82866173f1",
+ "n_ids": 5501,
+ "usd": 4.254256
 }
