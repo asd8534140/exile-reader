@@ -33,6 +33,14 @@ public final class PetRemindersCheck {
         expect(PetReminders.tick(late.next,t0+3*3_600_000L+6*60_000L).fired.isEmpty(),"no second firing right after");
         PetReminders.Reminder back=PetReminders.toggled(done,true,t0+4*3_600_000L);
         expect(back.enabled && back.dueWall==t0+6*3_600_000L,"switching on restarts the countdown");
+        PetReminders.Reminder renamed=PetReminders.edited(next,"喝點水",30,false,false,t0);
+        expect(renamed.id.equals(next.id) && renamed.dueWall==next.dueWall && !renamed.repeat,"text and repeat edits preserve next due time");
+        PetReminders.Reminder changed=PetReminders.edited(next,"喝點水",1,true,true,t0);
+        expect(changed.dueWall==t0+3_600_000L,"interval changes restart enabled reminders");
+        PetReminders.Reminder editedOff=PetReminders.edited(done,"收倉",3,true,true,t0);
+        expect(!editedOff.enabled && editedOff.dueWall==done.dueWall,"editing a disabled reminder keeps it disabled");
+        expect(!PetReminders.create("another",5,false,false,t0,new ArrayList<>()).id.equals(
+            PetReminders.create("another",5,false,false,t0,new ArrayList<>()).id),"IDs remain distinct even in the same millisecond");
         List<PetReminders.Reminder> reread=PetReminders.parse(PetReminders.toJson(late.next));
         expect(reread.size()==2 && reread.get(0).text.equals("喝水") && reread.get(0).repeat && !reread.get(1).enabled,"JSON round trip");
         expect(PetReminders.parse("garbage").isEmpty() && PetReminders.parse("[{\"t\":\"x\",\"n\":0,\"d\":5}]").isEmpty(),"bad data skipped");

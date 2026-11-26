@@ -39,6 +39,8 @@ public final class PetSettingsActivity extends Activity {
         form.addView(label("浮窗收起來時，畫面上會是 Claude 小桌寵：點一下開功能選單，長按是原本的進階選單（模型、AI 設定），拖曳可移動，放開會貼到左右邊。",14,ReaderView.INK));
 
         preview=new PetView(this);
+        preview.setSprite(PetSprite.open(getAssets(),preview::postInvalidate));
+        preview.setOnClickListener(view->preview.bounceOnTap());
         LinearLayout previewRow=new LinearLayout(this);
         previewRow.setGravity(android.view.Gravity.CENTER);
         previewRow.setBackground(roundedLight());
@@ -46,14 +48,11 @@ public final class PetSettingsActivity extends Activity {
         LinearLayout.LayoutParams previewParams=new LinearLayout.LayoutParams(-1,dp(136));
         previewParams.topMargin=dp(6);
         form.addView(previewRow,previewParams);
-        Button think=new Button(this);
-        think.setAllCaps(false);
-        think.setText("看看動作（思考 → 開心）");
-        think.setOnClickListener(view->{
-            preview.setPose(PetView.Pose.THINK,2500);
-            preview.postDelayed(()->preview.setPose(PetView.Pose.HAPPY,1600),2600);
-        });
-        form.addView(think);
+        Button bounce=new Button(this);
+        bounce.setAllCaps(false);
+        bounce.setText("試播 Q 彈");
+        bounce.setOnClickListener(view->preview.bounceOnTap());
+        form.addView(bounce);
 
         CheckBox enabled=check("使用 Claude 桌寵（取消＝回到原本的「流」小圓點和金色「查」按鈕）",settings.enabled());
         form.addView(enabled);
@@ -130,6 +129,11 @@ public final class PetSettingsActivity extends Activity {
         form.addView(lootBubble);
         CheckBox reminderBubble=check("顯示提醒泡泡（休息、喝水等）",settings.reminderBubble());
         form.addView(reminderBubble);
+        Button reminders=new Button(this);
+        reminders.setAllCaps(false);
+        reminders.setText("管理提醒清單");
+        reminders.setOnClickListener(view->new PetReminderManager(this,settings).show());
+        form.addView(reminders);
         form.addView(label("泡泡停留秒數（2–10）",13,ReaderView.MUTED));
         android.widget.SeekBar bubbleSec=new android.widget.SeekBar(this);
         bubbleSec.setMax(8);bubbleSec.setProgress((int)(settings.bubbleMs()/1000)-2);
@@ -171,7 +175,7 @@ public final class PetSettingsActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
-        if (preview!=null) preview.setCustom(null);
+        if (preview!=null) {preview.setCustom(null);preview.setSprite(null);}
         super.onDestroy();
     }
 
