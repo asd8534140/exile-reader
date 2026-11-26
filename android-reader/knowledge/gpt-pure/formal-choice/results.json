@@ -1,0 +1,1078 @@
+{
+  "totals": {
+    "tw/unique": {
+      "total": 1568,
+      "name_only": 1396,
+      "with_selection": 1546,
+      "needs_further_confirmation": 22
+    },
+    "tw/base": {
+      "total": 1120,
+      "name_only": 1120,
+      "with_selection": 1120
+    },
+    "en/unique": {
+      "total": 1570,
+      "name_only": 1390,
+      "with_selection": 1542,
+      "needs_further_confirmation": 28
+    },
+    "en/base": {
+      "total": 1128,
+      "name_only": 1128,
+      "with_selection": 1128
+    }
+  },
+  "pending": [
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "多里亞尼的幻想",
+      "base": "術士長靴",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "多里亞尼的幻想",
+          "base": "術士長靴",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "多里亞尼的幻想",
+          "base": "術士長靴",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "多里亞尼的幻想",
+      "base": "術士長靴",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "多里亞尼的幻想",
+          "base": "術士長靴",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "多里亞尼的幻想",
+          "base": "術士長靴",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "岩頭",
+      "base": "鋸齒箭袋",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "岩頭",
+          "base": "鋸齒箭袋",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "岩頭",
+          "base": "鋸齒箭袋",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "岩頭",
+      "base": "鋸齒箭袋",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "岩頭",
+          "base": "鋸齒箭袋",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "岩頭",
+          "base": "鋸齒箭袋",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "瑞佛之羽",
+      "base": "雙鋒箭袋",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "瑞佛之羽",
+          "base": "雙鋒箭袋",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "瑞佛之羽",
+          "base": "雙鋒箭袋",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "瑞佛之羽",
+      "base": "雙鋒箭袋",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "瑞佛之羽",
+          "base": "雙鋒箭袋",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "瑞佛之羽",
+          "base": "雙鋒箭袋",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "碎裂之神力",
+      "base": "鈍矢箭袋",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "碎裂之神力",
+          "base": "鈍矢箭袋",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "碎裂之神力",
+          "base": "鈍矢箭袋",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "碎裂之神力",
+      "base": "鈍矢箭袋",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "碎裂之神力",
+          "base": "鈍矢箭袋",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "碎裂之神力",
+          "base": "鈍矢箭袋",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "穿心",
+      "base": "穿射箭袋",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "穿心",
+          "base": "穿射箭袋",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "穿心",
+          "base": "穿射箭袋",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "穿心",
+      "base": "穿射箭袋",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "穿心",
+          "base": "穿射箭袋",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "穿心",
+          "base": "穿射箭袋",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "裂斷蛛絲",
+      "base": "鈍矢箭袋",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "裂斷蛛絲",
+          "base": "鈍矢箭袋",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "裂斷蛛絲",
+          "base": "鈍矢箭袋",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "裂斷蛛絲",
+      "base": "鈍矢箭袋",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "裂斷蛛絲",
+          "base": "鈍矢箭袋",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "裂斷蛛絲",
+          "base": "鈍矢箭袋",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "西里的嗜血之矢",
+      "base": "鯊齒箭袋",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "西里的嗜血之矢",
+          "base": "鯊齒箭袋",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "西里的嗜血之矢",
+          "base": "鯊齒箭袋",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "西里的嗜血之矢",
+      "base": "鯊齒箭袋",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "西里的嗜血之矢",
+          "base": "鯊齒箭袋",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "西里的嗜血之矢",
+          "base": "鯊齒箭袋",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "西里的死亡",
+      "base": "鯊齒箭袋",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "西里的死亡",
+          "base": "鯊齒箭袋",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "西里的死亡",
+          "base": "鯊齒箭袋",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "西里的死亡",
+      "base": "鯊齒箭袋",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "西里的死亡",
+          "base": "鯊齒箭袋",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "西里的死亡",
+          "base": "鯊齒箭袋",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "贗品．靈魂打擊",
+      "base": "刺鋒箭袋",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "贗品．靈魂打擊",
+          "base": "刺鋒箭袋",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "贗品．靈魂打擊",
+          "base": "刺鋒箭袋",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "贗品．靈魂打擊",
+      "base": "刺鋒箭袋",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "贗品．靈魂打擊",
+          "base": "刺鋒箭袋",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "贗品．靈魂打擊",
+          "base": "刺鋒箭袋",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "鐵幕蟲",
+      "base": "寬矢箭袋",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "鐵幕蟲",
+          "base": "寬矢箭袋",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "鐵幕蟲",
+          "base": "寬矢箭袋",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "鐵幕蟲",
+      "base": "寬矢箭袋",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "鐵幕蟲",
+          "base": "寬矢箭袋",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "鐵幕蟲",
+          "base": "寬矢箭袋",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "靈魂打擊",
+      "base": "刺鋒箭袋",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "靈魂打擊",
+          "base": "刺鋒箭袋",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "靈魂打擊",
+          "base": "刺鋒箭袋",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "name": "靈魂打擊",
+      "base": "刺鋒箭袋",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "靈魂打擊",
+          "base": "刺鋒箭袋",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "靈魂打擊",
+          "base": "刺鋒箭袋",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Cragfall",
+      "base": "Serrated Arrow Quiver",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Cragfall",
+          "base": "Serrated Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Cragfall",
+          "base": "Serrated Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Cragfall",
+      "base": "Serrated Arrow Quiver",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Cragfall",
+          "base": "Serrated Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Cragfall",
+          "base": "Serrated Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Craghead",
+      "base": "Serrated Arrow Quiver",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Craghead",
+          "base": "Serrated Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Craghead",
+          "base": "Serrated Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Craghead",
+      "base": "Serrated Arrow Quiver",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Craghead",
+          "base": "Serrated Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Craghead",
+          "base": "Serrated Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Drillneck",
+      "base": "Penetrating Arrow Quiver",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Drillneck",
+          "base": "Penetrating Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Drillneck",
+          "base": "Penetrating Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Drillneck",
+      "base": "Penetrating Arrow Quiver",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Drillneck",
+          "base": "Penetrating Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Drillneck",
+          "base": "Penetrating Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Eyes of the Greatwolf",
+      "base": "Greatwolf Talisman",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Eyes of the Greatwolf",
+          "base": "Greatwolf Talisman",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Eyes of the Greatwolf",
+          "base": "Greatwolf Talisman",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Eyes of the Greatwolf",
+      "base": "Greatwolf Talisman",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Eyes of the Greatwolf",
+          "base": "Greatwolf Talisman",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Eyes of the Greatwolf",
+          "base": "Greatwolf Talisman",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Hyrri's Bite",
+      "base": "Sharktooth Arrow Quiver",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Hyrri's Bite",
+          "base": "Sharktooth Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Hyrri's Bite",
+          "base": "Sharktooth Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Hyrri's Bite",
+      "base": "Sharktooth Arrow Quiver",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Hyrri's Bite",
+          "base": "Sharktooth Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Hyrri's Bite",
+          "base": "Sharktooth Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Hyrri's Demise",
+      "base": "Sharktooth Arrow Quiver",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Hyrri's Demise",
+          "base": "Sharktooth Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Hyrri's Demise",
+          "base": "Sharktooth Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Hyrri's Demise",
+      "base": "Sharktooth Arrow Quiver",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Hyrri's Demise",
+          "base": "Sharktooth Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Hyrri's Demise",
+          "base": "Sharktooth Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Night's Hold",
+      "base": "Black Maw Talisman",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Night's Hold",
+          "base": "Black Maw Talisman",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Night's Hold",
+          "base": "Black Maw Talisman",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Night's Hold",
+      "base": "Black Maw Talisman",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Night's Hold",
+          "base": "Black Maw Talisman",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Night's Hold",
+          "base": "Black Maw Talisman",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Replica Soul Strike",
+      "base": "Spike-Point Arrow Quiver",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Replica Soul Strike",
+          "base": "Spike-Point Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Replica Soul Strike",
+          "base": "Spike-Point Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Replica Soul Strike",
+      "base": "Spike-Point Arrow Quiver",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Replica Soul Strike",
+          "base": "Spike-Point Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Replica Soul Strike",
+          "base": "Spike-Point Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Rigwald's Quills",
+      "base": "Two-Point Arrow Quiver",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Rigwald's Quills",
+          "base": "Two-Point Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Rigwald's Quills",
+          "base": "Two-Point Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Rigwald's Quills",
+      "base": "Two-Point Arrow Quiver",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Rigwald's Quills",
+          "base": "Two-Point Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Rigwald's Quills",
+          "base": "Two-Point Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Soul Strike",
+      "base": "Spike-Point Arrow Quiver",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Soul Strike",
+          "base": "Spike-Point Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Soul Strike",
+          "base": "Spike-Point Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Soul Strike",
+      "base": "Spike-Point Arrow Quiver",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Soul Strike",
+          "base": "Spike-Point Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Soul Strike",
+          "base": "Spike-Point Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Steelworm",
+      "base": "Broadhead Arrow Quiver",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Steelworm",
+          "base": "Broadhead Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Steelworm",
+          "base": "Broadhead Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "Steelworm",
+      "base": "Broadhead Arrow Quiver",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "Steelworm",
+          "base": "Broadhead Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "Steelworm",
+          "base": "Broadhead Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "The Fracturing Spinner",
+      "base": "Blunt Arrow Quiver",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "The Fracturing Spinner",
+          "base": "Blunt Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "The Fracturing Spinner",
+          "base": "Blunt Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "The Fracturing Spinner",
+      "base": "Blunt Arrow Quiver",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "The Fracturing Spinner",
+          "base": "Blunt Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "The Fracturing Spinner",
+          "base": "Blunt Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "The Shattered Divinity",
+      "base": "Blunt Arrow Quiver",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "The Shattered Divinity",
+          "base": "Blunt Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "The Shattered Divinity",
+          "base": "Blunt Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "The Shattered Divinity",
+      "base": "Blunt Arrow Quiver",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "The Shattered Divinity",
+          "base": "Blunt Arrow Quiver",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "The Shattered Divinity",
+          "base": "Blunt Arrow Quiver",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "To Dust",
+      "base": "Cobalt Jewel",
+      "discriminator": "",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "To Dust",
+          "base": "Cobalt Jewel",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "To Dust",
+          "base": "Cobalt Jewel",
+          "discriminator": "legacy"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "name": "To Dust",
+      "base": "Cobalt Jewel",
+      "discriminator": "legacy",
+      "choices": [
+        {
+          "kind": "unique",
+          "name": "To Dust",
+          "base": "Cobalt Jewel",
+          "discriminator": ""
+        },
+        {
+          "kind": "unique",
+          "name": "To Dust",
+          "base": "Cobalt Jewel",
+          "discriminator": "legacy"
+        }
+      ]
+    }
+  ]
+}

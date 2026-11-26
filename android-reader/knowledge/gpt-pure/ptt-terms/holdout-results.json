@@ -1,0 +1,322 @@
+{
+  "counts": {
+    "tested": 8,
+    "pass": 3,
+    "needs_confirmation": 5,
+    "wrong_recognition": 0,
+    "paid_ai": 0
+  },
+  "cases": [
+    {
+      "id": "R2-01",
+      "pass": true,
+      "gaps": [],
+      "wrong_recognition": false,
+      "actual": {
+        "realm": "tw",
+        "item": {
+          "kind": "unique",
+          "name": "扭曲之罐",
+          "base": "祝福複合藥劑",
+          "discriminator": ""
+        },
+        "identity_source": "attested_or_legacy_alias",
+        "filters": {},
+        "stats": {},
+        "facts": [],
+        "recognized": [
+          "扭曲之罐"
+        ],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "trade_json": {
+          "query": {
+            "status": {
+              "option": "online"
+            },
+            "stats": [
+              {
+                "type": "and",
+                "filters": []
+              }
+            ],
+            "filters": {},
+            "name": "扭曲之罐",
+            "type": "祝福複合藥劑"
+          },
+          "sort": {
+            "price": "asc"
+          }
+        },
+        "paid_ai_calls": 0
+      }
+    },
+    {
+      "id": "R2-02",
+      "pass": true,
+      "gaps": [],
+      "wrong_recognition": false,
+      "actual": {
+        "realm": "tw",
+        "item": {
+          "kind": "unique",
+          "name": "堅銅戰罩",
+          "base": "角鬥重鎧",
+          "discriminator": ""
+        },
+        "identity_source": "attested_or_legacy_alias",
+        "filters": {},
+        "stats": {},
+        "facts": [],
+        "recognized": [
+          "堅銅戰罩"
+        ],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "trade_json": {
+          "query": {
+            "status": {
+              "option": "online"
+            },
+            "stats": [
+              {
+                "type": "and",
+                "filters": []
+              }
+            ],
+            "filters": {},
+            "name": "堅銅戰罩",
+            "type": "角鬥重鎧"
+          },
+          "sort": {
+            "price": "asc"
+          }
+        },
+        "paid_ai_calls": 0
+      }
+    },
+    {
+      "id": "R2-03",
+      "pass": true,
+      "gaps": [],
+      "wrong_recognition": false,
+      "actual": {
+        "realm": "en",
+        "item": {
+          "kind": "unique",
+          "name": "Atziri's Step",
+          "base": "Slink Boots",
+          "discriminator": ""
+        },
+        "identity_source": "official_exact",
+        "filters": {},
+        "stats": {},
+        "facts": [],
+        "recognized": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "trade_json": {
+          "query": {
+            "status": {
+              "option": "online"
+            },
+            "stats": [
+              {
+                "type": "and",
+                "filters": []
+              }
+            ],
+            "filters": {},
+            "name": "Atziri's Step",
+            "type": "Slink Boots"
+          },
+          "sort": {
+            "price": "asc"
+          }
+        },
+        "paid_ai_calls": 0
+      }
+    },
+    {
+      "id": "R2-04",
+      "pass": false,
+      "gaps": [
+        "explicit.effect_149184016",
+        "confirmation",
+        "leftover",
+        "trade-json-missing"
+      ],
+      "wrong_recognition": false,
+      "actual": {
+        "realm": "tw",
+        "item": null,
+        "identity_source": null,
+        "filters": {
+          "type_filters": {
+            "filters": {
+              "category": {
+                "option": "accessory.ring"
+              }
+            }
+          }
+        },
+        "stats": {},
+        "facts": [],
+        "recognized": [
+          "裝備類別"
+        ],
+        "leftover": "毒蛛祝福",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識文字。"
+        ],
+        "trade_json": null,
+        "paid_ai_calls": 0
+      }
+    },
+    {
+      "id": "R2-05",
+      "pass": false,
+      "gaps": [
+        "fact:craft_feasibility"
+      ],
+      "wrong_recognition": false,
+      "actual": {
+        "realm": "tw",
+        "item": null,
+        "identity_source": null,
+        "filters": {
+          "type_filters": {
+            "filters": {
+              "category": {
+                "option": "accessory.ring"
+              }
+            }
+          }
+        },
+        "stats": {},
+        "facts": [],
+        "recognized": [
+          "裝備類別"
+        ],
+        "leftover": "後綴已滿, 上毒蛛祝福嗎",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識文字。"
+        ],
+        "trade_json": null,
+        "paid_ai_calls": 0
+      }
+    },
+    {
+      "id": "R2-06",
+      "pass": false,
+      "gaps": [
+        "fact:build_tradeoff"
+      ],
+      "wrong_recognition": false,
+      "actual": {
+        "realm": "tw",
+        "item": null,
+        "identity_source": null,
+        "filters": {},
+        "stats": {},
+        "facts": [
+          {
+            "kind": "build",
+            "build": "righteous_fire",
+            "category": null,
+            "stage": null,
+            "budget": null
+          }
+        ],
+        "recognized": [
+          "正義之火"
+        ],
+        "leftover": "頭已經有集中效應,要改範圍來刷圖嗎",
+        "needs_confirmation": true,
+        "reasons": [
+          "請確認可用預算、版本及要優先的火抗上限／回復，再推薦適用裝備。",
+          "有未辨識文字。"
+        ],
+        "trade_json": null,
+        "paid_ai_calls": 0
+      }
+    },
+    {
+      "id": "R2-07",
+      "pass": false,
+      "gaps": [
+        "explicit.effect_149184016",
+        "confirmation",
+        "leftover",
+        "trade-json-missing"
+      ],
+      "wrong_recognition": false,
+      "actual": {
+        "realm": "en",
+        "item": {
+          "kind": "base",
+          "name": "Bone Ring",
+          "base": "Bone Ring",
+          "discriminator": ""
+        },
+        "identity_source": "official_span",
+        "filters": {},
+        "stats": {},
+        "facts": [],
+        "recognized": [
+          "Bone Ring"
+        ],
+        "leftover": "Aspect of   Spider",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識文字。"
+        ],
+        "trade_json": null,
+        "paid_ai_calls": 0
+      }
+    },
+    {
+      "id": "R2-08",
+      "pass": false,
+      "gaps": [
+        "explicit.effect_1200122555",
+        "explicit.effect_3293595800",
+        "confirmation",
+        "leftover",
+        "trade-json-missing"
+      ],
+      "wrong_recognition": false,
+      "actual": {
+        "realm": "en",
+        "item": null,
+        "identity_source": null,
+        "filters": {
+          "type_filters": {
+            "filters": {
+              "category": {
+                "option": "armour.helmet"
+              }
+            }
+          }
+        },
+        "stats": {},
+        "facts": [],
+        "recognized": [
+          "裝備類別"
+        ],
+        "leftover": "socketed Burning Damage Support and Concentrated Effect Support",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識文字。"
+        ],
+        "trade_json": null,
+        "paid_ai_calls": 0
+      }
+    }
+  ]
+}

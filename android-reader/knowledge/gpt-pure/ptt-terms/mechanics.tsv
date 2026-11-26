@@ -1,0 +1,6 @@
+# type	key	version	source	facts
+craft	aggressive_wand	3.30	ptt-aggressive|stats-live|stats-en	玩家所說的侵略法杖可能是召喚法杖搭配「召喚物有侵略性」詞綴。買成品時應把基底與詞綴分成兩個條件；做裝時另核對該詞的來源、可用的底材與物等，不能沿用歷史合成機率。
+build	rf_helmet	3.30	ptt-rf-helmet|stats-live|stats-en	「正火頭」是頭盔用途；便宜過渡和追求內建多組輔助是不同預算的目標。要求內建燃燒傷害或集中效應時，要用插槽寶石受輔助的詞綴；一般增加燃燒傷害或一顆輔助寶石不等價。先確認要哪些輔助、最低等級、可用裝備與預算。
+build	rf_single_target	3.30	ptt-rf-2024|rf-reference	正火和火焰陷阱在 PoB 應分開檢視。對火焰陷阱求提升時，先辨識想加強燃燒地面還是擊中；保留寶石等級、光環及裝備條件，不從俗稱推定目前傷害。
+build	max_fire_resistance_context	3.30	ptt-rf-2024|rf-reference	「火大抗」指最大火焰抗性；面板顯示的當前抗性及括號內未套上限數值是不同欄位。地圖降低抗性上限時需要另外計算。
+craft	spider_affix	3.30	ptt-spider|db-spider	毒蛛祝福的獸園詞佔用一個後綴。做混沌傷害與毒蛛祝福的戒指時應保留空後綴，先檢查物品能否修改以及下一條工藝的側別與詞綴群組。買成品時把戒指類別與祝福詞綴視為不同條件。
