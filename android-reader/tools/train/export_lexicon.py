@@ -34,6 +34,8 @@ def name_of(zh):
     t = re.sub(r"^(?:增加|減少|獲得|有)", "", t)
     return t
 
+COMMON_BONUS = 4   # a natural affix / pseudo stat is what a buyer most likely means when a word fits several stats
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--min-votes", type=int, default=1)
@@ -83,7 +85,7 @@ def main():
     for alias, per in votes.items():
         for sid, who in per.items():
             if len(who) >= a.min_votes and (alias, sid) not in seen and sid in cat:
-                rows.append((alias, sid, cat[sid]["zh"], len(who))); seen.add((alias, sid)); n_ai += 1
+                rows.append((alias, sid, cat[sid]["zh"], len(who) + (COMMON_BONUS if cat[sid]["common"] else 0))); seen.add((alias, sid)); n_ai += 1
     n_name = 0
     for sid, o in cat.items():
         t = norm(name_of(o["zh"]))
