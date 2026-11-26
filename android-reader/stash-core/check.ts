@@ -61,3 +61,13 @@ assert.equal(scanCurrency(image, client, [slot], [{ refName: 'Chaos Orb', finger
 assert.equal(scanCurrency(image, client, [slot]).cells[0].qty, null)
 assert.equal(readCellQuantity(image, { ...slot,x: 0 },templates,{clientH: 1440,maxDigits: 5}).reason,'outside')
 console.log('PASS: stash alignment, ambiguous icons, 5-digit OCR, digit masking and uncertain quantities')
+const calibrated = { ...slot, pinned: 'Chaos Orb', fingerprint: fp }
+assert.equal(scanCurrency(image, client, [calibrated]).cells[0].status, 'quantity-unknown')
+for (let y = slot.y + 13; y < slot.y + slot.h; y++) for (let x = slot.x; x < slot.x + slot.w; x++) {
+  image.data.set([3, 5, x % 2 ? 10 : 130], (y * image.width + x) * 3)
+}
+assert.equal(scanCurrency(image, client, [calibrated]).cells[0].refName, null)
+assert.equal(scanCurrency(image, client, [calibrated]).cells[0].status, 'unknown-item')
+image.data.fill(0)
+assert.equal(scanCurrency(image, client, [calibrated]).cells[0].status, 'empty')
+console.log('PASS: saved currency slot keeps uncertain quantities and refuses an altered icon')

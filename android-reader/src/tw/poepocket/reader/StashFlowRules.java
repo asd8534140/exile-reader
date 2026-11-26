@@ -48,6 +48,37 @@ final class StashFlowRules {
         return "物品種類: 地圖碎片\n稀有度: 普通\n"+zhName.trim()+"\n--------\n堆疊數量: 1/10\n";
     }
 
+    /** The same local parser used for Ctrl+C, for a visually selected currency. */
+    static String currencyClipboard(String zhName) {
+        if (zhName==null || zhName.trim().isEmpty() || zhName.indexOf('\n')>=0) return null;
+        return "物品種類: 可堆疊通貨\n稀有度: 通貨\n"+zhName.trim()+"\n--------\n堆疊數量: 1/20\n";
+    }
+
+    /** Tradeable PoE1 items whose game icon lives in the Currency directory. No icon is fetched. */
+    static java.util.Map<String,String> currencyNames(java.io.InputStream ndjson) throws java.io.IOException {
+        java.util.Map<String,String> names=new java.util.HashMap<>();
+        try (java.io.BufferedReader input=new java.io.BufferedReader(
+            new java.io.InputStreamReader(ndjson,java.nio.charset.StandardCharsets.UTF_8))) {
+            for (String line;(line=input.readLine())!=null;) {
+                try {
+                    JSONObject row=new JSONObject(line);
+                    if (!"ITEM".equals(row.optString("namespace")) || !row.optBoolean("exchangeable")) continue;
+                    String icon=row.optString("icon");
+                    int start=icon.indexOf("/gen/image/");
+                    if (start<0) continue;
+                    start+="/gen/image/".length();
+                    int end=icon.indexOf('/',start);
+                    if (end<0) continue;
+                    byte[] data=java.util.Base64.getUrlDecoder().decode(icon.substring(start,end));
+                    if (!new String(data,java.nio.charset.StandardCharsets.UTF_8).contains("2DItems/Currency/")) continue;
+                    String ref=row.optString("refName"),name=row.optString("name");
+                    if (!ref.isEmpty() && !name.isEmpty()) names.putIfAbsent(ref,name);
+                } catch (JSONException | IllegalArgumentException ignored) {}
+            }
+        }
+        return names;
+    }
+
     /** Why a scan gave nothing, in words the player can act on. */
     static String statusText(String status) {
         if (status==null) return "沒有掃描結果。";

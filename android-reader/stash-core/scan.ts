@@ -26,6 +26,7 @@ export interface CurrencySlot extends QtyRect {
   id: string
   /** Set only after visually confirming the slot in this saved currency layout. */
   pinned?: string
+  fingerprint?: readonly number[]
 }
 
 interface ScanCell {
@@ -151,6 +152,15 @@ export function scanCurrency (
     status: 'ok',
     cells: slots.map(s => {
       const rect = { x: s.x - client.cropX, y: s.y - client.cropY, w: s.w, h: s.h }
+      if (s.pinned && s.fingerprint && inside(image, rect)) {
+        const seen = iconFingerprint(image, rect)
+        const spread = Math.max(...seen) - Math.min(...seen)
+        const agrees = spread >= 16 && distance(seen, s.fingerprint) <= 18
+        const cell = scanKnown(image, rect, s.id, s.pinned, client.height, 5)
+        if (agrees) return cell.status === 'empty' ? { ...cell, status: 'quantity-unknown' } : cell
+        if (spread < 16 && cell.status === 'empty') return { ...cell, refName: null }
+        return { ...cell, refName: null, status: 'unknown-item' }
+      }
       const recognized = inside(image, rect) ? match(image, rect, templates) : null
       const refName = s.pinned || recognized
       const cell = scanKnown(image, rect, s.id, refName, client.height, 5)

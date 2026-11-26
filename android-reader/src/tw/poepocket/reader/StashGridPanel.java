@@ -31,12 +31,13 @@ final class StashGridPanel extends LinearLayout {
     private final LinearLayout list;
     private final TextView summary,market;
     private boolean showAll;
+    private final boolean currency;
 
-    StashGridPanel(Context context,Actions actions) {
+    StashGridPanel(Context context,Actions actions,boolean currency) {
         super(context);
-        this.actions=actions;
+        this.actions=actions;this.currency=currency;
         setOrientation(VERTICAL);
-        addView(text("倉庫逐格價格（碎片頁）",19,ReaderView.INK,true));
+        addView(text(currency?"倉庫逐格價格（通貨頁）":"倉庫逐格價格（碎片頁）",19,ReaderView.INK,true));
         market=text("",12,ReaderView.MUTED,false);
         addView(market);
         summary=text("",16,ReaderView.GOLD,true);
@@ -50,7 +51,7 @@ final class StashGridPanel extends LinearLayout {
         bar2.addView(button("再量一批價格",actions::requote),weight());
         bar2.addView(button("關閉疊層",actions::close),weight());
         addView(bar2);
-        addView(text("通貨頁：這版還不提供（需要先校正格位與圖示，尚未做校正畫面）。",12,ReaderView.MUTED,false));
+        if (currency) addView(text("圖示改變或位置偏移時，請重新掃描並校正格位。",12,ReaderView.MUTED,false));
         list=new LinearLayout(context);
         list.setOrientation(VERTICAL);
         addView(list);
@@ -88,7 +89,7 @@ final class StashGridPanel extends LinearLayout {
         LayoutParams gap=new LayoutParams(-1,-2);
         gap.topMargin=dp(5);
         box.setLayoutParams(gap);
-        String name=cell.refName==null?"（品項未確認）":zhNames.getOrDefault(cell.refName,cell.refName);
+        String name=cell.refName==null?"（品項未確認 · "+cell.x+","+cell.y+"）":zhNames.getOrDefault(cell.refName,cell.refName);
         String quantity=cell.quantity==null?"數量未讀出":"× "+cell.quantity;
         String price=v.quote==null?"價格未知":StashFlowRules.chaos(v.quote.unit)+" / 個"+quoteTag(v.quote);
         box.addView(text(name+"　"+quantity,15,ReaderView.INK,true));
@@ -99,13 +100,21 @@ final class StashGridPanel extends LinearLayout {
             for (int delta:new int[]{-10,-1,1,10}) {
                 steps.addView(button((delta>0?"+":"")+delta,()->actions.adjust(cell.id,delta)),weight());
             }
-            steps.addView(button("此格不算",()->actions.ignore(cell.id)),weight());
             box.addView(steps);
+            if (currency) {
+                LinearLayout large=row();
+                for (int delta:new int[]{-1000,-100,100,1000}) {
+                    large.addView(button((delta>0?"+":"")+delta,()->actions.adjust(cell.id,delta)),weight());
+                }
+                box.addView(large);
+            }
         }
+        box.addView(button("此格不算",()->actions.ignore(cell.id)));
         return box;
     }
 
     private static String quoteTag(StashGridPrices.Quote quote) {
+        if (quote.source==StashGridPrices.Source.CHAOS_UNIT) return "（混沌石計價單位）";
         String time=DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date(quote.at));
         return quote.source==StashGridPrices.Source.OFFICIAL_LISTINGS?"（掛單 "+quote.samples+" 筆，"+time+"）":"（poe.ninja 參考，"+time+"）";
     }
