@@ -176,8 +176,8 @@ final class TradeFinder {
         {"normal","普通","普通|白裝|白装|白色|normal"},
     };
 
-    private static final Pattern EACH_ELE=Pattern.compile("(三抗|三元素抗性|元素抗性|元素抗|元抗)\\s*(?:各|每個|每个|每種|每种|分別|分别|都|皆)\\s*(?:至少|最少|要|有|大於|大于|超過|超过|達到|达到|在)?\\s*(\\d{1,3})\\s*(?:%|％)?\\s*(以上|以下|以內|以内|起|\\+|up)?");
-    private static final Pattern BARE_ELE=Pattern.compile("(三抗|三元素抗性|元素抗性|元素抗|元抗)\\s*(?:至少|最少|要|有|大於|大于|超過|超过|達到|达到|在)?\\s*(\\d{1,3})\\s*(?:%|％)?\\s*(以上|以下|以內|以内|起|\\+|up)?");
+    private static final Pattern EACH_ELE=Pattern.compile("(?<![\\p{IsHan}&&[^求收找要有想的到]])(三抗|三元素抗性|元素抗性|元素抗|元抗)\\s*(?:各|每個|每个|每種|每种|分別|分别|都|皆)\\s*(?:至少|最少|要|有|大於|大于|超過|超过|達到|达到|在)?\\s*(\\d{1,3})\\s*(?:%|％)?\\s*(以上|以下|以內|以内|起|\\+|up)?");
+    private static final Pattern BARE_ELE=Pattern.compile("(?<![\\p{IsHan}&&[^求收找要有想的到]])(三抗|三元素抗性|元素抗性|元素抗|元抗)\\s*(?:至少|最少|要|有|大於|大于|超過|超过|達到|达到|在)?\\s*(\\d{1,3})\\s*(?:%|％)?\\s*(以上|以下|以內|以内|起|\\+|up)?");
     private static final String[][] ELE_EACH={
         {"pseudo.pseudo_total_fire_resistance","火焰抗性"},
         {"pseudo.pseudo_total_cold_resistance","冰冷抗性"},
@@ -305,6 +305,7 @@ final class TradeFinder {
     /** Glue words that mean nothing on their own; what is left after removing them is shown as 「沒看懂」. */
     private static final String LEFTOVER_FILLER="(玩家自身|玩家本身|自身|自己的|本人|的話|詞綴|裝備|物品|東西|道具|私我|密我|有的|來交易|價格好談|價格好說|好談|好說|不要垃圾|收|求|的|要|有|以上|以下|以內|左右|超過|超过|至少|最少|大於|大于|達到|和|跟|與|与|及|且|還要|还要|而且|並且|还有|還有|一件|一個|一个|一條|一条|件|個|條|可以|最好|就好|給我|给我|一下|謝謝|谢谢|[/／+＋、，,。.!！~～:：=])";
 
+    private static final Pattern LEFTOVER_FILLER_RE=Pattern.compile(LEFTOVER_FILLER+"|(?i)\\b(looking for|wtb|wts|need|want|please|thanks|thank you|thx|ty|anyone|have|any price|international server|gear|item|with|and|the|for|that|has|have|also)\\b|請問|有沒有|麻煩|謝謝|感謝|拜託|私我|密我|有的話|價格|好談|大佬|大神|新手|我想|想找|找一|要有|還要|而且|並且");
     private static final Pattern NUMBER=Pattern.compile("(\\d{1,5})\\s*(%|％)?\\s*(以上|以下|以內|以内|左右|上下|起|\\+|up|多)?");
 
     private static final String SIMP="头颈脚爱护伤击暴减药剂时间双发态异灵敌兽动风灾毁冻结烧抗盾魔围导织环诅术续链缘损坏乐骑宝连传级个数过无没复钱买见价请谢给变层绿红蓝气师圣龙网铁马鸟鱼门开关对当万与么后缀属强显为从仓库让现则邮点异们这还这样条号转状预带获杀击总计质产专业观检测处标随带响应闪电项剑触唤范额却阶机终极贯残兑钻针镜种类颗战斗视觉误验经积压";
@@ -320,6 +321,22 @@ final class TradeFinder {
             }
         }
         return out==null?text:out.toString();
+    }
+
+    private static final Pattern B_MAX1=Pattern.compile("(?i)(?:at most|up to|no more than|not more than|maximum of|maximum|max\\.?|最多|不超過|不超过|不高於|不高于|小於|小于|低於|低于|少於|少于)\\s*([+\\-]?)\\s*(\\d{1,5})(?![\\d.])");
+    private static final Pattern B_MAX2=Pattern.compile("(?i)(\\d{1,5})\\s*(%|％)?\\s*(?:or less|or lower|or below|or fewer|and below|and less|at most|max|或以下|或更少|以內|以内)");
+    private static final Pattern B_MIN2=Pattern.compile("(?i)(\\d{1,5})\\s*(%|％)?\\s*(?:or more|or higher|or above|or greater|and above|and up|and more|or over|\\+\\s*or more|或以上|或更多|起跳)");
+    private static final Pattern B_MIN1=Pattern.compile("(?i)(?:at least|no less than|not less than|minimum of|minimum|min\\.?|不低於|不低于|不少於|不少于|大於等於|大于等于|>=|≥)\\s*([+\\-]?)\\s*(\\d{1,5})(?![\\d.])");
+    private static final Pattern B_ABOUT=Pattern.compile("(?i)(?:around|about|approximately|approx\\.?|roughly|~|≈|大約|大约|差不多|約|约)\\s*([+\\-]?)\\s*(\\d{1,5})(?![\\d.])");
+
+    /** English / alternative bound wording → the three the parser knows (以上 / 以下 / 左右), number first. */
+    static String boundWords(String t) {
+        t=B_MAX2.matcher(t).replaceAll("$1$2 以下 ");
+        t=B_MIN2.matcher(t).replaceAll("$1$2 以上 ");
+        t=B_MAX1.matcher(t).replaceAll(" $2 以下 ");
+        t=B_MIN1.matcher(t).replaceAll(" $2 以上 ");
+        t=B_ABOUT.matcher(t).replaceAll(" $2 左右 ");
+        return t;
     }
 
     private static int emptyCount(String n) {
@@ -348,6 +365,7 @@ final class TradeFinder {
             pinFrom=pin.end();
         }
         if (pinFrom>0) text=pinned.append(text.substring(pinFrom)).toString();
+        text=boundWords(text).replaceAll("有沒有|有没有|有無|有无|有木有|是否有|有嗎|有吗"," ");
         String lower=text.toLowerCase(Locale.ROOT);
         if (lower.matches(".*(國際服|国际服|國際|国际|intl|global).*")) plan.realm="intl";
         else if (lower.matches(".*(台服|臺服|台版|tw服).*")) plan.realm="tw";
@@ -441,6 +459,7 @@ final class TradeFinder {
 
         // conditions: find every stat word and every number, then pair them (see pair())
         rest=readConditions(rest,plan);
+        rest=fuzzyGuarded(rest,plan);
 
         // a unique by its 台服 name (longest match), then the player alias table
         String compact=norm(rest);
@@ -519,7 +538,12 @@ final class TradeFinder {
         return out;
     }
 
-    static boolean isBuiltIn(String normalizedWord) {return knownWords().contains(normalizedWord);}
+    private static volatile java.util.Set<String> builtInCache;
+    static boolean isBuiltIn(String normalizedWord) {
+        java.util.Set<String> set=builtInCache;
+        if (set==null) builtInCache=set=knownWords();
+        return set.contains(normalizedWord);
+    }
 
     /** Edit distance (small strings). */
     static int distance(String a,String b) {return ClaudeVision.distance(a,b);}
@@ -581,6 +605,7 @@ final class TradeFinder {
      * Returns the text with the used words and numbers blanked out.
      */
     static String readConditions(String text,Plan plan) {
+        text=fuzzyPass(text,plan,true);
         // stat words, longest first, no overlaps
         List<Hit> hits=new ArrayList<>();
         boolean[] taken=new boolean[text.length()];
@@ -642,6 +667,7 @@ final class TradeFinder {
                     if (cs==null) continue;
                     if (sub.matches("[a-z0-9]+") && !((i==0 || !Character.isLetter(ctext.charAt(i-1))) && (i+len>=ctext.length() || !Character.isLetter(ctext.charAt(i+len))))) continue;
                     int os=back[i],oe=back[i+len-1]+1;
+                    if (crossesKindWord(text,os,oe) || negatedPlainWord(sub)) continue;
                     lex.add(new Object[]{os,oe,cs,len});
                 }
             }
@@ -732,7 +758,7 @@ final class TradeFinder {
         for (Hit hit:hits) {
             Num n=paired.get(hit);
             // a built-in word without a number is not a wish (「血」「生命」 in chatter); a lexicon stat can be (「避免元素異常」)
-            if (n==null && !(hit.fromLexicon && hit.end-hit.start>=3)) continue;
+            if (n==null && !(hit.fromLexicon && hit.end-hit.start>=3 && takesNoNumber(hit.stat[0]))) continue;
             List<SearchKnowledge.Cand> pool=hit.cands;
             if (pool!=null && n!=null) {   // 「…%」 means the percent wording, a bare number the flat one
                 List<SearchKnowledge.Cand> fit=new ArrayList<>();
@@ -753,6 +779,11 @@ final class TradeFinder {
             }
             final String sid=stat[0];
             if (plan.conditions.stream().anyMatch(c->c.id.equals(sid))) continue;
+            if (n!=null && takesNoNumber(stat[0])) {   // 「裂痕異域室（階級 2）」: the number is part of the name, not a roll
+                plan.conditions.add(new Condition(stat[0],stat[1]));
+                for (int i=Math.min(hit.start,n.start);i<Math.max(hit.end,n.end);i++) out.setCharAt(i,' ');
+                continue;
+            }
             if (n==null) {
                 Condition c=new Condition(stat[0],stat[1]);   // no number: the stat just has to be there
                 plan.conditions.add(c);
@@ -779,6 +810,190 @@ final class TradeFinder {
             shown++;
         }
         return q;
+    }
+
+    // ---------------------------------------------------------------- fuzzy pass (StatSearch)
+
+    private static final Pattern FRAG=Pattern.compile("[^\\s，,、。;；:：()（）「」\\[\\]!！?？\\uE001]+");
+    private static final Pattern NEG_HEAD=Pattern.compile("^(?:不要有|不要|不含|不帶|不带|不能有|不想要|沒有|没有|排除|無|无|不|no|not|without|exclude|excluding)\\s*");
+
+    /**
+     * What the exact words did not explain: try consecutive pieces of the leftover text as free descriptions of a stat.
+     * A piece is accepted only when it clearly resembles ONE stat (idf-weighted coverage, a margin over the runner-up);
+     * a close call becomes a question for the player; anything weaker stays as 「沒看懂」. Never a silent guess.
+     */
+    /** Runs the weak fuzzy pass but never over item-kind / rarity words (they are read after this). */
+    private static String fuzzyGuarded(String rest,Plan plan) {
+        char[] guarded=rest.toCharArray();
+        for (String[][] table:new String[][][]{RARITIES,CATEGORIES}) for (String[] row:table) for (String word:row[2].split("\\|")) {
+            String w=fold(word.toLowerCase(Locale.ROOT));
+            if (w.length()<2 && !w.matches("[\\p{IsHan}]")) continue;
+            for (int at=rest.indexOf(w);at>=0;at=rest.indexOf(w,at+1)) {
+                if (w.matches("[a-z]+") && !isWordAt(rest,at,at+w.length())) continue;
+                for (int i=at;i<at+w.length();i++) guarded[i]='\uE001';
+            }
+        }
+        String g=new String(guarded);
+        String after=fuzzyPass(g,plan,false);
+        char[] out=new char[rest.length()];
+        for (int i=0;i<out.length;i++) out[i]=after.charAt(i)==g.charAt(i)?rest.charAt(i):' ';
+        return new String(out);
+    }
+
+    private static String fuzzyPass(String text,Plan plan,boolean strong) {
+        StatSearch index=StatSearch.get();
+        if (index==null) return text;
+        List<int[]> frags=new ArrayList<>();
+        Matcher m=FRAG.matcher(text);
+        while (m.find()) frags.add(new int[]{m.start(),m.end()});
+        if (frags.isEmpty()) return text;
+        final class Span {int a,b,start,end;StatSearch.Hit hit;double gain;List<StatSearch.Hit> close;boolean neg;}
+        List<Span> spans=new ArrayList<>();
+        for (int a=0;a<frags.size();a++) {
+            for (int b=a;b<Math.min(frags.size(),a+5);b++) {
+                int start=frags.get(a)[0],end=frags.get(b)[1];
+                if (b>a && end-start>60) break;
+                String piece=text.substring(start,end);
+                String query=NUMBER.matcher(LEFTOVER_FILLER_RE.matcher(piece).replaceAll(" ")).replaceAll(" ");
+                boolean neg=false;
+                Matcher ng=NEG_HEAD.matcher(query.trim());
+                if (ng.find()) {neg=true;query=query.trim().substring(ng.end());}
+                else if (a>0 && frags.get(a-1)[1]==start-1 || a>0 && text.substring(frags.get(a-1)[0],frags.get(a-1)[1]).matches("(不要有|不要|不含|不帶|不带|沒有|没有|排除|無|无|不|no|not|without)")) {
+                    neg=a>0 && text.substring(frags.get(a-1)[0],frags.get(a-1)[1]).matches("(不要有|不要|不含|不帶|不带|沒有|没有|排除|無|无|不|no|not|without)");
+                }
+                if (query.replaceAll("[^\\p{IsHan}a-z]","").length()<2) continue;
+                List<StatSearch.Hit> hits=index.search(query,4);
+                if (hits.isEmpty()) continue;
+                StatSearch.Hit top=hits.get(0);
+                if (strong) {   // before the exact words: only a long phrase that is clearly ONE stat
+                    if (top.recall<0.85 || hits.size()>1 && hits.get(1).score>top.score*0.8 || top.score<1.6 || top.queryMass<30) continue;
+                } else if (top.recall<0.62 || top.queryMass<9 && !(top.queryMass>=3.5 && top.recall>=0.95)) continue;
+                Span sp=new Span();
+                sp.a=a;sp.b=b;sp.start=start;sp.end=end;sp.hit=top;sp.neg=neg;sp.gain=top.score*top.recall;
+                if (hits.size()>1 && hits.get(1).score>=top.score*0.92) {
+                    // equally good coverage: the shorter, more specific stat wins when it is clearly shorter; otherwise ask
+                    List<StatSearch.Hit> tie=new ArrayList<>();
+                    for (StatSearch.Hit h:hits) if (h.score>=top.score*0.92 && h.recall>=top.recall-0.02) tie.add(h);
+                    StatSearch.Hit specific=null;
+                    for (StatSearch.Hit h:tie) if (specific==null || h.score>specific.score) specific=h;
+                    String zhA=SearchKnowledge.catalogZh().get(top.id),zhB=SearchKnowledge.catalogZh().get(tie.get(tie.size()-1).id);
+                    boolean oneIsInside=false;
+                    // clearly the shortest (most specific) wording among equally covering stats wins
+                    StatSearch.Hit shortest=null;
+                    for (StatSearch.Hit h:tie) if (shortest==null || h.docMass<shortest.docMass) shortest=h;
+                    boolean clearlyShortest=tie.size()>1;
+                    for (StatSearch.Hit h:tie) if (h!=shortest && h.docMass<shortest.docMass*1.2) clearlyShortest=false;
+                    if (clearlyShortest) {sp.hit=shortest;oneIsInside=true;}
+                    int commons=0;StatSearch.Hit theCommon=null;
+                    for (StatSearch.Hit h:tie) if (SearchKnowledge.isCommon(h.id)) {commons++;theCommon=h;}
+                    if (!oneIsInside && commons==1) {sp.hit=theCommon;oneIsInside=true;}   // the natural affix / pseudo stat is what buyers mean
+                    for (StatSearch.Hit h:tie) {
+                        String z=SearchKnowledge.catalogZh().get(h.id);
+                        int inside=0;
+                        for (StatSearch.Hit o:tie) if (o!=h) {String y=SearchKnowledge.catalogZh().get(o.id);if (z!=null && y!=null && y.replaceAll("[#%+ ]","").contains(z.replaceAll("[#%+ ]",""))) inside++;}
+                        if (inside==tie.size()-1 && tie.size()>1) {sp.hit=h;oneIsInside=true;}   // its wording is contained in all the others
+                    }
+                    if (!oneIsInside) {
+                        sp.close=new ArrayList<>();
+                        for (StatSearch.Hit h:hits) if (h.score>=top.score*0.92) sp.close.add(h);
+                    }
+                }
+                spans.add(sp);
+            }
+        }
+        spans.sort((x,y)->Double.compare(y.gain,x.gain));
+        boolean[] usedFrag=new boolean[frags.size()];
+        StringBuilder out=new StringBuilder(text);
+        for (Span sp:spans) {
+            boolean free=true;
+            for (int i=sp.a;i<=sp.b;i++) if (usedFrag[i]) free=false;
+            if (!free) continue;
+            for (int i=sp.a;i<=sp.b;i++) usedFrag[i]=true;
+            // the number: inside the piece, else a bare number right next to it
+            String piece=text.substring(sp.start,sp.end);
+            Matcher nm=NUMBER.matcher(piece);
+            Integer value=null;String bound=null;int ns=-1,ne=-1;boolean pct=false;
+            if (nm.find()) {value=Integer.parseInt(nm.group(1));bound=nm.group(3);ns=sp.start+nm.start();ne=sp.start+nm.end();pct=nm.group(2)!=null;}
+            else {
+                for (int[] side:new int[][]{sp.b+1<frags.size()?frags.get(sp.b+1):null,sp.a>0?frags.get(sp.a-1):null}) {
+                    if (side==null) continue;
+                    Matcher bare=Pattern.compile("^[+＋]?(\\d{1,5})\\s*(%|％)?\\s*(以上|以下|以內|以内|左右|上下|起|\\+|up|多)?$").matcher(text.substring(side[0],side[1]));
+                    if (bare.find() && !usedNumberFrag(side,usedFrag,frags)) {value=Integer.parseInt(bare.group(1));bound=bare.group(3);pct=bare.group(2)!=null;ns=side[0];ne=side[1];break;}
+                }
+            }
+            if (sp.close!=null) {   // a close call: ask (once), never pick
+                if (plan.question==null) {
+                    Question q=new Question("「"+piece.trim()+"」比較像哪一個詞綴？");
+                    String src=plan.source;int at=src.indexOf(piece.trim().toLowerCase(Locale.ROOT));
+                    for (StatSearch.Hit h:sp.close) {
+                        if (at<0) break;
+                        String label=SearchKnowledge.catalogZh().get(h.id);
+                        if (label!=null) q.options.add(new String[]{label,src.substring(0,at)+"[["+h.id+"]]"+src.substring(at+piece.trim().length())});
+                    }
+                    if (!q.options.isEmpty()) plan.question=q;
+                }
+                for (int i=sp.start;i<sp.end;i++) out.setCharAt(i,' ');
+                continue;
+            }
+            String id=sp.hit.id;
+            String zh=SearchKnowledge.catalogZh().get(id);
+            if (zh==null) zh=id;
+            final String fid=id;
+            if (plan.conditions.stream().anyMatch(c->c.id.equals(fid))) continue;
+            if (sp.neg) {
+                Condition c=new Condition(id,zh);c.not=true;plan.conditions.add(c);
+            } else if (value==null) {
+                if (!takesNoNumber(id)) continue;   // a stat with a roll needs the player's number: do not invent a bare condition
+                plan.conditions.add(new Condition(id,zh));
+            } else if (takesNoNumber(id)) {
+                plan.conditions.add(new Condition(id,zh));
+            } else plan.conditions.add(condition(new String[]{id,zh,""},value,bound));
+            for (int i=sp.start;i<sp.end;i++) out.setCharAt(i,' ');
+            if (ns>=0) for (int i=ns;i<ne;i++) out.setCharAt(i,' ');
+        }
+        return out.toString();
+    }
+
+    private static boolean usedNumberFrag(int[] side,boolean[] used,List<int[]> frags) {
+        for (int i=0;i<frags.size();i++) if (frags.get(i)==side) return used[i];
+        return false;
+    }
+
+    private static java.util.Set<String> kindWords;
+    private static synchronized java.util.Set<String> kindWords() {
+        if (kindWords==null) {
+            java.util.Set<String> out=new java.util.HashSet<>();
+            for (String[][] table:new String[][][]{RARITIES,CATEGORIES}) for (String[] row:table) for (String w:row[2].split("\\|")) out.add(fold(w.toLowerCase(Locale.ROOT)));
+            kindWords=out;
+        }
+        return kindWords;
+    }
+
+    /** An alias that spans a space is read as two words when one of them is an item kind or rarity (「胸甲 能量護盾300」). */
+    private static boolean crossesKindWord(String text,int start,int end) {
+        String piece=text.substring(start,end);
+        if (piece.indexOf(' ')<0) return false;
+        for (String token:piece.split(" +")) if (!token.isEmpty() && kindWords().contains(token)) return true;
+        return false;
+    }
+
+    private static final Pattern NEG_PREFIX=Pattern.compile("^(不要有|不要|不含|不帶|不带|沒有|没有|排除|無|无|不)(.+)$");
+
+    /** 「不要生命」 is "not" + 「生命」, not a stat of its own, when the rest is a word we already know. */
+    private static boolean negatedPlainWord(String alias) {
+        Matcher n=NEG_PREFIX.matcher(alias);
+        if (!n.find()) return false;
+        String rest=n.group(2);
+        return isBuiltIn(rest) || SearchKnowledge.lookup(rest)!=null;
+    }
+
+    /** Stats whose official text has no # (a keyword affix) or several # (a range): the player gives no single number for them. */
+    private static boolean takesNoNumber(String id) {
+        String zh=SearchKnowledge.catalogZh().get(id);
+        if (zh==null) return false;
+        int hashes=0;
+        for (int i=0;i<zh.length();i++) if (zh.charAt(i)=='#') hashes++;
+        return hashes!=1;
     }
 
     private static boolean isWordAt(String text,int start,int end) {

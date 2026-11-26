@@ -30,6 +30,8 @@ final class SearchKnowledge {
 
     private static volatile Map<String, List<Cand>> words = new LinkedHashMap<>();   // normalised alias → candidates, best first
     private static volatile Map<String, String> catalog = new HashMap<>();           // id → official Chinese text
+    private static volatile Map<String, String> catalogEn = new HashMap<>();         // id → official English text
+    private static volatile Map<String, Boolean> commonIds = new HashMap<>();
     private static volatile int maxLen = 0;
 
     private SearchKnowledge() {}
@@ -57,6 +59,20 @@ final class SearchKnowledge {
 
     static boolean knows(String id) {return catalog.containsKey(id);}
 
+    static Map<String, String> catalogZh() {return catalog;}
+
+    static Map<String, String> catalogEn() {return catalogEn;}
+
+    static boolean isCommon(String id) {return commonIds.containsKey(id);}
+
+    /** Every alias of every stat, for the fuzzy index: id → alias list. */
+    static Map<String, List<String>> aliasesById() {
+        Map<String, List<String>> out = new HashMap<>();
+        for (Map.Entry<String, List<Cand>> e : words.entrySet())
+            for (Cand c : e.getValue()) out.computeIfAbsent(c.id, k -> new ArrayList<>()).add(e.getKey());
+        return out;
+    }
+
     static void install(InputStream tsv) throws IOException {
         Map<String, List<Cand>> out = new LinkedHashMap<>();
         int longest = 0;
@@ -64,7 +80,7 @@ final class SearchKnowledge {
             for (String line; (line = in.readLine()) != null; ) {
                 if (line.isEmpty() || line.startsWith("#")) continue;
                 String[] f = line.split("\t", -1);
-                if (f.length < 3 || f[0].trim().length() < 2 || !f[1].matches("(explicit|pseudo|implicit)\\.[A-Za-z0-9_]+")) continue;
+                if (f.length < 3 || f[0].trim().length() < 2 || !f[1].matches("(explicit|pseudo|implicit)\\.[A-Za-z0-9_|]+")) continue;
                 String key = TradeFinder.fold(TradeFinder.norm(f[0]));
                 if (key.length() < 2 || TradeFinder.isBuiltIn(key)) continue;   // never override what the parser already knows
                 int weight = 1;
@@ -87,13 +103,18 @@ final class SearchKnowledge {
     }
 
     static void installCatalog(InputStream tsv) throws IOException {
-        Map<String, String> out = new HashMap<>();
+        Map<String, String> out = new HashMap<>(), en = new HashMap<>();
+        Map<String, Boolean> common = new HashMap<>();
         try (BufferedReader in = new BufferedReader(new InputStreamReader(AssetStreams.text(tsv), StandardCharsets.UTF_8))) {
             for (String line; (line = in.readLine()) != null; ) {
                 String[] f = line.split("\t", -1);
                 if (f.length >= 3) out.put(f[0], f[2]);
+                if (f.length >= 5) en.put(f[0], f[4]);
+                if (f.length >= 4 && f[3].equals("1")) common.put(f[0], Boolean.TRUE);
             }
         }
         catalog = out;
+        catalogEn = en;
+        commonIds = common;
     }
 }

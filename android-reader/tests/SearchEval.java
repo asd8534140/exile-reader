@@ -93,7 +93,9 @@ public final class SearchEval {
                 && (c.isNull("links") ? plan.links == null : (plan.links != null && plan.links == c.optInt("links")))
                 && (wantCor == null ? plan.corrupted == null : wantCor.equals(plan.corrupted));
             total++;
-            String kind = c.getJSONArray("conditions").length() + "cond" + (wantNot.isEmpty() ? "" : "+not") + (wantPre + wantSuf == 0 ? "" : "+empty");
+            boolean allCommon = true;
+            for (int i = 0; i < c.getJSONArray("conditions").length(); i++) allCommon &= SearchKnowledge.isCommon(c.getJSONArray("conditions").getJSONObject(i).getString("id"));
+            String kind = (allCommon ? "common " : "longtail ") + c.getJSONArray("conditions").length() + "cond" + (wantNot.isEmpty() ? "" : "+not") + (wantPre + wantSuf == 0 ? "" : "+empty");
             int[] b = byKind.computeIfAbsent(kind, k -> new int[2]);
             b[0]++;
             String outcome;
@@ -109,13 +111,27 @@ public final class SearchEval {
             if (!outcome.equals("EXACT") && lines.size() < 6000)
                 lines.add(outcome + "  " + text + "  → got " + got + (gotNot.isEmpty() ? "" : " not" + gotNot) + (gotPre + gotSuf > 0 ? " empty " + gotPre + "/" + gotSuf : "")
                     + " want " + want + (wantNot.isEmpty() ? "" : " not" + wantNot) + (wantPre + wantSuf > 0 ? " empty " + wantPre + "/" + wantSuf : "")
-                    + (plan.leftover.isEmpty() ? "" : "  left=" + plan.leftover));
+                    + (plan.leftover.isEmpty() ? "" : "  left=" + plan.leftover)
+                    + (plan.question == null ? "" : "  Q=" + plan.question.text + " " + labels(plan.question))
+                    + "  gold=" + goldLabels(want));
         }
         System.out.printf("cases %d  EXACT %d (%.1f%%)  asked %d (%.1f%%, right stat among buttons %d)  flagged %d (%.1f%%)  WRONG-silent %d (%.1f%%)%n", total, exact, pct(exact, total),
             asked, pct(asked, total), askHit, flagged, pct(flagged, total), wrong, pct(wrong, total));
         for (Map.Entry<String, int[]> e : byKind.entrySet()) System.out.printf("  %-14s %5d  exact %5d (%.1f%%)%n", e.getKey(), e.getValue()[0], e.getValue()[1], pct(e.getValue()[1], e.getValue()[0]));
         if (!quiet) for (int i = 0; i < Math.min(show, lines.size()); i++) System.out.println("  ✗ " + lines.get(i));
         if (minExact >= 0 && pct(exact, total) < minExact) {System.out.printf("FAIL: %.1f%% < required %.1f%%%n", pct(exact, total), minExact); System.exit(1);}
+    }
+
+    private static String labels(TradeFinder.Question q) {
+        StringBuilder sb = new StringBuilder("[");
+        for (String[] o : q.options) sb.append(o[0].length() > 24 ? o[0].substring(0, 24) : o[0]).append(" | ");
+        return sb.append("]").toString();
+    }
+
+    private static String goldLabels(Set<String> want) {
+        StringBuilder sb = new StringBuilder();
+        for (String w : want) {String z = SearchKnowledge.catalogZh().get(w.split("\\|")[0]); sb.append(z == null ? w : (z.length() > 26 ? z.substring(0, 26) : z)).append("; ");}
+        return sb.toString();
     }
 
     private static double pct(int a, int b) {return b == 0 ? 0 : 100.0 * a / b;}

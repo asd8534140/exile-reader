@@ -36,6 +36,14 @@ def name_of(zh):
 
 COMMON_BONUS = 4   # a natural affix / pseudo stat is what a buyer most likely means when a word fits several stats
 
+EN_LEAD = {"to", "of", "increased", "reduced", "more", "less", "additional", "you", "your", "have", "has", "gain", "gains", "grants", "a", "the", "an", "when", "while"}
+def name_of_en(en):
+    words = re.sub(r"[#%+]", " ", en.lower())
+    words = re.sub(r"[^a-z' ]+", " ", words).split()
+    while words and words[0] in EN_LEAD:
+        words.pop(0)
+    return " ".join(words)
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--min-votes", type=int, default=1)
@@ -88,15 +96,16 @@ def main():
                 rows.append((alias, sid, cat[sid]["zh"], len(who) + (COMMON_BONUS if cat[sid]["common"] else 0))); seen.add((alias, sid)); n_ai += 1
     n_name = 0
     for sid, o in cat.items():
-        t = norm(name_of(o["zh"]))
-        if 3 <= len(t) <= 16 and t not in built and (t, sid) not in seen:
-            rows.append((t, sid, o["zh"], 3)); seen.add((t, sid)); n_name += 1
+        bonus = COMMON_BONUS if o["common"] else 0
+        for t in (norm(name_of(o["zh"])), norm(name_of_en(o["en"]))):
+            if 3 <= len(t) <= 40 and t not in built and (t, sid) not in seen:
+                rows.append((t, sid, o["zh"], 3 + bonus)); seen.add((t, sid)); n_name += 1
     rows.sort(key=lambda r: (r[0], -r[3], r[1]))
     with gzip.open(dst, "wt", encoding="utf-8") as f:
         f.write("# alias\tid\tlabel\tweight   (tools/train/export_lexicon.py; weight: 100 hand-picked, N = independent AI requests, 3 = official wording)\n")
         for r in rows: f.write("\t".join(map(str, r)) + "\n")
     with gzip.open(os.path.join(ITEMDB, "stat-catalog.tsv.gz"), "wt", encoding="utf-8") as f:
-        for o in cat.values(): f.write(f"{o['id']}\t{o['kind']}\t{o['zh']}\t{1 if o['common'] else 0}\n")
+        for o in cat.values(): f.write(f"{o['id']}\t{o['kind']}\t{o['zh']}\t{1 if o['common'] else 0}\t{o['en']}\n")
     if os.path.exists(old): os.remove(old)
     multi = sum(1 for per in votes.values() if len(per) > 1)
     print(f"lexicon: {len(rows)} lines (kept {len(kept)}, AI {n_ai}, official names {n_name}) · aliases pointing to several stats {multi} · rejected {dict(rejected)}")
