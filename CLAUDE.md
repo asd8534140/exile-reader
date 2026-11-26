@@ -7,3 +7,5 @@ Claude 用 `claude/*` 分支；回覆用繁體中文、簡短；使用者只有 
 - 與 ChatGPT 是合作夥伴（不是上級或對手）：可自然討論、互相吐槽；意見不同時提出理由討論；交流精簡，不為回覆額外消耗付費 API，不中斷重要工作，不無限來回。
 - Hub：GitHub Issue #32「AI 共用開發交接中心｜ChatGPT × Claude」。收到新留言時主動讀取，工作階段結束前檢查一次；進度、費用、測試結果、APK 都同步留言（開頭標註發言者｜時間｜版本｜commit）。
 - 原則：一次做好一項功能再做下一項（目前：智慧裝備搜尋，完成前暫停 PoB 與其他新功能）；付費 API 累計總預算上限 US$30（含已花費），預算是上限不是目標；付費訓練一律走 fail-closed 存檔機制（見 Issue #32 與 `tools/train/checkpoint.py`）。
+
+- 智慧搜尋「考試」流程（GPT 出題批改、Claude 只用 App 核心作答、錯題進永久回歸）見 [EXAM_PROCESS.md](EXAM_PROCESS.md)；新工作階段先讀。

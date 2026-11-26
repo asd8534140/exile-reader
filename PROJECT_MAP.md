@@ -20,3 +20,5 @@ App：純 Java Android（`android-reader/`，package `tw.poepocket.reader`），
 | 建置 | `.github/workflows/android-apk.yml`、`android-reader/build.gradle`、`tools/pack_pob.sh`（PoB 套件，CI 產生不進 git） |
 | 其他計畫 | `android-reader/FILTER-PLAN.md`（物品過濾，暫停） |
 | 第 0 階段 Steam Overlay 驗證 | 另一條分支 `ccr-a7b4e968-qvhr2y` 的 `probe/`（未合併，另一條線） |
+
+- `android-reader/exam/`、`android-reader/tests/ExamRunner.java`、`ExamRegressionCheck.java`：智慧搜尋考試環境（見 [EXAM_PROCESS.md](EXAM_PROCESS.md)）。

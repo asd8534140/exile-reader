@@ -22,3 +22,6 @@
 - poe.ninja 角色頁（有 Cloudflare）讀不了；mobalytics 需在浮窗按「Copy PoB」，未實測。
 - PoB 計算：永恆珠寶效果、3.25 以前天賦樹不支援。
 - `main` 與開發分支差 68 個提交，尚未合併。
+
+## 智慧裝備搜尋考試
+流程、指令與檔案位置見 [EXAM_PROCESS.md](EXAM_PROCESS.md)。批次考試：`android-reader/exam/run-exam.sh <輪次>`；永久回歸：`android-reader/exam/regression/`。
