@@ -57,40 +57,53 @@ jobs:
           echo "exit=${PIPESTATUS[0]}" | tee -a ../build.log
           { echo '### rusty → aarch64-linux-android (cdylib)'; echo '```'; grep -E "^(error|warning: unused)|exit=|Finished" ../build.log | head -30; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit 0
-      - name: Package a benchmark APK (own package name, own throw-away key; not the app)
+      - name: Package a benchmark APK by hand (aapt2 + zip + zipalign -P 16 + apksigner v1/v2/v3; own package and throw-away key)
         working-directory: rusty
         run: |
-          set +e
-          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" ANDROID_NDK_ROOT="$ANDROID_NDK_LATEST_HOME" ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          cargo install cargo-apk --locked 2>&1 | tail -1
+          set -e
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); PLAT=$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)
+          echo "build-tools: $BT  platform: $PLAT"
+          SO=target/aarch64-linux-android/release/librusty_pob.so
+          ls -la "$SO"
+          cat > ../AndroidManifest.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tw.poepocket.pobbench" android:versionCode="1" android:versionName="0.3.5-bench">
+            <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
+            <uses-feature android:name="android.hardware.vulkan.level" android:required="false"/>
+            <application android:label="PoB Bench" android:hasCode="false" android:extractNativeLibs="false" android:allowBackup="false">
+              <activity android:name="android.app.NativeActivity" android:label="PoB Bench" android:exported="true"
+                  android:screenOrientation="sensorLandscape" android:launchMode="singleTask"
+                  android:configChanges="orientation|keyboardHidden|keyboard|screenSize|screenLayout|smallestScreenSize|uiMode|navigation">
+                <meta-data android:name="android.app.lib_name" android:value="rusty_pob"/>
+                <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          XML
+          sed -i 's/^          //' ../AndroidManifest.xml
+          "$BT/aapt2" link -o ../base.apk -I "$PLAT/android.jar" --manifest ../AndroidManifest.xml --min-sdk-version 28 --target-sdk-version 34 --version-code 1 --version-name 0.3.5-bench
+          rm -rf ../tree && mkdir -p ../tree/lib/arm64-v8a ../tree/assets
+          cp "$SO" ../tree/lib/arm64-v8a/librusty_pob.so && cp assets-bench/pob.zip ../tree/assets/pob.zip
+          (cd ../tree && zip -0 -r ../base.apk lib assets)
+          mkdir -p ../out
           keytool -genkey -v -keystore ../bench.jks -alias bench -keyalg RSA -keysize 2048 -validity 3650 -storepass benchpass -keypass benchpass -dname "CN=pob-bench" 2>&1 | tail -1
-          export CARGO_APK_RELEASE_KEYSTORE=$PWD/../bench.jks CARGO_APK_RELEASE_KEYSTORE_PASSWORD=benchpass
-          cargo apk build --release --lib --features "${{ inputs.features }}" 2>&1 | tee ../apk.log
-          echo "exit=${PIPESTATUS[0]}" | tee -a ../apk.log
-          find target -name '*.apk' | head
-          mkdir -p ../out ../raw && find target -name '*.apk' -exec cp {} ../raw/raw.apk \;
-          ls -la ../raw
-          # explicit alignment (16 KB pages for Android 15+/16) and v1+v2+v3 signing with the throw-away bench key, then verify
-          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); echo "build-tools: $BT"
-          "$BT/zipalign" -f -P 16 -v 4 ../raw/raw.apk ../raw/aligned.apk | tail -2
-          "$BT/apksigner" sign --ks ../bench.jks --ks-pass pass:benchpass --key-pass pass:benchpass \
-            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out ../out/PobBench.apk ../raw/aligned.apk
+          "$BT/zipalign" -f -P 16 -v 4 ../base.apk ../aligned.apk | tail -2
+          "$BT/apksigner" sign --ks ../bench.jks --ks-pass pass:benchpass --key-pass pass:benchpass --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out ../out/PobBench.apk ../aligned.apk
           {
             echo '### APK checks'; echo '```'
-            "$BT/apksigner" verify --verbose --print-certs ../out/PobBench.apk 2>&1 | head -12
+            "$BT/apksigner" verify --verbose --print-certs ../out/PobBench.apk 2>&1 | grep -v '^WARNING' | head -12
             "$BT/zipalign" -c -P 16 -v 4 ../out/PobBench.apk 2>&1 | tail -3
             "$BT/aapt" dump badging ../out/PobBench.apk 2>&1 | grep -E "^package|sdkVersion|targetSdk|native-code" | head
+            unzip -l ../out/PobBench.apk | grep -E "lib/|pob.zip|AndroidManifest"
             sha256sum ../out/PobBench.apk
             echo '```'
-          } | tee ../verify.txt >> "$GITHUB_STEP_SUMMARY"
-          ls -la ../out
-          exit 0
+          } | tee ../verify.txt | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: rusty-android-build-log
           path: |
             build.log
-            apk.log
             verify.txt
       - uses: actions/upload-artifact@v4
         with:
