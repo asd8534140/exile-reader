@@ -35,12 +35,23 @@ final class PetReminders {
 
     /** A new enabled reminder starting now; throws IllegalArgumentException with a player-readable reason. */
     static Reminder create(String text,int amount,boolean hours,boolean repeat,long nowWall,List<Reminder> existing) {
-        String t=text==null?"":text.trim().replaceAll("\\s+"," ");
-        if (t.isEmpty()) throw new IllegalArgumentException("提醒文字不能空白");
-        if (t.length()>MAX_TEXT) throw new IllegalArgumentException("提醒文字最多 "+MAX_TEXT+" 字");
         if (existing.size()>=PetCompanionRules.MAX_REMINDERS) throw new IllegalArgumentException("最多 "+PetCompanionRules.MAX_REMINDERS+" 組提醒");
-        long interval=PetCompanionRules.intervalMs(amount,hours);   // validates the range
-        return new Reminder(Long.toString(nowWall,36)+Integer.toString(existing.size(),36),t,amount,hours,repeat,true,nowWall+interval);
+        long interval=PetCompanionRules.intervalMs(amount,hours);
+        return new Reminder(java.util.UUID.randomUUID().toString(),validatedText(text),amount,hours,repeat,true,nowWall+interval);
+    }
+
+    static Reminder edited(Reminder current,String text,int amount,boolean hours,boolean repeat,long nowWall) {
+        long interval=PetCompanionRules.intervalMs(amount,hours);
+        boolean intervalChanged=current.amount!=amount || current.hours!=hours;
+        long due=current.enabled && intervalChanged?nowWall+interval:current.dueWall;
+        return new Reminder(current.id,validatedText(text),amount,hours,repeat,current.enabled,due);
+    }
+
+    private static String validatedText(String text) {
+        String value=text==null?"":text.trim().replaceAll("\\s+"," ");
+        if (value.isEmpty()) throw new IllegalArgumentException("提醒文字不能空白");
+        if (value.length()>MAX_TEXT) throw new IllegalArgumentException("提醒文字最多 "+MAX_TEXT+" 字");
+        return value;
     }
 
     /** Fires every enabled reminder that is due; repeats move on, one-shots switch themselves off. */

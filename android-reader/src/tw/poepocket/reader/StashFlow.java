@@ -17,10 +17,10 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * 倉庫逐格價格 (fragments page only): one user-requested screenshot → local OCR line boxes → StashLocalScanner
+ * 倉庫逐格價格: one user-requested screenshot → local OCR line boxes → StashLocalScanner
  * → market quotes → a click-through label window plus a correction page. Everything runs on this device; the
  * only network use is the price core's own trade/poe.ninja requests. Main thread unless stated.
- * Currency mode needs per-user slot/icon calibration and is NOT offered.
+ * A screenshot without fragment tabs can be used for explicitly confirmed currency calibration.
  */
 final class StashFlow implements StashGridPanel.Actions {
     interface Host {
@@ -53,6 +53,9 @@ final class StashFlow implements StashGridPanel.Actions {
     private Map<String,String> zh=new HashMap<>();
     private StashGridPrices.Market market;
     private String marketNote="";
+    private boolean currencyMode;
+    private Map<String,String> currencyNames=new HashMap<>();
+    private static final String ITEMS="appraiser/data/poe1/cmn-Hant/items.ndjson";
 
     private static volatile Map<String,String> zhNames;
 
@@ -79,13 +82,15 @@ final class StashFlow implements StashGridPanel.Actions {
         if (adapter!=null) adapter.cancel();
         width=frame.getWidth();
         height=frame.getHeight();
+        final int frameWidth=width,frameHeight=height;
         worker.execute(()->{
             JSONObject options=null;
             String failure=null;
+            Map<String,String> foundCurrency=currencyNames;
             try {
-                double scale=StashFlowRules.ocrScale(width,height);
-                Bitmap small=scale<1?Bitmap.createScaledBitmap(frame,Math.max(16,(int)Math.round(width*scale)),
-                    Math.max(16,(int)Math.round(height*scale)),true):frame;
+                double scale=StashFlowRules.ocrScale(frameWidth,frameHeight);
+                Bitmap small=scale<1?Bitmap.createScaledBitmap(frame,Math.max(16,(int)Math.round(frameWidth*scale)),
+                    Math.max(16,(int)Math.round(frameHeight*scale)),true):frame;
                 int w=small.getWidth(),h=small.getHeight();
                 int[] pixels=new int[w*h];
                 small.getPixels(pixels,0,w,0,0,w,h);
@@ -94,27 +99,62 @@ final class StashFlow implements StashGridPanel.Actions {
                 List<String> texts=new ArrayList<>();
                 List<int[]> boxes=new ArrayList<>();
                 for (PaddleOcr.Line row:rows) {texts.add(row.text);boxes.add(new int[]{row.x,row.y,row.w,row.h});}
-                options=StashFlowRules.fragmentOptions(width,height,StashFlowRules.lines(texts,boxes,scale));
+                options=StashFlowRules.fragmentOptions(frameWidth,frameHeight,StashFlowRules.lines(texts,boxes,scale));
                 zh=names();
+                if (foundCurrency.isEmpty()) try {
+                    foundCurrency=StashFlowRules.currencyNames(context.getAssets().open(ITEMS));
+                } catch (java.io.IOException ignored) {}
             } catch (Throwable error) {
                 failure="本機文字辨識無法使用（"+error.getClass().getSimpleName()+"）。";
             }
             JSONObject request=options;
+            Map<String,String> catalog=foundCurrency;
             String message=failure;
             ui.post(()->{
                 if (disposed || token!=generation) {frame.recycle();done.run();return;}
                 if (message!=null) {frame.recycle();host.failed(message);done.run();return;}
+                currencyNames=catalog;
                 scanner().scan(frame,request,(result,status)->{
-                    frame.recycle();
-                    if (disposed || token!=generation) {done.run();return;}
-                    scanned(result,status,token);
-                    done.run();
+                    try {
+                        if (disposed || token!=generation) {frame.recycle();return;}
+                        if ("not-fragments".equals(status) && !currencyNames.isEmpty()) {
+                            calibrate(frame,token);
+                        } else {
+                            frame.recycle();
+                            scanned(result,status,token,false);
+                        }
+                    } finally {done.run();}
                 });
             });
         });
     }
 
-    private void scanned(JSONObject result,String status,int token) {
+    private void calibrate(Bitmap frame,int token) {
+        removeOverlay();
+        panel=null;
+        String realm=CaptureOptions.prefs(context).getString("realm","tw");
+        StashCurrencyLayout layout=new StashCurrencyLayout(frame.getWidth(),frame.getHeight(),realm);
+        android.content.SharedPreferences saved=context.getSharedPreferences("stash_grid",Context.MODE_PRIVATE);
+        layout.restore(saved.getString(layout.key(),null));
+        host.show(new StashCalibrationPanel(root.getContext(),frame,layout,currencyNames,
+            edited->saved.edit().putString(edited.key(),edited.stored()).apply(),
+            bitmap->scanCurrency(bitmap,layout,token)));
+    }
+
+    private void scanCurrency(Bitmap frame,StashCurrencyLayout layout,int token) {
+        if (disposed || token!=generation) {frame.recycle();return;}
+        if (!layout.realm.equals(CaptureOptions.prefs(context).getString("realm","tw"))) {
+            frame.recycle();host.failed("伺服器已切換，請重新截圖。");return;
+        }
+        try {
+            scanner().scan(frame,layout.options(),(result,status)->{
+                frame.recycle();
+                if (!disposed && token==generation) scanned(result,status,token,true);
+            });
+        } catch (org.json.JSONException invalid) {frame.recycle();host.failed("通貨校正資料無法讀取。");}
+    }
+
+    private void scanned(JSONObject result,String status,int token,boolean currency) {
         if (!"ok".equals(status)) {host.failed(StashFlowRules.statusText(status));return;}
         try {
             cells=StashGridPrices.cells(result);
@@ -122,10 +162,11 @@ final class StashFlow implements StashGridPanel.Actions {
             host.failed("掃描結果格式不對。");
             return;
         }
+        currencyMode=currency;
         quotes.clear();
         market=null;
         marketNote="還沒有價格。";
-        panel=new StashGridPanel(root.getContext(),this);
+        panel=new StashGridPanel(root.getContext(),this,currencyMode);
         showOverlay();
         refresh();
         host.show(panel);
@@ -155,8 +196,10 @@ final class StashFlow implements StashGridPanel.Actions {
         int token=generation;
         List<StashMarketAdapter.Item> items=new ArrayList<>();
         for (String name:StashFlowRules.namesToPrice(cells)) {
-            String zhName=zh.get(name);
-            items.add(new StashMarketAdapter.Item(name,zhName==null?null:StashFlowRules.clipboard(zhName)));
+            if ("Chaos Orb".equals(name)) continue;
+            String zhName=(currencyMode?currencyNames:zh).get(name);
+            String clipboard=currencyMode?StashFlowRules.currencyClipboard(zhName):StashFlowRules.clipboard(zhName);
+            items.add(new StashMarketAdapter.Item(name,clipboard));
         }
         boolean taiwan=market.realm==StashGridPrices.Realm.TAIWAN;
         marketNote=(taiwan?"台服 · ":"國際服 · ")+market.league+" · 查價中…";
@@ -165,7 +208,7 @@ final class StashFlow implements StashGridPanel.Actions {
             if (disposed || token!=generation) return;
             quotes.putAll(found);
             int missing=0;
-            for (String name:StashFlowRules.namesToPrice(cells)) if (!quotes.containsKey(name)) missing++;
+            for (String name:StashFlowRules.namesToPrice(cells)) if (!"Chaos Orb".equals(name) && !quotes.containsKey(name)) missing++;
             marketNote=(taiwan?"台服 · "+market.league+" · 官方交易站線上掛單（取最便宜幾筆的中位數）"
                 :"國際服 · "+market.league+" · poe.ninja 參考價（不是台服行情）")
                 +"。報價 15 分鐘內有效。"+(missing>0?"還有 "+missing+" 種沒查到價（一次最多查 8 種，或查不到掛單）；可按「再量一批價格」。":"");
@@ -224,7 +267,7 @@ final class StashFlow implements StashGridPanel.Actions {
             for (StashGridPrices.Cell c:cells) if (!c.hidden()) entries.add(new StashGridPrices.Valuation(c,null));
         }
         if (overlay!=null) overlay.present(entries,width,height,new RectF(0,0,width,height),false,0);
-        if (panel!=null) panel.update(entries,marketNote,zh);
+        if (panel!=null) panel.update(entries,marketNote,currencyMode?currencyNames:zh);
     }
 
     private void showOverlay() {
@@ -269,7 +312,7 @@ final class StashFlow implements StashGridPanel.Actions {
         if (cached!=null) return cached;
         synchronized (StashFlow.class) {
             if (zhNames==null) {
-                StashAppraiser.Index index=StashAppraiser.Index.load(context.getAssets().open("appraiser/data/poe1/cmn-Hant/items.ndjson"));
+                StashAppraiser.Index index=StashAppraiser.Index.load(context.getAssets().open(ITEMS));
                 Map<String,String> out=new HashMap<>();
                 for (String[] value:index.byEn.values()) if ("ITEM".equals(value[0])) out.putIfAbsent(value[1],value[2]);
                 zhNames=out;

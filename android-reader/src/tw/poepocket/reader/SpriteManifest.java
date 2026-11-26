@@ -56,6 +56,12 @@ final class SpriteManifest {
         return out;
     }
 
+    static long prefixDuration(Action action,int frames) {
+        long duration=0;
+        for (int i=0;i<Math.min(frames,action.frames.size());i++) duration+=action.frames.get(i).ms;
+        return duration;
+    }
+
     /** Frame index at {@code elapsed} ms; -1 once a "once" action has finished (hold stays on its last frame). */
     static int frameAt(Action a,long elapsed) {
         long t=Math.max(0,elapsed);

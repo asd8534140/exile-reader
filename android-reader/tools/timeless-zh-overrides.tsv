@@ -1,0 +1,109 @@
+# Standardized English lines (numbers replaced by #), with app-authored Traditional Chinese wording.
+# Use {1}, {2} to preserve or reorder number values. Exact normalized keys take precedence.
+# rage regenerated for every # mana regeneration per second	每秒魔力回復量每達 {2}，每秒回復 {1} 盛怒
+#% additional physical damage reduction for every #% life recovery per second from leech	來自偷取的每秒生命回復每達 {2}%，獲得 {1}% 額外物理傷害減免
+#% additional physical damage reduction while you have at least # devotion	奉獻達 {2} 時，獲得 {1}% 額外物理傷害減免
+#% chance for ward to be restored when you use a flask	使用藥劑時有 {1}% 機率回復保護
+#% chance to block attack damage	{1}% 攻擊傷害格擋率
+#% chance to block spell damage	{1}% 法術傷害格擋率
+#% chance to inflict cold exposure on hit if you have at least # devotion	奉獻達 {2} 時，擊中有 {1}% 機率施加冰冷曝曬
+#% chance to inflict fire exposure on hit if you have at least # devotion	奉獻達 {2} 時，擊中有 {1}% 機率施加火焰曝曬
+#% chance to inflict lightning exposure on hit if you have at least # devotion	奉獻達 {2} 時，擊中有 {1}% 機率施加閃電曝曬
+#% chance to inflict withered for # seconds on hit	擊中有 {1}% 機率施加凋零，持續 {2} 秒
+#% chance to intimidate enemies for # seconds on hit	擊中有 {1}% 機率威嚇敵人，持續 {2} 秒
+#% chance to restore ward when you block	格擋時有 {1}% 機率回復保護
+#% increased accuracy rating	增加 {1}% 命中值
+#% increased armour	增加 {1}% 護甲
+#% increased armour while you have unbroken ward	保護未破損時，增加 {1}% 護甲
+#% increased attack speed	增加 {1}% 攻擊速度
+#% increased critical strike chance	增加 {1}% 暴擊率
+#% increased damage while you have unbroken ward	保護未破損時，增加 {1}% 傷害
+#% increased effect of non-curse auras from your skills while your ward is broken	保護破損時，你技能的非詛咒光環效果增加 {1}%
+#% increased evasion rating	增加 {1}% 閃避值
+#% increased evasion rating while you have unbroken ward	保護未破損時，增加 {1}% 閃避值
+#% increased mana regeneration rate	增加 {1}% 魔力回復率
+#% increased melee damage	增加 {1}% 近戰傷害
+#% increased melee physical damage	增加 {1}% 近戰物理傷害
+#% increased projectile attack damage	增加 {1}% 投射物攻擊傷害
+#% increased spell damage	增加 {1}% 法術傷害
+#% increased ward during any flask effect	任何藥劑作用期間，增加 {1}% 保護
+#% increased ward from equipped armour items	由裝備防具獲得的保護增加 {1}%
+#% less attack damage taken if you haven't been hit by an attack recently	近期未被攻擊擊中時，承受的攻擊傷害總降 {1}%
+#% less cold resistance	{1}% 更少冰冷抗性
+#% less life recovery from flasks	{1}% 更少來自藥劑的生命回復
+#% less life regeneration rate	{1}% 更少生命回復率
+#% less lightning resistance	{1}% 更少閃電抗性
+#% less maximum total life recovery per second from leech	{1}% 更少每秒最大總生命偷取回復
+#% less ward	{1}% 更少保護
+#% more attack damage taken if you have been hit by an attack recently	近期被攻擊擊中時，承受的攻擊傷害總增 {1}%
+#% more chance to evade attacks if you have been hit by an attack recently	近期被攻擊擊中時，閃避攻擊機率總增 {1}%
+#% more mana reservation of aura skills	光環技能的魔力保留總增 {1}%
+#% more melee critical strike chance while blinded	被致盲時，近戰暴擊率總增 {1}%
+#% more spell damage per power charge	每顆暴擊球使法術傷害總增 {1}%
+#% of attack damage leeched as life	{1}% 攻擊傷害偷取生命
+#% of chaos damage leeched as life	{1}% 混沌傷害偷取生命
+#% of cold and lightning damage taken as fire damage	承受的冰冷與閃電傷害有 {1}% 視為火焰傷害
+#% of cold damage leeched as life	{1}% 冰冷傷害偷取生命
+#% of elemental damage taken as chaos damage	承受的元素傷害有 {1}% 視為混沌傷害
+#% of fire damage leeched as life	{1}% 火焰傷害偷取生命
+#% of lightning damage leeched as life	{1}% 閃電傷害偷取生命
+#% of maximum mana is converted to twice that much armour	將 {1}% 最大魔力轉換為兩倍數量的護甲
+#% of physical damage converted to cold damage while you have at least # devotion	奉獻達 {2} 時，{1}% 物理傷害轉換為冰冷傷害
+#% of physical damage converted to fire damage while you have at least # devotion	奉獻達 {2} 時，{1}% 物理傷害轉換為火焰傷害
+#% of physical damage converted to lightning damage while you have at least # devotion	奉獻達 {2} 時，{1}% 物理傷害轉換為閃電傷害
+#% of physical damage leeched as life	{1}% 物理傷害偷取生命
++# to devotion	+{1} 奉獻
++# to minimum endurance charges while you have at least # devotion	奉獻達 {2} 時，+{1} 最小耐力球
++# to minimum frenzy charges while you have at least # devotion	奉獻達 {2} 時，+{1} 最小狂怒球
++# to minimum power charges while you have at least # devotion	奉獻達 {2} 時，+{1} 最小暴擊球
++# to ward per # armour on equipped helmet	裝備的頭盔每有 {2} 護甲，+{1} 保護
++# to ward per # energy shield on equipped boots	裝備的鞋子每有 {2} 能量護盾，+{1} 保護
++# to ward per # evasion rating on equipped gloves	裝備的手套每有 {2} 閃避值，+{1} 保護
++#% chance to block attack damage	+{1}% 攻擊傷害格擋率
++#% to all maximum resistances if you have at least # devotion	奉獻達 {2} 時，+{1}% 全部最大抗性
++#% to critical strike multiplier	+{1}% 暴擊加成
+-#% to all maximum elemental resistances	−{1}% 全部最大元素抗性
+all damage taken bypasses energy shield	你承受的傷害全數穿透能量護盾
+armour applies to fire, cold and lightning damage taken from hits instead of physical damage	護甲改為減免擊中造成的火焰、冰冷與閃電傷害，失去對物理傷害的減免
+aura skills have #% more aura effect per #% of maximum mana they reserve	光環技能每保留 {2}% 最大魔力，光環效果總增 {1}%
+auras from your skills can only affect you	你技能的光環只影響自身
+blind does not affect your light radius	致盲無法改變你的照亮範圍
+can't use helmets	無法裝備頭盔
+cannot recharge or regenerate energy shield	能量護盾無法充能，也無法自然回復
+chance to block attack damage is doubled	攻擊傷害格擋率加倍
+chance to block spell damage is doubled	法術傷害格擋率加倍
+chance to evade hits is based off of #% of your ward instead of your evasion rating	閃避擊中的機率改以你保護的 {1}% 計算
+damage penetrates #% elemental resistances while your ward is broken	保護破損時，傷害穿透 {1}% 元素抗性
+does not delay inherent loss of rage	盛怒的自然流失照常發生
+enemies hitting you have #% chance to gain an endurance,	敵人擊中你時有 {1}% 機率獲得耐力球、狂怒球或暴擊球
+frenzy or power charge	
+enemies' damage with critical strikes against you is lucky	敵人對你的暴擊傷害擲骰取較有利的結果
+energy shield recharge instead applies to life	原本的能量護盾充能改為回復生命
+energy shield starts at zero	能量護盾初始為零
+flasks gain # charges per empty flask slot every # seconds	每 {2} 秒，每個空藥劑欄使藥劑獲得 {1} 充能
+gain # endurance charge when ward breaks	保護破損時獲得 {1} 顆耐力球
+gain # frenzy charge when ward breaks	保護破損時獲得 {1} 顆狂怒球
+gain # power charge when ward breaks	保護破損時獲得 {1} 顆暴擊球
+gain #% of maximum mana as extra maximum energy shield while you have at least # devotion	奉獻達 {2} 時，依最大魔力的 {1}% 獲得額外最大能量護盾
+gain arcane surge on hit with spells if you have at least # devotion	奉獻達 {1} 時，法術擊中獲得秘能波動
+gain no inherent bonuses from attributes	屬性失去其固有加成
+gain power charges instead of frenzy charges	原本獲得狂怒球時改為獲得暴擊球
+ignore attribute requirements	無視屬性需求
+immune to elemental ailments while on consecrated ground if you have at least # devotion	奉獻達 {1} 且位於奉獻地面時，免疫元素異常狀態
+life leech effects are not removed when unreserved life is filled	未保留生命回滿後，生命偷取效果仍持續
+life leech effects recover energy shield instead while on full life	生命全滿時，生命偷取改為回復能量護盾
+life recovery from flasks also applies to energy shield	藥劑的生命回復同時作用於能量護盾
+life recovery from non-instant leech is not applied	持續偷取的生命回復失效，立即偷取照常
+mana recovery from regeneration is not applied	魔力的自然回復失效
+nearby allies and enemies share charges with you	附近的友軍及敵人與你共享能量球
+physical damage reduction from hits is based off of #% of your ward instead of your armour	對擊中的物理傷害減免改以你保護的 {1}% 計算
+remove a random damaging ailment when ward is restored	保護回復時，移除一個隨機的傷害型異常狀態
+removes all energy shield	移除全部能量護盾
+skills cost +# rage	技能額外消耗 {1} 盛怒
+ward has a #% chance to not break	保護有 {1}% 機率維持完整
+while not on full life, sacrifice #% of mana per second to recover that much life	生命未滿時，每秒犧牲 {1}% 魔力以回復等量生命
+while you have unbroken ward, your next non-channelling attack you use yourself breaks your ward to gain added cold damage equal to #% of ward	保護未破損時，下次你自行使用的非引導攻擊會打破保護，獲得等同保護值 {1}% 的附加冰冷傷害
+you are blind	你處於致盲狀態
+you gain onslaught for # seconds on kill	擊殺時獲得猛攻，持續 {1} 秒
+your critical strike chance is lucky	你的暴擊率擲骰取較有利的結果
+your damage with critical strikes is lucky	你的暴擊傷害擲骰取較有利的結果
