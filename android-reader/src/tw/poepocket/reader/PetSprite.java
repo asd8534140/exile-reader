@@ -3,6 +3,10 @@ package tw.poepocket.reader;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.BitmapRegionDecoder;
+import android.media.MediaPlayer;
+import android.media.AudioAttributes;
+import java.io.File;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Rect;
@@ -11,7 +15,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.HashMap;
+import java.util.Map;
+import android.os.Handler;
+import android.os.Looper;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -24,98 +31,319 @@ final class PetSprite {
     static final String DIR="pet/orange-maid/";
 
     private final AssetManager assets;
+    private final File originalPack;
+    private final boolean audioEnabled;
+    private BitmapRegionDecoder decoder;
+    private String decoderSheet;
+    private MediaPlayer audio;
+    private boolean audioStarted;
     final SpriteManifest manifest;
-    private final ConcurrentHashMap<String,Bitmap> pages=new ConcurrentHashMap<>();
-    private final Set<String> loading=ConcurrentHashMap.newKeySet();
+    private final Map<String,Bitmap> pages=new HashMap<>();
+    private final Set<String> loading=new HashSet<>();
+    private final Handler main=new Handler(Looper.getMainLooper());
+    private final Set<String> wanted=new HashSet<>();
+    private volatile int generation;
     private ExecutorService loader;
     private final Runnable onLoaded;
     private SpriteManifest.Action action;
-    private long started;
+    private long started,previousDraw;
+    private int renderedFrame;
+    private boolean once, shortTap;
     private boolean finished;
     private Bitmap lastBitmap;
     private final Rect lastSrc=new Rect();
-    private volatile boolean failed;
+    private boolean failed;
 
-    private PetSprite(AssetManager assets,SpriteManifest manifest,Runnable onLoaded) {
+    private PetSprite(AssetManager assets,SpriteManifest manifest,Runnable onLoaded,File originalPack,boolean audioEnabled) {
         this.assets=assets;this.manifest=manifest;this.onLoaded=onLoaded;
+        this.originalPack=originalPack;this.audioEnabled=audioEnabled;
     }
 
     /** The sprite set, or null when the app has no atlas (older build) or the manifest is unreadable. */
     static PetSprite open(AssetManager assets,Runnable onLoaded) {
         try (InputStream in=assets.open(DIR+"manifest.json")) {
-            java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();
-            byte[] buf=new byte[8192];
-            for (int n;(n=in.read(buf))>0;) out.write(buf,0,n);
-            SpriteManifest manifest=SpriteManifest.parse(out.toString("UTF-8"));
-            return manifest.actions.containsKey("idle")?new PetSprite(assets,manifest,onLoaded):null;
+            SpriteManifest manifest=SpriteManifest.parse(readText(in));
+            return manifest.actions.containsKey("idle")?new PetSprite(assets,manifest,onLoaded,null,false):null;
         } catch (Exception error) {   // IOException, Android's checked JSONException, bad values
             return null;
         }
     }
 
-    boolean has(String id) {return manifest.actions.containsKey(id);}
-    boolean failed() {return failed;}
-    boolean finished() {return finished;}
-    String current() {return action==null?null:action.id;}
-
-    void play(String id,long now) {
-        SpriteManifest.Action next=manifest.actions.get(id);
-        if (next==null) next=manifest.actions.get("idle");
-        action=next;started=now;finished=false;
-        request(next.frames.get(0).page,next);
+    static String readText(InputStream in) throws IOException {
+        java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();
+        byte[] buf=new byte[8192];
+        for (int n;(n=in.read(buf))>0;) out.write(buf,0,n);
+        return out.toString("UTF-8");
     }
 
-    /** Draws the frame due at {@code now} into {@code dest}; returns ms until the picture changes. */
+    static PetSprite open(android.content.Context context,boolean claude,boolean audio,Runnable onLoaded) {
+        if (claude) {
+            PetSprite player=openClaude(context,audio,onLoaded);
+            if (player!=null && ClaudePetPack.ready(context)) return player;
+        }
+        return open(context.getAssets(),onLoaded);
+    }
+
+    static PetSprite openClaude(android.content.Context context,boolean audio,Runnable onLoaded) {
+        try {
+            return new PetSprite(context.getAssets(),ClaudePetPack.manifest(context.getAssets()),onLoaded,
+                ClaudePetPack.directory(context),audio);
+        } catch (IOException | org.json.JSONException invalid) {
+            android.util.Log.w("PetSprite","Original animation pack could not be opened",invalid);
+            return null;
+        }
+    }
+
+    boolean claude() {return originalPack!=null;}
+    String idleId() {return manifest.idleId;}
+    String clickId() {return claude()?ClaudePetPack.TAP:"jelly_bounce";}
+
+    String resolve(String id) {
+        if (has(id)) return id;
+        if (claude() && manifest.actions.containsKey(id)) return idleId();
+        if (!claude()) return idleId();
+        switch (id) {
+            case "drag": return "被鼠标拖拽悬空反馈";
+            case "sleep": case "sleep_enter": return "原地小憩沉眠";
+            case "think": return "工作状态-思考冒泡";
+            case "reading": case "searching": return "工作状态-忙碌点按";
+            case "happy": return "工作状态-雀跃庆祝";
+            case "error": return "工作状态-垂头叹气冒汗";
+            case "wave": return ClaudePetPack.TAP;
+            default: return idleId();
+        }
+    }
+
+    java.util.List<String> idleExtras() {
+        java.util.List<String> extras=new java.util.ArrayList<>();
+        if (claude()) for (SpriteManifest.Action clip:manifest.actions.values()) {
+            if (has(clip.id) && ("小动作".equals(clip.category) || "娱乐休闲".equals(clip.category)
+                || "日常起居".equals(clip.category) || "吃喝".equals(clip.category) || "移动".equals(clip.category))) {
+                extras.add(clip.id);
+            }
+        }
+        return extras;
+    }
+
+    boolean has(String id) {
+        SpriteManifest.Action clip=manifest.actions.get(id);
+        return clip!=null && (!claude() || ClaudePetPack.installed(originalPack,clip.pages.get(0)));
+    }
+
+    int downloadRevision() {return claude()?ClaudePetPack.revision():0;}
+    boolean failed() {return failed;}
+    boolean finished() {return finished;}
+
+    void play(String id,long now,boolean playOnce,boolean tap) {
+        SpriteManifest.Action next=manifest.actions.get(id);
+        if (!has(id)) {
+            String fallback=resolve(id);
+            next=has(fallback)?manifest.actions.get(fallback):has(idleId())?manifest.actions.get(idleId()):null;
+        }
+        shortTap=tap && next!=null && clickId().equals(next.id);
+        if (shortTap) next=claude()?ClaudePetPack.tapExcerpt(next):SpriteManifest.tapExcerpt(next,12);
+        stopAudio();
+        audioStarted=false;
+        action=next;
+        if (next==null) {release();return;}
+        once=playOnce || "once".equals(next.mode);
+        started=-1;
+        previousDraw=now;
+        renderedFrame=-1;
+        finished=false;
+        if (claude()) {
+            generation++;
+            wanted.clear();loading.clear();pages.clear();
+            lastBitmap=null;
+            requestRegions(0);
+        } else request(next.frames.get(0).page);
+    }
+
+    /** Keeps the previous image through a cache miss. Time before the first decoded frame is free. */
     long draw(Canvas canvas,RectF dest,Paint paint,long now) {
         if (action==null) return 200;
-        long elapsed=now-started;
-        int index=SpriteManifest.frameAt(action,elapsed);
-        if (index<0) {finished=true;index=action.frames.size()-1;}
-        SpriteManifest.Frame f=action.frames.get(index);
-        Bitmap page=pages.get(action.pages.get(f.page));
-        request(f.page,action);
-        if (page!=null) {lastBitmap=page;lastSrc.set(f.x,f.y,f.x+f.w,f.y+f.h);}
+        long elapsed=started<0?0:now-started;
+        if (shortTap && elapsed>=action.totalMs) {
+            if (lastBitmap!=null) canvas.drawBitmap(lastBitmap,lastSrc,dest,paint);
+            finished=true;
+            return 0;
+        }
+        int last=action.frames.size()-1;
+        int index=SpriteManifest.frameAt(action,once?Math.min(elapsed,action.totalMs-1):elapsed);
+        if (claude() && !shortTap && renderedFrame>=0 && index!=renderedFrame) {
+            int consecutive=(renderedFrame+1)%action.frames.size();
+            if (index!=consecutive) {
+                index=consecutive;
+                elapsed=SpriteManifest.prefixDuration(action,index);
+                started=now-elapsed;
+            }
+        }
+        SpriteManifest.Frame frame=action.frames.get(index);
+        String pageName=action.pages.get(frame.page);
+        if (claude()) requestRegions(index);
+        else if (!wanted.contains(pageName) || !wanted.contains(following(frame.page))) request(frame.page);
+        Bitmap page=pages.get(claude()?Integer.toString(index):pageName);
+        if (page!=null) {
+            if (started<0) {
+                started=now;
+                startAudio();
+            }
+            if (once && elapsed>=action.totalMs) {
+                if (renderedFrame==last) finished=true;
+                else {elapsed=action.totalMs-frame.ms;started=now-elapsed;}
+            }
+            renderedFrame=index;
+            lastBitmap=page;
+            if (claude()) lastSrc.set(0,0,page.getWidth(),page.getHeight());
+            else lastSrc.set(frame.x,frame.y,frame.x+frame.w,frame.y+frame.h);
+        } else if (started>=0 && !shortTap) {
+            started+=now-previousDraw;
+        }
+        previousDraw=now;
         if (lastBitmap!=null) canvas.drawBitmap(lastBitmap,lastSrc,dest,paint);
-        else return 100;
-        if (page==null) return 60;
-        long next=SpriteManifest.untilNext(action,elapsed);
+        if (page==null) return shortTap && started>=0?Math.max(16,Math.min(33,action.totalMs-elapsed)):125;
         if (finished) return 0;
+        long next=once?Math.min(action.totalMs-elapsed,SpriteManifest.untilNext(action,elapsed))
+                      :SpriteManifest.untilNext(action,elapsed);
         return next==Long.MAX_VALUE?Long.MAX_VALUE:Math.max(16,next);
     }
 
-    /** Keeps this page and the next one, drops the others, starts decoding what is missing. */
-    private void request(int page,SpriteManifest.Action a) {
-        Set<String> keep=new HashSet<>();
-        keep.add(a.pages.get(page));
-        if (page+1<a.pages.size()) keep.add(a.pages.get(page+1));
-        for (String name:new HashSet<>(pages.keySet())) if (!keep.contains(name)) pages.remove(name);
-        for (String name:keep) {
-            if (pages.containsKey(name) || loading.contains(name)) continue;
-            loading.add(name);
-            if (loader==null) loader=Executors.newSingleThreadExecutor(r->new Thread(r,"poe-pet-atlas"));
+    private String following(int page) {
+        if (page+1<action.pages.size()) return action.pages.get(page+1);
+        if (!once && "loop".equals(action.mode)) return action.pages.get(0);
+        return action.pages.get(page);
+    }
+
+    private void request(int page) {
+        wanted.clear();
+        wanted.add(action.pages.get(page));
+        wanted.add(following(page));
+        pages.keySet().retainAll(wanted);
+        for (String name:wanted) {
+            if (pages.containsKey(name) || !loading.add(name)) continue;
+            ensureLoader();
+            int token=generation;
             loader.execute(()->{
-                Bitmap bitmap=null;
+                if (token!=generation) return;
+                Bitmap result=null;
                 BitmapFactory.Options options=new BitmapFactory.Options();
                 options.inPreferredConfig=Bitmap.Config.ARGB_8888;
-                try (InputStream in=assets.open(DIR+name)) {bitmap=BitmapFactory.decodeStream(in,null,options);}
-                catch (IOException | OutOfMemoryError error) {bitmap=null;}
-                if (bitmap==null) failed=true;
-                else pages.put(name,bitmap);
-                loading.remove(name);
-                if (onLoaded!=null) onLoaded.run();
+                try (InputStream in=assets.open(DIR+name)) {result=BitmapFactory.decodeStream(in,null,options);}
+                catch (IOException | OutOfMemoryError ignored) {}
+                Bitmap bitmap=result;
+                main.post(()->{
+                    if (generation!=token) return;
+                    loading.remove(name);
+                    if (!wanted.contains(name)) return;
+                    if (bitmap==null) failed=true;
+                    else pages.put(name,bitmap);
+                    if (onLoaded!=null) onLoaded.run();
+                });
             });
         }
     }
 
-    /** Frees every decoded page (pet hidden, screenshot, panel open). The next play() reloads. */
+    // Decode only the current cell and three original following cells, never the 5120×5400 sheet.
+    private void requestRegions(int current) {
+        Set<String> keep=new HashSet<>();
+        int frames=action.frames.size();
+        for (int offset=0;offset<4;offset++) {
+            int index=current+offset;
+            if (index>=frames) {
+                if (once) break;
+                index%=frames;
+            }
+            keep.add(Integer.toString(index));
+        }
+        if (wanted.equals(keep)) return;
+        wanted.clear();
+        wanted.addAll(keep);
+        pages.keySet().retainAll(keep);
+        String sheet=action.pages.get(0);
+        for (int offset=0;offset<4;offset++) {
+            int index=current+offset;
+            if (index>=frames) {
+                if (once) break;
+                index%=frames;
+            }
+            String key=Integer.toString(index);
+            if (pages.containsKey(key) || !loading.add(key)) continue;
+            SpriteManifest.Frame frame=action.frames.get(index);
+            int token=generation;
+            ensureLoader();
+            loader.execute(()->{
+                if (token!=generation) return;
+                Bitmap result=null;
+                try {
+                    if (!sheet.equals(decoderSheet)) {
+                        closeDecoder();
+                        decoder=BitmapRegionDecoder.newInstance(new File(originalPack,sheet).getPath(),false);
+                        decoderSheet=sheet;
+                    }
+                    if (decoder!=null) {
+                        BitmapFactory.Options options=new BitmapFactory.Options();
+                        options.inPreferredConfig=Bitmap.Config.ARGB_8888;
+                        result=decoder.decodeRegion(new Rect(frame.x,frame.y,frame.x+frame.w,frame.y+frame.h),options);
+                    }
+                } catch (IOException | RuntimeException | OutOfMemoryError ignored) {}
+                Bitmap bitmap=result;
+                main.post(()->{
+                    if (token!=generation) return;
+                    loading.remove(key);
+                    if (!wanted.contains(key)) return;
+                    if (bitmap==null) failed=true;
+                    else pages.put(key,bitmap);
+                    if (onLoaded!=null) onLoaded.run();
+                });
+            });
+        }
+    }
+
+    private void ensureLoader() {
+        if (loader==null) loader=Executors.newSingleThreadExecutor(r->new Thread(r,"poe-pet-atlas"));
+    }
+
+    private void closeDecoder() {
+        if (decoder!=null) decoder.recycle();
+        decoder=null;
+        decoderSheet=null;
+    }
+
+    private void startAudio() {
+        if (audioStarted || !audioEnabled || action.audio==null || !ClaudePetPack.installed(originalPack,action.audio)) return;
+        audioStarted=true;
+        try {
+            MediaPlayer player=new MediaPlayer();
+            audio=player;
+            player.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+            player.setDataSource(new File(originalPack,action.audio).getPath());
+            player.setOnPreparedListener(ready->{if (ready==audio) ready.start();});
+            player.setOnErrorListener((failedPlayer,what,extra)->{if (failedPlayer==audio) stopAudio();return true;});
+            player.setOnCompletionListener(done->{if (done==audio) stopAudio();});
+            player.prepareAsync();
+        } catch (IOException | RuntimeException error) {stopAudio();}
+    }
+
+    void stopAudio() {
+        if (audio!=null) {audio.release();audio=null;}
+    }
+
+    /** Frees decoded pages and invalidates queued work when the pet is hidden. */
     void release() {
+        generation++;
+        stopAudio();
+        if (claude() && loader!=null) loader.execute(this::closeDecoder);
+        wanted.clear();
+        loading.clear();
         pages.clear();
         lastBitmap=null;
-        if (action!=null) finished=false;
+        action=null;
+        finished=false;
     }
 
     void close() {
         release();
-        if (loader!=null) {loader.shutdownNow();loader=null;}
+        if (loader!=null) {loader.shutdown();loader=null;}
     }
 }

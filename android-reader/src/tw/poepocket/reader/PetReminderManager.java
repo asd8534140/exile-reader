@@ -1,6 +1,6 @@
 package tw.poepocket.reader;
 
-import android.app.Activity;
+import android.content.Context;
 import android.app.AlertDialog;
 import android.text.InputFilter;
 import android.text.InputType;
@@ -18,13 +18,17 @@ import java.util.List;
 
 /** Edits the same reminder records that the running desktop pet checks on the main thread. */
 final class PetReminderManager {
-    private final Activity activity;
+    private final Context activity;
+    private final PetOverlayDialogs overlay;
     private final PetSettings settings;
     private final LinearLayout rows;
 
-    PetReminderManager(Activity activity,PetSettings settings) {
+    PetReminderManager(Context activity,PetSettings settings) {this(activity,settings,null);}
+
+    PetReminderManager(Context activity,PetSettings settings,PetOverlayDialogs overlay) {
         this.activity=activity;
         this.settings=settings;
+        this.overlay=overlay;
         rows=column();
     }
 
@@ -38,7 +42,11 @@ final class PetReminderManager {
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(view->edit(null));
             render();
         });
-        dialog.show();
+        show(dialog,false);
+    }
+
+    private void show(AlertDialog dialog,boolean editor) {
+        if (overlay==null) dialog.show(); else overlay.show(dialog,editor,null);
     }
 
     private void render() {
@@ -67,9 +75,9 @@ final class PetReminderManager {
             edit.setOnClickListener(view->edit(reminder.id));
             Button delete=new Button(activity);
             delete.setText("刪除");
-            delete.setOnClickListener(view->new AlertDialog.Builder(activity).setTitle("刪除這組提醒？")
+            delete.setOnClickListener(view->show(new AlertDialog.Builder(activity).setTitle("刪除這組提醒？")
                 .setMessage(reminder.text).setNegativeButton("取消",null)
-                .setPositiveButton("刪除",(dialog,which)->update(reminder.id,old->null)).show());
+                .setPositiveButton("刪除",(dialog,which)->update(reminder.id,old->null)).create(),false));
             actions.addView(edit);
             actions.addView(delete);
             rows.addView(actions);
@@ -81,7 +89,7 @@ final class PetReminderManager {
         int position=index(current,id);
         if (id!=null && position<0) {render();return;}
         if (id==null && current.size()>=PetCompanionRules.MAX_REMINDERS) {
-            new AlertDialog.Builder(activity).setMessage("最多 20 組提醒。").setPositiveButton("確定",null).show();
+            show(new AlertDialog.Builder(activity).setMessage("最多 20 組提醒。").setPositiveButton("確定",null).create(),false);
             return;
         }
         PetReminders.Reminder old=position<0?null:current.get(position);
@@ -132,7 +140,7 @@ final class PetReminderManager {
                 dialog.dismiss();
             } catch (IllegalArgumentException invalid) {text.setError(invalid.getMessage());}
         }));
-        dialog.show();
+        show(dialog,true);
     }
 
     private LinearLayout column() {

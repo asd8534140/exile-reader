@@ -20,7 +20,7 @@ import java.util.List;
 public final class DiagnosticsActivity extends Activity {
     private static final int EXPORT=7;
     private LinearLayout list;
-    private TextView summary;
+    private TextView summary,technical;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -41,17 +41,46 @@ public final class DiagnosticsActivity extends Activity {
         ScrollView scroll=new ScrollView(this);
         list=new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
-        scroll.addView(list);
+        LinearLayout details=new LinearLayout(this);
+        details.setOrientation(LinearLayout.VERTICAL);
+        technical=text("",12,false);
+        technical.setTextIsSelectable(true);
+        details.addView(technical);
+        details.addView(list);
+        scroll.addView(details);
         root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         setContentView(root);
         refresh();
     }
 
     private void refresh() {
+        String recent=Diagnostics.technical();
         Diagnostics.with(this,log->{
             List<DiagnosticLog.Event> events=new ArrayList<>(log.preview());
-            runOnUiThread(()->show(events));
+            String details=buildDetails();
+            runOnUiThread(()->{
+                technical.setText(details+(recent.isEmpty()?"":"\n本次暫存除錯資訊（不列入匯出）\n"+recent));
+                show(events);
+            });
         },()->runOnUiThread(()->summary.setText("無法讀取診斷紀錄。")));
+    }
+
+    private String buildDetails() {
+        StringBuilder details=new StringBuilder();
+        try {
+            android.content.pm.PackageInfo app=getPackageManager().getPackageInfo(getPackageName(),0);
+            details.append("App ").append(app.versionName);
+        } catch (android.content.pm.PackageManager.NameNotFoundException ignored) {}
+        try (java.util.zip.ZipInputStream zip=new java.util.zip.ZipInputStream(getAssets().open("knowledge/gpt-brain.zip"))) {
+            for (java.util.zip.ZipEntry entry;(entry=zip.getNextEntry())!=null;) {
+                if (!entry.getName().equals("manifest.json")) continue;
+                org.json.JSONObject meta=new org.json.JSONObject(new String(BrainPack.readBytes(zip,4096),java.nio.charset.StandardCharsets.UTF_8));
+                details.append("\nGPT 內建知識庫 ").append(meta.getString("version"))
+                    .append("\n原詞庫 SHA-256 ").append(meta.getString("base_content_sha256"));
+                break;
+            }
+        } catch (java.io.IOException | org.json.JSONException ignored) {}
+        return details.toString();
     }
 
     private void show(List<DiagnosticLog.Event> events) {

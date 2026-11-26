@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>桌寵選單</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;background:transparent;color:#fff3e7;font:600 13px system-ui,sans-serif}
+  nav{position:relative;margin:0 0 7px;padding:8px;background:#261b19;border:1px solid #b76c44;border-radius:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  nav::after{content:"";position:absolute;left:clamp(12px,var(--pointer,50%),calc(100% - 12px));bottom:-5px;width:8px;height:8px;background:#261b19;border-right:1px solid #b76c44;border-bottom:1px solid #b76c44;transform:translateX(-50%) rotate(45deg)}
+  html[data-side="below"] nav{margin:7px 0 0}
+  html[data-side="below"] nav::after{top:-5px;bottom:auto;transform:translateX(-50%) rotate(225deg)}
+  html[data-side="left"] nav{margin:0 7px 0 0}
+  html[data-side="right"] nav{margin:0 0 0 7px}
+  html[data-side="left"] nav::after,html[data-side="right"] nav::after{top:clamp(12px,var(--pointer),calc(100% - 12px));bottom:auto;left:auto;right:-5px;transform:translateY(-50%) rotate(-45deg)}
+  html[data-side="right"] nav::after{left:-5px;right:auto;transform:translateY(-50%) rotate(135deg)}
+  a{display:grid;place-items:center;min-width:0;min-height:36px;padding:3px;text-align:center;text-decoration:none;color:inherit;background:#392723;border:1px solid #583a30;border-radius:6px;line-height:1.2;overflow-wrap:anywhere;touch-action:manipulation}
+  a:active,a:focus-visible{background:#673d2b;border-color:#e89d60}
+</style>
+</head>
+<body>
+<nav aria-label="桌寵功能">
+<a href="/reader">查閱器</a>
+<a href="/price">裝備查價</a>
+<a href="/income">刷圖收益</a>
+<a href="/reminders">提醒清單</a>
+<a href="/motions">動作預覽</a>
+<a href="/settings">桌寵設定</a>
+</nav>
+</body>
+</html>

@@ -96,6 +96,11 @@ public final class MainActivity extends Activity {
         captureLaunch.setOnClickListener(view->showCaptureOptions());
         LinearLayout setupRow=new LinearLayout(this);
         setupRow.addView(captureLaunch,new LinearLayout.LayoutParams(0,dp(40),1));
+        Button brain=new Button(this);
+        brain.setAllCaps(false);
+        brain.setText("換腦搜尋");
+        brain.setOnClickListener(view->startActivity(new Intent(this,BrainActivity.class)));
+        setupRow.addView(brain,new LinearLayout.LayoutParams(0,dp(40),1));
         screen.addView(setupRow,new LinearLayout.LayoutParams(-1,-2));
         reader=new ReaderView(this,new ReaderView.InputMode(){
             public void enable(EditText input) {

@@ -19,23 +19,29 @@ final class SpriteManifest {
     }
 
     static final class Action {
-        final String id, mode;
+        final String id, mode, name, category, audio;
         final List<String> pages=new ArrayList<>();
         final List<Frame> frames=new ArrayList<>();
         long totalMs;
-        Action(String id,String mode) {this.id=id;this.mode=mode;}
+        Action(String id,String mode) {this(id,mode,id,"",null);}
+        Action(String id,String mode,String name,String category,String audio) {
+            this.id=id;this.mode=mode;this.name=name;this.category=category;this.audio=audio;
+        }
     }
 
-    final int tile, anchorX, anchorY;
+    final int tile, height, anchorX, anchorY;
+    final String idleId;
     final Map<String,Action> actions=new LinkedHashMap<>();
 
-    private SpriteManifest(int tile,int anchorX,int anchorY) {this.tile=tile;this.anchorX=anchorX;this.anchorY=anchorY;}
+    SpriteManifest(int width,int height,int anchorX,int anchorY,String idleId) {
+        this.tile=width;this.height=height;this.anchorX=anchorX;this.anchorY=anchorY;this.idleId=idleId;
+    }
 
     static SpriteManifest parse(String json) throws JSONException {
         JSONObject root=new JSONObject(json);
         if (root.getInt("schema_version")!=1) throw new JSONException("unsupported schema");
         JSONArray tile=root.getJSONArray("tile_px"), anchor=root.getJSONArray("anchor_px");
-        SpriteManifest out=new SpriteManifest(tile.getInt(0),anchor.getInt(0),anchor.getInt(1));
+        SpriteManifest out=new SpriteManifest(tile.getInt(0),tile.getInt(1),anchor.getInt(0),anchor.getInt(1),"idle");
         JSONObject actions=root.getJSONObject("actions");
         for (java.util.Iterator<String> keys=actions.keys();keys.hasNext();) {
             String id=keys.next();
@@ -54,6 +60,18 @@ final class SpriteManifest {
             if (!action.frames.isEmpty()) out.actions.put(id,action);
         }
         return out;
+    }
+
+    static final long TAP_MS=500;
+
+    /** Play six contiguous original 12 fps frames with their existing atlas coordinates. */
+    static Action tapExcerpt(Action original,int first) {
+        int from=Math.max(0,Math.min(first,original.frames.size()-6));
+        Action tap=new Action(original.id,"once",original.name,original.category,null);
+        tap.pages.addAll(original.pages);
+        tap.frames.addAll(original.frames.subList(from,Math.min(from+6,original.frames.size())));
+        tap.totalMs=TAP_MS;
+        return tap;
     }
 
     static long prefixDuration(Action action,int frames) {

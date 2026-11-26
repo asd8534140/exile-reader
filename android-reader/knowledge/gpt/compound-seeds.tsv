@@ -1,0 +1,16 @@
+# wording (literal, case-folded)	operation	canonical parser terms separated by |	meaning
+火冰雙抗	and_each	火抗|冰抗	同一數值約束各自套用。
+火電雙抗	and_each	火抗|電抗	同一數值約束各自套用。
+冰電雙抗	and_each	冰抗|電抗	同一數值約束各自套用。
+火混雙抗	and_each	火抗|混抗	同一數值約束各自套用。
+冰混雙抗	and_each	冰抗|混抗	同一數值約束各自套用。
+電混雙抗	and_each	電抗|混抗	同一數值約束各自套用。
+每項三元素抗	and_each	火抗|冰抗|電抗	逐項門檻，與元素抗性總和分開。
+三色元素抗	and_each	火抗|冰抗|電抗	只接受明示各自；一般「三抗」仍用原解析。
+生命魔力雙池	and_each	生命|魔力	對兩個最大值分別套用。
+力量敏捷雙屬	and_each	力量|敏捷	對兩個總能力分別套用。
+敏捷智慧雙屬	and_each	敏捷|智慧	對兩個總能力分別套用。
+力量智慧雙屬	and_each	力量|智慧	對兩個總能力分別套用。
+fire and cold dual res	and_each	火抗|冰抗	必須有各自或 each。
+fire and lightning dual res	and_each	火抗|電抗	必須有各自或 each。
+cold and lightning dual res	and_each	冰抗|電抗	必須有各自或 each。

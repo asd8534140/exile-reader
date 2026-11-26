@@ -13,6 +13,14 @@ import java.util.concurrent.Executors;
 final class Diagnostics {
     private static final ExecutorService IO=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"poe-diagnostics");t.setDaemon(true);return t;});
     private static volatile DiagnosticLog log;
+    private static volatile String recentTechnical="";
+
+    // The latest in-memory diagnostics; never included in the CSV or stored on disk.
+    static void technical(String note) {
+        recentTechnical=note.length()>4000?note.substring(0,4000):note;
+    }
+
+    static String technical() {return recentTechnical;}
 
     private Diagnostics() {}
 

@@ -1,0 +1,84 @@
+# kind	alias	candidate	present	resolution
+stat	毒傷%增加	explicit.stat_1290399200	shared-parser-did-not-produce-exact-query	hold-parser-conflict
+stat	global crit multi total	pseudo.pseudo_global_critical_strike_multiplier	shared-parser-did-not-produce-exact-query	hold-parser-conflict
+stat	global crit chance total	pseudo.pseudo_global_critical_strike_chance	shared-parser-did-not-produce-exact-query	hold-parser-conflict
+stat	有幾條空詞綴	pseudo.pseudo_number_of_empty_affix_mods	shared-parser-did-not-produce-exact-query	hold-parser-conflict
+stat	空詞綴格數	pseudo.pseudo_number_of_empty_affix_mods	shared-parser-did-not-produce-exact-query	hold-parser-conflict
+stat	詞綴空位數	pseudo.pseudo_number_of_empty_affix_mods	shared-parser-did-not-produce-exact-query	hold-parser-conflict
+stat	前綴空格數	pseudo.pseudo_number_of_empty_prefix_mods	shared-parser-did-not-produce-exact-query	hold-parser-conflict
+stat	空前綴位置數	pseudo.pseudo_number_of_empty_prefix_mods	shared-parser-did-not-produce-exact-query	hold-parser-conflict
+stat	後綴空格數	pseudo.pseudo_number_of_empty_suffix_mods	shared-parser-did-not-produce-exact-query	hold-parser-conflict
+stat	空後綴位置數	pseudo.pseudo_number_of_empty_suffix_mods	shared-parser-did-not-produce-exact-query	hold-parser-conflict
+stat	生名值	pseudo.pseudo_total_life	shared-parser-did-not-produce-exact-query	hold-parser-conflict
+stat	flask life recovery rate	explicit.stat_51994685	explicit.stat_51994685	existing-same
+stat	flask mana recovery rate	explicit.stat_1412217137	explicit.stat_1412217137	existing-same
+stat	warcry cdr	explicit.stat_4159248054	explicit.stat_4159248054	existing-same
+stat	不受冰緩	explicit.stat_283649372	explicit.stat_937372143	keep-original
+stat	中毒增傷	explicit.stat_1290399200	explicit.stat_1290399200	existing-same
+stat	免冰凍	explicit.stat_876831634	explicit.stat_1514829491|explicit.stat_3612464552|explicit.stat_3869628136|explicit.stat_4194606073|explicit.stat_876831634	keep-original
+stat	免冰緩	explicit.stat_283649372	explicit.stat_2306924373|explicit.stat_283649372|explicit.stat_3483999943|explicit.stat_3510243006|explicit.stat_3869628136|explicit.stat_937372143	keep-original
+stat	免疫冰凍	explicit.stat_876831634	explicit.stat_3612464552|explicit.stat_3869628136|explicit.stat_4194606073|explicit.stat_876831634	keep-original
+stat	免疫冰緩	explicit.stat_283649372	explicit.stat_2306924373|explicit.stat_283649372|explicit.stat_3483999943|explicit.stat_3510243006|explicit.stat_3869628136|explicit.stat_937372143	keep-original
+stat	免疫感電	explicit.stat_491899612	explicit.stat_1473289174|explicit.stat_215346464|explicit.stat_2517037025|explicit.stat_3854439683|explicit.stat_491899612|explicit.stat_589991690	keep-original
+stat	召喚幽魂上限	explicit.stat_125218179	explicit.stat_125218179	existing-same
+stat	固定詞綴個數	pseudo.pseudo_number_of_implicit_mods	pseudo.pseudo_number_of_implicit_mods	existing-same
+stat	固定詞綴條數	pseudo.pseudo_number_of_implicit_mods	pseudo.pseudo_number_of_implicit_mods	existing-same
+stat	承傷物轉火	explicit.stat_1004468512	explicit.stat_3342989455	keep-original
+stat	承受物理轉火	explicit.stat_1004468512	explicit.stat_1004468512	existing-same
+stat	技能魔力保留效率	explicit.stat_4237190083	explicit.stat_4237190083	existing-same
+stat	持續傷害混抗	explicit.stat_2266636761	explicit.stat_2266636761	existing-same
+stat	擊殺機率猛攻	explicit.stat_2453026567	explicit.stat_3563824294	keep-original
+stat	救贖者底子	pseudo.pseudo_has_redeemer_influence	pseudo.pseudo_has_redeemer_influence	existing-same
+stat	殭屍數量上限	explicit.stat_966747987	explicit.stat_966747987	existing-same
+stat	法術爆傷	explicit.stat_274716455	explicit.stat_274716455|explicit.stat_2828710986	keep-original
+stat	物理dot倍率	explicit.stat_1314617696	explicit.stat_1314617696	existing-same
+stat	能量護盾恢復率	explicit.stat_988575597	explicit.stat_988575597	existing-same
+stat	骷髏數量上限	explicit.stat_1225383362	explicit.stat_1225383362	existing-same
+stat	魔像數量上限	explicit.stat_2821079699	explicit.stat_2821079699	existing-same
+base	大星團珠寶	Large Cluster Jewel	Cluster Jewel	hold-parser-category
+base	大星团珠宝	Large Cluster Jewel	Cluster Jewel	hold-parser-category
+base	large cluster base	Large Cluster Jewel	Cluster Jewel	hold-parser-category
+base	中星團珠寶	Medium Cluster Jewel	Cluster Jewel	hold-parser-category
+base	中星团珠宝	Medium Cluster Jewel	Cluster Jewel	hold-parser-category
+base	medium cluster base	Medium Cluster Jewel	Cluster Jewel	hold-parser-category
+base	小星團珠寶	Small Cluster Jewel	Cluster Jewel	hold-parser-category
+base	小星团珠宝	Small Cluster Jewel	Cluster Jewel	hold-parser-category
+base	small cluster base	Small Cluster Jewel	Cluster Jewel	hold-parser-category
+build	archmage	Archmage	explicit.indexable_support_122|explicit.stat_4089743927|1|120|explicit.stat_4089743927|2|120|explicit.stat_4089743927|3|120	keep-original
+build	cast on crit	Cast on Critical Strike	explicit.indexable_support_113	keep-original
+build	COC	Cast on Critical Strike	explicit.indexable_support_113	keep-original
+build	corrupting fever	Corrupting Fever	Corrupting Fever	existing-same
+build	CWDT	Cast when Damage Taken	explicit.indexable_support_112|explicit.stat_4089743927|2|110|explicit.stat_4089743927|4|110	keep-original
+build	detonate dead	Detonate Dead	Detonate Dead|explicit.indexable_skill_17	keep-original
+build	explosive arrow	Explosive Arrow	Explosive Arrow	existing-same
+build	flicker strike	Flicker Strike	Flicker Strike	existing-same
+build	forbidden rite	Forbidden Rite	Forbidden Rite	existing-same
+craft-context	item level	Item level	Item Level	keep-original
+build	lightning arrow	Lightning Arrow	Lightning Arrow	existing-same
+build	lightning strike	Lightning Strike	Lightning Strike	existing-same
+craft-context	prefixes cannot be changed	Lock prefixes	explicit.stat_2879723104	keep-original
+build	rf	Righteous Fire	explicit.stat_1190333629|42264|explicit.stat_2460506030|42264	keep-original
+build	shockwave totem	Shockwave Totem	Shockwave Totem	existing-same
+build	siege ballista	Siege Ballista	Siege Ballista	existing-same
+craft-context	suffixes cannot be changed	Lock suffixes	explicit.stat_3464137628	keep-original
+build	tornado shot	Tornado Shot	Tornado Shot	existing-same
+build	toxic rain	Toxic Rain	Toxic Rain|explicit.stat_767464019	keep-original
+build	受傷施放	Cast when Damage Taken	explicit.indexable_support_112|explicit.stat_4089743927|4|110	keep-original
+build	受伤施放	Cast when Damage Taken	explicit.indexable_support_112|explicit.stat_4089743927|4|110	keep-original
+craft-context	揭露詞綴	Unveil	explicit.stat_586037801	keep-original
+craft-context	揭露詞缀	Unveil	explicit.stat_586037801	keep-original
+build	毒雨	Toxic Rain	Toxic Rain	existing-same
+build	瓦爾閃電打擊	Lightning Strike	Vaal Lightning Strike	keep-original
+build	禁忌儀式	Forbidden Rite	Forbidden Rite	existing-same
+craft-context	装备品质	Quality	explicit.stat_2016708976	keep-original
+craft-context	裝備品質	Quality	explicit.stat_2016708976	keep-original
+build	閃電打擊	Lightning Strike	Lightning Strike	existing-same
+build	闪电打击	Lightning Strike	Lightning Strike	existing-same
+build	震波图腾	Shockwave Totem	Shockwave Totem	existing-same
+build	震波圖騰	Shockwave Totem	Shockwave Totem|explicit.indexable_skill_73	keep-original
+build	龍捲射擊	Tornado Shot	Tornado Shot	existing-same
+compound	火冰雙抗	火抗|冰抗	explicit.stat_2915988346	guarded-each
+compound	火電雙抗	火抗|電抗	explicit.stat_3441501978	guarded-each
+compound	冰電雙抗	冰抗|電抗	explicit.stat_4277795662	guarded-each
+compound	火混雙抗	火抗|混抗	explicit.stat_378817135	guarded-each
+compound	冰混雙抗	冰抗|混抗	explicit.stat_3393628375	guarded-each

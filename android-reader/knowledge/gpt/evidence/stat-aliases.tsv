@@ -1,0 +1,350 @@
+# alias	id	result
+always count as max endurance charges	explicit.stat_1090017486	pass
+always count as max frenzy charges	explicit.stat_2046300872	pass
+always count as max power charges	explicit.stat_800091665	pass
+bench crafts count	pseudo.pseudo_number_of_crafted_mods	pass
+bleed dot multiplier	explicit.stat_1423749435	pass
+bleed multi	explicit.stat_1423749435	pass
+chaos dot multi	explicit.stat_4055307827	pass
+chaos dot multiplier	explicit.stat_4055307827	pass
+chaos res against dot	explicit.stat_2266636761	pass
+chaos resistence	pseudo.pseudo_total_chaos_resistance	pass
+chaos ress	pseudo.pseudo_total_chaos_resistance	pass
+chill and freeze immune while moving	explicit.stat_628032624	pass
+chill immune	explicit.stat_283649372	pass
+chill immunity	explicit.stat_283649372	pass
+cold dot multi	explicit.stat_1950806024	pass
+cold dot multiplier	explicit.stat_1950806024	pass
+cold exposure proc on hit	explicit.stat_2630708439	pass
+cold resistence	pseudo.pseudo_total_cold_resistance	pass
+cold resitance	pseudo.pseudo_total_cold_resistance	pass
+crit multi for spells	explicit.stat_274716455	pass
+crusader influenced base	pseudo.pseudo_has_crusader_influence	pass
+damage over time multi	explicit.stat_3988349707	pass
+defence base percentile	pseudo.pseudo_base_defence_percentile	pass
+determination mana reservation efficiency	explicit.stat_325889252	pass
+discipline mana reservation efficiency	explicit.stat_2081344089	pass
+dot multiplier	explicit.stat_3988349707	pass
+elder influenced base	pseudo.pseudo_has_elder_influence	pass
+elusive on crit chance	explicit.stat_2896192589	pass
+empty affix count	pseudo.pseudo_number_of_empty_affix_mods	pass
+endurance charge cap	explicit.stat_1515657623	pass
+endurance on kill chance	explicit.stat_1054322244	pass
+endurance when hit chance	explicit.stat_1514657588	pass
+es recovery rate	explicit.stat_988575597	pass
+fire degen multi	explicit.stat_3382807662	pass
+fire dot multi	explicit.stat_3382807662	pass
+fire dot multiplier	explicit.stat_3382807662	pass
+fire exposure proc on hit	explicit.stat_3602667353	pass
+fire resistence	pseudo.pseudo_total_fire_resistance	pass
+fire resitance	pseudo.pseudo_total_fire_resistance	pass
+flat channeling mana cost	explicit.stat_2421446548	pass
+flat channelling mana cost	explicit.stat_2421446548	pass
+flat crit chance	explicit.stat_1909401378	pass
+flat life regeneration	pseudo.pseudo_total_life_regen	pass
+flat life regen per second	pseudo.pseudo_total_life_regen	pass
+fortification cap	explicit.stat_2094299742	pass
+fracture count	pseudo.pseudo_number_of_fractured_mods	pass
+fractured affix count	pseudo.pseudo_number_of_fractured_mods	pass
+free prefix count	pseudo.pseudo_number_of_empty_prefix_mods	pass
+free suffix count	pseudo.pseudo_number_of_empty_suffix_mods	pass
+freeze immune	explicit.stat_876831634	pass
+freeze immunity	explicit.stat_876831634	pass
+frenzy charge cap	explicit.stat_4078695	pass
+frenzy on kill chance	explicit.stat_1826802197	pass
+gain frenzy charge on hit chance	explicit.stat_2323242761	pass
+gain power charge on hit chance	explicit.stat_1453197917	pass
+generic dot multi	explicit.stat_3988349707	pass
+generic life res efficiency	explicit.stat_635485889	pass
+generic mana res efficiency	explicit.stat_4237190083	pass
+golem count cap	explicit.stat_2821079699	pass
+herald mana reservation efficiency	explicit.stat_3078295401	pass
+holy relic count cap	explicit.stat_2056575682	pass
+hunter influenced base	pseudo.pseudo_has_hunter_influence	pass
+ignite dot multi from crits	explicit.stat_3867887711	pass
+implicit mod count	pseudo.pseudo_number_of_implicit_mods	pass
+increased poison damage	explicit.stat_1290399200	pass
+influence count	pseudo.pseudo_has_influence_count	pass
+life recovery rate with vitality	explicit.stat_2690790844	pass
+lightning exposure proc on hit	explicit.stat_4265906483	pass
+lightning resistence	pseudo.pseudo_total_lightning_resistance	pass
+lightning resitance	pseudo.pseudo_total_lightning_resistance	pass
+maximun life	pseudo.pseudo_total_life	pass
+maximun life total	pseudo.pseudo_total_life	pass
+maximun mana	pseudo.pseudo_total_mana	pass
+mine mana reservation efficiency	explicit.stat_2265342288	pass
+minimum endurance charge floor	explicit.stat_3706959521	pass
+minimum frenzy charge floor	explicit.stat_658456881	pass
+minimum power charge floor	explicit.stat_1999711879	pass
+minumum endurance charges	explicit.stat_3706959521	pass
+minumum frenzy charges	explicit.stat_658456881	pass
+minumum power charges	explicit.stat_1999711879	pass
+movement skill cdr	explicit.stat_1124980805	pass
+on kill onslaught chance	explicit.stat_2453026567	pass
+open prefixes count	pseudo.pseudo_number_of_empty_prefix_mods	pass
+open suffixes count	pseudo.pseudo_number_of_empty_suffix_mods	pass
+phasing on kill chance	explicit.stat_2918708827	pass
+phys dot multi	explicit.stat_1314617696	pass
+phys dot multiplier	explicit.stat_1314617696	pass
+physical explode on kill	explicit.stat_1220361974	pass
+physical taken as fire	explicit.stat_1004468512	pass
+phys taken as fire	explicit.stat_1004468512	pass
+power charge cap	explicit.stat_227523295	pass
+power on kill chance	explicit.stat_2483795307	pass
+rage cap	explicit.stat_1181501418	pass
+redeemer influenced base	pseudo.pseudo_has_redeemer_influence	pass
+shaper influenced base	pseudo.pseudo_has_shaper_influence	pass
+shock and ignite immune while moving	explicit.stat_3592330380	pass
+shock immune	explicit.stat_491899612	pass
+shock immunity	explicit.stat_491899612	pass
+skeleton count cap	explicit.stat_1225383362	pass
+skill mana reservation efficiency	explicit.stat_4237190083	pass
+spectre count cap	explicit.stat_125218179	pass
+spell crit multi	explicit.stat_274716455	pass
+spell supp chance	explicit.stat_3680664274	pass
+spell suppression chance	explicit.stat_3680664274	pass
+spell supression chance	explicit.stat_3680664274	pass
+srs count cap	explicit.stat_3143579606	pass
+suppression %	explicit.stat_3680664274	pass
+tailwind if crit recently	explicit.stat_1085545682	pass
+totem count cap	explicit.stat_429867172	pass
+trap throwing cdr	explicit.stat_3417757416	pass
+travel skill cdr	explicit.stat_2308278768	pass
+warlord influenced base	pseudo.pseudo_has_warlord_influence	pass
+zombie count cap	explicit.stat_966747987	pass
+不會感電	explicit.stat_491899612	pass
+不會結冰	explicit.stat_876831634	pass
+不會被冰凍	explicit.stat_876831634	pass
+中毒傷害提高	explicit.stat_1290399200	pass
+傷害持續加成	explicit.stat_3988349707	pass
+免被凍住	explicit.stat_876831634	pass
+免被感電	explicit.stat_491899612	pass
+全域暴傷合計	pseudo.pseudo_global_critical_strike_multiplier	pass
+全域暴擊傷害倍率	pseudo.pseudo_global_critical_strike_multiplier	pass
+全域暴擊機率合計	pseudo.pseudo_global_critical_strike_chance	pass
+全域爆傷倍率	pseudo.pseudo_global_critical_strike_multiplier	pass
+全域爆率合計	pseudo.pseudo_global_critical_strike_chance	pass
+全技能生命保留效率	explicit.stat_635485889	pass
+全技能魔力保留效率	explicit.stat_4237190083	pass
+冰冷dot倍率	explicit.stat_1950806024	pass
+冰冷坑性	pseudo.pseudo_total_cold_resistance	pass
+冰冷持傷加成	explicit.stat_1950806024	pass
+冰冷持續倍率	explicit.stat_1950806024	pass
+冰冷持續加成	explicit.stat_1950806024	pass
+冰持續倍率	explicit.stat_1950806024	pass
+冰持續傷害倍率	explicit.stat_1950806024	pass
+勢力詞綴來源數	pseudo.pseudo_has_influence_count	pass
+受到活力時的生命回復率	explicit.stat_2690790844	pass
+受到物傷轉火	explicit.stat_1004468512	pass
+受擊回紅球機率	explicit.stat_1514657588	pass
+可用前綴格數	pseudo.pseudo_number_of_empty_prefix_mods	pass
+可用後綴格數	pseudo.pseudo_number_of_empty_suffix_mods	pass
+可用詞綴格數	pseudo.pseudo_number_of_empty_affix_mods	pass
+命中冰曝曬機率	explicit.stat_2630708439	pass
+命中冰曝機率	explicit.stat_2630708439	pass
+命中拿暴擊球機率	explicit.stat_1453197917	pass
+命中拿狂怒球機率	explicit.stat_2323242761	pass
+命中火曝曬機率	explicit.stat_3602667353	pass
+命中火曝機率	explicit.stat_3602667353	pass
+命中閃電曝曬機率	explicit.stat_4265906483	pass
+命中電曝機率	explicit.stat_4265906483	pass
+固定生命每秒再生	pseudo.pseudo_total_life_regen	pass
+圖騰數量上限	explicit.stat_429867172	pass
+地雷技能魔力保留效率	explicit.stat_2265342288	pass
+地雷魔力保留效用	explicit.stat_2265342288	pass
+基底防禦百分位	pseudo.pseudo_base_defence_percentile	pass
+基礎暴擊率增加點數	explicit.stat_1909401378	pass
+堅定光環保留效用	explicit.stat_325889252	pass
+堅定光環魔力保留效率	explicit.stat_325889252	pass
+塑界者底子	pseudo.pseudo_has_shaper_influence	pass
+塑者底材	pseudo.pseudo_has_shaper_influence	pass
+增加毒傷	explicit.stat_1290399200	pass
+壓抑法術傷害機率	explicit.stat_3680664274	pass
+尊師底子	pseudo.pseudo_has_elder_influence	pass
+尊師底材	pseudo.pseudo_has_elder_influence	pass
+對持續傷害的混抗	explicit.stat_2266636761	pass
+工作台工藝條數	pseudo.pseudo_number_of_crafted_mods	pass
+工作台詞綴數量	pseudo.pseudo_number_of_crafted_mods	pass
+工藝詞綴條數	pseudo.pseudo_number_of_crafted_mods	pass
+幽魂數量上限	explicit.stat_125218179	pass
+幽魂最大隻數	explicit.stat_125218179	pass
+底子防禦百分位	pseudo.pseudo_base_defence_percentile	pass
+底材防禦百分位	pseudo.pseudo_base_defence_percentile	pass
+引導技能魔力消耗固定值	explicit.stat_2421446548	pass
+引導技能魔耗固定值	explicit.stat_2421446548	pass
+影響勢力種類數	pseudo.pseudo_has_influence_count	pass
+怒氣層數上限	explicit.stat_1181501418	pass
+憤怒狂靈最大隻數	explicit.stat_3143579606	pass
+戰吼冷卻回復率	explicit.stat_4159248054	pass
+戰吼冷卻恢復速度	explicit.stat_4159248054	pass
+打中機率給綠球	explicit.stat_2323242761	pass
+打中機率給藍球	explicit.stat_1453197917	pass
+打死機率給紅球	explicit.stat_1054322244	pass
+打死機率給綠球	explicit.stat_1826802197	pass
+打死機率給藍球	explicit.stat_2483795307	pass
+承受物傷轉火傷	explicit.stat_1004468512	pass
+抑制法術傷害率	explicit.stat_3680664274	pass
+投擲陷阱冷卻回復率	explicit.stat_3417757416	pass
+投陷阱冷卻回復速度	explicit.stat_3417757416	pass
+持續傷害倍數	explicit.stat_3988349707	pass
+持續傷害加成倍率	explicit.stat_3988349707	pass
+挨打機率給紅球	explicit.stat_1514657588	pass
+捷光環保留效用	explicit.stat_3078295401	pass
+捷技能魔力保留效率	explicit.stat_3078295401	pass
+擊中冰曝機率	explicit.stat_2630708439	pass
+擊中機率綠球	explicit.stat_2323242761	pass
+擊中機率藍球	explicit.stat_1453197917	pass
+擊中火曝機率	explicit.stat_3602667353	pass
+擊中電曝機率	explicit.stat_4265906483	pass
+擊殺機率給暴擊球	explicit.stat_2483795307	pass
+擊殺機率給狂怒球	explicit.stat_1826802197	pass
+擊殺機率給耐力球	explicit.stat_1054322244	pass
+擊殺機率迷蹤	explicit.stat_2918708827	pass
+擊殺物爆	explicit.stat_1220361974	pass
+擊殺物理屍爆	explicit.stat_1220361974	pass
+救贖者底材	pseudo.pseudo_has_redeemer_influence	pass
+旅行技冷卻回復速度	explicit.stat_2308278768	pass
+旅行技能冷卻恢復率	explicit.stat_2308278768	pass
+暴擊時拿靈巧機率	explicit.stat_2896192589	pass
+暴擊率直接加點	explicit.stat_1909401378	pass
+暴擊球固定最低數	explicit.stat_1999711879	pass
+暴擊球最大上限	explicit.stat_227523295	pass
+暴擊球最少保有數	explicit.stat_1999711879	pass
+暴擊觸發靈巧機率	explicit.stat_2896192589	pass
+暴擊造成點燃的持傷加成	explicit.stat_3867887711	pass
+暴擊點燃持續倍率	explicit.stat_3867887711	pass
+最低暴擊囚	explicit.stat_1999711879	pass
+最大暴球	explicit.stat_227523295	pass
+最大模力	pseudo.pseudo_total_mana	pass
+最大狂球	explicit.stat_4078695	pass
+最大生名	pseudo.pseudo_total_life	pass
+最大紅色耐力球	explicit.stat_1515657623	pass
+最大綠色狂怒球	explicit.stat_4078695	pass
+最大耐球	explicit.stat_1515657623	pass
+最大藍良	pseudo.pseudo_total_mana	pass
+最大藍色暴擊球	explicit.stat_227523295	pass
+最大護體層數	explicit.stat_2094299742	pass
+最小爆擊囚	explicit.stat_1999711879	pass
+最小狂努球	explicit.stat_658456881	pass
+最小耐立球	explicit.stat_3706959521	pass
+最少狂努球	explicit.stat_658456881	pass
+最少耐立球	explicit.stat_3706959521	pass
+殭屍上限數	explicit.stat_966747987	pass
+殭屍最大隻數	explicit.stat_966747987	pass
+殺怪取得猛攻機率	explicit.stat_2453026567	pass
+殺怪機率紅球	explicit.stat_1054322244	pass
+殺怪機率綠球	explicit.stat_1826802197	pass
+殺怪機率藍球	explicit.stat_2483795307	pass
+殺敵物理爆炸	explicit.stat_1220361974	pass
+殺敵給迷蹤機率	explicit.stat_2918708827	pass
+每秒生命秒回	pseudo.pseudo_total_life_regen	pass
+法術傷害壓抑率	explicit.stat_3680664274	pass
+法術傷害抑至機率	explicit.stat_3680664274	pass
+法術傷害暴擊倍率	explicit.stat_274716455	pass
+法術壓仰率	explicit.stat_3680664274	pass
+法術壓制几率	explicit.stat_3680664274	pass
+法術壓制機率	explicit.stat_3680664274	pass
+法術壓制率	explicit.stat_3680664274	pass
+法術壓抑率	explicit.stat_3680664274	pass
+法術抑制率	explicit.stat_3680664274	pass
+法術暴傷倍率	explicit.stat_274716455	pass
+活力光環影響時生命恢復率	explicit.stat_2690790844	pass
+流血持傷倍率	explicit.stat_1423749435	pass
+流血持傷加成	explicit.stat_1423749435	pass
+流血持續倍率	explicit.stat_1423749435	pass
+混抗僅限持續傷害	explicit.stat_2266636761	pass
+混沌dot倍率	explicit.stat_4055307827	pass
+混沌坑性	pseudo.pseudo_total_chaos_resistance	pass
+混沌抗姓	pseudo.pseudo_total_chaos_resistance	pass
+混沌持傷倍率	explicit.stat_4055307827	pass
+混沌持傷加成	explicit.stat_4055307827	pass
+混沌持續倍率	explicit.stat_4055307827	pass
+混沌持續傷害倍率	explicit.stat_4055307827	pass
+火持續倍率	explicit.stat_3382807662	pass
+火持續傷害倍率	explicit.stat_3382807662	pass
+火焰dot倍率	explicit.stat_3382807662	pass
+火焰坑性	pseudo.pseudo_total_fire_resistance	pass
+火焰持傷加成	explicit.stat_3382807662	pass
+火焰持續倍率	explicit.stat_3382807662	pass
+火焰持續加成	explicit.stat_3382807662	pass
+火靈數量上限	explicit.stat_3143579606	pass
+物理承傷轉火	explicit.stat_1004468512	pass
+物理持傷加成	explicit.stat_1314617696	pass
+物理持續倍率	explicit.stat_1314617696	pass
+物理持續傷害倍率	explicit.stat_1314617696	pass
+狂怒球固定最低數	explicit.stat_658456881	pass
+狂怒球最大上限	explicit.stat_4078695	pass
+狂怒球最少保有數	explicit.stat_658456881	pass
+狩獵者底子	pseudo.pseudo_has_hunter_influence	pass
+狩獵者底材	pseudo.pseudo_has_hunter_influence	pass
+生名上限	pseudo.pseudo_total_life	pass
+生命保留效率提高	explicit.stat_635485889	pass
+生命每秒回復點數	pseudo.pseudo_total_life_regen	pass
+生命藥劑恢復率	explicit.stat_51994685	pass
+生命藥水回復速率	explicit.stat_51994685	pass
+盛怒上限層數	explicit.stat_1181501418	pass
+盛怒最大層數	explicit.stat_1181501418	pass
+督軍底子	pseudo.pseudo_has_warlord_influence	pass
+破碎詞綴數量	pseudo.pseudo_number_of_fractured_mods	pass
+破裂條數	pseudo.pseudo_number_of_fractured_mods	pass
+破裂詞綴條數	pseudo.pseudo_number_of_fractured_mods	pass
+秒回固定生命	pseudo.pseudo_total_life_regen	pass
+移動中免冰緩冰凍	explicit.stat_628032624	pass
+移動中免感電點燃	explicit.stat_3592330380	pass
+移動技冷卻回復速度	explicit.stat_1124980805	pass
+移動技能冷卻恢復率	explicit.stat_1124980805	pass
+算作滿暴擊球	explicit.stat_800091665	pass
+算作滿狂怒球	explicit.stat_2046300872	pass
+算作滿耐力球	explicit.stat_1090017486	pass
+紀律光環保留效用	explicit.stat_2081344089	pass
+紀律光環魔力保留效率	explicit.stat_2081344089	pass
+紅球保底	explicit.stat_3706959521	pass
+紅球保底數	explicit.stat_3706959521	pass
+紅球容量	explicit.stat_1515657623	pass
+絕對暴擊率	explicit.stat_1909401378	pass
+綠球保底	explicit.stat_658456881	pass
+綠球保底數	explicit.stat_658456881	pass
+綠球容量	explicit.stat_4078695	pass
+總全域暴傷	pseudo.pseudo_global_critical_strike_multiplier	pass
+總全域暴率	pseudo.pseudo_global_critical_strike_chance	pass
+總召喚圖騰上限	explicit.stat_429867172	pass
+總督軍底材	pseudo.pseudo_has_warlord_influence	pass
+耐力球固定最低數	explicit.stat_3706959521	pass
+耐力球最大上限	explicit.stat_1515657623	pass
+耐力球最少保有數	explicit.stat_3706959521	pass
+聖戰軍王底子	pseudo.pseudo_has_crusader_influence	pass
+聖戰軍王底材	pseudo.pseudo_has_crusader_influence	pass
+聖物數量上限	explicit.stat_2056575682	pass
+聖物最大隻數	explicit.stat_2056575682	pass
+能盾回復速率	explicit.stat_988575597	pass
+藍球保底	explicit.stat_1999711879	pass
+藍球保底數	explicit.stat_1999711879	pass
+藍球容量	explicit.stat_227523295	pass
+藥水回生命速率	explicit.stat_51994685	pass
+藥水回魔速率	explicit.stat_1412217137	pass
+被打機率紅球	explicit.stat_1514657588	pass
+視同滿紅球	explicit.stat_1090017486	pass
+視同滿綠球	explicit.stat_2046300872	pass
+視同滿藍球	explicit.stat_800091665	pass
+視為滿紅球	explicit.stat_1090017486	pass
+視為滿綠球	explicit.stat_2046300872	pass
+視為滿藍球	explicit.stat_800091665	pass
+護盾回復速率	explicit.stat_988575597	pass
+護體上限層數	explicit.stat_2094299742	pass
+護體層數上限	explicit.stat_2094299742	pass
+跑動時免冰緩冰凍	explicit.stat_628032624	pass
+跑動時免感電點燃	explicit.stat_3592330380	pass
+近期暴擊時順風	explicit.stat_1085545682	pass
+近期暴擊獲得尾流	explicit.stat_1085545682	pass
+通用持續傷害倍率	explicit.stat_3988349707	pass
+通用生命保留效用	explicit.stat_635485889	pass
+通用魔力保留效用	explicit.stat_4237190083	pass
+閃電坑性	pseudo.pseudo_total_lightning_resistance	pass
+雙勢力計數	pseudo.pseudo_has_influence_count	pass
+骷髏上限數	explicit.stat_1225383362	pass
+骷髏最大隻數	explicit.stat_1225383362	pass
+魔像最大隻數	explicit.stat_2821079699	pass
+魔力保留效率提高	explicit.stat_4237190083	pass
+魔力藥劑恢復率	explicit.stat_1412217137	pass
+魔力藥水回復速率	explicit.stat_1412217137	pass
+魔立上限	pseudo.pseudo_total_mana	pass

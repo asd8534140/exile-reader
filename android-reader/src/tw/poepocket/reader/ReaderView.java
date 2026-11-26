@@ -2075,14 +2075,12 @@ final class ReaderView extends LinearLayout {
         }
         addRow(content,label(identity,14,INK,false));
         if (item.suggestedIdentity) addRow(content,label("依底材、名牌或詞綴找到傳奇候選，請核對。",13,MUTED,false));
-        TextView metrics=label(item.diagnostics,12,MUTED,false);
-        addRow(content,metrics);
         if (!item.category.isEmpty()||!item.colorHint.isEmpty())
             addRow(content,label("辨識線索 "+item.category+" "+(item.colorHint.equals("unique")?"橘色名牌":item.colorHint.equals("rare")?"黃色名牌":""),12,MUTED,false));
         if (!item.candidates.isEmpty() && (item.suggestedIdentity||item.nameRef.isEmpty())) {
             addRow(content,label("傳奇候選（前 12 項，共 "+item.candidates.size()+" 項）",14,GOLD,false));
             for (ItemEvidence.Candidate candidate:item.candidates.subList(0,Math.min(12,item.candidates.size()))) {
-                addRow(content,action(candidate.name+" · "+candidate.base+" · "+candidate.score+" 分",
+                addRow(content,action(candidate.name+" · "+candidate.base,
                     ()->{ItemEvidence.choose(item,candidate);showRecognized(item);}));
             }
         }
@@ -2093,7 +2091,7 @@ final class ReaderView extends LinearLayout {
         raw.setVisibility(GONE);
         addRow(content,action("原始 OCR 文字",()->raw.setVisibility(raw.getVisibility()==GONE?VISIBLE:GONE)));
         addRow(content,raw);
-        metrics.setText(item.diagnostics+(timing.isEmpty()?"":"\n"+timing)
+        Diagnostics.technical("裝備辨識\n"+item.diagnostics+(timing.isEmpty()?"":"\n"+timing)
             +" · 結果建構 "+(android.os.SystemClock.elapsedRealtime()-renderStart)+" ms");
     }
 
@@ -2451,7 +2449,8 @@ final class ReaderView extends LinearLayout {
         } else addRow(content,label("裝備查價",18,INK,true));
         if (itemEntry!=null && appraisal==null) {
             String time=new java.text.SimpleDateFormat("HH:mm:ss",java.util.Locale.ROOT).format(new java.util.Date(itemEntry.at));
-            addRow(content,label("來源："+itemEntry.origin+" · "+time+" · "+itemEntry.text.length()+" 字"
+            String origin=itemEntry.origin.startsWith("AI 看圖")?"AI 看圖":itemEntry.origin;
+            addRow(content,label("來源："+origin+" · "+time+" · "+itemEntry.text.length()+" 字"
                 +(itemEntry.complete?"":"\n⚠ 文字可能不完整"),12,itemEntry.complete?MUTED:GOLD,false));
         }
         if (appraisal==null) itemTextOptions();
@@ -2473,11 +2472,11 @@ final class ReaderView extends LinearLayout {
                     diagnostics+=lines;
                 }
             }
-            debug.addView(label(diagnostics,12,MUTED,false));
+            Diagnostics.technical("裝備查價\n"+diagnostics);
             TextView raw=label(itemEntry.text,12,MUTED,false);
             raw.setTextIsSelectable(true);
             debug.addView(raw);
-            addRow(content,action("原始物品文字與除錯",()->debug.setVisibility(debug.getVisibility()==GONE?VISIBLE:GONE)));
+            addRow(content,action("查看原始物品文字",()->debug.setVisibility(debug.getVisibility()==GONE?VISIBLE:GONE)));
             addRow(content,debug);
         }
     }

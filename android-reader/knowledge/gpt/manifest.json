@@ -1,0 +1,77 @@
+{
+  "format": 1,
+  "version": "gpt-2026.11.26.1",
+  "baseline_commit": "ff69740a98a7aedf579a598deac757500a41e958",
+  "inputs": {
+    "baseline": {
+      "git_blob": "38a4384ce0c35cf56dacc35b2d19a75ceaab7536",
+      "content_sha256": "5a7212d492fc46ceb3ef8956118cfcda9af9242cb0eb74594f7bcba30c875c9e"
+    },
+    "catalog": {
+      "git_blob": "277f03ef327f25060bb48283da60c7a5b7b011b9",
+      "content_sha256": "4cb4074478c9e0d549ed25ad55088284b438bdd0f2a7494374f1c520034af8e1"
+    },
+    "aliases": {
+      "git_blob": "5bf107aa62e06aca5835d6d66446ca17f1bc73ef",
+      "content_sha256": "d47f2679abf3ebe968b2e0fe7a4797baccafe3d2a396663d5ff58c9fb6f30f9e"
+    },
+    "items_tw": {
+      "git_blob": "48ae598e56e45df4a0ba37cecd08c86d04a6ee4e",
+      "content_sha256": "60e1ba1c6eff3dddba7e74973cad6ab7e806f44d1a250b63b0afb883880b6009"
+    },
+    "items_en": {
+      "git_blob": "4396b3bdcbbbc7038a67fa8639e3d127b5bb5507",
+      "content_sha256": "99123838b55a3a021c7bc96f944f993cc3225f938c4f7a40b8f6e421a5efb282"
+    },
+    "stats_tw": {
+      "git_blob": "27b2cd21de6a4f0ce533be2e9a641acaf3b059e2",
+      "content_sha256": "3fc31916eb90a5d660a5bfd6c03308fa600672c3841f292096180e9ff71c292a"
+    },
+    "stats_en": {
+      "git_blob": "535e26154fe008107682279cb21ddea3b74e1e14",
+      "content_sha256": "a5a4ba8eee6f408c8d5511a9c08ad0390811eafaba52674d0480168602f89d16"
+    },
+    "core": {
+      "git_blob": "a2220525d1709c43c304d46f7e8e0b6afc5f511b",
+      "content_sha256": "74d75a1f38894e75c7c94a43bfd76b44e3bce6c1391cac4e8353298ff6510a45"
+    }
+  },
+  "original_alias_rows": 111053,
+  "aliases_added": {
+    "buff": 23,
+    "charge": 70,
+    "craft": 43,
+    "damage": 66,
+    "defence": 40,
+    "mana": 25,
+    "recovery": 18,
+    "speed": 11,
+    "summon": 20,
+    "typo": 33
+  },
+  "terms_added": {
+    "base": 114,
+    "build": 117,
+    "compound": 15,
+    "craft-context": 72,
+    "item": 47,
+    "unique": 243
+  },
+  "stat_targets_referenced": 88,
+  "retained_catalog_rows": 7056,
+  "retained_item_alias_rows": 4708,
+  "retained_trade_items_tw": 5656,
+  "retained_unique_reference_names_tw": 1467,
+  "collision_audit": {
+    "existing-same": 31,
+    "guarded-each": 5,
+    "hold-parser-category": 9,
+    "hold-parser-conflict": 11,
+    "keep-original": 27
+  },
+  "delta_sha256": {
+    "stat-delta.tsv": "b6090cf9a7b4bca9bb9adcc2e62a959a6adba823655eb351150f3e3ddcb445a1",
+    "term-delta.tsv": "ea6aef21ed4fed3250bf06e8a38ce7830bb242663228c7fa7965a020d29c83db",
+    "conflicts.tsv": "1280d65a05c21327cb1123ccfa2c04f5b8b69ec868c1669a689f769cbf18e9d6"
+  }
+}
