@@ -31,7 +31,9 @@ public final class BuildShoppingCheck {
         check("tw".equals(plan.realm) && plan.conditions.stream().anyMatch(c->c.id.endsWith("empty_suffix_mods") && c.min==1),"same realm and open suffix");
         check(shop.match("international budget RF helmet").options.get(0).plan.realm.equals("intl"),"international English");
         check(shop.match("正火頭 10C 以下").question.contains("10c"),"budget number stays visible for clarification");
-        check(shop.match("我要買召喚頭")==null && shop.match("正火盾")==null,"other builds and slots fall through");
+        check(shop.match("我要買召喚頭")==null,"other builds fall through");
+        BuildShopping.Match shield=shop.match("正火盾");   // round-001: a non-helmet slot is explained, never searched as a plain item
+        check(shield!=null && shield.options.isEmpty() && !shield.question.isEmpty(),"other slots get an explanation, no preset");
         System.out.println("BuildShoppingCheck OK");
     }
 }
