@@ -118,6 +118,23 @@ final class ReaderView extends LinearLayout {
         this(context,keyboard,false);
     }
 
+    private static volatile boolean lexiconLoaded;
+
+    /** The search lexicon (aliases for every stat) then the catalog, then the fuzzy index — in that order, once per process. */
+    private static void loadSearchLexicon(Context context) {
+        if (lexiconLoaded) return;
+        synchronized (ReaderView.class) {
+            if (lexiconLoaded) return;
+            try (java.io.InputStream knowledge=AssetStreams.open(context.getAssets(),"itemdb/search-knowledge.tsv.gz")) {SearchKnowledge.install(knowledge);}
+            catch (java.io.IOException missing) {/* older data: the built-in words still work */}
+            try (java.io.InputStream catalog=AssetStreams.open(context.getAssets(),"itemdb/stat-catalog.tsv.gz")) {SearchKnowledge.installCatalog(catalog);}
+            catch (java.io.IOException missing) {return;}
+            StatSearch.reset();
+            StatSearch.get();
+            lexiconLoaded=true;
+        }
+    }
+
     ReaderView(Context context, InputMode keyboard, boolean compact) {
         super(context);
         this.keyboard = keyboard;
@@ -126,10 +143,7 @@ final class ReaderView extends LinearLayout {
         personal = new PersonalEntries(context);
         AliasLearner.load(context);
         LearnedTerms.load(context);
-        try (java.io.InputStream catalog=AssetStreams.open(context.getAssets(),"itemdb/stat-catalog.tsv.gz")) {SearchKnowledge.installCatalog(catalog);}
-        catch (java.io.IOException missing) {/* older data: the built-in words still work */}
-        try (java.io.InputStream knowledge=AssetStreams.open(context.getAssets(),"itemdb/search-knowledge.tsv.gz")) {SearchKnowledge.install(knowledge);}
-        catch (java.io.IOException missing) {/* older data: the built-in words still work */}
+        io.execute(()->loadSearchLexicon(context));   // ~4 MB of words: never on the UI thread
         io.execute(this::loadReaderTables);
         setOrientation(VERTICAL);
         setBackground(shape(BG,LINE,12));
@@ -682,6 +696,7 @@ final class ReaderView extends LinearLayout {
         int current=ticket;
         pending=io.submit(()->{
             try {
+                loadSearchLexicon(getContext());   // first use right after launch: wait for the words instead of parsing without them
                 TradeFinder.Items items=finderItems();
                 TradeFinder.Plan plan=TradeFinder.parse(sentence,items);
                 post(()->{if (!disposed && current==ticket) showPlan(sentence,plan,null);});
@@ -855,6 +870,7 @@ final class ReaderView extends LinearLayout {
                 String apiKey;
                 try {apiKey=key.read();} catch (Exception bad) {apiKey=null;}
                 if (apiKey==null) throw new java.io.IOException("尚未設定 Anthropic 金鑰（主畫面「AI 設定」）");
+                loadSearchLexicon(context);
                 TradeFinder.Items items=finderItems();
                 List<Poedb.Entry> candidates=Poedb.fuzzyCandidates(sentence,30);
                 ClaudeVision.Result result=ClaudeVision.ask(apiKey,ClaudeKey.HAIKU,TradeFinder.aiPrompt(sentence,candidates),800);

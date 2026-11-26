@@ -970,7 +970,7 @@ final class TradeFinder {
                     }
                     if (!q.options.isEmpty()) plan.question=q;
                 }
-                for (int i=sp.start;i<sp.end;i++) out.setCharAt(i,' ');
+                for (int i=sp.start;i<sp.end;i++) if (out.charAt(i)!='\uE001') out.setCharAt(i,' ');
                 continue;
             }
             String id=sp.hit.id;
@@ -986,7 +986,7 @@ final class TradeFinder {
             } else if (takesNoNumber(id)) {
                 plan.conditions.add(new Condition(id,zh));
             } else plan.conditions.add(condition(new String[]{id,zh,""},value,bound));
-            for (int i=sp.start;i<sp.end;i++) out.setCharAt(i,' ');
+            for (int i=sp.start;i<sp.end;i++) if (out.charAt(i)!='\uE001') out.setCharAt(i,' ');
             if (ns>=0) for (int i=ns;i<ne;i++) out.setCharAt(i,' ');
         }
         return out.toString();
