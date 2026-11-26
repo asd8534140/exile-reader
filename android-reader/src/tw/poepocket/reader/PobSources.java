@@ -27,7 +27,7 @@ final class PobSources {
     };
 
     /** Build guide sites opened in the overlay web view (copy the code there). */
-    static final String[] PAGE_HOSTS = {"mobalytics.gg", "www.mobalytics.gg", "maxroll.gg", "www.maxroll.gg", "pobb.in", "poe.ninja"};
+    static final String[] PAGE_HOSTS = {"mobalytics.gg", "www.mobalytics.gg", "maxroll.gg", "www.maxroll.gg", "pobb.in", "poe.ninja", "pohx.net", "www.pohx.net"};
 
     /** Raw-code URL for a supported share link, or null. */
     static String rawUrl(String link) {

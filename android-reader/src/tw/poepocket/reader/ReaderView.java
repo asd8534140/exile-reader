@@ -812,13 +812,24 @@ final class ReaderView extends LinearLayout {
                 addRow(content,row);
             }
         }
+        List<GuideProgress.Saved> guides=GuideProgress.list(getContext());
+        if (!guides.isEmpty()) {
+            addRow(content,label("攻略",14,GOLD,true));
+            for (GuideProgress.Saved g:guides) {
+                String name=(g.favorite?"★ ":"")+g.source.provider.label+" · "+g.source.url.replaceFirst("^https://(www\\.)?","").replaceFirst("\\?.*$","");
+                addRow(content,action(name,()->showGuide(g.source,this::startCharacter)));
+            }
+        }
         query.setText("");
         query.setHint("貼上 PoB 分享碼或連結…");
         beginInput();
     }
 
     /** A share link (pobb.in, poe.ninja/pob, pastebin…): fetch the code from the site's raw URL, then show it. */
-    private void importPob(String link) {
+    private void importPob(String link) {importPob(link,null);}
+
+    /** {@code stage}: a guide stage heading; picks the tree / skill / item set whose label matches it. */
+    private void importPob(String link,String stage) {
         resetRequest();
         cancelLookup();
         clear();
@@ -828,9 +839,9 @@ final class ReaderView extends LinearLayout {
         pending=io.submit(()->{
             try {
                 String code=PobSources.fetch(PobSources.rawUrl(link));
-                post(()->{if (!disposed && current==ticket) showPob(code);});
+                post(()->{if (!disposed && current==ticket) showPob(code,stage);});
             } catch (Exception error) {
-                post(()->{if (!disposed && current==ticket) failure(error.getMessage()==null?"讀取失敗":error.getMessage(),()->importPob(link),this::startCharacter);});
+                post(()->{if (!disposed && current==ticket) failure(error.getMessage()==null?"讀取失敗":error.getMessage(),()->importPob(link,stage),this::startCharacter);});
             }
         });
     }
@@ -846,7 +857,9 @@ final class ReaderView extends LinearLayout {
         return passiveTable;
     }
 
-    private void showPob(String code) {
+    private void showPob(String code) {showPob(code,null);}
+
+    private void showPob(String code,String stage) {
         resetRequest();
         cancelLookup();
         clear();
@@ -864,10 +877,17 @@ final class ReaderView extends LinearLayout {
                     String title=pobTitle(build);
                     // remember it as 「上次看的」 (moves to the front of the saved list only if already saved)
                     if (PobLibrary.has(getContext(),code)) PobLibrary.remember(getContext(),title,code);
-                    renderPob(new PobView(code,build,names,uniques,tree,title),0,build.activeSpec,build.activeSkillSet,build.activeItemSet);
+                    int spec=build.activeSpec, skills=build.activeSkillSet, items=build.activeItemSet;
+                    if (stage!=null) {
+                        GuideAutoReader.PobSelection pick=GuideAutoReader.matchingLoadout(stage,build);
+                        if (pick.tree>=0) spec=pick.tree;
+                        if (pick.skills>=0) skills=pick.skills;
+                        if (pick.items>=0) items=pick.items;
+                    }
+                    renderPob(new PobView(code,build,names,uniques,tree,title),0,spec,skills,items);
                 });
             } catch (Exception error) {
-                post(()->{if (!disposed && current==ticket) failure(error.getMessage()==null?"分享碼讀不出來":error.getMessage(),()->showPob(code),this::startCharacter);});
+                post(()->{if (!disposed && current==ticket) failure(error.getMessage()==null?"分享碼讀不出來":error.getMessage(),()->showPob(code,stage),this::startCharacter);});
             }
         });
     }
@@ -883,9 +903,12 @@ final class ReaderView extends LinearLayout {
         }
         /** 傷害 tab (PobCalcService): last result, the toggles' values, progress. */
         org.json.JSONObject outputs, config;
+        /** Sets the player picked (0-based) and the ones the last calculation used. */
+        int selSpec=-1, selSkill=-1, selItem=-1;
+        String calcKey="";
         String mainSkill="", status, error;
         boolean running;
-        String xml;
+        String xml, baseXml;
     }
 
     private String className(String english) {
@@ -934,6 +957,7 @@ final class ReaderView extends LinearLayout {
             tabs.addView(b,p);
         }
         addRow(content,tabs);
+        v.selSpec=spec;v.selSkill=skillSet;v.selItem=itemSet;
         shownPob=v;shownPobTab=tab;pobRedraw=self;
         if (tab==0) pobDamage(v);
         else if (tab==1) pobTree(v,spec,skillSet,itemSet);
@@ -970,9 +994,10 @@ final class ReaderView extends LinearLayout {
 
     /** Asks the calculator process; {@code change} = Config vars to set (may be empty). */
     private void pobCalc(PobView v,org.json.JSONObject change) {
-        if (v.xml==null) {
-            try {v.xml=PobCode.xml(v.code);} catch (java.io.IOException bad) {v.error=bad.getMessage();return;}
+        if (v.baseXml==null) {
+            try {v.baseXml=PobCode.xml(v.code);} catch (java.io.IOException bad) {v.error=bad.getMessage();return;}
         }
+        v.xml=v.selSpec<0?v.baseXml:PobCode.withActive(v.baseXml,v.selSpec,v.selSkill,v.selItem);
         String timeless=PobTimeless.socketed(v.xml);
         if (timeless!=null) {v.running=false;v.error=PobTimeless.message(timeless);return;}   // no calculator process needed
         android.os.Message m=android.os.Message.obtain(null,PobCalcService.CALC);
@@ -1023,6 +1048,11 @@ final class ReaderView extends LinearLayout {
     }
 
     private void pobDamage(PobView v) {
+        String key=v.selSpec+"|"+v.selSkill+"|"+v.selItem;
+        if (!key.equals(v.calcKey) && !v.running) {   // another tree / skill / item set was picked: calculate that one
+            if (!v.calcKey.isEmpty()) {v.outputs=null;v.config=null;v.error=null;}
+            v.calcKey=key;
+        }
         if (v.outputs==null && !v.running && v.error==null) pobCalc(v,new org.json.JSONObject());
         if (v.running) addRow(content,label(v.status==null?"Path of Building 計算中…":v.status,14,GOLD,false));
         if (v.error!=null) {
@@ -1363,6 +1393,56 @@ final class ReaderView extends LinearLayout {
         savedRows("recent",this::home);
     }
 
+    // ---------------------------------------------------------------- 攻略閱讀（GuideSourcePanel）
+
+    /** A build guide link (Mobalytics / Maxroll / Pohx): the native reader with stage switching and PoB import. */
+    private void showGuide(GuideDocument.Source source,Runnable back) {
+        endInput();
+        resetRequest();
+        cancelLookup();
+        clear();
+        backBar(back);
+        addRow(content,new GuideSourcePanel(getContext(),source,guideActions(source,back)));
+    }
+
+    private GuideReaderPanel.Actions guideActions(GuideDocument.Source source,Runnable back) {
+        Runnable again=()->showGuide(source,back);
+        return new GuideReaderPanel.Actions() {
+            @Override public void openOriginal(String url) {openTradeWeb(url,again);}
+            @Override public void importPob(String codeOrLink) {importGuidePob(codeOrLink,null);}
+            @Override public void importGuideStage(String codeOrLink,String heading) {importGuidePob(codeOrLink,heading);}
+            @Override public void pasteOriginal() {pasteGuide(source,again);}
+            @Override public void saveReading(GuideProgress.Saved saved) {GuideProgress.remember(getContext(),saved);}
+        };
+    }
+
+    private void importGuidePob(String codeOrLink,String stage) {
+        endInput();
+        if (PobCode.looksLikeCode(codeOrLink)) showPob(codeOrLink.trim(),stage);
+        else if (PobSources.rawUrl(codeOrLink)!=null) importPob(codeOrLink.trim(),stage);
+        else Toast.makeText(getContext(),"這個 PoB 連結不在支援的分享站清單內，請在原站按 Copy PoB。",Toast.LENGTH_LONG).show();
+    }
+
+    /** The player pastes the guide text they want to read (## headings split the stages). Nothing is read unless they press the button. */
+    private void pasteGuide(GuideDocument.Source source,Runnable again) {
+        ClipboardManager clipboard=(ClipboardManager)getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+        CharSequence text=null;
+        if (clipboard!=null && clipboard.hasPrimaryClip() && clipboard.getPrimaryClip().getItemCount()>0)
+            text=clipboard.getPrimaryClip().getItemAt(0).coerceToText(getContext());
+        if (text==null || text.toString().trim().isEmpty()) {
+            Toast.makeText(getContext(),"剪貼簿是空的：先在原站複製攻略文字，再按「貼上」。",Toast.LENGTH_LONG).show();
+            return;
+        }
+        final GuideDocument document;
+        try {document=GuideDocument.fromPaste(source,"",null,null,null,text.toString());}
+        catch (IllegalArgumentException tooBig) {Toast.makeText(getContext(),tooBig.getMessage(),Toast.LENGTH_LONG).show();return;}
+        clear();
+        backBar(again);
+        GuideProgress.Saved previous=null;
+        for (GuideProgress.Saved saved:GuideProgress.list(getContext())) if (source!=null && saved.source.url.equals(source.url)) previous=saved;
+        addRow(content,new GuideReaderPanel(getContext(),document,previous,guideActions(source,again)));
+    }
+
     private void submit() {
         if (priceMode) {returnToDatabase();return;}
         String term = query.getText().toString().trim();
@@ -1377,6 +1457,8 @@ final class ReaderView extends LinearLayout {
         if (chat!=null) {sendChat(term);return;}
         if (PobCode.looksLikeCode(term)) {endInput();showPob(term);return;}
         if (PobSources.rawUrl(term)!=null) {endInput();importPob(term);return;}
+        GuideDocument.Source guide=GuideDocument.source(term);
+        if (guide!=null && guide.provider!=GuideDocument.Provider.POBBIN) {showGuide(guide,this::startCharacter);return;}
         if (PobSources.pageHost(term)) {endInput();openTradeWeb(term.trim(),this::startCharacter);return;}
         if (TradeFinder.isFindRequest(term)) {endInput();finderBack=null;finder(term);return;}
         if (ReaderTerms.priceQuestion(term)) {enterPrice();return;}

@@ -70,6 +70,24 @@ final class PobCode {
         return t.length()>=120 && t.matches("[A-Za-z0-9_\\-+/=]+");
     }
 
+    /** The build XML with the tree / skill / item sets the player picked (0-based) made the active ones, so the calculator uses them. */
+    static String withActive(String xml,int spec,int skillSet,int itemSet) {
+        xml=setAttr(xml,"<Tree ","activeSpec",spec+1);
+        xml=setAttr(xml,"<Skills ","activeSkillSet",skillSet+1);
+        return setAttr(xml,"<Items ","activeItemSet",itemSet+1);
+    }
+
+    private static String setAttr(String xml,String tag,String attr,int value) {
+        int t=xml.indexOf(tag);
+        if (t<0) return xml;
+        int end=xml.indexOf('>',t);
+        if (end<0) return xml;
+        String head=xml.substring(t,end);
+        java.util.regex.Matcher m=java.util.regex.Pattern.compile("\\b"+attr+"=\"[^\"]*\"").matcher(head);
+        String changed=m.find()?m.replaceFirst(attr+"=\""+value+"\""):head+" "+attr+"=\""+value+"\"";
+        return xml.substring(0,t)+changed+xml.substring(end);
+    }
+
     static String xml(String code) throws java.io.IOException {
         String t=code.trim().replace('+','-').replace('/','_').replace("=","");
         byte[] packed;

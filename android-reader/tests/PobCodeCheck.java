@@ -73,6 +73,10 @@ final class PobCodeCheck {
         try {PobCode.parse("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");}
         catch (java.io.IOException expected) {failed = true;}
         expect(failed, "garbage rejected");
+        String sample = "<PathOfBuilding><Build/><Tree activeSpec=\"1\"><Spec/><Spec/></Tree><Skills activeSkillSet=\"1\"/><Items><Item/></Items><Items activeItemSet=\"2\"/></PathOfBuilding>";
+        String patched = PobCode.withActive(sample, 1, 2, 0);
+        expect(patched.contains("<Tree activeSpec=\"2\">") && patched.contains("<Skills activeSkillSet=\"3\"/") || patched.contains("<Skills activeSkillSet=\"3\""), "withActive: tree + skill set patched: " + patched);
+        expect(PobCode.withActive("<x/>", 0, 0, 0).equals("<x/>"), "withActive leaves other XML alone");
         System.out.println("PASS: PoB code round trip; tree versions with 台服 names and additions; skill sets; item sets; notes colours; saved list");
     }
 
