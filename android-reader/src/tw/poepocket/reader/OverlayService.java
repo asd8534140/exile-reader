@@ -292,6 +292,7 @@ public final class OverlayService extends Service {
         reader.installResizeHandle(resizeHandle);
         reader.installCapture(this::beginSelection,this::takeSnapshot,this::showSnapshot);
         reader.installStash(this::stashQuick);
+        reader.installStashGrid(this::stashGridQuick);
         running=true;
         ItemText.listen(itemListener);
         // Warm up so the first 「查」 doesn't wait for the item databases and the price core.
@@ -460,7 +461,7 @@ public final class OverlayService extends Service {
                 }
                 if (frame==null) {captureFailed(error);return;}
                 root.setVisibility(View.VISIBLE);
-                if (stashNext) {stashNext=false;stashSnapshot(frame);} else if (new ClaudeKey(this).enabled()) aiSnapshot(frame); else acceptSnapshot(frame);
+                if (stashGridNext) {stashGridNext=false;stashGridSnapshot(frame);} else if (stashNext) {stashNext=false;stashSnapshot(frame);} else if (new ClaudeKey(this).enabled()) aiSnapshot(frame); else acceptSnapshot(frame);
             });
         },180);
         ui.postDelayed(()->{
@@ -498,7 +499,7 @@ public final class OverlayService extends Service {
                     return;
                 }
                 if (region==null) {
-                    if (stashNext) {stashNext=false;stashSnapshot(crop);} else if (new ClaudeKey(this).enabled()) aiSnapshot(crop); else acceptSnapshot(crop);
+                    if (stashGridNext) {stashGridNext=false;stashGridSnapshot(crop);} else if (stashNext) {stashNext=false;stashSnapshot(crop);} else if (new ClaudeKey(this).enabled()) aiSnapshot(crop); else acceptSnapshot(crop);
                 } else {
                     captureMillis=android.os.SystemClock.elapsedRealtime()-captureStarted;
                     recognize(crop,0,null,"");
@@ -705,6 +706,55 @@ public final class OverlayService extends Service {
         },"poe-stash-vision").start();
     }
 
+    // ---------------------------------------------------------------- 倉庫逐格價格（本機辨識，只在使用者按下時截一張）
+
+    private boolean stashGridNext;
+    private StashFlow stashGrid;
+
+    void stashGridQuick() {
+        if (destroying || reader==null) return;
+        if (busy) {petSay("等我一下","上一次還在處理中…",3000);return;}
+        if (!CaptureOptions.projection(this) && !ScreenshotService.available()) {
+            if (!expanded) expand(true);
+            reader.showCaptureStatus("無障礙截圖未開啟：手機設定 → 無障礙 →「流亡查閱器單張截圖」打開後再試。");
+            return;
+        }
+        if (expanded) expand(false);
+        stashGridNext=true;
+        if (stashGrid!=null) stashGrid.hideForCapture();
+        if (petShowing()) petView.setPose(PetView.Pose.THINK,0);
+        busySince=android.os.SystemClock.elapsedRealtime();
+        ui.postDelayed(()->{if (!destroying) takeSnapshot();},250);
+    }
+
+    private void stashGridSnapshot(Bitmap frame) {
+        if (stashGrid==null) {
+            if (ocr==null) ocr=new FrameOcr(root);
+            WindowManager.LayoutParams window=fullscreenWindow("倉庫逐格價格");
+            stashGrid=new StashFlow(this,root,manager,window,ui,ocr,new StashFlow.Host() {
+                @Override public void show(View panel) {
+                    if (destroying) return;
+                    if (!expanded) expand(true);
+                    reader.showPanel(panel);
+                }
+                @Override public void failed(String message) {
+                    if (destroying) return;
+                    if (!expanded) expand(true);
+                    reader.showCaptureStatus(message);
+                }
+                @Override public void rescan() {stashGridQuick();}
+            });
+        }
+        if (petShowing()) petSay("我數數看…","本機辨識倉庫格子中",0);
+        busy=true;
+        stashGrid.run(frame,()->{
+            busy=false;
+            if (destroying) return;
+            if (petView!=null) petView.setPose(PetView.Pose.IDLE,0);
+            if (petBubble!=null) petBubble.hide();
+        });
+    }
+
     /** Screenshot → JPEG at the API's own long-edge limit. */
     private static byte[] jpeg(Bitmap frame) {
         float scale=Math.min(1f,1568f/Math.max(frame.getWidth(),frame.getHeight()));
@@ -799,6 +849,7 @@ public final class OverlayService extends Service {
     private void captureFailed(String reason) {
         busy=false;
         stashNext=false;
+        stashGridNext=false;
         root.setVisibility(View.VISIBLE);
         reader.showCaptureStatus(reason==null?"Android 沒有回傳可用畫面。":reason);
         if (petShowing()) {
@@ -1080,6 +1131,7 @@ public final class OverlayService extends Service {
                 case PetMath.FIND: expand(true); reader.startFinder(); break;
                 case PetMath.STASH: stashQuick(); break;
                 case PetMath.INCOME: expand(true); reader.openIncome(); break;
+                case PetMath.STASH_GRID: stashGridQuick(); break;
                 case PetMath.CHAT: expand(true); reader.startChat(); break;
                 case PetMath.CHARACTER: expand(true); reader.startCharacter(); break;
                 case PetMath.TRADE: expand(true); reader.openTradeHome(); break;
@@ -1241,6 +1293,7 @@ public final class OverlayService extends Service {
         if (petView!=null) {petView.setCustom(null);petView.setSprite(null);}
         if (lastSnapshot!=null) {lastSnapshot.recycle();lastSnapshot=null;}
         if (capture!=null) capture.close();
+        if (stashGrid!=null) stashGrid.dispose();
         if (ocr!=null) ocr.close();
         if(reader!=null) reader.dispose();
         if(root!=null&&root.isAttachedToWindow()) manager.removeViewImmediate(root);
