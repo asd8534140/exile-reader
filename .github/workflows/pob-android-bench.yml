@@ -68,7 +68,21 @@ jobs:
           cargo apk build --release --lib --features "${{ inputs.features }}" 2>&1 | tee ../apk.log
           echo "exit=${PIPESTATUS[0]}" | tee -a ../apk.log
           find target -name '*.apk' | head
-          mkdir -p ../out && find target -name '*.apk' -exec cp {} ../out/PobBench.apk \;
+          mkdir -p ../out ../raw && find target -name '*.apk' -exec cp {} ../raw/raw.apk \;
+          ls -la ../raw
+          # explicit alignment (16 KB pages for Android 15+/16) and v1+v2+v3 signing with the throw-away bench key, then verify
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); echo "build-tools: $BT"
+          "$BT/zipalign" -f -P 16 -v 4 ../raw/raw.apk ../raw/aligned.apk | tail -2
+          "$BT/apksigner" sign --ks ../bench.jks --ks-pass pass:benchpass --key-pass pass:benchpass \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out ../out/PobBench.apk ../raw/aligned.apk
+          {
+            echo '### APK checks'; echo '```'
+            "$BT/apksigner" verify --verbose --print-certs ../out/PobBench.apk 2>&1 | head -12
+            "$BT/zipalign" -c -P 16 -v 4 ../out/PobBench.apk 2>&1 | tail -3
+            "$BT/aapt" dump badging ../out/PobBench.apk 2>&1 | grep -E "^package|sdkVersion|targetSdk|native-code" | head
+            sha256sum ../out/PobBench.apk
+            echo '```'
+          } | tee ../verify.txt >> "$GITHUB_STEP_SUMMARY"
           ls -la ../out
           exit 0
       - uses: actions/upload-artifact@v4
@@ -77,6 +91,7 @@ jobs:
           path: |
             build.log
             apk.log
+            verify.txt
       - uses: actions/upload-artifact@v4
         with:
           name: PobBench-apk
@@ -91,3 +106,7 @@ jobs:
             --title "PoB Android 基準測試 $tag" \
             --notes "rusty-path-of-building（MIT）＋原版 PoB 社群版（MIT，commit 5606cc64）＋LuaJIT，Android arm64 原型。獨立套件 tw.poepocket.pobbench，可與流亡查閱器並存。未簽永久金鑰（臨時金鑰）。僅供手機實機測試（Issue #32）。"
           echo "release: $tag" >> "$GITHUB_STEP_SUMMARY"
+          # the uploaded asset must be byte-identical to the checked file
+          mkdir -p dl && gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern PobBench.apk --dir dl
+          sha256sum out/PobBench.apk dl/PobBench.apk | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$(sha256sum < out/PobBench.apk)" = "$(sha256sum < dl/PobBench.apk)" ] && echo "asset matches build" | tee -a "$GITHUB_STEP_SUMMARY"
