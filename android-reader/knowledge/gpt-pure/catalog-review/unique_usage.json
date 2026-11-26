@@ -1,0 +1,47 @@
+[
+  {
+    "en":"The Whispering Ice",
+    "tw":"冰點低語",
+    "base_en":"Vile Staff",
+    "base_tw":"毒牙長杖",
+    "references":["https://poedb.tw/tw/The_Whispering_Ice","https://forum.gamer.com.tw/Co.php?bsn=18966&sn=377312"],
+    "mechanics":[
+      {"property":"granted_skill","skill":"Icestorm","level":1,"effect_id":"explicit.effect_3952702255"},
+      {"property":"intelligence_percent","range":[14,18]},
+      {"property":"normal_spell_damage_scaling","percent":1,"per_intelligence":10},
+      {"property":"foulborn_area_scaling","percent":1,"per_intelligence":20}
+    ],
+    "aliases":[
+      {"term":"冰語杖","status":"active","meaning":"POE1 武器","evidence":"https://forum.gamer.com.tw/Co.php?bsn=18966&sn=377312"},
+      {"term":"冰雨","status":"hold-ambiguous","meaning":"可能指技能、玩法或武器","evidence":"https://forum.gamer.com.tw/C.php?bsn=18966&snA=85977"}
+    ]
+  },
+  {
+    "en":"Doryani's Fist",
+    "tw":"多里亞尼之拳",
+    "base_en":"Vaal Gauntlets",
+    "base_tw":"瓦爾護手",
+    "references":["https://poedb.tw/tw/Doryanis_Fist","https://www.ptt.cc/bbs/PathofExile/M.1594610087.A.293.html","https://forum.gamer.com.tw/C.php?bsn=18966&snA=133406"],
+    "mechanics":[
+      {"property":"granted_skill","skill":"Doryani's Touch","level":20,"effect_id":"explicit.effect_2753888557"},
+      {"property":"added_melee_lightning","requires":"unarmed"},
+      {"property":"added_spell_lightning","requires":"unarmed"}
+    ],
+    "aliases":[
+      {"term":"神主拳","status":"hold-ambiguous","meaning":"可能指手套、多里亞尼之觸或流派","evidence":"https://www.ptt.cc/bbs/PathofExile/M.1594610087.A.293.html","additional_evidence":"https://forum.gamer.com.tw/C.php?bsn=18966&snA=133406"}
+    ]
+  },
+  {
+    "en":"Pillar of the Caged God",
+    "tw":"囚神杵",
+    "base_en":"Iron Staff",
+    "base_tw":"鐵鍛長杖",
+    "references":["https://poedb.tw/tw/Pillar_of_the_Caged_God"],
+    "mechanics":[
+      {"property":"physical_weapon_damage_scaling","percent":16,"per_strength":10},
+      {"property":"attack_speed_scaling","percent":1,"per_dexterity":10},
+      {"property":"area_scaling","percent":1,"per_intelligence":20}
+    ],
+    "aliases":[]
+  }
+]

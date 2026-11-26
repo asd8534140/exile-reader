@@ -79,6 +79,15 @@ class Resolver:
                 raise ValueError("unknown official category")
             self.by_realm[realm] = ids
         self.terms = list(self.db.execute("SELECT kind,alias,target,canonical,status,origin FROM terms WHERE status IN ('active','hold-ambiguous')"))
+        if self.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='unique_usage_alias'"
+        ).fetchone():
+            reviewed = list(self.db.execute("""
+                SELECT 'unique' AS kind,alias,target,canonical,status,'unique_usage' AS origin
+                FROM unique_usage_alias ORDER BY alias
+            """))
+            aliases = {row["alias"] for row in reviewed}
+            self.terms = [row for row in self.terms if row["alias"] not in aliases] + reviewed
         self.long_stats = [(x["alias"],x["target"]) for x in self.terms if x["kind"]=="stat" and len(x["alias"])>=3]
 
     def formal(self, text, realm, kind=None):
