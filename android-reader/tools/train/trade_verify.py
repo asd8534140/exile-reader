@@ -20,6 +20,8 @@ def req(url, body=None):
             return resp.status, resp.read().decode("utf-8", "replace"), resp.headers
     except urllib.error.HTTPError as e:
         return e.code, e.read().decode("utf-8", "replace"), e.headers
+    except Exception as e:   # DNS / TLS / proxy / timeout: report it, never crash the run
+        return 0, f"{type(e).__name__}: {e}", {}
 
 def league(site):
     code, txt, _ = req(site + "/api/trade/data/leagues")

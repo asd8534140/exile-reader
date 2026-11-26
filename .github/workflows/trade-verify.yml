@@ -30,7 +30,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Send the bodies
-        run: python3 android-reader/tools/train/trade_verify.py --limit "${{ inputs.limit || 100 }}" | tee "$GITHUB_STEP_SUMMARY"
+        run: |
+          set -o pipefail
+          python3 android-reader/tools/train/trade_verify.py --limit "${{ inputs.limit || 100 }}" | tee "$GITHUB_STEP_SUMMARY"
       - name: Save the answers
         if: always()
         run: |
