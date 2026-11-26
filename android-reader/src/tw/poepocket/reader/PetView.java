@@ -83,6 +83,8 @@ final class PetView extends View {
     void setSprite(PetSprite next) {
         if (sprite!=null && sprite!=next) sprite.close();
         sprite=next;
+        motion.setExtras(next==null?java.util.Collections.emptyList():next.idleExtras());
+        asleep=false;
         cancelClip();
         shown="";
         invalidate();
@@ -95,7 +97,7 @@ final class PetView extends View {
         rotationSeconds=PetMotion.normalize(seconds);
         scheduleMotion(SystemClock.elapsedRealtime());
         if (!enabled && asleep) poke();
-        if (pose==Pose.IDLE && "idle".equals(shown)) shown="";
+        if (pose==Pose.IDLE && sprite!=null && sprite.idleId().equals(shown)) shown="";
         invalidate();
     }
 
@@ -111,7 +113,7 @@ final class PetView extends View {
     void poke() {
         lastActive=SystemClock.elapsedRealtime();
         scheduleMotion(lastActive);
-        if (asleep) {asleep=false;if (spriteActive()) startSprite("wake",true);}
+        if (asleep) {asleep=false;if (spriteActive()) startSprite(sprite.resolve("wake"),true);}
     }
 
     /** Capture, quote, drag and other explicit events take priority over scheduled motion. */
@@ -125,6 +127,12 @@ final class PetView extends View {
     }
 
     boolean playingClip() {return selectedClip!=null;}
+
+    boolean playTap(Runnable completion) {
+        return spriteActive() && playClip(sprite.clickId(),completion);
+    }
+
+    void silence() {if (sprite!=null) sprite.stopAudio();}
 
     boolean playClip(String id,Runnable completion) {
         if (!spriteActive() || !sprite.has(id)) return false;
@@ -212,7 +220,7 @@ final class PetView extends View {
     }
 
     private void startSprite(String id,boolean once) {
-        shown=sprite.has(id)?id:"idle";
+        shown=sprite.resolve(id);
         sprite.play(shown,SystemClock.elapsedRealtime(),once);
     }
 
@@ -235,8 +243,8 @@ final class PetView extends View {
                 }
             }
         }
-        float k=Math.min(w/sprite.manifest.tile,h/sprite.manifest.tile);
-        float dw=sprite.manifest.tile*k, dh=sprite.manifest.tile*k;
+        float k=Math.min(w/sprite.manifest.tile,h/sprite.manifest.height);
+        float dw=sprite.manifest.tile*k, dh=sprite.manifest.height*k;
         spriteDest.set((w-dw)/2f,h-dh,(w+dw)/2f,h);
         long wait=sprite.draw(canvas,spriteDest,spritePaint,now);
         if (selectedClip!=null && sprite.finished()) finishClip();
@@ -261,7 +269,7 @@ final class PetView extends View {
 
     /** Picture size (for the view size), or {0,0} without a picture. */
     int[] customSize() {
-        if (custom==null && spriteActive()) return new int[]{sprite.manifest.tile,sprite.manifest.tile};
+        if (custom==null && spriteActive()) return new int[]{sprite.manifest.tile,sprite.manifest.height};
         return custom==null?new int[]{0,0}:new int[]{custom.getIntrinsicWidth(),custom.getIntrinsicHeight()};
     }
 

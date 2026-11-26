@@ -9,17 +9,25 @@ import java.util.Random;
 final class PetMotion {
     static final int MIN_SECONDS=12, MAX_SECONDS=90, DEFAULT_SECONDS=28;
     private final Random random;
-    private final List<String> actions=Arrays.asList("breathe","blink","wave","tea",
+    private static final List<String> MAID=Arrays.asList("breathe","blink","wave","tea",
         "stretch","look_around","reading","yawn");
+    private final List<String> actions=new java.util.ArrayList<>(MAID);
     private int cursor=actions.size();
     private String last;
 
     PetMotion(Random random) {this.random=random;}
 
+    void setExtras(List<String> clips) {
+        actions.clear();
+        actions.addAll(clips.isEmpty()?MAID:clips);
+        cursor=actions.size();
+        last=null;
+    }
+
     String next() {
         if (cursor>=actions.size()) {
             Collections.shuffle(actions,random);
-            if (actions.get(0).equals(last)) Collections.swap(actions,0,1);
+            if (actions.size()>1 && actions.get(0).equals(last)) Collections.swap(actions,0,1);
             cursor=0;
         }
         last=actions.get(cursor++);

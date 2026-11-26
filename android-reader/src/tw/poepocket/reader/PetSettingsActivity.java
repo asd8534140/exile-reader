@@ -4,6 +4,11 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
@@ -12,6 +17,7 @@ import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import android.widget.Spinner;
 
 /** 桌寵設定: look (Claude pet / original dot / own picture), size, opacity, toolbar, bubble. */
 public final class PetSettingsActivity extends Activity {
@@ -22,6 +28,18 @@ public final class PetSettingsActivity extends Activity {
     private TextView pictureState;
     private CheckBox usePicture;
     private PetView preview;
+    private Spinner character;
+    private CheckBox sound;
+    private Button packButton;
+    private TextView packStatus;
+    private boolean packReady, installRequested;
+    private final Handler refresh=new Handler(Looper.getMainLooper());
+    private final Runnable downloadRefresh=new Runnable() {
+        @Override public void run() {
+            updatePackStatus();
+            refresh.postDelayed(this,800);
+        }
+    };
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -37,27 +55,63 @@ public final class PetSettingsActivity extends Activity {
         setContentView(scroll);
 
         form.addView(label("桌寵設定",23,ReaderView.GOLD));
-        form.addView(label("浮窗收起來時，畫面上會是 Claude 小桌寵：點一下 Q 彈後開頭頂選單，長按開進階選單，拖曳可移動，放開會貼到左右邊。",14,ReaderView.INK));
+        form.addView(label("點一下桌寵，會先播放互動動作再打開頭頂選單。長按可開進階選單，拖曳放手後會貼到左右邊。",14,ReaderView.INK));
+
+        form.addView(label("角色",16,ReaderView.GOLD));
+        character=new Spinner(this);
+        ArrayAdapter<String> characters=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,
+            new String[]{"橘髮女僕","小克（Aboutme Pets）"});
+        characters.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        character.setAdapter(characters);
+        character.setSelection(settings.claudePack()?1:0);
+        form.addView(character);
+        sound=check("播放小克的原版音效",settings.motionAudio());
+        form.addView(sound);
+        packStatus=label("",13,ReaderView.INK);
+        form.addView(packStatus);
+        packButton=new Button(this);
+        packButton.setAllCaps(false);
+        packButton.setOnClickListener(view->{
+            if (ClaudePetPack.installing()) ClaudePetPack.pause();
+            else {
+                installRequested=true;
+                ClaudePetPack.install(this);
+            }
+            updatePackStatus();
+        });
+        form.addView(packButton);
+        TextView credit=label("",13,ReaderView.MUTED);
+        credit.setText(android.text.Html.fromHtml("動畫及音效 <a href=\""+ClaudePetPack.SOURCE
+            +"\">hunmer/aboutme-pets</a> · 角色原畫 <a href=\"https://github.com/lokicorvus/crosspet\">lokicorvus/crosspet</a>"
+            +" · <a href=\""+ClaudePetPack.LICENSE+"\">CC BY-NC-SA 4.0</a>（非商用）",0));
+        credit.setLinkTextColor(ReaderView.GOLD);
+        credit.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
+        form.addView(credit);
 
         preview=new PetView(this);
-        preview.setSprite(PetSprite.open(getAssets(),preview::postInvalidate));
-        preview.configureRotation(false,PetMotion.DEFAULT_SECONDS);
-        preview.setOnClickListener(view->preview.playClip("jelly_bounce",null));
+        packReady=ClaudePetPack.ready(this);
+        refreshCharacter();
+        preview.setOnClickListener(view->preview.playTap(null));
+        character.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> parent,View view,int position,long id) {refreshCharacter();}
+            @Override public void onNothingSelected(AdapterView<?> parent) {}
+        });
+        sound.setOnCheckedChangeListener((view,on)->refreshCharacter());
         LinearLayout previewRow=new LinearLayout(this);
         previewRow.setGravity(android.view.Gravity.CENTER);
         previewRow.setBackground(roundedLight());
-        previewRow.addView(preview,new LinearLayout.LayoutParams(dp(100),dp(120)));
+        previewRow.addView(preview,new LinearLayout.LayoutParams(dp(188),dp(120)));
         LinearLayout.LayoutParams previewParams=new LinearLayout.LayoutParams(-1,dp(136));
         previewParams.topMargin=dp(6);
         form.addView(previewRow,previewParams);
         Button bounce=new Button(this);
         bounce.setAllCaps(false);
-        bounce.setText("試播 Q 彈");
-        bounce.setOnClickListener(view->preview.playClip("jelly_bounce",null));
+        bounce.setText("試播點擊動作");
+        bounce.setOnClickListener(view->preview.playTap(null));
         form.addView(bounce);
         Button allMotions=new Button(this);
         allMotions.setText("全部動作預覽");
-        allMotions.setOnClickListener(view->PetMotionPreview.show(this));
+        allMotions.setOnClickListener(view->showMotions());
         form.addView(allMotions);
         CheckBox autoMotion=check("自動輪換動作",settings.autoMotion());
         form.addView(autoMotion);
@@ -77,7 +131,7 @@ public final class PetSettingsActivity extends Activity {
         });
         form.addView(motionSeconds);
 
-        CheckBox enabled=check("使用 Claude 桌寵（取消＝回到原本的「流」小圓點和金色「查」按鈕）",settings.enabled());
+        CheckBox enabled=check("使用桌寵（取消＝回到原本的「流」小圓點和金色「查」按鈕）",settings.enabled());
         form.addView(enabled);
 
         form.addView(label("大小",16,ReaderView.GOLD));
@@ -120,7 +174,7 @@ public final class PetSettingsActivity extends Activity {
         form.addView(label("可選 PNG（建議去背）或 GIF／WebP 動圖。圖片只複製到 App 自己的資料夾，不會上傳。",13,ReaderView.MUTED));
         pictureState=label("",13,ReaderView.INK);
         form.addView(pictureState);
-        usePicture=check("使用自訂圖片",settings.useCustom());
+        usePicture=check("優先使用自訂圖片",settings.useCustom());
         usePicture.setOnCheckedChangeListener((view,on)->refreshPicture());
         form.addView(usePicture);
         Button pick=new Button(this);
@@ -135,7 +189,7 @@ public final class PetSettingsActivity extends Activity {
         form.addView(pick);
         Button remove=new Button(this);
         remove.setAllCaps(false);
-        remove.setText("刪除自訂圖片，改回內建 Claude");
+        remove.setText("刪除自訂圖片，改用所選角色");
         remove.setOnClickListener(view->{
             settings.customFile().delete();
             usePicture.setChecked(false);
@@ -169,10 +223,15 @@ public final class PetSettingsActivity extends Activity {
         save.setAllCaps(false);
         save.setText("儲存並套用");
         save.setOnClickListener(view->{
+            if (selectedClaude() && !ClaudePetPack.ready(this)) {
+                feedback.setText("請先下載小克的原版動作包。");
+                return;
+            }
             int size=0;
             for (int i=0;i<3;i++) if (sizes.getCheckedRadioButtonId()==sizeButtons[i].getId()) size=i;
             settings.save(enabled.isChecked(),size,alpha.getProgress()+40,toolbar.isChecked(),bubble.isChecked(),
                 maid.isChecked(),usePicture.isChecked() && settings.customFile().isFile());
+            settings.saveCharacter(selectedClaude(),sound.isChecked());
             settings.saveMotion(autoMotion.isChecked(),motionSeconds.getProgress()+PetMotion.MIN_SECONDS);
             settings.saveCompanion(chat.isChecked(),lootBubble.isChecked(),reminderBubble.isChecked(),bubbleSec.getProgress()+2,chatMin.getProgress()+1);
             if (OverlayService.running()) {
@@ -184,9 +243,47 @@ public final class PetSettingsActivity extends Activity {
         form.addView(feedback);
         if (state==null) {
             String section=getIntent().getStringExtra(EXTRA_SECTION);
-            if ("motions".equals(section)) form.post(()->PetMotionPreview.show(this));
+            if ("motions".equals(section)) form.post(this::showMotions);
             if ("reminders".equals(section)) form.post(()->new PetReminderManager(this,settings).show());
         }
+    }
+
+    private boolean selectedClaude() {return character.getSelectedItemPosition()==1;}
+
+    private void refreshCharacter() {
+        boolean claude=selectedClaude();
+        preview.setSprite(claude && !packReady?null:PetSprite.open(this,claude,sound.isChecked(),preview::postInvalidate));
+        preview.setVisibility(claude && !packReady?View.INVISIBLE:View.VISIBLE);
+        preview.configureRotation(false,PetMotion.DEFAULT_SECONDS);
+    }
+
+    private void showMotions() {PetMotionPreview.show(this,selectedClaude(),sound.isChecked());}
+
+    private void updatePackStatus() {
+        boolean ready=ClaudePetPack.ready(this);
+        boolean installing=ClaudePetPack.installing();
+        packButton.setVisibility(ready?View.GONE:View.VISIBLE);
+        packButton.setText(installing?"暫停下載":"下載小克原版動作包（約 315 MiB）");
+        if (ready) packStatus.setText("小克的 166 種動作及 8 條音軌已安裝，可離線使用。");
+        else if (installing) packStatus.setText("下載並驗證原檔 "+ClaudePetPack.progress()+" / "+ClaudePetPack.FILES);
+        else if (!ClaudePetPack.error().isEmpty()) packStatus.setText(ClaudePetPack.error());
+        else packStatus.setText("從原作者下載一次，安裝完成後可離線使用。");
+        if (packReady!=ready) {
+            packReady=ready;
+            if (ready && installRequested) character.setSelection(1);
+            refreshCharacter();
+        }
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        refresh.post(downloadRefresh);
+    }
+
+    @Override protected void onStop() {
+        refresh.removeCallbacks(downloadRefresh);
+        preview.silence();
+        super.onStop();
     }
 
     private void refreshPicture() {

@@ -21,21 +21,24 @@ import java.util.Map;
 final class PetMotionPreview {
     private PetMotionPreview() {}
 
-    static void show(Activity activity) {
+    static void show(Activity activity,boolean claude,boolean audio) {
         PetView preview=new PetView(activity);
-        PetSprite sprite=PetSprite.open(activity.getAssets(),preview::postInvalidate);
+        PetSprite sprite=PetSprite.open(activity,claude,audio,preview::postInvalidate);
         Map<String,String> labels=labels(activity);
-        if (sprite==null || !labels.keySet().containsAll(sprite.manifest.actions.keySet())) {
+        if (sprite==null || (claude && !sprite.claude()) || (!sprite.claude() && !labels.keySet().containsAll(sprite.manifest.actions.keySet()))) {
             if (sprite!=null) sprite.close();
             new AlertDialog.Builder(activity).setTitle("動作暫時無法播放")
-                .setMessage("這一版的女僕動畫素材讀取失敗。").setPositiveButton("關閉",null).show();
+                .setMessage("請檢查選定角色的素材是否已安裝。").setPositiveButton("關閉",null).show();
             return;
         }
         preview.configureRotation(false,PetMotion.DEFAULT_SECONDS);
         preview.setSprite(sprite);
         List<String> clips=new ArrayList<>(sprite.manifest.actions.keySet());
         List<String> titles=new ArrayList<>();
-        for (String id:clips) titles.add(labels.get(id));
+        for (String id:clips) {
+            SpriteManifest.Action clip=sprite.manifest.actions.get(id);
+            titles.add(sprite.claude()?clip.category+" · "+clip.name:labels.get(id));
+        }
 
         LinearLayout body=new LinearLayout(activity);
         body.setOrientation(LinearLayout.VERTICAL);

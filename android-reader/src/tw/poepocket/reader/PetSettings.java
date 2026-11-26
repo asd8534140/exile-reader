@@ -19,6 +19,12 @@ final class PetSettings {
     int alphaPercent() {return prefs().getInt("alpha",100);}
     boolean toolbar() {return prefs().getBoolean("toolbar",true);}
     boolean bubble() {return prefs().getBoolean("bubble",true);}
+    boolean claudePack() {return prefs().getBoolean("claude_pack",false);}
+    boolean motionAudio() {return prefs().getBoolean("motion_audio",false);}
+    void saveCharacter(boolean claude,boolean sound) {
+        prefs().edit().putBoolean("claude_pack",claude).putBoolean("motion_audio",sound).apply();
+    }
+
     boolean autoMotion() {return prefs().getBoolean("auto_motion",true);}
     int motionSeconds() {return PetMotion.normalize(prefs().getInt("motion_seconds",PetMotion.DEFAULT_SECONDS));}
     void saveMotion(boolean enabled,int intervalSeconds) {
