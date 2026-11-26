@@ -1,0 +1,23 @@
+{
+  "version": "gpt-pure-3.30-2026.11.26.4",
+  "catalog_sha256": "6eb627a37d5d34dd6b0211133b18e749e3aae5dcb774be0900bf371d34b19895",
+  "parent": {
+    "version": "gpt-pure-3.30-2026.11.26.3",
+    "catalog_sha256": "5a436e7974cc9d3e6f22f8b53afeaf830a561b50a6e49eafd0921b79389eb2ba"
+  },
+  "item_screen_01": {
+    "inherited_candidates_activated": 0,
+    "new_aliases": [
+      "女王鞋",
+      "白袍",
+      "寶飾冰劍"
+    ],
+    "inputs": {
+      "batch-01.tsv": "c33b4ff9b985d174cdbf06077b2de7a5b4dceb91be848526e735de9fbe5d0f6d",
+      "confirmed.tsv": "4a68f018162251b3c8066816cf028e301c6cb39877d0081964b6f6338b422d72",
+      "verify.py": "dce7774fa0a7a393314c21f9f4bb99e3ef9c86481010d74a4801bc3a4d687ed2",
+      "results.json": "abbe488425fe7ab952bc02a76cc627bdaee9d97f6d8b64ffdcd86146125941ff",
+      "build.py": "2d1f2f67cc7d5e14210f310cdae04e0d2fa0bb243b0aefce818ac8d61b819754"
+    }
+  }
+}

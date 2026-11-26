@@ -1,0 +1,68 @@
+# en	status	region:candidate;...	research note
+Mageblood	known	tw:法血;cn:法师之血;en:MB	R3 已驗證，四藥併入數值查詢
+Headhunter	known	en:HH	R3 已驗證；獵頭另待查
+Inspired Learning	uncertain	tw:小獵首	有機制關聯，尚未證實語境足夠解歧義
+Maw of Mischief	uncertain	tw:自爆頭;en:Maw	別和 MoM 混淆；害人之口已確認是簡中正式名
+Voices	known	tw:1廢嗓音	R3 已核對；數字需獨立欄位
+The Stampede	known	tw:油鞋	R1 已驗證
+Atziri's Step	known	tw:女王鞋;tw:女王靴	只記 POE1 語境，不帶入歷史法閃數值
+Svalinn	known	tw:史瓦林盾	R2 已驗證
+The Brass Dome	known	tw:牛甲;tw:牛頭甲	R2 已驗證；確認普通、穢生與殘存
+The Writhing Jar	known	tw:蟲水	R2 已驗證
+Kaom's Heart	uncertain	tw:血甲;tw:500血甲	歷史用語，數值與基底版本不同
+Tabula Rasa	known	tw:白袍	核對是否指定插槽數與腐化
+Belly of the Beast	none		獸腹是台服正式名稱
+Rathpith Globe	uncertain	tw:獻祭盾;en:Rathpith	確認名稱截短是否為玩家用法
+Aegis Aurora	uncertain	en:AA;tw:回盾盾	AA 亦可指 Arctic Armour，需語境
+Lightning Coil	uncertain	tw:電甲	PTT 有歷史對應；多里亞尼之型同詞候選
+Doryani's Prototype	uncertain	tw:電甲;en:Doryani	候選與雷語、其他多里亞尼裝備相衝突
+Doryani's Delusion	none		各基底及光環不同，不將 Doryani 當唯一俗稱
+Shavronne's Wrappings	uncertain	tw:大CI;en:Shavs	舊 PTT 有大CI；應和貧血、關鍵天賦及其他胸甲區分
+Cospri's Malice	known	tw:寶飾冰劍;tw:冰劍	寶飾有搭正式名稱實證；單獨冰劍泛稱待查
+Mjölner	uncertain	tw:雷錘;en:Mjolner	雷錘待查；英文去變音符拼寫另標
+Arakaali's Fang	uncertain	tw:蜘蛛刀	攻略有用語；待找同時打出正式名字的獨立佐證
+Cold Iron Point	uncertain	en:CIP;tw:寒鋼匕首	需驗證台服形式與英文縮寫
+Replica Alberon's Warpath	uncertain	tw:千力鞋;en:Replica Alberon	不可移除 Replica 這個品項限制
+The Squire	uncertain	tw:大地主盾	大地主是正式名稱；附加盾字仍待語用來源
+The Oppressor	none		目前未見足以收錄的代稱
+The Green Nightmare	none		不從顏色延伸候選
+The Red Nightmare	none		不從顏色延伸候選
+Watcher's Eye	uncertain	tw:三相;en:WE	三相也是多人使用的基底，不能指向單件傳奇
+Impossible Escape	none		正式名稱已足以指明
+Thread of Hope	uncertain	tw:希望線;en:ToH	詞彙及半徑條件分開
+The Adorned	uncertain	tw:紅珠寶	描述太泛，暫不當獨立代稱
+Forbidden Flame	uncertain	tw:紅對碰;en:FF	FF 可能是禁忌血肉，需另證
+Forbidden Flesh	uncertain	tw:藍對碰;en:FF	FF 可能是禁忌烈焰，需另證
+Kalandra's Touch	uncertain	tw:複製戒	功能描述可能泛指任意複製方法
+Defiance of Destiny	none		拒絕命運是正式名稱
+Cloak of Flame	uncertain	tw:火衣;en:CoF	火衣也有歷史指向煉獄之心
+Rise of the Phoenix	known	tw:鳳凰盾	R2 已驗證
+Eye of Malice	none		邪眼是台服正式名稱
+Legacy of Fury	uncertain	tw:正火鞋;tw:爆炸鞋	流派或機制描述可能同指多件
+Berek's Respite	uncertain	tw:擴散戒	功能描述需與其他點燃裝備區分
+Taste of Hate	uncertain	tw:恨意水	尚未核實這個形式的玩家用法
+Bottled Faith	uncertain	tw:瓶中;en:BF	中英文截短需驗證，BF 會撞技能名稱
+Progenesis	uncertain	tw:生育水	生育是正式名稱
+Oriath's End	uncertain	tw:爆炸水	玩家泛稱可能另有所指
+Dying Sun	uncertain	tw:滅日水	滅日是正式名稱
+The Annihilating Light	uncertain	tw:三倍杖;en:AL	用途或傷害描述待核對
+Prism Guardian	uncertain	tw:血魔法盾	歷年詞條不同，不能只憑描述
+The Covenant	uncertain	tw:血誓衣	正式名已確認，帶衣字玩家用法待查
+Dialla's Malefaction	uncertain	tw:達拉衣;en:Dialla	截短人名不是正式品名
+Graven's Secret	none		無可靠候選
+Ryslatha's Coil	uncertain	tw:瑞斯拉薩腰	尚無語用證據，不從正式名自動造詞
+Farrul's Fur	uncertain	tw:貓衣	普通、贗品與獸園祝福須分開
+Crystallised Omniscience	uncertain	tw:全知鍊;en:Omni	項鍊短稱與機制分開
+Ashes of the Stars	none		星塵是正式名稱
+The Eternal Struggle	none		各勢力主導、版本與詞綴另查
+Convoking Wand	uncertain	tw:召喚杖	可能泛指多種召喚用法杖
+Twilight Regalia	uncertain	tw:暮光底	查最大能盾要獨立數字
+Archdemon Crown	uncertain	tw:邪冠底	正式名和勢力／內建輔助要分開
+Amethyst Ring	uncertain	tw:混抗戒	可能是抗性詞綴或此基底
+Bone Ring	none		骸骨之戒是正式名稱
+Helical Ring	uncertain	tw:螺旋底	確認名稱截短及戒指語境
+Heavy Belt	uncertain	tw:力量腰	泛稱可能是重革底或要求力量詞綴
+Large Cluster Jewel	uncertain	tw:大星團	被動數與被動效果另表示
+Vaal Regalia	uncertain	tw:瓦爾ES衣	現版需區分暮光與瓦爾法衣
+Spine Bow	none		脊弓為正式名
+Titanium Spirit Shield	uncertain	tw:高ES盾底	泛稱不自動綁定單一基底

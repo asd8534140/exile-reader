@@ -1,0 +1,1556 @@
+{
+  "regional_rows": 146,
+  "identity_groups": 67,
+  "total_official_rows": 5386,
+  "coverage_percent": 2.71,
+  "triage": {
+    "known": 22,
+    "uncertain": 87,
+    "none": 37
+  },
+  "verified_ready": 3,
+  "historical_held": 3,
+  "alias_review": [
+    {
+      "alias": "女王鞋",
+      "locale": "tw",
+      "en": "Atziri's Step",
+      "tw": "阿茲里的金履",
+      "decision": "ready",
+      "source": "https://www.ptt.cc/bbs/PathofExile/M.1437143011.A.4C1.html"
+    },
+    {
+      "alias": "白袍",
+      "locale": "tw",
+      "en": "Tabula Rasa",
+      "tw": "無盡之衣",
+      "decision": "ready",
+      "source": "https://forum.gamer.com.tw/C.php?bsn=18966&snA=126345"
+    },
+    {
+      "alias": "寶飾冰劍",
+      "locale": "tw",
+      "en": "Cospri's Malice",
+      "tw": "卡斯普里的怨恨",
+      "decision": "ready",
+      "source": "https://www.8591.com.tw/v3/mall/detail/2327812412"
+    },
+    {
+      "alias": "電甲",
+      "locale": "tw",
+      "en": "Lightning Coil",
+      "tw": "雷語",
+      "decision": "historical_ambiguous",
+      "source": "https://www.ptt.cc/bbs/PathofExile/M.1437143011.A.4C1.html"
+    },
+    {
+      "alias": "大CI",
+      "locale": "tw",
+      "en": "Shavronne's Wrappings",
+      "tw": "薛朗的護身長袍",
+      "decision": "historical_ambiguous",
+      "source": "https://www.ptt.cc/bbs/PathofExile/M.1437143011.A.4C1.html"
+    },
+    {
+      "alias": "500血甲",
+      "locale": "tw",
+      "en": "Kaom's Heart",
+      "tw": "岡姆的壯志",
+      "decision": "historical_variant",
+      "source": "https://www.ptt.cc/bbs/PathofExile/M.1437143011.A.4C1.html"
+    }
+  ],
+  "identities": {
+    "Mageblood": {
+      "tw": "魔血",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Mageblood",
+          "Heavy Belt",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "魔血",
+          "重革腰帶",
+          ""
+        ]
+      ],
+      "triage": "known"
+    },
+    "Headhunter": {
+      "tw": "獵首",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Headhunter",
+          "Leather Belt",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "獵首",
+          "皮革腰帶",
+          ""
+        ]
+      ],
+      "triage": "known"
+    },
+    "Inspired Learning": {
+      "tw": "求知的熱情",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Inspired Learning",
+          "Crimson Jewel",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "求知的熱情",
+          "赤紅珠寶",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Maw of Mischief": {
+      "tw": "頑皮裂齒獸",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Maw of Mischief",
+          "Bone Helmet",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "頑皮裂齒獸",
+          "喚骨頭盔",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Voices": {
+      "tw": "嗓音",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Voices",
+          "Large Cluster Jewel",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "嗓音",
+          "巨型星團珠寶",
+          ""
+        ]
+      ],
+      "triage": "known"
+    },
+    "The Stampede": {
+      "tw": "潰逃之靴",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "The Stampede",
+          "Assassin's Boots",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "潰逃之靴",
+          "刺殺者之靴",
+          ""
+        ]
+      ],
+      "triage": "known"
+    },
+    "Atziri's Step": {
+      "tw": "阿茲里的金履",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Atziri's Step",
+          "Slink Boots",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "阿茲里的金履",
+          "迷蹤短靴",
+          ""
+        ]
+      ],
+      "triage": "known"
+    },
+    "Svalinn": {
+      "tw": "史瓦林",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Svalinn",
+          "Girded Tower Shield",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "史瓦林",
+          "征戰塔盾",
+          ""
+        ]
+      ],
+      "triage": "known"
+    },
+    "The Brass Dome": {
+      "tw": "堅銅戰罩",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "The Brass Dome",
+          "Gladiator Plate",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "堅銅戰罩",
+          "角鬥重鎧",
+          ""
+        ]
+      ],
+      "triage": "known"
+    },
+    "The Writhing Jar": {
+      "tw": "扭曲之罐",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "The Writhing Jar",
+          "Hallowed Hybrid Flask",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "扭曲之罐",
+          "祝福複合藥劑",
+          ""
+        ]
+      ],
+      "triage": "known"
+    },
+    "Kaom's Heart": {
+      "tw": "岡姆的壯志",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Kaom's Heart",
+          "Glorious Plate",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "岡姆的壯志",
+          "戰爭之鎧",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "岡姆的壯志",
+          "榮耀戰鎧",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Tabula Rasa": {
+      "tw": "無盡之衣",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Tabula Rasa",
+          "Simple Robe",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "無盡之衣",
+          "簡易之袍",
+          ""
+        ]
+      ],
+      "triage": "known"
+    },
+    "Belly of the Beast": {
+      "tw": "獸腹",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Belly of the Beast",
+          "Full Wyrmscale",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "獸腹",
+          "連身龍鱗戰甲",
+          ""
+        ]
+      ],
+      "triage": "none"
+    },
+    "Rathpith Globe": {
+      "tw": "獻祭之心",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Rathpith Globe",
+          "Titanium Spirit Shield",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "獻祭之心",
+          "巨人魔盾",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Aegis Aurora": {
+      "tw": "幻芒聖盾",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Aegis Aurora",
+          "Champion Kite Shield",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "幻芒聖盾",
+          "鬥士鳶盾",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Lightning Coil": {
+      "tw": "雷語",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Lightning Coil",
+          "Desert Brigandine",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "雷語",
+          "荒野鎖鎧",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Doryani's Prototype": {
+      "tw": "多里亞尼之型",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Doryani's Prototype",
+          "Saint's Hauberk",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "多里亞尼之型",
+          "聖者鏈甲",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Doryani's Delusion": {
+      "tw": "多里亞尼的幻想",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Doryani's Delusion",
+          "Leviathan Greaves",
+          ""
+        ],
+        [
+          "en",
+          "unique",
+          "Doryani's Delusion",
+          "Slink Boots",
+          "legacy"
+        ],
+        [
+          "en",
+          "unique",
+          "Doryani's Delusion",
+          "Sorcerer Boots",
+          "legacy"
+        ],
+        [
+          "en",
+          "unique",
+          "Doryani's Delusion",
+          "Titan Greaves",
+          "legacy"
+        ],
+        [
+          "en",
+          "unique",
+          "Doryani's Delusion",
+          "Velour Boots",
+          ""
+        ],
+        [
+          "en",
+          "unique",
+          "Doryani's Delusion",
+          "Warlock Boots",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "多里亞尼的幻想",
+          "巨人脛甲",
+          "legacy"
+        ],
+        [
+          "tw",
+          "unique",
+          "多里亞尼的幻想",
+          "海獸脛甲",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "多里亞尼的幻想",
+          "絲絨長靴",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "多里亞尼的幻想",
+          "術士長靴",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "多里亞尼的幻想",
+          "術士長靴",
+          "legacy"
+        ],
+        [
+          "tw",
+          "unique",
+          "多里亞尼的幻想",
+          "迷蹤短靴",
+          "legacy"
+        ]
+      ],
+      "triage": "none"
+    },
+    "Shavronne's Wrappings": {
+      "tw": "薛朗的護身長袍",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Shavronne's Wrappings",
+          "Occultist's Vestment",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "薛朗的護身長袍",
+          "秘術長衣",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Cospri's Malice": {
+      "tw": "卡斯普里的怨恨",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Cospri's Malice",
+          "Jewelled Foil",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "卡斯普里的怨恨",
+          "寶飾細劍",
+          ""
+        ]
+      ],
+      "triage": "known"
+    },
+    "Mjölner": {
+      "tw": "沉默之雷",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Mjölner",
+          "Gavel",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "沉默之雷",
+          "堅錘",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Arakaali's Fang": {
+      "tw": "艾爾卡莉之牙",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Arakaali's Fang",
+          "Fiend Dagger",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "艾爾卡莉之牙",
+          "妖魔短匕",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Cold Iron Point": {
+      "tw": "寒鋼之刃",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Cold Iron Point",
+          "Ezomyte Dagger",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "寒鋼之刃",
+          "艾茲麥短匕",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Replica Alberon's Warpath": {
+      "tw": "贗品．阿爾貝隆的征途",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Replica Alberon's Warpath",
+          "Soldier Boots",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "贗品．阿爾貝隆的征途",
+          "戰士之靴",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "The Squire": {
+      "tw": "大地主",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "The Squire",
+          "Elegant Round Shield",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "大地主",
+          "權貴圓盾",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "The Oppressor": {
+      "tw": "壓迫者",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "The Oppressor",
+          "Elegant Round Shield",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "壓迫者",
+          "權貴圓盾",
+          ""
+        ]
+      ],
+      "triage": "none"
+    },
+    "The Green Nightmare": {
+      "tw": "青影夢魘",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "The Green Nightmare",
+          "Viridian Jewel",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "青影夢魘",
+          "翠綠珠寶",
+          ""
+        ]
+      ],
+      "triage": "none"
+    },
+    "The Red Nightmare": {
+      "tw": "赤影夢魘",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "The Red Nightmare",
+          "Crimson Jewel",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "赤影夢魘",
+          "赤紅珠寶",
+          ""
+        ]
+      ],
+      "triage": "none"
+    },
+    "Watcher's Eye": {
+      "tw": "看守之眼",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Watcher's Eye",
+          "Prismatic Jewel",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "看守之眼",
+          "三相珠寶",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Impossible Escape": {
+      "tw": "逃脫不能",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Impossible Escape",
+          "Viridian Jewel",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "逃脫不能",
+          "翠綠珠寶",
+          ""
+        ]
+      ],
+      "triage": "none"
+    },
+    "Thread of Hope": {
+      "tw": "希望之絃",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Thread of Hope",
+          "Crimson Jewel",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "希望之絃",
+          "赤紅珠寶",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "The Adorned": {
+      "tw": "朝氣之靈",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "The Adorned",
+          "Crimson Jewel",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "朝氣之靈",
+          "赤紅珠寶",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Forbidden Flame": {
+      "tw": "禁忌烈焰",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Forbidden Flame",
+          "Crimson Jewel",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "禁忌烈焰",
+          "赤紅珠寶",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Forbidden Flesh": {
+      "tw": "禁忌血肉",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Forbidden Flesh",
+          "Cobalt Jewel",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "禁忌血肉",
+          "鈷藍珠寶",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Kalandra's Touch": {
+      "tw": "卡蘭德之觸",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Kalandra's Touch",
+          "Ring",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "卡蘭德之觸",
+          "戒指",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Defiance of Destiny": {
+      "tw": "拒絕命運",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Defiance of Destiny",
+          "Paua Amulet",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "拒絕命運",
+          "海靈護身符",
+          ""
+        ]
+      ],
+      "triage": "none"
+    },
+    "Cloak of Flame": {
+      "tw": "烈炎之袍",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Cloak of Flame",
+          "Scholar's Robe",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "烈炎之袍",
+          "學者之袍",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Rise of the Phoenix": {
+      "tw": "烈炎之翼",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Rise of the Phoenix",
+          "Mosaic Kite Shield",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "烈炎之翼",
+          "厚裝鳶盾",
+          ""
+        ]
+      ],
+      "triage": "known"
+    },
+    "Eye of Malice": {
+      "tw": "邪眼",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Eye of Malice",
+          "Callous Mask",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "邪眼",
+          "無情之面",
+          ""
+        ]
+      ],
+      "triage": "none"
+    },
+    "Legacy of Fury": {
+      "tw": "傳承憤怒",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Legacy of Fury",
+          "Wyrmscale Boots",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "傳承憤怒",
+          "地蝮鱗長靴",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Berek's Respite": {
+      "tw": "貝雷克的火與雷之樂",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Berek's Respite",
+          "Two-Stone Ring",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "貝雷克的火與雷之樂",
+          "雙玉戒指",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Taste of Hate": {
+      "tw": "恨意",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Taste of Hate",
+          "Sapphire Flask",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "恨意",
+          "藍玉藥劑",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Bottled Faith": {
+      "tw": "瓶中信仰",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Bottled Faith",
+          "Sulphur Flask",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "瓶中信仰",
+          "硫磺藥劑",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Progenesis": {
+      "tw": "生育",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Progenesis",
+          "Amethyst Flask",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "生育",
+          "紫晶藥劑",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Oriath's End": {
+      "tw": "奧瑞亞之終",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Oriath's End",
+          "Bismuth Flask",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "奧瑞亞之終",
+          "灰岩藥劑",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Dying Sun": {
+      "tw": "滅日",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Dying Sun",
+          "Ruby Flask",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "滅日",
+          "紅玉藥劑",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "The Annihilating Light": {
+      "tw": "毀滅白光",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "The Annihilating Light",
+          "Quarterstaff",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "毀滅白光",
+          "細柄長杖",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Prism Guardian": {
+      "tw": "元素的庇護",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Prism Guardian",
+          "Archon Kite Shield",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "元素的庇護",
+          "威能鳶盾",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "The Covenant": {
+      "tw": "血誓",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "The Covenant",
+          "Spidersilk Robe",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "血誓",
+          "蛛絲之袍",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Dialla's Malefaction": {
+      "tw": "達拉的罪刑",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Dialla's Malefaction",
+          "Sage's Robe",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "達拉的罪刑",
+          "賢者之袍",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Graven's Secret": {
+      "tw": "格雷文的秘密",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Graven's Secret",
+          "Cloth Belt",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "格雷文的秘密",
+          "飾布腰帶",
+          ""
+        ]
+      ],
+      "triage": "none"
+    },
+    "Ryslatha's Coil": {
+      "tw": "瑞斯拉薩之纏",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Ryslatha's Coil",
+          "Studded Belt",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "瑞斯拉薩之纏",
+          "扣釘腰帶",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Farrul's Fur": {
+      "tw": "費爾羅羽衣",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Farrul's Fur",
+          "Triumphant Lamellar",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "費爾羅羽衣",
+          "勝利盔甲",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Crystallised Omniscience": {
+      "tw": "晶化全知",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Crystallised Omniscience",
+          "Onyx Amulet",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "晶化全知",
+          "黑曜護身符",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Ashes of the Stars": {
+      "tw": "星塵",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "Ashes of the Stars",
+          "Onyx Amulet",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "星塵",
+          "黑曜護身符",
+          ""
+        ]
+      ],
+      "triage": "none"
+    },
+    "The Eternal Struggle": {
+      "tw": "永恆鬥爭",
+      "kind": "unique",
+      "variants": [
+        [
+          "en",
+          "unique",
+          "The Eternal Struggle",
+          "Onyx Amulet",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "永恆鬥爭",
+          "次要魔偶",
+          ""
+        ],
+        [
+          "tw",
+          "unique",
+          "永恆鬥爭",
+          "黑曜護身符",
+          ""
+        ]
+      ],
+      "triage": "none"
+    },
+    "Convoking Wand": {
+      "tw": "召喚法杖",
+      "kind": "base",
+      "variants": [
+        [
+          "en",
+          "base",
+          "Convoking Wand",
+          "Convoking Wand",
+          ""
+        ],
+        [
+          "tw",
+          "base",
+          "召喚法杖",
+          "召喚法杖",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Twilight Regalia": {
+      "tw": "暮光法衣",
+      "kind": "base",
+      "variants": [
+        [
+          "en",
+          "base",
+          "Twilight Regalia",
+          "Twilight Regalia",
+          ""
+        ],
+        [
+          "tw",
+          "base",
+          "暮光法衣",
+          "暮光法衣",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Archdemon Crown": {
+      "tw": "罪魔邪冠",
+      "kind": "base",
+      "variants": [
+        [
+          "en",
+          "base",
+          "Archdemon Crown",
+          "Archdemon Crown",
+          ""
+        ],
+        [
+          "tw",
+          "base",
+          "罪魔邪冠",
+          "罪魔邪冠",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Amethyst Ring": {
+      "tw": "紫晶戒指",
+      "kind": "base",
+      "variants": [
+        [
+          "en",
+          "base",
+          "Amethyst Ring",
+          "Amethyst Ring",
+          ""
+        ],
+        [
+          "tw",
+          "base",
+          "紫晶戒指",
+          "紫晶戒指",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Bone Ring": {
+      "tw": "骸骨之戒",
+      "kind": "base",
+      "variants": [
+        [
+          "en",
+          "base",
+          "Bone Ring",
+          "Bone Ring",
+          ""
+        ],
+        [
+          "tw",
+          "base",
+          "骸骨之戒",
+          "骸骨之戒",
+          ""
+        ]
+      ],
+      "triage": "none"
+    },
+    "Helical Ring": {
+      "tw": "螺旋戒指",
+      "kind": "base",
+      "variants": [
+        [
+          "en",
+          "base",
+          "Helical Ring",
+          "Helical Ring",
+          ""
+        ],
+        [
+          "tw",
+          "base",
+          "螺旋戒指",
+          "螺旋戒指",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Heavy Belt": {
+      "tw": "重革腰帶",
+      "kind": "base",
+      "variants": [
+        [
+          "en",
+          "base",
+          "Heavy Belt",
+          "Heavy Belt",
+          ""
+        ],
+        [
+          "tw",
+          "base",
+          "重革腰帶",
+          "重革腰帶",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Large Cluster Jewel": {
+      "tw": "巨型星團珠寶",
+      "kind": "base",
+      "variants": [
+        [
+          "en",
+          "base",
+          "Large Cluster Jewel",
+          "Large Cluster Jewel",
+          ""
+        ],
+        [
+          "tw",
+          "base",
+          "巨型星團珠寶",
+          "巨型星團珠寶",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Vaal Regalia": {
+      "tw": "瓦爾法衣",
+      "kind": "base",
+      "variants": [
+        [
+          "en",
+          "base",
+          "Vaal Regalia",
+          "Vaal Regalia",
+          ""
+        ],
+        [
+          "tw",
+          "base",
+          "瓦爾法衣",
+          "瓦爾法衣",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    },
+    "Spine Bow": {
+      "tw": "脊弓",
+      "kind": "base",
+      "variants": [
+        [
+          "en",
+          "base",
+          "Spine Bow",
+          "Spine Bow",
+          ""
+        ],
+        [
+          "tw",
+          "base",
+          "脊弓",
+          "脊弓",
+          ""
+        ]
+      ],
+      "triage": "none"
+    },
+    "Titanium Spirit Shield": {
+      "tw": "巨人魔盾",
+      "kind": "base",
+      "variants": [
+        [
+          "en",
+          "base",
+          "Titanium Spirit Shield",
+          "Titanium Spirit Shield",
+          ""
+        ],
+        [
+          "tw",
+          "base",
+          "巨人魔盾",
+          "巨人魔盾",
+          ""
+        ]
+      ],
+      "triage": "uncertain"
+    }
+  }
+}
