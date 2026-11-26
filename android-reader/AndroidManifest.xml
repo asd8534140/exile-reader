@@ -22,6 +22,7 @@
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".TradeVerifyActivity" android:exported="false" />
         <activity android:name=".PetSettingsActivity" android:exported="false" />
+        <activity android:name=".PureBrainActivity" android:process=":pureBrain" android:exported="false" />
         <activity android:name=".BrainActivity" android:process=":brains" android:exported="false" />
         <activity android:name=".DiagnosticsActivity" android:exported="false" />
         <service android:name=".PobCalcService" android:process=":pob" android:exported="false" />

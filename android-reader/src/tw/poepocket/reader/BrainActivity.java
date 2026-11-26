@@ -87,6 +87,7 @@ public final class BrainActivity extends Activity {
         outputs.setOrientation(LinearLayout.VERTICAL);
         root.addView(outputs);
         root.addView(label("知識庫管理",17,ReaderView.GOLD));
+        root.addView(button("GPT 純淨腦（獨立資料庫）",()->startActivity(new Intent(this,PureBrainActivity.class))));
         restoreClaude=addManage(root,"小克腦",BrainPack.CLAUDE);
         restoreGpt=addManage(root,"GPT 腦",BrainPack.GPT);
         refreshControls();

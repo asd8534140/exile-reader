@@ -1,0 +1,78 @@
+{
+  "formal": [
+    {
+      "realm": "tw",
+      "kind": "unique",
+      "tested": 1568,
+      "indexed": 1568,
+      "exact_trade_json": 1391,
+      "needs_variant_confirmation": 177
+    },
+    {
+      "realm": "tw",
+      "kind": "base",
+      "tested": 1120,
+      "indexed": 1120,
+      "exact_trade_json": 1119,
+      "needs_variant_confirmation": 1
+    },
+    {
+      "realm": "en",
+      "kind": "unique",
+      "tested": 1570,
+      "indexed": 1570,
+      "exact_trade_json": 1390,
+      "needs_variant_confirmation": 180
+    },
+    {
+      "realm": "en",
+      "kind": "base",
+      "tested": 1128,
+      "indexed": 1128,
+      "exact_trade_json": 1127,
+      "needs_variant_confirmation": 1
+    }
+  ],
+  "holdout": {
+    "slang": {
+      "tested": 5,
+      "pass": 3,
+      "wrong_recognition": 0,
+      "needs_confirmation": 3,
+      "paid_ai_calls": 0
+    },
+    "compound": {
+      "tested": 5,
+      "pass": 3,
+      "wrong_recognition": 0,
+      "needs_confirmation": 4,
+      "paid_ai_calls": 0
+    },
+    "craft": {
+      "tested": 4,
+      "pass": 2,
+      "wrong_recognition": 1,
+      "needs_confirmation": 2,
+      "paid_ai_calls": 0
+    },
+    "build": {
+      "tested": 2,
+      "pass": 2,
+      "wrong_recognition": 0,
+      "needs_confirmation": 2,
+      "paid_ai_calls": 0
+    }
+  },
+  "attested_alias_table": [
+    {
+      "realm": "tw",
+      "tested": 34,
+      "identity_ok": 34
+    },
+    {
+      "realm": "en",
+      "tested": 34,
+      "identity_ok": 34
+    }
+  ]
+}

@@ -1,0 +1,274 @@
+[
+  {
+    "alias": "鳳凰正火盾",
+    "target": "Rise of the Phoenix",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "油鞋",
+    "target": "The Stampede",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "女王靴",
+    "target": "Atziri's Step",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "綠球鞋",
+    "target": "Darkray Vectors",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "免冰鞋",
+    "target": "Wanderlust",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "岡母靴",
+    "target": "Kaom's Roots",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "塑者鞋",
+    "target": "Voidwalker",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "羊蹄",
+    "target": "Abberath's Hooves",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "議會鞋",
+    "target": "Inya's Epiphany",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "深淵鞋",
+    "target": "Bubonic Trail",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "蜘蛛靴",
+    "target": "Fenumus' Spinnerets",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "牛甲",
+    "target": "The Brass Dome",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "爆炸手",
+    "target": "Asenath's Gentle Touch",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "女王手",
+    "target": "Atziri's Acuity",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "打臉手",
+    "target": "Facebreaker",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "鹿手",
+    "target": "Maligaro's Virtuosity",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "自咒手",
+    "target": "Shackles of the Wretched",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "神主拳",
+    "target": "Doryani's Fist",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "塑者手",
+    "target": "Shaper's Touch",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "議會手",
+    "target": "Volkuur's Guidance",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "深淵手",
+    "target": "Tombfist",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "蜘蛛手",
+    "target": "Fenumus' Weave",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "貓手",
+    "target": "Farrul's Pounce",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "三弦",
+    "target": "Triad Grip",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "殭屍手",
+    "target": "Aukuna's Will",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "格擋鍊",
+    "target": "The Anvil",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "百屬鍊",
+    "target": "Astramentis",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "轉球鍊",
+    "target": "Voll's Devotion",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "打寶鍊",
+    "target": "Bisco's Collar",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "法血",
+    "target": "Mageblood",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "魔血",
+    "target": "Mageblood",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "四藥魔血",
+    "target": "Mageblood",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "四药法血",
+    "target": "Mageblood",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  },
+  {
+    "alias": "four flask mageblood",
+    "target": "Mageblood",
+    "identity_ok": true,
+    "draft": true,
+    "confirmed": false,
+    "leftover": ""
+  }
+]
