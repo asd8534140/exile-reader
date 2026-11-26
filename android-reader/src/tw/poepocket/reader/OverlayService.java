@@ -1107,29 +1107,31 @@ public final class OverlayService extends Service {
             catch (Exception | OutOfMemoryError error) {Log.w(TAG,"Custom pet image unreadable",error);}
             android.graphics.drawable.Drawable done=picture;
             ui.post(()->{
-                if (destroying || petView==null) return;
+                if (destroying || petView==null || !petSettings.useCustom()) return;
                 petView.setCustom(done);
+                if (done==null) ensureSprite();
                 sizePet();
-                if (done==null) petSay("圖片讀不到","改用內建 Claude 外觀",4000);
+                if (done==null) petSay("圖片讀不到","改用所選角色",4000);
             });
         },"poe-pet-image").start();
     }
 
-    private PetSprite petSprite;
     private boolean petGreeted;
 
-    /** The orange-maid animation set (assets/pet/orange-maid); the Canvas pet stays as the fallback. */
+    /** Select the installed character and keep the existing Canvas fallback. */
     private void ensureSprite() {
-        if (petSprite==null) petSprite=PetSprite.open(getAssets(),()->{if (petView!=null) petView.postInvalidate();});
-        petView.setSprite(petSprite);
-        if (petSprite!=null && !petGreeted) {petGreeted=true;petView.setPose(PetView.Pose.WAVE,0);}
+        PetSprite selected=PetSprite.open(this,petSettings.claudePack(),petSettings.motionAudio(),
+            ()->{if (petView!=null) petView.postInvalidate();});
+        petView.setSprite(selected);
+        if (selected!=null && !petGreeted) {petGreeted=true;petView.setPose(PetView.Pose.WAVE,0);}
     }
 
-    /** Pet view size: built-in 100:120, or the picture's own aspect (touch area follows the picture). */
+    /** Size each character to its original canvas aspect ratio. */
     private void sizePet() {
         int size=petSettings.size();
         int[] picture=petView.customSize();
-        int[] dps=petView.spriteActive()?new int[]{PetMath.spriteDp(size),PetMath.spriteDp(size)}:picture[0]>0?PetMath.customSizeDp(size,picture[0],picture[1])
+        int displayHeight=PetMath.spriteDp(size);
+        int[] dps=petView.spriteActive()?new int[]{Math.round(displayHeight*picture[0]/(float)picture[1]),displayHeight}:picture[0]>0?PetMath.customSizeDp(size,picture[0],picture[1])
             :new int[]{PetMath.characterWidthDp(size),PetMath.characterDp(size)};
         petView.setLayoutParams(new LinearLayout.LayoutParams(dp(dps[0]),dp(dps[1])));
         updateWindow();
@@ -1181,7 +1183,7 @@ public final class OverlayService extends Service {
         if (petQuickMenu!=null) {closePetQuickMenu();return;}
         if (petView.playingClip() || busy) return;
         if (petBubble!=null) petBubble.hide();
-        if (!petView.playClip("jelly_bounce",this::openPetQuickMenu)) openPetQuickMenu();
+        if (!petView.playTap(this::openPetQuickMenu)) openPetQuickMenu();
     }
 
     private void openPetQuickMenu() {
