@@ -3277,53 +3277,13 @@ final class ReaderView extends LinearLayout {
     }
 
     private void showMapRegex() {
-        addRow(content,label("PoE1 "+MapRegex.VERSION+" · 點選詞綴切換保留、排除、略過。語言請選遊戲客戶端使用的文字。",13,MUTED,false));
-        boolean[] english={false};
-        int[] selection=new int[MapRegex.MODS.size()];
-        Button[] mods=new Button[selection.length];
-        Button language=action("語言：繁體中文",()->{});
-        addRow(content,language);
-        LinearLayout rows=new LinearLayout(getContext());
-        rows.setOrientation(VERTICAL);
-        addRow(content,rows);
-        TextView result=label("",14,INK,false);
-        result.setTextIsSelectable(true);
-        Button copy=action("複製 Regex",()->{
-            ClipboardManager clipboard=(ClipboardManager)getContext().getSystemService(Context.CLIPBOARD_SERVICE);
-            if (clipboard!=null) {
-                clipboard.setPrimaryClip(ClipData.newPlainText("PoE1 Map Regex",result.getText()));
-                Toast.makeText(getContext(),"已複製，可貼入倉庫強調物品欄。",Toast.LENGTH_SHORT).show();
-            }
-        });
-        Runnable update=()->{
-            List<String> include=new ArrayList<>(),exclude=new ArrayList<>();
-            for (int i=0;i<selection.length;i++) {
-                MapRegex.Mod mod=MapRegex.MODS.get(i);
-                String phrase=mod.text(english[0]);
-                mods[i].setText((selection[i]==0?"略過":selection[i]==1?"保留":"排除")+"　"+(english[0]?phrase:mod.name));
-                if (selection[i]==1) include.add(phrase);
-                if (selection[i]==2) exclude.add(phrase);
-            }
-            language.setText(english[0]?"語言：English":"語言：繁體中文");
-            try {
-                String pattern=MapRegex.build(include,exclude);
-                copy.setEnabled(!pattern.isEmpty());
-                result.setText(pattern.isEmpty()?"請選至少一個詞綴。":pattern);
-            } catch (IllegalArgumentException error) {
-                copy.setEnabled(false);
-                result.setText(error.getMessage());
-            }
-        };
-        for (int i=0;i<selection.length;i++) {
-            int index=i;
-            mods[i]=action("",()->{selection[index]=(selection[index]+1)%3; update.run();});
-            addRow(rows,mods[i]);
+        try {
+            MapRegexCatalog catalog=new MapRegexCatalog(getContext().getAssets().open("mapregex/catalog.json"));
+            addRow(content,new MapRegexPanel(getContext(),catalog,keyboard));
+        } catch (java.io.IOException | org.json.JSONException invalid) {
+            addRow(content,label("無法讀取本機地圖詞庫。",14,MUTED,false));
+            addRow(content,action("開啟地圖 Regex 網頁",()->openExternal(ChronicleSources.MAP_REGEX)));
         }
-        language.setOnClickListener(view->{english[0]=!english[0]; update.run();});
-        addRow(content,result);
-        addRow(content,copy);
-        addRow(content,action("更多詞綴與數值條件 · poe.run",()->openExternal(ChronicleSources.MAP_REGEX)));
-        update.run();
     }
 
     /** Offline tables of the reader tab (io thread): cluster enchants, map divination cards. */
