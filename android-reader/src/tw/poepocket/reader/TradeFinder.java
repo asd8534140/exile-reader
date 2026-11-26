@@ -625,14 +625,57 @@ final class TradeFinder {
      * (field report: 魔血 → 奉獻女魔詞綴, Mageblood → 咒術災厄). Words the stat tables themselves know as exact words and
      * item-kind words are never locked here, so 「生命」「戒指」 keep their meaning. The locked span is blanked from the text.
      */
+    /** Lower-case Latin text without accents or apostrophes (「Doppelgänger」→「doppelganger」, 「Fairgraves'」→「fairgraves」); other characters stay. */
+    static String plainLatin(String text) {
+        String d=java.text.Normalizer.normalize(text.toLowerCase(Locale.ROOT),java.text.Normalizer.Form.NFD);
+        StringBuilder out=new StringBuilder(d.length());
+        for (int i=0;i<d.length();i++) {
+            char c=d.charAt(i);
+            if (Character.getType(c)==Character.NON_SPACING_MARK || c=='\'' || c=='’' || c=='`' || c=='´') continue;
+            out.append(c);
+        }
+        return out.toString();
+    }
+
     static String lockItemNames(String rest,Plan plan,Items items) {
         if (plan.unique!=null || plan.other!=null) return rest;
+        // 1) the full official names, Chinese or English (「Abberath's Hooves」「遙遠記憶：編造」): longest wins, even inside a longer sentence
+        int[] zhAt=new int[rest.length()+1], enAt=new int[rest.length()+1];
+        StringBuilder zh=new StringBuilder(), en=new StringBuilder(" ");
+        rest=plainLatin(rest);   // ä→a, ö→o …; same length as before for letters we care about
+        for (int i=0;i<rest.length();i++) {
+            char c=rest.charAt(i);
+            if (c=='\'' || c=='’' || c=='`' || c=='´') continue;
+            if (Character.isLetterOrDigit(c)) {
+                zhAt[zh.length()]=i;zh.append(c);
+                enAt[en.length()]=i;en.append(c);
+            } else if (en.charAt(en.length()-1)!=' ') {enAt[en.length()]=i;en.append(' ');}
+        }
+        if (en.charAt(en.length()-1)!=' ') en.append(' ');
+        Item longest=null;int span=0,from=-1,to=-1;
+        for (Item it:items.byRef.values()) {
+            String nz=norm(fold(it.name));
+            if ((nz.length()>=3 || (nz.length()==2 && zh.toString().equals(nz))) && nz.length()>span) {   // a 2-letter name only when it is the whole sentence (邪眼、虛弱)
+                int at=zh.indexOf(nz);
+                if (at>=0) {longest=it;span=nz.length();from=zhAt[at];to=zhAt[at+nz.length()-1]+1;}
+            }
+            String ne=" "+plainLatin(it.ref).replaceAll("[^a-z0-9]+"," ").trim()+" ";
+            if (ne.length()>=7 && ne.indexOf(' ',1)<ne.length()-1 && ne.length()>span) {   // two words or more: a single word is judged as a whole token below
+                int at=en.indexOf(ne);
+                if (at>=0) {longest=it;span=ne.length();from=enAt[at+1];to=enAt[at+ne.length()-2]+1;}
+            }
+        }
+        if (longest!=null) {
+            plan.unique=longest;
+            return rest.substring(0,from)+" "+rest.substring(to);
+        }
         Matcher m=FRAG.matcher(rest);
         while (m.find()) {
             String token=m.group();
             String key=norm(token);
             if (key.length()<2 || key.matches("[\\d.+%\\-]+") || isBuiltIn(key) || kindWords().contains(key) || SearchKnowledge.lookup(key)!=null && !key.matches("[a-z]+")) continue;
             Item unique=items.byName.get(token.trim());
+            if (unique==null) unique=items.byRef.get(key);
             if (unique==null) for (Item u:items.byName.values()) if (u.name.length()>=3 && Poedb.norm(u.name).equals(Poedb.norm(token))) {unique=u;break;}
             Poedb.Entry entry=null;
             if (unique==null) {

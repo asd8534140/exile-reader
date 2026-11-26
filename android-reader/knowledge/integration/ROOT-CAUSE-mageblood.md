@@ -17,3 +17,5 @@
 - 回歸：`BrainIsolationCheck`（官方詞庫切片、四套同結果、純淨腦不讀自學詞、1,133 別名門檻）、`exam/regression/brain-isolation.jsonl`。
 
 **油鞋、6L 的高護甲底子**：資料裡沒有這兩個俗稱／概念（官方、小克、GPT 皆無），四套結果相同。核心不猜：「油」「高護甲底子」列為剩字並要求確認（`needs_confirmation`）。要支援需先由 GPT 提供有來源的定義（油鞋＝哪一雙傳奇／底；高護甲底＝哪些基底類型）。
+
+**補充（實機證據）**：GPT 新增別名（mageblood belt／魔血傳奇腰帶／魔血腰）在 GPT 腦正確、小克腦錯誤，證明增量詞庫有生效、換腦有差異；單獨輸入「魔血」「Mageblood」兩腦都錯，指向共用核心的優先權。1.28.1 起：全部 2,933 個官方傳奇中英文正式名稱單獨輸入，2,930 個（99.9%）解析成自己、無詞綴條件、無剩字；修正前 1,825 個（62%）。剩 3 個（Dread Captain's Cutlass、Fairgraves' Tricorne、Mjölner 的標點／變音符號）列在回歸測試輸出。永久回歸：`BrainIsolationCheck`（門檻 ≥99.5%）。

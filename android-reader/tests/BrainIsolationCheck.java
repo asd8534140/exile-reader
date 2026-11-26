@@ -56,6 +56,20 @@ public final class BrainIsolationCheck {
         System.out.println("  aliases whose letters a stat condition took instead: "+stolen+" (was 180 of 1133 before exact names were locked first)");
         // floor, not a goal: before the exact-name lock 540/1133 resolved and 180 were stolen by a stat; simplified-only names remain a known gap
         check(total>1000 && (total-bad)*100>=total*68 && stolen*100<=total*7,"verified unique aliases: >=68% resolve, <=7% stolen by a stat condition");
+        // every official unique name, Chinese and English, alone → that unique, no stat condition, nothing left over (permanent regression, not just 魔血)
+        SearchKnowledge.install(new ByteArrayInputStream(baseline));
+        StatSearch.reset();
+        java.util.Set<String> seen=new java.util.HashSet<>();
+        int names=0,missed=0;
+        for (TradeFinder.Item it:items.byRef.values()) for (String name:new String[]{it.name,it.ref}) {
+            if (!seen.add(name)) continue;
+            names++;
+            TradeFinder.Plan p=TradeFinder.parse(name,items);
+            boolean ok=p.unique!=null && (p.unique.ref.equals(it.ref) || p.unique.name.equals(it.name)) && p.conditions.isEmpty() && p.leftover.isEmpty();
+            if (!ok) {missed++; System.out.println("    name miss: "+name+" → "+(p.unique==null?null:p.unique.ref)+" conds="+p.conditions.size()+" left="+p.leftover);}
+        }
+        System.out.println("  official unique names (zh+en) resolved: "+(names-missed)+"/"+names);
+        check(names>2500 && missed*200<=names,"at least 99.5% of all official unique names resolve to themselves (was 1825/2933 before exact names were locked first)");
         // the player's own taught words do not reach the pure brain
         AliasLearner.clear();
         LearnedTerms.clear();
