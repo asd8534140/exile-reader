@@ -1,0 +1,76 @@
+{
+  "tw": {
+    "items": {
+      "official": 6499,
+      "matched": 6499,
+      "unexpected": 0,
+      "missing": []
+    },
+    "unique": {
+      "official": 1568,
+      "matched": 1568,
+      "unexpected": 0,
+      "missing": []
+    },
+    "base": {
+      "official": 1120,
+      "matched": 1120,
+      "unexpected": 0,
+      "missing": []
+    },
+    "stat_ids": {
+      "official": 17973,
+      "matched": 17973,
+      "unexpected": 0,
+      "missing": []
+    },
+    "stat_wordings": {
+      "official": 18195,
+      "matched": 18195,
+      "unexpected": 0,
+      "missing": []
+    }
+  },
+  "en": {
+    "items": {
+      "official": 6256,
+      "matched": 6256,
+      "unexpected": 0,
+      "missing": []
+    },
+    "unique": {
+      "official": 1570,
+      "matched": 1570,
+      "unexpected": 0,
+      "missing": []
+    },
+    "base": {
+      "official": 1128,
+      "matched": 1128,
+      "unexpected": 0,
+      "missing": []
+    },
+    "stat_ids": {
+      "official": 18454,
+      "matched": 18454,
+      "unexpected": 0,
+      "missing": []
+    },
+    "stat_wordings": {
+      "official": 18674,
+      "matched": 18674,
+      "unexpected": 0,
+      "missing": []
+    }
+  },
+  "data_coverage_limits": {
+    "official_realms": [
+      "tw",
+      "en"
+    ],
+    "verified_cn_full_catalog": false,
+    "natural_tier_rows": 25295,
+    "affix_pool_rows": 15001,
+    "legacy_terms_preserved": 957
+  }
+}

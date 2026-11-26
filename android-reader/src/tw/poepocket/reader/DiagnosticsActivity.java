@@ -71,15 +71,9 @@ public final class DiagnosticsActivity extends Activity {
             android.content.pm.PackageInfo app=getPackageManager().getPackageInfo(getPackageName(),0);
             details.append("App ").append(app.versionName);
         } catch (android.content.pm.PackageManager.NameNotFoundException ignored) {}
-        try (java.util.zip.ZipInputStream zip=new java.util.zip.ZipInputStream(getAssets().open("knowledge/gpt-brain.zip"))) {
-            for (java.util.zip.ZipEntry entry;(entry=zip.getNextEntry())!=null;) {
-                if (!entry.getName().equals("manifest.json")) continue;
-                org.json.JSONObject meta=new org.json.JSONObject(new String(BrainPack.readBytes(zip,4096),java.nio.charset.StandardCharsets.UTF_8));
-                details.append("\nGPT 內建知識庫 ").append(meta.getString("version"))
-                    .append("\n原詞庫 SHA-256 ").append(meta.getString("base_content_sha256"));
-                break;
-            }
-        } catch (java.io.IOException | org.json.JSONException ignored) {}
+        String hash=new PureBrainStore(this).installedHash();
+        if (hash.isEmpty()) details.append("\nGPT 知識庫尚未匯入");
+        else details.append("\nGPT 知識庫 SHA-256 ").append(hash);
         return details.toString();
     }
 

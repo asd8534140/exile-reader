@@ -1,0 +1,428 @@
+{
+  "version": "gpt-pure-3.30-2026.11.26.4",
+  "official_utc_date": "2026-11-26",
+  "files": {
+    "en-filters.json": "82c13dd7f7e95483e47f45545f62d95b09b4e55410b4cdb7107b37e6e13e4049",
+    "en-items.json": "872179c0e5e0469c72e40b21f616cca02426cac599eeb03fcf9fddd1bcddaecc",
+    "en-static.json": "fe760f41e6d83c4fd461512dc3c8255023a64c08e3b605fa21b7a2f610db820d",
+    "en-stats.json": "d04396618a77b14f93866bd4ac13cd9b0def889720d29ea1cc4d4bf4d94c7c87",
+    "tw-filters.json": "f16b51a3df995e49238c98b0fd27e1745e1e190b4b8ecc9814ba884dcb1d521f",
+    "tw-items.json": "694b022f0b7a708f497f5247393166164859197725816cda15e7005231748be7",
+    "tw-static.json": "050860381799267e7c35b134d01e6423100b562149867e0819b3516e3bb6434c",
+    "tw-stats.json": "b20f6a098faa3ef62d50ec547d30042664ee4970f286ded1b30c4ba7ddc0b917",
+    "assets/cluster-enchants.tsv": "181e8ae6cc057775e23ad7a40b8399416086168e35608b723a1acc839d88b1c2",
+    "assets/cluster-mods.tsv": "16605abb1db5029465d6ffebcea44efc65ad3e6ed6c42652a4e1dc99b8d1bcc3",
+    "assets/cluster-notables.tsv": "a7eb25ee741c75185ba404d707766b046c3034de5ae128e3f02360c3b8022880",
+    "assets/divination-drops.tsv": "818e91bde16588037851af1f8a3f4d2309abf5bd29e2f81abe6b646e502e90ef",
+    "assets/gem-catalog.tsv": "bd082b2abb6f9538a0a68832e090424f8e9324400140ce837c8a1882d8c5b5af",
+    "assets/passives.tsv": "982ba2d2cbce3b86482c44666183435f911050cdb2df8553c0daea99161897e6",
+    "assets/poe1-330.tsv": "07113c2edc4cbee86a5b00241222f7e7aa463f2e7e089009c87a621c29c580de",
+    "assets/rare-roll-bands.tsv": "dac0d534bf04f10110fbd4197955e2c688c7049fe7714897c4d47b57e7ca267f",
+    "assets/tier-ladders.tsv": "fad7c023b73dee415238043571f615431ee95dac9cf4f9f815788260c3695107",
+    "assets/unique-ranges.tsv": "223853809066d92515b43a75c86ffed93496521152d662d81ee50bc95a6fb006",
+    "appraiser/cmn-Hant/items.ndjson": "60e1ba1c6eff3dddba7e74973cad6ab7e806f44d1a250b63b0afb883880b6009",
+    "appraiser/cmn-Hant/stats.ndjson": "3fc31916eb90a5d660a5bfd6c03308fa600672c3841f292096180e9ff71c292a",
+    "appraiser/en/items.ndjson": "99123838b55a3a021c7bc96f944f993cc3225f938c4f7a40b8f6e421a5efb282",
+    "appraiser/en/stats.ndjson": "a5a4ba8eee6f408c8d5511a9c08ad0390811eafaba52674d0480168602f89d16",
+    "pob.zip": "aaf6101dbcbef06a58449cf8b7f4883d35dacc26098c389122bc31f67a418829",
+    "pob-data.ndjson": "9281dc60c4567a542146d146cb444a094b9b2984bccb8683815ba7be5b88b6dc",
+    "prior/stat-delta.tsv": "b6090cf9a7b4bca9bb9adcc2e62a959a6adba823655eb351150f3e3ddcb445a1",
+    "prior/term-delta.tsv": "ea6aef21ed4fed3250bf06e8a38ce7830bb242663228c7fa7965a020d29c83db",
+    "seed/community.tsv": "9f3eadb3a1b91c7e0ec58773ba79752fa7f0cb9ccc6ffcbbf9e74cd36e016cd6",
+    "seed/sources.tsv": "0380eb7511292aaef72c770213376d451710a1d9cba2966463d48a84f57ce5aa",
+    "seed/grammar.json": "11871e9603ca3deb47718e11fe8ed1ff22bde598c69b81859947f8e418b2461e",
+    "seed/mechanics.tsv": "f63267a6bb8ffa4201a057edf7d2329bf75fe07bb2e65f0cd2d1fcb33a38fc66"
+  },
+  "counts": {
+    "items": 12755,
+    "stats": 36427,
+    "static": 2516,
+    "trade_filters": 188,
+    "paired_entities": 5031,
+    "passive": 3468,
+    "affix_pool": 15001,
+    "natural_tier": 25295,
+    "related_source": 9621,
+    "terms": 1043,
+    "mechanics": 23,
+    "official_items_by_realm_kind": [
+      [
+        "en",
+        "base",
+        1128
+      ],
+      [
+        "en",
+        "card",
+        467
+      ],
+      [
+        "en",
+        "chart",
+        19
+      ],
+      [
+        "en",
+        "corpse",
+        102
+      ],
+      [
+        "en",
+        "currency",
+        822
+      ],
+      [
+        "en",
+        "enshrouded",
+        6
+      ],
+      [
+        "en",
+        "gem",
+        876
+      ],
+      [
+        "en",
+        "graft",
+        17
+      ],
+      [
+        "en",
+        "heistmission",
+        23
+      ],
+      [
+        "en",
+        "idol",
+        6
+      ],
+      [
+        "en",
+        "leaguestone",
+        16
+      ],
+      [
+        "en",
+        "logbook",
+        1
+      ],
+      [
+        "en",
+        "map",
+        660
+      ],
+      [
+        "en",
+        "monster",
+        362
+      ],
+      [
+        "en",
+        "sanctum",
+        12
+      ],
+      [
+        "en",
+        "unique",
+        1570
+      ],
+      [
+        "en",
+        "viscera",
+        164
+      ],
+      [
+        "en",
+        "wombgift",
+        5
+      ],
+      [
+        "tw",
+        "base",
+        1120
+      ],
+      [
+        "tw",
+        "card",
+        467
+      ],
+      [
+        "tw",
+        "chart",
+        18
+      ],
+      [
+        "tw",
+        "corpse",
+        102
+      ],
+      [
+        "tw",
+        "currency",
+        842
+      ],
+      [
+        "tw",
+        "enshrouded",
+        6
+      ],
+      [
+        "tw",
+        "gem",
+        877
+      ],
+      [
+        "tw",
+        "graft",
+        17
+      ],
+      [
+        "tw",
+        "heistmission",
+        23
+      ],
+      [
+        "tw",
+        "idol",
+        6
+      ],
+      [
+        "tw",
+        "leaguestone",
+        17
+      ],
+      [
+        "tw",
+        "logbook",
+        1
+      ],
+      [
+        "tw",
+        "map",
+        681
+      ],
+      [
+        "tw",
+        "memoryline",
+        4
+      ],
+      [
+        "tw",
+        "monster",
+        544
+      ],
+      [
+        "tw",
+        "sanctum",
+        11
+      ],
+      [
+        "tw",
+        "sentinel",
+        26
+      ],
+      [
+        "tw",
+        "unique",
+        1568
+      ],
+      [
+        "tw",
+        "viscera",
+        164
+      ],
+      [
+        "tw",
+        "wombgift",
+        5
+      ]
+    ],
+    "term_status": [
+      [
+        "community",
+        "build",
+        "context",
+        5
+      ],
+      [
+        "community",
+        "craft",
+        "context",
+        9
+      ],
+      [
+        "community",
+        "mechanic",
+        "context",
+        3
+      ],
+      [
+        "community",
+        "unique",
+        "active",
+        34
+      ],
+      [
+        "community",
+        "unique",
+        "hold-ambiguous",
+        4
+      ],
+      [
+        "entity-study",
+        "context",
+        "context",
+        5
+      ],
+      [
+        "entity-study",
+        "unique",
+        "active",
+        7
+      ],
+      [
+        "entity-study",
+        "unique",
+        "hold-ambiguous",
+        4
+      ],
+      [
+        "legacy",
+        "base",
+        "hold-usage",
+        114
+      ],
+      [
+        "legacy",
+        "build",
+        "reference",
+        117
+      ],
+      [
+        "legacy",
+        "compound",
+        "reference",
+        15
+      ],
+      [
+        "legacy",
+        "craft-context",
+        "reference",
+        72
+      ],
+      [
+        "legacy",
+        "item",
+        "hold-usage",
+        47
+      ],
+      [
+        "legacy",
+        "stat",
+        "active",
+        1
+      ],
+      [
+        "legacy",
+        "stat",
+        "hold-usage",
+        348
+      ],
+      [
+        "legacy",
+        "unique",
+        "active",
+        1
+      ],
+      [
+        "legacy",
+        "unique",
+        "hold-usage",
+        242
+      ],
+      [
+        "ptt-questions",
+        "context",
+        "context",
+        4
+      ],
+      [
+        "ptt-questions",
+        "stat",
+        "active",
+        2
+      ],
+      [
+        "ptt-questions",
+        "unique",
+        "active",
+        5
+      ],
+      [
+        "ptt-questions",
+        "unique",
+        "hold-ambiguous",
+        1
+      ],
+      [
+        "screen-01",
+        "unique",
+        "active",
+        3
+      ]
+    ],
+    "removed_tier_rows_id_absent_in_realm": 584,
+    "bilingual_official_trade_ids": 17951,
+    "stat_wordings": 36869,
+    "entity_research": 5,
+    "sources": 59
+  },
+  "catalog_sha256": "6eb627a37d5d34dd6b0211133b18e749e3aae5dcb774be0900bf371d34b19895",
+  "parent": {
+    "version": "gpt-pure-3.30-2026.11.26.3",
+    "catalog_sha256": "5a436e7974cc9d3e6f22f8b53afeaf830a561b50a6e49eafd0921b79389eb2ba"
+  },
+  "ptt_batch": {
+    "input_sha256": {
+      "terms.tsv": "99bc78d8f4740e644edff3eb37fd0328733692a11f8c77b1b7d2f64f94576ea0",
+      "sources.tsv": "70b08f184c44dee716e11add5a0d742a2270f226ddf6ad966ac6220548f0c52b",
+      "mechanics.tsv": "e0f75c271facf0099caed8cbfced4300b6a469d3c71f11e790b8bd86dbd6dd46",
+      "questions.jsonl": "eb6b7b8d0f8a09047682ac4e9136a038a45d7bfeb11fd3ab28450f2e47957f92",
+      "extend.py": "d52f53503f26da9d452f8aa4ea32c87045c065d1200f6a9173484a421f6bf26d"
+    },
+    "terms_by_status": {
+      "active": 7,
+      "context": 4,
+      "hold-ambiguous": 1
+    }
+  },
+  "entity_study": {
+    "input_sha256": {
+      "profiles.json": "6ec9769166a3d38112f6c2f83c502bc30f2fa3d02beeb00fd2593ad0975b3fe3",
+      "semantics.json": "09a5b0de12a91d8f39218bd9965f7a57850db8e4db91a0be9fedf35ee12de724",
+      "sources.tsv": "59dbf09d255e63803cc43b7e22bbb51107dfef72e22724603e50d0f0787cbd40",
+      "expand.py": "ee5faca8733dbbc56c1baf9970532ea566eae659f95cff679d3643122b8e535f",
+      "audit.py": "aaafdab5b9a40167fb403bfc286cdd3bd3c9a542dc94a2fd0fc6d71fb574dc61"
+    },
+    "new_terms_by_status": {
+      "active": 7,
+      "context": 5,
+      "hold-ambiguous": 4
+    }
+  },
+  "item_screen_01": {
+    "inherited_candidates_activated": 0,
+    "new_aliases": [
+      "女王鞋",
+      "白袍",
+      "寶飾冰劍"
+    ],
+    "inputs": {
+      "batch-01.tsv": "c33b4ff9b985d174cdbf06077b2de7a5b4dceb91be848526e735de9fbe5d0f6d",
+      "confirmed.tsv": "4a68f018162251b3c8066816cf028e301c6cb39877d0081964b6f6338b422d72",
+      "verify.py": "dce7774fa0a7a393314c21f9f4bb99e3ef9c86481010d74a4801bc3a4d687ed2",
+      "results.json": "abbe488425fe7ab952bc02a76cc627bdaee9d97f6d8b64ffdcd86146125941ff",
+      "build.py": "2d1f2f67cc7d5e14210f310cdae04e0d2fa0bb243b0aefce818ac8d61b819754"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "target": "Mageblood", "cn": "法师之血", "sources": ["catalog-mage-cn", "mage-ref", "catalog-hh-mb-usage"],
+    "aliases": [{"text":"MB","status":"active"},{"text":"法师之血","status":"active"},{"text":"法師之血","status":"active"}],
+    "relation": ["magic_utility_flask", "foulborn_variant"],
+    "fact": "普通魔血讓最左側 2 至 4 瓶魔法功能藥劑持續生效；穢生有從右側計算的版本。查價先確定藥劑數及需不需要鎖左／右，不能把生命、魔力或傳奇藥劑算進來。"
+  },
+  {
+    "target": "Headhunter", "cn": "猎首", "sources": ["catalog-hh-cn", "catalog-inspired-tw", "catalog-hh-mb-usage"],
+    "aliases": [{"text":"HH","status":"active"},{"text":"猎首","status":"active"},{"text":"獵頭","status":"hold-ambiguous"}],
+    "relation": ["Inspired Learning", "rare_monster_mod", "foulborn_variant"],
+    "fact": "普通獵首是皮革腰帶；擊殺稀有怪物可取得一組怪物詞綴。「小獵首」需要辨認是否指求知的熱情。穢生版本可能是另一種能力，查價須核對詞綴。"
+  },
+  {
+    "target": "Inspired Learning", "cn": "求知的热情", "sources": ["catalog-inspired-cn", "catalog-inspired-tw"],
+    "aliases": [{"text":"求知的热情","status":"active"},{"text":"小獵首","status":"hold-ambiguous"}],
+    "relation": ["Headhunter", "jewel_socket", "rare_monster_mod"],
+    "fact": "普通求知的熱情是赤紅珠寶，有範圍內配置條件且每次取得一個詞綴。普通款需四個核心天賦；歷史版與穢生款的條件要逐一核對。"
+  },
+  {
+    "target": "Maw of Mischief", "cn": "害人之口", "sources": ["catalog-maw-cn", "catalog-mom", "catalog-deathwish"],
+    "aliases": [{"text":"害人之口","status":"active"},{"text":"Maw","status":"hold-ambiguous"},{"text":"自爆頭","status":"hold-ambiguous"}],
+    "relation": ["Death Wish", "minion_max_life", "ignite", "Stone Golem"],
+    "fact": "頑皮裂齒獸提供咒死；停止引導後受影響的召喚物爆炸，召喚物最大生命影響爆炸基礎火傷，可和點燃流派關聯。自爆頭仍是候選用法。MoM 通常指 Mind Over Matter 天賦，不當作這件頭盔。"
+  },
+  {
+    "target": "Voices", "sources": ["catalog-voice-tw", "catalog-voice-usage"],
+    "aliases": [],
+    "relation": ["Large Cluster Jewel", "empty_small_passive", "jewel_socket"],
+    "fact": "嗓音固定增加三個珠寶插槽；無效果的小天賦有 1、3、5、7 點四種款式。「廢」指無效果點數，因此 1 廢表示 1 個無效果小天賦，和插槽數分開。"
+  }
+]

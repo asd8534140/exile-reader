@@ -1,0 +1,1846 @@
+{
+  "tw": {
+    "items": {
+      "official": 6499,
+      "matched": 6499,
+      "unexpected": 0,
+      "missing": []
+    },
+    "unique": {
+      "official": 1568,
+      "matched": 1568,
+      "unexpected": 0,
+      "missing": []
+    },
+    "base": {
+      "official": 1120,
+      "matched": 1120,
+      "unexpected": 0,
+      "missing": []
+    },
+    "stat_ids": {
+      "official": 17973,
+      "matched": 17973,
+      "unexpected": 0,
+      "missing": []
+    },
+    "stat_wordings": {
+      "official": 18195,
+      "matched": 17973,
+      "unexpected": 0,
+      "missing": [
+        [
+          "enchant.stat_1000620493",
+          "你地圖中的凋落事件含有最多 # 個額外凋落頭目"
+        ],
+        [
+          "enchant.stat_1070816711",
+          "你的地圖含有 1 個額外深淵"
+        ],
+        [
+          "enchant.stat_1076056376",
+          "每個使用的凡人碎片，使你的地圖有 #% 機率含有赤紅皇后之贈"
+        ],
+        [
+          "enchant.stat_1080470148",
+          "你的地圖含有額外 # 組神祕木桶"
+        ],
+        [
+          "enchant.stat_1145451936",
+          "你的地圖 +#% 機率含有聖殿密園"
+        ],
+        [
+          "enchant.stat_1207515735",
+          "你的地圖含有額外 # 組神祕木桶"
+        ],
+        [
+          "enchant.stat_1223360315",
+          "你地圖中掉落的地圖為有 8 個詞綴的已汙染地圖"
+        ],
+        [
+          "enchant.stat_124877078",
+          "地圖頭目增加 #% 傷害"
+        ],
+        [
+          "enchant.stat_1274634881",
+          "你的地圖含有 1 個額外共振神殿"
+        ],
+        [
+          "enchant.stat_1463704577",
+          "你的地圖被 1 個額外苦痛盜墓者糾纏"
+        ],
+        [
+          "enchant.stat_1468737867",
+          "你的地圖含有 1 個額外神殿"
+        ],
+        [
+          "enchant.stat_1508220097",
+          "地圖頭目掉落額外通貨碎片"
+        ],
+        [
+          "enchant.stat_1640965354",
+          "你的地圖增加 #% 符文怪物印記的數量"
+        ],
+        [
+          "enchant.stat_1669553893",
+          "你的地圖含有額外 # 組神祕木桶"
+        ],
+        [
+          "enchant.stat_1671749203",
+          "你的地圖含有祭祀神壇"
+        ],
+        [
+          "enchant.stat_1682417271",
+          "增加 #% 你地圖中永生密教目標事件獲取的情報"
+        ],
+        [
+          "enchant.stat_1714706956",
+          "增加#%你地圖中的魔法怪物群大小"
+        ],
+        [
+          "enchant.stat_1730598557",
+          "你地圖中 1 個凋落保險箱內含物品的種類很幸運"
+        ],
+        [
+          "enchant.stat_1829593182",
+          "你地圖中的戰亂怪物有 #% 更多生命"
+        ],
+        [
+          "enchant.stat_1837341489",
+          "你地圖中凋落怪物產生比平常快 #%"
+        ],
+        [
+          "enchant.stat_1867024035",
+          "你的地圖含有 # 群額外已汙染的瓦爾怪物"
+        ],
+        [
+          "enchant.stat_1959158336",
+          "地圖頭目增加 #% 生命"
+        ],
+        [
+          "enchant.stat_1992047981",
+          "你的地圖含有 1 個額外漆黑神殿"
+        ],
+        [
+          "enchant.stat_2055257822",
+          "你的地圖含有 1 個最後通牒事件"
+        ],
+        [
+          "enchant.stat_2067409550",
+          "你地圖中的聖潔獸群擁有#%更多生命"
+        ],
+        [
+          "enchant.stat_2078691497",
+          "增加#%在你地圖中建造和升級防禦塔的花費"
+        ],
+        [
+          "enchant.stat_2180286756",
+          "你的地圖能含有裂痕"
+        ],
+        [
+          "enchant.stat_21993405",
+          "你的地圖含有額外 # 群複製的稀有怪物"
+        ],
+        [
+          "enchant.stat_2224050171",
+          "你地圖中的裂痕含有 # 個額外抑制之手"
+        ],
+        [
+          "enchant.stat_2256808958",
+          "你地圖中掉落的非傳奇劫盜契約書有 #% 機率有 1 個額外固定詞綴"
+        ],
+        [
+          "enchant.stat_2366645974",
+          "你的地圖含有額外 # 群造成火焰傷害的怪物"
+        ],
+        [
+          "enchant.stat_2398157267",
+          "你的地圖有 1 個譫妄之鏡"
+        ],
+        [
+          "enchant.stat_2425554673",
+          "你地圖中在祭祀神壇重骰恩賜之物時，擁有額外 # 次免費重骰"
+        ],
+        [
+          "enchant.stat_2428040317",
+          "你地圖中的鍊魔有 #% 更多生命"
+        ],
+        [
+          "enchant.stat_2459443694",
+          "你的地圖含有 1 個凋落事件"
+        ],
+        [
+          "enchant.stat_249139784",
+          "你的地圖含有額外 # 群被擊殺時會轉化的怪物"
+        ],
+        [
+          "enchant.stat_2649372092",
+          "每個使用的奉獻碎片，使你的地圖有 #% 機率含有奉獻之贈"
+        ],
+        [
+          "enchant.stat_2681419531",
+          "你的地圖中的保險箱已汙染"
+        ],
+        [
+          "enchant.stat_279246355",
+          "你的地圖含有額外 1 位侵略頭目"
+        ],
+        [
+          "enchant.stat_2836003955",
+          "#% 機率在你的地圖製造已捕捉野獸的複製體"
+        ],
+        [
+          "enchant.stat_2862290356",
+          "你的地圖吸引人"
+        ],
+        [
+          "enchant.stat_3011365432",
+          "你地圖中鍊魔掉落的催化劑被複製"
+        ],
+        [
+          "enchant.stat_3045497140",
+          "你的地圖中已汙染瓦爾怪物掉落物品，有 #% 機率為已汙染"
+        ],
+        [
+          "enchant.stat_3059368202",
+          "你的地圖含有額外 # 群會治癒的怪物"
+        ],
+        [
+          "enchant.stat_3094365680",
+          "你的地圖含有額外 # 群中毒的怪物"
+        ],
+        [
+          "enchant.stat_3194736016",
+          "你的地圖含有額外 # 群造成冰冷傷害的怪物"
+        ],
+        [
+          "enchant.stat_3240183538",
+          "你的地圖含有額外 # 個保險箱"
+        ],
+        [
+          "enchant.stat_3250634678",
+          "你地圖中的聖潔獸群所掉落的生靈之力會被複製"
+        ],
+        [
+          "enchant.stat_3259960466",
+          "你地圖掉落的油瓶有 #% 機率高 1 階"
+        ],
+        [
+          "enchant.stat_3407367154",
+          "地圖頭目有 #% 更多生命"
+        ],
+        [
+          "enchant.stat_3481854423",
+          "地圖頭目身旁有保鑣"
+        ],
+        [
+          "enchant.stat_3550168289",
+          "你的地圖含有額外 # 個盜賊流亡者"
+        ],
+        [
+          "enchant.stat_3564826949",
+          "你的地圖含有深淵"
+        ],
+        [
+          "enchant.stat_3651651560",
+          "你地圖中收割的作物有更高機率給予罕見的工藝選項"
+        ],
+        [
+          "enchant.stat_3728052911",
+          "你的地圖含有額外 # 群造成混沌傷害的怪物"
+        ],
+        [
+          "enchant.stat_373209496",
+          "你的地圖被 1 個額外苦痛異教徒糾纏"
+        ],
+        [
+          "enchant.stat_3747734818",
+          "你的地圖含有許多背叛者"
+        ],
+        [
+          "enchant.stat_3760667977",
+          "地圖頭目掉落 1 個額外傳奇物品"
+        ],
+        [
+          "enchant.stat_3804597710",
+          "你地圖中凋落防守塔的建造和升級消耗為 2 倍"
+        ],
+        [
+          "enchant.stat_3844573517",
+          "完成你的地圖 (階級 14+) 時，掉落 1 個額外尊師守護者地圖"
+        ],
+        [
+          "enchant.stat_387722020",
+          "你地圖中戰亂怪物掉落的裂片和徽印被複製"
+        ],
+        [
+          "enchant.stat_3897451709",
+          "你的地圖含有 1 個額外戰亂事件"
+        ],
+        [
+          "enchant.stat_3903190985",
+          "完成你的地圖 (階級 14+) 時，掉落 1 個額外征服者地圖"
+        ],
+        [
+          "enchant.stat_3917452877",
+          "地圖頭目造成 #% 更多傷害"
+        ],
+        [
+          "enchant.stat_395808938",
+          "你的地圖含有 1 個額外禁錮怪物"
+        ],
+        [
+          "enchant.stat_397012377",
+          "地圖頭目身旁有神祕的神諭"
+        ],
+        [
+          "enchant.stat_3986662538",
+          "你地圖中凋落事件的路線有 #% 機率有 1 個額外獎勵保險箱"
+        ],
+        [
+          "enchant.stat_3989543665",
+          "你的地圖含有額外 # 群造成物理傷害的怪物"
+        ],
+        [
+          "enchant.stat_4008016019",
+          "你地圖中的超越傳送門，有 #% 機率產生 1 個額外超越惡魔"
+        ],
+        [
+          "enchant.stat_4019701925",
+          "你的地圖含有額外 # 組神祕木桶"
+        ],
+        [
+          "enchant.stat_4139181362",
+          "你地圖中譫妄獎勵條加速 #% 填滿"
+        ],
+        [
+          "enchant.stat_425606182",
+          "你地圖有 #% 品質"
+        ],
+        [
+          "enchant.stat_4265846487",
+          "你地圖的品質加成同時套用至掉落物品的稀有度"
+        ],
+        [
+          "enchant.stat_471027242",
+          "你地圖中的盜賊流亡者增加 #% 生命"
+        ],
+        [
+          "enchant.stat_493747147",
+          "完成你的地圖 (階級 14+) 時，掉落 1 個額外塑界者守護者地圖"
+        ],
+        [
+          "enchant.stat_495713612",
+          "增加 #% 你地圖中玩家身上神殿效果的持續時間"
+        ],
+        [
+          "enchant.stat_504023787",
+          "你的地圖被 1 個額外苦痛反叛者糾纏"
+        ],
+        [
+          "enchant.stat_545950479",
+          "你的地圖含有額外 # 群造成閃電傷害的怪物"
+        ],
+        [
+          "enchant.stat_696413077",
+          "完成此你的地圖時額外掉落 1 張地圖"
+        ],
+        [
+          "enchant.stat_728267040",
+          "你地圖中掉落的物品有 #% 機率為已汙染"
+        ],
+        [
+          "enchant.stat_906446422",
+          "你地圖中的神諭掉落額外通貨碎片"
+        ],
+        [
+          "explicit.stat_1048062553",
+          "增加#%你地圖中掉落的綢帶為反叛綢帶的機率"
+        ],
+        [
+          "explicit.stat_1070816711",
+          "你的地圖含有 1 個額外深淵"
+        ],
+        [
+          "explicit.stat_1083387327",
+          "增加 #% 你的地圖中符文怪物掉落探險日誌的數量"
+        ],
+        [
+          "explicit.stat_1145451936",
+          "你的地圖 +#% 機率含有聖殿密園"
+        ],
+        [
+          "explicit.stat_120737942",
+          "你地圖中的祭祀神壇可以重骰恩賜之物額外 1 次"
+        ],
+        [
+          "explicit.stat_1210760818",
+          "你地圖中的裂痕怪物增加#%怪物群大小"
+        ],
+        [
+          "explicit.stat_1215465898",
+          "增加#%你地圖中掉落的綢帶為穿越綢帶的機率"
+        ],
+        [
+          "explicit.stat_124877078",
+          "地圖頭目增加 #% 傷害"
+        ],
+        [
+          "explicit.stat_1314822783",
+          "你的地圖 +#% 機率含有祭祀神壇"
+        ],
+        [
+          "explicit.stat_1353527704",
+          "當玩家被施加第 5 層穿刺時，\n移除穿刺並將物理傷害乘以\n其剩餘層數的傷害，反射給該玩家及其 1.8 公尺內的友方"
+        ],
+        [
+          "explicit.stat_1365687125",
+          "你的地圖 +#% 機率含有 1 個最後通牒事件"
+        ],
+        [
+          "explicit.stat_1385280440",
+          "你的地圖額外含有一道不穩定的裂痕"
+        ],
+        [
+          "explicit.stat_1445968994",
+          "你地圖中被禁錮的怪物有 #% 機率掉落 1 個有精髓詞綴的稀有物品"
+        ],
+        [
+          "explicit.stat_1468737867",
+          "你的地圖含有 1 個額外神殿"
+        ],
+        [
+          "explicit.stat_1539368271",
+          "增加 #% 你地圖中爆裂物的放置距離"
+        ],
+        [
+          "explicit.stat_1564500422",
+          "你地圖中的保險箱至少為稀有"
+        ],
+        [
+          "explicit.stat_1565587169",
+          "你地圖中的豐收有 #% 機率使未被選中的作物不枯萎"
+        ],
+        [
+          "explicit.stat_1594755360",
+          "你地圖中的神殿給予 1 個額外隨機神殿效果"
+        ],
+        [
+          "explicit.stat_159726667",
+          "你地圖中被獻祭至祭祀神壇的怪物，增加 #% 貢禮"
+        ],
+        [
+          "explicit.stat_1640965354",
+          "你的地圖增加 #% 符文怪物印記的數量"
+        ],
+        [
+          "explicit.stat_1671749203",
+          "你的地圖含有祭祀神壇"
+        ],
+        [
+          "explicit.stat_1682417271",
+          "增加 #% 你地圖中永生密教目標事件獲取的情報"
+        ],
+        [
+          "explicit.stat_1730598557",
+          "你地圖中 1 個凋落保險箱內含物品的種類很幸運"
+        ],
+        [
+          "explicit.stat_1821565133",
+          "增加 #% 地圖中魔法怪物數量"
+        ],
+        [
+          "explicit.stat_1837341489",
+          "你地圖中凋落怪物產生比平常快 #%"
+        ],
+        [
+          "explicit.stat_1849225887",
+          "增加#%你地圖中掉落的綢帶為深淵綢帶的機率"
+        ],
+        [
+          "explicit.stat_1858240316",
+          "增加#%你地圖中掉落的綢帶為戰亂綢帶的機率"
+        ],
+        [
+          "explicit.stat_1871805225",
+          "+#% Surpassing Chance for Remnants in your Maps to have an additional Suffix Modifier"
+        ],
+        [
+          "explicit.stat_1937345315",
+          "你地圖中最後通牒事件給予的獎勵，有如你完成 1 額外回合"
+        ],
+        [
+          "explicit.stat_1959158336",
+          "地圖頭目增加 #% 生命"
+        ],
+        [
+          "explicit.stat_1972294007",
+          "你地圖中的神諭增加 #% 冷卻時間恢復率"
+        ],
+        [
+          "explicit.stat_2049349490",
+          "追憶地圖中的追憶怪物增加 #% 怪物群大小"
+        ],
+        [
+          "explicit.stat_2055257822",
+          "你的地圖含有 1 個最後通牒事件"
+        ],
+        [
+          "explicit.stat_2078691497",
+          "增加#%在你地圖中建造和升級防禦塔的花費"
+        ],
+        [
+          "explicit.stat_2147182152",
+          "你地圖中的裂痕增加 #% 機率為艾許"
+        ],
+        [
+          "explicit.stat_2156201537",
+          "你的地圖 +#% 機率含有 1 個瓦爾區域"
+        ],
+        [
+          "explicit.stat_2172921782",
+          "增加#%你地圖中的祭祀神壇出現特殊獎勵的機率"
+        ],
+        [
+          "explicit.stat_2224050171",
+          "你地圖中的裂痕含有 # 個額外抑制之手"
+        ],
+        [
+          "explicit.stat_2263557454",
+          "增加#%你地圖中掉落的綢帶為通牒綢帶的機率"
+        ],
+        [
+          "explicit.stat_2343561786",
+          "你的地圖含有額外 # 組神祕木桶"
+        ],
+        [
+          "explicit.stat_2347014488",
+          "你地圖中有 1 個將軍的戰亂事件有 2 個將軍"
+        ],
+        [
+          "explicit.stat_2398157267",
+          "你的地圖有 1 個譫妄之鏡"
+        ],
+        [
+          "explicit.stat_2459443694",
+          "你的地圖含有 1 個凋落事件"
+        ],
+        [
+          "explicit.stat_2482214457",
+          "你的地圖含有蔓延苦痛"
+        ],
+        [
+          "explicit.stat_2504358770",
+          "你地圖中的裂痕遭遇加速#%"
+        ],
+        [
+          "explicit.stat_2528440851",
+          "你的地圖含有 # 群額外塑界者創造物"
+        ],
+        [
+          "explicit.stat_2550456553",
+          "你地圖中的稀有怪物有額外一條詞綴"
+        ],
+        [
+          "explicit.stat_2608186870",
+          "你的地圖中含 # 個額外異界尊師惡魔群"
+        ],
+        [
+          "explicit.stat_2681419531",
+          "你的地圖中的保險箱已汙染"
+        ],
+        [
+          "explicit.stat_2722831300",
+          "你地圖中的深淵增加 #% 機率引導至絕望深淵"
+        ],
+        [
+          "explicit.stat_2731689292",
+          "你地圖中的保險箱增加 #% 機率為傳奇"
+        ],
+        [
+          "explicit.stat_279246355",
+          "你的地圖含有額外 1 位侵略頭目"
+        ],
+        [
+          "explicit.stat_2810286377",
+          "你的地圖含有 1 個額外有稀有怪物的怪物群"
+        ],
+        [
+          "explicit.stat_2810822634",
+          "增加#%你地圖中掉落的綢帶為祭祀綢帶的機率"
+        ],
+        [
+          "explicit.stat_2819193674",
+          "你地圖中的裂痕增加 #% 機率為烏爾尼多"
+        ],
+        [
+          "explicit.stat_2836003955",
+          "#% 機率在你的地圖製造已捕捉野獸的複製體"
+        ],
+        [
+          "explicit.stat_2934907255",
+          "增加 #% 你地圖中怪物掉落刷新商人的通貨數量"
+        ],
+        [
+          "explicit.stat_2992379436",
+          "增加#%你地圖中聖潔獸群為階級3怪物的機率"
+        ],
+        [
+          "explicit.stat_3011076420",
+          "你地圖中被禁錮的怪物有 #% 機率有 3 個額外精髓"
+        ],
+        [
+          "explicit.stat_3027114376",
+          "你地圖中的通牒怪物，增加 #% 經驗"
+        ],
+        [
+          "explicit.stat_3036422124",
+          "擊殺你地圖中的怪物，增加 #% 機率產生超越傳送門"
+        ],
+        [
+          "explicit.stat_3051490307",
+          "增加 #% 你的地圖中爆裂物的數量"
+        ],
+        [
+          "explicit.stat_3089506271",
+          "你地圖中的每個保險箱含有 1 個額外隨機稀有道具"
+        ],
+        [
+          "explicit.stat_3113439544",
+          "你地圖中掉落的藍圖有 #% 機率為全部揭露"
+        ],
+        [
+          "explicit.stat_3126771445",
+          "增加 #% 地圖中稀有怪物數量"
+        ],
+        [
+          "explicit.stat_3240183538",
+          "你的地圖含有額外 # 個保險箱"
+        ],
+        [
+          "explicit.stat_3249943883",
+          "你地圖中的罪魂可以附身玩家 20 秒\n你地圖中的罪魂不能附身怪物"
+        ],
+        [
+          "explicit.stat_3259960466",
+          "你地圖掉落的油瓶有 #% 機率高 1 階"
+        ],
+        [
+          "explicit.stat_3289828378",
+          "增加 #% 你的地圖中的爆炸範圍"
+        ],
+        [
+          "explicit.stat_3394339562",
+          "你地圖中的裂痕裂片有 #% 機率改為掉落裂痕石"
+        ],
+        [
+          "explicit.stat_3418377329",
+          "你的每張地圖只會開啟 # 個傳送門"
+        ],
+        [
+          "explicit.stat_3465791711",
+          "你地圖中的譫妄怪物增加 #% 怪物群大小"
+        ],
+        [
+          "explicit.stat_3511358099",
+          "你地圖中的神諭有 #% 機率被 1 個強大的神諭頭目取代"
+        ],
+        [
+          "explicit.stat_3550168289",
+          "你的地圖含有額外 # 個盜賊流亡者"
+        ],
+        [
+          "explicit.stat_358129101",
+          "你的地圖被 1 個額外罪魂糾纏"
+        ],
+        [
+          "explicit.stat_3753446846",
+          "你地圖中的探險有 +# 個遺跡"
+        ],
+        [
+          "explicit.stat_3788235244",
+          "你的地圖有 #% 機率含有卡迪羅．普蘭德斯"
+        ],
+        [
+          "explicit.stat_3819443367",
+          "你的地圖不會含有最後通牒"
+        ],
+        [
+          "explicit.stat_3866432319",
+          "增加#%你地圖中掉落的綢帶為凋落綢帶的機率"
+        ],
+        [
+          "explicit.stat_3897451709",
+          "你的地圖含有 1 個額外戰亂事件"
+        ],
+        [
+          "explicit.stat_395808938",
+          "你的地圖含有 1 個額外禁錮怪物"
+        ],
+        [
+          "explicit.stat_3963266703",
+          "你地圖中的裂痕增加 #% 機率為索伏"
+        ],
+        [
+          "explicit.stat_3986662538",
+          "你地圖中凋落事件的路線有 #% 機率有 1 個額外獎勵保險箱"
+        ],
+        [
+          "explicit.stat_4008016019",
+          "你地圖中的超越傳送門，有 #% 機率產生 1 個額外超越惡魔"
+        ],
+        [
+          "explicit.stat_4012065952",
+          "在你的地圖中掉落的裝備物品具有記憶絲縷的機率增加 #%"
+        ],
+        [
+          "explicit.stat_403369937",
+          "你地圖中的保險箱有 #% 機率被額外 1 群怪物守衛"
+        ],
+        [
+          "explicit.stat_4128958145",
+          "你地圖中的聖潔之花擁有#%機率生成一名額外怪物"
+        ],
+        [
+          "explicit.stat_4154778375",
+          "你的地圖 +#% 機率含有 1 個探險事件"
+        ],
+        [
+          "explicit.stat_4219583418",
+          "增加#%你地圖中怪物所掉落的文物數量"
+        ],
+        [
+          "explicit.stat_436556261",
+          "此區域影響輿圖掉落加成的詞綴會同時套用至物品稀有度"
+        ],
+        [
+          "explicit.stat_46751559",
+          "增加#%你地圖中掉落的綢帶為探險綢帶的機率"
+        ],
+        [
+          "explicit.stat_480028751",
+          "你地圖中的戰亂事件含有 # 個額外中士"
+        ],
+        [
+          "explicit.stat_4842372",
+          "你地圖中找到的深淵珠寶有 #% 機率被汙染\n且擁有 5 或 6 條隨機詞綴"
+        ],
+        [
+          "explicit.stat_495713612",
+          "增加 #% 你地圖中玩家身上神殿效果的持續時間"
+        ],
+        [
+          "explicit.stat_504850499",
+          "你的地圖含有 1 個額外神諭"
+        ],
+        [
+          "explicit.stat_581013336",
+          "你的地圖含有 1 個額外魔法怪物群"
+        ],
+        [
+          "explicit.stat_588512487",
+          "你的地圖會額外擁有一條隨機詞綴"
+        ],
+        [
+          "explicit.stat_617548179",
+          "你地圖中的穿越建師有 #% 機率會被罪魂附身"
+        ],
+        [
+          "explicit.stat_622901199",
+          "你地圖中的裂痕增加 #% 機率為托沃"
+        ],
+        [
+          "explicit.stat_628272574",
+          "你地圖中的神諭有 #% 機率掉落 1 個額外堆疊的通貨碎片"
+        ],
+        [
+          "explicit.stat_663610248",
+          "你地圖中的罪魂增加 #% 持續時間"
+        ],
+        [
+          "explicit.stat_728267040",
+          "你地圖中掉落的物品有 #% 機率為已汙染"
+        ],
+        [
+          "explicit.stat_866902458",
+          "增加 #% 你地圖中玩家身上神殿的增益效果"
+        ],
+        [
+          "explicit.stat_906368454",
+          "地圖頭目有 #% 機率被罪魂圍繞"
+        ],
+        [
+          "explicit.stat_944630113",
+          "你地圖中的深淵增加 #% 怪物生成"
+        ],
+        [
+          "explicit.stat_988187710",
+          "你地圖中被擊敗的裂痕頭目有 #% 機率掉落 1 顆裂痕石"
+        ],
+        [
+          "explicit.stat_9949109",
+          "增加#%你地圖中掉落的綢帶為獸獵綢帶的機率"
+        ],
+        [
+          "fractured.stat_124877078",
+          "地圖頭目增加 #% 傷害"
+        ],
+        [
+          "fractured.stat_1353527704",
+          "當玩家被施加第 5 層穿刺時，\n移除穿刺並將物理傷害乘以\n其剩餘層數的傷害，反射給該玩家及其 1.8 公尺內的友方"
+        ],
+        [
+          "fractured.stat_1821565133",
+          "增加 #% 地圖中魔法怪物數量"
+        ],
+        [
+          "fractured.stat_1959158336",
+          "地圖頭目增加 #% 生命"
+        ],
+        [
+          "fractured.stat_2343561786",
+          "你的地圖含有額外 # 組神祕木桶"
+        ],
+        [
+          "fractured.stat_2550456553",
+          "你地圖中的稀有怪物有額外一條詞綴"
+        ],
+        [
+          "fractured.stat_3126771445",
+          "增加 #% 地圖中稀有怪物數量"
+        ],
+        [
+          "fractured.stat_3550168289",
+          "你的地圖含有額外 # 個盜賊流亡者"
+        ],
+        [
+          "fractured.stat_436556261",
+          "此區域影響輿圖掉落加成的詞綴會同時套用至物品稀有度"
+        ],
+        [
+          "fractured.stat_728267040",
+          "你地圖中掉落的物品有 #% 機率為已汙染"
+        ],
+        [
+          "implicit.stat_1070816711",
+          "你的地圖含有 1 個額外深淵"
+        ],
+        [
+          "implicit.stat_1145451936",
+          "你的地圖 +#% 機率含有聖殿密園"
+        ],
+        [
+          "implicit.stat_1468737867",
+          "你的地圖含有 1 個額外神殿"
+        ],
+        [
+          "implicit.stat_1539368271",
+          "增加 #% 你地圖中爆裂物的放置距離"
+        ],
+        [
+          "implicit.stat_1640965354",
+          "你的地圖增加 #% 符文怪物印記的數量"
+        ],
+        [
+          "implicit.stat_1671749203",
+          "你的地圖含有祭祀神壇"
+        ],
+        [
+          "implicit.stat_1871805225",
+          "+#% Surpassing Chance for Remnants in your Maps to have an additional Suffix Modifier"
+        ],
+        [
+          "implicit.stat_2055257822",
+          "你的地圖含有 1 個最後通牒事件"
+        ],
+        [
+          "implicit.stat_2156201537",
+          "你的地圖 +#% 機率含有 1 個瓦爾區域"
+        ],
+        [
+          "implicit.stat_279246355",
+          "你的地圖含有額外 1 位侵略頭目"
+        ],
+        [
+          "implicit.stat_2810286377",
+          "你的地圖含有 1 個額外有稀有怪物的怪物群"
+        ],
+        [
+          "implicit.stat_2834034653",
+          "你的地圖開啟時有 # 個隨機未配置的輿圖核心天賦"
+        ],
+        [
+          "implicit.stat_3051490307",
+          "增加 #% 你的地圖中爆裂物的數量"
+        ],
+        [
+          "implicit.stat_3240183538",
+          "你的地圖含有額外 # 個保險箱"
+        ],
+        [
+          "implicit.stat_3289828378",
+          "增加 #% 你的地圖中的爆炸範圍"
+        ],
+        [
+          "implicit.stat_3550168289",
+          "你的地圖含有額外 # 個盜賊流亡者"
+        ],
+        [
+          "implicit.stat_358129101",
+          "你的地圖被 1 個額外罪魂糾纏"
+        ],
+        [
+          "implicit.stat_3788235244",
+          "你的地圖有 #% 機率含有卡迪羅．普蘭德斯"
+        ],
+        [
+          "implicit.stat_3897451709",
+          "你的地圖含有 1 個額外戰亂事件"
+        ],
+        [
+          "implicit.stat_395808938",
+          "你的地圖含有 1 個額外禁錮怪物"
+        ],
+        [
+          "implicit.stat_4154778375",
+          "你的地圖 +#% 機率含有 1 個探險事件"
+        ],
+        [
+          "implicit.stat_4219583418",
+          "增加#%你地圖中怪物所掉落的文物數量"
+        ],
+        [
+          "implicit.stat_504850499",
+          "你的地圖含有 1 個額外神諭"
+        ],
+        [
+          "implicit.stat_581013336",
+          "你的地圖含有 1 個額外魔法怪物群"
+        ]
+      ]
+    }
+  },
+  "en": {
+    "items": {
+      "official": 6256,
+      "matched": 6256,
+      "unexpected": 0,
+      "missing": []
+    },
+    "unique": {
+      "official": 1570,
+      "matched": 1570,
+      "unexpected": 0,
+      "missing": []
+    },
+    "base": {
+      "official": 1128,
+      "matched": 1128,
+      "unexpected": 0,
+      "missing": []
+    },
+    "stat_ids": {
+      "official": 18454,
+      "matched": 18454,
+      "unexpected": 0,
+      "missing": []
+    },
+    "stat_wordings": {
+      "official": 18674,
+      "matched": 18454,
+      "unexpected": 0,
+      "missing": [
+        [
+          "enchant.stat_1000620493",
+          "Blight Encounters in your Maps contain up to # additional Blight Boss"
+        ],
+        [
+          "enchant.stat_1070816711",
+          "Your Maps contain an additional Abyss"
+        ],
+        [
+          "enchant.stat_1076056376",
+          "Your Maps have a #% chance to contain Gifts of the Red Queen per Mortal Fragment used"
+        ],
+        [
+          "enchant.stat_1080470148",
+          "Your Maps contain # additional Clusters of Mysterious Barrels"
+        ],
+        [
+          "enchant.stat_1145451936",
+          "Your Maps have +#% chance to contain The Sacred Grove"
+        ],
+        [
+          "enchant.stat_1207515735",
+          "Your Maps contain # additional Clusters of Mysterious Barrels"
+        ],
+        [
+          "enchant.stat_1223360315",
+          "Maps found in your Maps are Corrupted with 8 Modifiers"
+        ],
+        [
+          "enchant.stat_124877078",
+          "Map Bosses deal #% increased Damage"
+        ],
+        [
+          "enchant.stat_1274634881",
+          "Your Maps contain an additional Resonating Shrine"
+        ],
+        [
+          "enchant.stat_1463704577",
+          "Your Maps are haunted by an additional Tormented Graverobber"
+        ],
+        [
+          "enchant.stat_1468737867",
+          "Your Maps contain an additional Shrine"
+        ],
+        [
+          "enchant.stat_1508220097",
+          "Map Bosses drop additional Currency Shards"
+        ],
+        [
+          "enchant.stat_1640965354",
+          "Your Maps contain #% increased number of Runic Monster Markers"
+        ],
+        [
+          "enchant.stat_1669553893",
+          "Your Maps contain # additional Clusters of Mysterious Barrels"
+        ],
+        [
+          "enchant.stat_1671749203",
+          "Your Maps contain Ritual Altars"
+        ],
+        [
+          "enchant.stat_1682417271",
+          "#% increased Intelligence gained from Immortal Syndicate targets encountered in your Maps"
+        ],
+        [
+          "enchant.stat_1714706956",
+          "#% increased Magic Pack Size in your Maps"
+        ],
+        [
+          "enchant.stat_1730598557",
+          "Varieties of Items contained in 1 Blight Chest in your Maps are Lucky"
+        ],
+        [
+          "enchant.stat_1829593182",
+          "Legion Monsters in your Maps have #% more Life"
+        ],
+        [
+          "enchant.stat_1837341489",
+          "Blight Monsters in your Maps spawn #% faster"
+        ],
+        [
+          "enchant.stat_1867024035",
+          "Your Maps contain # additional pack of Corrupted Vaal Monsters"
+        ],
+        [
+          "enchant.stat_1959158336",
+          "Map Bosses have #% increased Life"
+        ],
+        [
+          "enchant.stat_1992047981",
+          "Your Maps contain an additional Gloom Shrine"
+        ],
+        [
+          "enchant.stat_2055257822",
+          "Your Maps contain an Ultimatum Encounter"
+        ],
+        [
+          "enchant.stat_2067409550",
+          "Sacred Fauna in your Maps have #% more Life"
+        ],
+        [
+          "enchant.stat_2078691497",
+          "#% increased Cost of Building and Upgrading Towers in your Maps"
+        ],
+        [
+          "enchant.stat_2180286756",
+          "Your Maps can contain Breaches"
+        ],
+        [
+          "enchant.stat_21993405",
+          "Your Maps contain # additional Packs with Mirrored Rare Monsters"
+        ],
+        [
+          "enchant.stat_2224050171",
+          "Breaches in your Maps contain # additional Clasped Hand"
+        ],
+        [
+          "enchant.stat_2256808958",
+          "Non-Unique Heist Contracts found in your Maps have #% chance to have an additional Implicit Modifier"
+        ],
+        [
+          "enchant.stat_2366645974",
+          "Your Maps contain # additional packs of Monsters that deal Fire Damage"
+        ],
+        [
+          "enchant.stat_2398157267",
+          "Your Maps contain a Mirror of Delirium"
+        ],
+        [
+          "enchant.stat_2428040317",
+          "Metamorphs in your Maps have #% more Life"
+        ],
+        [
+          "enchant.stat_2459443694",
+          "Your Maps contain a Blight Encounter"
+        ],
+        [
+          "enchant.stat_249139784",
+          "Your Maps contain # additional packs of Monsters that Convert when Killed"
+        ],
+        [
+          "enchant.stat_2649372092",
+          "Your Maps have a #% chance to contain Gifts of the Sacrificed per Sacrifice Fragment used"
+        ],
+        [
+          "enchant.stat_2681419531",
+          "Strongboxes in your Maps are Corrupted"
+        ],
+        [
+          "enchant.stat_279246355",
+          "Your Maps are inhabited by an additional Invasion Boss"
+        ],
+        [
+          "enchant.stat_2836003955",
+          "#% chance to create a copy of Beasts Captured in your Maps"
+        ],
+        [
+          "enchant.stat_2862290356",
+          "Your Maps are Alluring"
+        ],
+        [
+          "enchant.stat_3011365432",
+          "Catalysts dropped by Metamorphs in your Maps are Duplicated"
+        ],
+        [
+          "enchant.stat_3045497140",
+          "Items dropped by Corrupted Vaal Monsters in your Maps have #% chance to be Corrupted"
+        ],
+        [
+          "enchant.stat_3059368202",
+          "Your Maps contain # additional packs of Monsters that Heal"
+        ],
+        [
+          "enchant.stat_3094365680",
+          "Your Maps contain # additional packs of Poisonous Monsters"
+        ],
+        [
+          "enchant.stat_3194736016",
+          "Your Maps contain # additional packs of Monsters that deal Cold Damage"
+        ],
+        [
+          "enchant.stat_3240183538",
+          "Your Maps contain # additional Strongboxes"
+        ],
+        [
+          "enchant.stat_3250634678",
+          "Lifeforce dropped by Sacred Fauna in your Maps is Duplicated"
+        ],
+        [
+          "enchant.stat_3259960466",
+          "Oils found in your Maps have #% chance to be 1 tier higher"
+        ],
+        [
+          "enchant.stat_3407367154",
+          "Map Bosses have #% more Life"
+        ],
+        [
+          "enchant.stat_3481854423",
+          "Map Bosses are accompanied by Bodyguards"
+        ],
+        [
+          "enchant.stat_3550168289",
+          "Your Maps are inhabited by an additional Rogue Exile"
+        ],
+        [
+          "enchant.stat_3564826949",
+          "Your Maps contain Abysses"
+        ],
+        [
+          "enchant.stat_3651651560",
+          "Plants Harvested in your Maps are more likely to give less common Crafting Options"
+        ],
+        [
+          "enchant.stat_3728052911",
+          "Your Maps contain # additional packs of Monsters that deal Chaos Damage"
+        ],
+        [
+          "enchant.stat_373209496",
+          "Your Maps are haunted by an additional Tormented Heretic"
+        ],
+        [
+          "enchant.stat_3747734818",
+          "Your Maps contain hunted traitors"
+        ],
+        [
+          "enchant.stat_3760667977",
+          "Map Bosses drop an additional Unique Item"
+        ],
+        [
+          "enchant.stat_3804597710",
+          "Cost of Building and Upgrading Blight Towers in your Maps is doubled"
+        ],
+        [
+          "enchant.stat_3844573517",
+          "An additional Elder Guardian Map drops on Completing your Maps (Tier 14+)"
+        ],
+        [
+          "enchant.stat_387722020",
+          "Splinters and Emblems dropped by Legion Monsters in your Maps are duplicated"
+        ],
+        [
+          "enchant.stat_3897451709",
+          "Your Maps contain an additional Legion Encounter"
+        ],
+        [
+          "enchant.stat_3903190985",
+          "An additional Conqueror Map drops on Completing your Maps (Tier 14+)"
+        ],
+        [
+          "enchant.stat_3917452877",
+          "Map Bosses deal #% more Damage"
+        ],
+        [
+          "enchant.stat_395808938",
+          "Your Maps contain an additional Imprisoned Monster"
+        ],
+        [
+          "enchant.stat_397012377",
+          "Map Bosses are accompanied by a mysterious Harbinger"
+        ],
+        [
+          "enchant.stat_3986662538",
+          "Lanes of Blight Encounters in your Maps have #% chance for an additional Reward Chest"
+        ],
+        [
+          "enchant.stat_3989543665",
+          "Your Maps contain # additional packs of Monsters that deal Physical Damage"
+        ],
+        [
+          "enchant.stat_4008016019",
+          "Beyond Portals in your Maps have #% chance to spawn an additional Beyond Demon"
+        ],
+        [
+          "enchant.stat_4019701925",
+          "Your Maps contain # additional Clusters of Mysterious Barrels"
+        ],
+        [
+          "enchant.stat_4139181362",
+          "Delirium Reward Bars fill #% faster in your Maps"
+        ],
+        [
+          "enchant.stat_425606182",
+          "Your Maps have #% Quality"
+        ],
+        [
+          "enchant.stat_4265846487",
+          "Quality bonus of your Maps also applies to Rarity of Items found"
+        ],
+        [
+          "enchant.stat_471027242",
+          "Rogue Exiles in your Maps have #% increased Life"
+        ],
+        [
+          "enchant.stat_493747147",
+          "An additional Shaper Guardian Map drops on Completing your Maps (Tier 14+)"
+        ],
+        [
+          "enchant.stat_495713612",
+          "#% increased Duration of Shrine Effects on Players in your Maps"
+        ],
+        [
+          "enchant.stat_504023787",
+          "Your Maps are haunted by an additional Tormented Betrayer"
+        ],
+        [
+          "enchant.stat_545950479",
+          "Your Maps contain # additional packs of Monsters that deal Lightning Damage"
+        ],
+        [
+          "enchant.stat_696413077",
+          "An additional Map drops on Completing your Maps"
+        ],
+        [
+          "enchant.stat_728267040",
+          "Items found in your Maps have #% chance to be Corrupted"
+        ],
+        [
+          "enchant.stat_906446422",
+          "Harbingers in your Maps drop additional Currency Shards"
+        ],
+        [
+          "explicit.stat_1048062553",
+          "Threads dropped in your Maps have #% increased chance to be Betrayal Threads"
+        ],
+        [
+          "explicit.stat_1070816711",
+          "Your Maps contain an additional Abyss"
+        ],
+        [
+          "explicit.stat_1083387327",
+          "#% increased quantity of Expedition Logbooks dropped by Runic Monsters in your Maps"
+        ],
+        [
+          "explicit.stat_1145451936",
+          "Your Maps have +#% chance to contain The Sacred Grove"
+        ],
+        [
+          "explicit.stat_120737942",
+          "Ritual Altars in your Maps allow rerolling Favours an additional time"
+        ],
+        [
+          "explicit.stat_1210760818",
+          "Breach Monsters in your Maps have #% increased Pack Size"
+        ],
+        [
+          "explicit.stat_1215465898",
+          "Threads dropped in your Maps have #% increased chance to be Incursion Threads"
+        ],
+        [
+          "explicit.stat_124877078",
+          "Map Bosses deal #% increased Damage"
+        ],
+        [
+          "explicit.stat_1314822783",
+          "Your Maps have +#% chance to contain Ritual Altars"
+        ],
+        [
+          "explicit.stat_1353527704",
+          "When a fifth Impale is inflicted on a Player,\nImpales are removed to Reflect their Physical Damage multiplied\nby their remaining Hits to that Player and their Allies within 1.8 metres"
+        ],
+        [
+          "explicit.stat_1365687125",
+          "Your Maps have +#% chance to contain an Ultimatum Encounter"
+        ],
+        [
+          "explicit.stat_1385280440",
+          "Your Maps contain an additional unstable Breach"
+        ],
+        [
+          "explicit.stat_1445968994",
+          "Imprisoned Monsters in your Maps have #% chance to drop an additional Rare Item with an Essence Modifier"
+        ],
+        [
+          "explicit.stat_1468737867",
+          "Your Maps contain an additional Shrine"
+        ],
+        [
+          "explicit.stat_1506277901",
+          "Essences found in your Maps are a tier higher"
+        ],
+        [
+          "explicit.stat_1539368271",
+          "#% increased Explosive Placement Range in your Maps"
+        ],
+        [
+          "explicit.stat_1564500422",
+          "Strongboxes in your Maps are at least Rare"
+        ],
+        [
+          "explicit.stat_1565587169",
+          "Harvests in your Maps have #% chance for the unchosen Crop to not wilt"
+        ],
+        [
+          "explicit.stat_1594755360",
+          "Shrines in your Maps grant a random additional Shrine Effect"
+        ],
+        [
+          "explicit.stat_159726667",
+          "Monsters Sacrificed at Ritual Altars in your Maps grant #% increased Tribute"
+        ],
+        [
+          "explicit.stat_1640965354",
+          "Your Maps contain #% increased number of Runic Monster Markers"
+        ],
+        [
+          "explicit.stat_1671749203",
+          "Your Maps contain Ritual Altars"
+        ],
+        [
+          "explicit.stat_1682417271",
+          "#% increased Intelligence gained from Immortal Syndicate targets encountered in your Maps"
+        ],
+        [
+          "explicit.stat_1730598557",
+          "Varieties of Items contained in 1 Blight Chest in your Maps are Lucky"
+        ],
+        [
+          "explicit.stat_1821565133",
+          "#% increased number of Magic Monsters in your Maps"
+        ],
+        [
+          "explicit.stat_1837341489",
+          "Blight Monsters in your Maps spawn #% faster"
+        ],
+        [
+          "explicit.stat_1849225887",
+          "Threads dropped in your Maps have #% increased chance to be Abyss Threads"
+        ],
+        [
+          "explicit.stat_1858240316",
+          "Threads dropped in your Maps have #% increased chance to be Legion Threads"
+        ],
+        [
+          "explicit.stat_1871805225",
+          "+#% Surpassing Chance for Remnants in your Maps to have an additional Suffix Modifier"
+        ],
+        [
+          "explicit.stat_1937345315",
+          "Ultimatum Encounters in your Maps grant rewards as though you completed an additional Round"
+        ],
+        [
+          "explicit.stat_1959158336",
+          "Map Bosses have #% increased Life"
+        ],
+        [
+          "explicit.stat_1972294007",
+          "Harbingers in your Maps have #% increased Cooldown Recovery Rate"
+        ],
+        [
+          "explicit.stat_2049349490",
+          "Synthesised Monsters in Synthesis Maps have #% increased Pack Size"
+        ],
+        [
+          "explicit.stat_2055257822",
+          "Your Maps contain an Ultimatum Encounter"
+        ],
+        [
+          "explicit.stat_2078691497",
+          "#% increased Cost of Building and Upgrading Towers in your Maps"
+        ],
+        [
+          "explicit.stat_2147182152",
+          "Breaches in your Maps have #% increased chance to belong to Esh"
+        ],
+        [
+          "explicit.stat_2156201537",
+          "Your Maps have +#% chance to contain a Vaal Side Area"
+        ],
+        [
+          "explicit.stat_2172921782",
+          "#% increased chance of Ritual Altars in your Maps to have Special Rewards"
+        ],
+        [
+          "explicit.stat_2224050171",
+          "Breaches in your Maps contain # additional Clasped Hand"
+        ],
+        [
+          "explicit.stat_2263557454",
+          "Threads dropped in your Maps have #% increased chance to be Ultimatum Threads"
+        ],
+        [
+          "explicit.stat_2343561786",
+          "Your Maps contain # additional Clusters of Mysterious Barrels"
+        ],
+        [
+          "explicit.stat_2347014488",
+          "Legion Encounters with a General in your Maps have both Generals"
+        ],
+        [
+          "explicit.stat_2398157267",
+          "Your Maps contain a Mirror of Delirium"
+        ],
+        [
+          "explicit.stat_2459443694",
+          "Your Maps contain a Blight Encounter"
+        ],
+        [
+          "explicit.stat_2482214457",
+          "Your Maps contain Creeping Agony"
+        ],
+        [
+          "explicit.stat_2504358770",
+          "Breach Encounters in your Maps are #% faster"
+        ],
+        [
+          "explicit.stat_2528440851",
+          "Your Maps contains # additional packs of Shaper Creations"
+        ],
+        [
+          "explicit.stat_2550456553",
+          "Rare Monsters in your Maps have an additional Modifier"
+        ],
+        [
+          "explicit.stat_2608186870",
+          "Your Maps contain # additional packs of Elder Fiends"
+        ],
+        [
+          "explicit.stat_2681419531",
+          "Strongboxes in your Maps are Corrupted"
+        ],
+        [
+          "explicit.stat_2722831300",
+          "Abysses in your Maps have #% increased chance to lead to an Abyssal Depths"
+        ],
+        [
+          "explicit.stat_2731689292",
+          "#% increased chance for Strongboxes in your Maps to be Unique"
+        ],
+        [
+          "explicit.stat_279246355",
+          "Your Maps are inhabited by an additional Invasion Boss"
+        ],
+        [
+          "explicit.stat_2810286377",
+          "Your Maps contain an additional pack with a Rare monster"
+        ],
+        [
+          "explicit.stat_2810822634",
+          "Threads dropped in your Maps have #% increased chance to be Ritual Threads"
+        ],
+        [
+          "explicit.stat_2819193674",
+          "Breaches in your Maps have #% increased chance to belong to Uul-Netol"
+        ],
+        [
+          "explicit.stat_2836003955",
+          "#% chance to create a copy of Beasts Captured in your Maps"
+        ],
+        [
+          "explicit.stat_2934907255",
+          "#% increased Quantity of Vendor Refresh Currencies dropped by Monsters in your Maps"
+        ],
+        [
+          "explicit.stat_2992379436",
+          "Sacred Fauna in your Maps have #% increased chance to be a Tier 3 Monster"
+        ],
+        [
+          "explicit.stat_3011076420",
+          "Imprisoned Monsters in your Maps have #% chance to have 3 additional Essences"
+        ],
+        [
+          "explicit.stat_3027114376",
+          "Ultimatum Monsters in your Maps grant #% increased Experience"
+        ],
+        [
+          "explicit.stat_3036422124",
+          "Slaying Enemies in your Maps has a #% increased chance to spawn a Beyond Portal"
+        ],
+        [
+          "explicit.stat_3051490307",
+          "#% increased number of Explosives in your Maps"
+        ],
+        [
+          "explicit.stat_3089506271",
+          "Strongboxes in your Maps will each contain an additional random Rare Item"
+        ],
+        [
+          "explicit.stat_3113439544",
+          "Blueprints that drop in your Maps have #% chance to be fully Revealed"
+        ],
+        [
+          "explicit.stat_3126771445",
+          "#% increased number of Rare Monsters in your Maps"
+        ],
+        [
+          "explicit.stat_3240183538",
+          "Your Maps contain # additional Strongboxes"
+        ],
+        [
+          "explicit.stat_3249943883",
+          "Tormented Spirits in your Maps can Possess Players for 20 seconds\nTormented Spirits in your Maps cannot Possess Monsters"
+        ],
+        [
+          "explicit.stat_3259960466",
+          "Oils found in your Maps have #% chance to be 1 tier higher"
+        ],
+        [
+          "explicit.stat_3289828378",
+          "#% increased Explosive Radius in your Maps"
+        ],
+        [
+          "explicit.stat_3394339562",
+          "Breach Splinters have #% chance to drop as Breachstones instead in your Maps"
+        ],
+        [
+          "explicit.stat_3418377329",
+          "Only # Portal is opened to each of your Maps"
+        ],
+        [
+          "explicit.stat_3465791711",
+          "Delirium Monsters in your Maps have #% increased Pack Size"
+        ],
+        [
+          "explicit.stat_3511358099",
+          "Harbingers in your Maps have #% chance to be replaced by a powerful Harbinger boss"
+        ],
+        [
+          "explicit.stat_3550168289",
+          "Your Maps are inhabited by an additional Rogue Exile"
+        ],
+        [
+          "explicit.stat_358129101",
+          "Your Maps are haunted by an additional Tormented Spirit"
+        ],
+        [
+          "explicit.stat_3753446846",
+          "Expeditions in your Maps have +# Remnants"
+        ],
+        [
+          "explicit.stat_3788235244",
+          "Your Maps have #% chance to contain Cadiro Perandus"
+        ],
+        [
+          "explicit.stat_3819443367",
+          "Your Maps have no chance to contain Ultimatum Encounters"
+        ],
+        [
+          "explicit.stat_3866432319",
+          "Threads dropped in your Maps have #% increased chance to be Blight Threads"
+        ],
+        [
+          "explicit.stat_3897451709",
+          "Your Maps contain an additional Legion Encounter"
+        ],
+        [
+          "explicit.stat_395808938",
+          "Your Maps contain an additional Imprisoned Monster"
+        ],
+        [
+          "explicit.stat_3963266703",
+          "Breaches in your Maps have #% increased chance to belong to Xoph"
+        ],
+        [
+          "explicit.stat_3986662538",
+          "Lanes of Blight Encounters in your Maps have #% chance for an additional Reward Chest"
+        ],
+        [
+          "explicit.stat_4008016019",
+          "Beyond Portals in your Maps have #% chance to spawn an additional Beyond Demon"
+        ],
+        [
+          "explicit.stat_4012065952",
+          "#% increased chance for Equipment Items dropped in your Maps to have Memory Strands"
+        ],
+        [
+          "explicit.stat_403369937",
+          "Strongboxes in your Maps have #% chance to be guarded by an additional Pack of Monsters"
+        ],
+        [
+          "explicit.stat_4128958145",
+          "Sacred Flora in your Maps have #% chance to spawn an additional Monster"
+        ],
+        [
+          "explicit.stat_4154778375",
+          "Your Maps have +#% chance to contain an Expedition Encounter"
+        ],
+        [
+          "explicit.stat_4219583418",
+          "#% increased quantity of Artifacts dropped by Monsters in your Maps"
+        ],
+        [
+          "explicit.stat_436556261",
+          "This Area's Modifiers to Atlas Drops also apply to Item Rarity"
+        ],
+        [
+          "explicit.stat_46751559",
+          "Threads dropped in your Maps have #% increased chance to be Expedition Threads"
+        ],
+        [
+          "explicit.stat_480028751",
+          "Legion Encounters in your Maps contain # additional Sergeant"
+        ],
+        [
+          "explicit.stat_4842372",
+          "Abyss Jewels found in your Maps have #% chance to be Corrupted\nand have 5 or 6 random Modifiers"
+        ],
+        [
+          "explicit.stat_495713612",
+          "#% increased Duration of Shrine Effects on Players in your Maps"
+        ],
+        [
+          "explicit.stat_504850499",
+          "Your Maps contain an additional Harbinger"
+        ],
+        [
+          "explicit.stat_581013336",
+          "Your Maps contain an additional Magic Monster pack"
+        ],
+        [
+          "explicit.stat_588512487",
+          "Your Maps have an additional random Modifier"
+        ],
+        [
+          "explicit.stat_617548179",
+          "#% chance for Incursion Architects in your Maps to be Possessed by a Tormented Spirit"
+        ],
+        [
+          "explicit.stat_622901199",
+          "Breaches in your Maps have #% increased chance to belong to Tul"
+        ],
+        [
+          "explicit.stat_663610248",
+          "Tormented Spirits in your Maps have #% increased Duration"
+        ],
+        [
+          "explicit.stat_728267040",
+          "Items found in your Maps have #% chance to be Corrupted"
+        ],
+        [
+          "explicit.stat_866902458",
+          "#% increased Effect of Shrine Buffs on Players in your Maps"
+        ],
+        [
+          "explicit.stat_944630113",
+          "Abysses in your Maps spawn #% increased Monsters"
+        ],
+        [
+          "explicit.stat_988187710",
+          "Breach Bosses Defeated in your Maps have #% chance to drop a Breachstone"
+        ],
+        [
+          "explicit.stat_9949109",
+          "Threads dropped in your Maps have #% increased chance to be Bestiary Threads"
+        ],
+        [
+          "fractured.stat_124877078",
+          "Map Bosses deal #% increased Damage"
+        ],
+        [
+          "fractured.stat_1353527704",
+          "When a fifth Impale is inflicted on a Player,\nImpales are removed to Reflect their Physical Damage multiplied\nby their remaining Hits to that Player and their Allies within 1.8 metres"
+        ],
+        [
+          "fractured.stat_1821565133",
+          "#% increased number of Magic Monsters in your Maps"
+        ],
+        [
+          "fractured.stat_1959158336",
+          "Map Bosses have #% increased Life"
+        ],
+        [
+          "fractured.stat_2343561786",
+          "Your Maps contain # additional Clusters of Mysterious Barrels"
+        ],
+        [
+          "fractured.stat_2550456553",
+          "Rare Monsters in your Maps have an additional Modifier"
+        ],
+        [
+          "fractured.stat_3126771445",
+          "#% increased number of Rare Monsters in your Maps"
+        ],
+        [
+          "fractured.stat_3550168289",
+          "Your Maps are inhabited by an additional Rogue Exile"
+        ],
+        [
+          "fractured.stat_436556261",
+          "This Area's Modifiers to Atlas Drops also apply to Item Rarity"
+        ],
+        [
+          "fractured.stat_728267040",
+          "Items found in your Maps have #% chance to be Corrupted"
+        ],
+        [
+          "implicit.stat_1070816711",
+          "Your Maps contain an additional Abyss"
+        ],
+        [
+          "implicit.stat_1145451936",
+          "Your Maps have +#% chance to contain The Sacred Grove"
+        ],
+        [
+          "implicit.stat_1468737867",
+          "Your Maps contain an additional Shrine"
+        ],
+        [
+          "implicit.stat_1539368271",
+          "#% increased Explosive Placement Range in your Maps"
+        ],
+        [
+          "implicit.stat_1640965354",
+          "Your Maps contain #% increased number of Runic Monster Markers"
+        ],
+        [
+          "implicit.stat_1671749203",
+          "Your Maps contain Ritual Altars"
+        ],
+        [
+          "implicit.stat_1871805225",
+          "+#% Surpassing Chance for Remnants in your Maps to have an additional Suffix Modifier"
+        ],
+        [
+          "implicit.stat_2055257822",
+          "Your Maps contain an Ultimatum Encounter"
+        ],
+        [
+          "implicit.stat_2156201537",
+          "Your Maps have +#% chance to contain a Vaal Side Area"
+        ],
+        [
+          "implicit.stat_279246355",
+          "Your Maps are inhabited by an additional Invasion Boss"
+        ],
+        [
+          "implicit.stat_2810286377",
+          "Your Maps contain an additional pack with a Rare monster"
+        ],
+        [
+          "implicit.stat_2834034653",
+          "Your Maps are opened with # additional random Unallocated Notable Atlas Passives"
+        ],
+        [
+          "implicit.stat_3051490307",
+          "#% increased number of Explosives in your Maps"
+        ],
+        [
+          "implicit.stat_3240183538",
+          "Your Maps contain # additional Strongboxes"
+        ],
+        [
+          "implicit.stat_3289828378",
+          "#% increased Explosive Radius in your Maps"
+        ],
+        [
+          "implicit.stat_3550168289",
+          "Your Maps are inhabited by an additional Rogue Exile"
+        ],
+        [
+          "implicit.stat_358129101",
+          "Your Maps are haunted by an additional Tormented Spirit"
+        ],
+        [
+          "implicit.stat_3788235244",
+          "Your Maps have #% chance to contain Cadiro Perandus"
+        ],
+        [
+          "implicit.stat_3897451709",
+          "Your Maps contain an additional Legion Encounter"
+        ],
+        [
+          "implicit.stat_395808938",
+          "Your Maps contain an additional Imprisoned Monster"
+        ],
+        [
+          "implicit.stat_4154778375",
+          "Your Maps have +#% chance to contain an Expedition Encounter"
+        ],
+        [
+          "implicit.stat_4219583418",
+          "#% increased quantity of Artifacts dropped by Monsters in your Maps"
+        ],
+        [
+          "implicit.stat_504850499",
+          "Your Maps contain an additional Harbinger"
+        ],
+        [
+          "implicit.stat_581013336",
+          "Your Maps contain an additional Magic Monster pack"
+        ]
+      ]
+    }
+  },
+  "data_coverage_limits": {
+    "official_realms": [
+      "tw",
+      "en"
+    ],
+    "verified_cn_full_catalog": false,
+    "natural_tier_rows": 25295,
+    "affix_pool_rows": 15001,
+    "legacy_terms_preserved": 957
+  }
+}

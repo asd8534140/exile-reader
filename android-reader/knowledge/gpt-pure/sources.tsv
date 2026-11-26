@@ -1,0 +1,33 @@
+# id	url	data_role	version	confidence
+item-live	https://pathofexile.tw/api/trade/data/items	official item data	3.30	official
+item-en	https://www.pathofexile.com/api/trade/data/items	official item data	3.30	official
+stats-live	https://pathofexile.tw/api/trade/data/stats	official stat identifiers	3.30	official
+stats-en	https://www.pathofexile.com/api/trade/data/stats	official stat identifiers	3.30	official
+official-patch	https://pathofexile.tw/forum/view-forum/patch-notes	patch index	3.30	official
+official-tiers	https://www.pathofexile.com/forum/view-thread/4016748	3.30 item generation explanation	3.30	official
+pob	https://github.com/PathOfBuildingCommunity/PathOfBuilding	tree data and natural-affix source	3.30	MIT with GGG game-data attribution
+appraiser	https://github.com/Hsiung-Shao/exile-appraiser/tree/v0.3.13/data/poe1	parallel item names and metadata	v0.3.13	MIT with GGG game-data attribution
+baha-oil1	https://forum.gamer.com.tw/C.php?bsn=18966&snA=132008	player usage training	3.20	primary community
+baha-oil2	https://m.gamer.com.tw/forum/C.php?bsn=18966&snA=122129	player usage training	older	primary community
+baha-oil3	https://poe.bookslee.me/more_article.php?page=1	player usage discovery	older	secondary mirror
+baha-dict	https://forum.gamer.com.tw/C.php?bsn=18966&snA=126345	player usage training	older	primary community
+baha-recomb	https://forum.gamer.com.tw/C.php?bsn=18966&snA=140514	player usage training	3.26	primary community
+baha-craft	https://forum.gamer.com.tw/C.php?bsn=18966&snA=141732	player usage training	3.28	primary community
+cn-craft	https://www.caimogu.cc/post/230749.html	player usage training	3.29	primary community
+cn-s30	https://www.caimogu.cc/post/2441406.html	player usage training	S30	primary community
+cn-defence	https://www.caimogu.cc/post/1420847.html	player usage training	S26	primary community
+bili-wand	https://www.bilibili.com/video/BV1kpCuB6EUF/	player usage training	older	primary community
+bili-spirit	https://www.bilibili.com/video/BV1GAafeZEmn/	player usage training	S26	primary community
+reddit-flasks	https://www.reddit.com/r/pathofexile/comments/1qjxrjr/tree_gave_me_mageblood/	player usage training	3.27-era	primary community
+mage-ref	https://poedb.tw/tw/Mageblood	item corroboration	3.30	reference
+oil-reference	https://poedb.tw/tw/Oil	mechanic corroboration	3.30	reference
+wiki-ilvl	https://www.poewiki.net/wiki/Item_level	mechanic corroboration	3.30	reference
+rf-reference	https://poedb.tw/tw/Righteous_Fire	build context	3.30	reference
+ptt-context	https://www.ptt.cc/bbs/PathofExile/M.1794976808.A.E52.html	community discovery, check rule against GGG	3.30	secondary
+player-brief	this-task	user vocabulary and acceptance targets	3.30	first party
+legacy-gpt	https://github.com/asd8534140/exile-reader/pull/37	preserved 957 records, revalidated by target	2026.11.26.1	mixed; usage attestation differs
+patch-330	https://pathofexile.tw/forum/view-thread/295920	main patch notes	3.30.0	official
+patch-330c	https://pathofexile.tw/forum/view-thread/296015	patch notes	3.30.0c	official
+atlas-tree	https://www.pathofexile.com/atlas-skill-tree	Atlas reference	3.30	official interface
+league-wiki	https://www.poewiki.net/wiki/League	league history and terminology	multi-version	reference
+craft-wiki	https://www.poewiki.net/wiki/Crafting	crafting reference	multi-version	reference

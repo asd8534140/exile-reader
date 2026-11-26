@@ -1,0 +1,10 @@
+id	url	role	context
+baha-135789	https://forum.gamer.com.tw/C.php?bsn=18966&snA=135789	expansion	2024 玩家提出破裂、連續重骰和移除工藝疑問
+baha-142271	https://forum.gamer.com.tw/C.php?bsn=18966&snA=142271	expansion	3.29 玩家機體健檢，採用可另查的機制，舊裝備建議不沿用
+baha-142488	https://forum.gamer.com.tw/C.php?bsn=18966&snA=142488	unavailable	使用者指定；網頁拒絕存取，未抽取內容
+wiki-fractured	https://www.poewiki.net/wiki/Fractured_item	verification	破裂詞保留與變動範圍
+wiki-metamod	https://www.poewiki.net/wiki/Metamod	verification	重鑄石及工藝鎖
+wiki-bench	https://www.poewiki.net/wiki/Crafting_bench	verification	工藝側別及移除
+poedb-metamods	https://poedb.tw/tw/metamods	verification	工藝操作相容；排除未獨立確認的舊版本流程
+wiki-rf	https://www.poewiki.net/wiki/Righteous_Fire	verification	火抗、自傷與回復
+wiki-map-mods	https://www.poewiki.net/wiki/List_of_map_mods	verification	地圖回復、再生及最大抗性條件

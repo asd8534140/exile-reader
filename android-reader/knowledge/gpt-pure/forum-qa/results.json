@@ -1,0 +1,141 @@
+{
+  "passed": 2,
+  "tested": 6,
+  "cases": [
+    {
+      "id": "h01",
+      "pass": false,
+      "actual": {
+        "facts": [
+          {
+            "id": "full_prefix_lock_scour",
+            "outcome": "preserve_prefixes_clear_unprotected_suffixes",
+            "answer": "保留受保護的前綴，移除可被重鑄石清除的後綴，包含位於後綴的鎖前工藝。破裂詞綴需另外判定。",
+            "sources": [
+              "baha-135789",
+              "wiki-metamod",
+              "poedb-metamods"
+            ]
+          }
+        ],
+        "needs_confirmation": true,
+        "missing_by_rule": {
+          "fractured_mod_stays": [
+            "target_mod"
+          ]
+        },
+        "trade_json": null
+      }
+    },
+    {
+      "id": "h02",
+      "pass": false,
+      "actual": {
+        "facts": [
+          {
+            "id": "full_suffix_lock_scour",
+            "outcome": "preserve_suffixes_clear_unprotected_prefixes",
+            "answer": "保留受保護的後綴，移除可被重鑄石清除的前綴，包含位於前綴的鎖後工藝。破裂詞綴需另外判定。",
+            "sources": [
+              "baha-135789",
+              "wiki-metamod",
+              "poedb-metamods"
+            ]
+          }
+        ],
+        "needs_confirmation": true,
+        "missing_by_rule": {
+          "fractured_mod_stays": [
+            "target_mod"
+          ]
+        },
+        "trade_json": null
+      }
+    },
+    {
+      "id": "h03",
+      "pass": true,
+      "actual": {
+        "facts": [
+          {
+            "id": "fractured_value_stays",
+            "outcome": "value_unchanged",
+            "answer": "神聖石不會改變目標破裂詞綴的數值。其他可變動詞綴仍可能重骰。",
+            "sources": [
+              "wiki-fractured"
+            ]
+          }
+        ],
+        "needs_confirmation": false,
+        "missing_by_rule": {},
+        "trade_json": null
+      }
+    },
+    {
+      "id": "h04",
+      "pass": true,
+      "actual": {
+        "facts": [
+          {
+            "id": "rf_lower_max_resistance",
+            "outcome": "check_effective_fire_resistance",
+            "answer": "先比較藏身處與該圖的實際火抗和上限。降低最大抗性會讓正火自傷變高；若火抗已被較低的上限卡住，堆普通火抗無法把上限補回來。",
+            "sources": [
+              "baha-142271",
+              "wiki-rf",
+              "wiki-map-mods"
+            ]
+          }
+        ],
+        "needs_confirmation": false,
+        "missing_by_rule": {},
+        "trade_json": null
+      }
+    },
+    {
+      "id": "h05",
+      "pass": false,
+      "actual": {
+        "facts": [
+          {
+            "id": "fractured_mod_stays",
+            "outcome": "preserved",
+            "answer": "目標破裂詞綴會保留。其餘詞綴可能被重鑄、重洗或移除，取決於使用的通貨。",
+            "sources": [
+              "baha-135789",
+              "wiki-fractured"
+            ]
+          }
+        ],
+        "needs_confirmation": false,
+        "missing_by_rule": {},
+        "trade_json": null
+      }
+    },
+    {
+      "id": "h06",
+      "pass": false,
+      "actual": {
+        "facts": [
+          {
+            "id": "full_prefix_lock_scour",
+            "outcome": "preserve_prefixes_clear_unprotected_suffixes",
+            "answer": "保留受保護的前綴，移除可被重鑄石清除的後綴，包含位於後綴的鎖前工藝。破裂詞綴需另外判定。",
+            "sources": [
+              "baha-135789",
+              "wiki-metamod",
+              "poedb-metamods"
+            ]
+          }
+        ],
+        "needs_confirmation": true,
+        "missing_by_rule": {
+          "fractured_mod_stays": [
+            "target_mod"
+          ]
+        },
+        "trade_json": null
+      }
+    }
+  ]
+}

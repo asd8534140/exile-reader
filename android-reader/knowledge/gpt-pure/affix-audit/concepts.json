@@ -1,0 +1,43 @@
+{
+  "version":"3.30",
+  "sources":{
+    "affix_reference":"https://poedb.tw/tw/Modifiers_list",
+    "ring_base":"https://poedb.tw/tw/Amethyst_Ring",
+    "ring_base_en":"https://poedb.tw/Amethyst_Ring",
+    "ring_prismatic":"https://poedb.tw/tw/Prismatic_Ring",
+    "endurance_modes":"https://poedb.tw/tw/Endurance_charge",
+    "official_tw":"https://pathofexile.tw/api/trade/data/stats",
+    "official_en":"https://www.pathofexile.com/api/trade/data/stats"
+  },
+  "concepts":[
+    {"key":"minimum_endurance","terms":["最小耐力球","最少耐力球","紅球下限","耐力球下限","最小紅球","红球下限","minimum endurance charges","minimum endurance charge"],
+     "measure":"charge","domain":"explicit_or_preresolved_source","ids":["explicit.stat_3706959521"]},
+    {"key":"maximum_life","terms":["最大生命","maximum life","生命值","生命","血量","血","life","hp"],
+     "measure":"flat","domain":"total_on_item","ids":["pseudo.pseudo_total_life"]},
+    {"key":"explicit_flat_life","terms":["生命前綴","顯性最大生命","生命前缀","flat life prefix","explicit life"],
+     "measure":"flat","domain":"explicit","ids":["explicit.stat_3299347043"]},
+    {"key":"explicit_all_elemental_resistance","terms":["全部元素抗性詞綴","顯性全元素抗性","显性全元素抗性","explicit all elemental resistance"],
+     "measure":"percent","domain":"explicit_each","ids":["explicit.stat_2901986750"]},
+    {"key":"implicit_all_elemental_resistance","terms":["全元素抗性隱詞","固定全部元素抗性","固定全元素抗性","全元素抗性隐词","implicit all elemental resistance"],
+     "measure":"percent","domain":"implicit_each","ids":["implicit.stat_2901986750"]},
+    {"key":"elemental_resistance_each","terms":["每種元素抗性","每种元素抗性","火冰電各","火冰电各","each elemental resistance"],
+     "measure":"percent","domain":"compare_all_three_totals","ids":["pseudo.pseudo_total_fire_resistance","pseudo.pseudo_total_cold_resistance","pseudo.pseudo_total_lightning_resistance"]},
+    {"key":"elemental_resistance_total","terms":["元素抗性總和","三抗總和","火冰電合計","元素抗性总和","三抗总和","total elemental resistance","sum of elemental resistance"],
+     "measure":"percent","domain":"sum_fire_cold_lightning","ids":["pseudo.pseudo_total_elemental_resistance"]},
+    {"key":"all_resistance_ambiguous","terms":["全抗性","全部抗性","全元素抗性","全部元素抗性","所有元素抗性","全抗","三抗","all elemental resistances","all res"],
+     "measure":"percent","domain":"needs_scope","choices":["explicit_all_elemental_resistance","implicit_all_elemental_resistance","elemental_resistance_each","elemental_resistance_total"]},
+    {"key":"chaos_resistance","terms":["混沌抗性","混沌抗","混抗","chaos resistance","chaos res"],
+     "measure":"percent","domain":"total_on_item","ids":["pseudo.pseudo_total_chaos_resistance"]},
+    {"key":"spell_suppression","terms":["法術傷害壓抑率","法術壓抑","法壓","法压","法术压制","spell suppression"],
+     "measure":"percent","domain":"explicit","ids":["explicit.stat_3680664274"]},
+    {"key":"open_suffix","terms":["空一後","空一后","空後綴","空後","空后缀","空后","open suffix","free suffix"],
+     "measure":"slot","domain":"craft_available_slots","ids":["pseudo.pseudo_number_of_empty_suffix_mods"]},
+    {"key":"open_prefix","terms":["空一前","空前綴","空前","空前缀","open prefix","free prefix"],
+     "measure":"slot","domain":"craft_available_slots","ids":["pseudo.pseudo_number_of_empty_prefix_mods"]}
+  ],
+  "intent":{
+    "craft":["能洗","可洗","可以洗","能骰","可骰","能上工藝","上工藝","上工艺","做裝","can roll","can craft"],
+    "special":{"fractured":["破裂","fractured"],"essence":["精髓","essence"],"synthesised":["追憶","追忆","synthesised","synthesized"],"influenced":["勢力","势力","influenced"],"corrupted":["腐化","污染","汙染","corrupted"],"crafted":["工藝詞","工艺词","crafted"],"eldritch":["異能","异能","eldritch"],
+               "temple":["神廟","神庙","temple"],"veiled":["隱匿","隐匿","veiled"],"implicit":["隱詞","隐词","implicit"],"explicit":["顯性詞","显性词","explicit"]}
+  }
+}

@@ -1,0 +1,11 @@
+# id	url	role	version	confidence
+catalog-voice-tw	https://poedb.tw/tw/Voices	嗓音現版資料及合法數值	3.30	reference
+catalog-mage-cn	https://poedb.tw/cn/Mageblood	簡中正式名稱	3.30	reference
+catalog-hh-cn	https://poedb.tw/cn/Headhunter	簡中正式名稱及機制	3.30	reference
+catalog-maw-cn	https://poedb.tw/cn/Maw_of_Mischief	簡中正式名稱	3.30	reference
+catalog-inspired-cn	https://poedb.tw/cn/Inspired_Learning	簡中正式名稱	3.30	reference
+catalog-inspired-tw	https://poedb.tw/tw/Inspired_Learning	普通與穢生款機制	3.30	reference
+catalog-mom	https://www.poewiki.net/wiki/Mind_Over_Matter	天賦和 MoM 縮寫	POE1	reference
+catalog-deathwish	https://www.poewiki.net/wiki/Death_Wish	咒死機制	POE1	reference
+catalog-hh-mb-usage	https://www.reddit.com/r/pathofexile/comments/1vwvc82/	縮寫用法；限定 POE1 跟裝備語境	3.29	community
+catalog-voice-usage	https://www.8591.com.tw/v3/mall/detail/2418113676	廢點寫法驗證，不使用掛單價格	POE1	community

@@ -1,0 +1,463 @@
+{
+  "prior_suite": [
+    {
+      "id": "P01",
+      "original": {
+        "pass": true,
+        "gaps": [],
+        "wrong_recognition": false
+      },
+      "updated": {
+        "pass": true,
+        "gaps": [],
+        "wrong_recognition": false
+      }
+    },
+    {
+      "id": "P02",
+      "original": {
+        "pass": true,
+        "gaps": [],
+        "wrong_recognition": false
+      },
+      "updated": {
+        "pass": true,
+        "gaps": [],
+        "wrong_recognition": false
+      }
+    },
+    {
+      "id": "P03",
+      "original": {
+        "pass": true,
+        "gaps": [],
+        "wrong_recognition": false
+      },
+      "updated": {
+        "pass": true,
+        "gaps": [],
+        "wrong_recognition": false
+      }
+    },
+    {
+      "id": "P04",
+      "original": {
+        "pass": false,
+        "gaps": [
+          "name",
+          "confirmation",
+          "leftover",
+          "trade-json-missing"
+        ],
+        "wrong_recognition": false
+      },
+      "updated": {
+        "pass": false,
+        "gaps": [
+          "confirmation",
+          "leftover",
+          "trade-json-missing"
+        ],
+        "wrong_recognition": false
+      }
+    },
+    {
+      "id": "P05",
+      "original": {
+        "pass": false,
+        "gaps": [
+          "explicit.stat_3680664274",
+          "confirmation",
+          "leftover",
+          "trade-json-missing"
+        ],
+        "wrong_recognition": false
+      },
+      "updated": {
+        "pass": false,
+        "gaps": [
+          "explicit.stat_3680664274",
+          "confirmation",
+          "leftover",
+          "trade-json-missing"
+        ],
+        "wrong_recognition": false
+      }
+    },
+    {
+      "id": "P06",
+      "original": {
+        "pass": true,
+        "gaps": [],
+        "wrong_recognition": false
+      },
+      "updated": {
+        "pass": true,
+        "gaps": [],
+        "wrong_recognition": false
+      }
+    },
+    {
+      "id": "P07",
+      "original": {
+        "pass": false,
+        "gaps": [
+          "type_filters.category",
+          "trade-json:type_filters.category"
+        ],
+        "wrong_recognition": true
+      },
+      "updated": {
+        "pass": false,
+        "gaps": [
+          "type_filters.category",
+          "trade-json:type_filters.category"
+        ],
+        "wrong_recognition": true
+      }
+    },
+    {
+      "id": "P08",
+      "original": {
+        "pass": true,
+        "gaps": [],
+        "wrong_recognition": false
+      },
+      "updated": {
+        "pass": true,
+        "gaps": [],
+        "wrong_recognition": false
+      }
+    },
+    {
+      "id": "P09",
+      "original": {
+        "pass": false,
+        "gaps": [
+          "armour_filters.es",
+          "confirmation",
+          "leftover",
+          "trade-json-missing"
+        ],
+        "wrong_recognition": false
+      },
+      "updated": {
+        "pass": false,
+        "gaps": [
+          "armour_filters.es",
+          "confirmation",
+          "leftover",
+          "trade-json-missing"
+        ],
+        "wrong_recognition": false
+      }
+    },
+    {
+      "id": "P10",
+      "original": {
+        "pass": true,
+        "gaps": [],
+        "wrong_recognition": false
+      },
+      "updated": {
+        "pass": true,
+        "gaps": [],
+        "wrong_recognition": false
+      }
+    },
+    {
+      "id": "P11",
+      "original": {
+        "pass": true,
+        "gaps": [],
+        "wrong_recognition": false
+      },
+      "updated": {
+        "pass": true,
+        "gaps": [],
+        "wrong_recognition": false
+      }
+    },
+    {
+      "id": "P12",
+      "original": {
+        "pass": true,
+        "gaps": [],
+        "wrong_recognition": false
+      },
+      "updated": {
+        "pass": true,
+        "gaps": [],
+        "wrong_recognition": false
+      }
+    },
+    {
+      "id": "P13",
+      "original": {
+        "pass": false,
+        "gaps": [
+          "type_filters.category"
+        ],
+        "wrong_recognition": false
+      },
+      "updated": {
+        "pass": false,
+        "gaps": [
+          "type_filters.category"
+        ],
+        "wrong_recognition": false
+      }
+    },
+    {
+      "id": "P14",
+      "original": {
+        "pass": true,
+        "gaps": [],
+        "wrong_recognition": false
+      },
+      "updated": {
+        "pass": true,
+        "gaps": [],
+        "wrong_recognition": false
+      }
+    },
+    {
+      "id": "P15",
+      "original": {
+        "pass": false,
+        "gaps": [
+          "name",
+          "confirmation",
+          "leftover",
+          "trade-json-missing"
+        ],
+        "wrong_recognition": false
+      },
+      "updated": {
+        "pass": false,
+        "gaps": [
+          "name",
+          "confirmation",
+          "leftover",
+          "trade-json-missing"
+        ],
+        "wrong_recognition": false
+      }
+    },
+    {
+      "id": "P16",
+      "original": {
+        "pass": true,
+        "gaps": [],
+        "wrong_recognition": false
+      },
+      "updated": {
+        "pass": true,
+        "gaps": [],
+        "wrong_recognition": false
+      }
+    }
+  ],
+  "attested_alias_and_id_checks": [
+    {
+      "alias": "鳳凰盾",
+      "realm": "tw",
+      "trade_query": {
+        "status": {
+          "option": "online"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": []
+          }
+        ],
+        "filters": {},
+        "name": "烈炎之翼",
+        "type": "厚裝鳶盾"
+      }
+    },
+    {
+      "alias": "鳳凰盾",
+      "realm": "en",
+      "trade_query": {
+        "status": {
+          "option": "online"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": []
+          }
+        ],
+        "filters": {},
+        "name": "Rise of the Phoenix",
+        "type": "Mosaic Kite Shield"
+      }
+    },
+    {
+      "alias": "牛頭甲",
+      "realm": "tw",
+      "trade_query": {
+        "status": {
+          "option": "online"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": []
+          }
+        ],
+        "filters": {},
+        "name": "堅銅戰罩",
+        "type": "角鬥重鎧"
+      }
+    },
+    {
+      "alias": "牛頭甲",
+      "realm": "en",
+      "trade_query": {
+        "status": {
+          "option": "online"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": []
+          }
+        ],
+        "filters": {},
+        "name": "The Brass Dome",
+        "type": "Gladiator Plate"
+      }
+    },
+    {
+      "alias": "百力手",
+      "realm": "tw",
+      "trade_query": {
+        "status": {
+          "option": "online"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": []
+          }
+        ],
+        "filters": {},
+        "name": "梅吉諾德的巨力腕甲",
+        "type": "冷鋼護手"
+      }
+    },
+    {
+      "alias": "百力手",
+      "realm": "en",
+      "trade_query": {
+        "status": {
+          "option": "online"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": []
+          }
+        ],
+        "filters": {},
+        "name": "Meginord's Vise",
+        "type": "Steel Gauntlets"
+      }
+    },
+    {
+      "alias": "史瓦林盾",
+      "realm": "tw",
+      "trade_query": {
+        "status": {
+          "option": "online"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": []
+          }
+        ],
+        "filters": {},
+        "name": "史瓦林",
+        "type": "征戰塔盾"
+      }
+    },
+    {
+      "alias": "史瓦林盾",
+      "realm": "en",
+      "trade_query": {
+        "status": {
+          "option": "online"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": []
+          }
+        ],
+        "filters": {},
+        "name": "Svalinn",
+        "type": "Girded Tower Shield"
+      }
+    },
+    {
+      "alias": "蟲水",
+      "realm": "tw",
+      "trade_query": {
+        "status": {
+          "option": "online"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": []
+          }
+        ],
+        "filters": {},
+        "name": "扭曲之罐",
+        "type": "祝福複合藥劑"
+      }
+    },
+    {
+      "alias": "蟲水",
+      "realm": "en",
+      "trade_query": {
+        "status": {
+          "option": "online"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": []
+          }
+        ],
+        "filters": {},
+        "name": "The Writhing Jar",
+        "type": "Hallowed Hybrid Flask"
+      }
+    },
+    {
+      "alias": "毒蛛祝福",
+      "realm": "tw",
+      "stat_id": "explicit.effect_149184016"
+    },
+    {
+      "alias": "毒蛛祝福",
+      "realm": "en",
+      "stat_id": "explicit.effect_149184016"
+    },
+    {
+      "alias": "召喚物有侵略性",
+      "realm": "tw",
+      "stat_id": "explicit.stat_128585622"
+    },
+    {
+      "alias": "召喚物有侵略性",
+      "realm": "en",
+      "stat_id": "explicit.stat_128585622"
+    }
+  ]
+}

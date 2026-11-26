@@ -3,7 +3,7 @@ package tw.poepocket.reader;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-/** Desk-pet preferences (look, size, opacity, toolbar, bubble, custom picture). */
+/** Desk-pet preferences (look, size, opacity, toolbar, bubble). */
 final class PetSettings {
     static final String PREFS="desk_pet";
     static final String RELOAD="tw.poepocket.reader.PET_RELOAD";
@@ -32,12 +32,10 @@ final class PetSettings {
     }
 
     boolean maid() {return prefs().getBoolean("maid",true);}
-    boolean useCustom() {return prefs().getBoolean("custom",false) && customFile().isFile();}
 
-    void save(boolean enabled,int size,int alpha,boolean toolbar,boolean bubble,boolean maid,boolean custom) {
+    void save(boolean enabled,int size,int alpha,boolean toolbar,boolean bubble,boolean maid) {
         prefs().edit().putBoolean("enabled",enabled).putInt("size",size).putInt("alpha",alpha)
-            .putBoolean("toolbar",toolbar).putBoolean("bubble",bubble).putBoolean("maid",maid)
-            .putBoolean("custom",custom).apply();
+            .putBoolean("toolbar",toolbar).putBoolean("bubble",bubble).putBoolean("maid",maid).apply();
     }
 
     // ---- companion (Issue #16): bubble lines, loot notices, reminders ----
@@ -56,7 +54,4 @@ final class PetSettings {
     }
 
     void saveReminders(String json) {prefs().edit().putString("reminders",json).apply();}
-
-    /** The user's picture, only on this phone (app-private storage, never uploaded). */
-    java.io.File customFile() {return new java.io.File(context.getFilesDir(),"pet/custom-image");}
 }

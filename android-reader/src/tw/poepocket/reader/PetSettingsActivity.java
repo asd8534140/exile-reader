@@ -2,7 +2,6 @@ package tw.poepocket.reader;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -19,14 +18,10 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Spinner;
 
-/** 桌寵設定: look (Claude pet / original dot / own picture), size, opacity, toolbar, bubble. */
+/** 桌寵設定: look (Claude pet / original dot), size, opacity, toolbar, bubble. */
 public final class PetSettingsActivity extends Activity {
     static final String EXTRA_SECTION="desk_pet_section";
-    private static final int PICK=771;
-    private static final long MAX_BYTES=8L*1024*1024;
     private PetSettings settings;
-    private TextView pictureState;
-    private CheckBox usePicture;
     private PetView preview;
     private Spinner character;
     private CheckBox sound;
@@ -172,34 +167,6 @@ public final class PetSettingsActivity extends Activity {
         preview.setMaid(settings.maid());
         form.addView(maid);
 
-        form.addView(label("自訂外觀（只存在這支手機）",16,ReaderView.GOLD));
-        form.addView(label("可選 PNG（建議去背）或 GIF／WebP 動圖。圖片只複製到 App 自己的資料夾，不會上傳。",13,ReaderView.MUTED));
-        pictureState=label("",13,ReaderView.INK);
-        form.addView(pictureState);
-        usePicture=check("優先使用自訂圖片",settings.useCustom());
-        usePicture.setOnCheckedChangeListener((view,on)->refreshPicture());
-        form.addView(usePicture);
-        Button pick=new Button(this);
-        pick.setAllCaps(false);
-        pick.setText("從相簿選圖片");
-        pick.setOnClickListener(view->{
-            Intent open=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
-                .putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/png","image/gif","image/webp"});
-            try {startActivityForResult(open,PICK);}
-            catch (RuntimeException error) {pictureState.setText("這支手機沒有可選圖片的程式。");}
-        });
-        form.addView(pick);
-        Button remove=new Button(this);
-        remove.setAllCaps(false);
-        remove.setText("刪除自訂圖片，改用所選角色");
-        remove.setOnClickListener(view->{
-            settings.customFile().delete();
-            usePicture.setChecked(false);
-            refreshPicture();
-        });
-        form.addView(remove);
-        refreshPicture();
-
         TextView feedback=label("",14,ReaderView.GOLD);
         form.addView(label("桌寵陪伴",16,ReaderView.GOLD));
         CheckBox chat=check("偶爾閒聊（只在你沒在操作時）",settings.chat());
@@ -232,7 +199,7 @@ public final class PetSettingsActivity extends Activity {
             int size=0;
             for (int i=0;i<3;i++) if (sizes.getCheckedRadioButtonId()==sizeButtons[i].getId()) size=i;
             settings.save(enabled.isChecked(),size,alpha.getProgress()+40,toolbar.isChecked(),bubble.isChecked(),
-                maid.isChecked(),usePicture.isChecked() && settings.customFile().isFile());
+                maid.isChecked());
             settings.saveCharacter(selectedClaude(),sound.isChecked());
             settings.saveMotion(autoMotion.isChecked(),motionSeconds.getProgress()+PetMotion.MIN_SECONDS);
             settings.saveCompanion(chat.isChecked(),lootBubble.isChecked(),reminderBubble.isChecked(),bubbleSec.getProgress()+2,chatMin.getProgress()+1);
@@ -292,69 +259,9 @@ public final class PetSettingsActivity extends Activity {
         super.onStop();
     }
 
-    private void refreshPicture() {
-        java.io.File file=settings.customFile();
-        boolean show=file.isFile() && usePicture.isChecked();
-        new Thread(()->{
-            android.graphics.drawable.Drawable picture=null;
-            if (show) try {picture=PetView.decode(this,file,dp(240));} catch (Exception | OutOfMemoryError ignored) {}
-            android.graphics.drawable.Drawable done=picture;
-            runOnUiThread(()->{if (!isFinishing()) preview.setCustom(done);});
-        },"poe-pet-preview").start();
-        pictureState.setText(file.isFile()?"已選圖片（"+Math.max(1,file.length()/1024)+" KB）":"尚未選圖片");
-        usePicture.setEnabled(file.isFile());
-        if (!file.isFile()) usePicture.setChecked(false);
-    }
-
     @Override protected void onDestroy() {
-        if (preview!=null) {preview.setCustom(null);preview.setSprite(null);}
+        if (preview!=null) preview.setSprite(null);
         super.onDestroy();
-    }
-
-    @Override protected void onActivityResult(int request,int result,Intent data) {
-        super.onActivityResult(request,result,data);
-        if (request!=PICK || result!=RESULT_OK || data==null || data.getData()==null) return;
-        Uri uri=data.getData();
-        java.io.File target=settings.customFile();
-        java.io.File temp=new java.io.File(target.getParentFile(),"incoming");
-        try {
-            target.getParentFile().mkdirs();
-            long total=0;
-            try (java.io.InputStream in=getContentResolver().openInputStream(uri);
-                 java.io.OutputStream out=new java.io.FileOutputStream(temp)) {
-                if (in==null) throw new java.io.IOException("無法開啟");
-                byte[] buffer=new byte[16384];
-                for (int n;(n=in.read(buffer))>0;) {
-                    total+=n;
-                    if (total>MAX_BYTES) throw new java.io.IOException("圖片超過 8 MB");
-                    out.write(buffer,0,n);
-                }
-            }
-            if (!looksLikeImage(temp)) throw new java.io.IOException("只支援 PNG、GIF、WebP");
-            if (!temp.renameTo(target)) throw new java.io.IOException("無法儲存");
-            usePicture.setChecked(true);
-            refreshPicture();
-            pictureState.append("，按「儲存並套用」生效");
-        } catch (Exception error) {
-            temp.delete();
-            pictureState.setText("選圖失敗："+(error.getMessage()==null?error.getClass().getSimpleName():error.getMessage()));
-        }
-    }
-
-    /** PNG, GIF or WebP by signature. */
-    static boolean looksLikeImage(java.io.File file) {
-        byte[] head=new byte[12];
-        try (java.io.InputStream in=new java.io.FileInputStream(file)) {
-            if (in.read(head)<12) return false;
-        } catch (java.io.IOException error) {return false;}
-        return imageSignature(head)!=null;
-    }
-
-    static String imageSignature(byte[] h) {
-        if (h.length>=8 && (h[0]&0xFF)==0x89 && h[1]=='P' && h[2]=='N' && h[3]=='G') return "png";
-        if (h.length>=6 && h[0]=='G' && h[1]=='I' && h[2]=='F' && h[3]=='8') return "gif";
-        if (h.length>=12 && h[0]=='R' && h[1]=='I' && h[2]=='F' && h[3]=='F' && h[8]=='W' && h[9]=='E' && h[10]=='B' && h[11]=='P') return "webp";
-        return null;
     }
 
     private android.graphics.drawable.GradientDrawable roundedLight() {

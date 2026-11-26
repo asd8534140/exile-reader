@@ -1,0 +1,16 @@
+{
+  "catalog_bytes": 29810688,
+  "catalog_sha256": "13ddc6f0c6dee9fbb89fa4773118e092fb6582d57443409fed64296bd2f1cf9d",
+  "counts": {
+    "pool_records": 15001,
+    "pool_records_linked": 13493,
+    "pool_records_without_verified_link": 1508,
+    "affix_concept": 12,
+    "affix_alias": 76,
+    "affix_concept_id": 13,
+    "affix_trade_link": 14233,
+    "distinct_ids_in_pool_links": 3911,
+    "realm_stat_wordings": 36869,
+    "legacy_gpt_terms": 957
+  }
+}

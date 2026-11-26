@@ -1,0 +1,26 @@
+{
+  "item_rolls": [
+    {
+      "entity": "Voices",
+      "concept": "empty_small_passives",
+      "stat_ids": ["explicit.stat_1085446536"],
+      "allowed": [1, 3, 5, 7],
+      "measurement": "exact_count",
+      "source": "catalog-voice-tw"
+    },
+    {
+      "entity": "Mageblood",
+      "concept": "constant_magic_utility_flasks",
+      "stat_ids": ["explicit.stat_2388347909", "explicit.stat_2651470813"],
+      "allowed": [2, 3, 4],
+      "measurement": "exact_count",
+      "variant_requirement": "leftmost_or_rightmost",
+      "source": "catalog-mage-cn"
+    }
+  ],
+  "guards": [
+    {"text":"MoM", "likely_concept":"Mind Over Matter", "allow_auto_item":false, "source":"catalog-mom"},
+    {"text":"自爆頭", "entity_candidate":"Maw of Mischief", "allow_auto_item":false, "source":"catalog-deathwish"},
+    {"text":"小獵首", "entity_candidate":"Inspired Learning", "allow_auto_item":false, "source":"catalog-inspired-tw"}
+  ]
+}

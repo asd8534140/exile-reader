@@ -1,0 +1,232 @@
+{
+  "passed": 0,
+  "total": 5,
+  "results": [
+    {
+      "key": "ring-hold-01",
+      "passed": false,
+      "checks": {
+        "base": true,
+        "conditions": false,
+        "confirmation": false,
+        "leftover": false,
+        "other": true
+      },
+      "actual": {
+        "base": "Amethyst Ring",
+        "base_candidates": [
+          "Amethyst Ring"
+        ],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "maximum life",
+            "operator": "present",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": []
+          },
+          {
+            "concept": "chaos_resistance",
+            "term": "chaos resistance",
+            "operator": "present",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_chaos_resistance"
+            ],
+            "choices": []
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [
+          {
+            "source": "implicit",
+            "text": "implicit",
+            "applies_to": "unresolved"
+          }
+        ],
+        "leftover": "added beyond the fire resistance lightning resistance room to bench craft reduced mana cost for non-channeling skills",
+        "needs_confirmation": true,
+        "reasons": [
+          "請確認特殊來源套用在哪一條詞綴",
+          "有未辨識條件"
+        ]
+      }
+    },
+    {
+      "key": "ring-hold-02",
+      "passed": false,
+      "checks": {
+        "base": false,
+        "conditions": false,
+        "confirmation": false,
+        "leftover": false,
+        "other": false
+      },
+      "actual": {
+        "base": "Ring",
+        "base_candidates": [
+          "Ring"
+        ],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "life",
+            "operator": "present",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": []
+          },
+          {
+            "concept": "elemental_resistance_total",
+            "term": "total elemental resistance",
+            "operator": "present",
+            "unit": "percent",
+            "domain": "sum_fire_cold_lightning",
+            "official_ids": [
+              "pseudo.pseudo_total_elemental_resistance"
+            ],
+            "choices": []
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "a a weighted sum of at least 350 counting three times twice",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識條件"
+        ]
+      }
+    },
+    {
+      "key": "ring-hold-03",
+      "passed": false,
+      "checks": {
+        "base": false,
+        "conditions": false,
+        "confirmation": false,
+        "leftover": false,
+        "other": false
+      },
+      "actual": {
+        "base": "Ring",
+        "base_candidates": [
+          "Ring"
+        ],
+        "conditions": [
+          {
+            "concept": "open_prefix",
+            "term": "open prefix",
+            "operator": "present",
+            "unit": "slot",
+            "domain": "craft_available_slots",
+            "official_ids": [
+              "pseudo.pseudo_number_of_empty_prefix_mods"
+            ],
+            "choices": []
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "a dexterity cold resistance an to craft reduced mana cost",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識條件"
+        ]
+      }
+    },
+    {
+      "key": "ring-hold-04",
+      "passed": false,
+      "checks": {
+        "base": false,
+        "conditions": false,
+        "confirmation": false,
+        "leftover": false,
+        "other": false
+      },
+      "actual": {
+        "base": "Ring",
+        "base_candidates": [
+          "Ring"
+        ],
+        "conditions": [
+          {
+            "concept": "minimum_endurance",
+            "term": "minimum endurance charges",
+            "operator": "min",
+            "unit": "charge",
+            "domain": "explicit_or_preresolved_source",
+            "official_ids": [
+              "explicit.stat_3706959521"
+            ],
+            "choices": [],
+            "value": 1
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "a -",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識條件"
+        ]
+      }
+    },
+    {
+      "key": "ring-hold-05",
+      "passed": false,
+      "checks": {
+        "base": false,
+        "conditions": false,
+        "confirmation": false,
+        "leftover": false,
+        "other": false
+      },
+      "actual": {
+        "base": "Ring",
+        "base_candidates": [
+          "Ring"
+        ],
+        "conditions": [
+          {
+            "concept": "elemental_resistance_total",
+            "term": "total elemental resistance",
+            "operator": "present",
+            "unit": "percent",
+            "domain": "sum_fire_cold_lightning",
+            "official_ids": [
+              "pseudo.pseudo_total_elemental_resistance"
+            ],
+            "choices": []
+          },
+          {
+            "concept": "chaos_resistance",
+            "term": "chaos resistance",
+            "operator": "present",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_chaos_resistance"
+            ],
+            "choices": []
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "a excluding from the sum",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識條件"
+        ]
+      }
+    }
+  ]
+}

@@ -3624,14 +3624,9 @@ final class ReaderView extends LinearLayout {
     }
 
     private void showLabyrinth(Runnable here) {
-        TextView date=label("",15,GOLD,true);
-        Runnable refresh=()->date.setText("路線日期（台灣時間 08:00 重置） "+ChronicleSources.labyrinthDate(java.time.Instant.now()));
-        refresh.run();
-        addRow(content,date);
-        addRow(content,label("在來源頁選一般、殘酷、無情或終極難度，核對發布日期。來源尚未更新時，請等當日路線。",13,MUTED,false));
-        addRow(content,action("開啟當日路線 · PoELab",()->openExternal(ChronicleSources.POELAB)));
-        addRow(content,action("開啟社群備援 · PathOfLab",()->openExternal(ChronicleSources.PATH_OF_LAB)));
-        addRow(content,action("更新日期",refresh));
+        addRow(content,action("開啟橫向路線圖",()->getContext().startActivity(
+            new android.content.Intent(getContext(),LabyrinthActivity.class)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))));
         addRow(content,action("試煉與迷宮規則 · PoEDB",
             ()->openChronicleArticle("The_Lords_Labyrinth",null,null,here)));
     }
