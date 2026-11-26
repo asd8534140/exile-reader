@@ -23,6 +23,7 @@ affixes = load("affix_reference", "affix-audit/semantic.py")
 aspects = load("aspect_reference", "aspect-affix/aspects.py")
 
 SPLIT = re.compile(r"[、，；;\n]|(?<!\d),|,(?!\d)")
+BLOCK_SEPARATORS = re.compile(r"[、；;]")
 GROUPED = re.compile(
     r"加權(?:總和|總分)|任一(?:項|條)|或者?|\b(?:weighted\s+sum|either)\b|"
     r"\bor\b(?!\s+(?:more|less)\b)", re.I
@@ -78,16 +79,33 @@ class CompositeMatcher:
         return None
 
     def match(self, phrase):
-        plain = phrase.rstrip().removesuffix("。")
+        plain = phrase.rstrip()
         effects, supports, residual, unhandled = [], [], [], []
         categories = {}
-        if GROUPED.search(phrase):
+        if self.affixes.multiline_official_condition(plain):
+            blocks = [(plain, True)]
+        elif "\n" in plain:
+            blocks = [(part, bool(self.affixes.multiline_official_condition(part)))
+                      for part in BLOCK_SEPARATORS.split(plain)]
+            if not blocks[-1][1]:
+                trailing, _ = blocks[-1]
+                blocks[-1] = (trailing.removesuffix("。"), False)
+                plain = plain.removesuffix("。")
+        else:
+            plain = plain.removesuffix("。")
+            blocks = [(plain, False)]
+        if GROUPED.search("、".join(part for part, official in blocks if not official)):
             result = empty()
             unhandled.append({"text":phrase,"reason":"weighted_or_alternative_scope"})
         else:
-            for part in SPLIT.split(plain):
+            parts = ((part, official)
+                     for block, official in blocks for part in ([block] if official else SPLIT.split(block)))
+            for part, official in parts:
                 text = part.strip()
                 if not text:
+                    continue
+                if official:
+                    residual.append(text)
                     continue
                 if NEGATIVE_SCOPE.search(NEGATIVE_COMPARISONS.sub("", text)):
                     unhandled.append({"text":text,"reason":"exclusion_scope"})

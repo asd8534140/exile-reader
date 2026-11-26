@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Local reference for evidence-bearing affix search. Returns semantic values, not trade JSON."""
 import argparse
+from itertools import combinations
 import json
 from pathlib import Path
 import re
@@ -38,6 +39,10 @@ TIER = re.compile(r"(?<![A-Za-z0-9])t([1-9][0-9]?)(?![A-Za-z0-9])",re.I)
 
 def clean(text):
     return unicodedata.normalize("NFKC",text).replace("−","-").strip().casefold()
+
+
+def official_lines(text):
+    return "\n".join(" ".join(line.split()) for line in clean(text).splitlines())
 
 
 def pattern(raw):
@@ -105,8 +110,15 @@ class Matcher:
             self.labels.setdefault(clean(row["text"]),set()).add(row["id"])
         self.numeric_wordings={}
         self.endpoint_wordings={}
+        self.multiline_wordings={}
         for wording,ids in self.labels.items():
             if "\n" in wording:
+                signature=official_lines(wording)
+                placeholders=signature.count("#")
+                if placeholders<=2 and all(signature.splitlines()):
+                    equipment_ids={stat_id for stat_id in ids if stat_id.startswith(OFFICIAL_STAT_PREFIXES)}
+                    if equipment_ids:
+                        self.multiline_wordings.setdefault(signature,set()).update(equipment_ids)
                 continue
             signature=" ".join(wording.split())
             placeholders=signature.count("#")
@@ -253,6 +265,42 @@ class Matcher:
         ids=self.labels.get(clean(text),set())
         return {"official_ids":sorted(ids),"needs_confirmation":len(ids)>1}
 
+    def multiline_official_condition(self,clause):
+        """Retain a whole official block and the values printed at each placeholder."""
+        if "\n" not in clause:
+            return None
+        wording=official_lines(clause)
+        if "\n" not in wording:
+            return None
+        numbers=list(OFFICIAL_NUMBER.finditer(wording))
+        candidates=[]
+        for size in range(1+min(2,len(numbers))):
+            if size and len(numbers)>12:
+                break
+            for selected in combinations(numbers,size):
+                signature=wording
+                for number in reversed(selected):
+                    start,end=number.span("value")
+                    signature=signature[:start]+"#"+signature[end:]
+                ids=self.multiline_wordings.get(signature)
+                if not ids or signature.count("#")!=size:
+                    continue
+                fields=[{"line":wording.count("\n",0,number.start())+1,
+                         "value":numeric(number["sign"]+number["value"]),
+                         "unit":"percent" if wording[number.end():].split("\n",1)[0].lstrip().startswith("%") else None}
+                        for number in selected]
+                candidates.append({"official_template":signature,"official_ids":sorted(ids),"fields":fields})
+        if not candidates:
+            return None
+        condition={"concept":"official_wording","term":clause.strip(),"operator":"observed_multiline",
+                   "unit":None,"domain":"official_multiline","choices":[],
+                   "official_ids":sorted({stat_id for candidate in candidates for stat_id in candidate["official_ids"]})}
+        if len(candidates)==1:
+            condition.update(candidates[0])
+        else:
+            condition.update(operator="unresolved_template",template_candidates=candidates)
+        return condition
+
     def numeric_official_condition(self,clause):
         """Resolve a whole clause to an official scalar or damage-endpoint template."""
         text=" ".join(clause.split())
@@ -326,9 +374,10 @@ class Matcher:
         used=[]
         reasons=[]
         official_conditions=[]
-        whole=self.numeric_official_condition(text)
+        whole=self.multiline_official_condition(input_text) or self.numeric_official_condition(text)
         official_matches=[((0,len(text)),whole)] if whole is not None else (
-            (clause.span(),self.numeric_official_condition(clause.group()))
+            (clause.span(),self.multiline_official_condition(clause.group())
+             or self.numeric_official_condition(clause.group()))
             for clause in OFFICIAL_CLAUSE.finditer(text) if clause.span()!=(0,len(text))
         )
         for span,condition in official_matches:
@@ -342,6 +391,10 @@ class Matcher:
                 reasons.append("傷害兩端數值的順序或比較作用範圍需要確認")
             if condition["operator"]=="unresolved_template":
                 reasons.append("相同文字有多種正式數值模板，請確認")
+            if condition["domain"]=="official_multiline" and (
+                condition.get("fields") or condition["operator"]=="unresolved_template"
+            ):
+                reasons.append("多行詞綴的數值關係或交易條件待確認")
         base_text=list(text)
         for start,end in used:
             base_text[start:end]=" "*(end-start)
