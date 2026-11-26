@@ -129,7 +129,7 @@ final class TradeFinderCheck {
         TradeFinder.Plan notRes = TradeFinder.parse("找 不要混抗 血量80 的鞋子", items);
         expect(notRes.conditions.stream().anyMatch(c -> c.not && c.id.equals("explicit.stat_2923486259")) && notRes.conditions.stream().anyMatch(c -> !c.not && c.min != null && c.min == 80), "不要混抗 + 血量80");
         // search knowledge (tools/train output): extra player words → explicit trade ids, built-ins untouched
-        try {SearchKnowledge.install(new java.io.FileInputStream(args.length > 2 ? args[2] : "android-reader/assets/itemdb/search-knowledge.tsv"));}
+        try {SearchKnowledge.install(new java.io.FileInputStream(args.length > 2 ? args[2] : "android-reader/assets/itemdb/search-knowledge.tsv.gz"));}
         catch (java.io.IOException e) {throw new AssertionError(e);}
         TradeFinder.Plan know = TradeFinder.parse("找 爆傷40以上 暴率80 的項鍊", items);
         expect(know.conditions.size() == 2 && know.conditions.stream().anyMatch(c -> c.id.equals("explicit.stat_3556824919") && c.min == 40)

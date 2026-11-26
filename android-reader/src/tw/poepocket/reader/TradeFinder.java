@@ -60,6 +60,10 @@ final class TradeFinder {
         Question question;
         /** A 召喚物／圖騰／敵人／武器… qualifier sat in front of a stat the table does not know: that stat was NOT applied. */
         boolean unsupportedQualifier;
+        /** Stats the player picked in an earlier question ("[[id]]" in the sentence). */
+        final List<String> pinned=new ArrayList<>();
+        /** The folded, lower-cased sentence (with its [[id]] picks), for rewriting it after a question. */
+        String source="";
         String category, categoryLabel;
         final List<Condition> conditions=new ArrayList<>();
         boolean understood() {return unique!=null || other!=null || category!=null || !conditions.isEmpty() || links!=null || rarity!=null || corrupted!=null || question!=null;}
@@ -294,6 +298,8 @@ final class TradeFinder {
         PERCENT_TWIN.put("pseudo.pseudo_total_mana",new String[]{"explicit.stat_2748665614","增加最大魔力%"});
     }
 
+    private static final Pattern PINNED=Pattern.compile("\\[\\[((?:explicit|pseudo|implicit)\\.[a-z0-9_]+)\\]\\]");
+
     private static final Pattern LINKS=Pattern.compile("([3-6])\\s*(?:連|连|l(?![a-z])|link)|([三四五六])(?:連|连)");
 
     /** Glue words that mean nothing on their own; what is left after removing them is shown as 「沒看懂」. */
@@ -320,7 +326,7 @@ final class TradeFinder {
         return n==null?1:"二".equals(n)||"兩".equals(n)||"两".equals(n)?2:"三".equals(n)?3:"一".equals(n)?1:"零".equals(n)?0:Integer.parseInt(n);
     }
 
-    static String norm(String text) {return text.toLowerCase(Locale.ROOT).replaceAll("[\\s　'’,，、。·．\\-]+","");}
+    static String norm(String text) {return text.toLowerCase(Locale.ROOT).replaceAll("[\\s　'’`´,，、。·．\\-_/／()（）\\[\\]「」『』\"“”:：;；!！?？~～%％+＋#]+","");}
 
     /** Search-box sentence that means "find me something to buy". */
     static boolean isFindRequest(String text) {
@@ -331,6 +337,17 @@ final class TradeFinder {
     static Plan parse(String sentence,Items items) {
         Plan plan=new Plan();
         String text=fold(sentence.trim());
+        plan.source=text.toLowerCase(Locale.ROOT);
+        // 「[[explicit.stat_123]]」: a stat the player already picked in a question (never re-guessed)
+        Matcher pin=PINNED.matcher(text.toLowerCase(Locale.ROOT));
+        StringBuilder pinned=new StringBuilder();
+        int pinFrom=0;
+        while (pin.find()) {
+            pinned.append(text,pinFrom,pin.start()).append('\uE000').append((char)(0xE100+plan.pinned.size()));
+            plan.pinned.add(pin.group(1));
+            pinFrom=pin.end();
+        }
+        if (pinFrom>0) text=pinned.append(text.substring(pinFrom)).toString();
         String lower=text.toLowerCase(Locale.ROOT);
         if (lower.matches(".*(國際服|国际服|國際|国际|intl|global).*")) plan.realm="intl";
         else if (lower.matches(".*(台服|臺服|台版|tw服).*")) plan.realm="tw";
@@ -545,6 +562,8 @@ final class TradeFinder {
 
     private static final class Hit {
         final int start,end;final String[] stat;
+        List<SearchKnowledge.Cand> cands;   // several stats share this word (null = one)
+        boolean fromLexicon;                // not a built-in word: may stand without a number
         Hit(int start,int end,String[] stat) {this.start=start;this.end=end;this.stat=stat;}
     }
 
@@ -582,10 +601,55 @@ final class TradeFinder {
         List<String[]> words=new ArrayList<>();
         for (String[] stat:STATS) for (String word:stat[2].split("\\|")) words.add(new String[]{fold(word.toLowerCase(Locale.ROOT)),stat[0]});
         for (LearnedTerms.Term t:LearnedTerms.all().values()) if (t.kind.equals("stat")) words.add(new String[]{fold(t.text.toLowerCase(Locale.ROOT)),t.value});
-        for (Map.Entry<String,String[]> k:SearchKnowledge.all().entrySet()) words.add(new String[]{fold(k.getKey()),k.getValue()[0]});
         for (String[] g:GEM_WORDS) words.add(new String[]{fold(g[0]),g[1]});
         words.sort((a,b)->b[0].length()-a[0].length());
+        // pinned picks (「[[id]]」): fixed, never re-guessed
+        for (int i=0;i<text.length();i++) {
+            if (text.charAt(i)!='\uE000' || i+1>=text.length()) continue;
+            int pi=text.charAt(i+1)-0xE100;
+            if (pi<0 || pi>=plan.pinned.size()) continue;
+            String id=plan.pinned.get(pi);
+            String[] stat=null;
+            for (String[] st:STATS) if (st[0].equals(id)) stat=st;
+            if (stat==null) stat=SearchKnowledge.stat(id);
+            if (stat==null) stat=gemStat(id);
+            if (stat==null) stat=new String[]{id,id,""};
+            taken[i]=taken[i+1]=true;
+            Hit h=new Hit(i,i+2,stat);
+            h.fromLexicon=true;
+            hits.add(h);
+        }
+        // lexicon words (every catalog stat's aliases): all positions, longest first, merged with the built-ins by length
+        List<Object[]> lex=new ArrayList<>();
+        if (SearchKnowledge.hasWords()) {
+            // scan a compacted copy (spaces removed, hard punctuation kept as a wall) so 「max life」「最大 生命」 match; map back to text positions
+            StringBuilder comp=new StringBuilder();
+            int[] back=new int[text.length()+1];
+            for (int i=0;i<text.length();i++) {
+                char ch=text.charAt(i);
+                if (ch==' ' || ch=='\u3000') continue;
+                back[comp.length()]=i;
+                comp.append(",，。;；、\n!！?？()（）[]「」".indexOf(ch)>=0?'|':ch);
+            }
+            back[comp.length()]=text.length();
+            String ctext=comp.toString();
+            int top=SearchKnowledge.maxAliasLength();
+            for (int i=0;i<ctext.length();i++) {
+                for (int len=Math.min(top,ctext.length()-i);len>=2;len--) {
+                    String sub=ctext.substring(i,i+len);
+                    if (sub.indexOf('|')>=0) continue;
+                    List<SearchKnowledge.Cand> cs=SearchKnowledge.lookup(sub);
+                    if (cs==null) continue;
+                    if (sub.matches("[a-z0-9]+") && !((i==0 || !Character.isLetter(ctext.charAt(i-1))) && (i+len>=ctext.length() || !Character.isLetter(ctext.charAt(i+len))))) continue;
+                    int os=back[i],oe=back[i+len-1]+1;
+                    lex.add(new Object[]{os,oe,cs,len});
+                }
+            }
+            lex.sort((a,b)->(int)b[3]-(int)a[3]);
+        }
+        int lexAt=0;
         for (String[] w:words) {
+            while (lexAt<lex.size() && (int)lex.get(lexAt)[3]>w[0].length()) takeLexicon(lex.get(lexAt++),taken,hits);
             String[] stat=null;
             for (String[] st:STATS) if (st[0].equals(w[1])) stat=st;
             if (stat==null) stat=SearchKnowledge.stat(w[1]);
@@ -599,6 +663,7 @@ final class TradeFinder {
                 hits.add(new Hit(at,at+w[0].length(),stat));
             }
         }
+        while (lexAt<lex.size()) takeLexicon(lex.get(lexAt++),taken,hits);
         hits.sort((a,b)->a.start-b.start);
         // 「召喚物…」「敵人…」「武器…」 in front of a stat word that is not in the qualified table: never apply the
         // wearer's own stat. The words stay in the text, so the player is told they were not understood.
@@ -666,15 +731,71 @@ final class TradeFinder {
         StringBuilder out=new StringBuilder(text);
         for (Hit hit:hits) {
             Num n=paired.get(hit);
-            if (n==null) continue;
-            if (plan.conditions.stream().anyMatch(c->c.id.equals(hit.stat[0]))) continue;
+            // a built-in word without a number is not a wish (「血」「生命」 in chatter); a lexicon stat can be (「避免元素異常」)
+            if (n==null && !(hit.fromLexicon && hit.end-hit.start>=3)) continue;
+            List<SearchKnowledge.Cand> pool=hit.cands;
+            if (pool!=null && n!=null) {   // 「…%」 means the percent wording, a bare number the flat one
+                List<SearchKnowledge.Cand> fit=new ArrayList<>();
+                for (SearchKnowledge.Cand c:pool) if (c.label.contains("%")==n.pct) fit.add(c);
+                if (!fit.isEmpty()) pool=fit;
+            }
             String[] stat=hit.stat;
+            if (pool!=null) {
+                SearchKnowledge.Cand top=pool.get(0);
+                boolean clear=pool.size()==1 || top.weight>=2*pool.get(1).weight;
+                if (!clear) {
+                    if (plan.question==null) plan.question=stateQuestion(plan.source,text.substring(hit.start,hit.end),pool);
+                    for (int i=hit.start;i<hit.end;i++) out.setCharAt(i,' ');
+                    if (n!=null) for (int i=n.start;i<n.end;i++) out.setCharAt(i,' ');
+                    continue;
+                }
+                stat=new String[]{top.id,top.label,""};
+            }
+            final String sid=stat[0];
+            if (plan.conditions.stream().anyMatch(c->c.id.equals(sid))) continue;
+            if (n==null) {
+                Condition c=new Condition(stat[0],stat[1]);   // no number: the stat just has to be there
+                plan.conditions.add(c);
+                for (int i=hit.start;i<hit.end;i++) out.setCharAt(i,' ');
+                continue;
+            }
             String[] percent=n.pct?PERCENT_TWIN.get(stat[0]):null;   // 「能量護盾60%」 is the % increase, not the flat total
             if (percent!=null) stat=new String[]{percent[0],percent[1],""};
             plan.conditions.add(condition(stat,n.value,n.bound));
             for (int i=Math.min(hit.start,n.start);i<Math.max(hit.end,n.end);i++) out.setCharAt(i,' ');
         }
         return out.toString();
+    }
+
+    /** 「X」 could be several stats: let the player pick; each button re-sends the sentence with the pick pinned. */
+    private static Question stateQuestion(String source,String word,List<SearchKnowledge.Cand> pool) {
+        Question q=new Question("「"+word+"」是哪一個詞綴？");
+        int shown=0;
+        for (SearchKnowledge.Cand c:pool) {
+            if (shown>=5) break;
+            int at=source.indexOf(word);
+            if (at<0) return null;
+            q.options.add(new String[]{c.label,source.substring(0,at)+"[["+c.id+"]]"+source.substring(at+word.length())});
+            shown++;
+        }
+        return q;
+    }
+
+    private static boolean isWordAt(String text,int start,int end) {
+        return (start==0 || !Character.isLetter(text.charAt(start-1))) && (end>=text.length() || !Character.isLetter(text.charAt(end)));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void takeLexicon(Object[] m,boolean[] taken,List<Hit> hits) {
+        int start=(int)m[0],end=(int)m[1];
+        for (int i=start;i<end;i++) if (taken[i]) return;
+        for (int i=start;i<end;i++) taken[i]=true;
+        List<SearchKnowledge.Cand> cs=(List<SearchKnowledge.Cand>)m[2];
+        SearchKnowledge.Cand best=cs.get(0);
+        Hit h=new Hit(start,end,new String[]{best.id,best.label,""});
+        h.fromLexicon=true;
+        if (cs.size()>1) h.cands=cs;
+        hits.add(h);
     }
 
     private static boolean isQualified(String id) {

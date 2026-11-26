@@ -126,7 +126,9 @@ final class ReaderView extends LinearLayout {
         personal = new PersonalEntries(context);
         AliasLearner.load(context);
         LearnedTerms.load(context);
-        try (java.io.InputStream knowledge=context.getAssets().open("itemdb/search-knowledge.tsv")) {SearchKnowledge.install(knowledge);}
+        try (java.io.InputStream catalog=AssetStreams.open(context.getAssets(),"itemdb/stat-catalog.tsv.gz")) {SearchKnowledge.installCatalog(catalog);}
+        catch (java.io.IOException missing) {/* older data: the built-in words still work */}
+        try (java.io.InputStream knowledge=AssetStreams.open(context.getAssets(),"itemdb/search-knowledge.tsv.gz")) {SearchKnowledge.install(knowledge);}
         catch (java.io.IOException missing) {/* older data: the built-in words still work */}
         io.execute(this::loadReaderTables);
         setOrientation(VERTICAL);

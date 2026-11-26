@@ -36,7 +36,7 @@
 {"text": "找 盾牌 能量護盾增加60%", "kind": "compound", "conditions": [{"id": "explicit.stat_4015621042", "op": "min", "value": 60}], "category": "armour.shield", "exclude": [], "empty_prefix": null, "empty_suffix": null, "rarity": "", "links": null}
 {"text": "找 戒指 最大魔力 70 生命 60", "kind": "compound", "conditions": [{"id": "pseudo.pseudo_total_mana", "op": "min", "value": 70}, {"id": "pseudo.pseudo_total_life", "op": "min", "value": 60}], "category": "accessory.ring", "exclude": [], "empty_prefix": null, "empty_suffix": null, "rarity": "", "links": null}
 {"text": "找 敵人火抗20的戒指", "kind": "compound", "conditions": [], "category": "accessory.ring", "exclude": [], "empty_prefix": null, "empty_suffix": null, "rarity": "", "links": null}
-{"text": "找 圖騰生命50%以上", "kind": "compound", "conditions": [], "exclude": [], "empty_prefix": null, "empty_suffix": null, "rarity": "", "category": "", "links": null}
+{"text": "找 圖騰生命50%以上", "kind": "compound", "conditions": [{"id": "explicit.stat_686254215", "op": "min", "value": 50}], "exclude": [], "empty_prefix": null, "empty_suffix": null, "rarity": "", "category": "", "links": null}
 {"text": "找 召喚物火抗20以上", "kind": "compound", "conditions": [], "exclude": [], "empty_prefix": null, "empty_suffix": null, "rarity": "", "category": "", "links": null}
 {"text": "找 光環生命30%", "kind": "compound", "conditions": [], "exclude": [], "empty_prefix": null, "empty_suffix": null, "rarity": "", "category": "", "links": null}
 {"text": "找 玩家自身最大生命90 頭盔", "kind": "compound", "conditions": [{"id": "pseudo.pseudo_total_life", "op": "min", "value": 90}], "category": "armour.helmet", "exclude": [], "empty_prefix": null, "empty_suffix": null, "rarity": "", "links": null}

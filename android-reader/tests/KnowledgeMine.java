@@ -13,6 +13,8 @@ public final class KnowledgeMine {
         Poedb.installAliases(new java.io.FileInputStream(args[1]));
         TradeFinder.Items items = TradeFinder.Items.load(new java.io.FileInputStream(args[0]));
         SearchKnowledge.install(new java.io.FileInputStream(args[2]));
+        java.io.File catalogFile = new java.io.File(new java.io.File(args[2]).getParentFile(), "stat-catalog.tsv.gz");
+        if (catalogFile.isFile()) SearchKnowledge.installCatalog(new java.io.FileInputStream(catalogFile));
         for (String line : Files.readAllLines(Path.of(args[3]))) {
             if (line.isEmpty()) continue;
             JSONObject c = new JSONObject(line);

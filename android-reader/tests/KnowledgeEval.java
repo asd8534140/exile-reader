@@ -41,6 +41,8 @@ public final class KnowledgeEval {
         Poedb.installAliases(new java.io.FileInputStream(args[1]));
         TradeFinder.Items items = TradeFinder.Items.load(new java.io.FileInputStream(args[0]));
         SearchKnowledge.install(new java.io.FileInputStream(args[2]));
+        java.io.File catalogFile = new java.io.File(new java.io.File(args[2]).getParentFile(), "stat-catalog.tsv.gz");
+        if (catalogFile.isFile()) SearchKnowledge.installCatalog(new java.io.FileInputStream(catalogFile));
         int total = 0, pass = 0, partial = 0, asked = 0;
         java.util.Map<String, Integer> bucketTotal = new java.util.TreeMap<>(), bucketPass = new java.util.HashMap<>();
         List<String> failures = new ArrayList<>();
