@@ -183,6 +183,7 @@ def main():
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--verify", action="store_true")
     ap.add_argument("--cap", type=float, default=common.DEFAULT_CAP)
+    ap.add_argument("--limit", type=int, default=0, help="stop after N new requests (acceptance tests)")
     ap.add_argument("--run", action="store_true")
     a = ap.parse_args()
     seed = a.seed if a.seed is not None else {"train": 1, "dev": 5000, "test": 900000}[a.split]
@@ -234,7 +235,7 @@ def main():
     os.makedirs(common.DATA, exist_ok=True)
     with open(spath, "w", encoding="utf-8") as f:
         for s in specs: f.write(json.dumps(s, ensure_ascii=False) + "\n")
-    common.run_jobs(f"specs-{a.split}-{label}", jobs, out, common.make_client(), model_used, schema, a.cap, workers=8, max_tokens=4000)
+    common.run_jobs(f"specs-{a.split}-{label}", jobs, out, common.make_client(), model_used, schema, a.cap, workers=8, max_tokens=4000, limit=a.limit)
 
 if __name__ == "__main__":
     main()

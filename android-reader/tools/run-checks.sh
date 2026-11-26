@@ -76,6 +76,8 @@ for t in PetRemindersCheck TopicCatalogCheck ChronicleCheck DiagnosticLogCheck G
 echo "-- KnowledgeEval (smart search regression guard: hand-written set, then the 3,311 training sentences)"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.KnowledgeEval android-reader/assets/appraiser/data/poe1/cmn-Hant/items.ndjson android-reader/assets/itemdb/aliases.tsv android-reader/assets/itemdb/search-knowledge.tsv.gz android-reader/tools/train/data/handwritten-eval.jsonl 90
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.KnowledgeEval android-reader/assets/appraiser/data/poe1/cmn-Hant/items.ndjson android-reader/assets/itemdb/aliases.tsv android-reader/assets/itemdb/search-knowledge.tsv.gz android-reader/tools/train/data/accepted-cases.jsonl 45
+echo "-- paid-training persistence fault injection (6 scenarios, zero API cost)"
+run python3 android-reader/tools/train/test_faults.py
 echo "-- MapRegexCatalogCheck"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.MapRegexCatalogCheck android-reader/assets/mapregex/catalog.json
 echo "-- TimelessLutCheck"

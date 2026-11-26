@@ -61,6 +61,11 @@ jobs:
       - name: Stat index (free)
         if: env.PHASE != 'check' && steps.key.outputs.found != ''
         run: python3 -I android-reader/tools/train/build_index.py
+      - name: Restore the done-set from the verified data branch (refuses a branch whose manifest does not match its files)
+        if: env.PHASE != 'check' && steps.key.outputs.found != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 android-reader/tools/train/checkpoint.py --restore
       - name: Checkpoint self-test (must pass before any paid call)
         if: env.PHASE != 'check' && steps.key.outputs.found != ''
         env:
@@ -93,5 +98,45 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: training-data-${{ github.run_id }}
-          path: android-reader/tools/train/data
+          path: |
+            android-reader/tools/train/data
+            android-reader/tools/train/out/emergency
           retention-days: 30
+          if-no-files-found: ignore
+
+  restore-check:
+    # Proves the second backup can actually be restored: download this run's artifact and compare it, file by file,
+    # with what the verified data branch holds (SHA-256, request-id set, money).
+    needs: train
+    if: always() && needs.train.result != 'skipped' && (github.event_name == 'workflow_dispatch' && inputs.phase != 'check')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/exile-appraiser-android-59eiil
+      - uses: actions/download-artifact@v4
+        with:
+          name: training-data-${{ github.run_id }}
+          path: restored
+      - name: Compare the artifact with the data branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY' | tee "$GITHUB_STEP_SUMMARY"
+          import json, os, subprocess, sys, tempfile, shutil
+          sys.path.insert(0, "android-reader/tools/train")
+          import checkpoint as ck
+          art = "restored/android-reader/tools/train/data" if os.path.isdir("restored/android-reader/tools/train/data") else "restored/data"
+          if not os.path.isdir(art):
+              art = [r for r, d, f in os.walk("restored") if "usage.jsonl" in f and "emergency" not in r][0]
+          mine = ck.manifest(art)
+          d = ck._clone(ck.DATA_BRANCH)
+          try:
+              remote = ck.manifest(os.path.join(d, ck.REL))
+          finally:
+              shutil.rmtree(d, ignore_errors=True)
+          ok = mine == remote
+          print(f"artifact restore check: {'IDENTICAL to the data branch' if ok else 'DIFFERENT'} · files {len(mine['files'])} · request ids {mine['n_ids']} · ${mine['usd']:.4f} · ids sha {mine['ids_sha256'][:12]}")
+          if not ok:
+              print("artifact:", mine); print("remote:", remote); sys.exit(1)
+          PY

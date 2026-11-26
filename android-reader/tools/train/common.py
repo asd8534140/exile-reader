@@ -9,7 +9,7 @@
 import json, os, subprocess, sys, threading, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "data")
+DATA = os.environ.get("TRAIN_DATA_DIR", os.path.join(HERE, "data"))
 OUT = os.path.join(HERE, "out")
 ASSETS = os.path.join(HERE, "..", "..", "assets", "itemdb")
 PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.00)}   # USD per million tokens
@@ -52,22 +52,14 @@ def log_usage(script, model, tin, tout, key):
             f.flush()
     return usd
 
-_since_checkpoint = [0]
-def checkpoint(every=60, force=False):
-    """Save data/ to the remote branch (CI only: CHECKPOINT=1) via checkpoint.py — fresh clone, verified. Never raises."""
+BATCH = 20   # fail-closed unit: at most this many paid requests are ever in flight before results + ledger are verified remotely
+
+def persist(message):
+    """CI only (CHECKPOINT=1): save + verify on the data branch AND the dev branch. Returns (ok, detail)."""
     if os.environ.get("CHECKPOINT") != "1":
-        return
-    with _lock:
-        _since_checkpoint[0] += 1
-        if not force and _since_checkpoint[0] < every:
-            return
-        _since_checkpoint[0] = 0
-    try:
-        import checkpoint as ck
-        ok = ck.save()
-        print("[checkpoint]", "saved and verified" if ok else "NOT saved (will retry at the next one)", flush=True)
-    except Exception as e:   # a failed checkpoint must never lose the run — the final step is the backstop
-        print("[checkpoint] failed:", e, file=sys.stderr, flush=True)
+        return True, "local run: not persisted"
+    import checkpoint as ck
+    return ck.save_verified(message)
 
 def load_saved(path):
     done = {}
@@ -90,42 +82,73 @@ def call(client, model, prompt, schema, max_tokens=8000):
                                   output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema}},
                                   messages=[{"role": "user", "content": prompt}])
 
-def run_jobs(script, jobs, out_path, client, model, schema, cap, workers=8, max_tokens=8000, est_out=None):
-    """jobs: [{key, prompt, meta}] → appends {key, model, usage, meta, reply} to out_path as each reply arrives.
-    Stops (never overspends) when the next batch could cross `cap`. Returns (done, stopped_for_budget)."""
-    import concurrent.futures as cf
+def _fsync(f):
+    f.flush()
+    os.fsync(f.fileno())
+
+class SaveFailed(SystemExit):
+    pass
+
+def run_jobs(script, jobs, out_path, client, model, schema, cap, workers=8, max_tokens=8000, est_out=None, limit=0, persist_fn=None):
+    """jobs: [{key, prompt, meta, est_out}] → appends {key, request_id, spec_hash, model, usage, usd, meta, reply} to out_path.
+    Fail closed: batches of <= BATCH requests; after each batch the replies AND the usage lines are fsynced locally and then
+    persisted + verified remotely; if that fails NO new request is sent (SaveFailed). Single writer: only this thread writes.
+    The cap is checked against the worst case of the next batch. `limit` caps the total number of requests (acceptance tests)."""
+    import concurrent.futures as cf, hashlib
+    persist_fn = persist_fn or persist
     done = load_saved(out_path)
     todo = [j for j in jobs if j["key"] not in done]
+    if limit:
+        todo = todo[:limit]
     spent = spent_total()
-    print(f"[{script}] jobs {len(jobs)} · already saved {len(jobs) - len(todo)} · spent so far ${spent:.4f} of ${cap:.2f}", flush=True)
+    print(f"[{script}] jobs {len(jobs)} · already saved {len(jobs) - len([j for j in jobs if j['key'] not in done])} · to do {len(todo)} · spent so far ${spent:.4f} of ${cap:.2f}", flush=True)
     stopped = False
-    with open(out_path, "a", encoding="utf-8") as out:
-        for c in range(0, len(todo), workers):
-            chunk = todo[c:c + workers]
-            worst = sum(cost(model, int(len(j["prompt"]) / 1.2) + 200, int(j.get("est_out") or est_out or 3000) * 1.6) for j in chunk)
-            if spent + worst > cap:
-                print(f"[{script}] budget guard: spent ${spent:.4f}, next {len(chunk)} requests could exceed ${cap:.2f} → stop", flush=True)
-                stopped = True
-                break
-            with cf.ThreadPoolExecutor(workers) as pool:
-                futs = {pool.submit(call, client, model, j["prompt"], schema, max_tokens): j for j in chunk}
-                for fut in cf.as_completed(futs):
-                    j = futs[fut]
-                    try:
-                        resp = fut.result()
-                    except Exception as e:
-                        print(f"[{script}] {j['key']}: failed ({type(e).__name__}) — not saved, not charged by us", flush=True)
-                        continue
-                    spent += log_usage(script, model, resp.usage.input_tokens, resp.usage.output_tokens, j["key"])
-                    if resp.stop_reason != "end_turn":
-                        print(f"[{script}] {j['key']}: stop_reason={resp.stop_reason}, reply dropped (usage counted)", flush=True)
-                        continue
-                    text = "".join(b.text for b in resp.content if b.type == "text")
-                    out.write(json.dumps({"key": j["key"], "model": model, "usage": [resp.usage.input_tokens, resp.usage.output_tokens],
-                                          "meta": j.get("meta"), "reply": text}, ensure_ascii=False) + "\n")
-                    out.flush()
-                    done[j["key"]] = True
-                    checkpoint()
-            print(f"[{script}] {min(c + workers, len(todo))}/{len(todo)} · spent ${spent:.4f}", flush=True)
-    checkpoint(force=True)
+    usage_path = os.path.join(DATA, "usage.jsonl")
+    os.makedirs(DATA, exist_ok=True)
+    for c in range(0, len(todo), BATCH):
+        batch = todo[c:c + BATCH]
+        worst = sum(cost(model, int(len(j["prompt"]) / 1.2) + 200, int(j.get("est_out") or est_out or 3000) * 1.6) for j in batch)
+        if spent + worst > cap:
+            print(f"[{script}] budget guard: spent ${spent:.4f} + worst case ${worst:.4f} of the next {len(batch)} could pass ${cap:.2f} → stop", flush=True)
+            stopped = True
+            break
+        results = []
+        with cf.ThreadPoolExecutor(min(workers, len(batch))) as pool:
+            futs = {pool.submit(call, client, model, j["prompt"], schema, max_tokens): j for j in batch}
+            for fut in cf.as_completed(futs):
+                j = futs[fut]
+                try:
+                    results.append((j, fut.result(), None))
+                except Exception as e:
+                    results.append((j, None, f"{type(e).__name__}: {str(e)[:120]}"))
+        # single writer: results + their usage lines go to disk together, fsynced, BEFORE anything else happens
+        with open(out_path, "a", encoding="utf-8") as out, open(usage_path, "a", encoding="utf-8") as ulog:
+            for j, resp, err in sorted(results, key=lambda r: r[0]["key"]):
+                if resp is None:
+                    print(f"[{script}] {j['key']}: failed ({err}) — nothing saved", flush=True)
+                    continue
+                usd = cost(model, resp.usage.input_tokens, resp.usage.output_tokens)
+                spent += usd
+                status = "ok" if resp.stop_reason == "end_turn" else resp.stop_reason
+                rid = getattr(resp, "id", "") or ""
+                h = hashlib.sha256(j["prompt"].encode()).hexdigest()[:16]
+                ulog.write(json.dumps({"t": int(time.time()), "script": script, "key": j["key"], "request_id": rid, "spec_hash": h, "model": model,
+                                       "tin": resp.usage.input_tokens, "tout": resp.usage.output_tokens, "usd": round(usd, 6), "status": status}) + "\n")
+                if status != "ok":
+                    print(f"[{script}] {j['key']}: stop_reason={resp.stop_reason}, reply dropped (usage counted)", flush=True)
+                    continue
+                text = "".join(b.text for b in resp.content if b.type == "text")
+                out.write(json.dumps({"key": j["key"], "request_id": rid, "spec_hash": h, "model": model, "usage": [resp.usage.input_tokens, resp.usage.output_tokens],
+                                      "usd": round(usd, 6), "status": status, "meta": j.get("meta"), "reply": text}, ensure_ascii=False) + "\n")
+                done[j["key"]] = True
+            _fsync(out); _fsync(ulog)
+        ok, why = persist_fn(f"Search training batch ({script} {c // BATCH + 1})")
+        print(f"[{script}] batch {c // BATCH + 1}/{(len(todo) + BATCH - 1) // BATCH} · spent ${spent:.4f} · save: {'OK ' if ok else 'FAILED '}{why}", flush=True)
+        if not ok:
+            try:
+                import checkpoint as ck
+                print(f"[{script}] emergency copy kept at {ck.emergency_backup(why)}", flush=True)
+            except Exception as e:
+                print(f"[{script}] emergency copy failed: {e}", flush=True)
+            raise SaveFailed(f"[{script}] results could not be saved and verified remotely — NO further paid requests were sent. {why}")
     return done, stopped

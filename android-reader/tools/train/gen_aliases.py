@@ -50,6 +50,7 @@ def main():
     ap.add_argument("--size", type=int, default=12)
     ap.add_argument("--model", default="claude-haiku-5-5", choices=list(common.PRICES))
     ap.add_argument("--cap", type=float, default=common.DEFAULT_CAP)
+    ap.add_argument("--limit", type=int, default=0, help="stop after N new requests (acceptance tests)")
     ap.add_argument("--run", action="store_true")
     a = ap.parse_args()
     jobs = plan(a.rounds, a.size, a.start_round)
@@ -60,7 +61,7 @@ def main():
     if not a.run:
         print("dry run — nothing sent."); return
     client = common.make_client()
-    common.run_jobs("aliases2", jobs, os.path.join(common.DATA, "raw-aliases2.jsonl"), client, a.model, SCHEMA, a.cap, workers=8, max_tokens=6000)
+    common.run_jobs("aliases2", jobs, os.path.join(common.DATA, "raw-aliases2.jsonl"), client, a.model, SCHEMA, a.cap, workers=8, max_tokens=6000, limit=a.limit)
 
 if __name__ == "__main__":
     main()
