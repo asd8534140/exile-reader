@@ -25,6 +25,12 @@ LEADING_NUMERIC = r"(?:(?<![0-9.])[+-]\s*|(?<![A-Za-z0-9.+-]))" + NUMERIC
 NUMBER = re.compile(r"(?P<n>"+LEADING_NUMERIC+r")(?![A-Za-z0-9.])"
                     r"(?:\s*(?:~|至|到|[–—-])\s*(?P<hi>(?:[+-]\s*)?"+NUMERIC+
                     r")(?![A-Za-z0-9.]))?(?P<pct>\s*%)?")
+OFFICIAL_CLAUSE = re.compile(r"[^、;]+")
+OFFICIAL_COMPARISON = re.compile(r"(?P<op>以上|以下|\bor more|\bor less)$", re.I)
+OFFICIAL_NUMBER = re.compile(r"(?<![0-9.])(?P<sign>[+-]?)(?P<value>" + NUMERIC + r")(?![0-9.])")
+OFFICIAL_STAT_PREFIXES = tuple(source+".stat_" for source in (
+    "explicit","implicit","crafted","fractured","enchant","delve","scourge","veiled",
+))
 TIER = re.compile(r"(?<![A-Za-z0-9])t([1-9][0-9]?)(?![A-Za-z0-9])",re.I)
 
 
@@ -95,6 +101,14 @@ class Matcher:
             assert set(concept.get("ids",()))<=known,concept["key"]
         for row in self.db.execute("SELECT id,text FROM stat_wordings WHERE realm=?",(realm,)):
             self.labels.setdefault(clean(row["text"]),set()).add(row["id"])
+        self.numeric_wordings={}
+        for wording,ids in self.labels.items():
+            if wording.count("#")!=1 or "\n" in wording or not any(c.isalpha() for c in wording):
+                continue
+            equipment_ids={stat_id for stat_id in ids if stat_id.startswith(OFFICIAL_STAT_PREFIXES)}
+            if equipment_ids:
+                signature=" ".join(wording.split())
+                self.numeric_wordings.setdefault(signature,set()).update(equipment_ids)
         pairs={(clean(row["name"]),row["name"]) for row in self.db.execute(
             "SELECT DISTINCT name FROM items WHERE realm=? AND kind='base'",(realm,))}
         for row in self.db.execute("SELECT DISTINCT tw,en FROM paired_entities WHERE kind='base'"):
@@ -214,6 +228,28 @@ class Matcher:
         ids=self.labels.get(clean(text),set())
         return {"official_ids":sorted(ids),"needs_confirmation":len(ids)>1}
 
+    def numeric_official_condition(self,clause):
+        """Resolve a whole clause to one exact official template with a numeric placeholder."""
+        text=" ".join(clause.split())
+        comparison=OFFICIAL_COMPARISON.search(text)
+        operator=OPERATORS[comparison["op"]] if comparison else "exact"
+        wording=text[:comparison.start()].rstrip() if comparison else text
+        candidates=[]
+        for number in OFFICIAL_NUMBER.finditer(wording):
+            start,end=number.span("value")
+            signature=wording[:start]+"#"+wording[end:]
+            ids=self.numeric_wordings.get(signature)
+            if ids:
+                value=numeric(number["sign"]+number["value"])
+                measure="percent" if wording[end:].lstrip().startswith("%") else None
+                candidates.append({"concept":"official_wording","term":text,
+                                   "operator":operator,"unit":measure,
+                                   "domain":"official_numeric","official_ids":sorted(ids),"choices":[],
+                                   "value":value,"official_template":signature})
+        if len(candidates)==1:
+            return candidates[0]
+        return None
+
     def _base_matches(self,text):
         candidates=[]
         for token,name in self.bases:
@@ -240,7 +276,23 @@ class Matcher:
                     "reasons":["正式用語有多種官方來源，請選擇"] if len(exact)>1 else []}
         used=[]
         reasons=[]
-        bases=self._base_matches(text)
+        official_conditions=[]
+        whole=self.numeric_official_condition(text)
+        official_matches=[((0,len(text)),whole)] if whole is not None else (
+            (clause.span(),self.numeric_official_condition(clause.group()))
+            for clause in OFFICIAL_CLAUSE.finditer(text) if clause.span()!=(0,len(text))
+        )
+        for span,condition in official_matches:
+            if condition is None:
+                continue
+            used.append(span)
+            official_conditions.append((span[0],condition))
+            if len(condition["official_ids"])>1:
+                reasons.append("正式用語有多種官方來源，請選擇")
+        base_text=list(text)
+        for start,end in used:
+            base_text[start:end]=" "*(end-start)
+        bases=self._base_matches("".join(base_text))
         used.extend(span for span,_ in bases)
         selected=list(dict.fromkeys(name for _,name in bases))
         if len(selected)>1:
@@ -375,6 +427,11 @@ class Matcher:
                 used.append(m.span())
                 reasons.append("請確認特殊來源套用在哪一條詞綴")
                 break
+
+        if official_conditions:
+            positioned=[(match.start(),condition) for match,condition in zip(matches,conditions,strict=True)]
+            positioned.extend(official_conditions)
+            conditions=[condition for _,condition in sorted(positioned,key=lambda item:item[0])]
 
         rest=list(text)
         for a,b in used:
