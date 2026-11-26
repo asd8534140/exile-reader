@@ -17,8 +17,8 @@
    "sha256": "81ca971ee8951299e7d688fd7e821656c06a2ec66078d35e77ea6983386d7257"
   },
   "raw-verb-train.jsonl": {
-   "lines": 1200,
-   "sha256": "632bfb480114cf70e4ca2be7c95e22ec32005c99f9fe44db944bc09a2afc6cc3"
+   "lines": 1220,
+   "sha256": "ee63a3d6433d47a44567c0dda1ab2112b7e90c03edea9893d18cc09769facc17"
   },
   "raw-verify-train.jsonl": {
    "lines": 0,
@@ -37,11 +37,11 @@
    "sha256": "fb8a31c8576d5c5c44a0d7e8e08d93db375b863b95e4008eba3b570174e0ade7"
   },
   "usage.jsonl": {
-   "lines": 2974,
-   "sha256": "ab3dc20d202c1cc91b24ed1cbe4054ff60e7247de01260b5b3c8d19578fcbfec"
+   "lines": 2994,
+   "sha256": "a5421b2b7e23726166f511b0a5ae4529f32d2113f4e7e786b27f657c94864c47"
   }
  },
- "ids_sha256": "32fc70569103a9c77adbc3f2ffcd8035f63defbfaf39b27796458e1948f3fbbf",
- "n_ids": 3301,
- "usd": 3.213832
+ "ids_sha256": "2cee46c2489f01fa144fcef7086356866d2742cb26f2a144d5bf393e9b83c721",
+ "n_ids": 3321,
+ "usd": 3.2226
 }
