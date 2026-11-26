@@ -123,7 +123,7 @@ def plan(phase, rounds, requests, seed):
 def estimate(job, phase):
     prompt = (prompt_aliases if phase == "aliases" else prompt_compound)(job["group"], job["style"])
     tin = int(len(prompt) / 1.4) + 60                      # CJK + ids: ~1.4 chars per token (conservative)
-    tout = len(job["group"]) * 260 if phase == "aliases" else 8 * 140
+    tout = len(job["group"]) * 330 if phase == "aliases" else 8 * 400   # measured in round 1: aliases ~330 tok/stat, compound ~3,000 tok/request
     return prompt, tin, tout
 
 def cost(model, tin, tout):
@@ -170,26 +170,43 @@ def main():
             for l in open(os.path.join(DATA, name), encoding="utf-8"):
                 r = json.loads(l)
                 spent += cost(r["model"] if r["model"] in PRICES else a.model, r["usage"][0], r["usage"][1])
-    print(f"already spent in earlier runs (from saved usage): ${spent:.4f}")
+    ledger = os.path.join(DATA, "ledger.tsv")      # "lost" lines: spend whose replies were not saved (counted, never forgotten)
+    if os.path.exists(ledger):
+        for l in open(ledger, encoding="utf-8"):
+            f = l.rstrip("\n").split("\t")
+            if len(f) >= 3 and f[0] == "lost":
+                spent += float(f[2])
+    print(f"already spent in earlier runs (saved usage + ledger): ${spent:.4f}")
+    import concurrent.futures as cf
+    def call(j, prompt):
+        resp = client.messages.create(model=a.model, max_tokens=12000,
+            output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema}},
+            messages=[{"role": "user", "content": prompt}])
+        return j, resp
+    todo = [j for j in jobs if j["key"] not in done]
+    WORKERS = 6
     with open(path, "a", encoding="utf-8") as out:
-        for j in jobs:
-            if j["key"] in done:
-                continue
-            prompt, tin, tout = estimate(j, a.phase)
-            if spent + cost(a.model, tin, tout * 2) > a.budget_usd:
-                print(f"budget guard: spent ${spent:.4f}, next request could exceed ${a.budget_usd:.2f} → stop"); break
-            resp = client.messages.create(model=a.model, max_tokens=12000,
-                output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema}},
-                messages=[{"role": "user", "content": prompt}])
-            spent += cost(a.model, resp.usage.input_tokens, resp.usage.output_tokens)
-            if resp.stop_reason != "end_turn":
-                print(f"{j['key']}: stop_reason={resp.stop_reason}, skipped"); continue
-            text = "".join(b.text for b in resp.content if b.type == "text")
-            out.write(json.dumps({"key": j["key"], "phase": a.phase, "model": a.model, "round": j["round"],
-                                  "shown": [o["id"] for o in j["group"]], "usage": [resp.usage.input_tokens, resp.usage.output_tokens],
-                                  "reply": text}, ensure_ascii=False) + "\n")
-            out.flush()
-            print(f"{j['key']}: in {resp.usage.input_tokens} out {resp.usage.output_tokens} · spent ${spent:.4f}")
+        for c in range(0, len(todo), WORKERS):
+            chunk = []
+            worst = 0.0
+            for j in todo[c:c + WORKERS]:
+                prompt, tin, tout = estimate(j, a.phase)
+                worst += cost(a.model, tin, int(tout * 1.5))
+                chunk.append((j, prompt))
+            if spent + worst > a.budget_usd:
+                print(f"budget guard: spent ${spent:.4f}, the next {len(chunk)} requests could exceed ${a.budget_usd:.2f} → stop"); break
+            with cf.ThreadPoolExecutor(WORKERS) as pool:
+                results = list(pool.map(lambda jp: call(*jp), chunk))
+            for j, resp in results:
+                spent += cost(a.model, resp.usage.input_tokens, resp.usage.output_tokens)
+                if resp.stop_reason != "end_turn":
+                    print(f"{j['key']}: stop_reason={resp.stop_reason}, skipped"); continue
+                text = "".join(b.text for b in resp.content if b.type == "text")
+                out.write(json.dumps({"key": j["key"], "phase": a.phase, "model": a.model, "round": j["round"],
+                                      "shown": [o["id"] for o in j["group"]], "usage": [resp.usage.input_tokens, resp.usage.output_tokens],
+                                      "reply": text}, ensure_ascii=False) + "\n")
+                out.flush()
+                print(f"{j['key']}: in {resp.usage.input_tokens} out {resp.usage.output_tokens} · spent ${spent:.4f}")
     print(f"total spent ${spent:.4f} (counted from usage)")
 
 if __name__ == "__main__":
