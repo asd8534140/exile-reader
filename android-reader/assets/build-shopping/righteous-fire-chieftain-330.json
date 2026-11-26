@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "game": "poe1",
+  "patch": "3.30",
+  "build": "righteous-fire-chieftain",
+  "label": "正義之火酋長",
+  "category": "armour.helmet",
+  "rarity": "rare",
+  "sources": [
+    "https://mobalytics.gg/poe/builds/pohx-righteous-fire-chieftain",
+    "https://poedb.tw/tw/Burning",
+    "https://vtomes.com/poe/guides/how-to-craft-righteous-fire-chieftain-helmet/"
+  ],
+  "profiles": [
+    {
+      "id": "transition",
+      "label": "過渡生存頭",
+      "note": "先補生命與火抗，再按角色缺口調整。下限是可編輯的搜尋起點。",
+      "conditions": [
+        { "id": "pseudo.pseudo_total_life", "label": "最大生命", "min": 60 },
+        { "id": "pseudo.pseudo_total_fire_resistance", "label": "火焰抗性", "min": 25 }
+      ]
+    },
+    {
+      "id": "fire-trap",
+      "label": "火焰陷阱偽連頭",
+      "note": "Pohx 正火酋長把火焰陷阱放在尊師頭提高單體。集中效應會縮小範圍。",
+      "links": 4,
+      "conditions": [
+        { "id": "explicit.indexable_support_68", "label": "插槽內建燃燒傷害輔助", "min": 16 },
+        { "id": "explicit.indexable_support_98", "label": "插槽內建集中效應輔助", "min": 16 }
+      ]
+    },
+    {
+      "id": "righteous-fire",
+      "label": "正義之火插頭盔",
+      "note": "適用於把正火放頭盔的配置。可選集中效應提高傷害，會縮小正火範圍。",
+      "links": 4,
+      "conditions": [
+        { "id": "explicit.indexable_support_68", "label": "插槽內建燃燒傷害輔助", "min": 16 },
+        { "id": "explicit.stat_3835899275", "label": "插槽寶石更多元素傷害", "min": 30 }
+      ]
+    }
+  ]
+}
