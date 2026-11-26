@@ -15,9 +15,10 @@ MAX_QUESTIONS = 200
 MAX_SENTENCE = 300
 DATA_BRANCH = os.environ.get("EXAM_DATA_BRANCH", "claude/exam-data")
 
-EXAM_HEAD = re.compile(r"^\*\*ChatGPT[^｜\n]{0,12}老師｜[^\n]{0,80}?round-(\d{3})\*\*\s*$")
-GRADE_HEAD = re.compile(r"^\*\*ChatGPT[^｜\n]{0,12}老師｜批改｜[^\n]{0,80}?round-(\d{3})\*\*\s*$")
-RULING_HEAD = re.compile(r"^\*\*使用者裁決｜[^\n]{0,80}?round-(\d{3})\*\*\s*$")
+# GPT 現有流程的標題：「**ChatGPT 老師｜…round-NNN…**」。標題含下列字樣＝批改／訂正／裁決（只存檔）；否則是考卷。
+HEAD = re.compile(r"^\*\*ChatGPT[^｜\n]{0,12}老師｜[^\n]{0,120}?round-(\d{3})[^\n]{0,80}\*\*\s*$")
+ARCHIVE_WORDS = ("批改", "裁決", "訂正", "交接", "成績", "回饋", "講評")
+RULING_HEAD = re.compile(r"^\*\*使用者裁決｜[^\n]{0,80}?round-(\d{3})[^\n]{0,80}\*\*\s*$")
 BLOCK = re.compile(r"```jsonl\n(.*?)\n```", re.S)
 ID_RE = re.compile(r"^r(\d{3})-(\d{3})$")
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
@@ -36,14 +37,27 @@ def authorized(comment, sender_type="User"):
 
 def classify(body):
     """exam / grading / ruling / None. Only the first line decides; arbitrary comments are never commands."""
-    first = body.lstrip("﻿").split("\n", 1)[0].strip()
-    m = GRADE_HEAD.match(first)
-    if m: return "grading", m.group(1)
+    first = body.lstrip("\ufeff").split("\n", 1)[0].strip()
     m = RULING_HEAD.match(first)
     if m: return "ruling", m.group(1)
-    m = EXAM_HEAD.match(first)
-    if m: return "exam", m.group(1)
+    m = HEAD.match(first)
+    if m:
+        return ("grading" if any(w in first for w in ARCHIVE_WORDS) else "exam"), m.group(1)
     return None, None
+
+
+def extract_corrections(body, rnd):
+    """Best-effort: JSON lines of the jsonl block(s) that carry this round's ids (data only, never executed)."""
+    out = []
+    for block in BLOCK.findall(body.replace("\r\n", "\n")):
+        for line in block.split("\n"):
+            try:
+                q = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(q, dict) and re.match(r"^r%s-\d{3}$" % rnd, str(q.get("id", ""))):
+                out.append(q)
+    return out
 
 
 def parse_exam(body, rnd):
@@ -204,11 +218,15 @@ def main():
         if comment_id in index["comments"]:
             print("already archived"); return
         open(os.path.join(rdir, name), "w", encoding="utf-8").write(f"<!-- source: {url} -->\n{comment['body']}\n")
+        fixes = extract_corrections(comment["body"], rnd) if kind == "grading" else []
+        if fixes:
+            with open(os.path.join(rdir, f"errors-{comment_id}.jsonl"), "w", encoding="utf-8") as f:
+                for q in fixes: f.write(json.dumps(q, ensure_ascii=False, separators=(",", ":")) + "\n")
         index["comments"].append(comment_id)
         json.dump(index, open(idx_path, "w"), ensure_ascii=False, indent=1)
         if not dry:
             push(data, f"archive {kind} for round-{rnd} (comment {comment_id})")
-        say(f"已存檔{'批改' if kind == 'grading' else '使用者裁決'}：`rounds/round-{rnd}/{name}`（資料分支 `{DATA_BRANCH}`）。不會執行任何指令；小克會在下一次處理時依此修正。")
+        say(f"已存檔{'批改／訂正／裁決' if kind == 'grading' else '使用者裁決'}：`rounds/round-{rnd}/{name}`" + (f"＋`errors-{comment_id}.jsonl`（{len(fixes)} 題）" if fixes else "") + f"（資料分支 `{DATA_BRANCH}`）。不會執行任何指令；小克會在下一次處理時依此修正。")
         return
 
     try:

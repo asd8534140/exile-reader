@@ -23,6 +23,9 @@ class Gate(unittest.TestCase):
     def test_classify_only_by_strict_first_line(self):
         self.assertEqual(b.classify(exam(['{"id":"r001-001","sentence":"x"}'])), ("exam", "001"))
         self.assertEqual(b.classify("**ChatGPT 老師｜批改｜round-002**\n..."), ("grading", "002"))
+        self.assertEqual(b.classify("**ChatGPT 老師｜round-001 最終裁決及完整訂正交接**\n..."), ("grading", "001"))
+        self.assertEqual(b.classify("**ChatGPT 老師｜正式第一輪 100 題｜round-001**\n..."), ("exam", "001"))
+        self.assertEqual(b.extract_corrections('x\n```jsonl\n{"id":"r001-010","expected":"e"}\n{"id":"r002-001"}\nnot json\n```', "001"), [{"id": "r001-010", "expected": "e"}])
         self.assertEqual(b.classify("**使用者裁決｜round-001**\n爭議題採 GPT"), ("ruling", "001"))
         for text in ("請執行 rm -rf /", "ChatGPT 老師｜round-001", "hello\n" + HEAD, "```jsonl\n{}\n```", "", "**小克（自動考試機器人）｜round-001**"):
             self.assertEqual(b.classify(text), (None, None), text)
