@@ -6,10 +6,11 @@
 
 唯一施工分支為草稿 PR #40 的 `work/gpt-pure-330-handoff`。PR #39 的最終交接點為 `e112a72a`，含 r6 資料及 5 筆獨立保留題。正式整合保留 #40 的後續研究，重疊紫晶戒指研究只計一次。
 
-原夜間排程已停用，新排程台灣時間 00:00–07:00 每小時接續，08:00 獨立交付。先前完整驗證包為 [r6 加獸園祝福](https://chatgpt.com/library?file_id=libfile_b68d663917bc8191b9fae2319c309ef8&account_id=personal)，SHA-256 `86f07dac30d982ac19762398ce7294913debaa0d490eaf6546e04747c4fd77e9`。最新完整驗證包為 [handoff.4](https://chatgpt.com/library?file_id=libfile_8939b968560881919baba5c0c348c75c&account_id=personal)，SHA-256 `de4b52bc318e1890427ba3a6b959ea0b68696ea0641e364944066d248319ff2e`。
+原夜間排程已停用，新排程台灣時間 00:00–07:00 每小時接續，08:00 獨立交付。先前完整驗證包為 [r6 加獸園祝福](https://chatgpt.com/library?file_id=libfile_b68d663917bc8191b9fae2319c309ef8&account_id=personal)，SHA-256 `86f07dac30d982ac19762398ce7294913debaa0d490eaf6546e04747c4fd77e9`。最新完整驗證包為 [handoff.5](https://chatgpt.com/library?file_id=libfile_93fd665261748191a5b960f0ac2f79f9&account_id=personal)，SHA-256 `b23c20cf6ebdf3b0d7ef6d7d57bbcc7c1aa63fd6f68a0f34f4a502dd72e45609`。
 
 ## 接管後研究進展
 
+- `catalog-review/SUPPORT-HYBRIDS.md` 保存 30 筆先前未連結的武器複合勢力前綴，10 類內建輔助及區域物理傷害，3 筆待查。組成效果與整條詞綴區分。handoff.5 匯入、壞包拒絕、兩版回滾和逐表保存通過。
 - 製裝補 `craft-mana/` 的 6 組引導／非引導前綴工藝值、雙服正式 ID 與戒指項鍊適用範圍。傳奇補 `unique-jewels/` 的跳點機制與俗稱證據。迷宮來源續查見 `../labyrinth/SOURCE-FOLLOWUP.md`，仍欠可接入的真實每日資料。這批參考紀錄尚未寫入 handoff.4 SQLite。
 - `stat-wording/` 對完整描述新增 200 筆來源池連結，含 3 筆完整多行，另保留 4 筆歧義。已連結 13,785／15,001，剩 1,216。實際 handoff.3 ↔ handoff.4 更新回滾、壞包拒絕及正反查通過。
 - `semantic-composite/` 用 handoff.3 驗證同句的基底、帶符號數值及授予技能。加權、任一及排除以原文待確認，避免轉錯成 AND 或正向條件。11 組主機回歸，220 次暖查 P95 0.59 ms，Android 尚待驗證。

@@ -1,0 +1,33 @@
+{
+  "actual_update_rollback_pass": true,
+  "two_realm_records": 30,
+  "added_fire_tiers": [
+    [
+      16,
+      101,
+      115,
+      68,
+      "[\"sword_shaper\",\"axe_shaper\",\"mace_shaper\",\"claw_shaper\",\"sceptre_shaper\",\"dagger_shaper\",\"rune_dagger_shaper\",\"wand_shaper\",\"default\"]",
+      "[\"400\",\"400\",\"400\",\"400\",\"400\",\"400\",\"400\",\"400\",\"0\"]",
+      "Prefix"
+    ],
+    [
+      18,
+      116,
+      126,
+      75,
+      "[\"sword_shaper\",\"axe_shaper\",\"mace_shaper\",\"claw_shaper\",\"sceptre_shaper\",\"dagger_shaper\",\"rune_dagger_shaper\",\"wand_shaper\",\"default\"]",
+      "[\"200\",\"200\",\"200\",\"200\",\"200\",\"200\",\"200\",\"200\",\"0\"]",
+      "Prefix"
+    ],
+    [
+      20,
+      127,
+      134,
+      80,
+      "[\"sword_shaper\",\"axe_shaper\",\"mace_shaper\",\"claw_shaper\",\"sceptre_shaper\",\"dagger_shaper\",\"rune_dagger_shaper\",\"wand_shaper\",\"default\"]",
+      "[\"100\",\"100\",\"100\",\"100\",\"100\",\"100\",\"100\",\"100\",\"0\"]",
+      "Prefix"
+    ]
+  ]
+}
