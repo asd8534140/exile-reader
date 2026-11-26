@@ -36,11 +36,12 @@ open(p, "w", encoding="utf-8").write(s)
 # app.rs: winit's KeyEventExtModifierSupplement does not exist on Android -> use KeyEvent.text there
 a = os.path.join(d, "src", "app.rs")
 at = open(a, encoding="utf-8").read()
-at = at.replace("    platform::modifier_supplement::KeyEventExtModifierSupplement,\n", '    #[cfg(not(target_os = "android"))]\n    platform::modifier_supplement::KeyEventExtModifierSupplement,\n', 1)
+at = re.sub(r"^\s*platform::modifier_supplement::KeyEventExtModifierSupplement,\s*\n", "", at, count=1, flags=re.M)
 at = at.replace("if let Some(text) = event.text_with_all_modifiers()", 'if let Some(text) = key_text(&event)', 1)
 at += """
 #[cfg(not(target_os = "android"))]
 fn key_text(event: &winit::event::KeyEvent) -> Option<winit::keyboard::SmolStr> {
+    use winit::platform::modifier_supplement::KeyEventExtModifierSupplement;
     event.text_with_all_modifiers().map(|t| t.into())
 }
 #[cfg(target_os = "android")]
