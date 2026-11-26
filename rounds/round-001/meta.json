@@ -1,0 +1,12 @@
+{
+ "round": "001",
+ "questions_sha256": "a62d9db9bfc2c4c2768f617df8d081508783a088a01509a781af76b7a6b56d32",
+ "comment_id": 7189986595,
+ "comment_url": "https://github.com/asd8534140/exile-reader/issues/32#issuecomment-7189986595",
+ "core_version": "1.27.1",
+ "core_commit": "03389e6",
+ "count": 100,
+ "needs_confirmation": 32,
+ "with_leftover": 31,
+ "errors": 0
+}
