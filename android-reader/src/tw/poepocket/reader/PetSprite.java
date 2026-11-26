@@ -11,7 +11,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.HashMap;
+import java.util.Map;
+import android.os.Handler;
+import android.os.Looper;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -25,16 +28,21 @@ final class PetSprite {
 
     private final AssetManager assets;
     final SpriteManifest manifest;
-    private final ConcurrentHashMap<String,Bitmap> pages=new ConcurrentHashMap<>();
-    private final Set<String> loading=ConcurrentHashMap.newKeySet();
+    private final Map<String,Bitmap> pages=new HashMap<>();
+    private final Set<String> loading=new HashSet<>();
+    private final Handler main=new Handler(Looper.getMainLooper());
+    private final Set<String> wanted=new HashSet<>();
+    private volatile int generation;
     private ExecutorService loader;
     private final Runnable onLoaded;
     private SpriteManifest.Action action;
-    private long started;
+    private long started,previousDraw;
+    private int renderedFrame;
+    private boolean once;
     private boolean finished;
     private Bitmap lastBitmap;
     private final Rect lastSrc=new Rect();
-    private volatile boolean failed;
+    private boolean failed;
 
     private PetSprite(AssetManager assets,SpriteManifest manifest,Runnable onLoaded) {
         this.assets=assets;this.manifest=manifest;this.onLoaded=onLoaded;
@@ -56,62 +64,94 @@ final class PetSprite {
     boolean has(String id) {return manifest.actions.containsKey(id);}
     boolean failed() {return failed;}
     boolean finished() {return finished;}
-    String current() {return action==null?null:action.id;}
 
-    void play(String id,long now) {
+    void play(String id,long now,boolean playOnce) {
         SpriteManifest.Action next=manifest.actions.get(id);
         if (next==null) next=manifest.actions.get("idle");
-        action=next;started=now;finished=false;
-        request(next.frames.get(0).page,next);
+        action=next;
+        once=playOnce || "once".equals(next.mode);
+        started=-1;
+        previousDraw=now;
+        renderedFrame=-1;
+        finished=false;
+        request(next.frames.get(0).page);
     }
 
-    /** Draws the frame due at {@code now} into {@code dest}; returns ms until the picture changes. */
+    /** Keeps the previous image through a cache miss. Time before the first decoded frame is free. */
     long draw(Canvas canvas,RectF dest,Paint paint,long now) {
         if (action==null) return 200;
-        long elapsed=now-started;
-        int index=SpriteManifest.frameAt(action,elapsed);
-        if (index<0) {finished=true;index=action.frames.size()-1;}
-        SpriteManifest.Frame f=action.frames.get(index);
-        Bitmap page=pages.get(action.pages.get(f.page));
-        request(f.page,action);
-        if (page!=null) {lastBitmap=page;lastSrc.set(f.x,f.y,f.x+f.w,f.y+f.h);}
+        long elapsed=started<0?0:now-started;
+        int last=action.frames.size()-1;
+        int index=SpriteManifest.frameAt(action,once?Math.min(elapsed,action.totalMs-1):elapsed);
+        SpriteManifest.Frame frame=action.frames.get(index);
+        String pageName=action.pages.get(frame.page);
+        if (!wanted.contains(pageName) || !wanted.contains(following(frame.page))) request(frame.page);
+        Bitmap page=pages.get(pageName);
+        if (page!=null) {
+            if (started<0) started=now;
+            if (once && elapsed>=action.totalMs) {
+                if (renderedFrame==last) finished=true;
+                else {elapsed=action.totalMs-frame.ms;started=now-elapsed;}
+            }
+            renderedFrame=index;
+            lastBitmap=page;
+            lastSrc.set(frame.x,frame.y,frame.x+frame.w,frame.y+frame.h);
+        } else if (started>=0) {
+            started+=now-previousDraw;
+        }
+        previousDraw=now;
         if (lastBitmap!=null) canvas.drawBitmap(lastBitmap,lastSrc,dest,paint);
-        else return 100;
-        if (page==null) return 60;
-        long next=SpriteManifest.untilNext(action,elapsed);
+        if (page==null) return 125;
         if (finished) return 0;
+        long next=once?Math.min(action.totalMs-elapsed,SpriteManifest.untilNext(action,elapsed))
+                      :SpriteManifest.untilNext(action,elapsed);
         return next==Long.MAX_VALUE?Long.MAX_VALUE:Math.max(16,next);
     }
 
-    /** Keeps this page and the next one, drops the others, starts decoding what is missing. */
-    private void request(int page,SpriteManifest.Action a) {
-        Set<String> keep=new HashSet<>();
-        keep.add(a.pages.get(page));
-        if (page+1<a.pages.size()) keep.add(a.pages.get(page+1));
-        for (String name:new HashSet<>(pages.keySet())) if (!keep.contains(name)) pages.remove(name);
-        for (String name:keep) {
-            if (pages.containsKey(name) || loading.contains(name)) continue;
-            loading.add(name);
+    private String following(int page) {
+        if (page+1<action.pages.size()) return action.pages.get(page+1);
+        if (!once && "loop".equals(action.mode)) return action.pages.get(0);
+        return action.pages.get(page);
+    }
+
+    private void request(int page) {
+        wanted.clear();
+        wanted.add(action.pages.get(page));
+        wanted.add(following(page));
+        pages.keySet().retainAll(wanted);
+        for (String name:wanted) {
+            if (pages.containsKey(name) || !loading.add(name)) continue;
             if (loader==null) loader=Executors.newSingleThreadExecutor(r->new Thread(r,"poe-pet-atlas"));
+            int token=generation;
             loader.execute(()->{
-                Bitmap bitmap=null;
+                if (token!=generation) return;
+                Bitmap result=null;
                 BitmapFactory.Options options=new BitmapFactory.Options();
                 options.inPreferredConfig=Bitmap.Config.ARGB_8888;
-                try (InputStream in=assets.open(DIR+name)) {bitmap=BitmapFactory.decodeStream(in,null,options);}
-                catch (IOException | OutOfMemoryError error) {bitmap=null;}
-                if (bitmap==null) failed=true;
-                else pages.put(name,bitmap);
-                loading.remove(name);
-                if (onLoaded!=null) onLoaded.run();
+                try (InputStream in=assets.open(DIR+name)) {result=BitmapFactory.decodeStream(in,null,options);}
+                catch (IOException | OutOfMemoryError ignored) {}
+                Bitmap bitmap=result;
+                main.post(()->{
+                    if (generation!=token) return;
+                    loading.remove(name);
+                    if (!wanted.contains(name)) return;
+                    if (bitmap==null) failed=true;
+                    else pages.put(name,bitmap);
+                    if (onLoaded!=null) onLoaded.run();
+                });
             });
         }
     }
 
-    /** Frees every decoded page (pet hidden, screenshot, panel open). The next play() reloads. */
+    /** Frees decoded pages and invalidates queued work when the pet is hidden. */
     void release() {
+        generation++;
+        wanted.clear();
+        loading.clear();
         pages.clear();
         lastBitmap=null;
-        if (action!=null) finished=false;
+        action=null;
+        finished=false;
     }
 
     void close() {

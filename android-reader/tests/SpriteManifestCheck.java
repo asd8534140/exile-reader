@@ -45,10 +45,9 @@ public final class SpriteManifestCheck {
         check(total<6L*1024*1024,"atlas files under 6 MiB: "+total);
         SpriteManifest.Action idle=m.actions.get("idle");
         check(SpriteManifest.untilNext(idle,0)==idle.frames.get(0).ms,"untilNext at 0");
-        SpriteManifest.Action jelly=m.actions.get("jelly_bounce");
-        check(jelly!=null && SpriteManifest.prefixDuration(jelly,13)==1083
-            && SpriteManifest.frameAt(jelly,1082)==12,"single tap includes the first complete jump and landing");
-        check(!m.actions.containsKey("walk") && !m.actions.containsKey("run"),"no walking or running assets");
+        SpriteManifest.Action q=m.actions.get("jelly_bounce");
+        check(q!=null && q.frames.size()==48 && q.totalMs==4000,"the tap uses the complete 48-frame Q bounce");
+        check(!m.actions.containsKey("walk_in_place"),"unapproved walk is not shipped");
         if (failures>0) {System.out.println(failures+" failure(s)");System.exit(1);}
         System.out.println("SpriteManifestCheck OK: "+m.actions.size()+" actions, "+files.size()+" pages, "+(total/1024)+" KiB");
     }
