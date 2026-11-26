@@ -32,6 +32,34 @@ public final class SearchRegressionCheck {
         SearchKnowledge.install(new java.io.FileInputStream(args[2]));
         SearchKnowledge.installCatalog(new java.io.FileInputStream(new java.io.File(new java.io.File(args[2]).getParentFile(), "stat-catalog.tsv.gz")));
 
+        // 手機實測：基底名（紫晶戒指）要成為交易查詢的 type；剩字不准默默丟掉
+        for (String sentence : new String[]{"幫我找 最小耐力球 生命70以上 混抗30 的紫晶戒指", "幫我找 最小耐力球 生命70以上 混抗30的戒指"}) {
+            TradeFinder.Plan t = TradeFinder.parse(sentence, items);
+            boolean base = sentence.contains("紫晶");
+            org.json.JSONObject q = TradeFinder.request(t, "tw").getJSONObject("query");
+            String json = q.toString();
+            expect(t.leftover.isEmpty() && t.question == null, sentence + " → 沒有剩字／待確認");
+            expect("accessory.ring".equals(t.category) && json.contains("accessory.ring"), sentence + " → 種類＝戒指（JSON）");
+            expect(base ? "紫晶戒指".equals(q.optString("type")) : !q.has("type"), sentence + " → 基底 type " + (base ? "＝紫晶戒指" : "不設"));
+            java.util.Map<String, org.json.JSONObject> got = new java.util.HashMap<>();
+            org.json.JSONArray fs = q.getJSONArray("stats").getJSONObject(0).getJSONArray("filters");
+            for (int i = 0; i < fs.length(); i++) got.put(fs.getJSONObject(i).getString("id"), fs.getJSONObject(i).getJSONObject("value"));
+            expect(got.size() == 3 && got.get("pseudo.pseudo_total_life").optInt("min") == 70 && got.get("pseudo.pseudo_total_chaos_resistance").optInt("min") == 30
+                && got.get("explicit.stat_3706959521") != null && got.get("explicit.stat_3706959521").length() == 0, sentence + " → 生命≥70、混抗≥30、最小耐力球（不設數值）都在 JSON");
+            expect("Amethyst Ring".equals(TradeFinder.request(t, "intl").getJSONObject("query").optString("type")) == base, sentence + " → 國際服基底用英文名");
+        }
+        TradeFinder.Plan junk = TradeFinder.parse("幫我找 生命70 混抗30 的戒指 啊啊嗚嗚", items);
+        expect(junk.leftover.contains("啊啊嗚嗚"), "未辨識字「啊啊嗚嗚」被保留（畫面要列出，不直接送出）");
+        int badBases = 0, total0 = 0;
+        for (java.util.Map.Entry<String, String[]> e : items.bases.entrySet()) {
+            if (!e.getKey().equals(TradeFinder.fold(e.getValue()[0]).toLowerCase(java.util.Locale.ROOT))) continue;   // zh names only
+            total0++;
+            TradeFinder.Plan b = TradeFinder.parse(e.getValue()[0], items);
+            if (!e.getValue()[0].equals(b.baseName) || !b.leftover.isEmpty()) {badBases++; if (badBases <= 8) System.out.println("    base miss: " + e.getValue()[0] + " → " + b.baseName + " left=" + b.leftover + " unique=" + (b.unique == null ? null : b.unique.name));}
+        }
+        System.out.println("  base names alone: " + (total0 - badBases) + "/" + total0);
+        expect(badBases == 0, "所有正式基底名單獨輸入都辨識成精確基底");
+
         // 真機回歸：最小耐力球沒辨識、誤建議力量、顯示內部 pseudo ID
         TradeFinder.Plan a = TradeFinder.parse("幫我找 混抗30 總抗50 最小耐力球的戒指", items);
         TradeFinder.Condition chaos = find(a, "pseudo.pseudo_total_chaos_resistance"), total = find(a, "pseudo.pseudo_total_resistance"), minEnd = find(a, "explicit.stat_3706959521");

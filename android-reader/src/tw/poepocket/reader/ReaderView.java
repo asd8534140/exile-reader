@@ -827,11 +827,14 @@ final class ReaderView extends LinearLayout {
             addRow(content,price);
             addRow(content,action("改成在交易網頁搜尋",()->runFinderSearch(sentence,plan,forRealm,self)));
         } else {
-            Button go=action("在浮窗開交易網頁搜尋",()->runFinderSearch(sentence,plan,forRealm,self));
+            boolean unexplained=aiNote==null && !plan.leftover.isEmpty();   // words left over: never searched silently
+            Button go=action(unexplained?"忽略「"+plan.leftover+"」，照其他條件搜尋":"在浮窗開交易網頁搜尋",()->runFinderSearch(sentence,plan,forRealm,self));
             go.setMinHeight(dp(44));
             go.setMinimumHeight(dp(44));
-            go.setBackground(shape(GOLD,LINE,7));
-            go.setTextColor(BG);
+            if (!unexplained) {
+                go.setBackground(shape(GOLD,LINE,7));
+                go.setTextColor(BG);
+            }
             addRow(content,go);
         }
         addRow(content,label("條件不對？改字再搜一次，或在交易網頁裡直接調整。",12,MUTED,false));

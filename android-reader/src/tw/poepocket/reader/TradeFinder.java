@@ -68,8 +68,10 @@ final class TradeFinder {
         /** The folded, lower-cased sentence (with its [[id]] picks), for rewriting it after a question. */
         String source="";
         String category, categoryLabel;
+        /** A named base type (「紫晶戒指」): the trade query uses it as `type`, not just the item class. */
+        String baseName, baseRef;
         final List<Condition> conditions=new ArrayList<>();
-        boolean understood() {return unique!=null || other!=null || category!=null || !conditions.isEmpty() || links!=null || rarity!=null || corrupted!=null || question!=null;}
+        boolean understood() {return unique!=null || baseName!=null || other!=null || category!=null || !conditions.isEmpty() || links!=null || rarity!=null || corrupted!=null || question!=null;}
         /** Only "how much is X": goes to the normal price screen. */
         boolean priceOnly() {return (unique!=null || other!=null) && category==null && conditions.isEmpty() && links==null && rarity==null && corrupted==null && question==null;}
     }
@@ -85,6 +87,8 @@ final class TradeFinder {
     static final class Items {
         final Map<String,Item> byName=new LinkedHashMap<>();
         final Map<String,Item> byRef=new LinkedHashMap<>();
+        /** Base types: lower-case zh name and English name → {zh name, English name, item class zh}. */
+        final Map<String,String[]> bases=new LinkedHashMap<>();
 
         static Items load(java.io.InputStream ndjson) throws java.io.IOException {
             Items out=new Items();
@@ -98,7 +102,15 @@ final class TradeFinder {
                         String ns=row.optString("namespace");
                         if ("UNIQUE".equals(ns)) uniques.add(row);
                         else if ("ITEM".equals(ns) && row.optJSONObject("craftable")!=null)
+                        {
                             bases.put(row.optString("refName"),new String[]{row.optString("name"),row.getJSONObject("craftable").optString("category")});
+                            String zh=CLASS_ZH.get(row.getJSONObject("craftable").optString("category"));
+                            if (zh!=null && !row.getJSONObject("craftable").optBoolean("uniqueOnly",false)) {
+                                String[] base={row.optString("name"),row.optString("refName"),zh};
+                                if (base[0].length()>=3) out.bases.put(fold(base[0]).toLowerCase(Locale.ROOT),base);
+                                if (base[1].length()>=5) out.bases.putIfAbsent(base[1].toLowerCase(Locale.ROOT),base);
+                            }
+                        }
                     } catch (org.json.JSONException ignored) {}
                 }
             }
@@ -397,6 +409,24 @@ final class TradeFinder {
         if (lower.matches(".*(國際服|国际服|國際|国际|intl|global).*")) plan.realm="intl";
         else if (lower.matches(".*(台服|臺服|台版|tw服).*")) plan.realm="tw";
         if (lower.contains("穢生") || lower.contains("秽生") || lower.contains("foulborn")) plan.foulborn=true;
+        // a named base type (「紫晶戒指」): longest name wins and is locked before any other step can split it
+        {
+            String[] bestBase=null;String bestKey="";
+            for (Map.Entry<String,String[]> e:items.bases.entrySet()) {
+                String key=e.getKey();
+                if (key.length()>bestKey.length() && lower.contains(key)) {
+                    boolean insideUnique=false;   // 「Berek's Respite」-style unique names that contain a base name stay uniques
+                    for (Item u:items.byName.values()) if (u.name.contains(e.getValue()[0]) && lower.contains(u.name.toLowerCase(Locale.ROOT)) && u.name.length()>e.getValue()[0].length()) {insideUnique=true;break;}
+                    if (!insideUnique) {bestBase=e.getValue();bestKey=key;}
+                }
+            }
+            if (bestBase!=null) {
+                plan.baseName=bestBase[0];plan.baseRef=bestBase[1];
+                lower=lower.replace(bestKey," ");
+                if (plan.category==null) for (String[] k:CATEGORIES) if (k[1].equals(bestBase[2])) {plan.category=k[0];plan.categoryLabel=k[1];break;}
+            }
+        }
+
         String rest=lower.replaceAll("(國際服|国际服|國際|国际|intl|global|台服|臺服|台版|tw服|穢生|秽生|foulborn)"," ")
             .replaceAll("^(幫我|帮我|我要|想要|請|请)?\\s*(找|查|買|买|搜)?(一下|一個|一个|一條|一条)?"," ")
             .replaceAll("(多少錢|多少钱|多少|價格|价格|價錢|价钱|行情|市價|市价|現在|现在|大概|的價|嗎|吗|呢|？|\\?)"," ");
@@ -1143,6 +1173,7 @@ final class TradeFinder {
             JSONArray groups=new JSONArray().put(new JSONObject().put("type","and").put("filters",filters));
             if (notFilters.length()>0) groups.put(new JSONObject().put("type","not").put("filters",notFilters));
             query.put("stats",groups);
+            if (plan.baseName!=null && plan.unique==null) query.put("type",intl?plan.baseRef:plan.baseName);
             JSONObject type=new JSONObject();
             if (plan.category!=null) type.put("category",new JSONObject().put("option",plan.category));
             if (plan.rarity!=null && plan.unique==null) type.put("rarity",new JSONObject().put("option",plan.rarity));
@@ -1180,6 +1211,7 @@ final class TradeFinder {
         if (plan.unique!=null) out.add("物品："+(plan.foulborn?"穢生 ":"")+plan.unique.name+"（"+plan.unique.ref+"）");
         if (plan.foulborn && !plan.priceOnly()) out.add("注意：交易站沒有「穢生」篩選，結果會混一般版本");
         else if (plan.other!=null) out.add("物品："+plan.other.name);
+        if (plan.baseName!=null) out.add("基底："+plan.baseName+"（"+plan.baseRef+"）");
         if (plan.categoryLabel!=null) out.add("種類："+plan.categoryLabel+"（非傳奇）");
         for (Condition c:plan.conditions) out.add("條件："+c.describe());
         if (plan.links!=null) out.add("連線："+plan.links+" 連以上");
