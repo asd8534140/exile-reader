@@ -1,0 +1,10 @@
+{
+  "parent": "9d74780520ef7ad0cc00914f61042c96d76b1bf1",
+  "utc": "2026-11-26T14:04:03.413327+00:00",
+  "files": {
+    "rules.json": "a4e714394d40b98a113a1a3762121d977709c67cdf7f5482ac83224ecca8ee79",
+    "sources.tsv": "b0cfaa2a5ae4e92c81252861195afe073b7c69394e6e18311cbc5e6b62c875b0",
+    "questions.jsonl": "77fa26915944616e43a17ee871ee9b1777b2f8724da96e021b1c529efb7fdbee",
+    "resolve.py": "fef8c0fc44d21b1c7bb1f62d9806a6a5d96a8e558766b1225a1ed56dd73311b1"
+  }
+}
