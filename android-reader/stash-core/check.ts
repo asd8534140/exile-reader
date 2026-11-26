@@ -50,7 +50,12 @@ for (let y = slot.y+13; y < slot.y+slot.h; y++) for (let x = slot.x; x < slot.x+
   image.data.set([50, (x+y)%3*50, 20],offset)
 }
 const fp = iconFingerprint(image, slot)
-assert.equal(scanCurrency(image, client, [slot], [{ refName: 'Chaos Orb', fingerprint: fp }]).cells[0].refName, 'Chaos Orb')
+const learned = [{ refName: 'Chaos Orb', fingerprint: fp }]
+const observed = scanCurrency(image, client, [slot], learned).cells[0]
+assert.equal(observed.refName, 'Chaos Orb')
+assert.equal(observed.qty, null)
+assert.equal(observed.status, 'quantity-unknown')
+assert.equal(scanCurrency(image, client, [{ ...slot, pinned: 'Divine Orb' }], learned).cells[0].status, 'unknown-item')
 assert.equal(scanCurrency(image, client, [slot], [{ refName: 'Chaos Orb', fingerprint: fp },
   { refName: 'Divine Orb', fingerprint: fp }]).cells[0].refName, null)
 assert.equal(scanCurrency(image, client, [slot]).cells[0].qty, null)

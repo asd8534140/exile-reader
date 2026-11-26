@@ -151,8 +151,12 @@ export function scanCurrency (
     status: 'ok',
     cells: slots.map(s => {
       const rect = { x: s.x - client.cropX, y: s.y - client.cropY, w: s.w, h: s.h }
-      const refName = s.pinned || (inside(image, rect) ? match(image, rect, templates) : null)
-      return scanKnown(image, rect, s.id, refName, client.height, 5)
+      const recognized = inside(image, rect) ? match(image, rect, templates) : null
+      const refName = s.pinned || recognized
+      const cell = scanKnown(image, rect, s.id, refName, client.height, 5)
+      if (recognized && refName !== recognized) return { ...cell, refName: null, status: 'unknown-item' }
+      if (recognized && cell.status === 'empty') return { ...cell, status: 'quantity-unknown' }
+      return cell
     })
   }
 }
