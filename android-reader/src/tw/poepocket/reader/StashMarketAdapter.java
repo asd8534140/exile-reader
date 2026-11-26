@@ -78,14 +78,11 @@ final class StashMarketAdapter {
             JSONObject parsed=result==null?null:result.optJSONObject("item");
             if (parsed==null || !"ITEM".equals(parsed.optString("namespace")) ||
                 !item.refName.equals(parsed.optString("refName"))) {next.run();return;}
-            JSONArray presets=result.optJSONArray("presets");
-            boolean bulk=false;
-            if (presets!=null) for (int k=0;k<presets.length();k++) {
-                JSONObject preset=presets.optJSONObject(k);
-                if (preset!=null && "filters.preset_bulk".equals(preset.optString("id"))) {bulk=true;break;}
-            }
-            if (!bulk) {next.run();return;}
-            engine.search("filters.preset_bulk",new JSONArray(),new JSONObject(),true,(data,failure)->{
+            // Items with a tradeTag (fragments, currency) go to the bulk exchange from search() with whatever
+            // preset the core offers; the "bulk" preset id only exists for maps. official() checks api == "bulk".
+            String preset=presetId(result);
+            if (preset==null) {next.run();return;}
+            engine.search(preset,new JSONArray(),new JSONObject(),true,(data,failure)->{
                 if (token!=generation) return;
                 if (failure!=null) {finish(market,prices,done);return;}
                 StashGridPrices.Quote found=data==null?null:official(market,data,System.currentTimeMillis());
@@ -93,6 +90,20 @@ final class StashMarketAdapter {
                 next.run();
             });
         });
+    }
+
+    /** The preset the core would use for this item: its "active" one, else the first. null when it offers none. */
+    static String presetId(JSONObject appraised) {
+        if (appraised==null) return null;
+        JSONArray presets=appraised.optJSONArray("presets");
+        if (presets==null || presets.length()==0) return null;
+        String active=appraised.optString("active");
+        if (!active.isEmpty()) for (int i=0;i<presets.length();i++) {
+            JSONObject p=presets.optJSONObject(i);
+            if (p!=null && active.equals(p.optString("id"))) return active;
+        }
+        JSONObject first=presets.optJSONObject(0);
+        return first==null || first.optString("id").isEmpty()?null:first.optString("id");
     }
 
     /** Validated response from AppraiserEngine.search after the same-scope appraise. */

@@ -39,6 +39,8 @@ final class PaddleOcr implements AutoCloseable {
     static final class Line {
         final String text;
         final float confidence, numericConfidence;
+        /** Where the line was found in the image given to read(), in pixels (0 when unknown). */
+        int x,y,w,h;
         Line(String text,float confidence,float numericConfidence) {
             this.text=text;this.confidence=confidence;this.numericConfidence=numericConfidence;
         }
@@ -101,8 +103,11 @@ final class PaddleOcr implements AutoCloseable {
             try (OnnxTensor input=OnnxTensor.createTensor(env,FloatBuffer.wrap(rows),
                     new long[]{batch.size(),3,HEADING_HEIGHT,stride});
                  OrtSession.Result output=network.run(Collections.singletonMap(inputName,input))) {
+                int at=0;
                 for (float[][] row:(float[][][])output.get(0).getValue()) {
                     Line decoded=decode(row,symbols);
+                    Box where=batch.get(Math.min(at++,batch.size()-1));
+                    decoded.x=where.x0;decoded.y=where.y0;decoded.w=where.width();decoded.h=where.height();
                     if (!decoded.text.isEmpty() && decoded.confidence>=0.45f) lines.add(decoded);
                 }
             }

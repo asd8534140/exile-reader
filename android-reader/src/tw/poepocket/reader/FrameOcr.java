@@ -47,6 +47,16 @@ final class FrameOcr implements AutoCloseable {
 
     FrameOcr(LinearLayout host) {this.host=host;}
 
+    /** The shared PP-OCR session (loaded on first use) for callers that need line boxes, e.g. the stash grid. Background thread only. */
+    synchronized PaddleOcr paddleSession() throws Exception {
+        if (paddle==null) {
+            android.content.res.AssetManager assets=host.getContext().getAssets();
+            paddle=new PaddleOcr(asset(assets,"ppocr/ch_PP-OCRv4_det_infer.onnx"),
+                asset(assets,"ppocr/ch_PP-OCRv4_rec_infer.onnx"),alphabet(assets,"ppocr/characters.txt"));
+        }
+        return paddle;
+    }
+
     void read(Bitmap crop,Result result) {
         if (closed || pending!=null) {
             crop.recycle();

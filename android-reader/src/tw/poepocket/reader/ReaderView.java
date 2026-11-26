@@ -700,6 +700,21 @@ final class ReaderView extends LinearLayout {
 
     void installStash(Runnable action) {stashAction=action;home();}
 
+    private Runnable stashGridAction;
+
+    /** 倉庫逐格 (local scan + per-cell prices); entry next to the AI 倉庫估價 pages, the pet menu has the main one. */
+    void installStashGrid(Runnable action) {stashGridAction=action;}
+
+    /** Shows a self-contained page (the stash grid corrections) with a back button to home. */
+    void showPanel(View panel) {
+        endInput();
+        resetRequest();
+        cancelLookup();
+        clear();
+        backBar(this::home);
+        addRow(content,panel);
+    }
+
     private static volatile StashAppraiser.Index stashIndex;
 
     private StashAppraiser.Index stashIndex() throws java.io.IOException {
@@ -785,6 +800,7 @@ final class ReaderView extends LinearLayout {
         addRow(content,others);
         addRow(content,label("價格：poe.ninja"+(source.isEmpty()?"":" · "+source)+"（台服沒有 poe.ninja，用國際服行情）。"+aiInfo+"。AI 可能看錯數量，重要的請自己核對。",12,MUTED,false));
         if (stashAction!=null) addRow(content,action("換一頁再估",stashAction));
+        if (stashGridAction!=null) addRow(content,action("倉庫逐格價格（碎片頁，本機辨識）",stashGridAction));
     }
 
     // ---------------------------------------------------------------- 角色（PoB 分享碼）
