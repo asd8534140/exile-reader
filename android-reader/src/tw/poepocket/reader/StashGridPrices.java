@@ -13,7 +13,7 @@ import org.json.JSONObject;
 /** Coordinate-preserving scan results and quotes for one explicitly selected market. */
 final class StashGridPrices {
     enum Realm {TAIWAN, INTERNATIONAL}
-    enum Source {OFFICIAL_LISTINGS, NINJA_REFERENCE}
+    enum Source {OFFICIAL_LISTINGS, NINJA_REFERENCE, CHAOS_UNIT}
     static final long TTL_MS=15*60_000L;
     static final int MAX_QUANTITY=99_999;
 
@@ -37,7 +37,7 @@ final class StashGridPrices {
         final int samples;
         Quote(Market market,Source source,double unit,long at,int samples) {
             if (!Double.isFinite(unit) || unit<=0 || unit>1e12 || at<=0 || samples<0
-                || (market.realm==Realm.TAIWAN && source!=Source.OFFICIAL_LISTINGS)) {
+                || (market.realm==Realm.TAIWAN && source==Source.NINJA_REFERENCE)) {
                 throw new IllegalArgumentException("Invalid stash quote");
             }
             this.market=market;
@@ -113,7 +113,8 @@ final class StashGridPrices {
         List<Valuation> result=new ArrayList<>();
         for (Cell cell:cells) {
             if (cell.hidden()) continue;
-            Quote quote=quotes.get(cell.refName);
+            Quote quote="Chaos Orb".equals(cell.refName) && now>0
+                ?new Quote(market,Source.CHAOS_UNIT,1,now,0):quotes.get(cell.refName);
             if (quote!=null && !quote.fresh(market,now)) quote=null;
             result.add(new Valuation(cell,quote));
         }

@@ -104,6 +104,7 @@ final class PetView extends View {
         SpriteManifest.Action action=sprite.manifest.actions.get("jelly_bounce");
         long duration=SpriteManifest.prefixDuration(action,13);
         asleep=false;
+        shown="";
         setPose(Pose.JELLY,duration);
         return duration;
     }
