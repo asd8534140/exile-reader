@@ -3,6 +3,8 @@ name: Verify trade queries
 # Smart-search acceptance (Issue #32): sends the parser's search bodies (data/trade-verify-input.jsonl) to the real
 # Taiwan and international trade sites and records whether each was accepted. No API key, no cost.
 on:
+  push:
+    paths: ['.github/workflows/trade-verify.yml']   # registers the workflow (and runs one small check)
   workflow_dispatch:
     inputs:
       limit:
@@ -28,7 +30,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Send the bodies
-        run: python3 android-reader/tools/train/trade_verify.py --limit "${{ inputs.limit }}" | tee "$GITHUB_STEP_SUMMARY"
+        run: python3 android-reader/tools/train/trade_verify.py --limit "${{ inputs.limit || 100 }}" | tee "$GITHUB_STEP_SUMMARY"
       - name: Save the answers
         if: always()
         run: |
