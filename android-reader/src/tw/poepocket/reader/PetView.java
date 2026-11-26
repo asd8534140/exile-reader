@@ -20,7 +20,7 @@ import android.view.View;
  * Not based on any official logo, mascot or fan art: simple shapes in a warm orange palette.
  */
 final class PetView extends View {
-    enum Pose {IDLE, THINK, HAPPY, DRAG, LAND, ERROR, WAVE, READING}
+    enum Pose {IDLE, THINK, HAPPY, DRAG, LAND, ERROR, WAVE, READING, JELLY}
 
     static final int ORANGE=Color.rgb(0xD9,0x77,0x57);      // Claude-like terracotta
     static final int HAIR=Color.rgb(0xE0,0x7B,0x4E);
@@ -98,6 +98,16 @@ final class PetView extends View {
         invalidate();
     }
 
+    /** Play the first full jump, through its landing frame, from the existing atlas. */
+    long bounceOnTap() {
+        if (!spriteActive() || !sprite.has("jelly_bounce")) return 0;
+        SpriteManifest.Action action=sprite.manifest.actions.get("jelly_bounce");
+        long duration=SpriteManifest.prefixDuration(action,13);
+        asleep=false;
+        setPose(Pose.JELLY,duration);
+        return duration;
+    }
+
     Pose pose() {return pose;}
 
     @Override protected void onAttachedToWindow() {super.onAttachedToWindow();animating=true;invalidate();}
@@ -145,6 +155,7 @@ final class PetView extends View {
             case LAND: return "land";
             case ERROR: return "error";
             case WAVE: return "wave";
+            case JELLY: return "jelly_bounce";
             case READING: return "reading";
             default: return "idle";
         }

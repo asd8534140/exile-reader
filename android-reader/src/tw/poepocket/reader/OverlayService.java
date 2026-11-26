@@ -895,6 +895,7 @@ public final class OverlayService extends Service {
     }
 
     private void expand(boolean next) {
+        ui.removeCallbacks(openPetPage);
         if (petMode && next!=expanded && !maximized) {
             // The pet and the panel each keep their own place on screen.
             if (next) {petX=layout.x;petY=layout.y;layout.x=panelX;layout.y=panelY;}
@@ -1021,6 +1022,12 @@ public final class OverlayService extends Service {
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         petView=new PetView(context);
         petView.setOnTouchListener(new PetTouch());
+        petView.setOnClickListener(view->{
+            ui.removeCallbacks(openPetPage);
+            long animation=petView.bounceOnTap();
+            if (animation>0) ui.postDelayed(openPetPage,animation);
+            else openPetPage.run();
+        });
         box.addView(petView,new LinearLayout.LayoutParams(dp(57),dp(68)));
         petTools=new LinearLayout(context);
         petTools.setOrientation(LinearLayout.HORIZONTAL);
@@ -1119,6 +1126,7 @@ public final class OverlayService extends Service {
     }
 
     private void showPetMenu() {
+        ui.removeCallbacks(openPetPage);
         if (petView==null) return;
         petSay("水水，要查什麼？","選一個功能",4000);
         android.widget.PopupMenu menu=new android.widget.PopupMenu(root.getContext(),petView);
@@ -1157,6 +1165,11 @@ public final class OverlayService extends Service {
         },400);
     }
 
+    private final Runnable openPetPage=()->{
+        if (!petShowing() || !petView.isShown() || destroying) return;
+        if (petSettings.toolbar()) expand(true); else showPetMenu();
+    };
+
     /** Tap = resume the current page, long press = advanced menu, drag = move. The toolbar retains the feature menu. */
     private final class PetTouch implements View.OnTouchListener {
         private float startX,startY;
@@ -1164,6 +1177,7 @@ public final class OverlayService extends Service {
         private boolean moved,longPressed;
         private final Runnable longPress=()->{
             longPressed=true;
+            ui.removeCallbacks(openPetPage);
             if (petView!=null) {
                 petView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
                 TapMacro.advancedMenu(root.getContext(),petView);
@@ -1181,6 +1195,7 @@ public final class OverlayService extends Service {
                     float dx=event.getRawX()-startX, dy=event.getRawY()-startY;
                     if (!moved && Math.hypot(dx,dy)>ViewConfiguration.get(view.getContext()).getScaledTouchSlop()) {
                         moved=true;
+                        ui.removeCallbacks(openPetPage);
                         ui.removeCallbacks(longPress);
                         petView.setPose(PetView.Pose.DRAG,0);
                     }
@@ -1200,8 +1215,6 @@ public final class OverlayService extends Service {
                         saveGeometry();
                     } else {
                         view.performClick();
-                        // Resume the page; with the toolbar hidden there is no ^ button, so the tap keeps opening the feature menu.
-                        if (petSettings.toolbar()) expand(true); else showPetMenu();
                     }
                     return true;
                 case MotionEvent.ACTION_CANCEL:
