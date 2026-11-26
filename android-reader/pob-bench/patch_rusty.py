@@ -33,6 +33,22 @@ orientation = "landscape"
 config_changes = "orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize|uiMode"
 '''
 open(p, "w", encoding="utf-8").write(s)
+# app.rs: winit's KeyEventExtModifierSupplement does not exist on Android -> use KeyEvent.text there
+a = os.path.join(d, "src", "app.rs")
+at = open(a, encoding="utf-8").read()
+at = at.replace("    platform::modifier_supplement::KeyEventExtModifierSupplement,\n", '    #[cfg(not(target_os = "android"))]\n    platform::modifier_supplement::KeyEventExtModifierSupplement,\n', 1)
+at = at.replace("if let Some(text) = event.text_with_all_modifiers()", 'if let Some(text) = key_text(&event)', 1)
+at += """
+#[cfg(not(target_os = "android"))]
+fn key_text(event: &winit::event::KeyEvent) -> Option<winit::keyboard::SmolStr> {
+    event.text_with_all_modifiers().map(|t| t.into())
+}
+#[cfg(target_os = "android")]
+fn key_text(event: &winit::event::KeyEvent) -> Option<winit::keyboard::SmolStr> {
+    event.text.clone()
+}
+"""
+open(a, "w", encoding="utf-8").write(at)
 # clipboard: arboard has no Android backend -> a stub with the same surface (clipboard falls back to the in-app buffer)
 c = os.path.join(d, "src", "clipboard.rs")
 ct = open(c, encoding="utf-8").read()
