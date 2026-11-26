@@ -101,7 +101,20 @@ class Matcher:
         return {"stat_id":id,"official_wordings":words,"concepts":[self.by_key[key] for key in concepts],
                 "catalog_terms":local_terms,
                 "raw_pool_evidence":modifiers,"exact_base_tiers":tiers,
+                "wording_pool_links":self.wording_links(id),
                 "base_tier_status":"matched" if tiers else "unverified"}
+
+    def wording_links(self, stat_id):
+        if not self.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='affix_stat_wording_link'"
+        ).fetchone():
+            return []
+        rows = self.db.execute("""
+            SELECT l.source,l.mod_id,l.wording_match,p.affix_group,p.side,p.item_level,p.ranges
+            FROM affix_stat_wording_link l JOIN affix_pool p ON p.source=l.source AND p.id=l.mod_id
+            WHERE l.stat_id=? ORDER BY l.source,l.mod_id
+        """, (stat_id,))
+        return [dict(row) | {"ranges": json.loads(row["ranges"])} for row in rows]
 
     def exact(self,text):
         ids=self.labels.get(clean(text),set())
