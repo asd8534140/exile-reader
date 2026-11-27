@@ -619,12 +619,15 @@ pub mod i18n {
     pub static ENABLED: AtomicBool = AtomicBool::new(false);
     pub static FAMILY: OnceLock<String> = OnceLock::new();
     static DICT: OnceLock<HashMap<String, String>> = OnceLock::new();
+    /// "patterns" entries keyed by the English template with every number replaced by '#': "+# to Strength" -> "+# 力量"
+    static PATTERNS: OnceLock<HashMap<String, String>> = OnceLock::new();
     static MISSING: Mutex<Option<HashSet<String>>> = Mutex::new(None);
     static MISSING_DIRTY: AtomicBool = AtomicBool::new(false);
 
     pub fn init(files: &std::path::Path) {
         let lang = files.join("lang");
         let mut map = HashMap::new();
+        let mut pats: HashMap<String, String> = HashMap::new();
         // built-in pack first, then the user's private pack (<files>/lang-user, imported from a ZIP) overrides it
         for dir in [lang.clone(), files.join("lang-user")] {
             let Ok(rd) = std::fs::read_dir(&dir) else { continue };
@@ -643,10 +646,21 @@ pub mod i18n {
                         }
                     }
                 }
+                if let Some(arr) = v.get("patterns").and_then(|x| x.as_array()) {
+                    for e in arr {
+                        if let (Some(en), Some(zh)) = (e.get("en").and_then(|x| x.as_str()), e.get("zh").and_then(|x| x.as_str())) {
+                            if en.contains('#') {
+                                pats.insert(en.to_string(), zh.to_string());
+                            }
+                        }
+                    }
+                }
             }
         }
         crate::pob_trace(&format!("language pack: {} entries", map.len()));
+        crate::pob_trace(&format!("language patterns: {} entries", pats.len()));
         let _ = DICT.set(map);
+        let _ = PATTERNS.set(pats);
         if let Ok(name) = std::fs::read_to_string(lang.join("zh-font.name")) {
             let name = name.trim().to_string();
             if !name.is_empty() {
@@ -692,12 +706,115 @@ pub mod i18n {
         if let Some(zh) = dict.get(rest) {
             return Cow::Owned(format!("{prefix}{zh}"));
         }
+        if let Some(pats) = PATTERNS.get() {
+            if !pats.is_empty() {
+                if let Some(z) = pattern_tr(pats, rest) {
+                    return Cow::Owned(format!("{prefix}{z}"));
+                }
+            }
+        }
         // item lines are drawn as "<name>, <base type>" (e.g. "The Covenant, Spidersilk Robe"): translate both halves
         if let Some(z) = compose(dict, rest) {
             return Cow::Owned(format!("{prefix}{z}"));
         }
         note_missing(rest);
         Cow::Borrowed(s)
+    }
+
+    /// Replaces every number (12, 12.5, (10-20)) by '#', returning the template and the numbers in order.
+    fn templatize(s: &str) -> (String, Vec<String>) {
+        let b = s.as_bytes();
+        let mut out = String::with_capacity(s.len());
+        let mut nums = Vec::new();
+        let mut i = 0;
+        while i < b.len() {
+            let c = b[i];
+            if c.is_ascii_digit() || (c == b'(' && i + 1 < b.len() && b[i + 1].is_ascii_digit()) {
+                let start = i;
+                let mut j = i;
+                let paren = c == b'(';
+                if paren {
+                    j += 1;
+                }
+                let num = |mut k: usize| -> usize {
+                    while k < b.len() && b[k].is_ascii_digit() {
+                        k += 1;
+                    }
+                    if k + 1 < b.len() && b[k] == b'.' && b[k + 1].is_ascii_digit() {
+                        k += 1;
+                        while k < b.len() && b[k].is_ascii_digit() {
+                            k += 1;
+                        }
+                    }
+                    k
+                };
+                j = num(j);
+                if paren {
+                    if j < b.len() && b[j] == b'-' && j + 1 < b.len() && b[j + 1].is_ascii_digit() {
+                        j = num(j + 1);
+                    }
+                    if j < b.len() && b[j] == b')' {
+                        j += 1;
+                    } else {
+                        // not a range: treat '(' as a literal and continue after it
+                        out.push('(');
+                        i += 1;
+                        continue;
+                    }
+                }
+                // a number glued to letters ("3rd", "x2y") is part of a word, not a value
+                let before_alpha = start > 0 && b[start - 1].is_ascii_alphabetic();
+                let after_alpha = j < b.len() && b[j].is_ascii_alphabetic();
+                if before_alpha || after_alpha {
+                    out.push_str(&s[start..j]);
+                } else {
+                    out.push('#');
+                    nums.push(s[start..j].to_string());
+                }
+                i = j;
+            } else {
+                let ch = s[i..].chars().next().unwrap();
+                out.push(ch);
+                i += ch.len_utf8();
+            }
+        }
+        (out, nums)
+    }
+
+    /// "+25 to Strength" -> "+25 力量" using a pattern ("+# to Strength" -> "+# 力量"); '{n}' in the translation picks the n-th number.
+    fn pattern_tr(pats: &HashMap<String, String>, s: &str) -> Option<String> {
+        if s.len() > 200 || !s.bytes().any(|c| c.is_ascii_digit()) {
+            return None;
+        }
+        let (tpl, nums) = templatize(s);
+        let zh = pats.get(&tpl)?;
+        let mut out = String::with_capacity(zh.len() + 8);
+        let mut seq = 0usize;
+        let cs: Vec<char> = zh.chars().collect();
+        let mut i = 0;
+        while i < cs.len() {
+            if cs[i] == '#' {
+                out.push_str(nums.get(seq).map(|x| x.as_str()).unwrap_or("#"));
+                seq += 1;
+            } else if cs[i] == '{' {
+                let mut j = i + 1;
+                let mut n = String::new();
+                while j < cs.len() && cs[j].is_ascii_digit() {
+                    n.push(cs[j]);
+                    j += 1;
+                }
+                if j < cs.len() && cs[j] == '}' && !n.is_empty() {
+                    out.push_str(n.parse::<usize>().ok().and_then(|k| nums.get(k)).map(|x| x.as_str()).unwrap_or("#"));
+                    i = j;
+                } else {
+                    out.push('{');
+                }
+            } else {
+                out.push(cs[i]);
+            }
+            i += 1;
+        }
+        Some(out)
     }
 
     fn note_missing(rest: &str) {
