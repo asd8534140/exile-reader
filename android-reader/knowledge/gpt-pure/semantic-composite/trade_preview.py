@@ -211,6 +211,11 @@ def preview(matcher, phrase):
             scope = ({"weapon", "armour", "accessory"}, "武器、防具或飾品")
         if option["field"] == SOCKET_COUNT:
             scope = ({"weapon", "armour", "accessory"}, "武器、防具或飾品")
+        if option["field"] == "block" and not equipment_scope_verified(
+            db, realm, parsed["base"], categories, {"armour.shield"}, {"shield"}
+        ):
+            reasons.append(f"「{option['term']}」需要可核對的盾牌類別")
+            continue
         if scope:
             allowed_categories, label = scope
             if item_category not in allowed_categories:

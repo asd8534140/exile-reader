@@ -29,7 +29,9 @@ DEFENCE_FIELDS = {
     "ar": "護甲(?:值)?|armour",
     "ev": "閃避(?:值)?|evasion(?: rating)?",
     "es": "能量護盾(?:值)?|能盾|energy shield",
+    "ward": "保護(?:值)?|ward",
 }
+SHIELD_BLOCK = "盾牌(?:面板)?格擋(?:率|機率)?|shield block(?: chance)?|shield chance to block"
 REQUIREMENT_FIELDS = {
     "lvl": "需求等級|等級需求|穿戴等級|(?:required|equip) level|level requirement",
     "str": "力量需求|需求力量|required strength|strength requirement",
@@ -58,6 +60,8 @@ ITEM_FILTERS = (
      "misc_filters", UNIDENTIFIED_TIER, 5),
     (re.compile(rf"(?:{WEAPON_CRIT})\s*{LIMIT}{PERCENT_ENDING}", re.I),
      "weapon_filters", "crit", 100),
+    (re.compile(rf"(?:{SHIELD_BLOCK})\s*{LIMIT}{PERCENT_ENDING}", re.I),
+     "armour_filters", "block", 100),
 ) + tuple(
     (re.compile(rf"(?:{labels})\s*{LIMIT}{ENDING}", re.I), "weapon_filters", field, None)
     for field, labels in WEAPON_FIELDS.items()
@@ -93,7 +97,12 @@ def parse_item_bounds(phrase, db, realm):
             ):
                 reasons.append(f"「{part.strip()}」缺少已核對的平均基礎防禦口徑")
                 break
-            if section == "armour_filters" and field != BASE_DEFENCE_PERCENTILE and not any(
+            if field == "block" and not any(
+                name in definition.get("tip", "") for name in ("區域詞綴", "local modifiers")
+            ):
+                reasons.append(f"「{part.strip()}」缺少已核對的盾牌基礎值及區域詞綴口徑")
+                break
+            if section == "armour_filters" and field not in (BASE_DEFENCE_PERCENTILE, "block") and not any(
                 name in definition.get("tip", "") for name in ("最大品質", "maximum quality")
             ):
                 reasons.append(f"「{part.strip()}」缺少已核對的最大品質計算口徑")

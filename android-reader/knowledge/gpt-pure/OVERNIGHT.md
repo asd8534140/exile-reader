@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- 2026-11-27 第 19 時輪第 2 批。雙服可組合最大品質保護及盾牌面板格擋，保留未指定口徑及法術格擋。10 個新例，4 可預覽、6 保留；28 個回歸。見 `semantic-composite/TRADE-WARD-SHIELD-BLOCK.md`。沿用 `handoff.15`。
+
 - 2026-11-27 第 19 時輪第 1 批。雙服可組合武器面板暴擊率、總 DPS、物理／元素 DPS。8 個新例，2 可預覽、6 保留；19 個回歸。見 `semantic-composite/TRADE-WEAPON-CRIT-TOTAL.md`。沿用 `handoff.15`，未送出交易。
 
 - 2026-11-27 16:00 輪第 8 批。雙服本機預覽支援引導／非引導固定減魔耗工藝，有號條件與玩家說的減幅分別轉換，保留不明範圍候選。11 個新例，4 可預覽、7 保留，26 個相關回歸。見 `semantic-composite/TRADE-MANA-CRAFT.md`。資料仍為 `handoff.15`。
