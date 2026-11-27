@@ -61,6 +61,13 @@ jobs:
           b = "\tlocal ctrl =  IsKeyDown(\"CTRL\")\n"
           assert b in s, "OnKeyDown ctrl line not found"
           s = s.replace(b, b + "\tif AndroidTrace and (key == \"v\" or key == \"a\") then AndroidTrace(\"EditControl key \" .. key .. \" ctrl=\" .. tostring(ctrl) .. \" buflen=\" .. #self.buf) end\n", 1)
+          # user-typed text must never go through the display translation: mark every string drawn/measured by EditControl (byte 1)
+          shadow = r"""local _DS, _DSW, _DSC = DrawString, DrawStringWidth, DrawStringCursorIndex
+          local function DrawString(l, t, a, h, f, s) return _DS(l, t, a, h, f, "\1" .. s) end
+          local function DrawStringWidth(h, f, s) return _DSW(h, f, "\1" .. s) end
+          local function DrawStringCursorIndex(h, f, s, x, y) return _DSC(h, f, "\1" .. s, x, y) end
+          """
+          s = shadow + s
           open(p, "w", encoding="utf-8").write(s)
           PYEOF
           grep -n "AndroidTextInput" src/Classes/EditControl.lua
@@ -87,6 +94,27 @@ jobs:
               --title "PoB 資料包 v3（核心＋圖片；PoB 社群版 5606cc64，MIT；PobBench 專用）" \
               --notes "pob-core.zip：Lua／資料／文字（已內建進 APK）。pob-images.zip：所有圖片。不含永恆珠寶資料。"
           fi
+      - name: Language pack (GPT/Work zh-Hant-TW) and CJK font (Noto Sans TC subset, SIL OFL)
+        run: |
+          set -e
+          pip install -q fonttools
+          mkdir -p rusty/assets-bench/lang
+          cp app/android-reader/pob-bench/lang/zh-Hant-TW/ui.json app/android-reader/pob-bench/lang/zh-Hant-TW/calculations.json rusty/assets-bench/lang/
+          curl -fsSL -o NotoSansTC-Regular.otf https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/TC/NotoSansTC-Regular.otf
+          curl -fsSL -o rusty/assets-bench/lang/OFL.txt https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/LICENSE || true
+          python3 - <<'PYEOF'
+          from fontTools import subset, ttLib
+          text = open("app/android-reader/pob-bench/lang/zh-Hant-TW/glyphs.txt", encoding="utf-8").read().strip()
+          text += "".join(chr(c) for c in range(32, 127))
+          opts = subset.Options(); opts.layout_features = ["*"]; opts.name_IDs = ["*"]; opts.notdef_outline = True
+          f = subset.load_font("NotoSansTC-Regular.otf", opts)
+          sub = subset.Subsetter(opts); sub.populate(text=text); sub.subset(f)
+          subset.save_font(f, "rusty/assets-bench/lang/zh-font.otf", opts)
+          name = ttLib.TTFont("rusty/assets-bench/lang/zh-font.otf")["name"].getDebugName(1)
+          open("rusty/assets-bench/lang/zh-font.name", "w", encoding="utf-8").write(name)
+          print("CJK font family:", name)
+          PYEOF
+          ls -la rusty/assets-bench/lang
       - name: Patch the checked-out copy for Android (benchmark only)
         run: python3 app/android-reader/pob-bench/patch_rusty.py rusty
       - name: Cross-compile for arm64 Android (fails the job when it fails)
@@ -132,7 +160,7 @@ jobs:
           mkdir -p ../diagout && javac -source 8 -target 8 -cp "$PLAT/android.jar" -d ../diagout ../app/android-reader/pob-bench/diag/tw/poepocket/pobbench/Diag.java ../app/android-reader/pob-bench/diag/tw/poepocket/pobbench/PobActivity.java
           "$BT/d8" --release --min-api 28 --lib "$PLAT/android.jar" --output ../tree $(find ../diagout -name '*.class')
           ls -la ../tree/classes.dex
-          cp "$SO" ../tree/lib/arm64-v8a/librusty_pob.so && cp assets-bench/pob-core.zip ../tree/assets/pob-core.zip && cp assets-bench/pob-core.id ../tree/assets/pob-core.id && cp assets-bench/pob-images-min.zip ../tree/assets/pob-images-min.zip
+          cp "$SO" ../tree/lib/arm64-v8a/librusty_pob.so && cp assets-bench/pob-core.zip ../tree/assets/pob-core.zip && cp assets-bench/pob-core.id ../tree/assets/pob-core.id && mkdir -p ../tree/assets/lang && cp assets-bench/lang/* ../tree/assets/lang/ && cp assets-bench/pob-images-min.zip ../tree/assets/pob-images-min.zip
           (cd ../tree && zip -0 -r ../base.apk lib assets classes.dex)
           mkdir -p ../out
           if [ -n "$KEY_B64" ] && [ -n "$KEY_PASS" ]; then

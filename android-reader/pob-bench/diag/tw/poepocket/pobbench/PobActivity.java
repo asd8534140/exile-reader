@@ -95,6 +95,11 @@ public class PobActivity extends NativeActivity {
         return b;
     }
 
+    private boolean langIsZh() {
+        String t = read(f("lang.txt"));
+        return t == null || !t.trim().equals("en");
+    }
+
     private void sendEsc() { trace("Esc pressed"); write("key-cmd.txt", "esc"); }
 
     /** Finish this activity (back to the diagnostics home page) and end the :pob process: winit cannot start a second event loop in a living process. */
@@ -160,10 +165,20 @@ public class PobActivity extends NativeActivity {
     private void buildOverlay() {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
+        final Button lang = small(langIsZh() ? "EN" : "中");
         Button esc = small("Esc");
         Button quit = small("離開");
+        col.addView(lang);
         col.addView(esc);
         col.addView(quit);
+        lang.setOnClickListener(v -> {
+            boolean zh = langIsZh();
+            String next = zh ? "en" : "zh";
+            write("lang.txt", next);
+            write("lang-set.txt", next);
+            lang.setText(zh ? "中" : "EN");
+            trace("language button: " + next);
+        });
         esc.setOnClickListener(v -> sendEsc());
         quit.setOnClickListener(v -> new AlertDialog.Builder(this)
                 .setTitle("離開 PoB？")

@@ -9,7 +9,7 @@ s = open(p, encoding="utf-8").read()
 s = s.replace('winit = "0.30"', 'winit = { version = "0.30", features = ["android-native-activity"] }')
 s = s.replace('arboard = { version = "3.6.1", default-features = false }', '')
 s += '\n[target.\'cfg(not(target_os = "android"))\'.dependencies]\narboard = { version = "3.6.1", default-features = false }\n'
-s = s.replace("[dependencies]", '[dependencies]\nopenssl = { version = "0.10", features = ["vendored"] }\nzip = { version = "2", default-features = false, features = ["deflate"] }\nandroid_logger = "0.14"', 1)
+s = s.replace("[dependencies]", '[dependencies]\nopenssl = { version = "0.10", features = ["vendored"] }\nzip = { version = "2", default-features = false, features = ["deflate"] }\nandroid_logger = "0.14"\nserde_json = "1"', 1)
 s += '''
 [lib]
 name = "rusty_pob"
@@ -322,6 +322,51 @@ mod touch_input {
 }
 """
 open(a, "w", encoding="utf-8").write(at)
+# ---- display-layer translation (English -> zh-Hant-TW): hook the three text APIs, CJK fallback font, font loading
+fp = os.path.join(d, "src", "fonts.rs")
+ft = open(fp, encoding="utf-8").read()
+f1 = "impl FontData {\n"
+assert f1 in ft, "FontData impl anchor"
+ft = ft.replace(f1, f1 + "    pub fn from_owned(font_data: Vec<u8>) -> Self {\n        Self { data: std::borrow::Cow::Owned(font_data) }\n    }\n\n", 1)
+open(fp, "w", encoding="utf-8").write(ft)
+
+ap2 = os.path.join(d, "src", "app.rs")
+a2 = open(ap2, encoding="utf-8").read()
+g1 = "    definitions.generic_families.insert(\n        parley::GenericFamily::Monospace,"
+assert g1 in a2, "font definitions anchor"
+a2 = a2.replace(g1, """    #[cfg(target_os = "android")]
+    if let Ok(bytes) = std::fs::read("/data/data/tw.poepocket.pobbench/files/lang/zh-font.otf") {
+        definitions.font_data.insert("noto-sans-tc".to_owned(), Arc::new(FontData::from_owned(bytes)));
+    }
+
+""" + g1, 1)
+open(ap2, "w", encoding="utf-8").write(a2)
+
+tp = os.path.join(d, "src", "pob", "api", "text.rs")
+tt = open(tp, encoding="utf-8").read()
+t1 = "    let text = str_from_stack!(state, 6);\n"
+assert t1 in tt, "draw_string text anchor"
+tt = tt.replace(t1, t1 + "    let text_tr = crate::i18n::tr(text);\n    let text: &str = &text_tr;\n", 1)
+t2 = "    let text = str_from_stack!(state, 3);\n"
+assert t2 in tt, "get_string_width text anchor"
+tt = tt.replace(t2, t2 + "    let text_tr = crate::i18n::tr(text);\n    let text: &str = &text_tr;\n", 1)
+t3 = "    let font_type = font_type.parse::<PoBFontType>()?;\n\n    let (job, offset_map) ="
+assert t3 in tt, "cursor index anchor"
+tt = tt.replace(t3, "    let font_type = font_type.parse::<PoBFontType>()?;\n    let text = crate::i18n::tr(&text).into_owned();\n\n    let (job, offset_map) =", 1)
+t4 = "    };\n\n    // NOTE: This is just an approximation and was chosen based on how it looks."
+assert t4 in tt, "font family anchor"
+tt = tt.replace(t4, """    };
+    // CJK glyphs are not in the PoB fonts: fall back to the bundled Noto Sans TC subset
+    let font_family = match (font_family, crate::i18n::FAMILY.get()) {
+        (FontFamily::Single(name), Some(zh)) => FontFamily::List(Cow::Owned(vec![
+            name,
+            FontFamilyName::Named(Cow::Owned(zh.clone())),
+        ])),
+        (other, _) => other,
+    };
+
+    // NOTE: This is just an approximation and was chosen based on how it looks.""", 1)
+open(tp, "w", encoding="utf-8").write(tt)
 # renderer: textures that failed to load must not panic the whole app (fall back to the dummy texture)
 rp = os.path.join(d, "src", "renderer.rs")
 rt = open(rp, encoding="utf-8").read()
@@ -400,6 +445,126 @@ open(c, "w", encoding="utf-8").write(ct)
 m = os.path.join(d, "src", "main.rs")
 t = open(m, encoding="utf-8").read()
 t += r'''
+
+pub mod i18n {
+    //! Display-layer translation: PoB keeps working with English strings; only what is DRAWN/measured is replaced.
+    //! Strings that start with \u{1} (set by the patched EditControl for user-typed text) are never translated.
+    use std::borrow::Cow;
+    use std::collections::{HashMap, HashSet};
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::{Mutex, OnceLock};
+
+    pub static ENABLED: AtomicBool = AtomicBool::new(false);
+    pub static FAMILY: OnceLock<String> = OnceLock::new();
+    static DICT: OnceLock<HashMap<String, String>> = OnceLock::new();
+    static MISSING: Mutex<Option<HashSet<String>>> = Mutex::new(None);
+    static MISSING_DIRTY: AtomicBool = AtomicBool::new(false);
+
+    pub fn init(files: &std::path::Path) {
+        let lang = files.join("lang");
+        let mut map = HashMap::new();
+        if let Ok(rd) = std::fs::read_dir(&lang) {
+            for e in rd.flatten() {
+                let path = e.path();
+                if path.extension().and_then(|x| x.to_str()) != Some("json") {
+                    continue;
+                }
+                let Ok(text) = std::fs::read_to_string(&path) else { continue };
+                let Ok(v) = serde_json::from_str::<serde_json::Value>(&text) else { continue };
+                if let Some(obj) = v.get("exact").and_then(|x| x.as_object()) {
+                    for (k, val) in obj {
+                        if let Some(zh) = val.as_str() {
+                            map.insert(k.clone(), zh.to_string());
+                        }
+                    }
+                }
+            }
+        }
+        crate::pob_trace(&format!("language pack: {} entries", map.len()));
+        let _ = DICT.set(map);
+        if let Ok(name) = std::fs::read_to_string(lang.join("zh-font.name")) {
+            let name = name.trim().to_string();
+            if !name.is_empty() {
+                let _ = FAMILY.set(name);
+            }
+        }
+        let on = std::fs::read_to_string(files.join("lang.txt")).map(|t| t.trim() != "en").unwrap_or(true);
+        ENABLED.store(on, Ordering::SeqCst);
+    }
+
+    fn split_color_prefix(s: &str) -> usize {
+        let b = s.as_bytes();
+        let mut i = 0;
+        loop {
+            if i + 1 < b.len() && b[i] == b'^' {
+                if b[i + 1].is_ascii_digit() {
+                    i += 2;
+                    continue;
+                }
+                if (b[i + 1] == b'x' || b[i + 1] == b'X') && i + 8 <= b.len() && b[i + 2..i + 8].iter().all(|c| c.is_ascii_hexdigit()) {
+                    i += 8;
+                    continue;
+                }
+            }
+            break;
+        }
+        i
+    }
+
+    pub fn tr(s: &str) -> Cow<'_, str> {
+        if let Some(rest) = s.strip_prefix('\u{1}') {
+            return Cow::Borrowed(rest);
+        }
+        if !ENABLED.load(Ordering::Relaxed) {
+            return Cow::Borrowed(s);
+        }
+        let Some(dict) = DICT.get() else { return Cow::Borrowed(s) };
+        let split = split_color_prefix(s);
+        let (prefix, rest) = s.split_at(split);
+        if rest.is_empty() {
+            return Cow::Borrowed(s);
+        }
+        if let Some(zh) = dict.get(rest) {
+            return Cow::Owned(format!("{prefix}{zh}"));
+        }
+        if rest.len() < 200 && rest.bytes().filter(|c| c.is_ascii_alphabetic()).count() >= 3 {
+            let mut g = MISSING.lock().unwrap_or_else(|e| e.into_inner());
+            let set = g.get_or_insert_with(HashSet::new);
+            if set.len() < 4000 && set.insert(rest.to_string()) {
+                MISSING_DIRTY.store(true, Ordering::Relaxed);
+            }
+        }
+        Cow::Borrowed(s)
+    }
+
+    /// Writes the strings that were drawn in English but have no translation (for the language-pack authors).
+    pub fn flush_missing(files: &std::path::Path) {
+        if !MISSING_DIRTY.swap(false, Ordering::Relaxed) {
+            return;
+        }
+        let g = MISSING.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(set) = g.as_ref() {
+            let mut v: Vec<&String> = set.iter().collect();
+            v.sort();
+            let text = v.iter().map(|s| s.replace('\n', "\\n")).collect::<Vec<_>>().join("\n");
+            let _ = std::fs::write(files.join("untranslated.txt"), text);
+        }
+    }
+}
+
+#[cfg(target_os = "android")]
+fn unpack_lang(dir: &Path, app: &winit::platform::android::activity::AndroidApp) {
+    // small language assets (pack JSON, subset CJK font) are copied into <files>/lang on every start
+    let _ = std::fs::create_dir_all(dir.join("lang"));
+    for name in ["ui.json", "calculations.json", "zh-font.otf", "zh-font.name"] {
+        let Ok(cname) = std::ffi::CString::new(format!("lang/{name}")) else { continue };
+        if let Some(mut a) = app.asset_manager().open(&cname) {
+            if let Ok(mut o) = std::fs::File::create(dir.join("lang").join(name)) {
+                let _ = std::io::copy(&mut a, &mut o);
+            }
+        }
+    }
+}
 
 #[cfg(target_os = "android")]
 pub mod android_input {
@@ -544,9 +709,23 @@ pub mod android_input {
             let path = dir.join("paste-in.txt");
             let cmd = dir.join("paste-cmd.txt");
             let set = dir.join("input-set.txt");
+            let mut tick: u64 = 0;
             loop {
                 std::thread::sleep(std::time::Duration::from_millis(80));
                 check_stall();
+                tick += 1;
+                if tick % 60 == 0 {
+                    crate::i18n::flush_missing(&dir);
+                }
+                if let Ok(l) = std::fs::read_to_string(dir.join("lang-set.txt")) {
+                    let _ = std::fs::remove_file(dir.join("lang-set.txt"));
+                    let on = l.trim() != "en";
+                    crate::i18n::ENABLED.store(on, Ordering::SeqCst);
+                    crate::pob_trace(&format!("language switched: {}", if on { "zh-Hant-TW" } else { "English" }));
+                    if let Some(w) = WINDOW.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+                        w.request_redraw();
+                    }
+                }
                 let mut mode = 0u8;
                 if check_long_press() {
                     PENDING_INPUT.lock().unwrap_or_else(|e| e.into_inner()).take();
@@ -690,6 +869,9 @@ fn android_main(android_app: winit::platform::android::activity::AndroidApp) {
     let dir = android_app.internal_data_path().expect("internal data path");
     pob_trace(&format!("data dir {dir:?}"));
     android_input::start_watcher(dir.to_path_buf());
+    unpack_lang(&dir, &android_app);
+    i18n::init(&dir);
+    pob_trace(&format!("language: {}", if i18n::ENABLED.load(std::sync::atomic::Ordering::SeqCst) { "zh-Hant-TW" } else { "English" }));
     if let Err(e) = unpack_pob(&dir, &android_app) {
         log::error!("unpack failed: {e:?}");
         pob_trace(&format!("unpack failed: {e:?}"));

@@ -45,8 +45,9 @@ public class Diag extends Activity {
         Button start = btn("啟動 PoB");
         Button refresh = btn("重新整理");
         Button copy = btn("複製報告");
+        Button miss = btn("複製缺詞");
         Button dli = btn("圖片包");
-        bar.addView(start); bar.addView(dli); bar.addView(refresh); bar.addView(copy);
+        bar.addView(start); bar.addView(dli); bar.addView(miss); bar.addView(refresh); bar.addView(copy);
         root.addView(bar);
         LinearLayout sc = new LinearLayout(this);
         sc.setOrientation(LinearLayout.HORIZONTAL);
@@ -83,6 +84,12 @@ public class Diag extends Activity {
             }, 300);
         });
         refresh.setOnClickListener(v -> { out.setText(report()); showStatus(); });
+        miss.setOnClickListener(v -> {
+            String t = read(new File(getFilesDir(), "untranslated.txt"), 200000);
+            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            cm.setPrimaryClip(ClipData.newPlainText("untranslated", t));
+            Toast.makeText(this, "已複製缺詞清單（給 GPT／Work 補譯）", Toast.LENGTH_SHORT).show();
+        });
         copy.setOnClickListener(v -> {
             ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
             cm.setPrimaryClip(ClipData.newPlainText("pobbench", out.getText()));
