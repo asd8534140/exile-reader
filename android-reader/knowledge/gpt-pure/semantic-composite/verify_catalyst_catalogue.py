@@ -37,7 +37,7 @@ def verify(database):
                 outputs.append({k: result[k] for k in ("realm", "phrase", "trade_json", "reasons", "live_query")})
         for realm, phrase, reason in (
             ("tw", "紫晶戒指、毒性催化劑品質至少18%、加速催化劑品質至少12%", "兩種"),
-            ("tw", "紫晶戒指、左旋催化劑品質至少16%", "待確認"),
+            ("tw", "紫晶戒指、玷汙催化劑品質至少16%", "待確認"),
             ("en", "Spine Bow; abrasive catalyst quality at least 10%", "戒指、項鍊或腰帶"),
             ("en", "Onyx Amulet; fertile catalyst quality at least 25%", "1–20"),
             ("tw", "紫晶戒指、易變催化劑品質至少10%、易變催化劑品質8%以下", "正下限"),

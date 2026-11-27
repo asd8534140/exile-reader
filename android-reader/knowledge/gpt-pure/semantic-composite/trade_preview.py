@@ -30,6 +30,8 @@ REVIEWED = {
     "physical_chaos_catalyst_quality": "pseudo.pseudo_jewellery_physical_chaos_quality",
     "speed_catalyst_quality": "pseudo.pseudo_jewellery_speed_quality",
     "critical_catalyst_quality": "pseudo.pseudo_jewellery_critical_quality",
+    "prefix_catalyst_quality": "pseudo.pseudo_jewellery_prefix_quality",
+    "suffix_catalyst_quality": "pseudo.pseudo_jewellery_suffix_quality",
     "fire_resistance": "pseudo.pseudo_total_fire_resistance",
     "cold_resistance": "pseudo.pseudo_total_cold_resistance",
     "lightning_resistance": "pseudo.pseudo_total_lightning_resistance",
