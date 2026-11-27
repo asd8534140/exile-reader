@@ -30,7 +30,7 @@ import java.util.List;
 
 /** Launcher: shows what happened last time PoB (separate process ":pob") started, so a phone-only user can copy the report. */
 public class Diag extends Activity {
-    private static final String DATA_URL = "https://github.com/asd8534140/exile-reader/releases/download/pobdata-5606cc64-v2/pob.zip";
+    private static final String BASE = "https://github.com/asd8534140/exile-reader/releases/download/pobdata-5606cc64-v3/";
     private TextView out;
     private TextView status;
     private volatile boolean downloading;
@@ -45,8 +45,9 @@ public class Diag extends Activity {
         Button start = btn("啟動 PoB");
         Button refresh = btn("重新整理");
         Button copy = btn("複製報告");
-        Button dl = btn("下載資料");
-        bar.addView(start); bar.addView(dl); bar.addView(refresh); bar.addView(copy);
+        Button dl = btn("下載核心");
+        Button dli = btn("下載圖片");
+        bar.addView(start); bar.addView(dl); bar.addView(dli); bar.addView(refresh); bar.addView(copy);
         root.addView(bar);
         status = new TextView(this);
         status.setTextSize(13);
@@ -59,9 +60,10 @@ public class Diag extends Activity {
         sv.addView(out);
         root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
         setContentView(root);
-        dl.setOnClickListener(v -> download());
+        dl.setOnClickListener(v -> download("pob-core.zip"));
+        dli.setOnClickListener(v -> download("pob-images.zip"));
         start.setOnClickListener(v -> {
-            if (!dataReady()) { status.setText("請先按「下載資料」（只需一次，之後更新 APK 不用再下載）"); return; }
+            if (!dataReady()) { status.setText("請先按「下載核心」（約 25 MB，只需一次）"); return; }
             try { startActivity(new Intent(this, android.app.NativeActivity.class)); }
             catch (Throwable t) { out.setText("startActivity failed: " + t); }
         });
@@ -76,21 +78,21 @@ public class Diag extends Activity {
     }
 
     private File dir(String n) { return new File(getFilesDir(), n); }
-    private boolean dataReady() { return dir("src/lua/xml.lua").exists() || dir("pob-data.zip").exists(); }
+    private boolean dataReady() { return dir("src/lua/xml.lua").exists() || dir("pob-core.zip").exists(); }
     private void showStatus() {
         if (downloading) return;
-        status.setText(dataReady() ? "PoB 資料：已就緒" : "PoB 資料：尚未下載（按「下載資料」，約 450 MB，只需一次）");
+        status.setText((dataReady() ? "核心資料：已就緒" : "核心資料：尚未下載（按「下載核心」，小檔）") + (dir("pob-images.zip").exists() ? "；圖片包已下載待解壓" : ""));
     }
 
-    private void download() {
+    private void download(String name) {
         if (downloading) return;
-        if (dataReady()) { status.setText("PoB 資料已就緒，不需要再下載"); return; }
+        if (name.equals("pob-core.zip") && dataReady()) { status.setText("核心資料已就緒，不需要再下載"); return; }
         downloading = true;
         new Thread(() -> {
-            File part = dir("pob-data.zip.part"), fin = dir("pob-data.zip");
+            File part = dir(name + ".part"), fin = dir(name);
             try {
                 long have = part.exists() ? part.length() : 0;
-                HttpURLConnection c = (HttpURLConnection) new URL(DATA_URL).openConnection();
+                HttpURLConnection c = (HttpURLConnection) new URL(BASE + name).openConnection();
                 c.setConnectTimeout(20000); c.setReadTimeout(30000);
                 if (have > 0) c.setRequestProperty("Range", "bytes=" + have + "-");
                 int code = c.getResponseCode();

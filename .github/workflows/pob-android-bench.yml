@@ -39,7 +39,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          DATA_TAG=pobdata-5606cc64-v2
+          DATA_TAG=pobdata-5606cc64-v3
           echo "DATA_TAG=$DATA_TAG" >> "$GITHUB_ENV"
           if gh release view "$DATA_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "data release $DATA_TAG already exists"
@@ -54,12 +54,15 @@ jobs:
             cp manifest.xml help.txt changelog.txt LICENSE.md src/
             cp LICENSE.md src/LICENSE-PathOfBuilding.md
             test -f src/lua/xml.lua && test -f src/Launch.lua && test -f src/manifest.xml
-            zip -qr9 ../pob-data.zip src -x 'src/Data/TimelessJewelData/*'
-            cd ..; ls -la pob-data.zip; sha256sum pob-data.zip
-            cp pob-data.zip pob.zip
-            gh release create "$DATA_TAG" pob.zip --repo "$GITHUB_REPOSITORY" --prerelease \
-              --title "PoB 資料包（PoB 社群版 5606cc64，MIT；PobBench 專用）" \
-              --notes "PobBench 首次啟動時由診斷頁下載一次（約 450 MB）。內容為 PathOfBuilding 社群版 commit 5606cc64 的 src／runtime/lua 與授權檔，不含永恆珠寶資料。"
+            # core = code/data/text (small); images = every picture (large, optional download)
+            zip -qr9 ../pob-core.zip src -x 'src/Data/TimelessJewelData/*' -x '*.png' -x '*.PNG' -x '*.jpg' -x '*.jpeg' -x '*.dds' -x '*.webp' -x '*.tga' -x '*.bmp'
+            find src -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.dds' -o -iname '*.webp' -o -iname '*.tga' -o -iname '*.bmp' \) > ../img.lst
+            zip -q9 ../pob-images.zip -@ < ../img.lst
+            cd ..; ls -la pob-core.zip pob-images.zip; sha256sum pob-core.zip pob-images.zip
+            unzip -l pob-core.zip | grep -E "lua/xml.lua|src/Launch.lua|manifest.xml"
+            gh release create "$DATA_TAG" pob-core.zip pob-images.zip --repo "$GITHUB_REPOSITORY" --prerelease \
+              --title "PoB 資料包 v3（核心＋圖片；PoB 社群版 5606cc64，MIT；PobBench 專用）" \
+              --notes "pob-core.zip：Lua／資料／文字（小）。pob-images.zip：所有圖片（大，可稍後下載）。PobBench 診斷頁下載，只需一次。不含永恆珠寶資料。"
           fi
           mkdir -p rusty/assets-bench && : > rusty/assets-bench/.keep
       - name: Patch the checked-out copy for Android (benchmark only)

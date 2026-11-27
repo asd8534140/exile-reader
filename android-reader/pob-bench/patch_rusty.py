@@ -78,18 +78,8 @@ t = open(m, encoding="utf-8").read()
 t += r'''
 
 #[cfg(target_os = "android")]
-fn unpack_pob(dir: &Path, _app: &winit::platform::android::activity::AndroidApp) -> anyhow::Result<()> {
-    // The PoB tree (Lua + images, ~450 MB) is NOT inside the APK: the diagnostics page downloads it once into
-    // <files>/pob-data.zip. Unpack it here once (zip is deleted afterwards); APK updates keep the unpacked tree.
-    if dir.join("src").join("lua").join("xml.lua").exists() {
-        return Ok(());
-    }
-    let zp = dir.join("pob-data.zip");
-    if !zp.exists() {
-        anyhow::bail!("pob-data.zip missing: download the PoB data once from the diagnostics page");
-    }
-    let _ = std::fs::remove_dir_all(dir.join("src"));
-    let mut zip = zip::ZipArchive::new(std::io::BufReader::new(std::fs::File::open(&zp)?))?;
+fn extract_zip(zp: &Path, dir: &Path) -> anyhow::Result<()> {
+    let mut zip = zip::ZipArchive::new(std::io::BufReader::new(std::fs::File::open(zp)?))?;
     for i in 0..zip.len() {
         let mut f = zip.by_index(i)?;
         let Some(rel) = f.enclosed_name() else { continue };
@@ -104,8 +94,29 @@ fn unpack_pob(dir: &Path, _app: &winit::platform::android::activity::AndroidApp)
             std::io::copy(&mut f, &mut o)?;
         }
     }
-    anyhow::ensure!(dir.join("src").join("lua").join("xml.lua").exists(), "data zip is missing src/lua/xml.lua");
-    let _ = std::fs::remove_file(&zp);
+    Ok(())
+}
+
+#[cfg(target_os = "android")]
+fn unpack_pob(dir: &Path, _app: &winit::platform::android::activity::AndroidApp) -> anyhow::Result<()> {
+    // PoB data is NOT inside the APK: the diagnostics page downloads pob-core.zip (small) and optionally
+    // pob-images.zip (large) into <files>. Each zip is unpacked here once and then deleted.
+    let core = dir.join("pob-core.zip");
+    let ready = dir.join("src").join("lua").join("xml.lua").exists();
+    if !ready {
+        if !core.exists() {
+            anyhow::bail!("pob-core.zip missing: download the PoB core data from the diagnostics page");
+        }
+        let _ = std::fs::remove_dir_all(dir.join("src"));
+        extract_zip(&core, dir)?;
+        anyhow::ensure!(dir.join("src").join("lua").join("xml.lua").exists(), "core zip is missing src/lua/xml.lua");
+        let _ = std::fs::remove_file(&core);
+    }
+    let img = dir.join("pob-images.zip");
+    if img.exists() {
+        extract_zip(&img, dir)?;
+        let _ = std::fs::remove_file(&img);
+    }
     Ok(())
 }
 
