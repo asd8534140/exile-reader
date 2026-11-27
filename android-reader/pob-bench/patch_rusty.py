@@ -718,27 +718,49 @@ pub mod i18n {
         n.strip_prefix("Foulborn ").and_then(|r| dict.get(r)).map(|z| format!("Foulborn {z}"))
     }
 
+    /// Splits trailing decorations PoB appends to a name: " (Disabled)", " (Active)", socket colours " R-G-B" ...
+    fn split_tail(seg: &str) -> (&str, &str) {
+        let mut end = seg.len();
+        for _ in 0..3 {
+            let cur = &seg[..end];
+            let cut = if cur.ends_with(')') {
+                cur.rfind(" (")
+            } else {
+                match cur.rfind(' ') {
+                    Some(i) if !cur[i + 1..].is_empty() && cur[i + 1..].chars().all(|c| "RGBWA-".contains(c)) => Some(i),
+                    _ => None,
+                }
+            };
+            match cut {
+                Some(i) if i > 0 => end = i,
+                _ => break,
+            }
+        }
+        (&seg[..end], &seg[end..])
+    }
+
+    /// "<name>, <name>, <name> R-B (Disabled)" style lines (item lists, socket groups, build summaries): translate every segment on its own.
     fn compose(dict: &HashMap<String, String>, rest: &str) -> Option<String> {
-        if rest.len() > 160 {
+        if rest.len() > 240 {
             return None;
         }
-        let mut from = 0;
-        while let Some(p) = rest[from..].find(", ") {
-            let i = from + p;
-            let (l, r) = (&rest[..i], &rest[i + 2..]);
-            let (a, b) = (name_zh(dict, l), name_zh(dict, r));
-            if a.is_some() || b.is_some() {
-                if a.is_none() {
-                    note_missing(l);
-                }
-                if b.is_none() {
-                    note_missing(r);
-                }
-                return Some(format!("{}，{}", a.unwrap_or_else(|| l.to_string()), b.unwrap_or_else(|| r.to_string())));
+        let mut any = false;
+        let mut out: Vec<String> = Vec::new();
+        for seg in rest.split(", ") {
+            let (name, tail) = split_tail(seg);
+            let tail = tail.replace(" (Disabled)", "（停用）").replace(" (Active)", "（主要）");
+            if let Some(z) = name_zh(dict, name) {
+                any = true;
+                out.push(format!("{z}{tail}"));
+            } else if let Some(z) = name_zh(dict, seg) {
+                any = true;
+                out.push(z);
+            } else {
+                note_missing(name);
+                out.push(seg.to_string());
             }
-            from = i + 2;
         }
-        None
+        if any { Some(out.join("，")) } else { None }
     }
 
     /// Writes the strings that were drawn in English but have no translation (for the language-pack authors).
