@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- 2026-11-27 第 19 時輪第 5 批。核對六種召喚物顯性效果並和玩家屬性分別組合。8 個新例，4 可預覽、4 保留；16 個回歸。見 `semantic-composite/TRADE-EXPLICIT-MINIONS.md`。沿用 `handoff.15`。
+
 - 2026-11-27 第 19 時輪第 4 批。複合查詢可用全／半形逗號，保護正式傳奇名、千分位、多行詞綴與排除／選項語意。7 個新例，4 可預覽、3 保留，31 個回歸。見 `semantic-composite/TRADE-COMMAS.md`。沿用 `handoff.15`。
 
 - 2026-11-27 第 19 時輪第 3 批。雙服可組合顯性通用、物理、冰冷、火焰、混沌持續傷害加成。9 個新例，3 可預覽、6 保留；29 個回歸。見 `semantic-composite/TRADE-EXPLICIT-DOT.md`。資料沿用 `handoff.15`。

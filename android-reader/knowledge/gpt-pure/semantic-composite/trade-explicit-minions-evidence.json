@@ -1,0 +1,815 @@
+{
+  "catalog": "handoff.15",
+  "parent": "c43219702f745001bc2c8c9c821024138770f0de",
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "骸骨之戒、顯性詞綴：召喚物傷害至少21%、顯性詞綴：召喚物最大生命18%以上、生命72以上",
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 21,
+          "official_ids": [
+            "explicit.stat_1589917703"
+          ],
+          "official_template": "增加 #% 召喚物所造成的傷害",
+          "choices": [],
+          "term": "顯性詞綴：召喚物傷害至少21%",
+          "source": "explicit"
+        },
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 18,
+          "official_ids": [
+            "explicit.stat_770672621"
+          ],
+          "official_template": "召喚物增加 #% 最大生命",
+          "choices": [],
+          "term": "顯性詞綴：召喚物最大生命18%以上",
+          "source": "explicit"
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "骸骨之戒",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_1589917703",
+                  "value": {
+                    "min": 21
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "explicit.stat_770672621",
+                  "value": {
+                    "min": 18
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 72
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "generation_evidence": [
+        {
+          "trade_stat_id": "explicit.stat_1589917703",
+          "natural_stat_id": "explicit.stat_1589917703",
+          "base_en": "Bone Ring",
+          "reviewed_natural_candidates": 5,
+          "overlapping_candidates": [
+            {
+              "tier": 1,
+              "item_level": 81,
+              "roll_min": 37,
+              "roll_max": 42,
+              "side": "prefix",
+              "source": "ModExplicit",
+              "mod_id": "MinionDamagePercent5",
+              "affix_group": "MinionDamage",
+              "unmodified_base_spawn": {
+                "matched_tag": "ring_can_roll_minion_modifiers",
+                "raw_weight": 600
+              },
+              "raw_tag_weights": [
+                [
+                  "ring_can_roll_minion_modifiers",
+                  600
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            },
+            {
+              "tier": 2,
+              "item_level": 60,
+              "roll_min": 31,
+              "roll_max": 36,
+              "side": "prefix",
+              "source": "ModExplicit",
+              "mod_id": "MinionDamagePercent4",
+              "affix_group": "MinionDamage",
+              "unmodified_base_spawn": {
+                "matched_tag": "ring_can_roll_minion_modifiers",
+                "raw_weight": 600
+              },
+              "raw_tag_weights": [
+                [
+                  "ring_can_roll_minion_modifiers",
+                  600
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            },
+            {
+              "tier": 3,
+              "item_level": 30,
+              "roll_min": 21,
+              "roll_max": 30,
+              "side": "prefix",
+              "source": "ModExplicit",
+              "mod_id": "MinionDamagePercent3",
+              "affix_group": "MinionDamage",
+              "unmodified_base_spawn": {
+                "matched_tag": "ring_can_roll_minion_modifiers",
+                "raw_weight": 600
+              },
+              "raw_tag_weights": [
+                [
+                  "ring_can_roll_minion_modifiers",
+                  600
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            }
+          ],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only"
+        },
+        {
+          "trade_stat_id": "explicit.stat_770672621",
+          "natural_stat_id": "explicit.stat_770672621",
+          "base_en": "Bone Ring",
+          "reviewed_natural_candidates": 4,
+          "overlapping_candidates": [
+            {
+              "tier": 1,
+              "item_level": 58,
+              "roll_min": 28,
+              "roll_max": 32,
+              "side": "suffix",
+              "source": "ModExplicit",
+              "mod_id": "MinionLifeWeapon4__",
+              "affix_group": "MinionLife",
+              "unmodified_base_spawn": {
+                "matched_tag": "ring_can_roll_minion_modifiers",
+                "raw_weight": 2000
+              },
+              "raw_tag_weights": [
+                [
+                  "two_hand_weapon",
+                  0
+                ],
+                [
+                  "focus_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "ring_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            },
+            {
+              "tier": 2,
+              "item_level": 42,
+              "roll_min": 23,
+              "roll_max": 27,
+              "side": "suffix",
+              "source": "ModExplicit",
+              "mod_id": "MinionLifeWeapon3",
+              "affix_group": "MinionLife",
+              "unmodified_base_spawn": {
+                "matched_tag": "ring_can_roll_minion_modifiers",
+                "raw_weight": 2000
+              },
+              "raw_tag_weights": [
+                [
+                  "two_hand_weapon",
+                  0
+                ],
+                [
+                  "focus_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "ring_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            },
+            {
+              "tier": 3,
+              "item_level": 26,
+              "roll_min": 18,
+              "roll_max": 22,
+              "side": "suffix",
+              "source": "ModExplicit",
+              "mod_id": "MinionLifeWeapon2",
+              "affix_group": "MinionLife",
+              "unmodified_base_spawn": {
+                "matched_tag": "ring_can_roll_minion_modifiers",
+                "raw_weight": 2000
+              },
+              "raw_tag_weights": [
+                [
+                  "two_hand_weapon",
+                  0
+                ],
+                [
+                  "focus_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "ring_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            }
+          ],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only"
+        }
+      ],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Bone Ring, explicit affix minion attack and cast speed at least 10%, explicit affix minion all elemental resistances 16% or more, life at least 56",
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 10,
+          "official_ids": [
+            "explicit.stat_3091578504"
+          ],
+          "official_template": "Minions have #% increased Attack and Cast Speed",
+          "choices": [],
+          "term": "explicit affix minion attack and cast speed at least 10%",
+          "source": "explicit"
+        },
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 16,
+          "official_ids": [
+            "explicit.stat_1423639565"
+          ],
+          "official_template": "Minions have +#% to all Elemental Resistances",
+          "choices": [],
+          "term": "explicit affix minion all elemental resistances 16% or more",
+          "source": "explicit"
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "Bone Ring",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_1423639565",
+                  "value": {
+                    "min": 16
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "explicit.stat_3091578504",
+                  "value": {
+                    "min": 10
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 56
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "generation_evidence": [
+        {
+          "trade_stat_id": "explicit.stat_1423639565",
+          "natural_stat_id": "explicit.stat_1423639565",
+          "base_en": "Bone Ring",
+          "reviewed_natural_candidates": 5,
+          "overlapping_candidates": [
+            {
+              "tier": 1,
+              "item_level": 61,
+              "roll_min": 27,
+              "roll_max": 30,
+              "side": "suffix",
+              "source": "ModExplicit",
+              "mod_id": "MinionResistancesWeapon5",
+              "affix_group": "MinionElementalResistance",
+              "unmodified_base_spawn": {
+                "matched_tag": "ring_can_roll_minion_modifiers",
+                "raw_weight": 2000
+              },
+              "raw_tag_weights": [
+                [
+                  "focus_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "ring_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            },
+            {
+              "tier": 2,
+              "item_level": 50,
+              "roll_min": 24,
+              "roll_max": 26,
+              "side": "suffix",
+              "source": "ModExplicit",
+              "mod_id": "MinionResistancesWeapon4",
+              "affix_group": "MinionElementalResistance",
+              "unmodified_base_spawn": {
+                "matched_tag": "ring_can_roll_minion_modifiers",
+                "raw_weight": 2000
+              },
+              "raw_tag_weights": [
+                [
+                  "focus_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "ring_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            },
+            {
+              "tier": 3,
+              "item_level": 37,
+              "roll_min": 21,
+              "roll_max": 23,
+              "side": "suffix",
+              "source": "ModExplicit",
+              "mod_id": "MinionResistancesWeapon3",
+              "affix_group": "MinionElementalResistance",
+              "unmodified_base_spawn": {
+                "matched_tag": "ring_can_roll_minion_modifiers",
+                "raw_weight": 2000
+              },
+              "raw_tag_weights": [
+                [
+                  "focus_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "ring_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            },
+            {
+              "tier": 4,
+              "item_level": 24,
+              "roll_min": 16,
+              "roll_max": 20,
+              "side": "suffix",
+              "source": "ModExplicit",
+              "mod_id": "MinionResistancesWeapon2",
+              "affix_group": "MinionElementalResistance",
+              "unmodified_base_spawn": {
+                "matched_tag": "ring_can_roll_minion_modifiers",
+                "raw_weight": 2000
+              },
+              "raw_tag_weights": [
+                [
+                  "focus_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "ring_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            }
+          ],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only"
+        },
+        {
+          "trade_stat_id": "explicit.stat_3091578504",
+          "natural_stat_id": "explicit.stat_3091578504",
+          "base_en": "Bone Ring",
+          "reviewed_natural_candidates": 4,
+          "overlapping_candidates": [
+            {
+              "tier": 1,
+              "item_level": 40,
+              "roll_min": 14,
+              "roll_max": 16,
+              "side": "suffix",
+              "source": "ModExplicit",
+              "mod_id": "MinionAttackAndCastSpeed4",
+              "affix_group": "MinionAttackSpeedAndCastSpeed",
+              "unmodified_base_spawn": {
+                "matched_tag": "ring_can_roll_minion_modifiers",
+                "raw_weight": 2000
+              },
+              "raw_tag_weights": [
+                [
+                  "two_hand_weapon",
+                  0
+                ],
+                [
+                  "weapon_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "ring_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            },
+            {
+              "tier": 2,
+              "item_level": 30,
+              "roll_min": 11,
+              "roll_max": 13,
+              "side": "suffix",
+              "source": "ModExplicit",
+              "mod_id": "MinionAttackAndCastSpeed3_",
+              "affix_group": "MinionAttackSpeedAndCastSpeed",
+              "unmodified_base_spawn": {
+                "matched_tag": "ring_can_roll_minion_modifiers",
+                "raw_weight": 2000
+              },
+              "raw_tag_weights": [
+                [
+                  "two_hand_weapon",
+                  0
+                ],
+                [
+                  "weapon_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "ring_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            },
+            {
+              "tier": 3,
+              "item_level": 15,
+              "roll_min": 8,
+              "roll_max": 10,
+              "side": "suffix",
+              "source": "ModExplicit",
+              "mod_id": "MinionAttackAndCastSpeed2",
+              "affix_group": "MinionAttackSpeedAndCastSpeed",
+              "unmodified_base_spawn": {
+                "matched_tag": "ring_can_roll_minion_modifiers",
+                "raw_weight": 2000
+              },
+              "raw_tag_weights": [
+                [
+                  "two_hand_weapon",
+                  0
+                ],
+                [
+                  "weapon_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "ring_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            }
+          ],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only"
+        }
+      ],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "骸骨之戒、顯性詞綴：召喚物攻擊速度至少9%、顯性詞綴：召喚物施放速度至少11%",
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 9,
+          "official_ids": [
+            "explicit.stat_3375935924"
+          ],
+          "official_template": "召喚物增加 #% 攻擊速度",
+          "choices": [],
+          "term": "顯性詞綴：召喚物攻擊速度至少9%",
+          "source": "explicit"
+        },
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 11,
+          "official_ids": [
+            "explicit.stat_4000101551"
+          ],
+          "official_template": "召喚物增加 #% 施放速度",
+          "choices": [],
+          "term": "顯性詞綴：召喚物施放速度至少11%",
+          "source": "explicit"
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "骸骨之戒",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_3375935924",
+                  "value": {
+                    "min": 9
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "explicit.stat_4000101551",
+                  "value": {
+                    "min": 11
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "generation_evidence": [
+        {
+          "trade_stat_id": "explicit.stat_3375935924",
+          "natural_stat_id": "explicit.stat_3375935924",
+          "base_en": "Bone Ring",
+          "reviewed_natural_candidates": 0,
+          "overlapping_candidates": [],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only"
+        },
+        {
+          "trade_stat_id": "explicit.stat_4000101551",
+          "natural_stat_id": "explicit.stat_4000101551",
+          "base_en": "Bone Ring",
+          "reviewed_natural_candidates": 0,
+          "overlapping_candidates": [],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only"
+        }
+      ],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "骸骨之戒、顯性詞綴：召喚物速度至少15%",
+      "sourced_stats": [],
+      "trade_json": null,
+      "generation_evidence": [],
+      "reasons": [
+        "「顯性詞綴：召喚物速度至少15%」的完整詞綴模板待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "骸骨之戒、顯性詞綴：召喚物最大生命最多18%",
+      "sourced_stats": [],
+      "trade_json": null,
+      "generation_evidence": [],
+      "reasons": [
+        "「顯性詞綴：召喚物最大生命最多18%」僅設上限時是否排除缺少該詞綴的物品待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Bone Ring, explicit affix Minions have 18% increased maximum Life, life at least 70",
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "term": "explicit affix Minions have 18% increased maximum Life",
+          "operator": "exact",
+          "unit": "percent",
+          "domain": "official_numeric",
+          "official_ids": [
+            "explicit.stat_770672621"
+          ],
+          "choices": [],
+          "value": 18,
+          "official_template": "minions have #% increased maximum life",
+          "source": "explicit"
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "Bone Ring",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_770672621",
+                  "value": {
+                    "min": 18,
+                    "max": 18
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 70
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "generation_evidence": [
+        {
+          "trade_stat_id": "explicit.stat_770672621",
+          "natural_stat_id": "explicit.stat_770672621",
+          "base_en": "Bone Ring",
+          "reviewed_natural_candidates": 4,
+          "overlapping_candidates": [
+            {
+              "tier": 3,
+              "item_level": 26,
+              "roll_min": 18,
+              "roll_max": 22,
+              "side": "suffix",
+              "source": "ModExplicit",
+              "mod_id": "MinionLifeWeapon2",
+              "affix_group": "MinionLife",
+              "unmodified_base_spawn": {
+                "matched_tag": "ring_can_roll_minion_modifiers",
+                "raw_weight": 2000
+              },
+              "raw_tag_weights": [
+                [
+                  "two_hand_weapon",
+                  0
+                ],
+                [
+                  "focus_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "ring_can_roll_minion_modifiers",
+                  2000
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            }
+          ],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only"
+        }
+      ],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "骸骨之戒、工藝詞綴：召喚物增加 12% 最大生命",
+      "sourced_stats": [],
+      "trade_json": null,
+      "generation_evidence": [],
+      "reasons": [
+        "「工藝詞綴：召喚物增加 12% 最大生命」缺少經核對的單一來源 ID",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "骸骨之戒、顯性詞綴：召喚物全部元素抗性至少9",
+      "sourced_stats": [],
+      "trade_json": null,
+      "generation_evidence": [],
+      "reasons": [
+        "「顯性詞綴：召喚物全部元素抗性至少9」的完整詞綴模板待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    }
+  ]
+}

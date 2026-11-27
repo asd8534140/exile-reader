@@ -14,23 +14,27 @@ SOURCE_CODES = {
     "顯性詞綴": "explicit", "explicit affix": "explicit",
 }
 REVIEWED_FRACTURED_CRAFTED = frozenset(("stat_3299347043", "stat_1509134228", "stat_681332047"))
-DOT_SUFFIXES = frozenset({
-    "stat_1314617696", "stat_1950806024", "stat_3382807662", "stat_3988349707", "stat_4055307827",
-})
-REVIEWED_BY_SOURCE = {
-    "fractured": REVIEWED_FRACTURED_CRAFTED,
-    "crafted": REVIEWED_FRACTURED_CRAFTED,
-    "explicit": DOT_SUFFIXES | {"stat_1379411836"},
-}
-DOT_LOOKUP = {
+EXPLICIT_PERCENT_LOOKUP = {
     "物理持續傷害加成": "stat_1314617696", "physical dot multiplier": "stat_1314617696",
     "冰冷持續傷害加成": "stat_1950806024", "cold dot multiplier": "stat_1950806024",
     "火焰持續傷害加成": "stat_3382807662", "fire dot multiplier": "stat_3382807662",
     "通用持續傷害加成": "stat_3988349707", "generic dot multiplier": "stat_3988349707",
     "混沌持續傷害加成": "stat_4055307827", "chaos dot multiplier": "stat_4055307827",
+    "召喚物傷害": "stat_1589917703", "minion damage": "stat_1589917703",
+    "召喚物最大生命": "stat_770672621", "minion maximum life": "stat_770672621",
+    "召喚物攻擊速度": "stat_3375935924", "minion attack speed": "stat_3375935924",
+    "召喚物施放速度": "stat_4000101551", "minion cast speed": "stat_4000101551",
+    "召喚物攻擊和施放速度": "stat_3091578504", "minion attack and cast speed": "stat_3091578504",
+    "召喚物全部元素抗性": "stat_1423639565", "minion all elemental resistances": "stat_1423639565",
 }
-DOT_ALIAS = re.compile(
-    rf"(?P<label>{'|'.join(map(re.escape, DOT_LOOKUP))})\s*(?P<leading>至少|至多|最多|at least|at most)?"
+EXPLICIT_PERCENT_SUFFIXES = frozenset(EXPLICIT_PERCENT_LOOKUP.values())
+REVIEWED_BY_SOURCE = {
+    "fractured": REVIEWED_FRACTURED_CRAFTED,
+    "crafted": REVIEWED_FRACTURED_CRAFTED,
+    "explicit": EXPLICIT_PERCENT_SUFFIXES | {"stat_1379411836"},
+}
+EXPLICIT_PERCENT_ALIAS = re.compile(
+    rf"(?P<label>{'|'.join(map(re.escape, EXPLICIT_PERCENT_LOOKUP))})\s*(?P<leading>至少|至多|最多|at least|at most)?"
     r"\s*\+?(?P<value>[1-9][0-9]{0,3})\s*%\s*(?P<trailing>以上|以下|or more|or less)?"
 )
 PARTIAL_LOCK = re.compile(
@@ -158,19 +162,19 @@ def mana_craft_condition(wording, original, matcher):
     return candidates[0] if len(candidates) == 1 else None
 
 
-def explicit_dot_alias(wording, matcher):
-    found = DOT_ALIAS.fullmatch(wording)
+def explicit_percent_alias(wording, matcher):
+    found = EXPLICIT_PERCENT_ALIAS.fullmatch(wording)
     if not found:
         return None
     ops = {"max" if mark == "至多" else affixes.OPERATORS[mark]
            for mark in (found["leading"], found["trailing"]) if mark}
     if len(ops) > 1:
         return None
-    stat_id = "explicit." + DOT_LOOKUP[found["label"]]
+    stat_id = "explicit." + EXPLICIT_PERCENT_LOOKUP[found["label"]]
     official = matcher.db.execute(
         "SELECT text FROM stats WHERE realm=? AND id=?", (matcher.realm, stat_id)
     ).fetchone()
-    if not official or official[0].count("+#%") != 1:
+    if not official or official[0].count("#%") != 1:
         return None
     return {
         "concept": "official_wording", "domain": "official_numeric", "unit": "percent",
@@ -199,7 +203,7 @@ def parse_sourced_stats(phrase, matcher):
         source = SOURCE_CODES[match["source"]]
         condition = matcher.numeric_official_condition(match["wording"])
         if not condition and source == "explicit":
-            condition = explicit_dot_alias(match["wording"], matcher)
+            condition = explicit_percent_alias(match["wording"], matcher)
         if not condition or condition["domain"] != "official_numeric":
             reasons.append(f"「{part.strip()}」的完整詞綴模板待核對")
             continue
@@ -211,7 +215,7 @@ def parse_sourced_stats(phrase, matcher):
             if type(condition["value"]) is not int or condition["value"] <= 0:
                 reasons.append(f"「{part.strip()}」的顯性詞綴數值須為正整數")
                 continue
-            if ids[0].partition(".")[2] in DOT_SUFFIXES and condition["operator"] == "max":
+            if ids[0].partition(".")[2] in EXPLICIT_PERCENT_SUFFIXES and condition["operator"] == "max":
                 reasons.append(f"「{part.strip()}」僅設上限時是否排除缺少該詞綴的物品待核對")
                 continue
         sourced.append(condition | {
