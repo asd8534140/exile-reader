@@ -81,7 +81,7 @@ final class PetQuickMenu {
         for (int i=0;i<ITEMS.length;i++) {
             double ang=Math.toRadians(arc[i]);
             float x=(px+(float)(ring*Math.cos(ang)))/d, y=(py+(float)(ring*Math.sin(ang)))/d;
-            items.append("<a class=\"b").append("buy".equals(ITEMS[i][0])?" hot":"").append("\" href=\"/").append(ITEMS[i][0]).append("\" style=\"left:").append(Math.round(x))
+            items.append("<a class=\"b\" href=\"/").append(ITEMS[i][0]).append("\" style=\"left:").append(Math.round(x))
                 .append("px;top:").append(Math.round(y)).append("px;--i:").append(i).append("\"><i>").append(ITEMS[i][1])
                 .append("</i><b>").append(ITEMS[i][2]).append("</b></a>\n");
         }
