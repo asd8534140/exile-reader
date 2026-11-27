@@ -13,7 +13,7 @@ from trade_foulborn_variants import parse_foulborn_aliases, resolve_foulborn_var
 from trade_identity import parse_trade_identity, supports_item_option, unique_build_context
 from trade_influence import parse_influence_candidates
 from trade_item_bounds import ITEM_QUALITY, SOCKET_COUNT, UNIDENTIFIED_TIER, parse_item_bounds, segment_equipment_bounds
-from trade_stat_sources import LOCAL_WEAPON_CRIT, MANA_CRAFT_STATS, parse_sourced_stats
+from trade_stat_sources import LOCAL_ENERGY_SHIELD, LOCAL_WEAPON_CRIT, MANA_CRAFT_STATS, parse_sourced_stats
 
 # Only these single-field semantics were reviewed for this preview.
 REVIEWED = {
@@ -203,9 +203,10 @@ def preview(matcher, phrase):
     catalyst_types = {c["concept"] for c in parsed["conditions"] if c["domain"] == "jewellery_catalyst_quality"}
     if len(catalyst_types) > 1:
         reasons.append("同一件飾品的兩種催化品質類型互相衝突")
-    has_local_weapon_crit = any(LOCAL_WEAPON_CRIT in c["official_ids"] for c in sourced_stats)
+    local_sources = {stat_id for c in sourced_stats for stat_id in c["official_ids"]}
     item_category = equipment_category(db, realm, query) if (
-        item_bounds or has_open_slots or catalyst_types or has_local_weapon_crit
+        item_bounds or has_open_slots or catalyst_types
+        or local_sources.intersection({LOCAL_WEAPON_CRIT, LOCAL_ENERGY_SHIELD})
     ) else None
     for option in item_bounds:
         scope = {
@@ -271,6 +272,9 @@ def preview(matcher, phrase):
         bounds = scalar_bounds(condition)
         if LOCAL_WEAPON_CRIT in ids and item_category != "weapon":
             reasons.append(f"「{term}」需要已核對的武器基底或類別")
+            continue
+        if LOCAL_ENERGY_SHIELD in ids and item_category != "armour":
+            reasons.append(f"「{term}」需要已核對的防具基底或類別")
             continue
         if condition["concept"] == "mana_cost_bench" and (names or not equipment_scope_verified(
             db, realm, parsed["base"], categories, {"accessory.ring", "accessory.amulet"}, {"ring", "amulet"}

@@ -15,6 +15,7 @@ SOURCE_CODES = {
 }
 REVIEWED_FRACTURED_CRAFTED = frozenset(("stat_3299347043", "stat_1509134228", "stat_681332047"))
 LOCAL_WEAPON_CRIT = "explicit.stat_2375316951"
+LOCAL_ENERGY_SHIELD = "explicit.stat_4015621042"
 EXPLICIT_PERCENT_LOOKUP = {
     "物理持續傷害加成": "stat_1314617696", "physical dot multiplier": "stat_1314617696",
     "冰冷持續傷害加成": "stat_1950806024", "cold dot multiplier": "stat_1950806024",
@@ -31,12 +32,16 @@ EXPLICIT_PERCENT_LOOKUP = {
     "全域暴擊率": "stat_587431675", "global critical strike chance": "stat_587431675",
     "法術暴擊率": "stat_737908626", "spell critical strike chance": "stat_737908626",
     "全域暴擊加成": "stat_3556824919", "global critical strike multiplier": "stat_3556824919",
+    "增加最大生命": "stat_983749596", "increased maximum life": "stat_983749596",
+    "增加最大魔力": "stat_2748665614", "increased maximum mana": "stat_2748665614",
+    "全域最大能量護盾": "stat_2482852589", "global maximum energy shield": "stat_2482852589",
+    "區域能量護盾": "stat_4015621042", "local energy shield": "stat_4015621042",
 }
 EXPLICIT_PERCENT_SUFFIXES = frozenset(EXPLICIT_PERCENT_LOOKUP.values())
 REVIEWED_BY_SOURCE = {
     "fractured": REVIEWED_FRACTURED_CRAFTED,
     "crafted": REVIEWED_FRACTURED_CRAFTED,
-    "explicit": EXPLICIT_PERCENT_SUFFIXES | {"stat_1379411836"},
+    "explicit": EXPLICIT_PERCENT_SUFFIXES | {"stat_1379411836", "stat_1050105434"},
 }
 EXPLICIT_PERCENT_ALIAS = re.compile(
     rf"(?P<label>{'|'.join(map(re.escape, EXPLICIT_PERCENT_LOOKUP))})\s*(?P<leading>至少|至多|最多|at least|at most)?"
