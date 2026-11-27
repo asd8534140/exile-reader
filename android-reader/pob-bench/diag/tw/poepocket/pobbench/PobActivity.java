@@ -14,10 +14,14 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
+import android.app.AlertDialog;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.Toast;
+import android.graphics.drawable.ColorDrawable;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -32,6 +36,7 @@ import java.nio.charset.StandardCharsets;
 public class PobActivity extends NativeActivity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private ClipboardManager cm;
+    private PopupWindow popup;
 
     @Override protected void onCreate(Bundle b) {
         WindowManager.LayoutParams lp = getWindow().getAttributes();
@@ -39,7 +44,7 @@ public class PobActivity extends NativeActivity {
         getWindow().setAttributes(lp);
         super.onCreate(b);
         cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-        addOverlay();
+        buildOverlay();
         pollClipOut();
     }
 
@@ -83,17 +88,34 @@ public class PobActivity extends NativeActivity {
         return b;
     }
 
-    private void addOverlay() {
+    /** A normal dialog window has its own focus and input method, so typing (incl. IME composing) works; the text is sent to PoB as characters. */
+    private void showInputDialog() {
+        final EditText e = new EditText(this);
+        e.setMinLines(2);
+        e.setHint("在這裡打字，按「送出」會送進 PoB 目前選取的輸入框");
+        AlertDialog d = new AlertDialog.Builder(this)
+                .setTitle("輸入文字")
+                .setView(e)
+                .setPositiveButton("送出", (dlg, w) -> {
+                    String t = e.getText().toString();
+                    if (!t.isEmpty()) write("paste-in.txt", t);
+                })
+                .setNegativeButton("取消", null)
+                .create();
+        d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        d.show();
+    }
+
+    private LinearLayout overlayView;
+
+    private void buildOverlay() {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        Button kb = small("鍵盤");
+        Button kb = small("輸入");
         Button paste = small("貼上");
         col.addView(kb);
         col.addView(paste);
-        kb.setOnClickListener(v -> {
-            InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-            if (imm != null) imm.toggleSoftInput(InputMethodManager.SHOW_FORCED, 0);
-        });
+        kb.setOnClickListener(v -> showInputDialog());
         paste.setOnClickListener(v -> {
             String t = clipboardText();
             if (t == null || t.isEmpty()) { Toast.makeText(this, "剪貼簿是空的", Toast.LENGTH_SHORT).show(); return; }
@@ -101,10 +123,24 @@ public class PobActivity extends NativeActivity {
             write("paste-in.txt", t);
             Toast.makeText(this, "已貼上 " + t.length() + " 字", Toast.LENGTH_SHORT).show();
         });
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.END | Gravity.BOTTOM);
-        lp.setMargins(0, 0, 12, 80);
-        addContentView(col, lp);
+        overlayView = col;
+    }
+
+    /** NativeActivity hands its window surface to native code, so ordinary Views are never drawn; a PopupWindow has its own window. */
+    private void showOverlay() {
+        if (overlayView == null || (popup != null && popup.isShowing())) return;
+        try {
+            popup = new PopupWindow(overlayView, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, false);
+            popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            popup.setTouchable(true);
+            popup.setOutsideTouchable(false);
+            popup.showAtLocation(getWindow().getDecorView(), Gravity.END | Gravity.BOTTOM, 12, 80);
+        } catch (Throwable t) { }
+    }
+
+    @Override protected void onDestroy() {
+        try { if (popup != null) popup.dismiss(); } catch (Throwable t) { }
+        super.onDestroy();
     }
 
     /** PoB's "Copy" buttons write clip-out.txt; mirror it into the Android clipboard. */
@@ -130,6 +166,7 @@ public class PobActivity extends NativeActivity {
     @Override public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
+            getWindow().getDecorView().post(this::showOverlay);
             String t = clipboardText();
             if (t != null && !t.isEmpty()) write("clip-in.txt", t);
         }
