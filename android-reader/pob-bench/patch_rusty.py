@@ -112,43 +112,71 @@ at2 = at2.replace(r1, r1 + """
                     for ch in crate::android_input::drain() {
                         self.handle_event(StageEvent::CharacterInput { ch });
                     }
+                    use crate::android_input::{COMBOS, HELD};
                     if crate::android_input::LONG_PRESS.swap(false, std::sync::atomic::Ordering::SeqCst) {
-                        self.android_ctrl_key("v");
+                        COMBOS.lock().unwrap_or_else(|e| e.into_inner()).push_back("C:v");
                     }
                     let mode = crate::android_input::take_paste_mode();
                     if mode != 0 {
                         crate::pob_trace(&format!("input command mode {mode}"));
+                        let mut q = COMBOS.lock().unwrap_or_else(|e| e.into_inner());
+                        match mode {
+                            1 => q.push_back("C:v"),
+                            2 => {
+                                q.push_back("C:a");
+                                q.push_back("C:v");
+                            }
+                            3 => {
+                                q.push_back("C:a");
+                                q.push_back("K:Backspace");
+                            }
+                            _ => q.push_back("K:Escape"),
+                        }
                     }
-                    if mode == 4 {
-                        let key = winit::keyboard::Key::Named(winit::keyboard::NamedKey::Escape);
-                        self.handle_event(StageEvent::KeyDown { key: key.clone() });
-                        self.handle_event(StageEvent::KeyUp { key });
-                    }
-                    if mode == 2 || mode == 3 {
-                        self.android_ctrl_key("a");
-                    }
-                    if mode == 3 {
-                        let key = winit::keyboard::Key::Named(winit::keyboard::NamedKey::Backspace);
-                        self.handle_event(StageEvent::KeyDown { key: key.clone() });
-                        self.handle_event(StageEvent::KeyUp { key });
-                    } else if mode == 1 || mode == 2 {
-                        self.android_ctrl_key("v");
+                    // PoB queues key events and handles them in the next frame, evaluating IsKeyDown("CTRL") THEN:
+                    // so the keys must stay held until that frame has run (they are released right after update below)
+                    let mut held = HELD.lock().unwrap_or_else(|e| e.into_inner());
+                    if held.is_none() {
+                        let next = COMBOS.lock().unwrap_or_else(|e| e.into_inner()).pop_front();
+                        if let Some(c) = next {
+                            self.android_press(c);
+                            *held = Some(c);
+                        }
                     }
                 }""", 1)
 at2 += """
 #[cfg(target_os = "android")]
 impl App {
-    /// Sends Ctrl+<ch>; Ctrl+V makes PoB run its own Paste() once for the whole text instead of one Lua call per character.
-    fn android_ctrl_key(&mut self, ch: &str) {
-        // PoB's IsKeyDown("CTRL") looks at the pressed-key set (Named::Control), not at the modifier state
-        let ctrl = winit::keyboard::Key::Named(winit::keyboard::NamedKey::Control);
-        self.handle_event(StageEvent::ModifiersChanged { state: winit::keyboard::ModifiersState::CONTROL });
-        self.handle_event(StageEvent::KeyDown { key: ctrl.clone() });
-        let key = winit::keyboard::Key::Character(winit::keyboard::SmolStr::new(ch));
-        self.handle_event(StageEvent::KeyDown { key: key.clone() });
+    fn android_keys(c: &str) -> (bool, winit::keyboard::Key) {
+        use winit::keyboard::{Key, NamedKey, SmolStr};
+        if let Some(ch) = c.strip_prefix("C:") {
+            (true, Key::Character(SmolStr::new(ch)))
+        } else {
+            match c {
+                "K:Backspace" => (false, Key::Named(NamedKey::Backspace)),
+                _ => (false, Key::Named(NamedKey::Escape)),
+            }
+        }
+    }
+
+    /// Presses Ctrl+<key> / <key> and leaves it held (see the comment where this is called).
+    fn android_press(&mut self, c: &str) {
+        let (ctrl, key) = Self::android_keys(c);
+        if ctrl {
+            // PoB's IsKeyDown("CTRL") looks at the pressed-key set (Named::Control), not at the modifier state
+            self.handle_event(StageEvent::ModifiersChanged { state: winit::keyboard::ModifiersState::CONTROL });
+            self.handle_event(StageEvent::KeyDown { key: winit::keyboard::Key::Named(winit::keyboard::NamedKey::Control) });
+        }
+        self.handle_event(StageEvent::KeyDown { key });
+    }
+
+    fn android_release(&mut self, c: &str) {
+        let (ctrl, key) = Self::android_keys(c);
         self.handle_event(StageEvent::KeyUp { key });
-        self.handle_event(StageEvent::KeyUp { key: ctrl });
-        self.handle_event(StageEvent::ModifiersChanged { state: winit::keyboard::ModifiersState::empty() });
+        if ctrl {
+            self.handle_event(StageEvent::KeyUp { key: winit::keyboard::Key::Named(winit::keyboard::NamedKey::Control) });
+            self.handle_event(StageEvent::ModifiersChanged { state: winit::keyboard::ModifiersState::empty() });
+        }
     }
 }
 """
@@ -162,6 +190,16 @@ at3 = at3.replace(u1, """                #[cfg(target_os = "android")]
                 let upd_result = self.update(event_loop);
                 #[cfg(target_os = "android")]
                 crate::android_input::busy_end();
+                #[cfg(target_os = "android")]
+                {
+                    let c = crate::android_input::HELD.lock().unwrap_or_else(|e| e.into_inner()).take();
+                    if let Some(c) = c {
+                        self.android_release(c);
+                        if !crate::android_input::COMBOS.lock().unwrap_or_else(|e| e.into_inner()).is_empty() {
+                            self.request_redraw();
+                        }
+                    }
+                }
                 if let Err(err) = upd_result {""", 1)
 # also time each event handed to PoB (Ctrl+V, clicks...)
 he = "        if let Err(err) = self.stage.handle_event(event) {"
@@ -319,6 +357,11 @@ pt = pt.replace(reg, reg + """
                 Ok(())
             })?;
             lua.globals().set("AndroidTextInput", f)?;
+            let tr = lua.create_function(|_, msg: String| {
+                crate::pob_trace(&format!("lua: {msg}"));
+                Ok(())
+            })?;
+            lua.globals().set("AndroidTrace", tr)?;
         }""", 1)
 open(pb, "w", encoding="utf-8").write(pt)
 # clipboard: arboard has no Android backend -> a stub with the same surface (clipboard falls back to the in-app buffer)
@@ -479,6 +522,10 @@ pub mod android_input {
             crate::pob_trace(&format!("STALLED: PoB is still inside '{label}' after {age} ms"));
         }
     }
+
+    /// Key combinations waiting to be pressed ("C:v" = Ctrl+V, "K:Backspace", "K:Escape") and the one currently held down.
+    pub static COMBOS: Mutex<VecDeque<&'static str>> = Mutex::new(VecDeque::new());
+    pub static HELD: Mutex<Option<&'static str>> = Mutex::new(None);
 
     pub fn drain() -> Vec<char> {
         let mut q = QUEUE.lock().unwrap_or_else(|e| e.into_inner());

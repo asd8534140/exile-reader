@@ -58,6 +58,9 @@ jobs:
           a = "function EditClass:OnFocusGained()\n\tself.blinkStart = GetTime()\n"
           assert a in s, "EditControl OnFocusGained not found"
           s = s.replace(a, a + "\tif AndroidTextInput and self.IsShown and self:IsShown() then AndroidTextInput(self.buf or \"\", self.lineHeight ~= nil) end\n", 1)
+          b = "\tlocal ctrl =  IsKeyDown(\"CTRL\")\n"
+          assert b in s, "OnKeyDown ctrl line not found"
+          s = s.replace(b, b + "\tif AndroidTrace and (key == \"v\" or key == \"a\") then AndroidTrace(\"EditControl key \" .. key .. \" ctrl=\" .. tostring(ctrl) .. \" buflen=\" .. #self.buf) end\n", 1)
           open(p, "w", encoding="utf-8").write(s)
           PYEOF
           grep -n "AndroidTextInput" src/Classes/EditControl.lua
