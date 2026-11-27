@@ -273,7 +273,9 @@ jobs:
           [ ! -s ../missing.txt ]
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true   # artifact storage may be full: never block the release because of it
         with:
+          retention-days: 3
           name: rusty-android-build-log
           path: |
             build.log
@@ -281,7 +283,9 @@ jobs:
             elf.txt
             missing_report.txt
       - uses: actions/upload-artifact@v4
+        continue-on-error: true   # the Release below is the permanent copy
         with:
+          retention-days: 3
           name: PobBench-apk
           path: out/PobBench.apk
           if-no-files-found: warn
