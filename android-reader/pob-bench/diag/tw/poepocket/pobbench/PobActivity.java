@@ -92,7 +92,7 @@ public class PobActivity extends NativeActivity {
 
     /** Finish this activity (back to the diagnostics home page) and end the :pob process: winit cannot start a second event loop in a living process. */
     private void exitPob() {
-        finishAndRemoveTask();
+        finish();
         handler.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 400);
     }
 
@@ -144,13 +144,10 @@ public class PobActivity extends NativeActivity {
     private void buildOverlay() {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        Button kb = small("輸入");
         Button esc = small("Esc");
         Button quit = small("離開");
-        col.addView(kb);
         col.addView(esc);
         col.addView(quit);
-        kb.setOnClickListener(v -> showInputDialog("", true, false));
         esc.setOnClickListener(v -> sendEsc());
         quit.setOnClickListener(v -> new AlertDialog.Builder(this)
                 .setTitle("離開 PoB？")

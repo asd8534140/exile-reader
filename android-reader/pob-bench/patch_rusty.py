@@ -96,12 +96,19 @@ at2 = at2.replace(w1, w1 + """
         #[cfg(target_os = "android")]
         {
             *crate::android_input::WINDOW.lock().unwrap_or_else(|e| e.into_inner()) = Some(Arc::clone(&window));
+            crate::pob_trace("window created");
         }""", 1)
 r1 = '                profiling::scope!("RedrawRequested");'
 assert r1 in at2, "RedrawRequested anchor"
 at2 = at2.replace(r1, r1 + """
                 #[cfg(target_os = "android")]
                 {
+                    {
+                        static FIRST: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+                        if FIRST.swap(false, std::sync::atomic::Ordering::SeqCst) {
+                            crate::pob_trace("first redraw");
+                        }
+                    }
                     for ch in crate::android_input::drain() {
                         self.handle_event(StageEvent::CharacterInput { ch });
                     }
@@ -127,10 +134,14 @@ at2 += """
 impl App {
     /// Sends Ctrl+<ch>; Ctrl+V makes PoB run its own Paste() once for the whole text instead of one Lua call per character.
     fn android_ctrl_key(&mut self, ch: &str) {
+        // PoB's IsKeyDown("CTRL") looks at the pressed-key set (Named::Control), not at the modifier state
+        let ctrl = winit::keyboard::Key::Named(winit::keyboard::NamedKey::Control);
         self.handle_event(StageEvent::ModifiersChanged { state: winit::keyboard::ModifiersState::CONTROL });
+        self.handle_event(StageEvent::KeyDown { key: ctrl.clone() });
         let key = winit::keyboard::Key::Character(winit::keyboard::SmolStr::new(ch));
         self.handle_event(StageEvent::KeyDown { key: key.clone() });
         self.handle_event(StageEvent::KeyUp { key });
+        self.handle_event(StageEvent::KeyUp { key: ctrl });
         self.handle_event(StageEvent::ModifiersChanged { state: winit::keyboard::ModifiersState::empty() });
     }
 }
@@ -170,6 +181,7 @@ mod touch_input {
     }
 
     pub fn handle(t: &winit::event::Touch) -> Vec<StageEvent> {
+        crate::android_input::note_touch();
         let mut st = STATE.lock().unwrap_or_else(|e| e.into_inner());
         let (x, y) = (t.location.x, t.location.y);
         let mut out = Vec::new();
@@ -320,7 +332,20 @@ pub mod android_input {
     }
 
     /// Called by PoB's EditControl (patched OnFocusGained) so the Java side can open a text dialog.
+    static T0: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+    static LAST_TOUCH_MS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    fn now_ms() -> u64 {
+        T0.get_or_init(std::time::Instant::now).elapsed().as_millis() as u64 + 10_000
+    }
+    /// Called on every touch so the text dialog opens only when the user tapped an edit box (not when PoB focuses one by itself).
+    pub fn note_touch() {
+        LAST_TOUCH_MS.store(now_ms(), Ordering::SeqCst);
+    }
+
     pub fn request_text_input(text: String, multiline: bool) {
+        if now_ms().saturating_sub(LAST_TOUCH_MS.load(Ordering::SeqCst)) > 900 {
+            return;
+        }
         let tmp = "/data/data/tw.poepocket.pobbench/files/input-req.tmp";
         if std::fs::write(tmp, format!("{}\n{}", if multiline { 1 } else { 0 }, text)).is_ok() {
             let _ = std::fs::rename(tmp, "/data/data/tw.poepocket.pobbench/files/input-req.txt");
