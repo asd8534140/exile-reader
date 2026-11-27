@@ -706,6 +706,9 @@ pub mod i18n {
         if let Some(zh) = dict.get(rest) {
             return Cow::Owned(format!("{prefix}{zh}"));
         }
+        if let Some(z) = label_tr(dict, rest) {
+            return Cow::Owned(format!("{prefix}{z}"));
+        }
         if let Some(pats) = PATTERNS.get() {
             if !pats.is_empty() {
                 if let Some(z) = pattern_tr(pats, rest) {
@@ -719,6 +722,38 @@ pub mod i18n {
         }
         note_missing(rest);
         Cow::Borrowed(s)
+    }
+
+    /// "Current build:  Imported build" / "Body Armour:" : the label up to the first ':' has an entry (with or without the colon), the rest is dynamic text kept as is.
+    fn label_tr(dict: &HashMap<String, String>, rest: &str) -> Option<String> {
+        if rest.len() > 160 || rest.contains("://") {
+            return None;
+        }
+        let c = rest.find(':')?;
+        if c == 0 || c > 48 {
+            return None;
+        }
+        let mut label = &rest[..c];
+        let tail = &rest[c + 1..];
+        // a colour escape may sit between the label and the colon ("Socket Group^7:")
+        let cl = color_len_before(label, label.len());
+        let esc = &label[label.len() - cl..];
+        if cl > 0 {
+            label = &label[..label.len() - cl];
+        }
+        let colon_key = format!("{label}{esc}:");
+        let zh = if let Some(z) = dict.get(&colon_key).or_else(|| dict.get(&format!("{label}:"))) {
+            z.clone()
+        } else if let Some(z) = dict.get(label) {
+            if z.ends_with('：') || z.ends_with(':') { z.clone() } else { format!("{z}：") }
+        } else {
+            return None;
+        };
+        if tail.is_empty() && !dict.contains_key(&colon_key) && esc.is_empty() {
+            // plain "Label:" with only the bare label known
+            return Some(zh);
+        }
+        Some(format!("{zh}{tail}"))
     }
 
     /// Replaces every number (12, 12.5, (10-20)) by '#', returning the template and the numbers in order.
