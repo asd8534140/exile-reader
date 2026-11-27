@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 
 from match import CompositeMatcher
+from trade_item_bounds import parse_item_bounds
 
 # Only these single-field semantics were reviewed for this preview.
 REVIEWED = {
@@ -48,10 +49,18 @@ def scalar_bounds(condition):
     return None
 
 
+def intersect(filters, bounds):
+    for key, value in bounds.items():
+        pick = max if key == "min" else min
+        filters[key] = pick(value, filters.get(key, value))
+    return "min" not in filters or "max" not in filters or filters["min"] <= filters["max"]
+
+
 def preview(matcher, phrase):
-    parsed = matcher.match(phrase)
     db, realm = matcher.affixes.db, matcher.affixes.realm
-    reasons = list(parsed["reasons"])
+    remainder, item_bounds, reasons = parse_item_bounds(phrase, db, realm)
+    parsed = matcher.match(remainder)
+    reasons.extend(parsed["reasons"])
     if parsed["needs_confirmation"] or parsed["leftover"]:
         reasons.append("原句含有待確認條件")
     if parsed["intent"] != "search":
@@ -86,6 +95,11 @@ def preview(matcher, phrase):
         else:
             reasons.append("該基底在目標服的正式型別或版本待確認")
 
+    for option in item_bounds:
+        fields = query["filters"].setdefault(option["section"], {"filters": {}})["filters"]
+        if not intersect(fields.setdefault(option["field"], {}), option["bounds"]):
+            reasons.append(f"「{option['term']}」的上下限互相衝突")
+
     bounds_by_id = {}
     for condition in parsed["conditions"]:
         term = condition["term"]
@@ -100,15 +114,11 @@ def preview(matcher, phrase):
         if bounds is None:
             reasons.append(f"「{term}」的比較或數值尚無等價轉換")
             continue
-        filters = bounds_by_id.setdefault(stat_id, {})
-        for key, value in bounds.items():
-            pick = max if key == "min" else min
-            filters[key] = pick(value, filters.get(key, value))
-        if "min" in filters and "max" in filters and filters["min"] > filters["max"]:
+        if not intersect(bounds_by_id.setdefault(stat_id, {}), bounds):
             reasons.append(f"「{term}」的上下限互相衝突")
 
-    if not bounds_by_id:
-        reasons.append("原句未提供已驗證的數值詞綴")
+    if not bounds_by_id and not item_bounds:
+        reasons.append("原句未提供已驗證的數值條件")
     query["stats"] = [{"type": "and", "filters": [
         {"id": stat_id, "value": bounds, "disabled": False}
         for stat_id, bounds in sorted(bounds_by_id.items())
@@ -117,6 +127,7 @@ def preview(matcher, phrase):
         "phrase": phrase,
         "realm": realm,
         "parsed": parsed,
+        "item_bounds": item_bounds,
         "reasons": list(dict.fromkeys(reasons)),
         "trade_json": None if reasons else {"query": query, "sort": {"price": "asc"}},
         "live_query": False,
