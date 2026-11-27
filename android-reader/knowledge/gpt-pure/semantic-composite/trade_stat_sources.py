@@ -14,6 +14,7 @@ SOURCE_CODES = {
     "顯性詞綴": "explicit", "explicit affix": "explicit",
 }
 REVIEWED_FRACTURED_CRAFTED = frozenset(("stat_3299347043", "stat_1509134228", "stat_681332047"))
+LOCAL_WEAPON_CRIT = "explicit.stat_2375316951"
 EXPLICIT_PERCENT_LOOKUP = {
     "物理持續傷害加成": "stat_1314617696", "physical dot multiplier": "stat_1314617696",
     "冰冷持續傷害加成": "stat_1950806024", "cold dot multiplier": "stat_1950806024",
@@ -26,6 +27,10 @@ EXPLICIT_PERCENT_LOOKUP = {
     "召喚物施放速度": "stat_4000101551", "minion cast speed": "stat_4000101551",
     "召喚物攻擊和施放速度": "stat_3091578504", "minion attack and cast speed": "stat_3091578504",
     "召喚物全部元素抗性": "stat_1423639565", "minion all elemental resistances": "stat_1423639565",
+    "武器區域暴擊率": "stat_2375316951", "local weapon critical strike chance": "stat_2375316951",
+    "全域暴擊率": "stat_587431675", "global critical strike chance": "stat_587431675",
+    "法術暴擊率": "stat_737908626", "spell critical strike chance": "stat_737908626",
+    "全域暴擊加成": "stat_3556824919", "global critical strike multiplier": "stat_3556824919",
 }
 EXPLICIT_PERCENT_SUFFIXES = frozenset(EXPLICIT_PERCENT_LOOKUP.values())
 REVIEWED_BY_SOURCE = {

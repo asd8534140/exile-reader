@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- 2026-11-27 第 19 時輪第 7 批。雙服可組合武器區域、全域、法術暴擊率與全域暴擊加成，保留武器面板欄位獨立。7 個新例，3 可預覽、4 保留，26 個相關回歸。見 `semantic-composite/TRADE-EXPLICIT-CRITICAL.md`。沿用 `handoff.15`。
+
 - 2026-11-27 第 19 時輪第 6 批。雙服可用正式傳奇名稱組合殘存旗標與面板，區分替換機制及穢生歧義。7 個新例，3 可預覽、4 保留，15 個相關回歸。見 `semantic-composite/TRADE-VESTIGIAL-STATUS.md`。資料沿用 `handoff.15`。
 
 - 2026-11-27 第 19 時輪第 5 批。核對六種召喚物顯性效果並和玩家屬性分別組合。8 個新例，4 可預覽、4 保留；16 個回歸。見 `semantic-composite/TRADE-EXPLICIT-MINIONS.md`。沿用 `handoff.15`。
