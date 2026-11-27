@@ -9,6 +9,8 @@ COMPARATOR = affixes.COMPARE.pattern
 VALUE = r"[+-]?[0-9]+(?:\.[0-9]+)?"
 LIMIT = rf"(?:(?P<leading>{COMPARATOR})\s*)?(?P<value>{VALUE})"
 ENDING = r"(?:\s*(?P<trailing>以上|以下|or more|or less))?"
+PERCENT_ENDING = rf"\s*%?{ENDING}"
+BASE_DEFENCE_PERCENTILE = "base_defence_percentile"
 WEAPON_FIELDS = {
     "pdps": "pdps|physical dps|物理dps|物理每秒傷害|每秒物理傷害",
     "edps": "edps|elemental dps|元素dps|元素每秒傷害|每秒元素傷害",
@@ -29,6 +31,8 @@ ITEM_FILTERS = (
      "misc_filters", "ilvl", None),
     (re.compile(rf"{LIMIT}\s*(?:連|连|l|[- ]?link(?:s|ed)?){ENDING}", re.I),
      "socket_filters", "links", 6),
+    (re.compile(rf"(?:基礎防禦(?:平均)?百分位|基礎百分比|(?:average )?base (?:defen[cs]e )?percentile)\s*{LIMIT}{PERCENT_ENDING}", re.I),
+     "armour_filters", BASE_DEFENCE_PERCENTILE, 100),
 ) + tuple(
     (re.compile(rf"(?:{labels})\s*{LIMIT}{ENDING}", re.I), "weapon_filters", field, None)
     for field, labels in WEAPON_FIELDS.items()
@@ -55,7 +59,12 @@ def parse_item_bounds(phrase, db, realm):
             if definition.get("minMax") is not True:
                 reasons.append(f"「{part.strip()}」缺少目標服官方上下限欄位")
                 break
-            if section == "armour_filters" and not any(
+            if field == BASE_DEFENCE_PERCENTILE and not any(
+                name in definition.get("tip", "") for name in ("平均", "averaged")
+            ):
+                reasons.append(f"「{part.strip()}」缺少已核對的平均基礎防禦口徑")
+                break
+            if section == "armour_filters" and field != BASE_DEFENCE_PERCENTILE and not any(
                 name in definition.get("tip", "") for name in ("最大品質", "maximum quality")
             ):
                 reasons.append(f"「{part.strip()}」缺少已核對的最大品質計算口徑")
@@ -69,6 +78,14 @@ def parse_item_bounds(phrase, db, realm):
             operator = comparison[0] if comparison else "min"
             if len(set(comparison))>1:
                 reasons.append(f"「{part.strip()}」的比較方向衝突")
+            elif field == BASE_DEFENCE_PERCENTILE:
+                if (not 0 <= value <= maximum or operator in ("gt", "lt")):
+                    reasons.append(f"「{part.strip()}」超出 0–100 百分位或需要確認嚴格比較")
+                else:
+                    bounds = {"min": {"min": value}, "max": {"max": value},
+                              "exact": {"min": value, "max": value}}[operator]
+                    recognized.append({"term": part.strip(), "section": section, "field": field,
+                                       "bounds": bounds, "basis": "average_base_defence_percentile"})
             elif section == "weapon_filters":
                 if (isinstance(value, float) and not math.isfinite(value)
                         or not 0 < value <= 2**53 - 1 or operator in ("gt", "lt")):
