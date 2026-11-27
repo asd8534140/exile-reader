@@ -253,6 +253,11 @@ mod touch_input {
         last_cy: f64,
         scroll_accum: f64,
         scale_changed: bool,
+        pan_ok: bool,
+        panning: bool,
+        start: (f64, f64),
+        pan_accum: f64,
+        last_py: f64,
     }
     static STATE: Mutex<State> = Mutex::new(State {
         fingers: Vec::new(),
@@ -265,7 +270,13 @@ mod touch_input {
         last_cy: 0.0,
         scroll_accum: 0.0,
         scale_changed: false,
+        pan_ok: false,
+        panning: false,
+        start: (0.0, 0.0),
+        pan_accum: 0.0,
+        last_py: 0.0,
     });
+    const PAN_STEP: f64 = 30.0; // one mouse-wheel notch per this many pixels of one-finger drag
     const STEP_PX: f64 = 45.0; // one mouse-wheel notch per this many pixels of pinch
 
     fn mv(x: f64, y: f64) -> StageEvent {
@@ -284,6 +295,11 @@ mod touch_input {
                 st.fingers.push((t.id, x, y));
                 if st.fingers.len() == 1 {
                     st.pinching = false;
+                    st.pan_ok = !crate::android_input::point_in_tree(x as f32, y as f32);
+                    st.panning = false;
+                    st.start = (x, y);
+                    st.pan_accum = 0.0;
+                    st.last_py = y;
                     crate::android_input::press_begin(x, y);
                     out.push(mv(x, y));
                     out.push(StageEvent::MouseDown { button: MouseButton::Left });
@@ -347,14 +363,44 @@ mod touch_input {
                         st.scroll_accum += STEP_PX;
                     }
                 } else if !st.pinching && st.fingers.len() == 1 {
-                    crate::android_input::press_move(x, y);
-                    out.push(mv(x, y));
+                    // one-finger drag outside the tree = scroll the page under the finger (mouse wheel), unless the touch started on a scroll bar knob / slider
+                    if st.pan_ok
+                        && !st.panning
+                        && !crate::android_input::NO_PAN.load(std::sync::atomic::Ordering::SeqCst)
+                        && (x - st.start.0).hypot(y - st.start.1) > 24.0
+                    {
+                        st.panning = true;
+                        st.last_py = y;
+                        st.pan_accum = 0.0;
+                        crate::android_input::press_cancel();
+                        out.push(mv(x, y));
+                        out.push(StageEvent::MouseUp { button: MouseButton::Left }); // end the press without a click
+                    }
+                    if st.panning {
+                        out.push(mv(x, y));
+                        st.pan_accum += y - st.last_py;
+                        st.last_py = y;
+                        while st.pan_accum >= PAN_STEP {
+                            out.push(StageEvent::MouseWheel { delta: 1.0 });
+                            st.pan_accum -= PAN_STEP;
+                        }
+                        while st.pan_accum <= -PAN_STEP {
+                            out.push(StageEvent::MouseWheel { delta: -1.0 });
+                            st.pan_accum += PAN_STEP;
+                        }
+                    } else {
+                        crate::android_input::press_move(x, y);
+                        out.push(mv(x, y));
+                    }
                 }
             }
             TouchPhase::Ended | TouchPhase::Cancelled => {
                 st.fingers.retain(|f| f.0 != t.id);
                 if st.fingers.is_empty() {
-                    if !st.pinching {
+                    if st.panning {
+                        st.panning = false; // the press was already released when panning began
+                        crate::android_input::press_cancel();
+                    } else if !st.pinching {
                         let tap = crate::android_input::press_end();
                         crate::android_input::TAP_END.store(tap, std::sync::atomic::Ordering::SeqCst);
                         out.push(mv(x, y));
@@ -495,6 +541,11 @@ pt = pt.replace(reg, reg + """
                 Ok(())
             })?;
             lua.globals().set("AndroidTreeRect", tree)?;
+            let np = lua.create_function(|_, ()| {
+                crate::android_input::NO_PAN.store(true, std::sync::atomic::Ordering::SeqCst);
+                Ok(())
+            })?;
+            lua.globals().set("AndroidNoPan", np)?;
             lua.globals().set("AndroidTextInput", f)?;
             let tr = lua.create_function(|_, msg: String| {
                 crate::pob_trace(&format!("lua: {msg}"));
@@ -816,7 +867,11 @@ pub mod android_input {
     pub static TAP_END: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
     const LONG_MS: u128 = 450;
 
+    /// set by Lua when the touch landed on a control that needs a real drag (scroll bar knob, slider): then one-finger pan-scroll is off
+    pub static NO_PAN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
     pub fn press_begin(x: f64, y: f64) {
+        NO_PAN.store(false, std::sync::atomic::Ordering::SeqCst);
         *PRESS.lock().unwrap_or_else(|e| e.into_inner()) = Some(Press { start: std::time::Instant::now(), x, y, fired: false });
     }
     pub fn press_move(x: f64, y: f64) {

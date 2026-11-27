@@ -77,6 +77,16 @@ jobs:
           assert ib in its, "ImportTab tree version expression not found"
           its = its.replace(ib, "\t\t(isValueInTable(treeVersionList, latestTreeVersion .. ruthlessSuffix .. phreciaSuffix) and (latestTreeVersion .. ruthlessSuffix .. phreciaSuffix) or (latestTreeVersion .. ruthlessSuffix))\n", 1)
           open(ip, "w", encoding="utf-8").write(its)
+          # one-finger pan-scroll must not fight scroll bar knobs / sliders: they tell the host a real drag started
+          for cls, fn in (("ScrollBarControl", "ScrollBarClass"), ("SliderControl", "SliderClass")):
+              cp = "src/Classes/%s.lua" % cls
+              cs = open(cp, encoding="utf-8").read()
+              k = "function %s:OnKeyDown(key)" % fn
+              assert k in cs, k
+              kb = "\tif key == \"LEFTBUTTON\" then\n\t\tlocal mOver, mOverComp = self:IsMouseOver()\n\t\tif not mOver then\n\t\t\treturn\n\t\tend\n"
+              i = cs.index(k); j = cs.index(kb, i)
+              cs = cs[:j] + kb + "\t\tif AndroidNoPan then AndroidNoPan() end\n" + cs[j+len(kb):]
+              open(cp, "w", encoding="utf-8").write(cs)
           # the passive tree view reports its on-screen rectangle every frame, so touch gestures can tell tree (pinch = tree zoom) from other screens (pinch = UI zoom)
           tp = "src/Classes/PassiveTreeView.lua"
           ts = open(tp, encoding="utf-8").read()
