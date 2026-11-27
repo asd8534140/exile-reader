@@ -54,10 +54,26 @@ GEM_LEVEL_LOOKUP = {
     "插槽中輔助寶石等級": "stat_4154259475", "socketed support gem levels": "stat_4154259475",
 }
 GEM_LEVEL_SUFFIXES = frozenset(GEM_LEVEL_LOOKUP.values())
+RECOVERY_LOOKUP = {
+    "每秒固定生命回復": ("stat_3325883026", "flat"),
+    "flat life regeneration per second": ("stat_3325883026", "flat"),
+    "每秒生命回復比例": ("stat_836936635", "percent"),
+    "life regeneration percentage per second": ("stat_836936635", "percent"),
+    "生命回復率": ("stat_44972811", "percent"),
+    "life regeneration rate": ("stat_44972811", "percent"),
+    "生命恢復率": ("stat_3240073117", "percent"),
+    "life recovery rate": ("stat_3240073117", "percent"),
+    "每秒固定魔力回復": ("stat_4291461939", "flat"),
+    "flat mana regeneration per second": ("stat_4291461939", "flat"),
+    "魔力恢復率": ("stat_789117908", "percent"),
+    "mana regeneration rate": ("stat_789117908", "percent"),
+}
+RECOVERY_SUFFIXES = {stat_id: unit for stat_id, unit in RECOVERY_LOOKUP.values()}
 REVIEWED_BY_SOURCE = {
     "fractured": REVIEWED_FRACTURED_CRAFTED,
     "crafted": REVIEWED_FRACTURED_CRAFTED,
-    "explicit": EXPLICIT_PERCENT_SUFFIXES | GEM_LEVEL_SUFFIXES | {"stat_1379411836", "stat_1050105434"},
+    "explicit": EXPLICIT_PERCENT_SUFFIXES | GEM_LEVEL_SUFFIXES | RECOVERY_SUFFIXES.keys()
+                | {"stat_1379411836", "stat_1050105434"},
 }
 EXPLICIT_PERCENT_ALIAS = re.compile(
     rf"(?P<label>{'|'.join(map(re.escape, EXPLICIT_PERCENT_LOOKUP))})\s*(?P<leading>至少|至多|最多|at least|at most)?"
@@ -66,6 +82,10 @@ EXPLICIT_PERCENT_ALIAS = re.compile(
 GEM_LEVEL_ALIAS = re.compile(
     rf"(?P<label>{'|'.join(map(re.escape, GEM_LEVEL_LOOKUP))})\s*(?P<leading>至少|至多|最多|at least|at most)?"
     r"\s*\+(?P<value>[1-9][0-9]{0,3})\s*(?P<trailing>以上|以下|or more|or less)?"
+)
+RECOVERY_ALIAS = re.compile(
+    rf"(?P<label>{'|'.join(map(re.escape, RECOVERY_LOOKUP))})\s*(?P<leading>至少|至多|最多|at least|at most)?"
+    r"\s*(?P<value>[0-9]{1,4}(?:\.[0-9]{1,3})?)\s*(?P<percent>%)?\s*(?P<trailing>以上|以下|or more|or less)?"
 )
 PARTIAL_LOCK = re.compile(
     r"(?:鎖(?P<count>[12一二兩])條?(?P<side>前綴|後綴)|"
@@ -194,18 +214,22 @@ def mana_craft_condition(wording, original, matcher):
 
 def explicit_scoped_alias(wording, matcher):
     found = EXPLICIT_PERCENT_ALIAS.fullmatch(wording)
-    if not found:
-        found = GEM_LEVEL_ALIAS.fullmatch(wording)
-        if not found:
+    if found:
+        suffix, placeholder, unit = EXPLICIT_PERCENT_LOOKUP[found["label"]], "#%", "percent"
+    elif found := GEM_LEVEL_ALIAS.fullmatch(wording):
+        suffix, placeholder, unit = GEM_LEVEL_LOOKUP[found["label"]], "+#", "level"
+    elif found := RECOVERY_ALIAS.fullmatch(wording):
+        suffix, unit = RECOVERY_LOOKUP[found["label"]]
+        if bool(found["percent"]) != (unit == "percent"):
             return None
-        lookup, placeholder, unit = GEM_LEVEL_LOOKUP, "+#", "level"
+        placeholder = "#%" if unit == "percent" else "#"
     else:
-        lookup, placeholder, unit = EXPLICIT_PERCENT_LOOKUP, "#%", "percent"
+        return None
     ops = {"max" if mark == "至多" else affixes.OPERATORS[mark]
            for mark in (found["leading"], found["trailing"]) if mark}
     if len(ops) > 1:
         return None
-    stat_id = "explicit." + lookup[found["label"]]
+    stat_id = "explicit." + suffix
     official = matcher.db.execute(
         "SELECT text FROM stats WHERE realm=? AND id=?", (matcher.realm, stat_id)
     ).fetchone()
@@ -213,7 +237,7 @@ def explicit_scoped_alias(wording, matcher):
         return None
     return {
         "concept": "official_wording", "domain": "official_numeric", "unit": unit,
-        "operator": next(iter(ops), "exact"), "value": int(found["value"]),
+        "operator": next(iter(ops), "exact"), "value": affixes.numeric(found["value"]),
         "official_ids": [stat_id], "official_template": official[0], "choices": [],
     }
 
@@ -247,15 +271,20 @@ def parse_sourced_stats(phrase, matcher):
             reasons.append(f"「{part.strip()}」缺少經核對的單一來源 ID")
             continue
         if source == "explicit":
-            if type(condition["value"]) is not int or condition["value"] <= 0:
-                reasons.append(f"「{part.strip()}」的顯性詞綴數值須為正整數")
+            suffix = ids[0].partition(".")[2]
+            is_recovery = suffix in RECOVERY_SUFFIXES
+            if condition["value"] <= 0 or (not is_recovery and type(condition["value"]) is not int):
+                rule = "正數" if is_recovery else "正整數"
+                reasons.append(f"「{part.strip()}」的顯性詞綴數值須為{rule}")
                 continue
-            if (ids[0].partition(".")[2] in EXPLICIT_PERCENT_SUFFIXES | GEM_LEVEL_SUFFIXES
+            if ((is_recovery or suffix in EXPLICIT_PERCENT_SUFFIXES | GEM_LEVEL_SUFFIXES)
                     and condition["operator"] == "max"):
                 reasons.append(f"「{part.strip()}」僅設上限時是否排除缺少該詞綴的物品待核對")
                 continue
-            if ids[0].partition(".")[2] in GEM_LEVEL_SUFFIXES:
+            if suffix in GEM_LEVEL_SUFFIXES:
                 condition["unit"] = "level"
+            elif is_recovery:
+                condition["unit"] = RECOVERY_SUFFIXES[suffix]
         sourced.append(condition | {
             "term": part.strip(), "source": source, "official_ids": ids,
         })
