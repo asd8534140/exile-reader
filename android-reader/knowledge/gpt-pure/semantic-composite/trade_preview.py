@@ -7,6 +7,7 @@ from pathlib import Path
 
 from match import CompositeMatcher
 from trade_generation import generation_evidence
+from trade_foulborn_variants import parse_foulborn_aliases, resolve_foulborn_variants, variant_reasons
 from trade_identity import parse_trade_identity, unique_build_context
 from trade_item_bounds import parse_item_bounds
 from trade_stat_sources import parse_sourced_stats
@@ -72,12 +73,16 @@ def preview(matcher, phrase):
     remainder, item_bounds, reasons = parse_item_bounds(phrase, db, realm)
     remainder, names, item_options, identity_reasons = parse_trade_identity(remainder, db, realm)
     reasons.extend(identity_reasons)
+    remainder, foulborn_aliases = parse_foulborn_aliases(remainder, db, realm, names, item_options)
     remainder, sourced_stats, stat_source_reasons = parse_sourced_stats(remainder, matcher.affixes)
     reasons.extend(stat_source_reasons)
     parsed = matcher.match(remainder)
+    parsed["conditions"].extend(foulborn_aliases)
+    foulborn_variants = resolve_foulborn_variants(db, realm, names, item_options, parsed)
     if not remainder.strip() and names:
         parsed.update(reasons=[], needs_confirmation=False)
     reasons.extend(parsed["reasons"])
+    reasons.extend(variant_reasons(foulborn_variants, parsed["conditions"]))
     if parsed["needs_confirmation"] or parsed["leftover"]:
         reasons.append("原句含有待確認條件")
     if parsed["intent"] != "search":
@@ -128,9 +133,11 @@ def preview(matcher, phrase):
     bounds_by_id = {}
     for condition in [*parsed["conditions"], *sourced_stats]:
         term = condition["term"]
-        stat_id = REVIEWED.get(condition["concept"])
+        stat_id = condition.get("trade_stat_id") or REVIEWED.get(condition["concept"])
         group = condition["concept"] == "elemental_resistance_each"
-        if "source" in condition:
+        if condition.get("trade_stat_id"):
+            ids = (condition["trade_stat_id"],)
+        elif "source" in condition:
             ids = tuple(condition["official_ids"])
         else:
             ids = ELEMENTAL_STAT_IDS if group else (stat_id,) if stat_id else ()
@@ -184,6 +191,7 @@ def preview(matcher, phrase):
         "item_bounds": item_bounds,
         "unique_candidates": names,
         "unique_build_context": context,
+        "foulborn_variants": foulborn_variants,
         "corruption": [{"term":opt["term"],"option":opt["option"]}
                        for opt in item_options if opt["field"]=="corrupted"],
         "item_options": item_options,

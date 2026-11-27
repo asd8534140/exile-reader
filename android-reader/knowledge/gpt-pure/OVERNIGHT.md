@@ -6,7 +6,7 @@
 
 唯一施工分支為草稿 PR #40 的 `work/gpt-pure-330-handoff`。PR #39 的最終交接點為 `e112a72a`，含 r6 資料及 5 筆獨立保留題。正式整合保留 #40 的後續研究，重疊紫晶戒指研究只計一次。
 
-原夜間排程已停用，新排程台灣時間 00:00–07:00 每小時接續，08:00 獨立交付。先前完整驗證包為 [r6 加獸園祝福](https://chatgpt.com/library?file_id=libfile_b68d663917bc8191b9fae2319c309ef8&account_id=personal)，SHA-256 `86f07dac30d982ac19762398ce7294913debaa0d490eaf6546e04747c4fd77e9`。最新完整驗證包為 [handoff.14](https://chatgpt.com/library?file_id=libfile_dbf0e7b56d1481918ce920874d496400&account_id=personal)，SHA-256 `4eb4bcc8ca0cd80efe8ffa5d6668bf3f17862ad7c1d9bdde13a0ab3fe84925a1`。前版回滾包為 [handoff.13](https://chatgpt.com/library?file_id=libfile_62549270ee4c81919c7459688c6c7606&account_id=personal)，SHA-256 `8f384aa9ab7f7d918123ef305e8e5ec67363b6461349a2e4a5091c5475fd026d`。
+原夜間排程已停用，新排程台灣時間 00:00–07:00 每小時接續，08:00 獨立交付。先前完整驗證包為 [r6 加獸園祝福](https://chatgpt.com/library?file_id=libfile_b68d663917bc8191b9fae2319c309ef8&account_id=personal)，SHA-256 `86f07dac30d982ac19762398ce7294913debaa0d490eaf6546e04747c4fd77e9`。最新完整驗證包為 [handoff.15](https://chatgpt.com/library?file_id=libfile_55b6dc36abf881918dd1a5c5e4484c87&account_id=personal)，SHA-256 `ba2697947c0fd9a0bd467ccd8e503f6ef82aaad6677280b555de78842d76f300`。前版回滾包為 [handoff.14](https://chatgpt.com/library?file_id=libfile_dbf0e7b56d1481918ce920874d496400&account_id=personal)，SHA-256 `4eb4bcc8ca0cd80efe8ffa5d6668bf3f17862ad7c1d9bdde13a0ab3fe84925a1`。
 
 ## 研究方式 · 2026-11-27
 
@@ -34,6 +34,8 @@
 每輪記錄實際新增的搜尋能力、驗證證據、知識庫與原配解析器版本。分別記錄本機條件輸出、官方交易是否可表達、生成證據與真實查詢結果。真實掛單由小克的查價核心負責，研究端只交接經驗證的搜尋條件。未執行即時查詢的批次，照實標示本機驗證的範圍。
 
 ## 接管後研究進展
+
+- `semantic-composite/TRADE-FOULBORN-VARIANTS.md` 將風暴籠罩、先祖預視的 5 個穢生替換版本連到雙服官方 Stat ID、數值範圍、替換關係及 10 個限定玩家別名。8 組新例四組完整、四組阻擋超界／互斥／錯誤版本；主機暖查 200 次 P95 7.20 ms。handoff.14 → handoff.15 實際匯入、雙版回滾、壞包拒絕及既有回歸通過。PoB 池只提供部分同效果連結，不作為穢生組合生成證明；實際掛單與 Android 仍未驗證。
 
 - `semantic-composite/TRADE-FOULBORN.md` 雙服核對穢生分類 `misc_filters.mutated`，原型可與風暴籠罩或先祖預視的正式名稱、腐化及物等組合。8 組新例四組輸出、四組保留。資料包沿用 handoff.14。下輪可從特定替換詞綴的正式 ID、版本互斥及可交接證據接續。
 - `semantic-composite/TRADE-ITEM-OPTIONS.md` 新增明示稀有度及破裂物品旗標，與基底、物等、連線、來源及詞綴組合。8 組新例四組完整、四組保留衝突；主機預覽暖查 100 次 P95 19.27 ms。資料包仍為 handoff.14。下一輪可從穢生版本的官方交易選項及來源歧義接手。
