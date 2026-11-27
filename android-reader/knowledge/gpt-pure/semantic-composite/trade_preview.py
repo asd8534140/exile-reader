@@ -12,7 +12,7 @@ from trade_generation import generation_evidence
 from trade_foulborn_variants import parse_foulborn_aliases, resolve_foulborn_variants, variant_reasons
 from trade_identity import parse_trade_identity, supports_item_option, unique_build_context
 from trade_item_bounds import ITEM_QUALITY, SOCKET_COUNT, UNIDENTIFIED_TIER, parse_item_bounds
-from trade_stat_sources import parse_sourced_stats
+from trade_stat_sources import MANA_CRAFT_STATS, parse_sourced_stats
 
 # Only these single-field semantics were reviewed for this preview.
 REVIEWED = {
@@ -110,7 +110,7 @@ def equipment_category(db, realm, query):
     return None
 
 
-def eldritch_scope_verified(db, realm, base, categories):
+def equipment_scope_verified(db, realm, base, categories, allowed_categories, allowed_tags):
     if base:
         tag_table = db.execute(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='affix_verified_base_tags'"
@@ -121,8 +121,8 @@ def eldritch_scope_verified(db, realm, base, categories):
             "SELECT tags FROM affix_verified_base_tags WHERE (CASE ? WHEN 'tw' THEN base_tw ELSE base_en END)=?",
             (realm, base),
         ).fetchone()
-        return bool(row and ELDRITCH_BASE_TAGS.intersection(json.loads(row[0])))
-    return len(categories) == 1 and categories[0]["id"] in ELDRITCH_CATEGORIES
+        return bool(row and allowed_tags.intersection(json.loads(row[0])))
+    return len(categories) == 1 and categories[0]["id"] in allowed_categories
 
 
 def preview(matcher, phrase):
@@ -226,7 +226,9 @@ def preview(matcher, phrase):
         fields = query["filters"].setdefault(option["section"], {"filters": {}})["filters"]
         fields[option["field"]] = {"option": option["option"]}
     if any(o["field"] in ELDRITCH_FIELDS and o["option"] == "true" for o in item_options):
-        if names or not eldritch_scope_verified(db, realm, parsed["base"], categories):
+        if names or not equipment_scope_verified(
+            db, realm, parsed["base"], categories, ELDRITCH_CATEGORIES, ELDRITCH_BASE_TAGS
+        ):
             reasons.append("異能固定詞綴需要已核對的胸甲、鞋子、手套或頭盔範圍")
 
     bounds_by_id = {}
@@ -248,6 +250,11 @@ def preview(matcher, phrase):
             reasons.append(f"「{term}」的 ID 未見於目標服官方快照")
             continue
         bounds = scalar_bounds(condition)
+        if condition["concept"] == "mana_cost_bench" and (names or not equipment_scope_verified(
+            db, realm, parsed["base"], categories, {"accessory.ring", "accessory.amulet"}, {"ring", "amulet"}
+        )):
+            reasons.append(f"「{term}」需要已核對的戒指或項鍊範圍")
+            continue
         if condition["domain"] == "jewellery_catalyst_quality":
             if item_category != "accessory" or query.get("type") in {"Thief's Trinket", "盜賊飾品"}:
                 reasons.append(f"「{term}」需要可核對的戒指、項鍊或腰帶範圍")
@@ -292,6 +299,8 @@ def preview(matcher, phrase):
         stat_id.startswith("crafted.") for stat_id in bounds_by_id
     ):
         reasons.append("未工藝狀態與指定工藝詞綴互相衝突")
+    if all(stat_id in bounds_by_id for stat_id in MANA_CRAFT_STATS):
+        reasons.append("引導及非引導固定魔耗工藝屬同一互斥詞綴群")
 
     total = bounds_by_id.get(REVIEWED["elemental_resistance_total"], {})
     elemental = [bounds_by_id.get(key, {}) for key in ELEMENTAL_STAT_IDS]

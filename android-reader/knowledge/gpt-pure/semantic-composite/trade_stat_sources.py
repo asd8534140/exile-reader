@@ -1,4 +1,5 @@
 """Resolve a locally scoped source on reviewed numeric official wordings."""
+import json
 import re
 
 from match import BLOCK_SEPARATORS, affixes
@@ -34,6 +35,21 @@ ALL_LOCK_STATS = {
     "crafted.stat_2390914662": "crafted.stat_3464137628",
 }
 LOCK_OPERATORS = {"以上": "min", "以下": "max", "or more": "min", "or less": "max"}
+MANA_CRAFT_STATS = (
+    "crafted.stat_2421446548",
+    "crafted.stat_677564538",
+)
+POSITIVE_MANA_POINTS = r"[1-9][0-9]{0,15}"
+MANA_REDUCTION = re.compile(
+    r"(?:(?P<tw_scope>非?引導(?:施放技能)?)?(?:總魔力消耗|魔耗)"
+    rf"(?:減少|降低)(?P<tw_prefix>至少|最多)?\s*(?P<tw_value>{POSITIVE_MANA_POINTS})\s*(?P<tw_suffix>以上|以下)?|"
+    r"reduce (?:(?P<en_scope>(?:non-)?channelling) )?mana cost by "
+    rf"(?:(?P<en_prefix>at least|at most) )?(?P<en_value>{POSITIVE_MANA_POINTS}))"
+)
+MANA_MAGNITUDE_COMPARATORS = {
+    "至少": "max", "以上": "max", "at least": "max",
+    "最多": "min", "以下": "min", "at most": "min",
+}
 
 
 def partial_lock_condition(wording, original, matcher):
@@ -68,6 +84,66 @@ def partial_lock_condition(wording, original, matcher):
     }
 
 
+def mana_craft_condition(wording, original, matcher):
+    db, realm = matcher.db, matcher.realm
+    if not db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='affix_bench_recipe'"
+    ).fetchone():
+        return None
+    magnitude = MANA_REDUCTION.fullmatch(wording)
+    if magnitude:
+        scope = magnitude["tw_scope"] or magnitude["en_scope"] or ""
+        chosen = [MANA_CRAFT_STATS[int(scope.startswith(("非", "non-")))]] if scope else MANA_CRAFT_STATS
+        operators = {MANA_MAGNITUDE_COMPARATORS[label] for label in
+                     (magnitude["tw_prefix"], magnitude["tw_suffix"], magnitude["en_prefix"]) if label}
+        if len(operators) > 1:
+            return None
+        operator = next(iter(operators), "exact")
+        value = -int(magnitude["tw_value"] or magnitude["en_value"])
+    else:
+        chosen = MANA_CRAFT_STATS
+    candidates = []
+    for stat_id in chosen:
+        row = db.execute("SELECT text FROM stats WHERE realm=? AND id=?", (realm, stat_id)).fetchone()
+        if not row or row[0].count("+#") != 1:
+            continue
+        if not magnitude:
+            template = re.escape(affixes.clean(row[0])).replace(
+                r"\+\#", rf"(?P<value>-{POSITIVE_MANA_POINTS})"
+            )
+            match = re.fullmatch(template + r"(?:\s*(?P<comparison>以上|以下|or more|or less))?", wording)
+            if not match:
+                continue
+            value = int(match["value"])
+            operator = LOCK_OPERATORS.get(match["comparison"], "exact")
+        if abs(value) > 2**53 - 1:
+            return None
+        recipes = db.execute("""
+            SELECT craft_tier, value_min, value_max, data FROM affix_bench_recipe
+            WHERE stat_id=? ORDER BY craft_tier
+        """, (stat_id,)).fetchall()
+        if recipes:
+            candidates.append({
+                "concept": "mana_cost_bench", "term": original.strip(), "source": "crafted",
+                "domain": "official_numeric", "operator": operator, "value": value, "unit": "flat",
+                "official_ids": [stat_id], "official_template": row[0], "choices": [],
+                "bench_recipes": [
+                    {"tier": tier, "min": low, "max": high, "source": json.loads(data)}
+                    for tier, low, high, data in recipes
+                ],
+            })
+    if magnitude and not scope and candidates:
+        return {
+            "concept": "mana_cost_bench", "term": original.strip(), "source": "crafted",
+            "domain": "official_numeric", "operator": operator, "value": value, "unit": "flat",
+            "official_ids": [item["official_ids"][0] for item in candidates],
+            "choices": [
+                {"id": item["official_ids"][0], "text": item["official_template"]} for item in candidates
+            ],
+        }
+    return candidates[0] if len(candidates) == 1 else None
+
+
 def parse_sourced_stats(phrase, matcher):
     remaining, sourced, reasons = [], [], []
     for part in BLOCK_SEPARATORS.split(phrase):
@@ -77,6 +153,9 @@ def parse_sourced_stats(phrase, matcher):
             lock = partial_lock_condition(match["wording"] if match else text, part, matcher)
             if lock:
                 sourced.append(lock)
+                continue
+            if match and (mana := mana_craft_condition(match["wording"], part, matcher)):
+                sourced.append(mana)
                 continue
         if match is None:
             if part.strip():
