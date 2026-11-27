@@ -282,13 +282,7 @@ jobs:
             verify.txt
             elf.txt
             missing_report.txt
-      - uses: actions/upload-artifact@v4
-        continue-on-error: true   # the Release below is the permanent copy
-        with:
-          retention-days: 3
-          name: PobBench-apk
-          path: out/PobBench.apk
-          if-no-files-found: warn
+      # (no APK artifact on purpose: the pre-release below is the only copy, so Actions storage is not used for 100 MB files)
       - name: Publish the benchmark APK as a pre-release (test build, own package tw.poepocket.pobbench)
         env:
           GH_TOKEN: ${{ github.token }}
