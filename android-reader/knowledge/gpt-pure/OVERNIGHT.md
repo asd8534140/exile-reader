@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- 2026-11-27 第 19 時輪第 3 批。雙服可組合顯性通用、物理、冰冷、火焰、混沌持續傷害加成。9 個新例，3 可預覽、6 保留；29 個回歸。見 `semantic-composite/TRADE-EXPLICIT-DOT.md`。資料沿用 `handoff.15`。
+
 - 2026-11-27 第 19 時輪第 2 批。雙服可組合最大品質保護及盾牌面板格擋，保留未指定口徑及法術格擋。10 個新例，4 可預覽、6 保留；28 個回歸。見 `semantic-composite/TRADE-WARD-SHIELD-BLOCK.md`。沿用 `handoff.15`。
 
 - 2026-11-27 第 19 時輪第 1 批。雙服可組合武器面板暴擊率、總 DPS、物理／元素 DPS。8 個新例，2 可預覽、6 保留；19 個回歸。見 `semantic-composite/TRADE-WEAPON-CRIT-TOTAL.md`。沿用 `handoff.15`，未送出交易。
