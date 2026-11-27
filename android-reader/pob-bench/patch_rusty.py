@@ -50,6 +50,15 @@ fn key_text(event: &winit::event::KeyEvent) -> Option<winit::keyboard::SmolStr> 
 }
 """
 open(a, "w", encoding="utf-8").write(at)
+# pob.rs: Args::parse() exits the process (prints Usage) because Android has no argv -> no import URL there
+pb = os.path.join(d, "src", "pob.rs")
+pt = open(pb, encoding="utf-8").read()
+old = """        let args = Args::parse();
+        let args_table = lua.create_sequence_from(std::iter::once(args.import_url))?;"""
+new = """        let import_url: Option<String> = if cfg!(target_os = "android") { None } else { Args::parse().import_url };
+        let args_table = lua.create_sequence_from(std::iter::once(import_url))?;"""
+assert old in pt, "pob.rs Args::parse block not found"
+open(pb, "w", encoding="utf-8").write(pt.replace(old, new, 1))
 # clipboard: arboard has no Android backend -> a stub with the same surface (clipboard falls back to the in-app buffer)
 c = os.path.join(d, "src", "clipboard.rs")
 ct = open(c, encoding="utf-8").read()
