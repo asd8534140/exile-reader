@@ -146,6 +146,10 @@ class CompositeMatcher:
         result["needs_confirmation"] = bool(result["reasons"])
         result["item_categories"] = list(categories.values())
         result["granted_skills"] = effects
+        for support in supports:
+            evidence = self.equipment.support_pool_evidence(self.affixes.db, result["base"], support)
+            if evidence:
+                support["hybrid_pool_evidence"] = evidence
         result["socketed_supports"] = supports
         result["unresolved_groups"] = unhandled
         return result

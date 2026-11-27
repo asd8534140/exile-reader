@@ -85,8 +85,48 @@ class EquipmentScope:
             if sources:
                 return {"kind":"item_support","term":found["skill"],"requested_level":level,
                         "level_operator":"exact" if level is not None else "present",
-                        "source_candidates":sources}
+                        "source_candidates":sources, "clause":clause.strip()}
         return None
+
+    def support_pool_evidence(self, db, base, support):
+        """Describe a reviewed hybrid pool without resolving competing trade IDs."""
+        if not db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='affix_support_hybrid'"
+        ).fetchone():
+            return []
+        ids = [key for group in support["source_candidates"] if group["scope"] == "socketed"
+               for key in group["official_ids"] if key.startswith("explicit.effect_")]
+        tag_row = None
+        if base and db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='affix_verified_base_tags'"
+        ).fetchone():
+            tag_row = db.execute(
+                "SELECT tags FROM affix_verified_base_tags WHERE (CASE ? WHEN 'tw' THEN base_tw ELSE base_en END)=?",
+                (self.realm, base),
+            ).fetchone()
+        base_tags = set(json.loads(tag_row[0])) if tag_row else set()
+        evidence = []
+        for stat_id in ids:
+            rows = db.execute("""
+                SELECT h.mod_id,h.support_level,h.local_damage_id,h.damage_min,h.damage_max,
+                       p.side,p.item_level,p.spawn_tags,p.spawn_weights
+                FROM affix_support_hybrid h JOIN affix_pool p ON p.source=h.source AND p.id=h.mod_id
+                WHERE h.support_id=? AND (? IS NULL OR h.support_level=?)
+                ORDER BY h.support_level,h.mod_id
+            """, (stat_id, support["requested_level"], support["requested_level"]))
+            for mod, level, damage_id, low, high, side, item_level, tags, weights in rows:
+                positive = [tag for tag, weight in zip(json.loads(tags), json.loads(weights))
+                            if int(weight) > 0]
+                # In this pool an influence-specific key encodes both the base and influence.
+                matching = [tag for tag in positive
+                            if tag.endswith(("_shaper", "_elder")) and tag.rsplit("_", 1)[0] in base_tags]
+                evidence.append({
+                    "stat_candidate": stat_id, "mod_id": mod, "side": side, "support_level": level,
+                    "item_level_min": item_level, "local_physical_damage_id": damage_id,
+                    "local_physical_damage_range": [low, high], "positive_spawn_tags": positive,
+                    "verified_base_tags": sorted(base_tags), "matching_positive_spawn_tags": matching,
+                })
+        return evidence
 
     def split_category(self, clause):
         # A category is accepted only as a whole clause or a clearly introduced suffix.
