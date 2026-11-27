@@ -18,8 +18,10 @@ def verify(database):
 
         bow = capture(tw, "找自帶高階多重投射輔助、攻速21%以上、物理傷害210%以上的弓。")
         assert bow["item_categories"]==[{"id":"weapon.bow","text":"弓"}]
-        assert bow["leftover"]=="物理傷害210%以上" and bow["needs_confirmation"]
-        assert [(c["concept"],c["operator"],c["value"]) for c in bow["conditions"]]==[("attack_speed","min",21)]
+        assert not bow["leftover"] and bow["needs_confirmation"]
+        assert [(c["concept"],c["operator"],c["value"]) for c in bow["conditions"]]==[
+            ("attack_speed","min",21),("physical_damage_ambiguous","min",210)]
+        assert not bow["conditions"][1]["official_ids"]
         support, = bow["socketed_supports"]
         assert support["requested_level"] is None
         assert [v["scope"] for v in support["source_candidates"]]==["imbued","socketed"]
