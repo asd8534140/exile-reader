@@ -8,7 +8,7 @@ import unicodedata
 from match import CompositeMatcher, affixes
 from semantic_knowledge import KnowledgeIndex
 from trade_identity import ITEM_ENUMS
-from trade_item_bounds import ALL_WHITE_SOCKETS, ITEM_FILTERS
+from trade_item_bounds import ALL_WHITE_SOCKETS, ITEM_FILTERS, SOCKET_COUNT, parse_item_bounds
 from trade_stat_sources import SOURCE_CODES, SOURCE_PREFIX, parse_sourced_stats
 from trade_preview import preview, REVIEWED, REQUIRED_EACH
 
@@ -20,6 +20,9 @@ STAT_VALUE = r"(?P<percent_prefix>百分之)?\s*(?P<value>[+-]?" + affixes.NUMER
 COMPARATOR = r"(?:" + affixes.COMPARE.pattern + r")"
 ENDING = r"(?P<tail>以上|以下|or more\b|or less\b)?"
 SAFE_CONCEPTS = set(REVIEWED) | set(REQUIRED_EACH) | {"all_resistance_ambiguous", "physical_damage_ambiguous"}
+PANEL_PATTERNS = ((ALL_WHITE_SOCKETS, "socket_filters", SOCKET_COUNT), *(
+    (pattern, section, field) for pattern, section, field, _ in ITEM_FILTERS
+))
 
 
 def normalize(text):
@@ -83,6 +86,40 @@ def stat_plan_preserved(nodes, query):
     return True
 
 
+def item_filters_preserved(nodes, query):
+    for node in nodes:
+        if node["type"] not in ("PANEL", "OPTION") or "field" not in node:
+            continue
+        section, field = node["field"].split(".", 1)
+        compiled = query["filters"].get(section, {}).get("filters", {}).get(field)
+        if compiled is None:
+            return False
+        if node["type"] == "OPTION":
+            if compiled.get("option") != node["value"]:
+                return False
+            continue
+        expected = node["bounds"]
+        if (compiled.get("min", float("-inf")) < expected.get("min", float("-inf"))
+                or compiled.get("max", float("inf")) > expected.get("max", float("inf"))):
+            return False
+        if node.get("allWhite"):
+            count = compiled.get("min")
+            if count is None or count != compiled.get("max") or count != compiled.get("w"):
+                return False
+    return True
+
+
+def panel_evidence(matcher, node):
+    text = node["normalized"]
+    _, rows, reasons = parse_item_bounds(text, matcher.affixes.db, matcher.affixes.realm)
+    if reasons or len(rows) != 1:
+        return {"semanticOnly": True, "reasons": reasons or ["找不到已核對的面板欄位"]}
+    row = rows[0]
+    return {"field": f"{row['section']}.{row['field']}", "bounds": row["bounds"],
+            **({"allWhite": True} if row.get("all_white") else {}),
+            **({"basis": row["basis"]} if "basis" in row else {})}
+
+
 def blocked_preview(matcher, nodes, graph):
     """Keep span-bound evidence when there is no safe complete query to compile."""
     result = preview(matcher, "")
@@ -102,6 +139,17 @@ def blocked_preview(matcher, nodes, graph):
     result["reasons"] = list(result["parsed"]["reasons"])
     if conditional:
         result["reasons"].append("條件的分支或否定範圍尚未驗證，請查看條件圖")
+    else:
+        for node in nodes:
+            if node["type"] == "PANEL" and "bounds" in node:
+                section, field = node["field"].split(".", 1)
+                row = {"term": node["raw"], "section": section, "field": field,
+                       "bounds": node["bounds"], "start": node["start"], "end": node["end"]}
+                if node.get("allWhite"):
+                    row["all_white"] = True
+                if "basis" in node:
+                    row["basis"] = node["basis"]
+                result["item_bounds"].append(row)
     return result
 
 
@@ -158,8 +206,7 @@ class SemanticPlanner:
         return result
 
     def edges(self, text, offset):
-        for pattern, kind in ((self.option_pattern, "OPTION"), (self.identity, "IDENTITY"),
-                              (PRICE, "PRICE"), (ALL_WHITE_SOCKETS, "PANEL")):
+        for pattern, kind in ((self.option_pattern, "OPTION"), (self.identity, "IDENTITY"), (PRICE, "PRICE")):
             if (match := pattern.match(text, offset)) and boundary(text, offset, match.end()):
                 label = match[0]
                 node = {"type": self.identity_labels[label] if kind == "IDENTITY" else kind}
@@ -172,9 +219,10 @@ class SemanticPlanner:
             operation = ("OR" if label in {"或", "或者", "or", "either"} else
                          "AND" if label in {"且", "並且", "以及", "and"} else "NEGATE")
             yield match.end(), {"type": "OPERATOR", "operator": operation}
-        for pattern, section, field, _ in ITEM_FILTERS:
+        for pattern, section, field in PANEL_PATTERNS:
             if (match := pattern.match(text, offset)) and boundary(text, offset, match.end()):
                 yield match.end(), {"type": "PANEL", "role": "PROP", "field": f"{section}.{field}",
+                                    "normalized": match[0],
                                     "origin": "official_filter_grammar"}
         if (match := self.slot_presence_pattern.match(text, offset)) and boundary(text, offset, match.end()):
             yield match.end(), self.slot_presence[match[0]]
@@ -272,6 +320,9 @@ class SemanticPlanner:
 
     def plan(self, raw):
         nodes, unique = self.segment(raw)
+        for node in nodes:
+            if node["type"] == "PANEL":
+                node.update(panel_evidence(self.matcher, node))
         graph = condition_graph(nodes)
         sufficient = unique and bool(nodes)
         if graph["operator"] != "AND" or any(node["type"] == "PRICE" for node in nodes):
@@ -286,10 +337,13 @@ class SemanticPlanner:
         result = preview(self.matcher, query_text) if sufficient else blocked_preview(self.matcher, nodes, graph)
         if result["trade_json"] and any(node.get("semanticOnly") for node in nodes):
             result["trade_json"] = None
-            result["reasons"].append("已辨識到詞綴，尚待核對其交易編譯規則")
+            result["reasons"].append("已辨識到部分條件，尚待核對其交易編譯規則")
         if result["trade_json"] and not stat_plan_preserved(nodes, result["trade_json"]["query"]):
             result["trade_json"] = None
             result["reasons"].append("既有預覽未保留所有詞綴欄位與比較值")
+        if result["trade_json"] and not item_filters_preserved(nodes, result["trade_json"]["query"]):
+            result["trade_json"] = None
+            result["reasons"].append("既有預覽未保留所有面板數值或選項")
         result["phrase"] = raw
         covered = sum(sum(not char.isspace() and char not in SEPARATORS for char in node["raw"])
                       for node in nodes if node["type"] != "UNKNOWN")
@@ -299,9 +353,13 @@ class SemanticPlanner:
             if node["type"] != "UNKNOWN" and not node.get("choice_concepts") and not node.get("semanticOnly"):
                 continue
             expected = "STAT" if node["type"] == "STAT" or re.search(r"\d", node["raw"]) else None
-            candidates = self.index.recall(node.get("anchor", node["raw"]), expected if self.types else None)
+            candidates = [] if node["type"] == "PANEL" else self.index.recall(
+                node.get("anchor", node["raw"]), expected if self.types else None,
+            )
             gap = round(candidates[0]["score"] - candidates[1]["score"], 4) if len(candidates) > 1 else None
-            cause = "uncovered_text" if node["type"] == "UNKNOWN" else "scope_ambiguity"
+            cause = {"PANEL": "panel_validation", "UNKNOWN": "uncovered_text"}.get(
+                node["type"], "scope_ambiguity",
+            )
             clarifications.append({"raw": node["raw"], "start": node["start"], "end": node["end"],
                                    "reason": cause,
                                    "candidates": candidates, "top_gap": gap})

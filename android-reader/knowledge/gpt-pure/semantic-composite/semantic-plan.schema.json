@@ -115,6 +115,7 @@
           "reason": {
             "enum": [
               "scope_ambiguity",
+              "panel_validation",
               "uncovered_text"
             ]
           },
@@ -224,6 +225,14 @@
             "OPERATOR",
             "UNKNOWN"
           ]
+        },
+        "bounds": {
+          "type": "object",
+          "properties": {"min": {"type": "number"}, "max": {"type": "number"}},
+          "additionalProperties": false
+        },
+        "allWhite": {
+          "const": true
         },
         "raw": {
           "type": "string"

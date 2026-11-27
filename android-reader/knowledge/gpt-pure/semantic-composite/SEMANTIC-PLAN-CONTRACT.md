@@ -19,6 +19,7 @@
 - `schemaVersion` 為 `semantic-plan/0.1`。 `raw` 和 `realm` 為必要欄位。 `nodes[]` 保留原文與 Unicode 字元半開區間 `[start,end)`，App 採 UTF-16 時需換算。 `conditionGraph` 以節點索引區分物品範圍、條件、AND、可辨識的 OR、EACH 與 SUM。對未明示優先序的組合和自由否定保留待確認。
 - `clarifications[]` 提供未覆蓋文字、候選、語意來源及排名差距。2–3 gram、正規化別名與型別加權用於召回。名次、分差和字元覆蓋都不能驗證搜尋。
 - `candidateTrace[]` 記錄被選節點的原文區間、證據入口和階段。`coverage` 仍缺切分，`disambiguation` 仍缺語意範圍，`trade_compilation` 已辨識但未核對交易表示。 `isolated_legacy_clause` 只來自單一、完整消費的空詞綴語句，未重餵整句。 `PANEL` 的 `role=PROP` 是物品屬性欄，和詞綴 Stat ID 分開。
+- `PANEL.field` 連到官方區段及欄位。`bounds` 只在核對目標服欄位和數值口徑後提供。可選的 `basis` 說明計算基準。`allWhite=true` 需要確切總插槽數才可編譯，白洞條件本身沒有數值上下限。欄位或數值未核對時提供 `panel_validation` 待確認及原文理由。
 - `status=offline_preview` 才會有 `preview.trade_json`。原型只委託既有的離線編譯器，並核對其輸出保留所有已標註的 Stat ID 與比較值。知識／編年史搜尋可直接使用候選與生成證據。查價接收端仍需按既有交易服務契約驗證。 `needs_confirmation` 一律沒有可執行 JSON。
 - `preview.generation_evidence`、`socket_generation_evidence` 與交易表示獨立。未知有效性、成交狀態、價格貨幣的數值綁定、賽季與台服即時掛單均不得自行推定。
 - 目前只交接已核對的 AND 預覽。OR、至少 N 條、自由否定、來源未定、未綁定價格及未解析文本留原文。單一寬泛詞、沒有確認至少／合計的三抗、召喚物與玩家錯位、同形錯字或錯單位均不得靠模糊名次代填。
