@@ -1,0 +1,556 @@
+{
+  "base": "98fcd18",
+  "catalog": "handoff.12",
+  "cases": [
+    {
+      "phrase": "苦行之履、未腐化、物等85以上",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [
+        {
+          "term": "物等85以上",
+          "section": "misc_filters",
+          "field": "ilvl",
+          "bounds": {
+            "min": 85
+          }
+        }
+      ],
+      "unique_candidates": [
+        {
+          "name": "苦行之履",
+          "base": "羊毛之鞋",
+          "discriminator": ""
+        }
+      ],
+      "corruption": [
+        {
+          "term": "未腐化",
+          "option": "false"
+        }
+      ],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 85
+                },
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "name": "苦行之履",
+          "type": "羊毛之鞋",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "Cloak of Flame; corrupted; at least 5 links",
+      "realm": "en",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [
+        {
+          "term": "at least 5 links",
+          "section": "socket_filters",
+          "field": "links",
+          "bounds": {
+            "min": 5
+          }
+        }
+      ],
+      "unique_candidates": [
+        {
+          "name": "Cloak of Flame",
+          "base": "Scholar's Robe",
+          "discriminator": ""
+        }
+      ],
+      "corruption": [
+        {
+          "term": "corrupted",
+          "option": "true"
+        }
+      ],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "socket_filters": {
+              "filters": {
+                "links": {
+                  "min": 5
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "name": "Cloak of Flame",
+          "type": "Scholar's Robe",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "烈炎之翼、已汙染",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [
+        {
+          "name": "烈炎之翼",
+          "base": "厚裝鳶盾",
+          "discriminator": ""
+        }
+      ],
+      "corruption": [
+        {
+          "term": "已汙染",
+          "option": "true"
+        }
+      ],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "name": "烈炎之翼",
+          "type": "厚裝鳶盾",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "苦行之履",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [
+        {
+          "name": "苦行之履",
+          "base": "羊毛之鞋",
+          "discriminator": ""
+        }
+      ],
+      "corruption": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "name": "苦行之履",
+          "type": "羊毛之鞋",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "鞋子、未腐化、火抗至少36%",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "fire_resistance",
+            "term": "火抗",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance"
+            ],
+            "choices": [],
+            "value": 36
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.boots",
+            "text": "鞋子"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [
+        {
+          "term": "未腐化",
+          "option": "false"
+        }
+      ],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.boots"
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_fire_resistance",
+                  "value": {
+                    "min": 36
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "苦行之履、雙重腐化",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [
+          {
+            "source": "corrupted",
+            "text": "腐化",
+            "applies_to": "unresolved"
+          }
+        ],
+        "leftover": "雙重",
+        "needs_confirmation": true,
+        "reasons": [
+          "請確認特殊來源套用在哪一條詞綴",
+          "有未辨識條件",
+          "未找到可靠的物品或詞綴"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [
+        {
+          "name": "苦行之履",
+          "base": "羊毛之鞋",
+          "discriminator": ""
+        }
+      ],
+      "corruption": [],
+      "reasons": [
+        "請確認特殊來源套用在哪一條詞綴",
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件",
+        "詞綴來源限制尚未驗證"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "苦行之履、穢生、未腐化",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "穢生",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識條件",
+          "未找到可靠的物品或詞綴"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [
+        {
+          "name": "苦行之履",
+          "base": "羊毛之鞋",
+          "discriminator": ""
+        }
+      ],
+      "corruption": [
+        {
+          "term": "未腐化",
+          "option": "false"
+        }
+      ],
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "苦行之履、已腐化、未腐化",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [
+        {
+          "name": "苦行之履",
+          "base": "羊毛之鞋",
+          "discriminator": ""
+        }
+      ],
+      "corruption": [
+        {
+          "term": "已腐化",
+          "option": "true"
+        },
+        {
+          "term": "未腐化",
+          "option": "false"
+        }
+      ],
+      "reasons": [
+        "腐化與未腐化條件互相衝突"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "Cloak of Flame or Wanderlust; corrupted",
+      "realm": "en",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "加權、排除或選項條件需要確認作用範圍"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": [
+          {
+            "text": "Cloak of Flame or Wanderlust",
+            "reason": "weighted_or_alternative_scope"
+          }
+        ]
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [
+        {
+          "term": "corrupted",
+          "option": "true"
+        }
+      ],
+      "reasons": [
+        "加權、排除或選項條件需要確認作用範圍",
+        "原句含有待確認條件",
+        "複合條件作用範圍待確認",
+        "請指定裝備基底或類別"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "未腐化",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "未找到可靠的物品或詞綴"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [
+        {
+          "term": "未腐化",
+          "option": "false"
+        }
+      ],
+      "reasons": [
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件",
+        "請指定裝備基底或類別"
+      ],
+      "trade_json": null,
+      "live_query": false
+    }
+  ]
+}

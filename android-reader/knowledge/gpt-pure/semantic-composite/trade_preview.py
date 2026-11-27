@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 
 from match import CompositeMatcher
+from trade_identity import parse_trade_identity
 from trade_item_bounds import parse_item_bounds
 
 # Only these single-field semantics were reviewed for this preview.
@@ -59,7 +60,11 @@ def intersect(filters, bounds):
 def preview(matcher, phrase):
     db, realm = matcher.affixes.db, matcher.affixes.realm
     remainder, item_bounds, reasons = parse_item_bounds(phrase, db, realm)
+    remainder, names, corruption, identity_reasons = parse_trade_identity(remainder, db, realm)
+    reasons.extend(identity_reasons)
     parsed = matcher.match(remainder)
+    if not remainder.strip() and names:
+        parsed.update(reasons=[], needs_confirmation=False)
     reasons.extend(parsed["reasons"])
     if parsed["needs_confirmation"] or parsed["leftover"]:
         reasons.append("原句含有待確認條件")
@@ -69,7 +74,12 @@ def preview(matcher, phrase):
     query = {"status": {"option": "online"}, "filters": {}}
 
     categories = parsed["item_categories"]
-    if len(categories) == 1 and not parsed["base"]:
+    if names:
+        if categories or parsed["base"]:
+            reasons.append("傳奇名稱與另外指定的基底或類別需核對")
+        elif not identity_reasons:
+            query["name"], query["type"] = names[0]["name"], names[0]["base"]
+    elif len(categories) == 1 and not parsed["base"]:
         entry = db.execute(
             "SELECT data FROM trade_filters WHERE realm=? AND section='type_filters' AND id='category'",
             (realm,),
@@ -85,7 +95,7 @@ def preview(matcher, phrase):
     elif not parsed["base"]:
         reasons.append("請指定裝備基底或類別")
 
-    if parsed["base"]:
+    if parsed["base"] and not names:
         base_types = db.execute(
             "SELECT DISTINCT base,discriminator FROM items WHERE realm=? AND kind='base' AND name=?",
             (realm, parsed["base"]),
@@ -99,6 +109,9 @@ def preview(matcher, phrase):
         fields = query["filters"].setdefault(option["section"], {"filters": {}})["filters"]
         if not intersect(fields.setdefault(option["field"], {}), option["bounds"]):
             reasons.append(f"「{option['term']}」的上下限互相衝突")
+    if corruption:
+        fields = query["filters"].setdefault("misc_filters", {"filters": {}})["filters"]
+        fields["corrupted"] = {"option": corruption[0]["option"]}
 
     bounds_by_id = {}
     for condition in parsed["conditions"]:
@@ -117,8 +130,8 @@ def preview(matcher, phrase):
         if not intersect(bounds_by_id.setdefault(stat_id, {}), bounds):
             reasons.append(f"「{term}」的上下限互相衝突")
 
-    if not bounds_by_id and not item_bounds:
-        reasons.append("原句未提供已驗證的數值條件")
+    if not bounds_by_id and not item_bounds and not names and not corruption:
+        reasons.append("原句未提供已驗證的詞綴或物品條件")
     query["stats"] = [{"type": "and", "filters": [
         {"id": stat_id, "value": bounds, "disabled": False}
         for stat_id, bounds in sorted(bounds_by_id.items())
@@ -128,6 +141,8 @@ def preview(matcher, phrase):
         "realm": realm,
         "parsed": parsed,
         "item_bounds": item_bounds,
+        "unique_candidates": names,
+        "corruption": corruption,
         "reasons": list(dict.fromkeys(reasons)),
         "trade_json": None if reasons else {"query": query, "sort": {"price": "asc"}},
         "live_query": False,
