@@ -98,6 +98,10 @@ jobs:
             readelf -lW "$SO" | grep -E "LOAD|GNU_RELRO"
             readelf -dW "$SO" | grep -E "NEEDED|SONAME"
             readelf --dyn-syms -W "$SO" | grep -E "ANativeActivity_onCreate|android_main" || true
+            echo '--- undefined symbols (each must exist in bionic)'
+            readelf --dyn-syms -W "$SO" | awk '$7=="UND" && $8!="" {print $8}' | sed 's/@.*//' | sort -u | tr '\n' ' '
+            echo
+            echo '--- __clear_cache defined here?'; readelf --dyn-syms -W "$SO" | grep __clear_cache || true
             echo '```'
           } | tee ../elf.txt | tee -a "$GITHUB_STEP_SUMMARY"
           {

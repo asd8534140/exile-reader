@@ -143,6 +143,30 @@ fn android_main(android_app: winit::platform::android::activity::AndroidApp) {
     pob_trace("event loop returned");
 }
 
+#[cfg(all(target_os = "android", target_arch = "aarch64"))]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn __clear_cache(start: *mut u8, end: *mut u8) {
+    // LuaJIT's JIT calls __clear_cache (compiler-rt/libgcc). The NDK link did not provide it -> dlopen failed on the phone.
+    use core::arch::asm;
+    let ctr: u64;
+    unsafe { asm!("mrs {}, ctr_el0", out(reg) ctr) };
+    let dline = 4usize << ((ctr >> 16) & 0xf);
+    let iline = 4usize << (ctr & 0xf);
+    let end = end as usize;
+    let mut a = (start as usize) & !(dline - 1);
+    while a < end {
+        unsafe { asm!("dc cvau, {}", in(reg) a) };
+        a += dline;
+    }
+    unsafe { asm!("dsb ish") };
+    let mut a = (start as usize) & !(iline - 1);
+    while a < end {
+        unsafe { asm!("ic ivau, {}", in(reg) a) };
+        a += iline;
+    }
+    unsafe { asm!("dsb ish", "isb") };
+}
+
 #[cfg(target_os = "android")]
 fn pob_trace(msg: &str) {
     use std::io::Write;
