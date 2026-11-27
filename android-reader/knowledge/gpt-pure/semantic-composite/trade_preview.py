@@ -280,6 +280,11 @@ def preview(matcher, phrase):
         option["field"]=="fractured_item" and option["option"]=="false" for option in item_options
     ):
         reasons.append("指定破裂詞綴與未破裂物品互相衝突")
+    if any(o["field"] == "synthesised_item" and o["option"] == "true" for o in item_options) and (
+        any(o["field"] == "fractured_item" and o["option"] == "true" for o in item_options)
+        or any(key.startswith("fractured.") for key in bounds_by_id)
+    ):
+        reasons.append("追憶與破裂同件裝備的組合需核對")
     if not bounds_by_id and not item_bounds and not names and not item_options:
         reasons.append("原句未提供已驗證的詞綴或物品條件")
     query["stats"] = [{"type": "and", "filters": [

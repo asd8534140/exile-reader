@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- `semantic-composite/TRADE-SYNTHESIS-STATUS.md` 新增追憶物品雙服旗標，保留指定固定詞綴來源及追憶／破裂共存的歧義。7 筆新例與 49 筆回歸通過，資料包沿用 handoff.15。
+
 - `semantic-composite/TRADE-CRAFTED-STATUS.md` 新增工藝目前狀態及與指定工藝詞綴的相容性規則，可和空位及抗性共查。6 筆新例及 32 筆回歸通過，資料沿用 handoff.15。
 
 - `semantic-composite/TRADE-DROP-TIER-EVIDENCE.md` 新增鋼鑄戒指與冥河腰帶的官方核心掉落階級旁證，保持交易條件不變。6 筆新例及 10 筆回歸通過，資料沿用 handoff.15。

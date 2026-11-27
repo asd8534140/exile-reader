@@ -20,6 +20,10 @@ CRAFTED_STATUS = {
     "已工藝": "true", "已上工藝": "true", "crafted": "true",
     "未工藝": "false", "未上工藝": "false", "uncrafted": "false",
 }
+SYNTHESISED_STATUS = {
+    "追憶之物": "true", "追憶物品": "true", "synthesised item": "true", "synthesized item": "true",
+    "非追憶物品": "false", "非追憶之物": "false", "non-synthesised item": "false", "non-synthesized item": "false",
+}
 FOULBORN = {"穢生": "true", "foulborn": "true", "非穢生": "false", "not foulborn": "false"}
 ITEM_ENUMS = (
     ("misc_filters", "corrupted", CORRUPTION),
@@ -27,6 +31,7 @@ ITEM_ENUMS = (
     ("type_filters", "rarity", RARITY),
     ("misc_filters", "identified", IDENTIFICATION),
     ("misc_filters", "crafted", CRAFTED_STATUS),
+    ("misc_filters", "synthesised_item", SYNTHESISED_STATUS),
     ("misc_filters", "mutated", FOULBORN),
 )
 
