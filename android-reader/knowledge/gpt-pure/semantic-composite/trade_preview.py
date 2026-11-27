@@ -243,6 +243,11 @@ def preview(matcher, phrase):
             if not intersect(bounds_by_id.setdefault(key, {}), bounds):
                 reasons.append(f"「{term}」的上下限互相衝突")
 
+    if any(o["field"] == "identified" and o["option"] == "false" for o in item_options):
+        if names or bounds_by_id or any(o["section"] in ("weapon_filters", "armour_filters", "req_filters")
+                                       for o in item_bounds):
+            reasons.append("未鑑定裝備搭配傳奇名稱、詞綴或面板條件的市場行為待確認")
+
     total = bounds_by_id.get(REVIEWED["elemental_resistance_total"], {})
     elemental = [bounds_by_id.get(key, {}) for key in ELEMENTAL_STAT_IDS]
     if "max" in total and all("min" in limits for limits in elemental):

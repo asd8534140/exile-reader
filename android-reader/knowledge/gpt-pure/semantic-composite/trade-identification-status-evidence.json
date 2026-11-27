@@ -1,0 +1,176 @@
+{
+  "catalog": "handoff.15",
+  "parent": "749d594d34710a4e17121a8203f3e9eec6e23c01",
+  "related_regressions": 12,
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、稀有裝備、未鑑定、物等80以上、未腐化",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 80
+                },
+                "identified": {
+                  "option": "false"
+                },
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            },
+            "type_filters": {
+              "filters": {
+                "rarity": {
+                  "option": "rare"
+                }
+              }
+            }
+          },
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Astral Plate; rare item; unidentified; ilvl at least 86; 6L",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 86
+                },
+                "identified": {
+                  "option": "false"
+                }
+              }
+            },
+            "socket_filters": {
+              "filters": {
+                "links": {
+                  "min": 6
+                }
+              }
+            },
+            "type_filters": {
+              "filters": {
+                "rarity": {
+                  "option": "rare"
+                }
+              }
+            }
+          },
+          "type": "Astral Plate",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "脊弓、已鑑定、物理每秒傷害420以上",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "weapon_filters": {
+              "filters": {
+                "pdps": {
+                  "min": 420
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "identified": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "type": "脊弓",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、未鑑定、最大品質能盾至少600",
+      "trade_json": null,
+      "reasons": [
+        "未鑑定裝備搭配傳奇名稱、詞綴或面板條件的市場行為待確認"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、已鑑定、未鑑定、物等80以上",
+      "trade_json": null,
+      "reasons": [
+        "「identified」的物品狀態互相衝突"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、未鑑定、生命70以上",
+      "trade_json": null,
+      "reasons": [
+        "未鑑定裝備搭配傳奇名稱、詞綴或面板條件的市場行為待確認"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Stormshroud; unidentified",
+      "trade_json": null,
+      "reasons": [
+        "未鑑定裝備搭配傳奇名稱、詞綴或面板條件的市場行為待確認"
+      ],
+      "live_query": false
+    }
+  ]
+}
