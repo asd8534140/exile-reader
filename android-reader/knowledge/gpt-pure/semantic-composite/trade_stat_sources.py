@@ -18,12 +18,66 @@ REVIEWED_BY_SOURCE = {
     "crafted": REVIEWED_FRACTURED_CRAFTED,
     "explicit": frozenset(("stat_1379411836",)),
 }
+PARTIAL_LOCK = re.compile(
+    r"(?:鎖(?P<count>[12一二兩])條?(?P<side>前綴|後綴)|"
+    r"(?P<tw_count>[12一二兩])\s*條\s*(?P<tw_side>前綴|後綴)詞綴無法被變更|"
+    r"(?P<en_count>[12])\s+(?P<en_side>Prefix|Suffix) Modifiers? cannot be changed)"
+    r"(?:\s*(?P<comparison>以上|以下|or more|or less))?", re.I
+)
+LOCK_STATS = {
+    "前綴": "crafted.stat_181387736", "prefix": "crafted.stat_181387736",
+    "後綴": "crafted.stat_2390914662", "suffix": "crafted.stat_2390914662",
+}
+LOCK_COUNTS = {"1": 1, "一": 1, "2": 2, "二": 2, "兩": 2}
+ALL_LOCK_STATS = {
+    "crafted.stat_181387736": "crafted.stat_2879723104",
+    "crafted.stat_2390914662": "crafted.stat_3464137628",
+}
+LOCK_OPERATORS = {"以上": "min", "以下": "max", "or more": "min", "or less": "max"}
+
+
+def partial_lock_condition(wording, original, matcher):
+    lock = PARTIAL_LOCK.fullmatch(wording)
+    if not lock:
+        return None
+    side = lock["side"] or lock["tw_side"] or lock["en_side"].lower()
+    count = lock["count"] or lock["tw_count"] or lock["en_count"]
+    stat_id = LOCK_STATS[side]
+    official = matcher.db.execute(
+        "SELECT text FROM stats WHERE realm=? AND id=?", (matcher.realm, stat_id)
+    ).fetchone()
+    if not official or official[0].count("#") != 1:
+        return None
+    comparison = lock["comparison"]
+    choices = []
+    if comparison:
+        choices.append({"id": stat_id, "text": official[0]})
+        full_id = ALL_LOCK_STATS[stat_id]
+        full = matcher.db.execute(
+            "SELECT text FROM stats WHERE realm=? AND id=?", (matcher.realm, full_id)
+        ).fetchone()
+        if full:
+            choices.append({"id": full_id, "text": full[0]})
+        if LOCK_OPERATORS[comparison.lower()] == "max":
+            choices.append({"source": "none", "meaning": "未上部分鎖綴工藝"})
+    return {
+        "concept": "partial_metamod_lock", "term": original.strip(), "source": "crafted",
+        "domain": "official_numeric", "operator": LOCK_OPERATORS[comparison.lower()] if comparison else "exact",
+        "value": LOCK_COUNTS[count], "unit": None, "official_ids": [stat_id],
+        "official_template": official[0], "choices": choices,
+    }
 
 
 def parse_sourced_stats(phrase, matcher):
     remaining, sourced, reasons = [], [], []
     for part in BLOCK_SEPARATORS.split(phrase):
-        match = SOURCE_PREFIX.fullmatch(affixes.clean(part).removesuffix("。"))
+        text = affixes.clean(part).removesuffix("。")
+        match = SOURCE_PREFIX.fullmatch(text)
+        if not match or SOURCE_CODES[match["source"]] == "crafted":
+            lock = partial_lock_condition(match["wording"] if match else text, part, matcher)
+            if lock:
+                sourced.append(lock)
+                continue
         if match is None:
             if part.strip():
                 remaining.append(part)

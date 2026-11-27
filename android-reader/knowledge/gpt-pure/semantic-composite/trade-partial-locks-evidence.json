@@ -1,0 +1,375 @@
+{
+  "catalog": "handoff.15",
+  "parent": "d534f644438c86acf090f4a3163a851d2ecb9ba7",
+  "new_cases": 11,
+  "related_regressions": 21,
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、稀有裝備、鎖一條前綴、生命至少81",
+      "sourced_stats": [
+        {
+          "concept": "partial_metamod_lock",
+          "term": "鎖一條前綴",
+          "source": "crafted",
+          "domain": "official_numeric",
+          "operator": "exact",
+          "value": 1,
+          "unit": null,
+          "official_ids": [
+            "crafted.stat_181387736"
+          ],
+          "official_template": "#條前綴詞綴無法被變更",
+          "choices": []
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "rarity": {
+                  "option": "rare"
+                }
+              }
+            }
+          },
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "crafted.stat_181387736",
+                  "value": {
+                    "min": 1,
+                    "max": 1
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 81
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow; crafted affix 2 Suffix Modifiers cannot be changed; pdps at least 655",
+      "sourced_stats": [
+        {
+          "concept": "partial_metamod_lock",
+          "term": "crafted affix 2 Suffix Modifiers cannot be changed",
+          "source": "crafted",
+          "domain": "official_numeric",
+          "operator": "exact",
+          "value": 2,
+          "unit": null,
+          "official_ids": [
+            "crafted.stat_2390914662"
+          ],
+          "official_template": "# Suffix Modifier cannot be changed",
+          "choices": []
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "weapon_filters": {
+              "filters": {
+                "pdps": {
+                  "min": 655
+                }
+              }
+            }
+          },
+          "type": "Spine Bow",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "crafted.stat_2390914662",
+                  "value": {
+                    "min": 2,
+                    "max": 2
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、2條後綴詞綴無法被變更、六洞",
+      "sourced_stats": [
+        {
+          "concept": "partial_metamod_lock",
+          "term": "2條後綴詞綴無法被變更",
+          "source": "crafted",
+          "domain": "official_numeric",
+          "operator": "exact",
+          "value": 2,
+          "unit": null,
+          "official_ids": [
+            "crafted.stat_2390914662"
+          ],
+          "official_template": "#條後綴詞綴無法被變更",
+          "choices": []
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.chest"
+                }
+              }
+            },
+            "socket_filters": {
+              "filters": {
+                "sockets": {
+                  "min": 6,
+                  "max": 6
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "crafted.stat_2390914662",
+                  "value": {
+                    "min": 2,
+                    "max": 2
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、鎖兩條後綴以上、六洞",
+      "sourced_stats": [
+        {
+          "concept": "partial_metamod_lock",
+          "term": "鎖兩條後綴以上",
+          "source": "crafted",
+          "domain": "official_numeric",
+          "operator": "min",
+          "value": 2,
+          "unit": null,
+          "official_ids": [
+            "crafted.stat_2390914662"
+          ],
+          "official_template": "#條後綴詞綴無法被變更",
+          "choices": [
+            {
+              "id": "crafted.stat_2390914662",
+              "text": "#條後綴詞綴無法被變更"
+            },
+            {
+              "id": "crafted.stat_3464137628",
+              "text": "後綴無法被變更"
+            }
+          ]
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "「鎖兩條後綴以上」未驗證為可表達的交易條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、鎖一條前綴以下、六洞",
+      "sourced_stats": [
+        {
+          "concept": "partial_metamod_lock",
+          "term": "鎖一條前綴以下",
+          "source": "crafted",
+          "domain": "official_numeric",
+          "operator": "max",
+          "value": 1,
+          "unit": null,
+          "official_ids": [
+            "crafted.stat_181387736"
+          ],
+          "official_template": "#條前綴詞綴無法被變更",
+          "choices": [
+            {
+              "id": "crafted.stat_181387736",
+              "text": "#條前綴詞綴無法被變更"
+            },
+            {
+              "id": "crafted.stat_2879723104",
+              "text": "前綴無法被變更"
+            },
+            {
+              "source": "none",
+              "meaning": "未上部分鎖綴工藝"
+            }
+          ]
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "「鎖一條前綴以下」未驗證為可表達的交易條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、未工藝、鎖一條後綴",
+      "sourced_stats": [
+        {
+          "concept": "partial_metamod_lock",
+          "term": "鎖一條後綴",
+          "source": "crafted",
+          "domain": "official_numeric",
+          "operator": "exact",
+          "value": 1,
+          "unit": null,
+          "official_ids": [
+            "crafted.stat_2390914662"
+          ],
+          "official_template": "#條後綴詞綴無法被變更",
+          "choices": []
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "未工藝狀態與指定工藝詞綴互相衝突"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、鎖前綴",
+      "sourced_stats": [],
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、工藝詞綴：前綴無法被變更",
+      "sourced_stats": [],
+      "trade_json": null,
+      "reasons": [
+        "「工藝詞綴：前綴無法被變更」的完整詞綴模板待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、破裂詞綴：1條前綴詞綴無法被變更",
+      "sourced_stats": [],
+      "trade_json": null,
+      "reasons": [
+        "「破裂詞綴：1條前綴詞綴無法被變更」缺少經核對的單一來源 ID",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、鎖三條前綴",
+      "sourced_stats": [],
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、鎖一條前綴、鎖二條前綴",
+      "sourced_stats": [
+        {
+          "concept": "partial_metamod_lock",
+          "term": "鎖一條前綴",
+          "source": "crafted",
+          "domain": "official_numeric",
+          "operator": "exact",
+          "value": 1,
+          "unit": null,
+          "official_ids": [
+            "crafted.stat_181387736"
+          ],
+          "official_template": "#條前綴詞綴無法被變更",
+          "choices": []
+        },
+        {
+          "concept": "partial_metamod_lock",
+          "term": "鎖二條前綴",
+          "source": "crafted",
+          "domain": "official_numeric",
+          "operator": "exact",
+          "value": 2,
+          "unit": null,
+          "official_ids": [
+            "crafted.stat_181387736"
+          ],
+          "official_template": "#條前綴詞綴無法被變更",
+          "choices": []
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "「鎖二條前綴」的上下限互相衝突"
+      ],
+      "live_query": false
+    }
+  ]
+}
