@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- 五層改造第 3 階段。提交後保留集切段 3/17→16/17，條件 F1 81.3%→100%，完整正確 5/9→9/9，拒答 8/8 維持，未出現錯配。已保存機器可讀 Schema、版本配對與原句評分。見 `semantic-composite/SEMANTIC-PLAN-EVALUATION.md`。仍待外部盲測與 Android 實機。
+
 - 五層改造第 2 階段。已保存可選用的雙服五層研究原型、交接草案與驗證。實作前凍結集切段 1/14→13/14、條件槽位 F1 94.1%→100%、完整正確 6/8→8/8、正確拒答 6/6→6/6，錯配 0→0。見 `semantic-composite/SEMANTIC-PLAN-CONTRACT.md` 和 `semantic-plan-validation.json`。資料沿用 `handoff.15`。
 
 - 五層改造第 1 階段。凍結 14 個未見原句和既有解析基線，詳見 `semantic-composite/semantic-plan-baseline.json`。此小樣本是研究自製、實作前凍結的接受集，非獨立使用者盲測。

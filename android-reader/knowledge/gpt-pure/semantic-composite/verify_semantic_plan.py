@@ -28,8 +28,9 @@ def projection(result):
     return fields
 
 
-def evaluate(database, engine, **options):
-    fixture = json.loads(Path(__file__).with_name("semantic-plan-fixtures.json").read_text())
+def evaluate(database, engine, fixture_path=None, **options):
+    fixture_path = fixture_path or Path(__file__).with_name("semantic-plan-fixtures.json")
+    fixture = json.loads(fixture_path.read_text())
     matchers = {realm: CompositeMatcher(database, realm) for realm in {r[1] for r in fixture["cases"]}}
     if engine == "layered":
         from semantic_plan import SemanticPlanner
@@ -93,6 +94,7 @@ if __name__ == "__main__":
     cli.add_argument("database", type=Path)
     cli.add_argument("--engine", choices=("legacy", "layered"), required=True)
     cli.add_argument("--without", choices=("aliases", "types", "expand"))
+    cli.add_argument("--fixture", type=Path)
     args = cli.parse_args()
     options = {args.without: False} if args.without else {}
-    print(json.dumps(evaluate(args.database, args.engine, **options), ensure_ascii=False, indent=2))
+    print(json.dumps(evaluate(args.database, args.engine, args.fixture, **options), ensure_ascii=False, indent=2))
