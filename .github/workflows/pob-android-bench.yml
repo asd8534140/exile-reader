@@ -65,6 +65,13 @@ jobs:
           i = s.index(k)
           j = s.index(kb, i)
           s = s[:j] + kb + "\t\tif AndroidTextInput and self.IsShown and self:IsShown() then local ex, ey = self:GetPos(); local ew, eh = self:GetSize(); AndroidTextInput(self.buf or \"\", self.lineHeight ~= nil, ex, ey, ew, eh) end\n" + s[j+len(kb):]
+          # character import: add the Taiwan server (pathofexile.tw serves the same /character-window API) next to PC / Xbox / Sony
+          ip = "src/Classes/ImportTab.lua"
+          its = open(ip, encoding="utf-8").read()
+          ia = '\t{ label = "Sony",    id = "SONY", realmCode = "sony", hostName = "https://www.pathofexile.com/", profileURL = "account/view-profile/" },\n'
+          assert ia in its, "ImportTab realmList Sony row not found"
+          its = its.replace(ia, ia + '\t{ label = "TW",      id = "PC",   realmCode = "pc",   hostName = "https://pathofexile.tw/", profileURL = "account/view-profile/" },\n', 1)
+          open(ip, "w", encoding="utf-8").write(its)
           # the passive tree view reports its on-screen rectangle every frame, so touch gestures can tell tree (pinch = tree zoom) from other screens (pinch = UI zoom)
           tp = "src/Classes/PassiveTreeView.lua"
           ts = open(tp, encoding="utf-8").read()
