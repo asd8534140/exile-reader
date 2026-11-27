@@ -6,6 +6,7 @@ import re
 import unicodedata
 
 from match import CompositeMatcher, affixes
+from concept_lookup import reviewed_aliases
 from semantic_knowledge import KnowledgeIndex
 from trade_identity import ITEM_ENUMS
 from trade_item_bounds import ALL_WHITE_SOCKETS, ITEM_FILTERS, SOCKET_COUNT, parse_item_bounds
@@ -146,7 +147,7 @@ def blocked_preview(matcher, nodes, graph):
              "value": node["number"], "unit": node["unit"], "domain": node.get("scope"),
              "official_ids": node["ids"], "choices": node.get("choice_concepts", []),
              "start": node["start"], "end": node["end"]}
-            for node in nodes if node["type"] == "STAT"
+            for node in nodes if node["type"] == "STAT" and not node.get("scopeUnresolved")
         ] if not conditional else [],
         leftover="、".join(node["raw"] for node in nodes if node["type"] in ("UNKNOWN", "PRICE")),
         needs_confirmation=True,
@@ -198,6 +199,9 @@ class SemanticPlanner:
         self.stat_labels = {label: data for label, data in matcher.affixes.aliases.items()
                             if (data.get("ids") or data.get("choices"))
                             and (aliases or label == data["terms"][0])}
+        self.reviewed_stat_aliases = reviewed_aliases(matcher.affixes) if aliases else {}
+        self.stat_labels.update((label, matcher.affixes.by_key[row["concept"]])
+                                for label, row in self.reviewed_stat_aliases.items())
         self.slot_presence = self.reviewed_slot_presence()
         self.slot_presence_pattern = re.compile(alternatives(self.slot_presence) or r"(?!)")
         word = rf"(?P<label>{alternatives(self.stat_labels)})"
@@ -292,13 +296,24 @@ class SemanticPlanner:
             end = len(text[:match.end()].rstrip())
             if not boundary(text, offset, end):
                 continue
-            data = self.stat_labels[match["label"]]
+            value_start = match.start("value")
+            if number_first and value_start and (
+                text[value_start - 1].isdigit() or text[value_start - 1] in ".+-"
+            ):
+                continue
+            label = match["label"]
+            data = self.stat_labels[label]
+            reviewed = self.reviewed_stat_aliases.get(label)
+            if reviewed and affixes.has_unhandled_qualifier(data["key"], text[:offset]):
+                continue
             unit = match["unit"]
             if match["percent_prefix"]:
                 if unit:
                     continue
                 unit = "%"
             if self.types and unit and (unit == "%") != (data["measure"] == "percent"):
+                continue
+            if reviewed and reviewed.get("explicit_unit") and reviewed["explicit_unit"] != unit:
                 continue
             ops = {affixes.OPERATORS[token] for token in (match["comparison"], match["tail"]) if token}
             lower_suffix = number_first and match["lower_suffix"]
@@ -326,12 +341,20 @@ class SemanticPlanner:
                         next_stat = self.stat_patterns[1].match(text, following.start("value"))
                         if not next_stat or not next_stat["tail"]:
                             continue
+            canonical = data["terms"][0] if reviewed else label
             if lower_suffix:
-                node["normalized"] = f"{match['label']} >= {match['value']}%"
+                node["normalized"] = f"{canonical} >= {match['value']}%"
+            elif reviewed:
+                node["normalized"] = (
+                    f"{canonical} {match['comparison'] or ''}{match['value']}{unit or ''} {match['tail'] or ''}"
+                ).strip()
             elif match["percent_prefix"]:
                 node["normalized"] = (
                     match["label"] + " " + (match["comparison"] or "") + match["value"] + "%" + (match["tail"] or "")
                 )
+            if reviewed:
+                node.update(origin="reviewed_bilingual_stat", aliasScope=reviewed["scope"], candidateAnchor=canonical,
+                            evidence=reviewed["sources"])
             yield end, node
 
     def segment(self, raw):
@@ -378,7 +401,17 @@ class SemanticPlanner:
             if node["type"] == "PANEL":
                 node.update(panel_evidence(self.matcher, node))
         graph = condition_graph(nodes)
+        identities = [nodes[i] for i in graph["scopeNodeIndices"]]
+        proven_scope = None
+        if len(identities) == 1 and identities[0]["type"] == "SLOT":
+            category = self.matcher.equipment.categories.get(affixes.clean(identities[0]["raw"]))
+            proven_scope = category and category["id"]
+        for node in nodes:
+            if node.get("aliasScope") and node["aliasScope"] != proven_scope:
+                node.update(semanticOnly=True, scopeUnresolved=True)
         sufficient = unique and bool(nodes)
+        if any(node.get("scopeUnresolved") for node in nodes):
+            sufficient = False
         if graph["operator"] != "AND" or any(node["type"] == "PRICE" for node in nodes):
             sufficient = False
         if any(node["type"] == "OPERATOR" and (
@@ -389,6 +422,8 @@ class SemanticPlanner:
             sufficient = False
         query_text = "、".join(node.get("normalized", node["raw"]) for node in nodes if node["type"] != "OPERATOR")
         result = preview(self.matcher, query_text) if sufficient else blocked_preview(self.matcher, nodes, graph)
+        if any(node.get("scopeUnresolved") for node in nodes):
+            result["reasons"].append("縮寫需要明確裝備範圍")
         if result["trade_json"] and any(node.get("semanticOnly") for node in nodes):
             result["trade_json"] = None
             result["reasons"].append("已辨識到部分條件，尚待核對其交易編譯規則")
@@ -408,7 +443,7 @@ class SemanticPlanner:
                 continue
             expected = "STAT" if node["type"] == "STAT" or re.search(r"\d", node["raw"]) else None
             candidates = [] if node["type"] == "PANEL" else self.index.recall(
-                node.get("anchor", node["raw"]), expected if self.types else None,
+                node.get("candidateAnchor", node.get("anchor", node["raw"])), expected if self.types else None,
             )
             comparable = len(candidates) > 1 and all(
                 candidate["evidence"].get("method") != "market_subsequence" for candidate in candidates[:2]
