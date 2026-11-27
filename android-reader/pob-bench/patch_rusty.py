@@ -430,7 +430,14 @@ fn make_easy() -> Easy {
     let mut e = Easy::new();
     #[cfg(target_os = "android")]
     {
-        let _ = e.cainfo("/data/data/tw.poepocket.pobbench/files/lang/cacert.pem");
+        // CA bundle is compiled into the binary (no dependence on a file path); fall back to the unpacked file
+        static CA: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/assets-bench/lang/cacert.pem"));
+        static ONCE: std::sync::Once = std::sync::Once::new();
+        let r = e.ssl_cainfo_blob(CA);
+        ONCE.call_once(|| crate::pob_trace(&format!("curl CA blob {} bytes: {:?}", CA.len(), r.as_ref().err().map(|x| x.to_string()))));
+        if r.is_err() {
+            let _ = e.cainfo("/data/data/tw.poepocket.pobbench/files/lang/cacert.pem");
+        }
     }
     e
 }

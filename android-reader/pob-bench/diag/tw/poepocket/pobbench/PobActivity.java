@@ -119,6 +119,8 @@ public class PobActivity extends NativeActivity {
 
     private boolean dialogShowing;
     private String lastClip = "";
+    /** while the dialog text sits in clip-in.txt waiting for PoB's Ctrl+V, the Android clipboard must not overwrite it */
+    private long holdClipUntil = 0;
 
     /**
      * A normal dialog window has its own focus and input method, so typing (incl. IME composing) works.
@@ -149,6 +151,8 @@ public class PobActivity extends NativeActivity {
     /** Short plain text goes in as characters; anything longer (e.g. a build code) goes through PoB's own Ctrl+V once. */
     private void sendText(String t, boolean replaceAll) {
         trace("dialog OK: " + t.length() + " chars, replaceAll=" + replaceAll);
+        holdClipUntil = System.currentTimeMillis() + 4000;
+        handler.postDelayed(() -> { String c = clipboardText(); if (c != null) { lastClip = c; write("clip-in.txt", c); } }, 4200);
         if (replaceAll) {
             write("clip-in.txt", t);
             write("input-set.txt", "1");
@@ -210,7 +214,7 @@ public class PobActivity extends NativeActivity {
     private void pollClipOut() {
         handler.postDelayed(new Runnable() {
             @Override public void run() {
-                if (hasWindowFocus() && !dialogShowing) {
+                if (hasWindowFocus() && !dialogShowing && System.currentTimeMillis() > holdClipUntil) {
                     String c = clipboardText();
                     if (c != null && !c.equals(lastClip)) { lastClip = c; write("clip-in.txt", c); }
                 }
@@ -245,7 +249,7 @@ public class PobActivity extends NativeActivity {
         if (hasFocus) {
             getWindow().getDecorView().post(this::showOverlay);
             String t = clipboardText();
-            if (t != null && !t.isEmpty()) write("clip-in.txt", t);
+            if (t != null && !t.isEmpty() && System.currentTimeMillis() > holdClipUntil) write("clip-in.txt", t);
         }
         if (hasFocus && Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);

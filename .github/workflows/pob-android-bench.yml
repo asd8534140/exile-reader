@@ -58,6 +58,13 @@ jobs:
           a = "function EditClass:OnFocusGained()\n\tself.blinkStart = GetTime()\n"
           assert a in s, "EditControl OnFocusGained not found"
           s = s.replace(a, a + "\tif AndroidTextInput and self.IsShown and self:IsShown() then local ex, ey = self:GetPos(); local ew, eh = self:GetSize(); AndroidTextInput(self.buf or \"\", self.lineHeight ~= nil, ex, ey, ew, eh) end\n", 1)
+          # also ask on every click of an already-focused box (after cancelling the dialog the box keeps focus, so OnFocusGained would not fire again)
+          k = "function EditClass:OnKeyDown(key, doubleClick)"
+          assert k in s, "EditControl OnKeyDown not found"
+          kb = "\tif key == \"LEFTBUTTON\" then\n\t\tif not self.Object:IsMouseOver() then\n\t\t\treturn\n\t\tend\n"
+          i = s.index(k)
+          j = s.index(kb, i)
+          s = s[:j] + kb + "\t\tif AndroidTextInput and self.IsShown and self:IsShown() then local ex, ey = self:GetPos(); local ew, eh = self:GetSize(); AndroidTextInput(self.buf or \"\", self.lineHeight ~= nil, ex, ey, ew, eh) end\n" + s[j+len(kb):]
           # the passive tree view reports its on-screen rectangle every frame, so touch gestures can tell tree (pinch = tree zoom) from other screens (pinch = UI zoom)
           tp = "src/Classes/PassiveTreeView.lua"
           ts = open(tp, encoding="utf-8").read()
