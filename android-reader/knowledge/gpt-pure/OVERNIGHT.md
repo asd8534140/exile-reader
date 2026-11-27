@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- 2026-11-27 已採用 [小克工程診斷](https://github.com/asd8534140/exile-reader/pull/40#issuecomment-7219033451) 及 [最新修復指導](https://github.com/asd8534140/exile-reader/pull/40#issuecomment-7219285907)。保存底層語意、空詞綴與正式勢力候選，阻止數值越過明示比較詞誤綁，物品屬性欄標示 PROP。31 題既有回歸零退化。12 個陌生原句的條件召回 47.4%→100%，可表達題 1/4→4/4，拒答 8/8，錯配計畫 0。見 `semantic-composite/SEMANTIC-COMPATIBILITY.md`。修復已驗證，後續回到通用語意與消歧研究，維持既有排程與知識包。
+
 - 2026-11-27 五層後續第 1 批。待確認時以已綁定原文位置的槽位回報，不再從整句舊回退誤綁數字。有 OR／否定維持獨立圖。六個新負例符合預期。見 `semantic-composite/SEMANTIC-PARTIAL-EVIDENCE.md`。
 
 - 五層改造第 3 階段。提交後保留集切段 3/17→16/17，條件 F1 81.3%→100%，完整正確 5/9→9/9，拒答 8/8 維持，未出現錯配。已保存機器可讀 Schema、版本配對與原句評分。見 `semantic-composite/SEMANTIC-PLAN-EVALUATION.md`。仍待外部盲測與 Android 實機。

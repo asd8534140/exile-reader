@@ -120,15 +120,42 @@ class SemanticPlanner:
         self.options = {label: (section, field, value) for section, field, table in ITEM_ENUMS
                         for label, value in table.items()}
         self.option_pattern = re.compile(alternatives(self.options))
+        self.influence_labels = {
+            affixes.clean(label): stat_id for stat_id, label in matcher.affixes.db.execute("""
+                SELECT id,text FROM stats WHERE realm=? AND id GLOB 'pseudo.pseudo_has_*_influence'
+            """, (matcher.affixes.realm,))
+        }
+        self.influence_pattern = re.compile(alternatives(self.influence_labels) or r"(?!)")
         self.source_head = re.compile(rf"(?:{alternatives(SOURCE_CODES)})(?:\s*:\s*|\s+)")
         self.stat_labels = {label: data for label, data in matcher.affixes.aliases.items()
-                            if data["key"] in SAFE_CONCEPTS and (aliases or label == data["terms"][0])}
+                            if (data.get("ids") or data.get("choices"))
+                            and (aliases or label == data["terms"][0])}
+        self.slot_presence = self.reviewed_slot_presence()
+        self.slot_presence_pattern = re.compile(alternatives(self.slot_presence) or r"(?!)")
         word = rf"(?P<label>{alternatives(self.stat_labels)})"
         compare = rf"(?P<comparison>{COMPARATOR})?"
         self.stat_patterns = (
             re.compile(rf"{word}\s*{compare}\s*{STAT_VALUE}\s*{ENDING}"),
             re.compile(rf"{compare}\s*{STAT_VALUE}\s*{word}\s*{ENDING}"),
         )
+
+    def reviewed_slot_presence(self):
+        result = {}
+        for label, concept in self.stat_labels.items():
+            if concept["domain"] != "craft_available_slots":
+                continue
+            parsed = self.matcher.affixes.match(label)
+            if parsed["needs_confirmation"] or parsed["leftover"] or len(parsed["conditions"]) != 1:
+                continue
+            clause = parsed["conditions"][0]
+            if clause["concept"] != concept["key"] or clause["operator"] not in ("present", "min"):
+                continue
+            result[label] = {
+                "type": "STAT", "concept": concept["key"], "ids": clause["official_ids"],
+                "number": clause.get("value", 1), "unit": "slot", "comparison": "min", "polarity": 1,
+                "scope": clause["domain"], "origin": "isolated_legacy_clause",
+            }
+        return result
 
     def edges(self, text, offset):
         for pattern, kind in ((self.option_pattern, "OPTION"), (self.identity, "IDENTITY"),
@@ -147,7 +174,13 @@ class SemanticPlanner:
             yield match.end(), {"type": "OPERATOR", "operator": operation}
         for pattern, section, field, _ in ITEM_FILTERS:
             if (match := pattern.match(text, offset)) and boundary(text, offset, match.end()):
-                yield match.end(), {"type": "PANEL", "field": f"{section}.{field}"}
+                yield match.end(), {"type": "PANEL", "role": "PROP", "field": f"{section}.{field}",
+                                    "origin": "official_filter_grammar"}
+        if (match := self.slot_presence_pattern.match(text, offset)) and boundary(text, offset, match.end()):
+            yield match.end(), self.slot_presence[match[0]]
+        if (match := self.influence_pattern.match(text, offset)) and boundary(text, offset, match.end()):
+            yield match.end(), {"type": "OPTION", "scope": "item_influence", "ids": [self.influence_labels[match[0]]],
+                                "comparison": "present", "semanticOnly": True, "origin": "official_snapshot"}
         if source := self.source_head.match(text, offset):
             for end in range(source.end() + 1, len(text) + 1):
                 if text[end - 1].isspace() or not boundary(text, offset, end):
@@ -162,7 +195,7 @@ class SemanticPlanner:
                 yield end, {"type": "STAT", "concept": row["concept"], "ids": row["official_ids"],
                             "number": row["value"], "unit": row["unit"], "source": row["source"],
                             "polarity": -1 if row["value"] < 0 else 1, "comparison": row["operator"]}
-        for pattern in self.stat_patterns:
+        for number_first, pattern in enumerate(self.stat_patterns):
             match = pattern.match(text, offset)
             if match is None:
                 continue
@@ -186,7 +219,13 @@ class SemanticPlanner:
             node = {"type": "STAT", "concept": data["key"], "ids": data.get("ids", []),
                     "number": value, "unit": data["measure"], "polarity": -1 if value < 0 else 1,
                     "comparison": next(iter(ops), "exact" if value < 0 else "min"),
-                    "anchor": match["label"], "scope": data["domain"], "choice_concepts": data.get("choices", [])}
+                    "anchor": match["label"], "scope": data["domain"], "choice_concepts": data.get("choices", []),
+                    "origin": "legacy_semantic_catalogue",
+                    "semanticOnly": data["key"] not in SAFE_CONCEPTS}
+            if number_first and not match["tail"]:
+                following = self.stat_patterns[0].match(text, match.start("label"))
+                if following and (following["comparison"] or following["tail"]):
+                    continue
             if match["percent_prefix"]:
                 node["normalized"] = (
                     match["label"] + " " + (match["comparison"] or "") + match["value"] + "%" + (match["tail"] or "")
@@ -245,6 +284,9 @@ class SemanticPlanner:
             sufficient = False
         query_text = "、".join(node.get("normalized", node["raw"]) for node in nodes if node["type"] != "OPERATOR")
         result = preview(self.matcher, query_text) if sufficient else blocked_preview(self.matcher, nodes, graph)
+        if result["trade_json"] and any(node.get("semanticOnly") for node in nodes):
+            result["trade_json"] = None
+            result["reasons"].append("已辨識到詞綴，尚待核對其交易編譯規則")
         if result["trade_json"] and not stat_plan_preserved(nodes, result["trade_json"]["query"]):
             result["trade_json"] = None
             result["reasons"].append("既有預覽未保留所有詞綴欄位與比較值")
@@ -254,18 +296,25 @@ class SemanticPlanner:
         chars = sum(not char.isspace() and char not in SEPARATORS for char in raw)
         clarifications = []
         for node in nodes:
-            if node["type"] != "UNKNOWN" and not node.get("choice_concepts"):
+            if node["type"] != "UNKNOWN" and not node.get("choice_concepts") and not node.get("semanticOnly"):
                 continue
-            expected = "STAT" if node.get("choice_concepts") or re.search(r"\d", node["raw"]) else None
+            expected = "STAT" if node["type"] == "STAT" or re.search(r"\d", node["raw"]) else None
             candidates = self.index.recall(node.get("anchor", node["raw"]), expected if self.types else None)
             gap = round(candidates[0]["score"] - candidates[1]["score"], 4) if len(candidates) > 1 else None
+            cause = "uncovered_text" if node["type"] == "UNKNOWN" else "scope_ambiguity"
             clarifications.append({"raw": node["raw"], "start": node["start"], "end": node["end"],
-                                   "reason": "scope_ambiguity" if node.get("choice_concepts") else "uncovered_text",
+                                   "reason": cause,
                                    "candidates": candidates, "top_gap": gap})
         return {
             "schemaVersion": "semantic-plan/0.1", "raw": raw, "realm": self.matcher.affixes.realm,
             "nodes": nodes, "conditionGraph": graph,
             "status": "offline_preview" if result["trade_json"] else "needs_confirmation",
+            "candidateTrace": [{"start": node["start"], "end": node["end"],
+                                "origin": node.get("origin", "five_layer_grammar"),
+                                "stage": "coverage" if node["type"] == "UNKNOWN" else
+                                "trade_compilation" if node.get("semanticOnly") else
+                                "disambiguation" if node.get("choice_concepts") else "typed"}
+                               for node in nodes],
             "coverage": min(1, covered / chars) if chars else 0, "delegated": False,
             "clarifications": clarifications,
             "preview": result,
