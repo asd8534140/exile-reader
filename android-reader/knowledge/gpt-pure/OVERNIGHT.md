@@ -6,14 +6,162 @@
 
 唯一施工分支為草稿 PR #40 的 `work/gpt-pure-330-handoff`。PR #39 的最終交接點為 `e112a72a`，含 r6 資料及 5 筆獨立保留題。正式整合保留 #40 的後續研究，重疊紫晶戒指研究只計一次。
 
-原夜間排程已停用，新排程台灣時間 00:00–07:00 每小時接續，08:00 獨立交付。先前完整驗證包為 [r6 加獸園祝福](https://chatgpt.com/library?file_id=libfile_b68d663917bc8191b9fae2319c309ef8&account_id=personal)，SHA-256 `86f07dac30d982ac19762398ce7294913debaa0d490eaf6546e04747c4fd77e9`。最新完整驗證包為 [handoff.12](https://chatgpt.com/library?file_id=libfile_1f1d67f90de481919af0df50c60eba2d&account_id=personal)，SHA-256 `74f2fad3c87fb65fca9794613e577e3e2e9d4a46355bd63babe6b7fa28dc961f`。前版回滾包為 [handoff.11](https://chatgpt.com/library?file_id=libfile_e3bc70eafa908191bf580a8184589341&account_id=personal)，SHA-256 `a977460214881d750c16885d427cf1ab28be4265de0b08d90c95d09bfb1ad303`。
+原夜間排程已停用，新排程台灣時間 00:00–07:00 每小時接續，08:00 獨立交付。先前完整驗證包為 [r6 加獸園祝福](https://chatgpt.com/library?file_id=libfile_b68d663917bc8191b9fae2319c309ef8&account_id=personal)，SHA-256 `86f07dac30d982ac19762398ce7294913debaa0d490eaf6546e04747c4fd77e9`。最新完整驗證包為 [handoff.15](https://chatgpt.com/library?file_id=libfile_55b6dc36abf881918dd1a5c5e4484c87&account_id=personal)，SHA-256 `ba2697947c0fd9a0bd467ccd8e503f6ef82aaad6677280b555de78842d76f300`。前版回滾包為 [handoff.14](https://chatgpt.com/library?file_id=libfile_dbf0e7b56d1481918ce920874d496400&account_id=personal)，SHA-256 `4eb4bcc8ca0cd80efe8ffa5d6668bf3f17862ad7c1d9bdde13a0ab3fe84925a1`。
+
+## 研究方式 · 2026-11-27
+
+本輪核對 [退化修復指導](https://github.com/asd8534140/exile-reader/pull/40#issuecomment-7219285907) 和 [最新候選召回技術評估](https://github.com/asd8534140/exile-reader/pull/40#issuecomment-7220245209)。先盤點可重用架構與現有 n-gram 基線，模型僅列待比較方案。
+
+每輪開始先讀 [PR #40 討論](https://github.com/asd8534140/exile-reader/pull/40) 的最新 GPT 研究指導，與本節最後採用的留言比較。有新指導時記錄連結及採用方式，再核對分支 head、資料與上一輪證據。最新採用 [GPT 研究指導](https://github.com/asd8534140/exile-reader/pull/40#issuecomment-7218427858) 與 [小克五層架構](https://github.com/asd8534140/exile-reader/pull/40#issuecomment-7218321729)。
+
+- 新研究比例為 40% 自然語言理解、30% 知識組合、20% 機制與生成合法性、10% 必要缺漏。舊輪紀錄維持歷史原文。從編年史正式描述提出可組合的語意，再以鎖定雙服快照及 PoB 池核對。分別記錄效果、作用範圍、來源、數值比較、總和與歧義。
+- 新增規則或資料要確認本機解析器可使用。每輪留下實際新增的理解能力、代表輸入與實際輸出、來源及待辨識情況。用新組合與相近負例驗證，例如有明示區域／全域的物傷、裸寫物傷、附加傷害與額外傷害。昨日三題保留為既有紀錄。
+- 記錄知識庫版本和 SHA、原配解析器提交。比較成效時各用自己的原配；缺歷史證據則標記無法比較。主機數字與 Android 一秒內的實機目標分開。正式交易可表達性另依交易證據核對。
+- 傳奇研究記錄名稱 → 技能 → 機制 → 主要堆疊屬性，列明一般／穢生版本、正式來源與推論。驗證原型能回查到哪一層，記錄整句仍未自行回答的部分。
+
+### 採用指導後的物傷基準
+
+本輪使用 `handoff.12` 與解析原型 `d2a9436`。新例句「脊弓、區域物理傷害至少132%、攻速至少18%」輸出區域物傷下限 132% 與攻速下限 18%；「柴斧、全域物理傷害至少35%、生命75以上」保留全域物傷下限 35% 與生命下限 75。只寫「長杖、物理傷害至少118%、攻速17%以上」時，攻速正常綁定 17%，裸寫物傷整段保留。正式區域附加傷害範例「附加 23 至 39 物理傷害 (部分)」仍回傳兩端 23／39。「獲得 18% 物理傷害的額外火焰傷害」未被誤列為物傷加成。
+
+鎖定雙服正式 ID 已區分區域增加 `explicit.stat_1509134228`、全域增加 `explicit.stat_1310194496` 與區域附加 `explicit.stat_1940865751`。區域增加可查到 135 筆既有正式用語關聯，須保留其來源證據類型。編年史另外說明區域詞綴作用於相關來源的基礎傷害，額外傷害有自己的機制。[傷害機制](https://poedb.tw/us/Receiving_damage) · [物理傷害詞綴](https://poedb.tw/us/Physical_damage)
+
+本輪建立比較基準與研究流程。新增理解能力待實作及驗證。下一輪優先讓裸寫物傷保留比較數值並提出可追溯的語意候選，避免單憑武器名稱指定區域或全域。
+
+## 交易搜尋驗收 · 2026-11-27
+
+研究成果以能否把新組合的玩家裝備需求完整交接給既有查價核心為準。每項效果保留玩家說法、正式詞綴、目標服官方 Stat ID 或官方篩選欄位、數值及比較方向、基底及適用範圍、生成來源與證據。反查需能回到正式用語和來源。以現有鎖定雙服快照驗證官方欄位，以編年史及鎖定生成池核對詞綴機制和生成條件。
+
+逐輪挑可直接交易搜尋的通用概念。用新複合句驗證條件能同時保留，再用近似負例驗證來源歧義、區域／全域、加總與單條、數值單位及比較方向。只有原句的必要條件皆有支援且無未解歧義，才標記為可完整交接。官方不支援、尚待驗證或語意未定的條件保留原文與候選，維持可回查的缺口。禁止猜測 Stat ID、放寬比較或默默省略條件。
+
+每輪記錄實際新增的搜尋能力、驗證證據、知識庫與原配解析器版本。分別記錄本機條件輸出、官方交易是否可表達、生成證據與真實查詢結果。真實掛單由小克的查價核心負責，研究端只交接經驗證的搜尋條件。未執行即時查詢的批次，照實標示本機驗證的範圍。
 
 ## 接管後研究進展
+
+- 2026-11-27 候選召回技術評估。保存 handoff.15／`c9c730c` 的 11 個現況片段診斷及獨立玩家原句評分規格。既有候選不能判定數值、否定及面板範圍。見 `semantic-composite/SEMANTIC-RECALL-ASSESSMENT.md`。本提交也從權威前版復原兩筆新批保存時漏帶的既有接續紀錄。後續先整理外部玩家原句與盲測標註，再比較有界字元召回。防具面板口徑仍可另作規則開發項目。
 
 - 2026-11-27 五層條件圖消歧。OR 分支各自保留已辨識的裝備身分。只有一側指明裝備、混用 AND／OR、群組括號或自由否定時，保留範圍待確認與運算詞原文位置。10 個新組合的共同範圍判斷 2/10→10/10，完整 AND 維持 1/1、未驗證條件拒答 9/9。配對 handoff.15。見 `semantic-composite/SEMANTIC-CONDITION-SCOPE.md`。下一批處理防具面板口徑未指定時的完整片段辨識。
 
 - 2026-11-27 五層面板證據。沿用最新修復指導與 handoff.15。已辨識的物等、連線、洞數、武器面板與需求屬性帶上官方欄位及比較值，整句待確認時可回查。有 OR 時保留在條件圖。預覽須保留全部已辨識面板與選項。8 個新驗證例中正確保留 13 個面板條件，完整 2/2、拒答 6/6；31 既有回歸維持完整 17/17、拒答 14/14，錯配計畫 0。證據及版本見 `semantic-composite/SEMANTIC-PANEL-PLAN.md`。下一批核對 OR 裝備身分作用範圍。
 
+- 2026-11-27 已採用 [小克工程診斷](https://github.com/asd8534140/exile-reader/pull/40#issuecomment-7219033451) 及 [最新修復指導](https://github.com/asd8534140/exile-reader/pull/40#issuecomment-7219285907)。保存底層語意、空詞綴與正式勢力候選，阻止數值越過明示比較詞誤綁，物品屬性欄標示 PROP。31 題既有回歸零退化。12 個陌生原句的條件召回 47.4%→100%，可表達題 1/4→4/4，拒答 8/8，錯配計畫 0。見 `semantic-composite/SEMANTIC-COMPATIBILITY.md`。修復已驗證，後續回到通用語意與消歧研究，維持既有排程與知識包。
+
+- 2026-11-27 五層後續第 1 批。待確認時以已綁定原文位置的槽位回報，不再從整句舊回退誤綁數字。有 OR／否定維持獨立圖。六個新負例符合預期。見 `semantic-composite/SEMANTIC-PARTIAL-EVIDENCE.md`。
+
+- 五層改造第 3 階段。提交後保留集切段 3/17→16/17，條件 F1 81.3%→100%，完整正確 5/9→9/9，拒答 8/8 維持，未出現錯配。已保存機器可讀 Schema、版本配對與原句評分。見 `semantic-composite/SEMANTIC-PLAN-EVALUATION.md`。仍待外部盲測與 Android 實機。
+
+- 五層改造第 2 階段。已保存可選用的雙服五層研究原型、交接草案與驗證。實作前凍結集切段 1/14→13/14、條件槽位 F1 94.1%→100%、完整正確 6/8→8/8、正確拒答 6/6→6/6，錯配 0→0。見 `semantic-composite/SEMANTIC-PLAN-CONTRACT.md` 和 `semantic-plan-validation.json`。資料沿用 `handoff.15`。
+
+- 五層改造第 1 階段。凍結 14 個未見原句和既有解析基線，詳見 `semantic-composite/semantic-plan-baseline.json`。此小樣本是研究自製、實作前凍結的接受集，非獨立使用者盲測。
+
+- 2026-11-27 本輪九批保存完成。69 新例（37 離線預覽、32 保留），雙服主機測速及完整包驗證寫入 `semantic-composite/TRADE-ROUND-20261127-20.md`。傳統勢力編碼、混合色及歧義空白句型待續。
+
+- 2026-11-27 第 20 時輪第 9 批。可唯一切分的空白列表加入明示來源詞綴，保留符號、比較與單位。8 個新例，4 個預覽、4 保留，33 個相關回歸。見 `semantic-composite/TRADE-SPACE-SOURCED-STATS.md`。沿用 `handoff.15`。
+
+- 2026-11-27 第 20 時輪第 8 批。雙服六種生命／魔力秒回、回復率、恢復率分開組合並驗證小數與單位。8 個新例，4 預覽、4 保留；22 個回歸。見 `semantic-composite/TRADE-RESOURCE-RECOVERY.md`。沿用 `handoff.15`。
+
+- 2026-11-27 第 20 時輪第 7 批。正式傳奇可閱讀已有技能、機制與屬性證據，保留版本及交易歧義。6 個新例，2 個預覽、4 保留，27 個相關回歸。見 `semantic-composite/TRADE-UNIQUE-USAGE-CONTEXT.md`。沿用 `handoff.15`。
+
+- 2026-11-27 第 20 時輪第 6 批。雙服七種顯性寶石等級加成拆分全域、插槽、技能和輔助範圍。8 個新例，4 預覽、4 保留；24 個回歸。見 `semantic-composite/TRADE-GEM-LEVEL-SCOPE.md`。沿用 `handoff.15`。
+
+- 2026-11-27 第 20 時輪第 5 批。六類最大抗性顯性詞綴可分開與普通抗性、物等組合。8 個新例，4 預覽、4 保留；15 個回歸。見 `semantic-composite/TRADE-MAX-RESISTANCE.md`。資料沿用 `handoff.15`。
+
+- 2026-11-27 第 20 時輪第 4 批。空白列表可組合正式傳奇、已核對物品狀態及面板，保留衝突及歧義。8 個新例，4 個預覽、4 保留，30 個相關回歸。見 `semantic-composite/TRADE-SPACE-STATUS.md`。資料沿用 `handoff.15`。
+
+- 2026-11-27 第 20 時輪第 3 批。洞數與連線可附普通類別上限及自然物等證據，交易條件獨立。7 個新例，2 個普通生成受限、2 個無適用證據，26 個相關回歸。見 `semantic-composite/TRADE-SOCKET-GENERATION.md`。沿用 `handoff.15`。
+
+- 2026-11-27 第 20 時輪第 2 批。雙服顯性生命％、魔力固定／百分比、全域／區域能盾與面板可分開組合。8 個新例，4 個預覽、4 保留；25 個相關回歸。見 `semantic-composite/TRADE-RESOURCE-SCOPE.md`。沿用 `handoff.15`。
+
+- 2026-11-27 第 20 時輪第 1 批。已核對基底或類別之後，若可唯一定義面板子句，純空白可切分。8 個新例，4 個預覽、4 個保留，24 個相關回歸。見 `semantic-composite/TRADE-SPACE-PANEL.md`。資料沿用 `handoff.15`。
+
+- 2026-11-27 本輪九批保存完成。72 個新增功能例（27 離線預覽、45 保留）及額外雙服主機測速寫入 `semantic-composite/TRADE-ROUND-20261127-19.md`。SQLite 完整性與 handoff.15 雜湊一致。下一輪可接續空白切分、勢力存在條件與插槽顏色。
+
+- 2026-11-27 第 19 時輪第 9 批。精確總插槽數與全白洞可組合預覽，與連線獨立。9 個新例，3 可預覽、6 保留，23 個相關回歸。見 `semantic-composite/TRADE-ALL-WHITE-SOCKETS.md`。資料沿用 `handoff.15`。
+
+- 2026-11-27 第 19 時輪第 8 批。雙服傳統六勢力可從正式詞或舊稱回傳原文與官方候選；存在條件尚待交易編碼驗證。7 個新例，1 個異能對照預覽、6 保留；16 個回歸。見 `semantic-composite/TRADE-INFLUENCE-CANDIDATES.md`。沿用 `handoff.15`。
+
+- 2026-11-27 第 19 時輪第 7 批。雙服可組合武器區域、全域、法術暴擊率與全域暴擊加成，保留武器面板欄位獨立。7 個新例，3 可預覽、4 保留，26 個相關回歸。見 `semantic-composite/TRADE-EXPLICIT-CRITICAL.md`。沿用 `handoff.15`。
+
+- 2026-11-27 第 19 時輪第 6 批。雙服可用正式傳奇名稱組合殘存旗標與面板，區分替換機制及穢生歧義。7 個新例，3 可預覽、4 保留，15 個相關回歸。見 `semantic-composite/TRADE-VESTIGIAL-STATUS.md`。資料沿用 `handoff.15`。
+
+- 2026-11-27 第 19 時輪第 5 批。核對六種召喚物顯性效果並和玩家屬性分別組合。8 個新例，4 可預覽、4 保留；16 個回歸。見 `semantic-composite/TRADE-EXPLICIT-MINIONS.md`。沿用 `handoff.15`。
+
+- 2026-11-27 第 19 時輪第 4 批。複合查詢可用全／半形逗號，保護正式傳奇名、千分位、多行詞綴與排除／選項語意。7 個新例，4 可預覽、3 保留，31 個回歸。見 `semantic-composite/TRADE-COMMAS.md`。沿用 `handoff.15`。
+
+- 2026-11-27 第 19 時輪第 3 批。雙服可組合顯性通用、物理、冰冷、火焰、混沌持續傷害加成。9 個新例，3 可預覽、6 保留；29 個回歸。見 `semantic-composite/TRADE-EXPLICIT-DOT.md`。資料沿用 `handoff.15`。
+
+- 2026-11-27 第 19 時輪第 2 批。雙服可組合最大品質保護及盾牌面板格擋，保留未指定口徑及法術格擋。10 個新例，4 可預覽、6 保留；28 個回歸。見 `semantic-composite/TRADE-WARD-SHIELD-BLOCK.md`。沿用 `handoff.15`。
+
+- 2026-11-27 第 19 時輪第 1 批。雙服可組合武器面板暴擊率、總 DPS、物理／元素 DPS。8 個新例，2 可預覽、6 保留；19 個回歸。見 `semantic-composite/TRADE-WEAPON-CRIT-TOTAL.md`。沿用 `handoff.15`，未送出交易。
+
+- 2026-11-27 16:00 輪第 8 批。雙服本機預覽支援引導／非引導固定減魔耗工藝，有號條件與玩家說的減幅分別轉換，保留不明範圍候選。11 個新例，4 可預覽、7 保留，26 個相關回歸。見 `semantic-composite/TRADE-MANA-CRAFT.md`。資料仍為 `handoff.15`。
+
+- 2026-11-27 16:00 輪第 7 批。將武器內建輔助的基底標籤、階級與混合詞綴來源接入本機解析，並保留兩類官方 ID 候選。8 個新例驗證候選及拒絕交接，32 個相關回歸。詳見 `semantic-composite/TRADE-SUPPORT-POOL-SCOPE.md`。更新包沿用 `handoff.15`。
+
+- 2026-11-27 16:00 輪第 6 批。雙服穢生替換別名可組合上下限及物品狀態。8 個新例，3 可預覽、5 保留，14 個相關回歸。迷宮來源續查仍無可匯入每日資料。詳見 `semantic-composite/TRADE-FOULBORN-BOUNDS.md`。沿用 `handoff.15`，未送出交易查詢。
+
+- 2026-11-27 16:00 輪第 5 批。雙服可組合灼烙總督／吞噬天地物品狀態，區分固定詞綴階級及指定效果。9 個新例，3 可預覽、6 保留，NaN 個相關回歸。詳見 `semantic-composite/TRADE-ELDRITCH-STATUS.md`。沿用 `handoff.15`，未送出交易查詢。
+
+- 2026-11-27 16:00 輪第 4 批。雙服可組合 3.30 一、二條部分鎖綴工藝，保留全鎖與比較語意候選。11 個新例，3 可預覽、8 保留，21 個相關回歸。詳見 `semantic-composite/TRADE-PARTIAL-LOCKS.md`。資料照用 `handoff.15`，未送出交易查詢。
+
+- `semantic-composite/TRADE-COPY-FLAGS.md` 新增雙服複製／分化旗標，區分搜尋現有狀態與製裝可行性。8 筆新例及 22 筆回歸通過，資料沿用 handoff.15。
+
+- `semantic-composite/TRADE-TWICE-CORRUPTED.md` 新增雙重腐化旗標及中文孔數／連線，保留指定固定詞綴的待確認語意。7 筆新例及 24 筆回歸通過，資料沿用 handoff.15。
+
+- `semantic-composite/TRADE-SOCKET-COUNT.md` 新增雙服總插槽欄，區分孔數和連線，並阻擋互斥上下限；顏色及特殊孔待查。9 筆新例及 17 筆回歸通過，資料沿用 handoff.15。
+
+- `semantic-composite/TRADE-PREVIEW-BENCHMARK.md` 建立 Linux 離線預覽基準，台服／國際服各 60 筆重複查詢 p95 約 14.4／10.1 ms。原型配 handoff.15，Android 待獨立實測。
+
+- `semantic-composite/TRADE-SYNTHESIS-STATUS.md` 新增追憶物品雙服旗標，保留指定固定詞綴來源及追憶／破裂共存的歧義。7 筆新例與 49 筆回歸通過，資料包沿用 handoff.15。
+
+- `semantic-composite/TRADE-CRAFTED-STATUS.md` 新增工藝目前狀態及與指定工藝詞綴的相容性規則，可和空位及抗性共查。6 筆新例及 32 筆回歸通過，資料沿用 handoff.15。
+
+- `semantic-composite/TRADE-DROP-TIER-EVIDENCE.md` 新增鋼鑄戒指與冥河腰帶的官方核心掉落階級旁證，保持交易條件不變。6 筆新例及 10 筆回歸通過，資料沿用 handoff.15。
+
+- `semantic-composite/TRADE-UNIDENTIFIED-TIER.md` 新增未鑑定掉落階級 2–5、魔法稀有度及組合防線，保留物等／個別詞綴階級的獨立口徑。10 筆新例及 24 筆回歸通過，資料沿用 handoff.15。
+
+- `semantic-composite/TRADE-IDENTIFICATION-STATUS.md` 新增雙服鑑定狀態，與可見裝備欄位併用；未鑑定與詞綴／面板／傳奇名稱的組合保留待確認。7 筆新例及 12 筆回歸通過，資料沿用 handoff.15。
+
+- `semantic-composite/TRADE-ATTRIBUTE-SUM.md` 辨識跨屬性合計的原文、門檻及雙服單項候選，因缺官方加權欄位行為證據而保留待確認。5 筆新例及 8 筆回歸通過，資料沿用 handoff.15。
+
+- `semantic-composite/TRADE-AFFIX-SIDE-CATALYSTS.md` 新增左旋／右旋品質，驗證與空詞綴及腐化共查；玷汙催化歷史保留待確認。7 筆新例及 58 筆回歸通過，資料沿用 handoff.15。
+
+- `semantic-composite/TRADE-CATALYST-CATALOGUE.md` 補齊另 8 種已核對標準催化品質。21 筆新例及 29 筆回歸通過。左旋、右旋及特殊套用途徑待查；資料包沿用 handoff.15。
+
+- `semantic-composite/TRADE-CATALYST-QUALITY.md` 新增能力與抗性兩種催化品質，可與詞綴總量和物品狀態合查。9 筆新例與 39 筆回歸通過，資料沿用 handoff.15。
+
+- `semantic-composite/TRADE-ATTRIBUTE-BASE-POOL.md` 為全能力顯性查詢補上已核對基底標籤的自然池旁證，包含物等、範圍與零權重。5 筆新例與 7 筆回歸通過，資料沿用 handoff.15。
+
+- `semantic-composite/TRADE-EXPLICIT-ATTRIBUTES.md` 新增明示顯性的全能力單條詞綴與三項總量的複合搜尋。7 筆新例與 16 筆回歸通過，另保存 8 筆自然生成來源證據，資料沿用 handoff.15。
+
+- `semantic-composite/TRADE-EACH-ATTRIBUTE.md` 支援力敏智各達門檻及個別條件交集；三項合計維持待確認。8 筆新例與 16 筆回歸通過，資料包沿用 handoff.15。
+
+- `semantic-composite/TRADE-OPEN-AFFIX-SLOTS.md` 將稀有武器、防具、飾品的空前綴與空後綴接上雙服 ID，保留工藝可行性與零空位的不確定性。8 筆新例及 61 筆回歸通過，資料沿用 handoff.15。
+
+- `semantic-composite/TRADE-ATTRIBUTE-TOTALS.md` 將力量、敏捷與智慧單項總量接上雙服官方 pseudo IDs，可和需求限制或面板複合；跨屬性合計及全能力需要另核對。8 筆新例與 9 筆需求回歸通過，資料沿用 handoff.15。
+
+- `semantic-composite/TRADE-REQUIREMENTS.md` 新增穿戴等級及三項屬性需求，與物等、品質面板、六連及其他詞綴併用。4 筆完整預覽、5 筆負例、9 筆回歸通過；資料沿用 handoff.15。下一輪可核對裝備提供的屬性總量。
+
+- `semantic-composite/TRADE-ITEM-QUALITY.md` 新增武器及防具實際品質欄位，與最大品質面板、基礎防禦百分位或武器面板自由組合。9 筆新驗證及 17 筆回歸通過，資料沿用 handoff.15。零品質顯示行為及催化品質分型待查。
+
+- `semantic-composite/TRADE-BASE-DEFENCE.md` 新增雙服平均基礎防禦百分位，與最大品質面板、物等及防具範圍獨立組合；單項百分位保留待確認。4 筆完整預覽、5 筆負例、10 筆回歸通過，資料沿用 handoff.15。
+
+- `semantic-composite/TRADE-DEFENCE-PANEL.md` 新增明示最大品質的雙服護甲、閃避、能盾面板條件，可與防具範圍、物等、六連、腐化組合。10 組新驗證及 16 組回歸通過。資料沿用 handoff.15，本條所在提交為本輪解析器版本。下一輪接續基礎防禦百分位口徑。
+
+- `semantic-composite/TRADE-WEAPON-PANEL.md` 接上雙服武器面板 `pdps`／`edps`／`aps`，支援與明確武器範圍、腐化、百分比詞綴及數字比較組合。新例三筆完整預覽、五筆保留，穢生回歸八筆通過。沿用 handoff.15，本條所在提交為本輪解析器版本。下一輪接續防具面板與交易品質口徑。
+
+- `semantic-composite/TRADE-FOULBORN-VARIANTS.md` 將風暴籠罩、先祖預視的 5 個穢生替換版本連到雙服官方 Stat ID、數值範圍、替換關係及 10 個限定玩家別名。8 組新例四組完整、四組阻擋超界／互斥／錯誤版本；主機暖查 200 次 P95 7.20 ms。handoff.14 → handoff.15 實際匯入、雙版回滾、壞包拒絕及既有回歸通過。PoB 池只提供部分同效果連結，不作為穢生組合生成證明；實際掛單與 Android 仍未驗證。
+
+- `semantic-composite/TRADE-FOULBORN.md` 雙服核對穢生分類 `misc_filters.mutated`，原型可與風暴籠罩或先祖預視的正式名稱、腐化及物等組合。8 組新例四組輸出、四組保留。資料包沿用 handoff.14。下輪可從特定替換詞綴的正式 ID、版本互斥及可交接證據接續。
+- `semantic-composite/TRADE-ITEM-OPTIONS.md` 新增明示稀有度及破裂物品旗標，與基底、物等、連線、來源及詞綴組合。8 組新例四組完整、四組保留衝突；主機預覽暖查 100 次 P95 19.27 ms。資料包仍為 handoff.14。下一輪可從穢生版本的官方交易選項及來源歧義接手。
+- `semantic-composite/TRADE-GENERATION.md` 為指定基底的已核對詞綴附上物等、階級、數值區間與原始權重證據。7 組新例核對候選、物等排除及無證據情況，原句搜尋保持獨立。資料包沿用 handoff.14。
+- `catalog-review/UNIQUE-AVOIDANCE.md` 將風暴籠罩、先祖預視的正式機制連到可交易的感電避免／法壓輸入，並保留穢生替換差異。原型顯示角色搭配證據，保留原句交易篩選。6 組新例四組預覽、兩組保留，主機 handoff.13 ↔ handoff.14 更新回滾及完整性驗證通過。
+- `catalog-review/AILMENT-AVOIDANCE.md` 加入 5 個無條件異常避免語意及 17 種中英表達。可與明確裝備及其他詞綴組合成交易預覽，避免機率與免疫、效果降低、附條件效果各自保留。9 組新例四組完整，五組未定條件保留。主機實測 handoff.12 ↔ handoff.13 更新回滾、完整性與舊資料保留。
+- `semantic-composite/TRADE-STAT-SOURCES.md` 限定子句來源後，可把雙服正式最大生命、區域物傷、攻速模板分別交接為破裂或工藝 ID。9 組新驗證四組完整、五組停止。另反查骸骨之戒普通 T4 生命來源，與正式交易來源選項分開記錄。資料包沿用 handoff.12。
+- `semantic-composite/TRADE-EACH-RES.md` 每種抗性可展開三條官方 AND 條件，單項取交集，並保留三抗總和及判斷界限矛盾。9 組新例四組完整、五組保留待確認。資料包沿用 handoff.12，實際掛單仍待驗證。
+- `semantic-composite/TRADE-IDENTITY.md` 由雙服正式物品及腐化篩選快照辨識傳奇名稱、基底、已腐化或未腐化，與其他經核對條件組合。10 組新例五組完整預覽、五組保留歧義。資料包沿用 handoff.12，正式掛單未實測。
+- `semantic-composite/TRADE-ITEM-BOUNDS.md` 新增物等、連線數與詞綴同查。兩個官方整數欄位可做嚴格比較等價轉換，10 組新例四組輸出、六組依未解限制停用。資料包沿用 handoff.12，解析器為本批提交，實際市集仍待驗證。
+- `semantic-composite/TRADE-PREVIEW.md` 將明確的裝備基底或類別及 11 個已核對單數值概念組成離線交易請求。10 組新驗證有 4 組完整預覽、6 組阻擋，另有 23 組回歸通過。歧義、來源限制、未知與未證實等價的比較保留完整原句，不送出請求。資料包沿用 handoff.12，解析器為本批提交，實際市集與手機仍待驗證。
+- `semantic-composite/PHYSICAL-SCOPE.md` 接續 GPT 指導。裸寫物傷的獨立百分比子句可保留比較方向和數值，並列區域／全域候選。11 組新例與負例、既有複合回歸通過。資料包沿用 handoff.12，解析器為本批提交，主機暖查 220 次 P95 1.65 ms，Android 仍待實測。
 - `semantic-composite/MULTILINE.md` 由雙服快照保留完整多行詞綴、變體、限制與數值行號。台服 271、國際服 314 條共 585 條模板往返通過，另有 7 組整句、3 組反查來源及 35 組相關回歸。解析原型採用既有 handoff.12，已重驗完整性、壞包拒絕及與 handoff.11 的更新回滾。
 - `catalog-review/DAMAGE-ENDPOINTS.md` 支援雙端傷害正式詞綴。兩服各 197 條模板往返，另有 6 組整句及既有回歸。脊弓與柴斧新增 36 筆區域物傷生成配對，18 筆雙手正權重及 18 筆零權重對照。handoff.11 ↔ handoff.12 匯入、完整性、壞包拒絕、逐表保留和回滾通過。
 - `semantic-composite/NUMERIC-WORDING.md` 由原快照解析帶值的完整正式詞綴。台服 6,182、國際服 6,187 條單數值模板逐條往返通過，另有 7 組整句、3 組來源和 35 組既有回歸。保留同文候選與比較方向，主機暖查 P95 0.76 ms，Android 仍待實測。本批為解析原型，格式 2 仍為 handoff.11，已重驗完整性及與 handoff.10 匯入回滾。

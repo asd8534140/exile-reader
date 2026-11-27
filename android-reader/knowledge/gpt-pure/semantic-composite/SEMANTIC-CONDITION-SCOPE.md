@@ -6,4 +6,4 @@
 
 10 個新研究例句測試共同範圍判斷 2/10→10/10，圖中分支、原始位置、操作及範圍標註全部通過。可表達的 AND 維持 1/1，未驗證組合拒答 9/9，錯配計畫 0。新句為研究端自製，外部玩家盲測及 Android 實測待補。本次未新增資料、生成判定、交易編碼或真實掛單。
 
-重現 `verify_condition_scope.py <catalog.sqlite> --before <6fa38d2 的 semantic_plan.py>`，逐案證據在 `semantic-condition-scope-evidence.json`。從既有雙服類別及面板依據判斷詞段，條件群組仍等候個別官方測式。 [編年史交易格式](https://poedb.tw/us/API%3ATrade)
+重現 `verify_condition_scope.py <catalog.sqlite> --before <6fa38d2 的 semantic_plan.py>`，逐案證據在 `semantic-condition-scope-evidence.json`。從既有雙服類別及面板依據判斷詞段，條件群組仍待逐一核驗。 [編年史交易格式](https://poedb.tw/us/API%3ATrade)
