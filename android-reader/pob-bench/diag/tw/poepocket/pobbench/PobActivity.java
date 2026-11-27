@@ -4,6 +4,7 @@ import android.app.NativeActivity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -94,12 +95,18 @@ public class PobActivity extends NativeActivity {
         return b;
     }
 
-    private void sendEsc() { write("key-cmd.txt", "esc"); }
+    private void sendEsc() { trace("Esc pressed"); write("key-cmd.txt", "esc"); }
 
     /** Finish this activity (back to the diagnostics home page) and end the :pob process: winit cannot start a second event loop in a living process. */
     private void exitPob() {
-        finish();
-        handler.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 400);
+        trace("exit pressed: starting the home page and ending the :pob process");
+        try {
+            Intent i = new Intent(this, Diag.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(i);
+        } catch (Throwable t) { trace("exit: startActivity failed " + t); }
+        // do not go through finish()/onDestroy: the native glue waits for the native thread there and can block the main thread
+        handler.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 200);
     }
 
     /** Android Back = Esc inside PoB (closes popups / goes up one level); leaving is the explicit 離開 button. */

@@ -74,8 +74,13 @@ public class Diag extends Activity {
         dli.setOnClickListener(v -> status.setText("圖片包（448 MB）因為專案是私人的，App 無法直接下載；先不影響測試。有 Wi-Fi 時再另外處理。"));
         start.setOnClickListener(v -> {
             if (!dataReady()) { status.setText("核心資料已內建，不需下載"); return; }
-            try { startActivity(new Intent(this, PobActivity.class)); }
-            catch (Throwable t) { out.setText("startActivity failed: " + t); }
+            // make sure no half-dead :pob process from an earlier run is still around (winit cannot start a second event loop in it)
+            try { ((ActivityManager) getSystemService(Context.ACTIVITY_SERVICE)).killBackgroundProcesses(getPackageName()); } catch (Throwable t) { }
+            appendTrace("start pressed");
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                try { startActivity(new Intent(this, PobActivity.class)); }
+                catch (Throwable t) { out.setText("startActivity failed: " + t); }
+            }, 300);
         });
         refresh.setOnClickListener(v -> { out.setText(report()); showStatus(); });
         copy.setOnClickListener(v -> {
@@ -124,6 +129,12 @@ public class Diag extends Activity {
                 runOnUiThread(() -> status.setText("下載失敗：" + t + "（再按一次會從中斷處續傳）"));
             } finally { downloading = false; }
         }).start();
+    }
+
+    private void appendTrace(String m) {
+        try (java.io.FileOutputStream o = new java.io.FileOutputStream(new File(getFilesDir(), "pob-trace.txt"), true)) {
+            o.write(("[" + System.currentTimeMillis() / 1000 + "] diag: " + m + "\n").getBytes("UTF-8"));
+        } catch (Throwable t) { }
     }
 
     private Button btn(String t) { Button x = new Button(this); x.setText(t); return x; }

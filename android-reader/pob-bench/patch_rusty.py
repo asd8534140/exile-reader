@@ -183,15 +183,18 @@ impl App {
 open(a, "w", encoding="utf-8").write(at2)
 # measure every Lua frame: a long paste/parse shows up in the diagnostics trace as "slow frame"
 at3 = open(a, encoding="utf-8").read()
-u1 = "                if let Err(err) = self.update(event_loop) {"
-assert u1 in at3, "update anchor"
+u1 = """                let FrameOutput {
+                    render_job,
+                    request_redraw,
+                } = match self.frame(inhibit_elision) {"""
+assert u1 in at3, "frame anchor"
 at3 = at3.replace(u1, """                #[cfg(target_os = "android")]
-                crate::android_input::busy_begin("frame update");
-                let upd_result = self.update(event_loop);
-                #[cfg(target_os = "android")]
-                crate::android_input::busy_end();
+                crate::android_input::busy_begin("frame (Lua OnFrame)");
+                let frame_result = self.frame(inhibit_elision);
                 #[cfg(target_os = "android")]
                 {
+                    crate::android_input::busy_end();
+                    // PoB has now processed the queued key events (IsKeyDown(CTRL) was true during the frame): release the keys
                     let c = crate::android_input::HELD.lock().unwrap_or_else(|e| e.into_inner()).take();
                     if let Some(c) = c {
                         self.android_release(c);
@@ -200,7 +203,10 @@ at3 = at3.replace(u1, """                #[cfg(target_os = "android")]
                         }
                     }
                 }
-                if let Err(err) = upd_result {""", 1)
+                let FrameOutput {
+                    render_job,
+                    request_redraw,
+                } = match frame_result {""", 1)
 # also time each event handed to PoB (Ctrl+V, clicks...)
 he = "        if let Err(err) = self.stage.handle_event(event) {"
 assert he in at3, "handle_event anchor"
