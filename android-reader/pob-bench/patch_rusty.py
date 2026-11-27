@@ -102,7 +102,8 @@ fn unpack_pob(dir: &Path, app: &winit::platform::android::activity::AndroidApp) 
     // PoB data is NOT inside the APK: the diagnostics page downloads pob-core.zip (small) and optionally
     // pob-images.zip (large) into <files>. Each zip is unpacked here once and then deleted.
     let core = dir.join("pob-core.zip");
-    let ready = dir.join("src").join("lua").join("xml.lua").exists();
+    let marker = dir.join("core-v3.done");
+    let ready = marker.exists();
     if !ready {
         if !core.exists() {
             // the core zip (~19 MB) ships inside the APK (assets/pob-core.zip)
@@ -115,6 +116,7 @@ fn unpack_pob(dir: &Path, app: &winit::platform::android::activity::AndroidApp) 
         extract_zip(&core, dir)?;
         anyhow::ensure!(dir.join("src").join("lua").join("xml.lua").exists(), "core zip is missing src/lua/xml.lua");
         let _ = std::fs::remove_file(&core);
+        std::fs::write(&marker, b"ok")?;
     }
     let img = dir.join("pob-images.zip");
     if img.exists() {

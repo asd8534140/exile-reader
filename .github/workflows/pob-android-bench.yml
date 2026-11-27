@@ -52,11 +52,12 @@ jobs:
           cp LICENSE.md src/LICENSE-PathOfBuilding.md
           test -f src/lua/xml.lua && test -f src/Launch.lua && test -f src/manifest.xml
           # core = code/data/text (small, goes INSIDE the APK: the repo is private, so the phone cannot download release assets)
-          zip -qr9 ../pob-core.zip src -x 'src/Data/TimelessJewelData/*' -x '*.png' -x '*.PNG' -x '*.jpg' -x '*.jpeg' -x '*.dds' -x '*.webp' -x '*.tga' -x '*.bmp'
+          zip -qr9 ../pob-core.zip src -x 'src/Data/TimelessJewelData/*.zip.part*' -x '*.png' -x '*.PNG' -x '*.jpg' -x '*.jpeg' -x '*.dds' -x '*.webp' -x '*.tga' -x '*.bmp'
           find src -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.dds' -o -iname '*.webp' -o -iname '*.tga' -o -iname '*.bmp' \) > ../img.lst
           zip -q9 ../pob-images.zip -@ < ../img.lst
           cd ..; ls -la pob-core.zip pob-images.zip; sha256sum pob-core.zip
-          unzip -l pob-core.zip | grep -E "lua/xml.lua|src/Launch.lua|manifest.xml"
+          unzip -l pob-core.zip | grep -E "lua/xml.lua|src/Launch.lua|manifest.xml|LegionTradeIds"
+          unzip -l pob-core.zip | grep -q 'TimelessJewelData/LegionTradeIds.lua'
           mkdir -p rusty/assets-bench && cp pob-core.zip rusty/assets-bench/pob-core.zip
           # images are kept as a release asset only (download through a logged-in browser; the app cannot reach a private repo)
           if ! gh release view "$DATA_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
