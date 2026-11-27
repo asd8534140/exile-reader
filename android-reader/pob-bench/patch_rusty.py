@@ -569,6 +569,11 @@ pt = pt.replace(reg, reg + """
                 Ok(())
             })?;
             lua.globals().set("AndroidNoPan", np)?;
+            let es = lua.create_function(|_, (x, y, w, h): (f32, f32, f32, f32)| {
+                crate::android_input::set_edit_rect(x, y, w, h);
+                Ok(())
+            })?;
+            lua.globals().set("AndroidEditSeen", es)?;
             lua.globals().set("AndroidTextInput", f)?;
             let tr = lua.create_function(|_, msg: String| {
                 crate::pob_trace(&format!("lua: {msg}"));
@@ -1175,6 +1180,25 @@ pub mod android_input {
         }
     }
 
+    static EDIT_RECTS: Mutex<Vec<(f32, f32, f32, f32, u64)>> = Mutex::new(Vec::new());
+    /// Every visible edit box reports its rectangle each frame (Lua EditControl:Draw).
+    pub fn set_edit_rect(x: f32, y: f32, w: f32, h: f32) {
+        let f = FRAME_NO.load(Ordering::Relaxed);
+        let mut g = EDIT_RECTS.lock().unwrap_or_else(|e| e.into_inner());
+        g.retain(|r| r.4 + 1 >= f);
+        if g.len() < 200 {
+            g.push((x, y, w, h, f));
+        }
+    }
+    /// Is the (physical-pixel) point on an edit box that was drawn in the current / previous frame?
+    pub fn point_in_edit(px: f32, py: f32) -> bool {
+        let s = ui_scale();
+        let (lx, ly) = (px / s, py / s);
+        let f = FRAME_NO.load(Ordering::Relaxed);
+        let g = EDIT_RECTS.lock().unwrap_or_else(|e| e.into_inner());
+        g.iter().any(|&(x, y, w, h, fr)| fr + 1 >= f && lx >= x - 4.0 && lx <= x + w + 4.0 && ly >= y - 4.0 && ly <= y + h + 4.0)
+    }
+
     pub fn request_text_input(text: String, multiline: bool, rect: Option<(f32, f32, f32, f32)>) {
         let age = now_ms().saturating_sub(LAST_TOUCH_MS.load(Ordering::SeqCst));
         if age > 900 {
@@ -1329,10 +1353,16 @@ pub mod android_input {
                 let mut mode = 0u8;
                 if check_long_press() {
                     PENDING_INPUT.lock().unwrap_or_else(|e| e.into_inner()).take();
-                    LONG_PRESS.store(true, Ordering::SeqCst);
-                    crate::pob_trace("long press -> paste");
-                    if let Some(w) = WINDOW.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
-                        w.request_redraw();
+                    let (tx, ty) = *LAST_TOUCH_XY.lock().unwrap_or_else(|e| e.into_inner());
+                    // Ctrl+V outside an edit box makes PoB parse the clipboard as an item (very slow for a build code -> ANR), so only paste on an edit box
+                    if point_in_edit(tx, ty) {
+                        LONG_PRESS.store(true, Ordering::SeqCst);
+                        crate::pob_trace("long press -> paste");
+                        if let Some(w) = WINDOW.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+                            w.request_redraw();
+                        }
+                    } else {
+                        crate::pob_trace("long press ignored (not on an edit box)");
                     }
                 }
                 if cmd.exists() {

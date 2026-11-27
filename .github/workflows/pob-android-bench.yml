@@ -114,6 +114,10 @@ jobs:
           assert ta in ts, "PassiveTreeView:Draw not found"
           ts = ts.replace(ta, ta + "\tif AndroidTreeRect then AndroidTreeRect(viewPort.x, viewPort.y, viewPort.width, viewPort.height) end\n", 1)
           open(tp, "w", encoding="utf-8").write(ts)
+          # every drawn edit box tells the host where it is, so a long press only pastes on an edit box
+          da = "function EditClass:Draw(viewPort, noTooltip)\n\tlocal x, y = self:GetPos()\n\tlocal width, height = self:GetSize()\n"
+          assert da in s, "EditControl Draw not found"
+          s = s.replace(da, da + "\tif AndroidEditSeen then AndroidEditSeen(x, y, width, height) end\n", 1)
           b = "\tlocal ctrl =  IsKeyDown(\"CTRL\")\n"
           assert b in s, "OnKeyDown ctrl line not found"
           s = s.replace(b, b + "\tif AndroidTrace and (key == \"v\" or key == \"a\") then AndroidTrace(\"EditControl key \" .. key .. \" ctrl=\" .. tostring(ctrl) .. \" buflen=\" .. #self.buf) end\n", 1)
