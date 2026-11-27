@@ -77,6 +77,43 @@ ITEM_FILTERS = (
 )
 
 
+def segment_equipment_bounds(phrase, matcher):
+    """Split a base-led list only when its entire remainder has one panel interpretation."""
+    pieces = []
+    for part in BLOCK_SEPARATORS.split(phrase):
+        words = list(re.finditer(r"\S+", part))
+        if not 3 <= len(words) <= 24 or "\n" in part:
+            pieces.append(part)
+            continue
+
+        def chunk(left, right):
+            return part[words[left].start():words[right - 1].end()]
+
+        starts = [end for end in range(1, len(words))
+                  if affixes.clean(chunk(0, end)) in matcher.equipment_labels]
+        if not starts:
+            pieces.append(part)
+            continue
+        paths = {len(words): [(len(words),)]}
+        for left in range(len(words) - 1, min(starts) - 1, -1):
+            candidates = []
+            for right in range(left + 1, len(words) + 1):
+                if not paths.get(right):
+                    continue
+                label = affixes.clean(chunk(left, right)).removesuffix("。")
+                if ALL_WHITE_SOCKETS.fullmatch(label) or any(rule.fullmatch(label) for rule, *_ in ITEM_FILTERS):
+                    candidates.extend((left, *path) for path in paths[right])
+                    if len(candidates) > 1:
+                        break
+            paths[left] = candidates[:2]
+        partitions = [(0, *path) for start in starts for path in paths.get(start, ())]
+        if len(partitions) == 1:
+            pieces.extend(chunk(left, right) for left, right in zip(partitions[0], partitions[0][1:]))
+        else:
+            pieces.append(part)
+    return "、".join(pieces)
+
+
 def parse_item_bounds(phrase, db, realm):
     remaining, recognized, reasons = [], [], []
     for part in BLOCK_SEPARATORS.split(phrase):

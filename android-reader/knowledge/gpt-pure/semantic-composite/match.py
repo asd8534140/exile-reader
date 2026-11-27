@@ -57,6 +57,7 @@ class CompositeMatcher:
         self.affixes = affixes.Matcher(database, realm)
         self.keys = possible_grants(self.affixes.db)
         self.equipment = EquipmentScope(self.affixes.db, realm)
+        self.equipment_labels = set(self.equipment.categories) | {label for label, _ in self.affixes.bases}
         names = self.affixes.db.execute(
             "SELECT DISTINCT name FROM items WHERE realm=? AND kind='unique' "
             "AND (instr(name, ',') > 0 OR instr(name, '，') > 0)", (realm,),

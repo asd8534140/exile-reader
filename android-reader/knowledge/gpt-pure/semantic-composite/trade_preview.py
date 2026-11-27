@@ -12,7 +12,7 @@ from trade_generation import generation_evidence
 from trade_foulborn_variants import parse_foulborn_aliases, resolve_foulborn_variants, variant_reasons
 from trade_identity import parse_trade_identity, supports_item_option, unique_build_context
 from trade_influence import parse_influence_candidates
-from trade_item_bounds import ITEM_QUALITY, SOCKET_COUNT, UNIDENTIFIED_TIER, parse_item_bounds
+from trade_item_bounds import ITEM_QUALITY, SOCKET_COUNT, UNIDENTIFIED_TIER, parse_item_bounds, segment_equipment_bounds
 from trade_stat_sources import LOCAL_WEAPON_CRIT, MANA_CRAFT_STATS, parse_sourced_stats
 
 # Only these single-field semantics were reviewed for this preview.
@@ -128,7 +128,8 @@ def equipment_scope_verified(db, realm, base, categories, allowed_categories, al
 
 def preview(matcher, phrase):
     db, realm = matcher.affixes.db, matcher.affixes.realm
-    remainder, item_bounds, reasons = parse_item_bounds(matcher.trade_clause_text(phrase), db, realm)
+    clauses = segment_equipment_bounds(matcher.trade_clause_text(phrase), matcher)
+    remainder, item_bounds, reasons = parse_item_bounds(clauses, db, realm)
     remainder, names, item_options, identity_reasons = parse_trade_identity(remainder, db, realm)
     if tier := next((o for o in item_bounds if o["field"] == UNIDENTIFIED_TIER), None):
         states = {o["option"] for o in item_options if o["field"] == "identified"}

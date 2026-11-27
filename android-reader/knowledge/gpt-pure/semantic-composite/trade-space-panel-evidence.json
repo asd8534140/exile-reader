@@ -1,0 +1,307 @@
+{
+  "catalog": "handoff.15",
+  "parent": "7de1c23207fa202eb8d74ece01e03d2cf8fec689",
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "脊弓 物理DPS480以上 武器暴擊機率至少7.8%",
+      "item_bounds": [
+        {
+          "term": "物理DPS480以上",
+          "section": "weapon_filters",
+          "field": "pdps",
+          "bounds": {
+            "min": 480
+          }
+        },
+        {
+          "term": "武器暴擊機率至少7.8%",
+          "section": "weapon_filters",
+          "field": "crit",
+          "bounds": {
+            "min": 7.8
+          }
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "weapon_filters": {
+              "filters": {
+                "pdps": {
+                  "min": 480
+                },
+                "crit": {
+                  "min": 7.8
+                }
+              }
+            }
+          },
+          "type": "脊弓",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow physical dps at least 480 weapon crit chance at least 7.8%",
+      "item_bounds": [
+        {
+          "term": "physical dps at least 480",
+          "section": "weapon_filters",
+          "field": "pdps",
+          "bounds": {
+            "min": 480
+          }
+        },
+        {
+          "term": "weapon crit chance at least 7.8%",
+          "section": "weapon_filters",
+          "field": "crit",
+          "bounds": {
+            "min": 7.8
+          }
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "weapon_filters": {
+              "filters": {
+                "pdps": {
+                  "min": 480
+                },
+                "crit": {
+                  "min": 7.8
+                }
+              }
+            }
+          },
+          "type": "Spine Bow",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "暮光法衣 四洞 全白洞 滿品質能盾至少620",
+      "item_bounds": [
+        {
+          "term": "四洞",
+          "section": "socket_filters",
+          "field": "sockets",
+          "bounds": {
+            "min": 4,
+            "max": 4
+          }
+        },
+        {
+          "term": "全白洞",
+          "section": "socket_filters",
+          "field": "sockets",
+          "bounds": {},
+          "all_white": true
+        },
+        {
+          "term": "滿品質能盾至少620",
+          "section": "armour_filters",
+          "field": "es",
+          "bounds": {
+            "min": 620
+          }
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "socket_filters": {
+              "filters": {
+                "sockets": {
+                  "min": 4,
+                  "max": 4,
+                  "w": 4
+                }
+              }
+            },
+            "armour_filters": {
+              "filters": {
+                "es": {
+                  "min": 620
+                }
+              }
+            }
+          },
+          "type": "暮光法衣",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "盾 盾牌格擋至少27% 最大品質能盾至少160",
+      "item_bounds": [
+        {
+          "term": "盾牌格擋至少27%",
+          "section": "armour_filters",
+          "field": "block",
+          "bounds": {
+            "min": 27
+          }
+        },
+        {
+          "term": "最大品質能盾至少160",
+          "section": "armour_filters",
+          "field": "es",
+          "bounds": {
+            "min": 160
+          }
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.shield"
+                }
+              }
+            },
+            "armour_filters": {
+              "filters": {
+                "block": {
+                  "min": 27
+                },
+                "es": {
+                  "min": 160
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Vaal Regalia 5 sockets 6L",
+      "item_bounds": [
+        {
+          "term": "5 sockets",
+          "section": "socket_filters",
+          "field": "sockets",
+          "bounds": {
+            "min": 5,
+            "max": 5
+          }
+        },
+        {
+          "term": "6L",
+          "section": "socket_filters",
+          "field": "links",
+          "bounds": {
+            "min": 6
+          }
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "連線下限超過總插槽上限"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "脊弓 物理DPS480以上 或 元素DPS550以上",
+      "item_bounds": [],
+      "trade_json": null,
+      "reasons": [
+        "加權、排除或選項條件需要確認作用範圍",
+        "原句含有待確認條件",
+        "複合條件作用範圍待確認",
+        "請指定裝備基底或類別",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow not total dps at least 850",
+      "item_bounds": [],
+      "trade_json": null,
+      "reasons": [
+        "加權、排除或選項條件需要確認作用範圍",
+        "原句含有待確認條件",
+        "複合條件作用範圍待確認",
+        "請指定裝備基底或類別",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "脊弓 物理DPS480以上 攻速提高20%以上",
+      "item_bounds": [],
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件",
+        "「攻速」的比較或數值尚無等價轉換",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    }
+  ]
+}
