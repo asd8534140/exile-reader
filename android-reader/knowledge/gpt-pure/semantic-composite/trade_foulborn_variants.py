@@ -3,6 +3,12 @@ import re
 
 from match import BLOCK_SEPARATORS, affixes
 
+ALIAS_COMPARISONS = {
+    "至少": "min", "最少": "min", "at least": "min", "以上": "min", "or more": "min",
+    "至多": "max", "最多": "max", "at most": "max", "以下": "max", "or less": "max",
+}
+COMPARE = r"(?:至少|最少|至多|最多|at least|at most)"
+SUFFIX = r"(?:以上|以下|or more|or less)"
 
 def _has_true_foulborn(options):
     return any(x["field"] == "mutated" and x["option"] == "true" for x in options)
@@ -25,23 +31,25 @@ def parse_foulborn_aliases(phrase, db, realm, names, options):
         (profile[0], realm),
     ).fetchall()
     remaining, conditions = [], []
-    compare = r"(?:至少|最少|at least)"
-    suffix = r"(?:以上|or more)"
     for part in BLOCK_SEPARATORS.split(phrase):
         label = affixes.clean(part).removesuffix("。")
         found = None
         for alias, stat_id in aliases:
             escaped = re.escape(alias)
-            patterns = (
-                (rf"{escaped}\s*(?P<cmp>{compare})?\s*\+?(?P<value>[0-9]+(?:\.[0-9]+)?)\s*%?\s*(?P<tail>{suffix})?", "after"),
-                (rf"(?P<cmp>{compare})?\s*\+?(?P<value>[0-9]+(?:\.[0-9]+)?)\s*%?\s*{escaped}\s*(?P<tail>{suffix})?", "before"),
-            )
-            for pattern, _ in patterns:
-                match = re.fullmatch(pattern, label, re.I)
+            number = r"\+?(?P<value>[0-9]+(?:\.[0-9]+)?)\s*%?"
+            prefix = rf"(?P<cmp>{COMPARE})?"
+            tail = rf"(?P<tail>{SUFFIX})?"
+            patterns = (rf"{escaped}\s*{prefix}\s*{number}\s*{tail}",
+                        rf"{prefix}\s*{number}\s*{escaped}\s*{tail}")
+            for pattern in patterns:
+                match = re.fullmatch(pattern, label)
                 if match:
+                    operators = {ALIAS_COMPARISONS[token] for token in (match["cmp"], match["tail"]) if token}
+                    if len(operators) > 1:
+                        continue
                     value = affixes.numeric(match["value"])
                     found = {"concept":"official_wording","term":part.strip(),
-                             "operator":"min" if match["cmp"] or match["tail"] else "exact",
+                             "operator":next(iter(operators), "exact"),
                              "unit":"percent","domain":"official_numeric",
                              "official_ids":[stat_id],"choices":[],"value":value,
                              "player_alias":alias}
@@ -109,6 +117,9 @@ def variant_reasons(variants, conditions):
             continue
         low, high = by_id[ident]["minimum"], by_id[ident]["maximum"]
         op, value = condition["operator"], condition.get("value")
+        if type(value) is not int:
+            reasons.append(f"「{condition['term']}」的穢生詞綴只核對了整數百分點")
+            continue
         possible = ((op == "exact" and low <= value <= high) or
                     (op == "min" and value <= high) or
                     (op == "max" and value >= low) or
