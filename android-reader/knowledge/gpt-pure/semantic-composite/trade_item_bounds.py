@@ -14,6 +14,16 @@ WEAPON_FIELDS = {
     "edps": "edps|elemental dps|元素dps|元素每秒傷害|每秒元素傷害",
     "aps": "aps|attacks per second|每秒攻擊次數|每秒攻擊速度",
 }
+MAX_QUALITY = r"(?:最大品質(?:計算)?(?:的)?|滿品質(?:計算)?(?:的)?|(?:maximum|max)[ -]quality\s+)"
+DEFENCE_FIELDS = {
+    "ar": "護甲(?:值)?|armour",
+    "ev": "閃避(?:值)?|evasion(?: rating)?",
+    "es": "能量護盾(?:值)?|能盾|energy shield",
+}
+UNQUALIFIED_DEFENCE = re.compile(
+    rf"(?:目前|當前|current\s+)?\s*(?:{'|'.join(DEFENCE_FIELDS.values())})\s*{LIMIT}{ENDING}",
+    re.I,
+)
 ITEM_FILTERS = (
     (re.compile(rf"(?:物品等級|物等|item level|ilvl)\s*{LIMIT}{ENDING}", re.I),
      "misc_filters", "ilvl", None),
@@ -22,6 +32,10 @@ ITEM_FILTERS = (
 ) + tuple(
     (re.compile(rf"(?:{labels})\s*{LIMIT}{ENDING}", re.I), "weapon_filters", field, None)
     for field, labels in WEAPON_FIELDS.items()
+) + tuple(
+    (re.compile(rf"{MAX_QUALITY}\s*(?:{labels})\s*{LIMIT}{ENDING}", re.I),
+     "armour_filters", field, None)
+    for field, labels in DEFENCE_FIELDS.items()
 )
 
 
@@ -37,8 +51,14 @@ def parse_item_bounds(phrase, db, realm):
                 "SELECT data FROM trade_filters WHERE realm=? AND section=? AND id=?",
                 (realm, section, field),
             ).fetchone()
-            if not field_row or json.loads(field_row[0]).get("minMax") is not True:
+            definition = json.loads(field_row[0]) if field_row else {}
+            if definition.get("minMax") is not True:
                 reasons.append(f"「{part.strip()}」缺少目標服官方上下限欄位")
+                break
+            if section == "armour_filters" and not any(
+                name in definition.get("tip", "") for name in ("最大品質", "maximum quality")
+            ):
+                reasons.append(f"「{part.strip()}」缺少已核對的最大品質計算口徑")
                 break
             comparison = [affixes.OPERATORS[x] for x in (match["leading"],match["trailing"]) if x]
             try:
@@ -58,6 +78,9 @@ def parse_item_bounds(phrase, db, realm):
                               "exact": {"min": value, "max": value}}[operator]
                     recognized.append({"term": part.strip(), "section": section,
                                        "field": field, "bounds": bounds})
+            elif section == "armour_filters" and (operator in ("gt", "lt") or
+                                                   type(value) is not int or value > 2**53 - 1):
+                reasons.append(f"「{part.strip()}」的防具面板數值或嚴格比較待確認")
             elif type(value) is not int or value<1 or (maximum is not None and value>maximum):
                 reasons.append(f"「{part.strip()}」超出已驗證的整數條件範圍")
             elif (operator=="gt" and value==maximum) or (operator=="lt" and value==1):
@@ -71,6 +94,8 @@ def parse_item_bounds(phrase, db, realm):
             break
         else:
             if part.strip():
+                if UNQUALIFIED_DEFENCE.fullmatch(text):
+                    reasons.append(f"「{part.strip()}」需確認防具面板是否依最大品質計算")
                 remaining.append(part)
     if not recognized and not reasons:
         return phrase, recognized, reasons

@@ -123,7 +123,8 @@ def preview(matcher, phrase):
             reasons.append("該基底在目標服的正式型別或版本待確認")
 
     for option in item_bounds:
-        if option["section"] == "weapon_filters":
+        panel_category = {"weapon_filters": "weapon", "armour_filters": "armour"}.get(option["section"])
+        if panel_category:
             category = query["filters"].get("type_filters", {}).get("filters", {}).get("category", {})
             base = query.get("type")
             base_categories = {row[0] for row in db.execute(
@@ -131,10 +132,11 @@ def preview(matcher, phrase):
                 (realm, base),
             )} if base else set()
             category_id = category.get("option", "")
-            if base_categories != {"weapon"} and not (
-                category_id == "weapon" or category_id.startswith("weapon.")
+            if base_categories != {panel_category} and not (
+                category_id == panel_category or category_id.startswith(panel_category + ".")
             ):
-                reasons.append(f"「{option['term']}」需要可核對的武器基底或類別")
+                label = {"weapon": "武器", "armour": "防具"}[panel_category]
+                reasons.append(f"「{option['term']}」需要可核對的{label}基底或類別")
                 continue
         fields = query["filters"].setdefault(option["section"], {"filters": {}})["filters"]
         if not intersect(fields.setdefault(option["field"], {}), option["bounds"]):
