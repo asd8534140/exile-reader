@@ -55,10 +55,19 @@ jobs:
           zip -qr9 ../pob-core.zip src -x 'src/Data/TimelessJewelData/*.zip.part*' -x '*.png' -x '*.PNG' -x '*.jpg' -x '*.jpeg' -x '*.dds' -x '*.webp' -x '*.tga' -x '*.bmp'
           find src -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.dds' -o -iname '*.webp' -o -iname '*.tga' -o -iname '*.bmp' \) > ../img.lst
           zip -q9 ../pob-images.zip -@ < ../img.lst
+          # minimal image set that ships INSIDE the APK: every non-tree-version image + the two newest plain tree versions
+          echo "tree versions:"; ls src/TreeData | head -50
+          NEWEST=$(ls src/TreeData | grep -E '^[0-9]+_[0-9]+$' | sort -V | tail -2)
+          echo "newest tree versions kept: $NEWEST"
+          grep -vE '^src/TreeData/[0-9]+_[0-9]+[^/]*/' ../img.lst > ../img-min.lst || true
+          for v in $NEWEST; do grep -E "^src/TreeData/$v/" ../img.lst >> ../img-min.lst || true; done
+          zip -q9 ../pob-images-min.zip -@ < ../img-min.lst
+          { echo '### PoB image sizes'; echo '```'; ls -la ../pob-images.zip ../pob-images-min.zip; du -sm src/TreeData/* 2>/dev/null | sort -rn | head -12; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$(stat -c %s ../pob-images-min.zip)" -lt 209715200 ]
           cd ..; ls -la pob-core.zip pob-images.zip; sha256sum pob-core.zip
           unzip -l pob-core.zip | grep -E "lua/xml.lua|src/Launch.lua|manifest.xml|LegionTradeIds"
           unzip -l pob-core.zip | grep -q 'TimelessJewelData/LegionTradeIds.lua'
-          mkdir -p rusty/assets-bench && cp pob-core.zip rusty/assets-bench/pob-core.zip
+          mkdir -p rusty/assets-bench && cp pob-core.zip rusty/assets-bench/pob-core.zip && cp pob-images-min.zip rusty/assets-bench/pob-images-min.zip
           # images are kept as a release asset only (download through a logged-in browser; the app cannot reach a private repo)
           if ! gh release view "$DATA_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create "$DATA_TAG" pob-core.zip pob-images.zip --repo "$GITHUB_REPOSITORY" --prerelease \
@@ -110,7 +119,7 @@ jobs:
           mkdir -p ../diagout && javac -source 8 -target 8 -cp "$PLAT/android.jar" -d ../diagout ../app/android-reader/pob-bench/diag/tw/poepocket/pobbench/Diag.java ../app/android-reader/pob-bench/diag/tw/poepocket/pobbench/PobActivity.java
           "$BT/d8" --release --min-api 28 --lib "$PLAT/android.jar" --output ../tree $(find ../diagout -name '*.class')
           ls -la ../tree/classes.dex
-          cp "$SO" ../tree/lib/arm64-v8a/librusty_pob.so && cp assets-bench/pob-core.zip ../tree/assets/pob-core.zip
+          cp "$SO" ../tree/lib/arm64-v8a/librusty_pob.so && cp assets-bench/pob-core.zip ../tree/assets/pob-core.zip && cp assets-bench/pob-images-min.zip ../tree/assets/pob-images-min.zip
           (cd ../tree && zip -0 -r ../base.apk lib assets classes.dex)
           mkdir -p ../out
           if [ -n "$KEY_B64" ] && [ -n "$KEY_PASS" ]; then

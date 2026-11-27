@@ -244,10 +244,21 @@ fn unpack_pob(dir: &Path, app: &winit::platform::android::activity::AndroidApp) 
         let _ = std::fs::remove_file(&core);
         std::fs::write(&marker, b"ok")?;
     }
+    // the minimal image set (UI + newest passive tree) ships inside the APK as assets/pob-images-min.zip
+    let img_marker = dir.join("images-v1.done");
     let img = dir.join("pob-images.zip");
+    if !img_marker.exists() && !img.exists() {
+        if let Ok(name) = std::ffi::CString::new("pob-images-min.zip") {
+            if let Some(mut asset) = app.asset_manager().open(&name) {
+                let mut o = std::fs::File::create(&img)?;
+                std::io::copy(&mut asset, &mut o)?;
+            }
+        }
+    }
     if img.exists() {
         extract_zip(&img, dir)?;
         let _ = std::fs::remove_file(&img);
+        std::fs::write(&img_marker, b"ok")?;
     }
     Ok(())
 }
