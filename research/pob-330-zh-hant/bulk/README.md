@@ -1,5 +1,7 @@
 # PoB 3.30 繁中遊戲資料轉換
 
+[直接驗證或生成 v0.5 精確字典](DELIVERY-v0.5.md)
+
 PoE1、PoB Community v2.69.0。這個資料夾保存轉換程式、分階段驗證紀錄與 SHA-256。原始及轉出的第三方遊戲字典留在依法取得的本機資料夾。可發布範圍須逐來源確認後才可把產物加入 APK 或 Git。PobTools-zh 的 MIT 授權限其原創程式碼，隨附繁中資料另列。台服正式用語可核對流亡編年史或既有純淨腦的正式市場快照。
 
 - [PoB 來源 5606cc6](https://github.com/PathOfBuildingCommunity/PathOfBuilding/tree/5606cc64fa9f15694e69001a52b90aa968d01a86)

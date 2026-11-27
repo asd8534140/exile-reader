@@ -1,0 +1,43 @@
+{
+  "dynamicCandidatesInRuntime": 0,
+  "files": {
+    "glyphs.txt": {
+      "bytes": 6719,
+      "sha256": "9d56da8e68d7741321d6e299a04a343f6fa466d44ad8e28a2257c41968651777"
+    },
+    "runtime/calculations.json": {
+      "bytes": 3347,
+      "sha256": "9c160ea9f26a2b7f27ed07cb198d30bab6dfdd2a2ba4e1fd2334f76abde0e5e1"
+    },
+    "runtime/gems.json": {
+      "bytes": 36650,
+      "sha256": "f232838d61fa891521d3474d7f8bc1441e167d9ee132d8eb775024037ab6f65d"
+    },
+    "runtime/items.json": {
+      "bytes": 102263,
+      "sha256": "30654f069d63476390f236f05b1e5f9f0862ff6afbe38254f151b10287af9423"
+    },
+    "runtime/templates.json": {
+      "bytes": 751964,
+      "sha256": "210ab3cfb86f7ba65b06ce08568904d27b7560354e3e4496e1ed683f47f50f6d"
+    },
+    "runtime/tree.json": {
+      "bytes": 87834,
+      "sha256": "ab55308a7266dffe39458dc81bfb3c51c9d46bc4752f6b58537e7d5d489eedb1"
+    },
+    "runtime/ui.json": {
+      "bytes": 7107,
+      "sha256": "63736f3f099575430fd425e447a0eccbfd33ffeb88a6df46173da01bde3b6731"
+    }
+  },
+  "gameTree": "3.30",
+  "languagePack": "0.5",
+  "pobCommit": "5606cc64fa9f15694e69001a52b90aa968d01a86",
+  "pobVersion": "2.69.0",
+  "pureZip": {
+    "bytes": 6377877,
+    "sha256": "ba2697947c0fd9a0bd467ccd8e503f6ef82aaad6677280b555de78842d76f300"
+  },
+  "runtimeJsonBytes": 989165,
+  "runtimeKeys": 13573
+}
