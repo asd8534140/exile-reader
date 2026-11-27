@@ -92,5 +92,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("database", type=Path)
     cli.add_argument("--engine", choices=("legacy", "layered"), required=True)
+    cli.add_argument("--without", choices=("aliases", "types", "expand"))
     args = cli.parse_args()
-    print(json.dumps(evaluate(args.database, args.engine), ensure_ascii=False, indent=2))
+    options = {args.without: False} if args.without else {}
+    print(json.dumps(evaluate(args.database, args.engine, **options), ensure_ascii=False, indent=2))

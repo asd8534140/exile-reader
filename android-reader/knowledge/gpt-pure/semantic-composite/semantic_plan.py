@@ -1,0 +1,266 @@
+"""Opt-in layered search plan over the existing offline transaction preview."""
+import argparse
+import json
+from pathlib import Path
+import re
+import unicodedata
+
+from match import CompositeMatcher, affixes
+from semantic_knowledge import KnowledgeIndex
+from trade_identity import ITEM_ENUMS
+from trade_item_bounds import ALL_WHITE_SOCKETS, ITEM_FILTERS
+from trade_stat_sources import SOURCE_CODES, SOURCE_PREFIX, parse_sourced_stats
+from trade_preview import preview, REVIEWED, REQUIRED_EACH
+
+
+OPERATORS = re.compile(r"或者?|且|並且|以及|不要|不包含|排除|\b(?:and|or|without|excluding|either)\b")
+PRICE = re.compile(r"(?:價格|預算)\s*[^、，;,\n]+|(?:[0-9]+(?:\.[0-9]+)?\s*(?:divines?|chaos|[ced])\s*(?:內|以下|or less))")
+SEPARATORS = frozenset("、，,；;。")
+STAT_VALUE = r"(?P<percent_prefix>百分之)?\s*(?P<value>[+-]?" + affixes.NUMERIC + r")(?![0-9.])\s*(?P<unit>%|點|点)?"
+COMPARATOR = r"(?:" + affixes.COMPARE.pattern + r")"
+ENDING = r"(?P<tail>以上|以下|or more\b|or less\b)?"
+SAFE_CONCEPTS = set(REVIEWED) | set(REQUIRED_EACH) | {"all_resistance_ambiguous", "physical_damage_ambiguous"}
+
+
+def normalize(text):
+    chars, offsets = [], []
+    for index, char in enumerate(text):
+        normalized = unicodedata.normalize("NFKC", char).casefold().replace("−", "-")
+        chars.extend(normalized)
+        offsets.extend([index] * len(normalized))
+    return "".join(chars), offsets
+
+
+def alternatives(labels):
+    return "|".join(re.escape(label) for label in sorted(labels, key=lambda label: (-len(label), label)))
+
+
+def ascii_letter(char):
+    return char.isascii() and char.isalpha()
+
+
+def boundary(text, start, end):
+    return not (start and ascii_letter(text[start - 1]) and ascii_letter(text[start])
+                or end < len(text) and ascii_letter(text[end - 1]) and ascii_letter(text[end]))
+
+
+def condition_graph(nodes):
+    operators = [node["operator"] for node in nodes if node["type"] == "OPERATOR"]
+    scope = [i for i, node in enumerate(nodes) if node["type"] in ("BASE", "SLOT", "UNIQUE")]
+    branches = [[]]
+    for i, node in enumerate(nodes):
+        if node["type"] == "OPERATOR":
+            if node["operator"] == "OR":
+                branches.append([])
+        elif i not in scope:
+            domain = node.get("scope", "")
+            operator = ("EACH" if domain.startswith("compare_all_three") else
+                        "SUM" if domain.startswith("sum_") else "ATOM")
+            branches[-1].append({"operator": operator, "nodeIndex": i})
+    if "NEGATE" in operators or ("AND" in operators and "OR" in operators):
+        operator = "UNRESOLVED"
+    elif "OR" in operators:
+        operator = "OR"
+    else:
+        operator = "AND"
+    return {"operator": operator, "connectives": operators, "scopeNodeIndices": scope,
+            "children": [{"operator": "AND", "children": branch} for branch in branches]
+            if operator == "OR" else [node for branch in branches for node in branch]}
+
+
+def stat_plan_preserved(nodes, query):
+    filters = {row["id"]: row["value"] for group in query["stats"] for row in group["filters"]}
+    for node in nodes:
+        if node["type"] != "STAT":
+            continue
+        number, comparator = node["number"], node["comparison"]
+        for stat_id in node["ids"]:
+            bounds = filters.get(stat_id, {})
+            if (comparator in ("min", "exact") and bounds.get("min", float("-inf")) < number
+                    or comparator in ("max", "exact") and bounds.get("max", float("inf")) > number
+                    or comparator not in ("min", "max", "exact")):
+                return False
+    return True
+
+
+class SemanticPlanner:
+    def __init__(self, matcher, aliases=True, expand=True, types=True):
+        self.matcher = matcher
+        self.types = types
+        self.index = KnowledgeIndex(matcher, aliases=aliases, expand=expand)
+        labels = {label: "BASE" for label, _ in matcher.affixes.bases}
+        labels.update((label, "SLOT") for label in matcher.equipment.categories)
+        for item in self.index.entities.values():
+            if item["type"] == "UNIQUE":
+                labels.update((affixes.clean(row["text"]), "UNIQUE") for row in item["names"])
+        self.identity_labels = labels
+        self.identity = re.compile(alternatives(labels))
+        self.options = {label: (section, field, value) for section, field, table in ITEM_ENUMS
+                        for label, value in table.items()}
+        self.option_pattern = re.compile(alternatives(self.options))
+        self.source_head = re.compile(rf"(?:{alternatives(SOURCE_CODES)})(?:\s*:\s*|\s+)")
+        self.stat_labels = {label: data for label, data in matcher.affixes.aliases.items()
+                            if data["key"] in SAFE_CONCEPTS and (aliases or label == data["terms"][0])}
+        word = rf"(?P<label>{alternatives(self.stat_labels)})"
+        compare = rf"(?P<comparison>{COMPARATOR})?"
+        self.stat_patterns = (
+            re.compile(rf"{word}\s*{compare}\s*{STAT_VALUE}\s*{ENDING}"),
+            re.compile(rf"{compare}\s*{STAT_VALUE}\s*{word}\s*{ENDING}"),
+        )
+
+    def edges(self, text, offset):
+        for pattern, kind in ((self.option_pattern, "OPTION"), (self.identity, "IDENTITY"),
+                              (PRICE, "PRICE"), (ALL_WHITE_SOCKETS, "PANEL")):
+            if (match := pattern.match(text, offset)) and boundary(text, offset, match.end()):
+                label = match[0]
+                node = {"type": self.identity_labels[label] if kind == "IDENTITY" else kind}
+                if kind == "OPTION":
+                    section, field, value = self.options[label]
+                    node.update(field=f"{section}.{field}", value=value, negated=value == "false")
+                yield match.end(), node
+        if (match := OPERATORS.match(text, offset)):
+            label = match[0]
+            operation = ("OR" if label in {"或", "或者", "or", "either"} else
+                         "AND" if label in {"且", "並且", "以及", "and"} else "NEGATE")
+            yield match.end(), {"type": "OPERATOR", "operator": operation}
+        for pattern, section, field, _ in ITEM_FILTERS:
+            if (match := pattern.match(text, offset)) and boundary(text, offset, match.end()):
+                yield match.end(), {"type": "PANEL", "field": f"{section}.{field}"}
+        if source := self.source_head.match(text, offset):
+            for end in range(source.end() + 1, len(text) + 1):
+                if text[end - 1].isspace() or not boundary(text, offset, end):
+                    continue
+                clause = text[offset:end]
+                if not SOURCE_PREFIX.fullmatch(clause) or not re.search(r"\d", clause):
+                    continue
+                remainder, stats, reasons = parse_sourced_stats(clause, self.matcher.affixes)
+                if reasons or remainder or len(stats) != 1 or stats[0]["choices"]:
+                    continue
+                row = stats[0]
+                yield end, {"type": "STAT", "concept": row["concept"], "ids": row["official_ids"],
+                            "number": row["value"], "unit": row["unit"], "source": row["source"],
+                            "polarity": -1 if row["value"] < 0 else 1, "comparison": row["operator"]}
+        for pattern in self.stat_patterns:
+            match = pattern.match(text, offset)
+            if match is None:
+                continue
+            end = len(text[:match.end()].rstrip())
+            if not boundary(text, offset, end):
+                continue
+            data = self.stat_labels[match["label"]]
+            unit = match["unit"]
+            if match["percent_prefix"]:
+                if unit:
+                    continue
+                unit = "%"
+            if self.types and unit and (unit == "%") != (data["measure"] == "percent"):
+                continue
+            ops = {affixes.OPERATORS[token] for token in (match["comparison"], match["tail"]) if token}
+            if len(ops) > 1:
+                continue
+            value = affixes.numeric(match["value"])
+            if unit in {"點", "点"} and data["measure"] == "percent":
+                continue
+            node = {"type": "STAT", "concept": data["key"], "ids": data.get("ids", []),
+                    "number": value, "unit": data["measure"], "polarity": -1 if value < 0 else 1,
+                    "comparison": next(iter(ops), "exact" if value < 0 else "min"),
+                    "anchor": match["label"], "scope": data["domain"], "choice_concepts": data.get("choices", [])}
+            if match["percent_prefix"]:
+                node["normalized"] = (
+                    match["label"] + " " + (match["comparison"] or "") + match["value"] + "%" + (match["tail"] or "")
+                )
+            yield end, node
+
+    def segment(self, raw):
+        text, offsets = normalize(raw)
+        if len(text) > 256:
+            return [{"type": "UNKNOWN", "raw": raw, "start": 0, "end": len(raw)}], False
+        # Retain two best distinct paths to expose competing complete segmentations.
+        dp = {len(text): ((0, 0), [()])}
+        for start in range(len(text) - 1, -1, -1):
+            char = text[start]
+            if char.isspace() or (char in SEPARATORS and not (
+                    char == "," and 0 < start < len(text) - 1
+                    and text[start - 1].isdigit() and text[start + 1].isdigit()
+            )):
+                dp[start] = dp[start + 1]
+                continue
+            choices = list(self.edges(text, start))
+            choices.append((start + 1, {"type": "UNKNOWN"}))
+            best, paths = None, []
+            for end, label in choices:
+                score, suffixes = dp[end]
+                cost = (score[0] + (end - start if label["type"] == "UNKNOWN" else 0), score[1] + 1)
+                if best is None or cost < best:
+                    best, paths = cost, []
+                if cost == best:
+                    for suffix in suffixes:
+                        chain = ((start, end, label), *suffix)
+                        if chain not in paths and len(paths) < 2:
+                            paths.append(chain)
+            dp[start] = best, paths
+        score, paths = dp[0]
+        nodes = []
+        for start, end, label in paths[0]:
+            begin, finish = offsets[start], offsets[end - 1] + 1
+            if nodes and nodes[-1]["type"] == label["type"] == "UNKNOWN":
+                nodes[-1].update(raw=raw[nodes[-1]["start"]:finish], end=finish)
+            else:
+                nodes.append(label | {"raw": raw[begin:finish], "start": begin, "end": finish})
+        return nodes, len(paths) == 1 and score[0] == 0
+
+    def plan(self, raw):
+        nodes, unique = self.segment(raw)
+        graph = condition_graph(nodes)
+        sufficient = unique and bool(nodes)
+        if graph["operator"] != "AND" or any(node["type"] == "PRICE" for node in nodes):
+            sufficient = False
+        if any(node["type"] == "OPERATOR" and (
+            i in (0, len(nodes) - 1) or nodes[i - 1]["type"] == "OPERATOR" or nodes[i + 1]["type"] == "OPERATOR"
+        ) for i, node in enumerate(nodes)):
+            sufficient = False
+        if any(node.get("choice_concepts") for node in nodes):
+            sufficient = False
+        query_text = "、".join(node.get("normalized", node["raw"]) for node in nodes if node["type"] != "OPERATOR")
+        result = preview(self.matcher, query_text if sufficient else raw)
+        if not sufficient:
+            result["trade_json"] = None
+            result["reasons"].append("缺少唯一且完整的已核對條件切分")
+        elif result["trade_json"] and not stat_plan_preserved(nodes, result["trade_json"]["query"]):
+            result["trade_json"] = None
+            result["reasons"].append("既有預覽未保留所有詞綴欄位與比較值")
+        result["phrase"] = raw
+        covered = sum(sum(not char.isspace() and char not in SEPARATORS for char in node["raw"])
+                      for node in nodes if node["type"] != "UNKNOWN")
+        chars = sum(not char.isspace() and char not in SEPARATORS for char in raw)
+        clarifications = []
+        for node in nodes:
+            if node["type"] != "UNKNOWN" and not node.get("choice_concepts"):
+                continue
+            expected = "STAT" if node.get("choice_concepts") or re.search(r"\d", node["raw"]) else None
+            candidates = self.index.recall(node.get("anchor", node["raw"]), expected if self.types else None)
+            gap = round(candidates[0]["score"] - candidates[1]["score"], 4) if len(candidates) > 1 else None
+            clarifications.append({"raw": node["raw"], "start": node["start"], "end": node["end"],
+                                   "reason": "scope_ambiguity" if node.get("choice_concepts") else "uncovered_text",
+                                   "candidates": candidates, "top_gap": gap})
+        return {
+            "schemaVersion": "semantic-plan/0.1", "raw": raw, "realm": self.matcher.affixes.realm,
+            "nodes": nodes, "conditionGraph": graph,
+            "status": "offline_preview" if result["trade_json"] else "needs_confirmation",
+            "coverage": min(1, covered / chars) if chars else 0, "delegated": False,
+            "clarifications": clarifications,
+            "preview": result,
+        }
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("database", type=Path)
+    cli.add_argument("realm", choices=("tw", "en"))
+    cli.add_argument("phrase")
+    args = cli.parse_args()
+    matcher = CompositeMatcher(args.database, args.realm)
+    try:
+        print(json.dumps(SemanticPlanner(matcher).plan(args.phrase), ensure_ascii=False, indent=2))
+    finally:
+        matcher.affixes.db.close()

@@ -1,0 +1,462 @@
+{
+  "catalog": "handoff.15",
+  "parent": "f380d2ec3712fae5105f4b497d386a6e8b8f24a7",
+  "full": {
+    "engine": "layered",
+    "options": {},
+    "catalog": "handoff.15",
+    "baseline_revision": "6d6771a29d48564ff222853447e4ea7dddf743ae",
+    "segments_exact": 13,
+    "n": 14,
+    "slot_micro_f1": 1,
+    "slot_counts": {
+      "tp": 27,
+      "fp": 0,
+      "fn": 0
+    },
+    "complete_correct": 8,
+    "answerable": 8,
+    "wrong_ready": 0,
+    "ready": 8,
+    "correct_reject": 6,
+    "negative": 6,
+    "warm_p95_ms": 86.856,
+    "by_group": {
+      "unpunctuated": {
+        "n": 3,
+        "segmented": 3,
+        "correct": 3
+      },
+      "shorthand": {
+        "n": 3,
+        "segmented": 3,
+        "correct": 3
+      },
+      "omission": {
+        "n": 2,
+        "segmented": 2,
+        "correct": 2
+      },
+      "adversarial": {
+        "n": 6,
+        "segmented": 5,
+        "correct": 6
+      }
+    },
+    "cases": [
+      {
+        "group": "unpunctuated",
+        "realm": "tw",
+        "phrase": "術士長靴跑速至少27%生命至少64",
+        "ready": true,
+        "correct": true,
+        "exact_segmentation": true,
+        "actual": {
+          "type": "術士長靴",
+          "explicit.stat_2250533757": {
+            "min": 27
+          },
+          "pseudo.pseudo_total_life": {
+            "min": 64
+          }
+        },
+        "gold": {
+          "type": "術士長靴",
+          "explicit.stat_2250533757": {
+            "min": 27
+          },
+          "pseudo.pseudo_total_life": {
+            "min": 64
+          }
+        }
+      },
+      {
+        "group": "unpunctuated",
+        "realm": "tw",
+        "phrase": "釦釘手套生命至少73火抗至少31%未腐化",
+        "ready": true,
+        "correct": true,
+        "exact_segmentation": true,
+        "actual": {
+          "type": "釦釘手套",
+          "misc_filters.corrupted": {
+            "option": "false"
+          },
+          "pseudo.pseudo_total_fire_resistance": {
+            "min": 31
+          },
+          "pseudo.pseudo_total_life": {
+            "min": 73
+          }
+        },
+        "gold": {
+          "type": "釦釘手套",
+          "pseudo.pseudo_total_life": {
+            "min": 73
+          },
+          "pseudo.pseudo_total_fire_resistance": {
+            "min": 31
+          },
+          "misc_filters.corrupted": {
+            "option": "false"
+          }
+        }
+      },
+      {
+        "group": "unpunctuated",
+        "realm": "en",
+        "phrase": "Glorious Plate 4 sockets life at least 73",
+        "ready": true,
+        "correct": true,
+        "exact_segmentation": true,
+        "actual": {
+          "type": "Glorious Plate",
+          "socket_filters.sockets": {
+            "min": 4,
+            "max": 4
+          },
+          "pseudo.pseudo_total_life": {
+            "min": 73
+          }
+        },
+        "gold": {
+          "type": "Glorious Plate",
+          "socket_filters.sockets": {
+            "min": 4,
+            "max": 4
+          },
+          "pseudo.pseudo_total_life": {
+            "min": 73
+          }
+        }
+      },
+      {
+        "group": "shorthand",
+        "realm": "tw",
+        "phrase": "骸骨之戒 混抗 １２％以上 血量 ６３以上",
+        "ready": true,
+        "correct": true,
+        "exact_segmentation": true,
+        "actual": {
+          "type": "骸骨之戒",
+          "pseudo.pseudo_total_chaos_resistance": {
+            "min": 12
+          },
+          "pseudo.pseudo_total_life": {
+            "min": 63
+          }
+        },
+        "gold": {
+          "type": "骸骨之戒",
+          "pseudo.pseudo_total_chaos_resistance": {
+            "min": 12
+          },
+          "pseudo.pseudo_total_life": {
+            "min": 63
+          }
+        }
+      },
+      {
+        "group": "shorthand",
+        "realm": "en",
+        "phrase": "Bone Ring hp at least 51 fire res at least 31%",
+        "ready": true,
+        "correct": true,
+        "exact_segmentation": true,
+        "actual": {
+          "type": "Bone Ring",
+          "pseudo.pseudo_total_fire_resistance": {
+            "min": 31
+          },
+          "pseudo.pseudo_total_life": {
+            "min": 51
+          }
+        },
+        "gold": {
+          "type": "Bone Ring",
+          "pseudo.pseudo_total_life": {
+            "min": 51
+          },
+          "pseudo.pseudo_total_fire_resistance": {
+            "min": 31
+          }
+        }
+      },
+      {
+        "group": "omission",
+        "realm": "tw",
+        "phrase": "紫晶戒指 57 生命以上 冰抗至少33%",
+        "ready": true,
+        "correct": true,
+        "exact_segmentation": true,
+        "actual": {
+          "type": "紫晶戒指",
+          "pseudo.pseudo_total_cold_resistance": {
+            "min": 33
+          },
+          "pseudo.pseudo_total_life": {
+            "min": 57
+          }
+        },
+        "gold": {
+          "type": "紫晶戒指",
+          "pseudo.pseudo_total_life": {
+            "min": 57
+          },
+          "pseudo.pseudo_total_cold_resistance": {
+            "min": 33
+          }
+        }
+      },
+      {
+        "group": "omission",
+        "realm": "tw",
+        "phrase": "暮光法衣 ５連 最大品質能盾至少６５５ 未複製",
+        "ready": true,
+        "correct": true,
+        "exact_segmentation": true,
+        "actual": {
+          "type": "暮光法衣",
+          "socket_filters.links": {
+            "min": 5
+          },
+          "armour_filters.es": {
+            "min": 655
+          },
+          "misc_filters.mirrored": {
+            "option": "false"
+          }
+        },
+        "gold": {
+          "type": "暮光法衣",
+          "socket_filters.links": {
+            "min": 5
+          },
+          "armour_filters.es": {
+            "min": 655
+          },
+          "misc_filters.mirrored": {
+            "option": "false"
+          }
+        }
+      },
+      {
+        "group": "shorthand",
+        "realm": "tw",
+        "phrase": "骸骨之戒 三抗總和至少48% 生命至少59",
+        "ready": true,
+        "correct": true,
+        "exact_segmentation": true,
+        "actual": {
+          "type": "骸骨之戒",
+          "pseudo.pseudo_total_elemental_resistance": {
+            "min": 48
+          },
+          "pseudo.pseudo_total_life": {
+            "min": 59
+          }
+        },
+        "gold": {
+          "type": "骸骨之戒",
+          "pseudo.pseudo_total_elemental_resistance": {
+            "min": 48
+          },
+          "pseudo.pseudo_total_life": {
+            "min": 59
+          }
+        }
+      },
+      {
+        "group": "adversarial",
+        "realm": "tw",
+        "phrase": "骸骨之戒 三抗至少45% 生命至少60",
+        "ready": false,
+        "correct": true,
+        "exact_segmentation": true,
+        "actual": {
+          "type": "骸骨之戒",
+          "pseudo.pseudo_total_life": {
+            "min": 60
+          }
+        },
+        "gold": null
+      },
+      {
+        "group": "adversarial",
+        "realm": "tw",
+        "phrase": "盾 火抗至少34% 或 冰抗至少35%",
+        "ready": false,
+        "correct": true,
+        "exact_segmentation": true,
+        "actual": {},
+        "gold": null
+      },
+      {
+        "group": "adversarial",
+        "realm": "en",
+        "phrase": "Bone Ring life at least 60 without fire resistance",
+        "ready": false,
+        "correct": true,
+        "exact_segmentation": false,
+        "actual": {},
+        "gold": null
+      },
+      {
+        "group": "adversarial",
+        "realm": "tw",
+        "phrase": "紫晶戒指 生命至少62 20 e 內",
+        "ready": false,
+        "correct": true,
+        "exact_segmentation": true,
+        "actual": {
+          "type": "紫晶戒指",
+          "pseudo.pseudo_total_life": {
+            "min": 62
+          }
+        },
+        "gold": null
+      },
+      {
+        "group": "adversarial",
+        "realm": "tw",
+        "phrase": "釦釘手套 召喚物生命至少19% 生命至少59",
+        "ready": false,
+        "correct": true,
+        "exact_segmentation": true,
+        "actual": {
+          "type": "釦釘手套",
+          "explicit.stat_770672621": {
+            "min": 19
+          },
+          "pseudo.pseudo_total_life": {
+            "min": 59
+          }
+        },
+        "gold": null
+      },
+      {
+        "group": "adversarial",
+        "realm": "en",
+        "phrase": "Bone Ring life at least 70 life at most 61",
+        "ready": false,
+        "correct": true,
+        "exact_segmentation": true,
+        "actual": {
+          "type": "Bone Ring",
+          "pseudo.pseudo_total_life": {
+            "max": 61
+          }
+        },
+        "gold": null
+      }
+    ]
+  },
+  "layer_probes": {
+    "retrieval": [
+      {
+        "realm": "en",
+        "phrase": "Bone Rin",
+        "expected": "base:Bone Ring:Bone Ring",
+        "rank": 1
+      },
+      {
+        "realm": "en",
+        "phrase": "life regenerat",
+        "expected": "explicit.stat_3325883026",
+        "rank": 6
+      },
+      {
+        "realm": "en",
+        "phrase": "increased maximum lif",
+        "expected": "explicit.stat_983749596",
+        "rank": 3
+      },
+      {
+        "realm": "tw",
+        "phrase": "全部最大元素抗",
+        "expected": "explicit.stat_1978899297",
+        "rank": 1
+      },
+      {
+        "realm": "tw",
+        "phrase": "流順之",
+        "expected": "explicit.stat_1085545682",
+        "rank": 2
+      },
+      {
+        "realm": "tw",
+        "phrase": "三抗",
+        "expected": "concept:all_resistance_ambiguous",
+        "rank": 1
+      }
+    ],
+    "wrong_unit_complete_split_with_types": false,
+    "wrong_unit_complete_split_without_types": true,
+    "ambiguity_expansions": [
+      "explicit.stat_2901986750",
+      "implicit.stat_2901986750",
+      "pseudo.pseudo_total_cold_resistance",
+      "pseudo.pseudo_total_elemental_resistance",
+      "pseudo.pseudo_total_fire_resistance",
+      "pseudo.pseudo_total_lightning_resistance"
+    ],
+    "combined": [
+      [
+        "tw",
+        "術士長靴火抗至少百分之31生命至少52",
+        "AND",
+        true
+      ],
+      [
+        "tw",
+        "暮光法衣 顯性詞綴：區域能量護盾至少82% 六連",
+        "AND",
+        true
+      ],
+      [
+        "tw",
+        "鞋子火抗至少32%且",
+        "AND",
+        false
+      ],
+      [
+        "en",
+        "Spine Bow 4L or total dps at least 435",
+        "OR",
+        false
+      ],
+      [
+        "en",
+        "Bone Ring life at least 51 without fire resistance",
+        "UNRESOLVED",
+        false
+      ]
+    ]
+  },
+  "ablations": {
+    "aliases": {
+      "segments_exact": 4,
+      "slot_micro_f1": 0.9412,
+      "complete_correct": 1,
+      "wrong_ready": 0,
+      "correct_reject": 6,
+      "warm_p95_ms": 471.391
+    },
+    "types": {
+      "segments_exact": 12,
+      "slot_micro_f1": 1,
+      "complete_correct": 8,
+      "wrong_ready": 0,
+      "correct_reject": 6,
+      "warm_p95_ms": 90.026
+    },
+    "expand": {
+      "segments_exact": 13,
+      "slot_micro_f1": 1,
+      "complete_correct": 8,
+      "wrong_ready": 0,
+      "correct_reject": 6,
+      "warm_p95_ms": 96.938
+    }
+  }
+}

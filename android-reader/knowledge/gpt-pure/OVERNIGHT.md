@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- 五層改造第 2 階段。已保存可選用的雙服五層研究原型、交接草案與驗證。實作前凍結集切段 1/14→13/14、條件槽位 F1 94.1%→100%、完整正確 6/8→8/8、正確拒答 6/6→6/6，錯配 0→0。見 `semantic-composite/SEMANTIC-PLAN-CONTRACT.md` 和 `semantic-plan-validation.json`。資料沿用 `handoff.15`。
+
 - 五層改造第 1 階段。凍結 14 個未見原句和既有解析基線，詳見 `semantic-composite/semantic-plan-baseline.json`。此小樣本是研究自製、實作前凍結的接受集，非獨立使用者盲測。
 
 - 2026-11-27 本輪九批保存完成。69 新例（37 離線預覽、32 保留），雙服主機測速及完整包驗證寫入 `semantic-composite/TRADE-ROUND-20261127-20.md`。傳統勢力編碼、混合色及歧義空白句型待續。
