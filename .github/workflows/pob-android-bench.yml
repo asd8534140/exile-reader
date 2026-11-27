@@ -100,6 +100,13 @@ jobs:
           assert ba in bs, "ScrollBarControl constructor not found"
           bs = bs.replace(ba, "\tself:Control(anchor, rect)\n\tif type(self.width) == \"number\" and type(self.height) == \"number\" then if (dir or \"VERTICAL\") == \"HORIZONTAL\" then self.height = math.max(self.height, 24) else self.width = math.max(self.width, 24) end end\n\tself.step = step or self.width * 2\n", 1)
           open(bp, "w", encoding="utf-8").write(bs)
+          # hover/tap tooltips (items, passive nodes, gems) cover too much of a phone screen: draw their text at ~75% size
+          tp2 = "src/Classes/Tooltip.lua"
+          t2 = open(tp2, encoding="utf-8").read()
+          for sig in ("function TooltipClass:AddLine(size, text, font, modLine, background)\n", "function TooltipClass:AddSeparator(size)\n"):
+              assert sig in t2, sig
+              t2 = t2.replace(sig, sig + "\tif AndroidNoPan and size then size = math.max(11, math.floor(size * 0.75)) end\n", 1)
+          open(tp2, "w", encoding="utf-8").write(t2)
           # the passive tree view reports its on-screen rectangle every frame, so touch gestures can tell tree (pinch = tree zoom) from other screens (pinch = UI zoom)
           tp = "src/Classes/PassiveTreeView.lua"
           ts = open(tp, encoding="utf-8").read()
