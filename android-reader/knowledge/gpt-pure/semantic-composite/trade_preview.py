@@ -11,7 +11,7 @@ from trade_drop_tier import drop_tier_evidence
 from trade_generation import generation_evidence
 from trade_foulborn_variants import parse_foulborn_aliases, resolve_foulborn_variants, variant_reasons
 from trade_identity import parse_trade_identity, supports_item_option, unique_build_context
-from trade_item_bounds import ITEM_QUALITY, UNIDENTIFIED_TIER, parse_item_bounds
+from trade_item_bounds import ITEM_QUALITY, SOCKET_COUNT, UNIDENTIFIED_TIER, parse_item_bounds
 from trade_stat_sources import parse_sourced_stats
 
 # Only these single-field semantics were reviewed for this preview.
@@ -191,6 +191,8 @@ def preview(matcher, phrase):
             scope = ({"weapon", "armour"}, "武器或防具")
         if option["field"] == UNIDENTIFIED_TIER:
             scope = ({"weapon", "armour", "accessory"}, "武器、防具或飾品")
+        if option["field"] == SOCKET_COUNT:
+            scope = ({"weapon", "armour", "accessory"}, "武器、防具或飾品")
         if scope:
             allowed_categories, label = scope
             if item_category not in allowed_categories:
@@ -199,6 +201,9 @@ def preview(matcher, phrase):
         fields = query["filters"].setdefault(option["section"], {"filters": {}})["filters"]
         if not intersect(fields.setdefault(option["field"], {}), option["bounds"]):
             reasons.append(f"「{option['term']}」的上下限互相衝突")
+    socket_filters = query["filters"].get("socket_filters", {}).get("filters", {})
+    if socket_filters.get("links", {}).get("min", 0) > socket_filters.get(SOCKET_COUNT, {}).get("max", 6):
+        reasons.append("連線下限超過總插槽上限")
     for option in item_options:
         fields = query["filters"].setdefault(option["section"], {"filters": {}})["filters"]
         fields[option["field"]] = {"option": option["option"]}

@@ -14,6 +14,7 @@ PERCENT_ENDING = rf"\s*%?{ENDING}"
 BASE_DEFENCE_PERCENTILE = "base_defence_percentile"
 ITEM_QUALITY = "quality"
 UNIDENTIFIED_TIER = "unidentified_tier"
+SOCKET_COUNT = "sockets"
 WEAPON_FIELDS = {
     "pdps": "pdps|physical dps|物理dps|物理每秒傷害|每秒物理傷害",
     "edps": "edps|elemental dps|元素dps|元素每秒傷害|每秒元素傷害",
@@ -40,6 +41,10 @@ ITEM_FILTERS = (
      "misc_filters", "ilvl", None),
     (re.compile(rf"{LIMIT}\s*(?:連|连|l|[- ]?link(?:s|ed)?){ENDING}", re.I),
      "socket_filters", "links", 6),
+    (re.compile(rf"{LIMIT}\s*(?:孔|洞|插槽|sockets?){ENDING}", re.I),
+     "socket_filters", SOCKET_COUNT, 6),
+    (re.compile(rf"(?:總插槽(?:數量|數)?|插槽數量|total sockets|socket count)\s*{LIMIT}{ENDING}", re.I),
+     "socket_filters", SOCKET_COUNT, 6),
     (re.compile(rf"(?:基礎防禦(?:平均)?百分位|基礎百分比|(?:average )?base (?:defen[cs]e )?percentile)\s*{LIMIT}{PERCENT_ENDING}", re.I),
      "armour_filters", BASE_DEFENCE_PERCENTILE, 100),
     (re.compile(rf"(?:實際品質|目前品質|裝備品質|品質|(?:actual |current |item )?quality)\s*{LIMIT}{PERCENT_ENDING}", re.I),
@@ -93,7 +98,7 @@ def parse_item_bounds(phrase, db, realm):
             except ValueError:
                 reasons.append(f"「{part.strip()}」的數值超出解析範圍")
                 break
-            operator = comparison[0] if comparison else "exact" if field == UNIDENTIFIED_TIER else "min"
+            operator = comparison[0] if comparison else "exact" if field in (UNIDENTIFIED_TIER, SOCKET_COUNT) else "min"
             minimum = {ITEM_QUALITY: 0, UNIDENTIFIED_TIER: 2}.get(field, 1)
             if len(set(comparison))>1:
                 reasons.append(f"「{part.strip()}」的比較方向衝突")
