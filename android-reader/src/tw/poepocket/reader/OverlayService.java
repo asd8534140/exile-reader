@@ -927,6 +927,7 @@ public final class OverlayService extends Service {
 
     private void expand(boolean next) {
         cancelPetInteraction();
+        if (next) closePetChat();
         boolean reopening=next && !expanded;
         if (!next) releaseOverlayInput();
         if (petMode && next!=expanded && !maximized) {
@@ -1029,6 +1030,10 @@ public final class OverlayService extends Service {
         try { manager.updateViewLayout(root,layout); }
         catch (IllegalArgumentException | SecurityException ignored) { stopSelf(); return; }
         if (petBubble!=null) petBubble.anchor(layout.x,layout.y,layout.width,layout.height,availableWidth,screen.height());
+        if ((petQuickMenu!=null || petChat!=null) && petView!=null) petView.post(()->{
+            if (petQuickMenu!=null) petQuickMenu.follow(petView);
+            if (petChat!=null) petChat.follow(petView);
+        });
     }
 
     /** Portrait: 325 dp. Landscape (the game): about half the screen, so tables have room. */
@@ -1124,7 +1129,7 @@ public final class OverlayService extends Service {
         TextView sendButton=(TextView)petTools.getChildAt(1);
         sendButton.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,dp(tool)*0.7f);
         sendButton.setLayoutParams(new LinearLayout.LayoutParams(dp(tool)-dp(2),dp(tool)-dp(2)));
-        petTools.setVisibility(petSettings.toolbar()?View.VISIBLE:View.GONE);
+        petTools.setVisibility(View.GONE);   // replaced by the tap-to-show chat pill (PetChatPill)
         petView.setMaid(petSettings.maid());
         petView.configureRotation(petSettings.autoMotion(),petSettings.motionSeconds());
         if (!petMode) closePetQuickMenu();
@@ -1204,6 +1209,7 @@ public final class OverlayService extends Service {
 
     /** 關閉桌寵 = end the floating service, exactly like the notification's 關閉浮窗. */
     private void closeEverything() {
+        closePetChat();
         if (macro!=null) macro.dismiss();
         TapMacro.removeAll();
         stopSelf();
@@ -1214,17 +1220,42 @@ public final class OverlayService extends Service {
 
     private PetQuickMenu petQuickMenu;
 
+    private PetChatPill petChat;
+
+    /**
+     * Tap the pet: the ring menu and the small chat pill pop in at once (~0.2 s). Tapping empty space closes only the ring;
+     * the pill stays until the pet is tapped again.
+     */
     private void onPetClick() {
-        if (petQuickMenu!=null) {closePetQuickMenu();return;}
+        if (petQuickMenu!=null) {closePetQuickMenu();closePetChat();return;}
+        if (petChat!=null) {closePetChat();return;}
         if (petView.playingClip() || busy) return;
         if (petBubble!=null) petBubble.hide();
-        if (!petView.playTap(this::openPetQuickMenu)) openPetQuickMenu();
+        openPetQuickMenu();
+        if (petQuickMenu!=null) openPetChat();
+    }
+
+    private void openPetChat() {
+        if (petChat!=null || petView==null || !petShowing() || destroying) return;
+        PetChatPill pill=new PetChatPill(root.getContext(),manager,text->{
+            closePetChat();
+            expand(true);
+            reader.submitTyped(text);
+        });
+        if (pill.show(petView,usableArea())) petChat=pill; else pill.close();
+    }
+
+    private void closePetChat() {
+        if (petChat==null) return;
+        PetChatPill pill=petChat;
+        petChat=null;
+        pill.close();
     }
 
     private void openPetQuickMenu() {
         if (!petShowing() || !petView.isShown() || destroying || busy || macroHidden
             || petQuickMenu!=null || (petDialogs!=null && petDialogs.showing())) return;
-        PetQuickMenu menu=new PetQuickMenu(root.getContext(),manager,this::selectPetAction,this::closePetQuickMenu);
+        PetQuickMenu menu=new PetQuickMenu(root.getContext(),manager,this::selectPetAction,this::closePetQuickMenu,petTouch);
         if (menu.show(petView,usableArea())) {
             petQuickMenu=menu;
             petView.setMenuOpen(true);
@@ -1242,8 +1273,11 @@ public final class OverlayService extends Service {
         if (petView!=null) petView.setMenuOpen(false);
     }
 
-    private void cancelPetInteraction() {
-        closePetQuickMenu();
+    private void cancelPetInteraction() {cancelPetInteraction(true);}
+
+    /** keepMenu: while the pet is being dragged the ring (and chat pill) stay and follow it. */
+    private void cancelPetInteraction(boolean keepMenuClosed) {
+        if (keepMenuClosed) closePetQuickMenu();
         if (petDialogs!=null) petDialogs.close();
         if (petTouch!=null) petTouch.cancelLongPress();
         if (petView!=null) petView.cancelClip();
@@ -1305,7 +1339,7 @@ public final class OverlayService extends Service {
                     float dx=event.getRawX()-startX, dy=event.getRawY()-startY;
                     if (!moved && Math.hypot(dx,dy)>ViewConfiguration.get(view.getContext()).getScaledTouchSlop()) {
                         moved=true;
-                        cancelPetInteraction();
+                        cancelPetInteraction(false);
                         ui.removeCallbacks(longPress);
                         petView.setPose(PetView.Pose.DRAG,0);
                     }
@@ -1405,6 +1439,7 @@ public final class OverlayService extends Service {
 
     @Override public void onDestroy() {
         destroying=true;
+        closePetChat();
         cancelPetInteraction();
         releaseOverlayInput();
         if (companion!=null) companion.stop();

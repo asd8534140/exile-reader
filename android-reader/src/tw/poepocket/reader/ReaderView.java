@@ -486,6 +486,14 @@ final class ReaderView extends LinearLayout {
     /** Desk pet ✎: the search box with the keyboard up. */
     void startTyping() {beginInput();}
 
+    /** Desk pet chat pill: same as typing the text into the search box and pressing search. */
+    void submitTyped(String text) {
+        beginInput();
+        query.setText(text);
+        query.setSelection(query.getText().length());
+        submit();
+    }
+
     /** Desk pet → 編年史: the chronicle directory (same as the home button). */
     void openChronicle() {endInput();open("Items",this::home);}
 

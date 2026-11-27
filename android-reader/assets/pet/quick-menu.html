@@ -18,26 +18,26 @@
     background:radial-gradient(circle at 32% 26%,#7a4a36 0%,#4a2f26 46%,#2a1c19 100%);
     border:2px solid #e89d60;
     box-shadow:0 0 0 3px rgba(217,119,87,.22),0 0 14px rgba(232,157,96,.45),0 4px 9px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,225,195,.35);
-    transform:scale(0);animation:pop .32s cubic-bezier(.2,1.5,.4,1) forwards;animation-delay:calc(var(--i) * 45ms)}
+    transform:scale(0);animation:pop .16s cubic-bezier(.2,1.4,.4,1) forwards;animation-delay:calc(var(--i) * 16ms)}
   @keyframes pop{to{transform:scale(1)}}
-  a.b i{font-style:normal;font-size:15px;line-height:18px;height:18px;margin-top:-2px}
-  a.b b{font-weight:700;font-size:9.5px;line-height:11px;height:11px;margin-top:1px;letter-spacing:.2px;color:#ffe9d4}
+  a.b i{font-style:normal;font-size:14px;line-height:16px;height:16px;margin-top:-2px}
+  a.b b{font-weight:700;font-size:9px;line-height:10px;height:10px;margin-top:1px;color:#ffe9d4}
   a.b:active{background:radial-gradient(circle at 32% 26%,#c8693f,#7b3c25 60%,#3a211a);transform:scale(.93)}
   a.x{position:absolute;display:flex;align-items:center;justify-content:center;gap:3px;height:22px;padding:0 10px;margin:0 0 0 -30px;width:60px;
     border-radius:11px;text-decoration:none;color:#fff7ee;font-weight:700;font-size:11px;
     background:linear-gradient(180deg,#e58b62,#c4623c);border:1.5px solid #ffd2ae;
-    box-shadow:0 0 10px rgba(232,157,96,.5),0 3px 6px rgba(0,0,0,.5);opacity:0;animation:fade .3s .3s forwards}
+    box-shadow:0 0 10px rgba(232,157,96,.5),0 3px 6px rgba(0,0,0,.5);opacity:0;animation:fade .12s .1s forwards}
   @keyframes fade{to{opacity:1}}
   a.x:active{background:linear-gradient(180deg,#b9552f,#8f3f20)}
 </style>
 </head>
 <body>
 <a class="bg" href="/close" aria-label="關閉選單"></a>
-<div class="ring" style="left:{{RING_L}}px;top:{{RING_T}}px;width:{{RING_D}}px;height:{{RING_D}}px"></div>
+<div class="ring" style="left:{{RING_L}}px;top:{{RING_T}}px;width:{{RING_W}}px;height:{{RING_H}}px"></div>
 {{SPARKS}}
 <nav aria-label="桌寵功能" style="--d:{{BTN}}px">
 {{ITEMS}}
 </nav>
-<a class="x" href="/exit" style="left:{{EXIT_X}}px;top:{{EXIT_Y}}px">⏻ 離開</a>
+<a class="x" href="/exit" style="left:{{EXIT_X}}px;top:{{EXIT_Y}}px">離開</a>
 </body>
 </html>
