@@ -50,6 +50,44 @@ fn key_text(event: &winit::event::KeyEvent) -> Option<winit::keyboard::SmolStr> 
 }
 """
 open(a, "w", encoding="utf-8").write(at)
+# Android lifecycle: leaving the app destroys the native window; winit calls resumed() again and rusty built a brand-new
+# GraphicsContext (empty texture table) while PoB believed its textures were already uploaded -> panic. Keep the
+# device/renderer and only re-attach a new surface to the new window.
+gp = os.path.join(d, "src", "gfx.rs")
+gt = open(gp, encoding="utf-8").read()
+g1 = "pub struct GraphicsContext {\n"
+assert g1 in gt, "gfx struct anchor"
+gt = gt.replace(g1, g1 + "    instance: wgpu::Instance,\n", 1)
+g2 = "        Ok(Self {\n            surface,"
+assert g2 in gt, "gfx Ok(Self) anchor"
+gt = gt.replace(g2, "        Ok(Self {\n            instance,\n            surface,", 1)
+g3 = "    pub fn resize(&mut self, width: u32, height: u32) {"
+assert g3 in gt, "gfx resize anchor"
+gt = gt.replace(g3, """    #[cfg(target_os = "android")]
+    pub fn recreate_surface(&mut self, window: Arc<Window>) -> anyhow::Result<()> {
+        self.surface = self.instance.create_surface(Arc::clone(&window))?;
+        self.window = window;
+        let size = self.window.inner_size();
+        self.is_surface_configured = false;
+        self.resize(size.width, size.height);
+        Ok(())
+    }
+
+""" + g3, 1)
+open(gp, "w", encoding="utf-8").write(gt)
+ap = os.path.join(d, "src", "app.rs")
+atx = open(ap, encoding="utf-8").read()
+a1 = "        self.gfx_context = Some(pollster::block_on(GraphicsContext::new(window))?);"
+assert a1 in atx, "app gfx_context anchor"
+atx = atx.replace(a1, """        #[cfg(target_os = "android")]
+        if let Some(gfx) = self.gfx_context.as_mut() {
+            gfx.recreate_surface(Arc::clone(&window))?;
+            self.needs_reconfigure = true;
+            gfx.window.request_redraw();
+            return Ok(());
+        }
+""" + a1, 1)
+open(ap, "w", encoding="utf-8").write(atx)
 # touch -> mouse: one finger = left button / drag, two fingers = pinch zoom (mouse wheel notches at the pinch centre)
 at = open(a, encoding="utf-8").read()
 anchor = "            WindowEvent::CursorEntered { .. } => {"
@@ -275,6 +313,7 @@ fn android_main(android_app: winit::platform::android::activity::AndroidApp) {
     std::panic::set_hook(Box::new(|info| {
         pob_trace(&format!("PANIC: {info}"));
         log::error!("PANIC: {info}");
+        std::process::exit(101);
     }));
     let dir = android_app.internal_data_path().expect("internal data path");
     pob_trace(&format!("data dir {dir:?}"));
