@@ -6,7 +6,7 @@ import re
 from match import BLOCK_SEPARATORS, affixes
 
 COMPARATOR = affixes.COMPARE.pattern
-VALUE = r"[+-]?[0-9]+(?:\.[0-9]+)?"
+VALUE = r"[+-]?" + affixes.NUMERIC
 LEADING_COMPARISON = rf"(?:(?P<leading>{COMPARATOR})\s*)?"
 LIMIT = rf"{LEADING_COMPARISON}(?P<value>{VALUE})"
 ENDING = r"(?:\s*(?P<trailing>以上|以下|or more|or less))?"

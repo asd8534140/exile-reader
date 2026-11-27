@@ -24,6 +24,7 @@ aspects = load("aspect_reference", "aspect-affix/aspects.py")
 
 SPLIT = re.compile(r"[、，；;\n]|(?<!\d),|,(?!\d)")
 BLOCK_SEPARATORS = re.compile(r"[、；;]")
+TRADE_COMMA = re.compile(r"(?<!\d)[,，]|[,，](?!\d)")
 GROUPED = re.compile(
     r"加權(?:總和|總分)|任一(?:項|條)|或者?|\b(?:weighted\s+sum|either)\b|"
     r"\bor\b(?!\s+(?:more|less)\b)", re.I
@@ -56,6 +57,33 @@ class CompositeMatcher:
         self.affixes = affixes.Matcher(database, realm)
         self.keys = possible_grants(self.affixes.db)
         self.equipment = EquipmentScope(self.affixes.db, realm)
+        names = self.affixes.db.execute(
+            "SELECT DISTINCT name FROM items WHERE realm=? AND kind='unique' "
+            "AND (instr(name, ',') > 0 OR instr(name, '，') > 0)", (realm,),
+        )
+        self.comma_names = [
+            re.compile(r"(?<!\w)" + re.escape(row[0]) + r"(?!\w)", re.I) for row in names
+        ]
+
+    def trade_clause_text(self, phrase):
+        """Admit comma-delimited trade fields while preserving catalogue wording."""
+        if not TRADE_COMMA.search(phrase):
+            return phrase
+        pieces = []
+        for part in BLOCK_SEPARATORS.split(phrase):
+            if ("\n" in part or not TRADE_COMMA.search(part)
+                    or self.affixes.numeric_official_condition(affixes.clean(part))):
+                pieces.append(part)
+                continue
+            protected = [found.span() for name in self.comma_names for found in name.finditer(part)]
+            cursor = 0
+            for comma in TRADE_COMMA.finditer(part):
+                if any(start <= comma.start() < end for start, end in protected):
+                    continue
+                pieces.append(part[cursor:comma.start()])
+                cursor = comma.end()
+            pieces.append(part[cursor:])
+        return "、".join(pieces)
 
     def lookup_grant(self, phrase):
         text = aspects.normalized(phrase)

@@ -127,7 +127,7 @@ def equipment_scope_verified(db, realm, base, categories, allowed_categories, al
 
 def preview(matcher, phrase):
     db, realm = matcher.affixes.db, matcher.affixes.realm
-    remainder, item_bounds, reasons = parse_item_bounds(phrase, db, realm)
+    remainder, item_bounds, reasons = parse_item_bounds(matcher.trade_clause_text(phrase), db, realm)
     remainder, names, item_options, identity_reasons = parse_trade_identity(remainder, db, realm)
     if tier := next((o for o in item_bounds if o["field"] == UNIDENTIFIED_TIER), None):
         states = {o["option"] for o in item_options if o["field"] == "identified"}
