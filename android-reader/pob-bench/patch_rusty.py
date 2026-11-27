@@ -106,12 +106,20 @@ fn android_main(android_app: winit::platform::android::activity::AndroidApp) {
         android_logger::Config::default().with_max_level(log::LevelFilter::Info).with_tag("PobBench"),
     );
     let t0 = std::time::Instant::now();
+    pob_trace("android_main entered");
+    std::panic::set_hook(Box::new(|info| {
+        pob_trace(&format!("PANIC: {info}"));
+        log::error!("PANIC: {info}");
+    }));
     let dir = android_app.internal_data_path().expect("internal data path");
+    pob_trace(&format!("data dir {dir:?}"));
     if let Err(e) = unpack_pob(&dir, &android_app) {
         log::error!("unpack failed: {e:?}");
+        pob_trace(&format!("unpack failed: {e:?}"));
         return;
     }
     log::info!("PobBench unpack {} ms", t0.elapsed().as_millis());
+    pob_trace(&format!("unpacked {} ms", t0.elapsed().as_millis()));
     let _ = std::env::set_current_dir(&dir);
     let script_dir = find_nearby_launch_script();
     log::info!("PobBench script_dir={script_dir:?}");
@@ -119,13 +127,28 @@ fn android_main(android_app: winit::platform::android::activity::AndroidApp) {
         Ok(a) => a,
         Err(e) => {
             log::error!("App::new failed: {e:?}");
+            pob_trace(&format!("App::new failed: {e:?}"));
             return;
         }
     };
     log::info!("PobBench App::new {} ms", t0.elapsed().as_millis());
+    pob_trace(&format!("App::new ok {} ms", t0.elapsed().as_millis()));
+    pob_trace("building event loop");
     let event_loop = EventLoop::with_user_event().with_android_app(android_app).build().unwrap();
+    pob_trace("running event loop");
     if let Err(e) = event_loop.run_app(&mut app) {
         log::error!("event loop ended: {e:?}");
+        pob_trace(&format!("event loop ended: {e:?}"));
+    }
+    pob_trace("event loop returned");
+}
+
+#[cfg(target_os = "android")]
+fn pob_trace(msg: &str) {
+    use std::io::Write;
+    let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open("/data/data/tw.poepocket.pobbench/files/pob-trace.txt") {
+        let _ = writeln!(f, "[{secs}] {msg}");
     }
 }
 '''
