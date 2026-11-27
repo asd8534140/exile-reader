@@ -158,11 +158,20 @@ at3 = open(a, encoding="utf-8").read()
 u1 = "                if let Err(err) = self.update(event_loop) {"
 assert u1 in at3, "update anchor"
 at3 = at3.replace(u1, """                #[cfg(target_os = "android")]
-                let t_upd = std::time::Instant::now();
+                crate::android_input::busy_begin("frame update");
                 let upd_result = self.update(event_loop);
                 #[cfg(target_os = "android")]
-                crate::android_input::note_frame_ms(t_upd.elapsed().as_millis() as u64);
+                crate::android_input::busy_end();
                 if let Err(err) = upd_result {""", 1)
+# also time each event handed to PoB (Ctrl+V, clicks...)
+he = "        if let Err(err) = self.stage.handle_event(event) {"
+assert he in at3, "handle_event anchor"
+at3 = at3.replace(he, """        #[cfg(target_os = "android")]
+        crate::android_input::busy_begin("input event");
+        let ev_result = self.stage.handle_event(event);
+        #[cfg(target_os = "android")]
+        crate::android_input::busy_end();
+        if let Err(err) = ev_result {""", 1)
 open(a, "w", encoding="utf-8").write(at3)
 # touch -> mouse: one finger = left button / drag, two fingers = pinch zoom (mouse wheel notches at the pinch centre)
 at = open(a, encoding="utf-8").read()
@@ -438,10 +447,36 @@ pub mod android_input {
         false
     }
 
-    static SLOW_FRAMES: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
-    pub fn note_frame_ms(ms: u64) {
-        if ms >= 300 && SLOW_FRAMES.fetch_add(1, Ordering::SeqCst) < 40 {
-            crate::pob_trace(&format!("slow frame: Lua update took {ms} ms"));
+    // ---- busy tracking: how long PoB's Lua spends inside one event / one frame, and a live "STALLED" trace while it is stuck
+    static BUSY_SINCE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    static BUSY_LABEL: Mutex<&'static str> = Mutex::new("");
+    static LAST_STALL_MS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    static SLOW_COUNT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    pub fn busy_begin(label: &'static str) {
+        *BUSY_LABEL.lock().unwrap_or_else(|e| e.into_inner()) = label;
+        BUSY_SINCE.store(now_ms(), Ordering::SeqCst);
+    }
+    pub fn busy_end() {
+        let since = BUSY_SINCE.swap(0, Ordering::SeqCst);
+        if since != 0 {
+            let ms = now_ms().saturating_sub(since);
+            if ms >= 300 && SLOW_COUNT.fetch_add(1, Ordering::SeqCst) < 60 {
+                let label = *BUSY_LABEL.lock().unwrap_or_else(|e| e.into_inner());
+                crate::pob_trace(&format!("slow {label}: {ms} ms"));
+            }
+        }
+    }
+    fn check_stall() {
+        let since = BUSY_SINCE.load(Ordering::SeqCst);
+        if since == 0 {
+            return;
+        }
+        let now = now_ms();
+        let age = now.saturating_sub(since);
+        if age >= 2000 && now.saturating_sub(LAST_STALL_MS.load(Ordering::SeqCst)) >= 2000 {
+            LAST_STALL_MS.store(now, Ordering::SeqCst);
+            let label = *BUSY_LABEL.lock().unwrap_or_else(|e| e.into_inner());
+            crate::pob_trace(&format!("STALLED: PoB is still inside '{label}' after {age} ms"));
         }
     }
 
@@ -458,6 +493,7 @@ pub mod android_input {
             let set = dir.join("input-set.txt");
             loop {
                 std::thread::sleep(std::time::Duration::from_millis(80));
+                check_stall();
                 let mut mode = 0u8;
                 if check_long_press() {
                     PENDING_INPUT.lock().unwrap_or_else(|e| e.into_inner()).take();
