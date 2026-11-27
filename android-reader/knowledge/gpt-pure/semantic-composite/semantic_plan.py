@@ -83,6 +83,28 @@ def stat_plan_preserved(nodes, query):
     return True
 
 
+def blocked_preview(matcher, nodes, graph):
+    """Keep span-bound evidence when there is no safe complete query to compile."""
+    result = preview(matcher, "")
+    conditional = graph["operator"] != "AND"
+    result["parsed"].update(
+        conditions=[
+            {"concept": node["concept"], "term": node["raw"], "operator": node["comparison"],
+             "value": node["number"], "unit": node["unit"], "domain": node.get("scope"),
+             "official_ids": node["ids"], "choices": node.get("choice_concepts", []),
+             "start": node["start"], "end": node["end"]}
+            for node in nodes if node["type"] == "STAT"
+        ] if not conditional else [],
+        leftover="、".join(node["raw"] for node in nodes if node["type"] in ("UNKNOWN", "PRICE")),
+        needs_confirmation=True,
+        reasons=["缺少唯一且完整的已核對條件切分"],
+    )
+    result["reasons"] = list(result["parsed"]["reasons"])
+    if conditional:
+        result["reasons"].append("條件的分支或否定範圍尚未驗證，請查看條件圖")
+    return result
+
+
 class SemanticPlanner:
     def __init__(self, matcher, aliases=True, expand=True, types=True):
         self.matcher = matcher
@@ -222,11 +244,8 @@ class SemanticPlanner:
         if any(node.get("choice_concepts") for node in nodes):
             sufficient = False
         query_text = "、".join(node.get("normalized", node["raw"]) for node in nodes if node["type"] != "OPERATOR")
-        result = preview(self.matcher, query_text if sufficient else raw)
-        if not sufficient:
-            result["trade_json"] = None
-            result["reasons"].append("缺少唯一且完整的已核對條件切分")
-        elif result["trade_json"] and not stat_plan_preserved(nodes, result["trade_json"]["query"]):
+        result = preview(self.matcher, query_text) if sufficient else blocked_preview(self.matcher, nodes, graph)
+        if result["trade_json"] and not stat_plan_preserved(nodes, result["trade_json"]["query"]):
             result["trade_json"] = None
             result["reasons"].append("既有預覽未保留所有詞綴欄位與比較值")
         result["phrase"] = raw

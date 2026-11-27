@@ -1,0 +1,425 @@
+{
+  "catalog": "handoff.15",
+  "parent": "521ec6b39ef6c27def93ccd92e12ea1528e86e66",
+  "cases": [
+    {
+      "raw": "紫晶戒指 未知徽記+4 火抗至少28% 生命至少61",
+      "nodes": [
+        {
+          "type": "BASE",
+          "raw": "紫晶戒指",
+          "start": 0,
+          "end": 4
+        },
+        {
+          "type": "UNKNOWN",
+          "raw": "未知徽記+4",
+          "start": 5,
+          "end": 11
+        },
+        {
+          "type": "STAT",
+          "concept": "fire_resistance",
+          "ids": [
+            "pseudo.pseudo_total_fire_resistance"
+          ],
+          "number": 28,
+          "unit": "percent",
+          "polarity": 1,
+          "comparison": "min",
+          "anchor": "火抗",
+          "scope": "total_on_item",
+          "choice_concepts": [],
+          "raw": "火抗至少28%",
+          "start": 12,
+          "end": 19
+        },
+        {
+          "type": "STAT",
+          "concept": "maximum_life",
+          "ids": [
+            "pseudo.pseudo_total_life"
+          ],
+          "number": 61,
+          "unit": "flat",
+          "polarity": 1,
+          "comparison": "min",
+          "anchor": "生命",
+          "scope": "total_on_item",
+          "choice_concepts": [],
+          "raw": "生命至少61",
+          "start": 20,
+          "end": 26
+        }
+      ],
+      "conditionGraph": {
+        "operator": "AND",
+        "connectives": [],
+        "scopeNodeIndices": [
+          0
+        ],
+        "children": [
+          {
+            "operator": "ATOM",
+            "nodeIndex": 1
+          },
+          {
+            "operator": "ATOM",
+            "nodeIndex": 2
+          },
+          {
+            "operator": "ATOM",
+            "nodeIndex": 3
+          }
+        ]
+      },
+      "status": "needs_confirmation",
+      "retained": {
+        "pseudo.pseudo_total_fire_resistance": 28,
+        "pseudo.pseudo_total_life": 61
+      },
+      "reasons": [
+        "缺少唯一且完整的已核對條件切分"
+      ]
+    },
+    {
+      "raw": "Bone Ring mystery rank +3 fire res at least 23% hp at least 66",
+      "nodes": [
+        {
+          "type": "BASE",
+          "raw": "Bone Ring",
+          "start": 0,
+          "end": 9
+        },
+        {
+          "type": "UNKNOWN",
+          "raw": "mystery rank +3",
+          "start": 10,
+          "end": 25
+        },
+        {
+          "type": "STAT",
+          "concept": "fire_resistance",
+          "ids": [
+            "pseudo.pseudo_total_fire_resistance"
+          ],
+          "number": 23,
+          "unit": "percent",
+          "polarity": 1,
+          "comparison": "min",
+          "anchor": "fire res",
+          "scope": "total_on_item",
+          "choice_concepts": [],
+          "raw": "fire res at least 23%",
+          "start": 26,
+          "end": 47
+        },
+        {
+          "type": "STAT",
+          "concept": "maximum_life",
+          "ids": [
+            "pseudo.pseudo_total_life"
+          ],
+          "number": 66,
+          "unit": "flat",
+          "polarity": 1,
+          "comparison": "min",
+          "anchor": "hp",
+          "scope": "total_on_item",
+          "choice_concepts": [],
+          "raw": "hp at least 66",
+          "start": 48,
+          "end": 62
+        }
+      ],
+      "conditionGraph": {
+        "operator": "AND",
+        "connectives": [],
+        "scopeNodeIndices": [
+          0
+        ],
+        "children": [
+          {
+            "operator": "ATOM",
+            "nodeIndex": 1
+          },
+          {
+            "operator": "ATOM",
+            "nodeIndex": 2
+          },
+          {
+            "operator": "ATOM",
+            "nodeIndex": 3
+          }
+        ]
+      },
+      "status": "needs_confirmation",
+      "retained": {
+        "pseudo.pseudo_total_fire_resistance": 23,
+        "pseudo.pseudo_total_life": 66
+      },
+      "reasons": [
+        "缺少唯一且完整的已核對條件切分"
+      ]
+    },
+    {
+      "raw": "盾 火抗至少33% 或 冰抗至少27%",
+      "nodes": [
+        {
+          "type": "SLOT",
+          "raw": "盾",
+          "start": 0,
+          "end": 1
+        },
+        {
+          "type": "STAT",
+          "concept": "fire_resistance",
+          "ids": [
+            "pseudo.pseudo_total_fire_resistance"
+          ],
+          "number": 33,
+          "unit": "percent",
+          "polarity": 1,
+          "comparison": "min",
+          "anchor": "火抗",
+          "scope": "total_on_item",
+          "choice_concepts": [],
+          "raw": "火抗至少33%",
+          "start": 2,
+          "end": 9
+        },
+        {
+          "type": "OPERATOR",
+          "operator": "OR",
+          "raw": "或",
+          "start": 10,
+          "end": 11
+        },
+        {
+          "type": "STAT",
+          "concept": "cold_resistance",
+          "ids": [
+            "pseudo.pseudo_total_cold_resistance"
+          ],
+          "number": 27,
+          "unit": "percent",
+          "polarity": 1,
+          "comparison": "min",
+          "anchor": "冰抗",
+          "scope": "total_on_item",
+          "choice_concepts": [],
+          "raw": "冰抗至少27%",
+          "start": 12,
+          "end": 19
+        }
+      ],
+      "conditionGraph": {
+        "operator": "OR",
+        "connectives": [
+          "OR"
+        ],
+        "scopeNodeIndices": [
+          0
+        ],
+        "children": [
+          {
+            "operator": "AND",
+            "children": [
+              {
+                "operator": "ATOM",
+                "nodeIndex": 1
+              }
+            ]
+          },
+          {
+            "operator": "AND",
+            "children": [
+              {
+                "operator": "ATOM",
+                "nodeIndex": 3
+              }
+            ]
+          }
+        ]
+      },
+      "status": "needs_confirmation",
+      "retained": {},
+      "reasons": [
+        "缺少唯一且完整的已核對條件切分",
+        "條件的分支或否定範圍尚未驗證，請查看條件圖"
+      ]
+    },
+    {
+      "raw": "骸骨之戒 18 神秘點數 生命至少82",
+      "nodes": [
+        {
+          "type": "BASE",
+          "raw": "骸骨之戒",
+          "start": 0,
+          "end": 4
+        },
+        {
+          "type": "UNKNOWN",
+          "raw": "18 神秘點數",
+          "start": 5,
+          "end": 12
+        },
+        {
+          "type": "STAT",
+          "concept": "maximum_life",
+          "ids": [
+            "pseudo.pseudo_total_life"
+          ],
+          "number": 82,
+          "unit": "flat",
+          "polarity": 1,
+          "comparison": "min",
+          "anchor": "生命",
+          "scope": "total_on_item",
+          "choice_concepts": [],
+          "raw": "生命至少82",
+          "start": 13,
+          "end": 19
+        }
+      ],
+      "conditionGraph": {
+        "operator": "AND",
+        "connectives": [],
+        "scopeNodeIndices": [
+          0
+        ],
+        "children": [
+          {
+            "operator": "ATOM",
+            "nodeIndex": 1
+          },
+          {
+            "operator": "ATOM",
+            "nodeIndex": 2
+          }
+        ]
+      },
+      "status": "needs_confirmation",
+      "retained": {
+        "pseudo.pseudo_total_life": 82
+      },
+      "reasons": [
+        "缺少唯一且完整的已核對條件切分"
+      ]
+    },
+    {
+      "raw": "Glorious Plate without hp at least 90",
+      "nodes": [
+        {
+          "type": "BASE",
+          "raw": "Glorious Plate",
+          "start": 0,
+          "end": 14
+        },
+        {
+          "type": "OPERATOR",
+          "operator": "NEGATE",
+          "raw": "without",
+          "start": 15,
+          "end": 22
+        },
+        {
+          "type": "STAT",
+          "concept": "maximum_life",
+          "ids": [
+            "pseudo.pseudo_total_life"
+          ],
+          "number": 90,
+          "unit": "flat",
+          "polarity": 1,
+          "comparison": "min",
+          "anchor": "hp",
+          "scope": "total_on_item",
+          "choice_concepts": [],
+          "raw": "hp at least 90",
+          "start": 23,
+          "end": 37
+        }
+      ],
+      "conditionGraph": {
+        "operator": "UNRESOLVED",
+        "connectives": [
+          "NEGATE"
+        ],
+        "scopeNodeIndices": [
+          0
+        ],
+        "children": [
+          {
+            "operator": "ATOM",
+            "nodeIndex": 2
+          }
+        ]
+      },
+      "status": "needs_confirmation",
+      "retained": {},
+      "reasons": [
+        "缺少唯一且完整的已核對條件切分",
+        "條件的分支或否定範圍尚未驗證，請查看條件圖"
+      ]
+    },
+    {
+      "raw": "術士長靴 生命至少70 16 d 內",
+      "nodes": [
+        {
+          "type": "BASE",
+          "raw": "術士長靴",
+          "start": 0,
+          "end": 4
+        },
+        {
+          "type": "STAT",
+          "concept": "maximum_life",
+          "ids": [
+            "pseudo.pseudo_total_life"
+          ],
+          "number": 70,
+          "unit": "flat",
+          "polarity": 1,
+          "comparison": "min",
+          "anchor": "生命",
+          "scope": "total_on_item",
+          "choice_concepts": [],
+          "raw": "生命至少70",
+          "start": 5,
+          "end": 11
+        },
+        {
+          "type": "PRICE",
+          "raw": "16 d 內",
+          "start": 12,
+          "end": 18
+        }
+      ],
+      "conditionGraph": {
+        "operator": "AND",
+        "connectives": [],
+        "scopeNodeIndices": [
+          0
+        ],
+        "children": [
+          {
+            "operator": "ATOM",
+            "nodeIndex": 1
+          },
+          {
+            "operator": "ATOM",
+            "nodeIndex": 2
+          }
+        ]
+      },
+      "status": "needs_confirmation",
+      "retained": {
+        "pseudo.pseudo_total_life": 70
+      },
+      "reasons": [
+        "缺少唯一且完整的已核對條件切分"
+      ]
+    }
+  ]
+}

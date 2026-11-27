@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- 2026-11-27 五層後續第 1 批。待確認時以已綁定原文位置的槽位回報，不再從整句舊回退誤綁數字。有 OR／否定維持獨立圖。六個新負例符合預期。見 `semantic-composite/SEMANTIC-PARTIAL-EVIDENCE.md`。
+
 - 五層改造第 3 階段。提交後保留集切段 3/17→16/17，條件 F1 81.3%→100%，完整正確 5/9→9/9，拒答 8/8 維持，未出現錯配。已保存機器可讀 Schema、版本配對與原句評分。見 `semantic-composite/SEMANTIC-PLAN-EVALUATION.md`。仍待外部盲測與 Android 實機。
 
 - 五層改造第 2 階段。已保存可選用的雙服五層研究原型、交接草案與驗證。實作前凍結集切段 1/14→13/14、條件槽位 F1 94.1%→100%、完整正確 6/8→8/8、正確拒答 6/6→6/6，錯配 0→0。見 `semantic-composite/SEMANTIC-PLAN-CONTRACT.md` 和 `semantic-plan-validation.json`。資料沿用 `handoff.15`。
