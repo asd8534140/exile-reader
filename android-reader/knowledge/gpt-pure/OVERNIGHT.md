@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- 2026-11-27 16:00 輪第 5 批。雙服可組合灼烙總督／吞噬天地物品狀態，區分固定詞綴階級及指定效果。9 個新例，3 可預覽、6 保留，NaN 個相關回歸。詳見 `semantic-composite/TRADE-ELDRITCH-STATUS.md`。沿用 `handoff.15`，未送出交易查詢。
+
 - 2026-11-27 16:00 輪第 4 批。雙服可組合 3.30 一、二條部分鎖綴工藝，保留全鎖與比較語意候選。11 個新例，3 可預覽、8 保留，21 個相關回歸。詳見 `semantic-composite/TRADE-PARTIAL-LOCKS.md`。資料照用 `handoff.15`，未送出交易查詢。
 
 - `semantic-composite/TRADE-COPY-FLAGS.md` 新增雙服複製／分化旗標，區分搜尋現有狀態與製裝可行性。8 筆新例及 22 筆回歸通過，資料沿用 handoff.15。

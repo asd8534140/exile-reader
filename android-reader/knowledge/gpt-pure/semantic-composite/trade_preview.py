@@ -64,6 +64,9 @@ UNREVIEWED_FIELDS = {
     "socketed_supports": "輔助技能條件尚未驗證",
     "unresolved_groups": "複合條件作用範圍待確認",
 }
+ELDRITCH_FIELDS = {"searing_item", "tangled_item"}
+ELDRITCH_CATEGORIES = {"armour.chest", "armour.boots", "armour.gloves", "armour.helmet"}
+ELDRITCH_BASE_TAGS = {"body_armour", "boots", "gloves", "helmet"}
 
 
 def finite_number(value):
@@ -105,6 +108,21 @@ def equipment_category(db, realm, query):
         if len(rows) == 1:
             return rows[0][0]
     return None
+
+
+def eldritch_scope_verified(db, realm, base, categories):
+    if base:
+        tag_table = db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='affix_verified_base_tags'"
+        ).fetchone()
+        if not tag_table:
+            return False
+        row = db.execute(
+            "SELECT tags FROM affix_verified_base_tags WHERE (CASE ? WHEN 'tw' THEN base_tw ELSE base_en END)=?",
+            (realm, base),
+        ).fetchone()
+        return bool(row and ELDRITCH_BASE_TAGS.intersection(json.loads(row[0])))
+    return len(categories) == 1 and categories[0]["id"] in ELDRITCH_CATEGORIES
 
 
 def preview(matcher, phrase):
@@ -207,6 +225,9 @@ def preview(matcher, phrase):
     for option in item_options:
         fields = query["filters"].setdefault(option["section"], {"filters": {}})["filters"]
         fields[option["field"]] = {"option": option["option"]}
+    if any(o["field"] in ELDRITCH_FIELDS and o["option"] == "true" for o in item_options):
+        if names or not eldritch_scope_verified(db, realm, parsed["base"], categories):
+            reasons.append("異能固定詞綴需要已核對的胸甲、鞋子、手套或頭盔範圍")
 
     bounds_by_id = {}
     for condition in [*parsed["conditions"], *sourced_stats]:
