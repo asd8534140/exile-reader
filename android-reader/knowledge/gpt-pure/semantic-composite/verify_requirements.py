@@ -25,7 +25,7 @@ def verify(database):
         ("en", "Vaal Regalia; intelligence requirement 194%", "待確認"),
         ("tw", "瓦爾法衣、需求等級至少80、需求等級75以下", "互相衝突"),
         ("tw", "瓦爾法衣、減少25%能力需求", "待確認"),
-        ("tw", "弓、需求敏捷150以上、敏捷120以下", "未驗證為可表達"),
+        ("tw", "弓、需求敏捷150以上、敏捷120%以下", "單位"),
     )
     matchers = {realm: CompositeMatcher(database, realm) for realm in ("tw", "en")}
     results = []

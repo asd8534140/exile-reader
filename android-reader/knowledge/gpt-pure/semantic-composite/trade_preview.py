@@ -15,6 +15,9 @@ from trade_stat_sources import parse_sourced_stats
 # Only these single-field semantics were reviewed for this preview.
 REVIEWED = {
     "maximum_life": "pseudo.pseudo_total_life",
+    "strength": "pseudo.pseudo_total_strength",
+    "dexterity": "pseudo.pseudo_total_dexterity",
+    "intelligence": "pseudo.pseudo_total_intelligence",
     "fire_resistance": "pseudo.pseudo_total_fire_resistance",
     "cold_resistance": "pseudo.pseudo_total_cold_resistance",
     "lightning_resistance": "pseudo.pseudo_total_lightning_resistance",
