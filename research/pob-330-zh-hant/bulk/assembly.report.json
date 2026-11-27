@@ -1,0 +1,14 @@
+{
+  "crossDictionaryConflicts": 53,
+  "glyphsSha256": "9d56da8e68d7741321d6e299a04a343f6fa466d44ad8e28a2257c41968651777",
+  "runtimeFilesSha256": {
+    "calculations.json": "9c160ea9f26a2b7f27ed07cb198d30bab6dfdd2a2ba4e1fd2334f76abde0e5e1",
+    "gems.json": "f232838d61fa891521d3474d7f8bc1441e167d9ee132d8eb775024037ab6f65d",
+    "items.json": "30654f069d63476390f236f05b1e5f9f0862ff6afbe38254f151b10287af9423",
+    "templates.json": "210ab3cfb86f7ba65b06ce08568904d27b7560354e3e4496e1ed683f47f50f6d",
+    "tree.json": "ab55308a7266dffe39458dc81bfb3c51c9d46bc4752f6b58537e7d5d489eedb1",
+    "ui.json": "63736f3f099575430fd425e447a0eccbfd33ffeb88a6df46173da01bde3b6731"
+  },
+  "runtimeJsonBytes": 989165,
+  "runtimeKeys": 13573
+}

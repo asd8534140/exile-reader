@@ -37,3 +37,18 @@ python3 build.py items --pob /path/to/PoB --dictionary /path/to/zh-rTW \
 ```
 
 保留基底 `baseId`。傳奇資料依原始來源位置和基底定位，並以純淨腦雙服快照的類別、正式物品名及基底三欄交叉驗證。包含 PoB 的賽事與程式生成傳奇資料。無獨立傳奇 ID 的資料保留 PoB 檔案／序號與基底。原始基底異寫以核實過的 `Maelström Staff` 型號查找。[屍綻血玫](https://poedb.tw/tw/Corpse_Rose)由編年史補驗名稱與基底。
+
+## 第 4 階段 v0.5
+
+```sh
+python3 build.py templates --pob /path/to/PoB --dictionary /path/to/zh-rTW \
+  --pure /path/to/catalog.sqlite --output /path/to/local-output
+python3 assemble.py --core ../assets/poe1/zh-Hant-TW \
+  --generated /path/to/local-output --output /path/to/local-build
+```
+
+裝備詞綴由 PoB 的原始遊戲屬性 ID 向量和數值限制找對照。交易詞綴另用純淨腦雙服相同官方 Stat ID，只接受各語言唯一且零或一個匿名佔位符的條件。天賦和專精的固定效果使用完整字面行或可唯一填值的模板。未證實的條件保留英文。節點 ID、專精效果 ID 與遊戲屬性 ID 留在對照表。
+
+`templates.pending-format.json` 留在轉換輸出，供小克釐清多值編號、正負號、括號範圍、數字本地化及多行文字規則。上線字典的 `patterns` 仍為空。輸入欄和 Notes 需要繞開顯示翻譯，寬度和游標測試由小克負責。
+
+組裝器合併已確認的精確字典、統一字元清單，以及各字典之間的同名衝突。舊版 UI／計算鍵優先，其餘互相衝突的遊戲名保留於核對報告。只有 `runtime/` 供載入端讀取，其他生成檔是診斷資料。產出包仍依來源權利處理。

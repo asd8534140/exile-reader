@@ -1,0 +1,60 @@
+{
+  "countsByKind": {
+    "item_template": {
+      "mapped": 13684,
+      "total": 15452
+    },
+    "mastery_effect": {
+      "mapped": 1383,
+      "total": 2020
+    },
+    "passive_effect": {
+      "mapped": 4514,
+      "total": 5069
+    },
+    "trade_stat": {
+      "mapped": 16508,
+      "total": 16508
+    }
+  },
+  "evidenceBySource": {
+    "Pure TW same trade ID, zero or one slot": 16508,
+    "anchored template + unambiguous captured numerics": 880,
+    "exact passive effect + numeric signature": 5017,
+    "game stat ID + limits + exact template": 13220,
+    "game stat ID + limits + unique numeric signature": 464,
+    "unresolved game stat template": 1768,
+    "unresolved passive effect": 1192
+  },
+  "exactKeys": 8326,
+  "inputsSha256": {
+    "dict/ggpk_full.json": "4af7f0be7d9aba029321664e957413feb4657d29b7c955c12898bc0d65472de4",
+    "dict/passive_stats_by_id.json": "c046993ad5499f72db677fd7218771fa5165b6a19d9fad5afa8eb67a8132b661",
+    "dict/passives.json": "dc9074fac22b44d8464dc7ca3702a56a6a48ddafa6530130314b46f7a385ba2b",
+    "dict/stats.json": "8d43abd3e07d3975d3a75eb699fc1ad57b91c3add4283bc1102629b34cfa98be",
+    "dict/stats_by_id.json": "12908ff88e2bec9ba27b8822bafba94992ce7121ea292dea36d70b3fb4f67052",
+    "pob/src/Data/StatDescriptions/stat_descriptions.lua": "bd94117bd317f564643fe864397ba6ba352ad20206ea7635e45daf5fde356aa7",
+    "pob/src/TreeData/3_30/tree.lua": "29ab30175ed662fbfd71585fc4d353513a76efc793303a77f5a23ed0de232073",
+    "pure/handoff.15/catalog.sqlite": "1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda"
+  },
+  "omittedExactCollisions": 181,
+  "outputsSha256": {
+    "templates.by-id.json": "c804d44923cee7f15d8c5927cc05a6be30e21b942ec1d78e011f499206321ec7",
+    "templates.exact-conflicts.json": "2f3e31d05dd3fefddd95c912fb6a0847c49a432dd9587342db000319c2391598",
+    "templates.glyphs.txt": "2734773fa70714d91378717a8106be120205470b1758a4dd4e53a6e3a1f4761b",
+    "templates.json": "cab2f7cafa913749941df465c4041d5d3d0a0877fb7c42d86cb64f0844f62072",
+    "templates.pending-format.json": "00c4e14a4dedc09e4b697bd0765e6245fc8de52f61cc714d3abbc259ff68e027"
+  },
+  "packVersion": 5,
+  "patterns": 0,
+  "pendingFormatKeys": 18500,
+  "pobCommit": "5606cc64fa9f15694e69001a52b90aa968d01a86",
+  "referenceDictionaryCommit": "40e0525b4f2ac52410c5d557a6f6fbca881b3aa6",
+  "runtimeJsonBytes": 760932,
+  "screened": {
+    "tradeIDs": 18476,
+    "tradeIDsMissingRealmOrMultipleWordings": 746,
+    "tradeIDsUnsafeNumericsOrAnonymousSlots": 1222
+  },
+  "stage": "templates"
+}

@@ -19,11 +19,31 @@ CLASSES = dict(zip(
     strict=True,
 ))
 ROOT = Path(__file__).resolve().parent
+SLOT = re.compile(r"\{\d+(?::[^{}]+)?\}")
+NUMBER = re.compile(r"[+−-]?\d+(?:[.,]\d+)*")
+CAPTURE = re.compile(r"\{(\d+)(?::(\+?d))?\}|#")
+COLOR = re.compile(r"\^(?:[0-9]|x[0-9A-Fa-f]{6})")
 HAN = re.compile(r"[\u3400-\u9fff\U00020000-\U000323af]")
 
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def numerics(text):
+    return sorted(n.replace("−", "-") for n in NUMBER.findall(SLOT.sub("", text)))
+
+
+def compatible(english, zh):
+    return (
+        bool(zh and HAN.search(zh))
+        and sorted(SLOT.findall(english)) == sorted(SLOT.findall(zh))
+        and numerics(english) == numerics(zh)
+        and COLOR.findall(english) == COLOR.findall(zh)
+        and english.count("#") == zh.count("#")
+        and english.count("%") == zh.count("%")
+        and english.count("\n") == zh.count("\n")
+    )
 
 
 def write_json(path, data):
@@ -38,6 +58,7 @@ class Build:
         self.rows = []
         self.inputs = {}
         self.patterns = []
+        self.screened = Counter()
 
     def read(self, root, path):
         data = (root / path).read_bytes()
@@ -237,6 +258,110 @@ class Build:
         for name, base in (("Forbidden Flame", "Crimson Jewel"), ("Forbidden Flesh", "Cobalt Jewel")):
             record(f"{generated}:{name}:{base}", name, base, generated)
 
+    def templates(self):
+        self.read(self.args.pob, "src/Data/StatDescriptions/stat_descriptions.lua")
+        self.read(self.args.pob, "src/TreeData/3_30/tree.lua")
+        ids = self.dictionary("stats_by_id")
+        passive_ids = self.dictionary("passive_stats_by_id")
+        display = self.dictionary("stats")
+        trees = self.dictionary("passives")
+        direct = self.dictionary("ggpk_full")
+        stat_groups = defaultdict(set)
+        for key, zh in ids.items():
+            head, source, _ = key.rsplit("|", 2)
+            if source != "stat_descriptions.txt":
+                continue
+            terms, _, conditions = head.partition("|")
+            limits = " ".join(bound.replace("|", ":") if "|" in bound else f"{bound}:{bound}"
+                              for bound in conditions.split())
+            stat_groups[terms, limits].add(zh)
+
+        for kind, key, stats, limits, english in self.extract("stat_descriptions"):
+            available = {zh for zh in stat_groups[stats, limits] if compatible(english, zh)}
+            same_text = display.get(english)
+            if same_text in available:
+                zh, source = same_text, "game stat ID + limits + exact template"
+            elif len(available) == 1 and not same_text:
+                zh, source = next(iter(available)), "game stat ID + limits + unique numeric signature"
+            else:
+                zh, source = None, "unresolved game stat template"
+            self.add(kind, key, english, zh, source)
+            self.rows[-1].update(statIds=stats.split(), limits=limits.split())
+
+        official = defaultdict(lambda: defaultdict(set))
+        with self.pure() as db:
+            for realm, key, text in db.execute(
+                "select realm,id,text from stat_wordings where realm in ('en','tw')"
+            ):
+                official[key][realm].add(text)
+        for key, languages in sorted(official.items()):
+            en_set, zh_set = languages["en"], languages["tw"]
+            self.screened["tradeIDs"] += 1
+            if len(en_set) != 1 or len(zh_set) != 1:
+                self.screened["tradeIDsMissingRealmOrMultipleWordings"] += 1
+                continue
+            english, zh = next(iter(en_set)), next(iter(zh_set))
+            if english.count("#") > 1 or not compatible(english, zh):
+                self.screened["tradeIDsUnsafeNumericsOrAnonymousSlots"] += 1
+                continue
+            self.add("trade_stat", key, english, zh, "Pure TW same trade ID, zero or one slot")
+
+        rendered_templates = defaultdict(list)
+        for row in self.rows:
+            english, zh = row["en"], row["zh"]
+            if not zh or "\n" in english:
+                continue
+            slots = list(CAPTURE.finditer(english))
+            if not slots or len(slots) != len(list(CAPTURE.finditer(zh))):
+                continue
+            if SLOT.sub("", english).count("{") or len({slot.group() for slot in slots}) != len(slots):
+                continue
+            if row["kind"] == "item_template" and any(x != "#:#" for x in row["limits"]):
+                continue
+            prefix = english[:slots[0].start()]
+            bucket = re.match(r"^[A-Za-z]+", prefix)
+            parts, at = [], 0
+            for slot in slots:
+                number = r"[+−-]?[0-9]+(?:\.[0-9]+)?"
+                if slot.group(2) == "+d":
+                    number = r"[+−-][0-9]+(?:\.[0-9]+)?"
+                parts.extend((re.escape(english[at:slot.start()]), f"({number})"))
+                at = slot.end()
+            parts.append(re.escape(english[at:]))
+            rendered_templates[bucket.group().lower() if bucket else ""].append(
+                (re.compile("".join(parts), re.IGNORECASE), [slot.group() for slot in slots], zh)
+            )
+
+        def rendered(english):
+            prefix = re.match(r"^[A-Za-z]+", english)
+            key = prefix.group().lower() if prefix else ""
+            choices = set()
+            for matcher, tokens, translation in rendered_templates[key]:
+                match = matcher.fullmatch(english)
+                if match:
+                    values = dict(zip(tokens, match.groups(), strict=True))
+                    value = CAPTURE.sub(lambda token: values.get(token.group(), token.group()), translation)
+                    if compatible(english, value) and not CAPTURE.search(value):
+                        choices.add(value)
+            return next(iter(choices)) if len(choices) == 1 else None
+
+        for kind, node_id, *fields in self.extract("tree"):
+            if kind not in ("passive_effect", "mastery_effect"):
+                continue
+            *part, english = fields
+            candidates = {zh for zh in (trees.get(english), direct.get(english))
+                          if compatible(english, zh)}
+            zh = next(iter(candidates)) if len(candidates) == 1 else None
+            source = "exact passive effect + numeric signature" if zh else "unresolved passive effect"
+            if not candidates:
+                zh = rendered(english)
+                if zh:
+                    source = "anchored template + unambiguous captured numerics"
+            self.add(kind, ":".join((node_id, *part)), english, zh, source)
+            self.rows[-1].update(nodeId=node_id, passiveGameStatIds=(
+                passive_ids.get(node_id, "").split() if kind == "passive_effect" else []
+            ))
+
     def save(self):
         stage = self.args.stage
         out = self.args.output
@@ -260,6 +385,10 @@ class Build:
                             if len(values) != 1 or en in unresolved_en)
         exact = {en: next(iter(values)) for en, values in candidates.items()
                  if en not in unresolved_en and len(values) == 1}
+        templates = {}
+        if stage == "templates":
+            templates = {en: exact.pop(en) for en in sorted(exact)
+                         if SLOT.search(en) or "#" in en or "\n" in en}
         meta = {"game": "poe1", "pobVersion": "2.69.0", "pobCommit": POB,
                 "treeVersion": "3.30", "locale": "zh-Hant-TW",
                 "packVersion": STAGES[stage], "source": "local authorised game text"}
@@ -270,6 +399,9 @@ class Build:
             (f"{stage}.exact-conflicts.json", collisions),
         ):
             results[name] = write_json(out / name, data)
+        if stage == "templates":
+            name = f"{stage}.pending-format.json"
+            results[name] = write_json(out / name, templates)
         glyphs = out / f"{stage}.glyphs.txt"
         glyphs.write_text("".join(sorted(set("".join(exact.values())))) + "\n", encoding="utf-8")
         results[glyphs.name] = sha(glyphs.read_bytes())
@@ -281,6 +413,9 @@ class Build:
             "patterns": len(self.patterns), "inputsSha256": self.inputs,
             "outputsSha256": results, "runtimeJsonBytes": (out / f"{stage}.json").stat().st_size,
         }
+        if stage == "templates":
+            report["pendingFormatKeys"] = len(templates)
+            report["screened"] = self.screened
         write_json(out / f"{stage}.report.json", report)
 
 

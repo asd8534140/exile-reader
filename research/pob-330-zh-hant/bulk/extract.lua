@@ -65,6 +65,22 @@ elseif stage == "items" then
     for name, base in pairs(bases) do
         emit("base", base.baseId or "", base.type or "", name)
     end
+elseif stage == "stat_descriptions" then
+    local descriptions = read("src/Data/StatDescriptions/stat_descriptions.lua")
+    for group_index, group in ipairs(descriptions) do
+        if type(group) == "table" and group.stats then
+            for variant_index, variant in ipairs(group[1] or {}) do
+                if variant.text then
+                    local limits = {}
+                    for i, limit in ipairs(variant.limit or {}) do
+                        limits[i] = tostring(limit[1]) .. ":" .. tostring(limit[2])
+                    end
+                    emit("item_template", group_index .. ":" .. variant_index,
+                        table.concat(group.stats, " "), table.concat(limits, " "), variant.text)
+                end
+            end
+        end
+    end
 else
     error("Unsupported extraction stage " .. tostring(stage))
 end
