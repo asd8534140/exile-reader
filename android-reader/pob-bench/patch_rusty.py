@@ -618,6 +618,15 @@ pub mod i18n {
         if let Some(zh) = dict.get(rest) {
             return Cow::Owned(format!("{prefix}{zh}"));
         }
+        // item lines are drawn as "<name>, <base type>" (e.g. "The Covenant, Spidersilk Robe"): translate both halves
+        if let Some(z) = compose(dict, rest) {
+            return Cow::Owned(format!("{prefix}{z}"));
+        }
+        note_missing(rest);
+        Cow::Borrowed(s)
+    }
+
+    fn note_missing(rest: &str) {
         if rest.len() < 200 && rest.bytes().filter(|c| c.is_ascii_alphabetic()).count() >= 3 {
             let mut g = MISSING.lock().unwrap_or_else(|e| e.into_inner());
             let set = g.get_or_insert_with(HashSet::new);
@@ -625,7 +634,37 @@ pub mod i18n {
                 MISSING_DIRTY.store(true, Ordering::Relaxed);
             }
         }
-        Cow::Borrowed(s)
+    }
+
+    fn name_zh(dict: &HashMap<String, String>, n: &str) -> Option<String> {
+        if let Some(z) = dict.get(n) {
+            return Some(z.clone());
+        }
+        // league-modifier prefix has no entry yet: keep it in English and translate the item name after it
+        n.strip_prefix("Foulborn ").and_then(|r| dict.get(r)).map(|z| format!("Foulborn {z}"))
+    }
+
+    fn compose(dict: &HashMap<String, String>, rest: &str) -> Option<String> {
+        if rest.len() > 160 {
+            return None;
+        }
+        let mut from = 0;
+        while let Some(p) = rest[from..].find(", ") {
+            let i = from + p;
+            let (l, r) = (&rest[..i], &rest[i + 2..]);
+            let (a, b) = (name_zh(dict, l), name_zh(dict, r));
+            if a.is_some() || b.is_some() {
+                if a.is_none() {
+                    note_missing(l);
+                }
+                if b.is_none() {
+                    note_missing(r);
+                }
+                return Some(format!("{}，{}", a.unwrap_or_else(|| l.to_string()), b.unwrap_or_else(|| r.to_string())));
+            }
+            from = i + 2;
+        }
+        None
     }
 
     /// Writes the strings that were drawn in English but have no translation (for the language-pack authors).
