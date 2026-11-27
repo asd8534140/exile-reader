@@ -1059,22 +1059,42 @@ public final class OverlayService extends Service {
         petView.setOnTouchListener(petTouch);
         petView.setOnClickListener(view->onPetClick());
         box.addView(petView,new LinearLayout.LayoutParams(dp(57),dp(68)));
+        // a slim "talk to 小克" bar under the pet (tap = type); the old ✎ / 🎙 / ︿ row is gone (the pet itself opens the menu)
         petTools=new LinearLayout(context);
         petTools.setOrientation(LinearLayout.HORIZONTAL);
-        petTools.setGravity(Gravity.CENTER);
-        petTools.setPadding(dp(4),0,dp(4),0);
+        petTools.setGravity(Gravity.CENTER_VERTICAL);
+        petTools.setPadding(dp(8),0,dp(3),0);
         android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();
-        bg.setColor(Color.argb(240,255,255,255));
-        bg.setCornerRadius(dp(14));
-        bg.setStroke(dp(1),Color.argb(60,0xD9,0x77,0x57));
+        bg.setColor(Color.argb(238,38,27,25));
+        bg.setCornerRadius(dp(13));
+        bg.setStroke(dp(1),Color.argb(255,0xB7,0x6C,0x44));
         petTools.setBackground(bg);
-        petTools.addView(petTool("✎","打字（搜尋／問）",()->{expand(true);reader.startTyping();}));
-        petTools.addView(petTool("🎙","語音輸入（即將推出）",()->petSay("語音輸入","即將推出，先用 ✎ 打字",2500)));
-        petTools.addView(petTool("︿","展開選單",()->showPetMenu()));
-        LinearLayout.LayoutParams tools=new LinearLayout.LayoutParams(-2,-2);
+        TextView hint=new TextView(context);
+        hint.setText("跟小克說話…");
+        hint.setTextColor(Color.argb(210,255,226,205));
+        hint.setSingleLine(true);
+        hint.setGravity(Gravity.CENTER_VERTICAL);
+        hint.setContentDescription("打字（搜尋／問）");
+        hint.setOnClickListener(view->{expand(true);reader.startTyping();});
+        petTools.addView(hint,new LinearLayout.LayoutParams(0,-1,1f));
+        TextView send=petTool("›","送出（打字）",()->{expand(true);reader.startTyping();});
+        send.setTextColor(Color.WHITE);
+        android.graphics.drawable.GradientDrawable sendBg=new android.graphics.drawable.GradientDrawable();
+        sendBg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        sendBg.setColor(Color.argb(255,0xD9,0x77,0x57));
+        send.setBackground(sendBg);
+        petTools.addView(send,new LinearLayout.LayoutParams(dp(20),dp(20)));
+        LinearLayout.LayoutParams tools=new LinearLayout.LayoutParams(dp(96),dp(22));
         tools.topMargin=dp(1);
         box.addView(petTools,tools);
         return box;
+    }
+
+    private LinearLayout.LayoutParams petBarParams(int toolDp,int size) {
+        int width=Math.max(88,Math.min(150,PetMath.characterWidthDp(size)+34));
+        LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(dp(width),dp(toolDp+2));
+        params.topMargin=dp(1);
+        return params;
     }
 
     private TextView petTool(String symbol,String description,Runnable run) {
@@ -1098,11 +1118,12 @@ public final class OverlayService extends Service {
         petMode=next;
         int size=petSettings.size();
         int tool=PetMath.toolDp(size);
-        for (int i=0;i<petTools.getChildCount();i++) {
-            TextView button=(TextView)petTools.getChildAt(i);
-            button.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,dp(tool)*0.6f);
-            button.setLayoutParams(new LinearLayout.LayoutParams(dp(tool),dp(tool)));
-        }
+        // slim bar: height follows the pet's tool size, width a bit wider than the pet
+        petTools.setLayoutParams(petBarParams(Math.max(18,tool),size));
+        ((TextView)petTools.getChildAt(0)).setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,dp(tool)*0.5f);
+        TextView sendButton=(TextView)petTools.getChildAt(1);
+        sendButton.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,dp(tool)*0.7f);
+        sendButton.setLayoutParams(new LinearLayout.LayoutParams(dp(tool)-dp(2),dp(tool)-dp(2)));
         petTools.setVisibility(petSettings.toolbar()?View.VISIBLE:View.GONE);
         petView.setMaid(petSettings.maid());
         petView.configureRotation(petSettings.autoMotion(),petSettings.motionSeconds());
@@ -1240,6 +1261,7 @@ public final class OverlayService extends Service {
             case "reminders": openPetSettings("reminders");break;
             case "motions": openPetSettings("motions");break;
             case "settings": openPetSettings("");break;
+            case "exit": closeEverything();break;
             default: break;
         }
     }

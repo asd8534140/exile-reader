@@ -43,7 +43,7 @@ final class PetQuickMenu {
                 String uri=request.getUrl().toString();
                 if (uri.startsWith(ORIGIN)) {
                     String command=uri.substring(ORIGIN.length());
-                    if (command.matches("reader|price|income|reminders|motions|settings")) view.post(()->{
+                    if (command.matches("reader|price|income|reminders|settings|exit|close")) view.post(()->{
                         if (attached) select.accept(command);
                     });
                 }
@@ -52,14 +52,48 @@ final class PetQuickMenu {
         });
     }
 
+    private static final String[][] ITEMS={
+        {"reader","📖","編年史"},{"price","💰","查價"},{"income","📈","收益"},{"reminders","🔔","提醒"},{"settings","⚙️","設定"}};
+    private static final int[] ARC_ABOVE={-160,-125,-90,-55,-20};
+    /** Used when the pet sits near the top edge: the buttons fan out below/beside it instead (the gap at the bottom is for 離開). */
+    private static final int[] ARC_BELOW={200,160,125,55,20};
+
+    /** Round buttons fan out around the pet; 離開 sits under its feet. The window is a transparent square centred on the pet. */
     boolean show(View anchor,Rect area) {
         int[] location=new int[2];
         anchor.getLocationOnScreen(location);
-        int w=Math.min(dp(228),area.width()),h=dp(145);
-        if (w<dp(100) || area.height()<h) return false;
-        int head=location[1]+anchor.getHeight()/10;
-        PetMotion.Placement position=PetMotion.place(location[0]-area.left,head-area.top,anchor.getWidth(),
-            anchor.getHeight()*9/10,w,h,area.width(),area.height(),dp(3));
+        int cx=location[0]+anchor.getWidth()/2, cy=location[1]+anchor.getHeight()/2;
+        int btn=dp(44);
+        int half=Math.max(anchor.getWidth(),anchor.getHeight())/2;
+        int ring=Math.max(half+dp(30),dp(62));
+        int size=2*(ring+btn/2+dp(8))+0;
+        int exitH=dp(22);
+        if (area.width()<dp(180) || area.height()<dp(180)) return false;
+        if (size>area.width()) {ring=Math.max(dp(52),(area.width()-btn-dp(16))/2);size=2*(ring+btn/2+dp(8));}
+        if (size>area.height()) {ring=Math.max(dp(52),(area.height()-btn-dp(16))/2);size=2*(ring+btn/2+dp(8));}
+        int wx=PetMath.clamp(cx-size/2,area.left,Math.max(area.left,area.right-size));
+        int wy=PetMath.clamp(cy-size/2,area.top,Math.max(area.top,area.bottom-size));
+        int px=cx-wx, py=cy-wy;                       // pet centre inside the window
+        boolean below=py-ring-btn/2<dp(2) && py+ring+btn/2<=size;
+        int[] arc=below?ARC_BELOW:ARC_ABOVE;
+        float d=view.getResources().getDisplayMetrics().density;
+        StringBuilder items=new StringBuilder();
+        for (int i=0;i<ITEMS.length;i++) {
+            double ang=Math.toRadians(arc[i]);
+            float x=(px+(float)(ring*Math.cos(ang)))/d, y=(py+(float)(ring*Math.sin(ang)))/d;
+            items.append("<a class=\"b\" href=\"/").append(ITEMS[i][0]).append("\" style=\"left:").append(Math.round(x))
+                .append("px;top:").append(Math.round(y)).append("px;--i:").append(i).append("\"><i>").append(ITEMS[i][1])
+                .append("</i><b>").append(ITEMS[i][2]).append("</b></a>\n");
+        }
+        StringBuilder sparks=new StringBuilder();
+        int[][] spots={{-145,12},{-108,8},{-72,12},{-35,8},{-175,6},{-5,6},{55,10},{125,10}};
+        for (int i=0;i<spots.length;i++) {
+            double ang=Math.toRadians(spots[i][0]);
+            float x=(px+(float)((ring+dp(spots[i][1]*2+10))*Math.cos(ang)))/d, y=(py+(float)((ring+dp(spots[i][1]*2+10))*Math.sin(ang)))/d;
+            sparks.append("<span class=\"spark\" style=\"left:").append(Math.round(x)).append("px;top:").append(Math.round(y))
+                .append("px;animation-delay:").append(i*0.3f).append("s\">✦</span>");
+        }
+        int exitY=Math.min(size-exitH-dp(2),py+anchor.getHeight()/2+dp(2));
         try {
             if (source==null) try (InputStream input=view.getContext().getAssets().open(PAGE)) {
                 java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream();
@@ -67,18 +101,21 @@ final class PetQuickMenu {
                 for (int n;(n=input.read(buffer))!=-1;) bytes.write(buffer,0,n);
                 source=bytes.toString("UTF-8");
             }
-            String html=source.replace("<html lang=\"zh-Hant\">","<html lang=\"zh-Hant\" data-side=\""
-                +position.side+"\" style=\"--pointer:"+position.pointer+"%\">");
+            String html=source.replace("{{BTN}}",String.valueOf(Math.round(btn/d)))
+                .replace("{{RING_L}}",String.valueOf(Math.round((px-ring)/d))).replace("{{RING_T}}",String.valueOf(Math.round((py-ring)/d)))
+                .replace("{{RING_D}}",String.valueOf(Math.round(2*ring/d)))
+                .replace("{{ITEMS}}",items.toString()).replace("{{SPARKS}}",sparks.toString())
+                .replace("{{EXIT_X}}",String.valueOf(Math.round(px/d))).replace("{{EXIT_Y}}",String.valueOf(Math.round(exitY/d)));
             view.loadDataWithBaseURL(ORIGIN,html,"text/html","UTF-8",null);
-            WindowManager.LayoutParams window=new WindowManager.LayoutParams(w,h,
+            WindowManager.LayoutParams window=new WindowManager.LayoutParams(size,size,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                     |WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                     |WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,PixelFormat.TRANSLUCENT);
             if (android.os.Build.VERSION.SDK_INT>=30) window.setFitInsetsTypes(0);
             window.gravity=Gravity.TOP|Gravity.LEFT;
-            window.x=area.left+position.x;
-            window.y=area.top+position.y;
+            window.x=wx;
+            window.y=wy;
             window.setTitle("桌寵功能選單");
             manager.addView(view,window);
             attached=true;
