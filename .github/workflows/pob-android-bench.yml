@@ -75,6 +75,9 @@ jobs:
           cargo ndk -t arm64-v8a build --release --lib --features "${{ inputs.features }}" 2>&1 | tee ../build.log
           ls -la target/aarch64-linux-android/release/librusty_pob.so
       - name: Package a benchmark APK by hand (aapt2 + zip + zipalign -P 16 + apksigner v1/v2/v3; own package and throw-away key)
+        env:
+          KEY_B64: ${{ secrets.POE_KEYSTORE_BASE64 }}
+          KEY_PASS: ${{ secrets.POE_KEYSTORE_PASSWORD }}
         working-directory: rusty
         run: |
           set -e
@@ -110,9 +113,18 @@ jobs:
           cp "$SO" ../tree/lib/arm64-v8a/librusty_pob.so && cp assets-bench/pob-core.zip ../tree/assets/pob-core.zip
           (cd ../tree && zip -0 -r ../base.apk lib assets classes.dex)
           mkdir -p ../out
-          keytool -genkey -v -keystore ../bench.jks -alias bench -keyalg RSA -keysize 2048 -validity 3650 -storepass benchpass -keypass benchpass -dname "CN=pob-bench" 2>&1 | tail -1
+          if [ -n "$KEY_B64" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEY_B64" | base64 -d > ../release.p12
+            printf %s "$KEY_PASS" | tr -d '\r\n' > ../keypass.txt
+            SIGN_ARGS="--ks ../release.p12 --ks-type PKCS12 --ks-pass file:../keypass.txt"
+            echo "signing: permanent key (same fingerprint every build, so updates overwrite)"
+          else
+            keytool -genkey -v -keystore ../bench.jks -alias bench -keyalg RSA -keysize 2048 -validity 3650 -storepass benchpass -keypass benchpass -dname "CN=pob-bench" 2>&1 | tail -1
+            SIGN_ARGS="--ks ../bench.jks --ks-pass pass:benchpass --key-pass pass:benchpass"
+            echo "signing: throw-away key (no secrets)"
+          fi
           "$BT/zipalign" -f -P 16 -v 4 ../base.apk ../aligned.apk | tail -2
-          "$BT/apksigner" sign --ks ../bench.jks --ks-pass pass:benchpass --key-pass pass:benchpass --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out ../out/PobBench.apk ../aligned.apk
+          "$BT/apksigner" sign $SIGN_ARGS --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out ../out/PobBench.apk ../aligned.apk
           {
             echo '### ELF checks'; echo '```'
             readelf -lW "$SO" | grep -E "LOAD|GNU_RELRO"
