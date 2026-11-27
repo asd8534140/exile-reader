@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 
 from match import CompositeMatcher
+from trade_generation import generation_evidence
 from trade_identity import parse_trade_identity, unique_build_context
 from trade_item_bounds import parse_item_bounds
 from trade_stat_sources import parse_sourced_stats
@@ -167,6 +168,9 @@ def preview(matcher, phrase):
         for stat_id, bounds in sorted(bounds_by_id.items())
     ]}]
     context = unique_build_context(db, names[0]["name"], realm) if len(names)==1 else None
+    generation = [] if reasons else generation_evidence(
+        matcher.affixes, realm, parsed["base"], bounds_by_id, query["filters"],
+    )
     return {
         "phrase": phrase,
         "realm": realm,
@@ -176,6 +180,7 @@ def preview(matcher, phrase):
         "unique_build_context": context,
         "corruption": corruption,
         "sourced_stats": sourced_stats,
+        "generation_evidence": generation,
         "reasons": list(dict.fromkeys(reasons)),
         "trade_json": None if reasons else {"query": query, "sort": {"price": "asc"}},
         "live_query": False,
