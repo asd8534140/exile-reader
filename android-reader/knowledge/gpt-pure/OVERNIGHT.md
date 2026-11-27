@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- `semantic-composite/TRADE-CATALYST-QUALITY.md` 新增能力與抗性兩種催化品質，可與詞綴總量和物品狀態合查。9 筆新例與 39 筆回歸通過，資料沿用 handoff.15。
+
 - `semantic-composite/TRADE-ATTRIBUTE-BASE-POOL.md` 為全能力顯性查詢補上已核對基底標籤的自然池旁證，包含物等、範圍與零權重。5 筆新例與 7 筆回歸通過，資料沿用 handoff.15。
 
 - `semantic-composite/TRADE-EXPLICIT-ATTRIBUTES.md` 新增明示顯性的全能力單條詞綴與三項總量的複合搜尋。7 筆新例與 16 筆回歸通過，另保存 8 筆自然生成來源證據，資料沿用 handoff.15。

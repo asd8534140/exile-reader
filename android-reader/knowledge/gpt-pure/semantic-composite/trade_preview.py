@@ -20,6 +20,8 @@ REVIEWED = {
     "intelligence": "pseudo.pseudo_total_intelligence",
     "open_prefix": "pseudo.pseudo_number_of_empty_prefix_mods",
     "open_suffix": "pseudo.pseudo_number_of_empty_suffix_mods",
+    "attribute_catalyst_quality": "pseudo.pseudo_jewellery_attribute_quality",
+    "resistance_catalyst_quality": "pseudo.pseudo_jewellery_resistance_quality",
     "fire_resistance": "pseudo.pseudo_total_fire_resistance",
     "cold_resistance": "pseudo.pseudo_total_cold_resistance",
     "lightning_resistance": "pseudo.pseudo_total_lightning_resistance",
@@ -148,7 +150,10 @@ def preview(matcher, phrase):
             reasons.append("該基底在目標服的正式型別或版本待確認")
 
     has_open_slots = any(c["concept"] in ("open_prefix", "open_suffix") for c in parsed["conditions"])
-    item_category = equipment_category(db, realm, query) if item_bounds or has_open_slots else None
+    catalyst_types = {c["concept"] for c in parsed["conditions"] if c["domain"] == "jewellery_catalyst_quality"}
+    if len(catalyst_types) > 1:
+        reasons.append("同一件飾品的兩種催化品質類型互相衝突")
+    item_category = equipment_category(db, realm, query) if item_bounds or has_open_slots or catalyst_types else None
     for option in item_bounds:
         scope = {
             "weapon_filters": ({"weapon"}, "武器"),
@@ -188,6 +193,15 @@ def preview(matcher, phrase):
             reasons.append(f"「{term}」的 ID 未見於目標服官方快照")
             continue
         bounds = scalar_bounds(condition)
+        if condition["domain"] == "jewellery_catalyst_quality":
+            if item_category != "accessory" or query.get("type") in {"Thief's Trinket", "盜賊飾品"}:
+                reasons.append(f"「{term}」需要可核對的戒指、項鍊或腰帶範圍")
+                continue
+            if not bounds or "min" not in bounds or any(
+                type(value) is not int or not 1 <= value <= 20 for value in bounds.values()
+            ):
+                reasons.append(f"「{term}」需確認催化品質在 1–20% 的正整數範圍及正下限")
+                continue
         if condition["concept"] in ("open_prefix", "open_suffix"):
             rare = any(o["field"] == "rarity" and o["option"] == "rare" for o in item_options)
             if not rare or item_category not in {"weapon", "armour", "accessory"}:

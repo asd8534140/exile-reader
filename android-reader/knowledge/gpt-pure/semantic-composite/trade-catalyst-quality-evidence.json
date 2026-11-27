@@ -1,0 +1,198 @@
+{
+  "catalog": "handoff.15",
+  "parent": "1fb77df987d18833bbf63979ddcb9f151b7cd5c5",
+  "related_regressions": 39,
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、本質的催化劑品質至少18%、智慧至少31、未腐化",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_attribute_quality",
+                  "value": {
+                    "min": 18
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_intelligence",
+                  "value": {
+                    "min": 31
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "戒指、抗性催化品質20%以上、混抗至少24%",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "accessory.ring"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_resistance_quality",
+                  "value": {
+                    "min": 20
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_chaos_resistance",
+                  "value": {
+                    "min": 24
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Heavy Belt; prismatic catalyst quality at least 15%; required strength 70 or less",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "req_filters": {
+              "filters": {
+                "str": {
+                  "max": 70
+                }
+              }
+            }
+          },
+          "type": "Heavy Belt",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_resistance_quality",
+                  "value": {
+                    "min": 15
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、能力值催化品質至少15%、抗性催化品質至少12%",
+      "trade_json": null,
+      "reasons": [
+        "同一件飾品的兩種催化品質類型互相衝突"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、抗性催化品質21%以上",
+      "trade_json": null,
+      "reasons": [
+        "「抗性催化品質」需確認催化品質在 1–20% 的正整數範圍及正下限",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "脊弓、能力值催化品質20%以上",
+      "trade_json": null,
+      "reasons": [
+        "「能力值催化品質」需要可核對的戒指、項鍊或腰帶範圍",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Thief's Trinket; intrinsic catalyst quality at least 15%",
+      "trade_json": null,
+      "reasons": [
+        "「intrinsic catalyst quality」需要可核對的戒指、項鍊或腰帶範圍",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、抗性催化品質18.5%以上",
+      "trade_json": null,
+      "reasons": [
+        "「抗性催化品質」需確認催化品質在 1–20% 的正整數範圍及正下限",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、品質20%以上",
+      "trade_json": null,
+      "reasons": [
+        "「品質20%以上」需要可核對的武器或防具基底或類別"
+      ],
+      "live_query": false
+    }
+  ]
+}
