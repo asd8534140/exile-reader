@@ -166,13 +166,19 @@ public class PobActivity extends NativeActivity {
 
     private LinearLayout overlayView;
 
+    private boolean treeAlloc() {
+        try { String t = read(f("tree-mode.txt")); return t != null && t.trim().equals("alloc"); } catch (Throwable e) { return false; }
+    }
+
     private void buildOverlay() {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         final Button lang = small(langIsZh() ? "EN" : "中");
+        final Button mode = small(treeAlloc() ? "樹:配點" : "樹:預覽");
         Button esc = small("Esc");
         Button quit = small("離開");
         col.addView(lang);
+        col.addView(mode);
         col.addView(esc);
         col.addView(quit);
         lang.setOnClickListener(v -> {
@@ -182,6 +188,13 @@ public class PobActivity extends NativeActivity {
             write("lang-set.txt", next);
             lang.setText(zh ? "中" : "EN");
             trace("language button: " + next);
+        });
+        mode.setOnClickListener(v -> {
+            boolean alloc = treeAlloc();
+            write("tree-mode.txt", alloc ? "preview" : "alloc");
+            mode.setText(alloc ? "樹:預覽" : "樹:配點");
+            Toast.makeText(this, alloc ? "預覽模式：點天賦只看說明，不會配點" : "配點模式：點天賦會配點／取消", Toast.LENGTH_SHORT).show();
+            trace("tree mode: " + (alloc ? "preview" : "alloc"));
         });
         esc.setOnClickListener(v -> sendEsc());
         quit.setOnClickListener(v -> new AlertDialog.Builder(this)

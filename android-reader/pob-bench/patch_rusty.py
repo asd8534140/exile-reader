@@ -255,6 +255,7 @@ mod touch_input {
         scale_changed: bool,
         pan_ok: bool,
         panning: bool,
+        deferred_down: bool,
         start: (f64, f64),
         pan_accum: f64,
         last_py: f64,
@@ -272,6 +273,7 @@ mod touch_input {
         scale_changed: false,
         pan_ok: false,
         panning: false,
+        deferred_down: false,
         start: (0.0, 0.0),
         pan_accum: 0.0,
         last_py: 0.0,
@@ -302,12 +304,17 @@ mod touch_input {
                     st.last_py = y;
                     crate::android_input::press_begin(x, y);
                     out.push(mv(x, y));
-                    out.push(StageEvent::MouseDown { button: MouseButton::Left });
+                    // preview mode: a touch on the passive tree only hovers (tooltip); the click is sent only if the finger starts dragging (pan)
+                    st.deferred_down = !st.pan_ok && crate::android_input::tree_preview();
+                    if !st.deferred_down {
+                        out.push(StageEvent::MouseDown { button: MouseButton::Left });
+                    }
                 } else if st.fingers.len() == 2 {
                     crate::android_input::press_cancel();
-                    if !st.pinching {
+                    if !st.pinching && !st.deferred_down {
                         out.push(StageEvent::MouseUp { button: MouseButton::Left }); // cancel the one-finger press
                     }
+                    st.deferred_down = false;
                     st.pinching = true;
                     let (a, b) = (st.fingers[0], st.fingers[1]);
                     st.last_dist = ((a.1 - b.1).powi(2) + (a.2 - b.2).powi(2)).sqrt();
@@ -376,7 +383,18 @@ mod touch_input {
                         out.push(mv(x, y));
                         out.push(StageEvent::MouseUp { button: MouseButton::Left }); // end the press without a click
                     }
-                    if st.panning {
+                    if st.deferred_down {
+                        if (x - st.start.0).hypot(y - st.start.1) > 14.0 {
+                            // it is a drag: now press the button at the start point so PoB pans the tree
+                            st.deferred_down = false;
+                            out.push(mv(st.start.0, st.start.1));
+                            out.push(StageEvent::MouseDown { button: MouseButton::Left });
+                            crate::android_input::press_move(x, y);
+                            out.push(mv(x, y));
+                        } else {
+                            out.push(mv(x, y)); // keep the hover (tooltip) under the finger
+                        }
+                    } else if st.panning {
                         out.push(mv(x, y));
                         st.pan_accum += y - st.last_py;
                         st.last_py = y;
@@ -400,6 +418,11 @@ mod touch_input {
                     if st.panning {
                         st.panning = false; // the press was already released when panning began
                         crate::android_input::press_cancel();
+                    } else if st.deferred_down {
+                        // preview tap on the tree: leave the cursor on the node so its tooltip stays; no click
+                        st.deferred_down = false;
+                        crate::android_input::press_cancel();
+                        out.push(mv(x, y));
                     } else if !st.pinching {
                         let tap = crate::android_input::press_end();
                         crate::android_input::TAP_END.store(tap, std::sync::atomic::Ordering::SeqCst);
@@ -866,6 +889,11 @@ pub mod android_input {
     pub static LONG_PRESS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
     pub static TAP_END: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
     const LONG_MS: u128 = 450;
+
+    /// Passive tree touch mode (file written by the overlay button): "alloc" = a tap clicks (allocates) the node, anything else = preview only (hover tooltip, no click)
+    pub fn tree_preview() -> bool {
+        std::fs::read_to_string("/data/data/tw.poepocket.pobbench/files/tree-mode.txt").map(|t| t.trim() != "alloc").unwrap_or(true)
+    }
 
     /// set by Lua when the touch landed on a control that needs a real drag (scroll bar knob, slider): then one-finger pan-scroll is off
     pub static NO_PAN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
