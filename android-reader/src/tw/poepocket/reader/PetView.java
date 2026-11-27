@@ -96,6 +96,14 @@ final class PetView extends View {
 
     boolean spriteActive() {return sprite!=null && !sprite.failed() && custom==null;}
 
+    /** The visible character inside this view (transparent margins of the sprite frame removed); the whole view when unknown. */
+    RectF characterBounds() {
+        RectF box=spriteActive()?sprite.visibleBounds(spriteDest):null;
+        return box!=null && box.width()>dpx(20) && box.height()>dpx(20)?box:new RectF(0,0,getWidth(),getHeight());
+    }
+
+    private float dpx(int dp) {return dp*getResources().getDisplayMetrics().density;}
+
     void configureRotation(boolean enabled,int seconds) {
         rotation=enabled;
         rotationSeconds=PetMotion.normalize(seconds);

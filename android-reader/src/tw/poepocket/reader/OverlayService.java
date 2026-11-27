@@ -1254,7 +1254,7 @@ public final class OverlayService extends Service {
     private void openPetQuickMenu() {
         if (!petShowing() || !petView.isShown() || destroying || busy || macroHidden
             || petQuickMenu!=null || (petDialogs!=null && petDialogs.showing())) return;
-        PetQuickMenu menu=new PetQuickMenu(root.getContext(),manager,this::selectPetAction,this::closePetQuickMenu,petTouch);
+        PetQuickMenu menu=new PetQuickMenu(root.getContext(),manager,this::selectPetAction,this::closePetQuickMenu,petTouch,this::nudgePet);
         if (menu.show(petView,usableArea())) {
             petQuickMenu=menu;
             petView.setMenuOpen(true);
@@ -1262,6 +1262,14 @@ public final class OverlayService extends Service {
             menu.close();
             petSay("選單暫時無法顯示","可再點一次試試",2500);
         }
+    }
+
+    /** The ring would not fit next to a screen edge: move the pet inward a little (the ring follows). */
+    private void nudgePet(int[] delta) {
+        layout.x+=delta[0];
+        layout.y+=delta[1];
+        updateWindow();
+        saveGeometry();
     }
 
     private void closePetQuickMenu() {
@@ -1353,7 +1361,7 @@ public final class OverlayService extends Service {
                     if (longPressed) return true;
                     if (moved) {
                         petView.setPose(PetView.Pose.LAND,0);
-                        layout.x=PetMath.snapX(layout.x,layout.width,usableArea().width());
+                        // stays where it was dropped (no snapping to the screen edge)
                         updateWindow();
                         saveGeometry();
                     } else {

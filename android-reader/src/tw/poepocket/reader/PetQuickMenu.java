@@ -24,8 +24,9 @@ final class PetQuickMenu {
     private boolean attached, disposed;
     private View petTarget;
 
-    PetQuickMenu(Context context,WindowManager manager,Consumer<String> select,Runnable dismiss,View.OnTouchListener petTouch) {
+    PetQuickMenu(Context context,WindowManager manager,Consumer<String> select,Runnable dismiss,View.OnTouchListener petTouch,Consumer<int[]> nudge) {
         this.manager=manager;
+        this.nudge=nudge;
         this.petTouch=petTouch;
         view=new WebView(context);
         view.setBackgroundColor(Color.TRANSPARENT);
@@ -73,15 +74,20 @@ final class PetQuickMenu {
     private int size,petX,petY,petHalfW,petHalfH;
     private boolean forwarding;
     private final View.OnTouchListener petTouch;
+    private final Consumer<int[]> nudge;
+    private float offCx,offCy;   // centre of the visible character relative to the pet view
 
     /** Round buttons sit close around the pet; 離開 sits under its feet. The window is a transparent square around the pet. */
     boolean show(View anchor,Rect area) {
         petTarget=anchor;
         int[] location=new int[2];
         anchor.getLocationOnScreen(location);
-        int cx=location[0]+anchor.getWidth()/2, cy=location[1]+anchor.getHeight()/2;
+        // hug the visible character, not the (larger) sprite frame
+        android.graphics.RectF body=anchor instanceof PetView?((PetView)anchor).characterBounds():new android.graphics.RectF(0,0,anchor.getWidth(),anchor.getHeight());
+        offCx=body.centerX();offCy=body.centerY();
+        int cx=Math.round(location[0]+offCx), cy=Math.round(location[1]+offCy);
         int btn=dp(38), gap=dp(3), margin=dp(8);
-        int hw=Math.max(anchor.getWidth()/2,dp(20)), hh=Math.max(anchor.getHeight()/2,dp(20));
+        int hw=Math.max(Math.round(body.width()/2),dp(20)), hh=Math.max(Math.round(body.height()/2),dp(20));
         double rx=hw+btn/2.0+gap, ry=hh+btn/2.0+gap;
         // adjacent buttons must not touch: grow the ellipse until the chord is wide enough
         double k=1;
@@ -96,6 +102,12 @@ final class PetQuickMenu {
         rx*=k;ry*=k;
         size=(int)Math.ceil(2*(Math.max(rx,ry)+btn/2.0+margin));
         if (area.width()<size || area.height()<size) return false;
+        // near a screen edge the ring would be cut off: nudge the pet (and so the ring) inward just enough
+        int needX=(int)Math.ceil(rx+btn/2.0+margin), needTop=(int)Math.ceil(ry+btn/2.0+margin);
+        int needBottom=Math.max(needTop,hh+dp(22)+dp(8));
+        int dx=cx-needX<area.left?area.left+needX-cx:cx+needX>area.right?area.right-needX-cx:0;
+        int dy=cy-needTop<area.top?area.top+needTop-cy:cy+needBottom>area.bottom?area.bottom-needBottom-cy:0;
+        if ((dx!=0 || dy!=0) && nudge!=null) {nudge.accept(new int[]{dx,dy});cx+=dx;cy+=dy;}
         int wx=PetMath.clamp(cx-size/2,area.left,Math.max(area.left,area.right-size));
         int wy=PetMath.clamp(cy-size/2,area.top,Math.max(area.top,area.bottom-size));
         petX=cx-wx; petY=cy-wy; petHalfW=hw; petHalfH=hh;
@@ -156,8 +168,8 @@ final class PetQuickMenu {
         if (!attached || disposed || window==null) return;
         int[] location=new int[2];
         anchor.getLocationOnScreen(location);
-        window.x=location[0]+anchor.getWidth()/2-petX;
-        window.y=location[1]+anchor.getHeight()/2-petY;
+        window.x=Math.round(location[0]+offCx)-petX;
+        window.y=Math.round(location[1]+offCy)-petY;
         try {manager.updateViewLayout(view,window);} catch (RuntimeException ignored) {}
     }
 

@@ -84,9 +84,10 @@ final class PetChatPill {
     boolean show(View anchor,Rect area) {
         int[] location=new int[2];
         anchor.getLocationOnScreen(location);
-        int w=Math.max(dp(64),Math.min(dp(92),Math.round(anchor.getWidth()*0.95f))), h=dp(22);
-        offsetX=(anchor.getWidth()-w)/2;
-        offsetY=Math.round(anchor.getHeight()*0.58f);
+        android.graphics.RectF body=anchor instanceof PetView?((PetView)anchor).characterBounds():new android.graphics.RectF(0,0,anchor.getWidth(),anchor.getHeight());
+        int w=Math.max(dp(60),Math.min(dp(92),Math.round(body.width()*0.9f))), h=dp(22);
+        offsetX=Math.round(body.centerX()-w/2f);
+        offsetY=Math.round(body.top+body.height()*0.56f);
         window=new WindowManager.LayoutParams(w,h,WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                 |WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN|WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS

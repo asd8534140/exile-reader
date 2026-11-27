@@ -159,6 +159,31 @@ final class PetSprite {
         } else request(next.frames.get(0).page);
     }
 
+    private Bitmap boxBitmap;
+    private final Rect boxSrc=new Rect();
+    private final RectF boxFraction=new RectF();
+
+    /** Where the character really is inside the frame (transparent margins removed), mapped onto dest; null until a frame is decoded. */
+    RectF visibleBounds(RectF dest) {
+        Bitmap bitmap=lastBitmap;
+        if (bitmap==null || bitmap.isRecycled() || lastSrc.isEmpty()) return null;
+        if (bitmap!=boxBitmap || !boxSrc.equals(lastSrc)) {
+            int x0=lastSrc.width(),y0=lastSrc.height(),x1=-1,y1=-1;
+            int step=Math.max(1,Math.min(lastSrc.width(),lastSrc.height())/96);
+            for (int y=0;y<lastSrc.height();y+=step) for (int x=0;x<lastSrc.width();x+=step) {
+                if (android.graphics.Color.alpha(bitmap.getPixel(lastSrc.left+x,lastSrc.top+y))>40) {
+                    if (x<x0) x0=x; if (x>x1) x1=x; if (y<y0) y0=y; if (y>y1) y1=y;
+                }
+            }
+            if (x1<0) return null;
+            boxBitmap=bitmap;
+            boxSrc.set(lastSrc);
+            boxFraction.set(x0/(float)lastSrc.width(),y0/(float)lastSrc.height(),Math.min(1f,(x1+step)/(float)lastSrc.width()),Math.min(1f,(y1+step)/(float)lastSrc.height()));
+        }
+        return new RectF(dest.left+boxFraction.left*dest.width(),dest.top+boxFraction.top*dest.height(),
+            dest.left+boxFraction.right*dest.width(),dest.top+boxFraction.bottom*dest.height());
+    }
+
     /** Keeps the previous image through a cache miss. Time before the first decoded frame is free. */
     long draw(Canvas canvas,RectF dest,Paint paint,long now) {
         if (action==null) return 200;
