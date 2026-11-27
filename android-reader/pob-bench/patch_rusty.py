@@ -551,10 +551,13 @@ pub mod i18n {
     pub fn init(files: &std::path::Path) {
         let lang = files.join("lang");
         let mut map = HashMap::new();
-        if let Ok(rd) = std::fs::read_dir(&lang) {
-            for e in rd.flatten() {
-                let path = e.path();
-                if path.extension().and_then(|x| x.to_str()) != Some("json") {
+        // built-in pack first, then the user's private pack (<files>/lang-user, imported from a ZIP) overrides it
+        for dir in [lang.clone(), files.join("lang-user")] {
+            let Ok(rd) = std::fs::read_dir(&dir) else { continue };
+            let mut paths: Vec<_> = rd.flatten().map(|e| e.path()).collect();
+            paths.sort();
+            for path in paths {
+                if path.extension().and_then(|x| x.to_str()) != Some("json") || path.file_name().and_then(|x| x.to_str()) == Some("MANIFEST.json") {
                     continue;
                 }
                 let Ok(text) = std::fs::read_to_string(&path) else { continue };
