@@ -20,6 +20,7 @@ SEPARATORS = frozenset("、，,；;。")
 STAT_VALUE = r"(?P<percent_prefix>百分之)?\s*(?P<value>[+-]?" + affixes.NUMERIC + r")(?![0-9.])\s*(?P<unit>%|點|点)?"
 COMPARATOR = r"(?:" + affixes.COMPARE.pattern + r")"
 ENDING = r"(?P<tail>以上|以下|or more\b|or less\b)?"
+TIER_WORD_PREFIX = re.compile(r"\btier\s+$", re.I)
 SAFE_CONCEPTS = set(REVIEWED) | set(REQUIRED_EACH) | {"all_resistance_ambiguous", "physical_damage_ambiguous"}
 PANEL_PATTERNS = ((ALL_WHITE_SOCKETS, "socket_filters", SOCKET_COUNT), *(
     (pattern, section, field) for pattern, section, field, _ in ITEM_FILTERS
@@ -47,6 +48,17 @@ def ascii_letter(char):
 def boundary(text, start, end):
     return not (start and ascii_letter(text[start - 1]) and ascii_letter(text[start])
                 or end < len(text) and ascii_letter(text[end - 1]) and ascii_letter(text[end]))
+
+
+def numeric_start(text, start):
+    if start == 0:
+        return True
+    previous = text[start - 1]
+    if previous.isdigit() or previous in ".+-":
+        return False
+    if previous == "t" and affixes.TIER.match(text, start - 1):
+        return False
+    return TIER_WORD_PREFIX.search(text, 0, start) is None
 
 
 def condition_graph(nodes):
@@ -296,10 +308,7 @@ class SemanticPlanner:
             end = len(text[:match.end()].rstrip())
             if not boundary(text, offset, end):
                 continue
-            value_start = match.start("value")
-            if number_first and value_start and (
-                text[value_start - 1].isdigit() or text[value_start - 1] in ".+-"
-            ):
+            if number_first and not numeric_start(text, match.start("value")):
                 continue
             label = match["label"]
             data = self.stat_labels[label]
