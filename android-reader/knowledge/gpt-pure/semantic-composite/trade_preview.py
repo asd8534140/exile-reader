@@ -70,7 +70,7 @@ def intersect(filters, bounds):
 def preview(matcher, phrase):
     db, realm = matcher.affixes.db, matcher.affixes.realm
     remainder, item_bounds, reasons = parse_item_bounds(phrase, db, realm)
-    remainder, names, corruption, identity_reasons = parse_trade_identity(remainder, db, realm)
+    remainder, names, item_options, identity_reasons = parse_trade_identity(remainder, db, realm)
     reasons.extend(identity_reasons)
     remainder, sourced_stats, stat_source_reasons = parse_sourced_stats(remainder, matcher.affixes)
     reasons.extend(stat_source_reasons)
@@ -121,9 +121,9 @@ def preview(matcher, phrase):
         fields = query["filters"].setdefault(option["section"], {"filters": {}})["filters"]
         if not intersect(fields.setdefault(option["field"], {}), option["bounds"]):
             reasons.append(f"「{option['term']}」的上下限互相衝突")
-    if corruption:
-        fields = query["filters"].setdefault("misc_filters", {"filters": {}})["filters"]
-        fields["corrupted"] = {"option": corruption[0]["option"]}
+    for option in item_options:
+        fields = query["filters"].setdefault(option["section"], {"filters": {}})["filters"]
+        fields[option["field"]] = {"option": option["option"]}
 
     bounds_by_id = {}
     for condition in [*parsed["conditions"], *sourced_stats]:
@@ -161,7 +161,11 @@ def preview(matcher, phrase):
         if sum(limits["max"] for limits in elemental) < total["min"]:
             reasons.append("三種抗性的個別上限合計低於總和下限")
 
-    if not bounds_by_id and not item_bounds and not names and not corruption:
+    if any(key.startswith("fractured.") for key in bounds_by_id) and any(
+        option["field"]=="fractured_item" and option["option"]=="false" for option in item_options
+    ):
+        reasons.append("指定破裂詞綴與未破裂物品互相衝突")
+    if not bounds_by_id and not item_bounds and not names and not item_options:
         reasons.append("原句未提供已驗證的詞綴或物品條件")
     query["stats"] = [{"type": "and", "filters": [
         {"id": stat_id, "value": bounds, "disabled": False}
@@ -178,7 +182,9 @@ def preview(matcher, phrase):
         "item_bounds": item_bounds,
         "unique_candidates": names,
         "unique_build_context": context,
-        "corruption": corruption,
+        "corruption": [{"term":opt["term"],"option":opt["option"]}
+                       for opt in item_options if opt["field"]=="corrupted"],
+        "item_options": item_options,
         "sourced_stats": sourced_stats,
         "generation_evidence": generation,
         "reasons": list(dict.fromkeys(reasons)),
