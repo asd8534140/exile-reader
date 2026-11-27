@@ -23,6 +23,9 @@ REVIEWED = {
     "explicit_local_weapon_physical": "explicit.stat_1509134228",
     "explicit_global_physical": "explicit.stat_1310194496",
 }
+ELEMENTAL_STAT_IDS = tuple(REVIEWED[key] for key in (
+    "fire_resistance", "cold_resistance", "lightning_resistance",
+))
 UNREVIEWED_FIELDS = {
     "source_conditions": "詞綴來源限制尚未驗證",
     "granted_skills": "授予技能條件尚未驗證",
@@ -117,18 +120,34 @@ def preview(matcher, phrase):
     for condition in parsed["conditions"]:
         term = condition["term"]
         stat_id = REVIEWED.get(condition["concept"])
-        if not stat_id or condition["official_ids"] != [stat_id] or condition["choices"] or "tier" in condition:
-            reasons.append(f"「{term}」未驗證為單一交易條件")
+        group = condition["concept"] == "elemental_resistance_each"
+        ids = ELEMENTAL_STAT_IDS if group else (stat_id,) if stat_id else ()
+        if not ids or tuple(condition["official_ids"]) != ids or condition["choices"] or "tier" in condition:
+            reasons.append(f"「{term}」未驗證為可表達的交易條件")
             continue
-        if not db.execute("SELECT 1 FROM stats WHERE realm=? AND id=?", (realm, stat_id)).fetchone():
+        if any(not db.execute("SELECT 1 FROM stats WHERE realm=? AND id=?", (realm, key)).fetchone()
+               for key in ids):
             reasons.append(f"「{term}」的 ID 未見於目標服官方快照")
             continue
         bounds = scalar_bounds(condition)
         if bounds is None:
             reasons.append(f"「{term}」的比較或數值尚無等價轉換")
             continue
-        if not intersect(bounds_by_id.setdefault(stat_id, {}), bounds):
-            reasons.append(f"「{term}」的上下限互相衝突")
+        if group and bounds.get("min", 0) <= 0:
+            reasons.append("每種元素抗性的條件未排除缺少該抗性的物品，待核對市集行為")
+            continue
+        for key in ids:
+            if not intersect(bounds_by_id.setdefault(key, {}), bounds):
+                reasons.append(f"「{term}」的上下限互相衝突")
+
+    total = bounds_by_id.get(REVIEWED["elemental_resistance_total"], {})
+    elemental = [bounds_by_id.get(key, {}) for key in ELEMENTAL_STAT_IDS]
+    if "max" in total and all("min" in limits for limits in elemental):
+        if sum(limits["min"] for limits in elemental) > total["max"]:
+            reasons.append("三種抗性的個別下限合計高於總和上限")
+    if "min" in total and all("max" in limits for limits in elemental):
+        if sum(limits["max"] for limits in elemental) < total["min"]:
+            reasons.append("三種抗性的個別上限合計低於總和下限")
 
     if not bounds_by_id and not item_bounds and not names and not corruption:
         reasons.append("原句未提供已驗證的詞綴或物品條件")
