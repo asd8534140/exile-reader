@@ -59,11 +59,12 @@ class CompositeMatcher:
         self.equipment = EquipmentScope(self.affixes.db, realm)
         self.equipment_labels = set(self.equipment.categories) | {label for label, _ in self.affixes.bases}
         names = self.affixes.db.execute(
-            "SELECT DISTINCT name FROM items WHERE realm=? AND kind='unique' "
-            "AND (instr(name, ',') > 0 OR instr(name, '，') > 0)", (realm,),
-        )
+            "SELECT DISTINCT name FROM items WHERE realm=? AND kind='unique' AND name IS NOT NULL", (realm,),
+        ).fetchall()
+        self.equipment_labels.update(affixes.clean(row[0]) for row in names)
         self.comma_names = [
             re.compile(r"(?<!\w)" + re.escape(row[0]) + r"(?!\w)", re.I) for row in names
+            if "," in row[0] or "，" in row[0]
         ]
 
     def trade_clause_text(self, phrase):

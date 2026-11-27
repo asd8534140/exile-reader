@@ -4,6 +4,7 @@ import math
 import re
 
 from match import BLOCK_SEPARATORS, affixes
+from trade_identity import ITEM_ENUMS
 
 COMPARATOR = affixes.COMPARE.pattern
 VALUE = r"[+-]?" + affixes.NUMERIC
@@ -77,12 +78,15 @@ ITEM_FILTERS = (
 )
 
 
+ITEM_OPTION_WORDING = frozenset(label for _, _, labels in ITEM_ENUMS for label in labels)
+
+
 def segment_equipment_bounds(phrase, matcher):
-    """Split a base-led list only when its entire remainder has one panel interpretation."""
+    """Split a list only when the equipment identity and known conditions are unique."""
     pieces = []
     for part in BLOCK_SEPARATORS.split(phrase):
         words = list(re.finditer(r"\S+", part))
-        if not 3 <= len(words) <= 24 or "\n" in part:
+        if not 2 <= len(words) <= 24 or "\n" in part:
             pieces.append(part)
             continue
 
@@ -101,7 +105,8 @@ def segment_equipment_bounds(phrase, matcher):
                 if not paths.get(right):
                     continue
                 label = affixes.clean(chunk(left, right)).removesuffix("。")
-                if ALL_WHITE_SOCKETS.fullmatch(label) or any(rule.fullmatch(label) for rule, *_ in ITEM_FILTERS):
+                if (label in ITEM_OPTION_WORDING or ALL_WHITE_SOCKETS.fullmatch(label)
+                        or any(rule.fullmatch(label) for rule, *_ in ITEM_FILTERS)):
                     candidates.extend((left, *path) for path in paths[right])
                     if len(candidates) > 1:
                         break
