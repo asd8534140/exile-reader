@@ -7,7 +7,6 @@
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;color:#fff3e7;font:600 10px system-ui,sans-serif}
-  .bg{position:absolute;inset:0;display:block}
   .ring{position:absolute;border:1.5px dashed rgba(232,157,96,.45);border-radius:50%;pointer-events:none;animation:spin 40s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   .spark{position:absolute;color:#ffd9b0;font-size:9px;line-height:1;pointer-events:none;opacity:.8;animation:tw 2.4s ease-in-out infinite}
@@ -32,7 +31,6 @@
 </style>
 </head>
 <body>
-<a class="bg" href="/close" aria-label="關閉選單"></a>
 <div class="ring" style="left:{{RING_L}}px;top:{{RING_T}}px;width:{{RING_W}}px;height:{{RING_H}}px"></div>
 {{SPARKS}}
 <nav aria-label="桌寵功能" style="--d:{{BTN}}px">

@@ -33,10 +33,8 @@ final class PetQuickMenu {
         view.setHorizontalScrollBarEnabled(false);
         view.setOnTouchListener((v,event)->{
             int action=event.getActionMasked();
-            if (action==android.view.MotionEvent.ACTION_OUTSIDE) {
-                if (attached) view.post(dismiss);
-                return true;
-            }
+            // touching outside the ring does NOT close it: only tapping the pet again (or choosing a button) does
+            if (action==android.view.MotionEvent.ACTION_OUTSIDE) return false;
             // touches on the pet itself (drag / tap) belong to the pet, even though this window covers it
             if (action==android.view.MotionEvent.ACTION_DOWN) {
                 forwarding=Math.abs(event.getX()-petX)<=petHalfW && Math.abs(event.getY()-petY)<=petHalfH && petTarget!=null;
@@ -139,8 +137,7 @@ final class PetQuickMenu {
             window=new WindowManager.LayoutParams(size,size,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
-                    |WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN|WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
-                    |WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,PixelFormat.TRANSLUCENT);
+                    |WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN|WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,PixelFormat.TRANSLUCENT);
             if (android.os.Build.VERSION.SDK_INT>=30) window.setFitInsetsTypes(0);
             window.gravity=Gravity.TOP|Gravity.LEFT;
             window.x=wx;

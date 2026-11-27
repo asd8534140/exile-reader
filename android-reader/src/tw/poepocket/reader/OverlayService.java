@@ -1223,12 +1223,11 @@ public final class OverlayService extends Service {
     private PetChatPill petChat;
 
     /**
-     * Tap the pet: the ring menu and the small chat pill pop in at once (~0.2 s). Tapping empty space closes only the ring;
-     * the pill stays until the pet is tapped again.
+     * Normally only the pet is shown. Tap her: the ring menu and the small chat pill pop in together (~0.2 s) and both stay
+     * when other places are tapped; tap the pet again to put them away.
      */
     private void onPetClick() {
-        if (petQuickMenu!=null) {closePetQuickMenu();closePetChat();return;}
-        if (petChat!=null) {closePetChat();return;}
+        if (petQuickMenu!=null || petChat!=null) {closePetQuickMenu();closePetChat();return;}
         if (petView.playingClip() || busy) return;
         if (petBubble!=null) petBubble.hide();
         openPetQuickMenu();
