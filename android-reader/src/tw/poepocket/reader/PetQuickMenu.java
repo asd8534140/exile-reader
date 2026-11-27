@@ -55,7 +55,7 @@ final class PetQuickMenu {
                 String uri=request.getUrl().toString();
                 if (uri.startsWith(ORIGIN)) {
                     String command=uri.substring(ORIGIN.length());
-                    if (command.matches("reader|price|buy|tv|income|reminders|settings|exit|close")) view.post(()->{
+                    if (command.matches("reader|price|buy|income|reminders|settings|exit|close")) view.post(()->{
                         if (attached) select.accept(command);
                     });
                 }
@@ -65,9 +65,9 @@ final class PetQuickMenu {
     }
 
     private static final String[][] ITEMS={
-        {"reader","📖","編年史"},{"price","💰","查價"},{"buy","🛒","買裝"},{"tv","📺","電視"},{"income","📈","收益"},{"reminders","🔔","提醒"},{"settings","⚙️","設定"}};
+        {"reader","📖","編年史"},{"price","💰","查價"},{"buy","🛒","買裝"},{"income","📈","收益"},{"reminders","🔔","提醒"},{"settings","⚙️","設定"}};
     /** Angles (deg, 0 = right, -90 = up) on an ellipse that hugs the pet; the gap at the bottom is for 離開 under its feet. */
-    private static final int[] ARC_ABOVE={-210,-170,-130,-90,-50,-10,30};
+    private static final int[] ARC_ABOVE={-200,-156,-112,-68,-24,20};
 
     private WindowManager.LayoutParams window;
     private int size,petX,petY,petHalfW,petHalfH;
@@ -110,7 +110,7 @@ final class PetQuickMenu {
                 .append("</i><b>").append(ITEMS[i][2]).append("</b></a>\n");
         }
         StringBuilder sparks=new StringBuilder();
-        int[][] spots={{-150,10},{-110,8},{-70,10},{-30,8},{-190,5},{10,5}};
+        int[][] spots={{-150,10},{-95,8},{-40,10},{-195,5},{10,5}};
         for (int i=0;i<spots.length;i++) {
             double ang=Math.toRadians(flip?-spots[i][0]:spots[i][0]);
             double rr=Math.max(rx,ry)+btn/2.0+dp(spots[i][1]);

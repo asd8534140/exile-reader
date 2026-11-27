@@ -1210,7 +1210,6 @@ public final class OverlayService extends Service {
     /** 關閉桌寵 = end the floating service, exactly like the notification's 關閉浮窗. */
     private void closeEverything() {
         closePetChat();
-        if (petTv!=null) petTv.close();
         if (macro!=null) macro.dismiss();
         TapMacro.removeAll();
         stopSelf();
@@ -1222,16 +1221,6 @@ public final class OverlayService extends Service {
     private PetQuickMenu petQuickMenu;
 
     private PetChatPill petChat;
-    private PetTv petTv;
-
-    /** 電視: a big floating web page above the pet's head (YouTube / bilibili / any address). */
-    private void togglePetTv() {
-        if (petTv!=null) {petTv.close();return;}
-        if (petView==null || !petShowing() || destroying) return;
-        closePetChat();
-        PetTv tv=new PetTv(root.getContext(),manager,()->petTv=null);
-        if (tv.show(petView,usableArea())) petTv=tv; else tv.close();
-    }
 
     /**
      * Normally only the pet is shown. Tap her: the ring menu and the small chat pill pop in together (~0.2 s) and both stay
@@ -1302,7 +1291,6 @@ public final class OverlayService extends Service {
                 reader.showAiStatus("請貼上物品文字，或選擇畫面擷取。");
                 break;
             case "buy": expand(true);reader.startFinder();break;
-            case "tv": togglePetTv();break;
             case "income": expand(true);reader.openIncome();break;
             case "reminders": openPetSettings("reminders");break;
             case "motions": openPetSettings("motions");break;
@@ -1451,7 +1439,6 @@ public final class OverlayService extends Service {
     @Override public void onDestroy() {
         destroying=true;
         closePetChat();
-        if (petTv!=null) petTv.close();
         cancelPetInteraction();
         releaseOverlayInput();
         if (companion!=null) companion.stop();
