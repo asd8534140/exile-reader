@@ -334,6 +334,11 @@ def preview(matcher, phrase):
     context = unique_build_context(db, names[0]["name"], realm) if len(names)==1 else None
     if any(option["field"]=="mutated" for option in item_options) and not (context or {}).get("foulborn"):
         reasons.append("指定的傳奇尚無已核對的穢生版本資料")
+    if any(option["field"] == "vestigial" for option in item_options):
+        if len(names) != 1:
+            reasons.append("殘存狀態需搭配一個已核對的正式傳奇名稱")
+        if any(option["field"] == "mutated" and option["option"] == "true" for option in item_options):
+            reasons.append("殘存與穢生同時指定的版本關係待確認")
     generation = [] if reasons else generation_evidence(
         matcher.affixes, realm, parsed["base"], bounds_by_id, query["filters"],
     )

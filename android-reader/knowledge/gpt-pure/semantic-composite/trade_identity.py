@@ -45,6 +45,7 @@ EATER_STATUS = {
     "非吞噬天地物品": "false", "not an eater of worlds item": "false",
 }
 FOULBORN = {"穢生": "true", "foulborn": "true", "非穢生": "false", "not foulborn": "false"}
+VESTIGIAL = {"殘存": "true", "vestigial": "true", "非殘存": "false", "not vestigial": "false"}
 ITEM_ENUMS = (
     ("misc_filters", "corrupted", CORRUPTION),
     ("misc_filters", "twice_corrupted", TWICE_CORRUPTED),
@@ -58,6 +59,7 @@ ITEM_ENUMS = (
     ("misc_filters", "searing_item", EXARCH_STATUS),
     ("misc_filters", "tangled_item", EATER_STATUS),
     ("misc_filters", "mutated", FOULBORN),
+    ("misc_filters", "vestigial", VESTIGIAL),
 )
 
 
