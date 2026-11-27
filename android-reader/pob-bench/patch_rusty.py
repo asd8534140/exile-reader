@@ -471,10 +471,10 @@ assert t1 in tt, "draw_string text anchor"
 tt = tt.replace(t1, t1 + "    let text_tr = crate::i18n::tr(text);\n    let text: &str = &text_tr;\n", 1)
 t2 = "    let text = str_from_stack!(state, 3);\n"
 assert t2 in tt, "get_string_width text anchor"
-tt = tt.replace(t2, t2 + "    let text_tr = crate::i18n::tr(text);\n    let text: &str = &text_tr;\n", 1)
+tt = tt.replace(t2, t2 + "    let text_tr = crate::i18n::tr_measure(text);\n    let text: &str = &text_tr;\n", 1)
 t3 = "    let font_type = font_type.parse::<PoBFontType>()?;\n\n    let (job, offset_map) ="
 assert t3 in tt, "cursor index anchor"
-tt = tt.replace(t3, "    let font_type = font_type.parse::<PoBFontType>()?;\n    let text = crate::i18n::tr(&text).into_owned();\n\n    let (job, offset_map) =", 1)
+tt = tt.replace(t3, "    let font_type = font_type.parse::<PoBFontType>()?;\n    let text = crate::i18n::tr_measure(&text).into_owned();\n\n    let (job, offset_map) =", 1)
 t4 = "    };\n\n    // NOTE: This is just an approximation and was chosen based on how it looks."
 assert t4 in tt, "font family anchor"
 tt = tt.replace(t4, """    };
@@ -817,7 +817,22 @@ pub mod i18n {
         Some(out)
     }
 
+    thread_local! {
+        static QUIET: std::cell::Cell<bool> = std::cell::Cell::new(false);
+    }
+
+    /// Same as `tr`, but for measuring/cursor APIs: the text is not recorded in the "missing translations" list (fragments measured while wrapping are not real lines).
+    pub fn tr_measure(s: &str) -> Cow<'_, str> {
+        QUIET.with(|q| q.set(true));
+        let r = tr(s);
+        QUIET.with(|q| q.set(false));
+        r
+    }
+
     fn note_missing(rest: &str) {
+        if QUIET.with(|q| q.get()) {
+            return;
+        }
         if rest.len() < 200 && rest.bytes().filter(|c| c.is_ascii_alphabetic()).count() >= 3 {
             let mut g = MISSING.lock().unwrap_or_else(|e| e.into_inner());
             let set = g.get_or_insert_with(HashSet::new);
@@ -835,40 +850,119 @@ pub mod i18n {
         n.strip_prefix("Foulborn ").and_then(|r| dict.get(r)).map(|z| format!("Foulborn {z}"))
     }
 
-    /// Splits trailing decorations PoB appends to a name: " (Disabled)", " (Active)", socket colours " R-G-B" ...
-    fn split_tail(seg: &str) -> (&str, &str) {
-        let mut end = seg.len();
-        for _ in 0..3 {
-            let cur = &seg[..end];
-            let cut = if cur.ends_with(')') {
-                cur.rfind(" (")
-            } else {
-                match cur.rfind(' ') {
-                    Some(i) if !cur[i + 1..].is_empty() && cur[i + 1..].chars().all(|c| "RGBWA-".contains(c)) => Some(i),
-                    _ => None,
-                }
-            };
-            match cut {
-                Some(i) if i > 0 => end = i,
-                _ => break,
+    /// Length of a PoB colour escape (^7 or ^xRRGGBB) starting at byte i, 0 if none.
+    fn color_len_at(s: &str, i: usize) -> usize {
+        let b = s.as_bytes();
+        if i + 1 < b.len() && b[i] == b'^' {
+            if b[i + 1].is_ascii_digit() {
+                return 2;
+            }
+            if b[i + 1] == b'x' && i + 8 <= b.len() && b[i + 2..i + 8].iter().all(|c| c.is_ascii_hexdigit()) {
+                return 8;
             }
         }
-        (&seg[..end], &seg[end..])
+        0
     }
 
-    /// "<name>, <name>, <name> R-B (Disabled)" style lines (item lists, socket groups, build summaries): translate every segment on its own.
+    /// Length of a colour escape that ends exactly at byte end, 0 if none.
+    fn color_len_before(s: &str, end: usize) -> usize {
+        if end >= 2 && color_len_at(s, end - 2) == 2 {
+            return 2;
+        }
+        if end >= 8 && color_len_at(s, end - 8) == 8 {
+            return 8;
+        }
+        0
+    }
+
+    fn strip_colors(t: &str) -> String {
+        let mut out = String::new();
+        let mut i = 0;
+        while i < t.len() {
+            let n = color_len_at(t, i);
+            if n > 0 {
+                i += n;
+            } else {
+                let ch = t[i..].chars().next().unwrap();
+                out.push(ch);
+                i += ch.len_utf8();
+            }
+        }
+        out
+    }
+
+    /// Splits "<head><name><tail>": head = colour escapes / "(replacing "; tail = colour escapes, closing ")", " (Disabled)" style groups, socket colours " R-G-B".
+    fn peel(seg: &str, close_paren: bool) -> (usize, usize) {
+        let mut i = 0;
+        loop {
+            let n = color_len_at(seg, i);
+            if n > 0 {
+                i += n;
+            } else if seg[i..].starts_with("(replacing ") {
+                i += "(replacing ".len();
+            } else {
+                break;
+            }
+        }
+        let mut j = seg.len();
+        let mut close = close_paren;
+        for _ in 0..8 {
+            if j <= i {
+                break;
+            }
+            let n = color_len_before(seg, j);
+            if n > 0 && j - n >= i {
+                j -= n;
+                continue;
+            }
+            let cur = &seg[i..j];
+            if cur.ends_with(')') {
+                if close {
+                    close = false;
+                    j -= 1;
+                    continue;
+                }
+                match cur.rfind(" (") {
+                    Some(p) if p > 0 => {
+                        j = i + p;
+                        continue;
+                    }
+                    _ => break,
+                }
+            }
+            match cur.rfind(' ') {
+                Some(k) => {
+                    let tok = strip_colors(&cur[k + 1..]);
+                    if !tok.is_empty() && tok.chars().all(|c| "RGBWA-".contains(c)) {
+                        j = i + k;
+                        continue;
+                    }
+                    break;
+                }
+                None => break,
+            }
+        }
+        (i, j)
+    }
+
+    /// "<name>, <name>, <name> R-B (Disabled)" style lines (item lists, socket groups, build summaries, "(replacing …)"): translate every segment on its own.
     fn compose(dict: &HashMap<String, String>, rest: &str) -> Option<String> {
         if rest.len() > 240 {
             return None;
         }
+        let wrapped = rest.starts_with("(replacing ");
+        let segs: Vec<&str> = rest.split(", ").collect();
+        let last = segs.len() - 1;
         let mut any = false;
         let mut out: Vec<String> = Vec::new();
-        for seg in rest.split(", ") {
-            let (name, tail) = split_tail(seg);
+        for (n, seg) in segs.iter().enumerate() {
+            let (i, j) = peel(seg, wrapped && n == last);
+            let (head, name, tail) = (&seg[..i], &seg[i..j], &seg[j..]);
             let tail = tail.replace(" (Disabled)", "（停用）").replace(" (Active)", "（主要）");
+            let head = head.replace("(replacing ", "(取代 ");
             if let Some(z) = name_zh(dict, name) {
                 any = true;
-                out.push(format!("{z}{tail}"));
+                out.push(format!("{head}{z}{tail}"));
             } else if let Some(z) = name_zh(dict, seg) {
                 any = true;
                 out.push(z);
