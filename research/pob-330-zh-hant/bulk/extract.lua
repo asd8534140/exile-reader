@@ -1,0 +1,47 @@
+-- Emit JSON lines from a trusted, pinned PoB data checkout.
+local root, stage = arg[1], arg[2]
+local function read(path)
+    return assert(loadfile(root .. "/" .. path))()
+end
+local function q(s)
+    return '"' .. tostring(s):gsub('[%z\1-\31\\"]', function(c)
+        if c == '\\' or c == '"' then return '\\' .. c end
+        return ('\\u%04x'):format(c:byte())
+    end) .. '"'
+end
+local function emit(...)
+    local row = {...}
+    for i, value in ipairs(row) do row[i] = q(value) end
+    print("[" .. table.concat(row, ",") .. "]")
+end
+
+if stage == "tree" then
+    local tree = read("src/TreeData/3_30/tree.lua")
+    for i, class in ipairs(tree.classes) do
+        emit("class", i - 1, class.name)
+        for _, asc in ipairs(class.ascendancies or {}) do
+            if asc.id and asc.name then emit("ascendancy", asc.id, asc.name) end
+        end
+    end
+    for _, asc in pairs(tree.alternate_ascendancies or {}) do
+        if asc.id and asc.name then emit("alternate_ascendancy", asc.id, asc.name) end
+    end
+    for id, node in pairs(tree.nodes) do
+        if node.name and tonumber(id) then
+            assert(not node.skill or tostring(node.skill) == tostring(id), tostring(id))
+            local kind = node.isKeystone and "keystone" or node.isMastery and "mastery"
+                or node.ascendancyName and "ascendancy_node" or "passive"
+            emit(kind, id, node.name)
+            for i, stat in ipairs(node.stats or {}) do
+                emit("passive_effect", id, i, stat)
+            end
+            for _, mastery in ipairs(node.masteryEffects or {}) do
+                for i, stat in ipairs(mastery.stats or {}) do
+                    emit("mastery_effect", id, mastery.effect, i, stat)
+                end
+            end
+        end
+    end
+else
+    error("Unsupported extraction stage " .. tostring(stage))
+end

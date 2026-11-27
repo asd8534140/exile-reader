@@ -1,0 +1,61 @@
+{
+  "countsByKind": {
+    "alternate_ascendancy": {
+      "mapped": 16,
+      "total": 16
+    },
+    "ascendancy": {
+      "mapped": 21,
+      "total": 21
+    },
+    "ascendancy_node": {
+      "mapped": 565,
+      "total": 565
+    },
+    "class": {
+      "mapped": 7,
+      "total": 7
+    },
+    "keystone": {
+      "mapped": 57,
+      "total": 57
+    },
+    "mastery": {
+      "mapped": 353,
+      "total": 353
+    },
+    "passive": {
+      "mapped": 2469,
+      "total": 2493
+    }
+  },
+  "evidenceBySource": {
+    "PoEDB Fatal_Flourish / PassiveSkillsHash 42469": 1,
+    "TW class naming": 7,
+    "ascendancy_by_id": 21,
+    "passives: exact display": 64,
+    "passives_by_id": 30,
+    "passives_by_id + GGG 3.30 graph ID": 3389
+  },
+  "exactKeys": 1924,
+  "inputsSha256": {
+    "dict/ascendancy_by_id.json": "f88e68f8ea7b96f98fed0c663ff27b6d5889158341d803af6646c3e6625ed557",
+    "dict/passives.json": "dc9074fac22b44d8464dc7ca3702a56a6a48ddafa6530130314b46f7a385ba2b",
+    "dict/passives_by_id.json": "91172a6fc177975bf63e57dfda5fe34bc20a3006ad53b9a1a1e0dddba0adf120",
+    "ggg/550fb34ae7fca9ec4d760a2ac845bb2ba1032ec3/data.json": "9686b969bbd744a77f13eeadc57bb71be5032b0ed22be1ee4dbf2025649ccab0",
+    "pob/src/TreeData/3_30/tree.lua": "29ab30175ed662fbfd71585fc4d353513a76efc793303a77f5a23ed0de232073"
+  },
+  "omittedExactCollisions": 3,
+  "outputsSha256": {
+    "tree.by-id.json": "019ffbde72b3155fe40c1cdbb42f7fe90da6a750618c5f54afbd22576e65ab91",
+    "tree.exact-conflicts.json": "4d5d12e0a19c42d5c25368466b4ceabf33187840cb2cc72b6f57936c5b2ce60d",
+    "tree.glyphs.txt": "59e216e493e69d64c525be1439ec272c554387218c41593ec2f604fc1dfda0a8",
+    "tree.json": "cd6fc59a416f6f514b145d09d56245739144c7332e581a9bb2e18fec17b76431"
+  },
+  "packVersion": 2,
+  "patterns": 0,
+  "pobCommit": "5606cc64fa9f15694e69001a52b90aa968d01a86",
+  "referenceDictionaryCommit": "40e0525b4f2ac52410c5d557a6f6fbca881b3aa6",
+  "runtimeJsonBytes": 89358,
+  "stage": "tree"
+}

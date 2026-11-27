@@ -1,0 +1,19 @@
+# PoB 3.30 繁中遊戲資料轉換
+
+PoE1、PoB Community v2.69.0。這個資料夾保存轉換程式、分階段驗證紀錄與 SHA-256。原始及轉出的第三方遊戲字典留在依法取得的本機資料夾。可發布範圍須逐來源確認後才可把產物加入 APK 或 Git。PobTools-zh 的 MIT 授權限其原創程式碼，隨附繁中資料另列。台服正式用語可核對流亡編年史或既有純淨腦的正式市場快照。
+
+- [PoB 來源 5606cc6](https://github.com/PathOfBuildingCommunity/PathOfBuilding/tree/5606cc64fa9f15694e69001a52b90aa968d01a86)
+- [GGG 3.30 預覽樹 550fb34](https://github.com/grindinggear/skilltree-export/blob/550fb34ae7fca9ec4d760a2ac845bb2ba1032ec3/data.json)
+- [PobTools-zh 參考字典 40e0525](https://github.com/Hsiung-Shao/PobTools-zh/tree/40e0525b4f2ac52410c5d557a6f6fbca881b3aa6/pob-zh-engine/dist/Data/poe1/zh-rTW)・[授權範圍](https://github.com/Hsiung-Shao/PobTools-zh/blob/40e0525b4f2ac52410c5d557a6f6fbca881b3aa6/LICENSE)
+- [守林人（Raider 舊識別碼）](https://poedb.tw/tw/Warden)・[致命繁榮（42469）](https://poedb.tw/tw/Fatal_Flourish)
+
+## 第 1 階段 v0.2
+
+使用受信任的鎖定 PoB 資料與本機 Lua 執行器。預設 `texlua`，也可用 `--lua lua` 指定相容的 Lua CLI。轉換全程離線。
+
+```sh
+python3 build.py tree --pob /path/to/PoB --dictionary /path/to/zh-rTW \
+  --official-tree /path/to/550fb34/data.json --output /path/to/local-output
+```
+
+`tree.by-id.json` 含完整圖譜的可具名節點、職業、主昇華及額外昇華的 ID 與英文。未配對列保留英文。GGG 3.30 預覽樹可複核 PoB 英文圖譜名稱與節點 ID 的關係。遇到同一英文競爭多個繁中譯名，`tree.json` 不啟用該精確鍵，以免跨節點誤譯。字元清單與衝突檔隨本機產物生成。天賦和專精的效果文字於第 4 階段以原始 ID 處理。
