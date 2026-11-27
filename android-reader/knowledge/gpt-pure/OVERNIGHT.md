@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- `semantic-composite/TRADE-CRAFTED-STATUS.md` 新增工藝目前狀態及與指定工藝詞綴的相容性規則，可和空位及抗性共查。6 筆新例及 32 筆回歸通過，資料沿用 handoff.15。
+
 - `semantic-composite/TRADE-DROP-TIER-EVIDENCE.md` 新增鋼鑄戒指與冥河腰帶的官方核心掉落階級旁證，保持交易條件不變。6 筆新例及 10 筆回歸通過，資料沿用 handoff.15。
 
 - `semantic-composite/TRADE-UNIDENTIFIED-TIER.md` 新增未鑑定掉落階級 2–5、魔法稀有度及組合防線，保留物等／個別詞綴階級的獨立口徑。10 筆新例及 24 筆回歸通過，資料沿用 handoff.15。

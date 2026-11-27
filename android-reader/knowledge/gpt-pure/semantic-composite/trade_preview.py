@@ -260,6 +260,12 @@ def preview(matcher, phrase):
         if names or bounds_by_id or any(o["section"] in ("weapon_filters", "armour_filters", "req_filters")
                                        for o in item_bounds):
             reasons.append("未鑑定裝備搭配傳奇名稱、詞綴或面板條件的市場行為待確認")
+        if any(o["field"] == "crafted" for o in item_options):
+            reasons.append("未鑑定與工藝狀態併用的市場行為待確認")
+    if any(o["field"] == "crafted" and o["option"] == "false" for o in item_options) and any(
+        stat_id.startswith("crafted.") for stat_id in bounds_by_id
+    ):
+        reasons.append("未工藝狀態與指定工藝詞綴互相衝突")
 
     total = bounds_by_id.get(REVIEWED["elemental_resistance_total"], {})
     elemental = [bounds_by_id.get(key, {}) for key in ELEMENTAL_STAT_IDS]
