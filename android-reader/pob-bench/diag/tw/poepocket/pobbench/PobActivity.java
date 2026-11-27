@@ -88,22 +88,44 @@ public class PobActivity extends NativeActivity {
         return b;
     }
 
-    /** A normal dialog window has its own focus and input method, so typing (incl. IME composing) works; the text is sent to PoB as characters. */
-    private void showInputDialog() {
+    private boolean dialogShowing;
+
+    /**
+     * A normal dialog window has its own focus and input method, so typing (incl. IME composing) works.
+     * replaceAll = true  : the dialog edits the focused PoB edit box (prefilled with its text; result replaces everything)
+     * replaceAll = false : manual "輸入" button; result is inserted at the caret.
+     */
+    private void showInputDialog(String initial, boolean multiline, final boolean replaceAll) {
+        if (dialogShowing) return;
+        dialogShowing = true;
         final EditText e = new EditText(this);
-        e.setMinLines(2);
-        e.setHint("在這裡打字，按「送出」會送進 PoB 目前選取的輸入框");
+        e.setMinLines(multiline ? 4 : 1);
+        if (!multiline) e.setSingleLine(false);
+        e.setText(initial == null ? "" : initial);
+        e.setSelection(e.getText().length());
+        e.setHint("在這裡打字或貼上");
         AlertDialog d = new AlertDialog.Builder(this)
-                .setTitle("輸入文字")
+                .setTitle(replaceAll ? "編輯輸入框" : "輸入文字")
                 .setView(e)
-                .setPositiveButton("送出", (dlg, w) -> {
-                    String t = e.getText().toString();
-                    if (!t.isEmpty()) write("paste-in.txt", t);
-                })
+                .setPositiveButton("確定", (dlg, w) -> sendText(e.getText().toString(), replaceAll))
                 .setNegativeButton("取消", null)
                 .create();
+        d.setOnDismissListener(dlg -> dialogShowing = false);
         d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
         d.show();
+    }
+
+    /** Short plain text goes in as characters; anything longer (e.g. a build code) goes through PoB's own Ctrl+V once. */
+    private void sendText(String t, boolean replaceAll) {
+        if (replaceAll) {
+            write("clip-in.txt", t);
+            write("input-set.txt", "1");
+        } else if (t.length() <= 20) {
+            write("paste-in.txt", t);
+        } else {
+            write("clip-in.txt", t);
+            write("paste-cmd.txt", "v");
+        }
     }
 
     private LinearLayout overlayView;
@@ -115,12 +137,12 @@ public class PobActivity extends NativeActivity {
         Button paste = small("貼上");
         col.addView(kb);
         col.addView(paste);
-        kb.setOnClickListener(v -> showInputDialog());
+        kb.setOnClickListener(v -> showInputDialog("", true, false));
         paste.setOnClickListener(v -> {
             String t = clipboardText();
             if (t == null || t.isEmpty()) { Toast.makeText(this, "剪貼簿是空的", Toast.LENGTH_SHORT).show(); return; }
             write("clip-in.txt", t);
-            write("paste-in.txt", t);
+            write("paste-cmd.txt", "v");
             Toast.makeText(this, "已貼上 " + t.length() + " 字", Toast.LENGTH_SHORT).show();
         });
         overlayView = col;
@@ -147,6 +169,16 @@ public class PobActivity extends NativeActivity {
     private void pollClipOut() {
         handler.postDelayed(new Runnable() {
             @Override public void run() {
+                File rq = f("input-req.txt");
+                if (rq.exists()) {
+                    String r = read(rq);
+                    rq.delete();
+                    if (r != null && !dialogShowing) {
+                        int nl = r.indexOf('\n');
+                        boolean ml = nl > 0 && r.charAt(0) == '1';
+                        showInputDialog(nl >= 0 ? r.substring(nl + 1) : "", ml, true);
+                    }
+                }
                 File o = f("clip-out.txt");
                 if (o.exists()) {
                     String t = read(o);
@@ -158,7 +190,7 @@ public class PobActivity extends NativeActivity {
                         } catch (Throwable e) { }
                     }
                 }
-                handler.postDelayed(this, 400);
+                handler.postDelayed(this, 250);
             }
         }, 400);
     }

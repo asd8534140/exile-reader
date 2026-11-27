@@ -101,9 +101,35 @@ r1 = '                profiling::scope!("RedrawRequested");'
 assert r1 in at2, "RedrawRequested anchor"
 at2 = at2.replace(r1, r1 + """
                 #[cfg(target_os = "android")]
-                for ch in crate::android_input::drain() {
-                    self.handle_event(StageEvent::CharacterInput { ch });
+                {
+                    for ch in crate::android_input::drain() {
+                        self.handle_event(StageEvent::CharacterInput { ch });
+                    }
+                    let mode = crate::android_input::take_paste_mode();
+                    if mode >= 2 {
+                        self.android_ctrl_key("a");
+                    }
+                    if mode == 3 {
+                        let key = winit::keyboard::Key::Named(winit::keyboard::NamedKey::Backspace);
+                        self.handle_event(StageEvent::KeyDown { key: key.clone() });
+                        self.handle_event(StageEvent::KeyUp { key });
+                    } else if mode >= 1 {
+                        self.android_ctrl_key("v");
+                    }
                 }""", 1)
+at2 += """
+#[cfg(target_os = "android")]
+impl App {
+    /// Sends Ctrl+<ch>; Ctrl+V makes PoB run its own Paste() once for the whole text instead of one Lua call per character.
+    fn android_ctrl_key(&mut self, ch: &str) {
+        self.handle_event(StageEvent::ModifiersChanged { state: winit::keyboard::ModifiersState::CONTROL });
+        let key = winit::keyboard::Key::Character(winit::keyboard::SmolStr::new(ch));
+        self.handle_event(StageEvent::KeyDown { key: key.clone() });
+        self.handle_event(StageEvent::KeyUp { key });
+        self.handle_event(StageEvent::ModifiersChanged { state: winit::keyboard::ModifiersState::empty() });
+    }
+}
+"""
 open(a, "w", encoding="utf-8").write(at2)
 # touch -> mouse: one finger = left button / drag, two fingers = pinch zoom (mouse wheel notches at the pinch centre)
 at = open(a, encoding="utf-8").read()
@@ -228,7 +254,20 @@ old = """        let args = Args::parse();
 new = """        let import_url: Option<String> = if cfg!(target_os = "android") { None } else { Args::parse().import_url };
         let args_table = lua.create_sequence_from(std::iter::once(import_url))?;"""
 assert old in pt, "pob.rs Args::parse block not found"
-open(pb, "w", encoding="utf-8").write(pt.replace(old, new, 1))
+pt = pt.replace(old, new, 1)
+# Lua global AndroidTextInput(text, multiline): PoB's (patched) EditControl:OnFocusGained calls it so Java can open a text dialog
+reg = "        api::register_globals(&lua)?;"
+assert reg in pt, "register_globals anchor"
+pt = pt.replace(reg, reg + """
+        #[cfg(target_os = "android")]
+        {
+            let f = lua.create_function(|_, (text, multiline): (Option<String>, Option<bool>)| {
+                crate::android_input::request_text_input(text.unwrap_or_default(), multiline.unwrap_or(false));
+                Ok(())
+            })?;
+            lua.globals().set("AndroidTextInput", f)?;
+        }""", 1)
+open(pb, "w", encoding="utf-8").write(pt)
 # clipboard: arboard has no Android backend -> a stub with the same surface (clipboard falls back to the in-app buffer)
 c = os.path.join(d, "src", "clipboard.rs")
 ct = open(c, encoding="utf-8").read()
@@ -268,17 +307,50 @@ pub mod android_input {
     pub static QUEUE: Mutex<VecDeque<char>> = Mutex::new(VecDeque::new());
     pub static WINDOW: Mutex<Option<Arc<winit::window::Window>>> = Mutex::new(None);
 
+    use std::sync::atomic::{AtomicU8, Ordering};
+    /// 0 none, 1 = Ctrl+V, 2 = Ctrl+A then Ctrl+V (replace all), 3 = Ctrl+A then Backspace (clear)
+    pub static PASTE_MODE: AtomicU8 = AtomicU8::new(0);
+    pub fn take_paste_mode() -> u8 {
+        PASTE_MODE.swap(0, Ordering::SeqCst)
+    }
+
+    /// Called by PoB's EditControl (patched OnFocusGained) so the Java side can open a text dialog.
+    pub fn request_text_input(text: String, multiline: bool) {
+        let tmp = "/data/data/tw.poepocket.pobbench/files/input-req.tmp";
+        if std::fs::write(tmp, format!("{}\n{}", if multiline { 1 } else { 0 }, text)).is_ok() {
+            let _ = std::fs::rename(tmp, "/data/data/tw.poepocket.pobbench/files/input-req.txt");
+        }
+    }
+
     pub fn drain() -> Vec<char> {
         let mut q = QUEUE.lock().unwrap_or_else(|e| e.into_inner());
         q.drain(..).collect()
     }
 
-    /// Polls <files>/paste-in.txt (written by the Java paste button) and queues its characters.
+    /// Polls the small command files written by PobActivity and turns them into PoB input.
     pub fn start_watcher(dir: std::path::PathBuf) {
         std::thread::spawn(move || {
             let path = dir.join("paste-in.txt");
+            let cmd = dir.join("paste-cmd.txt");
+            let set = dir.join("input-set.txt");
             loop {
                 std::thread::sleep(std::time::Duration::from_millis(80));
+                let mut mode = 0u8;
+                if cmd.exists() {
+                    let _ = std::fs::remove_file(&cmd);
+                    mode = 1;
+                }
+                if set.exists() {
+                    let _ = std::fs::remove_file(&set);
+                    let empty = std::fs::read_to_string(dir.join("clip-in.txt")).map(|t| t.is_empty()).unwrap_or(true);
+                    mode = if empty { 3 } else { 2 };
+                }
+                if mode != 0 {
+                    PASTE_MODE.store(mode, Ordering::SeqCst);
+                    if let Some(w) = WINDOW.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+                        w.request_redraw();
+                    }
+                }
                 if let Ok(text) = std::fs::read_to_string(&path) {
                     let _ = std::fs::remove_file(&path);
                     {

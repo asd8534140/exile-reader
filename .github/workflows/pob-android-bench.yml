@@ -51,6 +51,16 @@ jobs:
           cp manifest.xml help.txt changelog.txt LICENSE.md src/
           cp LICENSE.md src/LICENSE-PathOfBuilding.md
           test -f src/lua/xml.lua && test -f src/Launch.lua && test -f src/manifest.xml
+          # Android: when an edit box gets focus, ask the host (global AndroidTextInput, only defined in the Android build) to open a text dialog
+          python3 - <<'PYEOF'
+          p = "src/Classes/EditControl.lua"
+          s = open(p, encoding="utf-8").read()
+          a = "function EditClass:OnFocusGained()\n\tself.blinkStart = GetTime()\n"
+          assert a in s, "EditControl OnFocusGained not found"
+          s = s.replace(a, a + "\tif AndroidTextInput and self.IsShown and self:IsShown() then AndroidTextInput(self.buf or \"\", self.lineHeight ~= nil) end\n", 1)
+          open(p, "w", encoding="utf-8").write(s)
+          PYEOF
+          grep -n "AndroidTextInput" src/Classes/EditControl.lua
           # core = code/data/text (small, goes INSIDE the APK: the repo is private, so the phone cannot download release assets)
           zip -qr9 ../pob-core.zip src -x 'src/Data/TimelessJewelData/*.zip.part*' -x '*.png' -x '*.PNG' -x '*.jpg' -x '*.jpeg' -x '*.dds' -x '*.webp' -x '*.tga' -x '*.bmp'
           find src -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.dds' -o -iname '*.webp' -o -iname '*.tga' -o -iname '*.bmp' \) > ../img.lst
