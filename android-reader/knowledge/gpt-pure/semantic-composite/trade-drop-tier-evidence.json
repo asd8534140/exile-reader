@@ -1,0 +1,273 @@
+{
+  "catalog": "handoff.15",
+  "parent": "3ce3d21875c661f971cc36728f0e3090073a8531",
+  "related_regressions": 10,
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "鋼鑄戒指、未鑑定階級T3以上、稀有裝備、物等82以上",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "unidentified_tier": {
+                  "min": 3
+                },
+                "ilvl": {
+                  "min": 82
+                },
+                "identified": {
+                  "option": "false"
+                }
+              }
+            },
+            "type_filters": {
+              "filters": {
+                "rarity": {
+                  "option": "rare"
+                }
+              }
+            }
+          },
+          "type": "鋼鑄戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "drop_tier_evidence": {
+        "base_en": "Steel Ring",
+        "scope": "core_magic_and_rare_drops",
+        "minimum": 3,
+        "requested_tier_bounds": {
+          "min": 3
+        },
+        "overlapping_documented_tiers": [
+          3,
+          4,
+          5
+        ],
+        "reference": "https://www.pathofexile.com/forum/view-thread/4013680"
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "冥河腰帶、未鑑定階級T4、物等84以上",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "unidentified_tier": {
+                  "min": 4,
+                  "max": 4
+                },
+                "ilvl": {
+                  "min": 84
+                },
+                "identified": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "type": "冥河腰帶",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "drop_tier_evidence": {
+        "base_en": "Stygian Vise",
+        "scope": "core_magic_and_rare_drops",
+        "minimum": 5,
+        "requested_tier_bounds": {
+          "min": 4,
+          "max": 4
+        },
+        "overlapping_documented_tiers": [],
+        "reference": "https://www.pathofexile.com/forum/view-thread/4013680"
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Stygian Vise; unidentified item tier 5; magic item",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "unidentified_tier": {
+                  "min": 5,
+                  "max": 5
+                },
+                "identified": {
+                  "option": "false"
+                }
+              }
+            },
+            "type_filters": {
+              "filters": {
+                "rarity": {
+                  "option": "magic"
+                }
+              }
+            }
+          },
+          "type": "Stygian Vise",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "drop_tier_evidence": {
+        "base_en": "Stygian Vise",
+        "scope": "core_magic_and_rare_drops",
+        "minimum": 5,
+        "requested_tier_bounds": {
+          "min": 5,
+          "max": 5
+        },
+        "overlapping_documented_tiers": [
+          5
+        ],
+        "reference": "https://www.pathofexile.com/forum/view-thread/4013680"
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Steel Ring; unidentified item tier 2; rare item",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "unidentified_tier": {
+                  "min": 2,
+                  "max": 2
+                },
+                "identified": {
+                  "option": "false"
+                }
+              }
+            },
+            "type_filters": {
+              "filters": {
+                "rarity": {
+                  "option": "rare"
+                }
+              }
+            }
+          },
+          "type": "Steel Ring",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "drop_tier_evidence": {
+        "base_en": "Steel Ring",
+        "scope": "core_magic_and_rare_drops",
+        "minimum": 3,
+        "requested_tier_bounds": {
+          "min": 2,
+          "max": 2
+        },
+        "overlapping_documented_tiers": [],
+        "reference": "https://www.pathofexile.com/forum/view-thread/4013680"
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、未鑑定階級T3",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "unidentified_tier": {
+                  "min": 3,
+                  "max": 3
+                },
+                "identified": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "drop_tier_evidence": null,
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "鋼鑄戒指、未鑑定階級T3以上、已鑑定",
+      "trade_json": null,
+      "drop_tier_evidence": null,
+      "reasons": [
+        "已鑑定與未鑑定階級互相衝突"
+      ],
+      "live_query": false
+    }
+  ]
+}

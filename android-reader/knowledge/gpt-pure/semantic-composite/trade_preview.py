@@ -7,6 +7,7 @@ from pathlib import Path
 
 from match import CompositeMatcher
 from trade_attribute_sum import parse_attribute_sums
+from trade_drop_tier import drop_tier_evidence
 from trade_generation import generation_evidence
 from trade_foulborn_variants import parse_foulborn_aliases, resolve_foulborn_variants, variant_reasons
 from trade_identity import parse_trade_identity, supports_item_option, unique_build_context
@@ -298,6 +299,9 @@ def preview(matcher, phrase):
         "item_options": item_options,
         "sourced_stats": sourced_stats,
         "generation_evidence": generation,
+        "drop_tier_evidence": None if reasons else drop_tier_evidence(
+            db, realm, parsed["base"], query["filters"]
+        ),
         "reasons": list(dict.fromkeys(reasons)),
         "trade_json": None if reasons else {"query": query, "sort": {"price": "asc"}},
         "live_query": False,
