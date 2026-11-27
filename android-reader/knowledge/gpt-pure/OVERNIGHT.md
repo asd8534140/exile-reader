@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- 2026-11-27 第 20 時輪第 9 批。可唯一切分的空白列表加入明示來源詞綴，保留符號、比較與單位。8 個新例，4 個預覽、4 保留，33 個相關回歸。見 `semantic-composite/TRADE-SPACE-SOURCED-STATS.md`。沿用 `handoff.15`。
+
 - 2026-11-27 第 20 時輪第 8 批。雙服六種生命／魔力秒回、回復率、恢復率分開組合並驗證小數與單位。8 個新例，4 預覽、4 保留；22 個回歸。見 `semantic-composite/TRADE-RESOURCE-RECOVERY.md`。沿用 `handoff.15`。
 
 - 2026-11-27 第 20 時輪第 7 批。正式傳奇可閱讀已有技能、機制與屬性證據，保留版本及交易歧義。6 個新例，2 個預覽、4 保留，27 個相關回歸。見 `semantic-composite/TRADE-UNIQUE-USAGE-CONTEXT.md`。沿用 `handoff.15`。

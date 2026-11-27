@@ -1,0 +1,457 @@
+{
+  "catalog": "handoff.15",
+  "parent": "eed2e2a673bcc5d3629ddfc345a64254b1f029ee",
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "脊弓 物理DPS520以上 顯性詞綴：武器區域暴擊率至少22% 未腐化",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "weapon_filters": {
+              "filters": {
+                "pdps": {
+                  "min": 520
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "type": "脊弓",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_2375316951",
+                  "value": {
+                    "min": 22
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "item_options": [
+        {
+          "term": "未腐化",
+          "option": "false",
+          "section": "misc_filters",
+          "field": "corrupted"
+        }
+      ],
+      "item_bounds": [
+        {
+          "term": "物理DPS520以上",
+          "section": "weapon_filters",
+          "field": "pdps",
+          "bounds": {
+            "min": 520
+          }
+        }
+      ],
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 22,
+          "official_ids": [
+            "explicit.stat_2375316951"
+          ],
+          "official_template": "增加 #% 暴擊率",
+          "choices": [],
+          "term": "顯性詞綴：武器區域暴擊率至少22%",
+          "source": "explicit"
+        }
+      ],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow weapon crit chance at least 7.5% explicit affix local weapon critical strike chance at least 20% item level at least 75",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "weapon_filters": {
+              "filters": {
+                "crit": {
+                  "min": 7.5
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 75
+                }
+              }
+            }
+          },
+          "type": "Spine Bow",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_2375316951",
+                  "value": {
+                    "min": 20
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "item_options": [],
+      "item_bounds": [
+        {
+          "term": "weapon crit chance at least 7.5%",
+          "section": "weapon_filters",
+          "field": "crit",
+          "bounds": {
+            "min": 7.5
+          }
+        },
+        {
+          "term": "item level at least 75",
+          "section": "misc_filters",
+          "field": "ilvl",
+          "bounds": {
+            "min": 75
+          }
+        }
+      ],
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 20,
+          "official_ids": [
+            "explicit.stat_2375316951"
+          ],
+          "official_template": "#% increased Critical Strike Chance",
+          "choices": [],
+          "term": "explicit affix local weapon critical strike chance at least 20%",
+          "source": "explicit"
+        }
+      ],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "項鍊 顯性詞綴：全部火焰技能寶石等級至少+1 工藝詞綴：非引導魔耗減少至少5",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "accessory.amulet"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "crafted.stat_677564538",
+                  "value": {
+                    "max": -5
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "explicit.stat_599749213",
+                  "value": {
+                    "min": 1
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "item_options": [],
+      "item_bounds": [],
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "level",
+          "operator": "min",
+          "value": 1,
+          "official_ids": [
+            "explicit.stat_599749213"
+          ],
+          "official_template": "全部火焰技能寶石等級 +#",
+          "choices": [],
+          "term": "顯性詞綴：全部火焰技能寶石等級至少+1",
+          "source": "explicit"
+        },
+        {
+          "concept": "mana_cost_bench",
+          "term": "工藝詞綴：非引導魔耗減少至少5",
+          "source": "crafted",
+          "domain": "official_numeric",
+          "operator": "max",
+          "value": -5,
+          "unit": "flat",
+          "official_ids": [
+            "crafted.stat_677564538"
+          ],
+          "official_template": "非引導施放技能 +# 總魔力消耗",
+          "choices": [],
+          "bench_recipes": [
+            {
+              "tier": 1,
+              "min": -4,
+              "max": -4,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "non_channelling",
+                "evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+              }
+            },
+            {
+              "tier": 2,
+              "min": -5,
+              "max": -5,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "non_channelling",
+                "evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+              }
+            },
+            {
+              "tier": 3,
+              "min": -7,
+              "max": -6,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "non_channelling",
+                "evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+              }
+            }
+          ]
+        }
+      ],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Amulet explicit affix Regenerate 4.5 Life per second or more uncorrupted",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "accessory.amulet"
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_3325883026",
+                  "value": {
+                    "min": 4.5
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "item_options": [
+        {
+          "term": "uncorrupted",
+          "option": "false",
+          "section": "misc_filters",
+          "field": "corrupted"
+        }
+      ],
+      "item_bounds": [],
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "term": "explicit affix Regenerate 4.5 Life per second or more",
+          "operator": "min",
+          "unit": "flat",
+          "domain": "official_numeric",
+          "official_ids": [
+            "explicit.stat_3325883026"
+          ],
+          "choices": [],
+          "value": 4.5,
+          "official_template": "regenerate # life per second",
+          "source": "explicit"
+        }
+      ],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "項鍊 工藝詞綴：魔耗減少至少6 未腐化",
+      "trade_json": null,
+      "item_options": [],
+      "item_bounds": [],
+      "sourced_stats": [],
+      "reasons": [
+        "請確認特殊來源套用在哪一條詞綴",
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件",
+        "詞綴來源限制尚未驗證",
+        "請指定裝備基底或類別",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "項鍊 顯性詞綴：全部火焰技能寶石等級至少1% 未腐化",
+      "trade_json": null,
+      "item_options": [],
+      "item_bounds": [],
+      "sourced_stats": [],
+      "reasons": [
+        "請確認特殊來源套用在哪一條詞綴",
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件",
+        "詞綴來源限制尚未驗證",
+        "請指定裝備基底或類別",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow either explicit affix local weapon critical strike chance at least 20% or uncorrupted",
+      "trade_json": null,
+      "item_options": [],
+      "item_bounds": [],
+      "sourced_stats": [],
+      "reasons": [
+        "加權、排除或選項條件需要確認作用範圍",
+        "原句含有待確認條件",
+        "複合條件作用範圍待確認",
+        "請指定裝備基底或類別",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "脊弓 顯性詞綴：武器區域暴擊率至少20% 顯性詞綴：武器區域暴擊率至少18%以下",
+      "trade_json": null,
+      "item_options": [],
+      "item_bounds": [],
+      "sourced_stats": [],
+      "reasons": [
+        "請確認特殊來源套用在哪一條詞綴",
+        "有未辨識條件",
+        "原句含有待確認條件",
+        "詞綴來源限制尚未驗證",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    }
+  ]
+}

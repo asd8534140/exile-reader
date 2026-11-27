@@ -5,6 +5,7 @@ import re
 
 from match import BLOCK_SEPARATORS, affixes
 from trade_identity import ITEM_ENUMS
+from trade_stat_sources import SOURCE_PREFIX, parse_sourced_stats
 
 COMPARATOR = affixes.COMPARE.pattern
 VALUE = r"[+-]?" + affixes.NUMERIC
@@ -81,6 +82,16 @@ ITEM_FILTERS = (
 ITEM_OPTION_WORDING = frozenset(label for _, _, labels in ITEM_ENUMS for label in labels)
 
 
+def is_equipment_clause(label, matcher):
+    if (label in ITEM_OPTION_WORDING or ALL_WHITE_SOCKETS.fullmatch(label)
+            or any(rule.fullmatch(label) for rule, *_ in ITEM_FILTERS)):
+        return True
+    if SOURCE_PREFIX.fullmatch(label):
+        remainder, stats, reasons = parse_sourced_stats(label, matcher.affixes)
+        return not remainder and len(stats) == 1 and not stats[0]["choices"] and not reasons
+    return False
+
+
 def segment_equipment_bounds(phrase, matcher):
     """Split a list only when the equipment identity and known conditions are unique."""
     pieces = []
@@ -105,8 +116,7 @@ def segment_equipment_bounds(phrase, matcher):
                 if not paths.get(right):
                     continue
                 label = affixes.clean(chunk(left, right)).removesuffix("。")
-                if (label in ITEM_OPTION_WORDING or ALL_WHITE_SOCKETS.fullmatch(label)
-                        or any(rule.fullmatch(label) for rule, *_ in ITEM_FILTERS)):
+                if is_equipment_clause(label, matcher):
                     candidates.extend((left, *path) for path in paths[right])
                     if len(candidates) > 1:
                         break
