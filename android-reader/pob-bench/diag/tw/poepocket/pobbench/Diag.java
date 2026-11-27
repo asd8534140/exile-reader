@@ -48,6 +48,18 @@ public class Diag extends Activity {
         Button dli = btn("圖片包");
         bar.addView(start); bar.addView(dli); bar.addView(refresh); bar.addView(copy);
         root.addView(bar);
+        LinearLayout sc = new LinearLayout(this);
+        sc.setOrientation(LinearLayout.HORIZONTAL);
+        TextView lab = new TextView(this); lab.setText("PoB 畫面縮放（預設 1.4，數字越小畫面越多）："); sc.addView(lab);
+        for (final String v : new String[]{"1.0", "1.2", "1.4", "1.8", "2.2"}) {
+            Button b2 = btn(v);
+            b2.setOnClickListener(w -> {
+                try (java.io.FileWriter fw = new java.io.FileWriter(new File(getFilesDir(), "ui-scale.txt"))) { fw.write(v); } catch (Throwable t) { }
+                Toast.makeText(this, "縮放 " + v + "（下次啟動 PoB 生效）", Toast.LENGTH_SHORT).show();
+            });
+            sc.addView(b2);
+        }
+        root.addView(sc);
         status = new TextView(this);
         status.setTextSize(13);
         root.addView(status);

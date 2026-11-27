@@ -50,25 +50,121 @@ fn key_text(event: &winit::event::KeyEvent) -> Option<winit::keyboard::SmolStr> 
 }
 """
 open(a, "w", encoding="utf-8").write(at)
-# touch -> mouse (single finger): without this the Android build receives no input at all
+# touch -> mouse: one finger = left button / drag, two fingers = pinch zoom (mouse wheel notches at the pinch centre)
 at = open(a, encoding="utf-8").read()
 anchor = "            WindowEvent::CursorEntered { .. } => {"
 assert anchor in at, "CursorEntered anchor not found"
-touch = """            #[cfg(target_os = "android")]
+touch_arm = """            #[cfg(target_os = "android")]
             WindowEvent::Touch(touch) => {
-                use winit::event::{MouseButton, TouchPhase};
-                let pos = PhysicalPoint::new(touch.location.x as f32, touch.location.y as f32);
-                self.handle_event(StageEvent::MouseMoved { pos });
-                match touch.phase {
-                    TouchPhase::Started => self.handle_event(StageEvent::MouseDown { button: MouseButton::Left }),
-                    TouchPhase::Ended | TouchPhase::Cancelled => self.handle_event(StageEvent::MouseUp { button: MouseButton::Left }),
-                    TouchPhase::Moved => {}
+                for e in touch_input::handle(&touch) {
+                    self.handle_event(e);
                 }
                 self.request_redraw();
             }
 """
-at = at.replace(anchor, touch + anchor, 1)
+at = at.replace(anchor, touch_arm + anchor, 1)
+at += r"""
+#[cfg(target_os = "android")]
+mod touch_input {
+    use super::*;
+    use std::sync::Mutex;
+    use winit::event::{MouseButton, TouchPhase};
+
+    struct State {
+        fingers: Vec<(u64, f64, f64)>,
+        pinching: bool,
+        last_dist: f64,
+        accum: f64,
+    }
+    static STATE: Mutex<State> = Mutex::new(State { fingers: Vec::new(), pinching: false, last_dist: 0.0, accum: 0.0 });
+    const STEP_PX: f64 = 45.0; // one mouse-wheel notch per this many pixels of pinch
+
+    fn mv(x: f64, y: f64) -> StageEvent {
+        StageEvent::MouseMoved { pos: PhysicalPoint::new(x as f32, y as f32) }
+    }
+
+    pub fn handle(t: &winit::event::Touch) -> Vec<StageEvent> {
+        let mut st = STATE.lock().unwrap_or_else(|e| e.into_inner());
+        let (x, y) = (t.location.x, t.location.y);
+        let mut out = Vec::new();
+        match t.phase {
+            TouchPhase::Started => {
+                st.fingers.retain(|f| f.0 != t.id);
+                st.fingers.push((t.id, x, y));
+                if st.fingers.len() == 1 {
+                    st.pinching = false;
+                    out.push(mv(x, y));
+                    out.push(StageEvent::MouseDown { button: MouseButton::Left });
+                } else if st.fingers.len() == 2 {
+                    if !st.pinching {
+                        out.push(StageEvent::MouseUp { button: MouseButton::Left }); // cancel the one-finger press
+                    }
+                    st.pinching = true;
+                    let (a, b) = (st.fingers[0], st.fingers[1]);
+                    st.last_dist = ((a.1 - b.1).powi(2) + (a.2 - b.2).powi(2)).sqrt();
+                    st.accum = 0.0;
+                }
+            }
+            TouchPhase::Moved => {
+                if let Some(f) = st.fingers.iter_mut().find(|f| f.0 == t.id) {
+                    f.1 = x;
+                    f.2 = y;
+                }
+                if st.pinching && st.fingers.len() >= 2 {
+                    let (a, b) = (st.fingers[0], st.fingers[1]);
+                    let d = ((a.1 - b.1).powi(2) + (a.2 - b.2).powi(2)).sqrt();
+                    st.accum += d - st.last_dist;
+                    st.last_dist = d;
+                    out.push(mv((a.1 + b.1) / 2.0, (a.2 + b.2) / 2.0));
+                    while st.accum >= STEP_PX {
+                        out.push(StageEvent::MouseWheel { delta: 1.0 });
+                        st.accum -= STEP_PX;
+                    }
+                    while st.accum <= -STEP_PX {
+                        out.push(StageEvent::MouseWheel { delta: -1.0 });
+                        st.accum += STEP_PX;
+                    }
+                } else if !st.pinching && st.fingers.len() == 1 {
+                    out.push(mv(x, y));
+                }
+            }
+            TouchPhase::Ended | TouchPhase::Cancelled => {
+                st.fingers.retain(|f| f.0 != t.id);
+                if st.fingers.is_empty() {
+                    if !st.pinching {
+                        out.push(mv(x, y));
+                        out.push(StageEvent::MouseUp { button: MouseButton::Left });
+                    }
+                    st.pinching = false;
+                }
+            }
+        }
+        out
+    }
+}
+"""
 open(a, "w", encoding="utf-8").write(at)
+# renderer: textures that failed to load must not panic the whole app (fall back to the dummy texture)
+rp = os.path.join(d, "src", "renderer.rs")
+rt = open(rp, encoding="utf-8").read()
+o1 = ".map(|id| &self.textures[id].view)"
+assert o1 in rt, "renderer view anchor"
+rt = rt.replace(o1, ".map(|id| &self.textures.get(id).unwrap_or(&self.textures[&DUMMY_TEXTURE_ID]).view)", 1)
+o2 = ".get(&self.textures[id].options)"
+assert o2 in rt, "renderer sampler anchor"
+rt = rt.replace(o2, ".get(&self.textures.get(id).unwrap_or(&self.textures[&DUMMY_TEXTURE_ID]).options)", 1)
+open(rp, "w", encoding="utf-8").write(rt)
+# UI scale: default 1.4 (system scale ~2.6 makes PoB's dense UI far too big on a phone); Diag page writes ui-scale.txt
+wp = os.path.join(d, "src", "window.rs")
+wt = open(wp, encoding="utf-8").read()
+o3 = "        self.scale_factor_override.unwrap_or(self.scale_factor)"
+assert o3 in wt, "window scale anchor"
+wt = wt.replace(o3, """        #[cfg(target_os = "android")]
+        if let Some(s) = crate::android_ui_scale() {
+            return ScaleFactor::new(s);
+        }
+""" + o3, 1)
+open(wp, "w", encoding="utf-8").write(wt)
 # pob.rs: Args::parse() exits the process (prints Usage) because Android has no argv -> no import URL there
 pb = os.path.join(d, "src", "pob.rs")
 pt = open(pb, encoding="utf-8").read()
@@ -95,6 +191,17 @@ open(c, "w", encoding="utf-8").write(ct)
 m = os.path.join(d, "src", "main.rs")
 t = open(m, encoding="utf-8").read()
 t += r'''
+
+#[cfg(target_os = "android")]
+pub fn android_ui_scale() -> Option<f32> {
+    static S: std::sync::OnceLock<Option<f32>> = std::sync::OnceLock::new();
+    *S.get_or_init(|| {
+        std::fs::read_to_string("/data/data/tw.poepocket.pobbench/files/ui-scale.txt")
+            .ok()
+            .and_then(|t| t.trim().parse::<f32>().ok())
+            .or(Some(1.4))
+    })
+}
 
 #[cfg(target_os = "android")]
 fn extract_zip(zp: &Path, dir: &Path) -> anyhow::Result<()> {
