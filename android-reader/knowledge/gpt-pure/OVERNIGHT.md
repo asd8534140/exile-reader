@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- `semantic-composite/TRADE-ATTRIBUTE-BASE-POOL.md` 為全能力顯性查詢補上已核對基底標籤的自然池旁證，包含物等、範圍與零權重。5 筆新例與 7 筆回歸通過，資料沿用 handoff.15。
+
 - `semantic-composite/TRADE-EXPLICIT-ATTRIBUTES.md` 新增明示顯性的全能力單條詞綴與三項總量的複合搜尋。7 筆新例與 16 筆回歸通過，另保存 8 筆自然生成來源證據，資料沿用 handoff.15。
 
 - `semantic-composite/TRADE-EACH-ATTRIBUTE.md` 支援力敏智各達門檻及個別條件交集；三項合計維持待確認。8 筆新例與 16 筆回歸通過，資料包沿用 handoff.15。
