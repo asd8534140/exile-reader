@@ -7,6 +7,10 @@ CORRUPTION = {
     "已腐化": "true", "已汙染": "true", "已污染": "true", "corrupted": "true",
     "未腐化": "false", "未汙染": "false", "未污染": "false", "uncorrupted": "false",
 }
+TWICE_CORRUPTED = {
+    "雙重腐化": "true", "雙重汙染": "true", "twice corrupted": "true", "double corrupted": "true",
+    "未雙重腐化": "false", "not twice corrupted": "false", "not double corrupted": "false",
+}
 FRACTURED_ITEM = {
     "破裂之物": "true", "fractured item": "true",
     "未破裂": "false", "non-fractured item": "false",
@@ -27,6 +31,7 @@ SYNTHESISED_STATUS = {
 FOULBORN = {"穢生": "true", "foulborn": "true", "非穢生": "false", "not foulborn": "false"}
 ITEM_ENUMS = (
     ("misc_filters", "corrupted", CORRUPTION),
+    ("misc_filters", "twice_corrupted", TWICE_CORRUPTED),
     ("misc_filters", "fractured_item", FRACTURED_ITEM),
     ("type_filters", "rarity", RARITY),
     ("misc_filters", "identified", IDENTIFICATION),
@@ -76,6 +81,10 @@ def parse_trade_identity(phrase, db, realm):
             reasons.append(f"「{field}」的物品狀態互相衝突")
     if names and any(flag["field"] == "rarity" for flag in flags):
         reasons.append("正式傳奇名稱與魔法或稀有裝備條件互相衝突")
+    if any(f["field"] == "twice_corrupted" and f["option"] == "true" for f in flags) and any(
+        f["field"] == "corrupted" and f["option"] == "false" for f in flags
+    ):
+        reasons.append("雙重腐化與未腐化互相衝突")
     if not names and not flags and not reasons:
         return phrase, names, flags, reasons
     return "、".join(remaining), names, flags, reasons

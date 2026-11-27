@@ -15,6 +15,8 @@ BASE_DEFENCE_PERCENTILE = "base_defence_percentile"
 ITEM_QUALITY = "quality"
 UNIDENTIFIED_TIER = "unidentified_tier"
 SOCKET_COUNT = "sockets"
+SOCKET_NUMERALS = {"一": 1, "二": 2, "兩": 2, "三": 3, "四": 4, "五": 5, "六": 6}
+SOCKET_LIMIT = rf"{LEADING_COMPARISON}(?P<value>{VALUE}|[一二兩三四五六])"
 WEAPON_FIELDS = {
     "pdps": "pdps|physical dps|物理dps|物理每秒傷害|每秒物理傷害",
     "edps": "edps|elemental dps|元素dps|元素每秒傷害|每秒元素傷害",
@@ -39,11 +41,11 @@ UNQUALIFIED_DEFENCE = re.compile(
 ITEM_FILTERS = (
     (re.compile(rf"(?:物品等級|物等|item level|ilvl)\s*{LIMIT}{ENDING}", re.I),
      "misc_filters", "ilvl", None),
-    (re.compile(rf"{LIMIT}\s*(?:連|连|l|[- ]?link(?:s|ed)?){ENDING}", re.I),
+    (re.compile(rf"{SOCKET_LIMIT}\s*(?:連|连|l|[- ]?link(?:s|ed)?){ENDING}", re.I),
      "socket_filters", "links", 6),
-    (re.compile(rf"{LIMIT}\s*(?:孔|洞|插槽|sockets?){ENDING}", re.I),
+    (re.compile(rf"{SOCKET_LIMIT}\s*(?:孔|洞|插槽|sockets?){ENDING}", re.I),
      "socket_filters", SOCKET_COUNT, 6),
-    (re.compile(rf"(?:總插槽(?:數量|數)?|插槽數量|total sockets|socket count)\s*{LIMIT}{ENDING}", re.I),
+    (re.compile(rf"(?:總插槽(?:數量|數)?|插槽數量|total sockets|socket count)\s*{SOCKET_LIMIT}{ENDING}", re.I),
      "socket_filters", SOCKET_COUNT, 6),
     (re.compile(rf"(?:基礎防禦(?:平均)?百分位|基礎百分比|(?:average )?base (?:defen[cs]e )?percentile)\s*{LIMIT}{PERCENT_ENDING}", re.I),
      "armour_filters", BASE_DEFENCE_PERCENTILE, 100),
@@ -94,7 +96,9 @@ def parse_item_bounds(phrase, db, realm):
                 break
             comparison = [affixes.OPERATORS[x] for x in (match["leading"],match["trailing"]) if x]
             try:
-                value = affixes.numeric(match["value"])
+                value = SOCKET_NUMERALS.get(match["value"])
+                if value is None:
+                    value = affixes.numeric(match["value"])
             except ValueError:
                 reasons.append(f"「{part.strip()}」的數值超出解析範圍")
                 break
