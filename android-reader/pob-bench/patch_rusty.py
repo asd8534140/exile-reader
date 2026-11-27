@@ -621,6 +621,8 @@ pub mod i18n {
     static DICT: OnceLock<HashMap<String, String>> = OnceLock::new();
     /// "patterns" entries keyed by the English template with every number replaced by '#': "+# to Strength" -> "+# 力量"
     static PATTERNS: OnceLock<HashMap<String, String>> = OnceLock::new();
+    /// true when some pattern keeps a literal number next to a '#', so partial-literal keys must be tried
+    static MIXED: AtomicBool = AtomicBool::new(false);
     static MISSING: Mutex<Option<HashSet<String>>> = Mutex::new(None);
     static MISSING_DIRTY: AtomicBool = AtomicBool::new(false);
 
@@ -650,7 +652,13 @@ pub mod i18n {
                     for e in arr {
                         if let (Some(en), Some(zh)) = (e.get("en").and_then(|x| x.as_str()), e.get("zh").and_then(|x| x.as_str())) {
                             if en.contains('#') {
+                                if en.bytes().any(|c| c.is_ascii_digit()) {
+                                    MIXED.store(true, Ordering::Relaxed);
+                                }
                                 pats.insert(en.to_string(), zh.to_string());
+                            } else {
+                                // no placeholder: a plain exact line with fixed numbers
+                                map.entry(en.to_string()).or_insert_with(|| zh.to_string());
                             }
                         }
                     }
@@ -711,7 +719,7 @@ pub mod i18n {
         }
         if let Some(pats) = PATTERNS.get() {
             if !pats.is_empty() {
-                if let Some(z) = pattern_tr(pats, rest) {
+                if let Some(z) = pattern_tr(pats, rest, MIXED.load(Ordering::Relaxed)) {
                     return Cow::Owned(format!("{prefix}{z}"));
                 }
             }
@@ -756,24 +764,30 @@ pub mod i18n {
         Some(format!("{zh}{tail}"))
     }
 
-    /// Replaces every number (12, 12.5, (10-20)) by '#', returning the template and the numbers in order.
-    fn templatize(s: &str) -> (String, Vec<String>) {
+    /// Splits text into literal pieces and number pieces (12, 1,364.9, 12.5, (10-20)); colour escapes (^7, ^xRRGGBB) are literals, never numbers.
+    fn tokenize(s: &str) -> Vec<(bool, String)> {
         let b = s.as_bytes();
-        let mut out = String::with_capacity(s.len());
-        let mut nums = Vec::new();
+        let mut out: Vec<(bool, String)> = Vec::new();
+        let mut lit = String::new();
         let mut i = 0;
         while i < b.len() {
+            let cl = color_len_at(s, i);
+            if cl > 0 {
+                lit.push_str(&s[i..i + cl]);
+                i += cl;
+                continue;
+            }
             let c = b[i];
             if c.is_ascii_digit() || (c == b'(' && i + 1 < b.len() && b[i + 1].is_ascii_digit()) {
                 let start = i;
-                let mut j = i;
                 let paren = c == b'(';
-                if paren {
-                    j += 1;
-                }
                 let num = |mut k: usize| -> usize {
                     while k < b.len() && b[k].is_ascii_digit() {
                         k += 1;
+                    }
+                    // thousands separators: 1,364.9
+                    while k + 3 < b.len() && b[k] == b',' && b[k + 1..k + 4].iter().all(|d| d.is_ascii_digit()) && (k + 4 >= b.len() || !b[k + 4].is_ascii_digit()) {
+                        k += 4;
                     }
                     if k + 1 < b.len() && b[k] == b'.' && b[k + 1].is_ascii_digit() {
                         k += 1;
@@ -783,6 +797,7 @@ pub mod i18n {
                     }
                     k
                 };
+                let mut j = if paren { i + 1 } else { i };
                 j = num(j);
                 if paren {
                     if j < b.len() && b[j] == b'-' && j + 1 < b.len() && b[j + 1].is_ascii_digit() {
@@ -791,8 +806,7 @@ pub mod i18n {
                     if j < b.len() && b[j] == b')' {
                         j += 1;
                     } else {
-                        // not a range: treat '(' as a literal and continue after it
-                        out.push('(');
+                        lit.push('(');
                         i += 1;
                         continue;
                     }
@@ -801,28 +815,48 @@ pub mod i18n {
                 let before_alpha = start > 0 && b[start - 1].is_ascii_alphabetic();
                 let after_alpha = j < b.len() && b[j].is_ascii_alphabetic();
                 if before_alpha || after_alpha {
-                    out.push_str(&s[start..j]);
+                    lit.push_str(&s[start..j]);
                 } else {
-                    out.push('#');
-                    nums.push(s[start..j].to_string());
+                    if !lit.is_empty() {
+                        out.push((false, std::mem::take(&mut lit)));
+                    }
+                    out.push((true, s[start..j].to_string()));
                 }
                 i = j;
             } else {
                 let ch = s[i..].chars().next().unwrap();
-                out.push(ch);
+                lit.push(ch);
                 i += ch.len_utf8();
             }
         }
-        (out, nums)
+        if !lit.is_empty() {
+            out.push((false, lit));
+        }
+        out
     }
 
-    /// "+25 to Strength" -> "+25 力量" using a pattern ("+# to Strength" -> "+# 力量"); '{n}' in the translation picks the n-th number.
-    fn pattern_tr(pats: &HashMap<String, String>, s: &str) -> Option<String> {
-        if s.len() > 200 || !s.bytes().any(|c| c.is_ascii_digit()) {
-            return None;
+    /// Builds the lookup key: numbers whose mask bit is set become '#', the others stay literal (fixed values such as "for 2 seconds").
+    fn key_for(toks: &[(bool, String)], mask: u32) -> (String, Vec<String>) {
+        let mut key = String::new();
+        let mut nums = Vec::new();
+        let mut n = 0;
+        for (is_num, t) in toks {
+            if *is_num {
+                if mask & (1 << n) != 0 {
+                    key.push('#');
+                    nums.push(t.clone());
+                } else {
+                    key.push_str(t);
+                }
+                n += 1;
+            } else {
+                key.push_str(t);
+            }
         }
-        let (tpl, nums) = templatize(s);
-        let zh = pats.get(&tpl)?;
+        (key, nums)
+    }
+
+    fn fill(zh: &str, nums: &[String]) -> String {
         let mut out = String::with_capacity(zh.len() + 8);
         let mut seq = 0usize;
         let cs: Vec<char> = zh.chars().collect();
@@ -849,7 +883,34 @@ pub mod i18n {
             }
             i += 1;
         }
-        Some(out)
+        out
+    }
+
+    /// "+25 to Strength" -> "+25 力量" using a pattern ("+# to Strength" -> "+# 力量"); '{n}' in the translation picks the n-th number.
+    /// Patterns may also keep some numbers literal ("for 2 seconds"): those are tried first (most specific) when the pack has any.
+    fn pattern_tr(pats: &HashMap<String, String>, s: &str, mixed: bool) -> Option<String> {
+        if s.len() > 200 || !s.bytes().any(|c| c.is_ascii_digit()) {
+            return None;
+        }
+        let toks = tokenize(s);
+        let n = toks.iter().filter(|t| t.0).count();
+        if n == 0 || n > 6 {
+            return None;
+        }
+        let all = (1u32 << n) - 1;
+        if mixed && n > 1 {
+            // most literals first (fewest '#'), never the all-'#' mask here
+            let mut masks: Vec<u32> = (1..all).collect();
+            masks.sort_by_key(|m| m.count_ones());
+            for m in masks {
+                let (k, nums) = key_for(&toks, m);
+                if let Some(zh) = pats.get(&k) {
+                    return Some(fill(zh, &nums));
+                }
+            }
+        }
+        let (k, nums) = key_for(&toks, all);
+        pats.get(&k).map(|zh| fill(zh, &nums))
     }
 
     thread_local! {
