@@ -41,30 +41,29 @@ jobs:
         run: |
           DATA_TAG=pobdata-5606cc64-v3
           echo "DATA_TAG=$DATA_TAG" >> "$GITHUB_ENV"
-          if gh release view "$DATA_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "data release $DATA_TAG already exists"
-          else
-            git init -q pob && cd pob
-            git remote add origin https://github.com/PathOfBuildingCommunity/PathOfBuilding
-            git sparse-checkout set src runtime
-            git fetch -q --depth 1 --filter=blob:none origin 5606cc64fa9f15694e69001a52b90aa968d01a86
-            git checkout -q FETCH_HEAD
-            # same layout as rusty's installer: src/* + runtime/lua -> src/lua + root files next to Launch.lua
-            cp -r runtime/lua src/lua
-            cp manifest.xml help.txt changelog.txt LICENSE.md src/
-            cp LICENSE.md src/LICENSE-PathOfBuilding.md
-            test -f src/lua/xml.lua && test -f src/Launch.lua && test -f src/manifest.xml
-            # core = code/data/text (small); images = every picture (large, optional download)
-            zip -qr9 ../pob-core.zip src -x 'src/Data/TimelessJewelData/*' -x '*.png' -x '*.PNG' -x '*.jpg' -x '*.jpeg' -x '*.dds' -x '*.webp' -x '*.tga' -x '*.bmp'
-            find src -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.dds' -o -iname '*.webp' -o -iname '*.tga' -o -iname '*.bmp' \) > ../img.lst
-            zip -q9 ../pob-images.zip -@ < ../img.lst
-            cd ..; ls -la pob-core.zip pob-images.zip; sha256sum pob-core.zip pob-images.zip
-            unzip -l pob-core.zip | grep -E "lua/xml.lua|src/Launch.lua|manifest.xml"
+          git init -q pob && cd pob
+          git remote add origin https://github.com/PathOfBuildingCommunity/PathOfBuilding
+          git sparse-checkout set src runtime
+          git fetch -q --depth 1 --filter=blob:none origin 5606cc64fa9f15694e69001a52b90aa968d01a86
+          git checkout -q FETCH_HEAD
+          # same layout as rusty's installer: src/* + runtime/lua -> src/lua + root files next to Launch.lua
+          cp -r runtime/lua src/lua
+          cp manifest.xml help.txt changelog.txt LICENSE.md src/
+          cp LICENSE.md src/LICENSE-PathOfBuilding.md
+          test -f src/lua/xml.lua && test -f src/Launch.lua && test -f src/manifest.xml
+          # core = code/data/text (small, goes INSIDE the APK: the repo is private, so the phone cannot download release assets)
+          zip -qr9 ../pob-core.zip src -x 'src/Data/TimelessJewelData/*' -x '*.png' -x '*.PNG' -x '*.jpg' -x '*.jpeg' -x '*.dds' -x '*.webp' -x '*.tga' -x '*.bmp'
+          find src -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.dds' -o -iname '*.webp' -o -iname '*.tga' -o -iname '*.bmp' \) > ../img.lst
+          zip -q9 ../pob-images.zip -@ < ../img.lst
+          cd ..; ls -la pob-core.zip pob-images.zip; sha256sum pob-core.zip
+          unzip -l pob-core.zip | grep -E "lua/xml.lua|src/Launch.lua|manifest.xml"
+          mkdir -p rusty/assets-bench && cp pob-core.zip rusty/assets-bench/pob-core.zip
+          # images are kept as a release asset only (download through a logged-in browser; the app cannot reach a private repo)
+          if ! gh release view "$DATA_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create "$DATA_TAG" pob-core.zip pob-images.zip --repo "$GITHUB_REPOSITORY" --prerelease \
               --title "PoB 資料包 v3（核心＋圖片；PoB 社群版 5606cc64，MIT；PobBench 專用）" \
-              --notes "pob-core.zip：Lua／資料／文字（小）。pob-images.zip：所有圖片（大，可稍後下載）。PobBench 診斷頁下載，只需一次。不含永恆珠寶資料。"
+              --notes "pob-core.zip：Lua／資料／文字（已內建進 APK）。pob-images.zip：所有圖片。不含永恆珠寶資料。"
           fi
-          mkdir -p rusty/assets-bench && : > rusty/assets-bench/.keep
       - name: Patch the checked-out copy for Android (benchmark only)
         run: python3 app/android-reader/pob-bench/patch_rusty.py rusty
       - name: Cross-compile for arm64 Android (fails the job when it fails)
@@ -107,8 +106,8 @@ jobs:
           mkdir -p ../diagout && javac -source 8 -target 8 -cp "$PLAT/android.jar" -d ../diagout ../app/android-reader/pob-bench/diag/tw/poepocket/pobbench/Diag.java
           "$BT/d8" --release --min-api 28 --lib "$PLAT/android.jar" --output ../tree $(find ../diagout -name '*.class')
           ls -la ../tree/classes.dex
-          cp "$SO" ../tree/lib/arm64-v8a/librusty_pob.so
-          (cd ../tree && zip -0 -r ../base.apk lib classes.dex)
+          cp "$SO" ../tree/lib/arm64-v8a/librusty_pob.so && cp assets-bench/pob-core.zip ../tree/assets/pob-core.zip
+          (cd ../tree && zip -0 -r ../base.apk lib assets classes.dex)
           mkdir -p ../out
           keytool -genkey -v -keystore ../bench.jks -alias bench -keyalg RSA -keysize 2048 -validity 3650 -storepass benchpass -keypass benchpass -dname "CN=pob-bench" 2>&1 | tail -1
           "$BT/zipalign" -f -P 16 -v 4 ../base.apk ../aligned.apk | tail -2
@@ -129,7 +128,7 @@ jobs:
             "$BT/apksigner" verify --verbose --print-certs ../out/PobBench.apk 2>&1 | grep -v '^WARNING' | head -12
             "$BT/zipalign" -c -P 16 -v 4 ../out/PobBench.apk 2>&1 | tail -3
             "$BT/aapt" dump badging ../out/PobBench.apk 2>&1 | grep -E "^package|sdkVersion|targetSdk|native-code" | head
-            unzip -l ../out/PobBench.apk | grep -E "lib/|classes.dex|AndroidManifest"
+            unzip -l ../out/PobBench.apk | grep -E "lib/|classes.dex|pob-core|AndroidManifest"
             sha256sum ../out/PobBench.apk
             echo '```'
           } | tee ../verify.txt | tee -a "$GITHUB_STEP_SUMMARY"

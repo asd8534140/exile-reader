@@ -98,14 +98,18 @@ fn extract_zip(zp: &Path, dir: &Path) -> anyhow::Result<()> {
 }
 
 #[cfg(target_os = "android")]
-fn unpack_pob(dir: &Path, _app: &winit::platform::android::activity::AndroidApp) -> anyhow::Result<()> {
+fn unpack_pob(dir: &Path, app: &winit::platform::android::activity::AndroidApp) -> anyhow::Result<()> {
     // PoB data is NOT inside the APK: the diagnostics page downloads pob-core.zip (small) and optionally
     // pob-images.zip (large) into <files>. Each zip is unpacked here once and then deleted.
     let core = dir.join("pob-core.zip");
     let ready = dir.join("src").join("lua").join("xml.lua").exists();
     if !ready {
         if !core.exists() {
-            anyhow::bail!("pob-core.zip missing: download the PoB core data from the diagnostics page");
+            // the core zip (~19 MB) ships inside the APK (assets/pob-core.zip)
+            let name = std::ffi::CString::new("pob-core.zip")?;
+            let mut asset = app.asset_manager().open(&name).ok_or_else(|| anyhow::anyhow!("asset pob-core.zip missing"))?;
+            let mut o = std::fs::File::create(&core)?;
+            std::io::copy(&mut asset, &mut o)?;
         }
         let _ = std::fs::remove_dir_all(dir.join("src"));
         extract_zip(&core, dir)?;

@@ -45,9 +45,8 @@ public class Diag extends Activity {
         Button start = btn("啟動 PoB");
         Button refresh = btn("重新整理");
         Button copy = btn("複製報告");
-        Button dl = btn("下載核心");
-        Button dli = btn("下載圖片");
-        bar.addView(start); bar.addView(dl); bar.addView(dli); bar.addView(refresh); bar.addView(copy);
+        Button dli = btn("圖片包");
+        bar.addView(start); bar.addView(dli); bar.addView(refresh); bar.addView(copy);
         root.addView(bar);
         status = new TextView(this);
         status.setTextSize(13);
@@ -60,10 +59,9 @@ public class Diag extends Activity {
         sv.addView(out);
         root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
         setContentView(root);
-        dl.setOnClickListener(v -> download("pob-core.zip"));
-        dli.setOnClickListener(v -> download("pob-images.zip"));
+        dli.setOnClickListener(v -> status.setText("圖片包（448 MB）因為專案是私人的，App 無法直接下載；先不影響測試。有 Wi-Fi 時再另外處理。"));
         start.setOnClickListener(v -> {
-            if (!dataReady()) { status.setText("請先按「下載核心」（約 25 MB，只需一次）"); return; }
+            if (!dataReady()) { status.setText("核心資料已內建，不需下載"); return; }
             try { startActivity(new Intent(this, android.app.NativeActivity.class)); }
             catch (Throwable t) { out.setText("startActivity failed: " + t); }
         });
@@ -78,10 +76,10 @@ public class Diag extends Activity {
     }
 
     private File dir(String n) { return new File(getFilesDir(), n); }
-    private boolean dataReady() { return dir("src/lua/xml.lua").exists() || dir("pob-core.zip").exists(); }
+    private boolean dataReady() { return true; }
     private void showStatus() {
         if (downloading) return;
-        status.setText((dataReady() ? "核心資料：已就緒" : "核心資料：尚未下載（按「下載核心」，小檔）") + (dir("pob-images.zip").exists() ? "；圖片包已下載待解壓" : ""));
+        status.setText((dir("src/lua/xml.lua").exists() ? "核心資料：已解壓" : "核心資料：內建於 APK，第一次啟動時解壓") + (dir("pob-images.zip").exists() ? "；圖片包已下載待解壓" : ""));
     }
 
     private void download(String name) {
