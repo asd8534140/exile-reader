@@ -10,7 +10,7 @@ from trade_attribute_sum import parse_attribute_sums
 from trade_drop_tier import drop_tier_evidence
 from trade_generation import generation_evidence, socket_generation_evidence
 from trade_foulborn_variants import parse_foulborn_aliases, resolve_foulborn_variants, variant_reasons
-from trade_identity import parse_trade_identity, supports_item_option, unique_build_context
+from trade_identity import parse_trade_identity, supports_item_option, unique_build_context, unique_usage_context
 from trade_influence import parse_influence_candidates
 from trade_item_bounds import ITEM_QUALITY, SOCKET_COUNT, UNIDENTIFIED_TIER, parse_item_bounds, segment_equipment_bounds
 from trade_stat_sources import LOCAL_ENERGY_SHIELD, LOCAL_WEAPON_CRIT, MANA_CRAFT_STATS, parse_sourced_stats
@@ -353,6 +353,10 @@ def preview(matcher, phrase):
         for stat_id, bounds in sorted(bounds_by_id.items())
     ]}]
     context = unique_build_context(db, names[0]["name"], realm) if len(names)==1 else None
+    candidate_names = {name["name"] for name in names}
+    usage_context = (
+        unique_usage_context(db, names[0]["name"], realm) if len(candidate_names) == 1 else None
+    )
     if any(option["field"]=="mutated" for option in item_options) and not (context or {}).get("foulborn"):
         reasons.append("指定的傳奇尚無已核對的穢生版本資料")
     if any(option["field"] == "vestigial" for option in item_options):
@@ -370,6 +374,7 @@ def preview(matcher, phrase):
         "item_bounds": item_bounds,
         "unique_candidates": names,
         "unique_build_context": context,
+        "unique_usage_context": usage_context,
         "foulborn_variants": foulborn_variants,
         "corruption": [{"term":opt["term"],"option":opt["option"]}
                        for opt in item_options if opt["field"]=="corrupted"],

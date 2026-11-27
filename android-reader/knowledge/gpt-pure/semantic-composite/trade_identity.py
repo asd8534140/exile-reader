@@ -125,3 +125,17 @@ def unique_build_context(db, name, realm):
     if row is None:
         return None
     return json.loads(row[0]) | {"scope": "character_modifier", "separate_from_item_filters": True}
+
+
+def unique_usage_context(db, name, realm):
+    if not db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='unique_usage_profile'"
+    ).fetchone():
+        return None
+    row = db.execute(
+        "SELECT data FROM unique_usage_profile WHERE json_extract(data, ?) = ?",
+        ("$." + realm, name),
+    ).fetchone()
+    if not row:
+        return None
+    return json.loads(row[0]) | {"scope": "versioned_item_reference", "separate_from_item_filters": True}
