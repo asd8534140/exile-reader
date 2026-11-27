@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- `semantic-composite/TRADE-OPEN-AFFIX-SLOTS.md` 將稀有武器、防具、飾品的空前綴與空後綴接上雙服 ID，保留工藝可行性與零空位的不確定性。8 筆新例及 61 筆回歸通過，資料沿用 handoff.15。
+
 - `semantic-composite/TRADE-ATTRIBUTE-TOTALS.md` 將力量、敏捷與智慧單項總量接上雙服官方 pseudo IDs，可和需求限制或面板複合；跨屬性合計及全能力需要另核對。8 筆新例與 9 筆需求回歸通過，資料沿用 handoff.15。
 
 - `semantic-composite/TRADE-REQUIREMENTS.md` 新增穿戴等級及三項屬性需求，與物等、品質面板、六連及其他詞綴併用。4 筆完整預覽、5 筆負例、9 筆回歸通過；資料沿用 handoff.15。下一輪可核對裝備提供的屬性總量。

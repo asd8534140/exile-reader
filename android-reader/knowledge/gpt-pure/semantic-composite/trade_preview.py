@@ -18,6 +18,8 @@ REVIEWED = {
     "strength": "pseudo.pseudo_total_strength",
     "dexterity": "pseudo.pseudo_total_dexterity",
     "intelligence": "pseudo.pseudo_total_intelligence",
+    "open_prefix": "pseudo.pseudo_number_of_empty_prefix_mods",
+    "open_suffix": "pseudo.pseudo_number_of_empty_suffix_mods",
     "fire_resistance": "pseudo.pseudo_total_fire_resistance",
     "cold_resistance": "pseudo.pseudo_total_cold_resistance",
     "lightning_resistance": "pseudo.pseudo_total_lightning_resistance",
@@ -69,6 +71,21 @@ def intersect(filters, bounds):
         pick = max if key == "min" else min
         filters[key] = pick(value, filters.get(key, value))
     return "min" not in filters or "max" not in filters or filters["min"] <= filters["max"]
+
+
+def equipment_category(db, realm, query):
+    category = query["filters"].get("type_filters", {}).get("filters", {}).get("category")
+    if category:
+        return category["option"].split(".", 1)[0]
+    base = query.get("type")
+    if base:
+        rows = db.execute(
+            "SELECT DISTINCT category FROM items WHERE realm=? AND kind='base' AND base=?",
+            (realm, base),
+        ).fetchall()
+        if len(rows) == 1:
+            return rows[0][0]
+    return None
 
 
 def preview(matcher, phrase):
@@ -125,6 +142,8 @@ def preview(matcher, phrase):
         else:
             reasons.append("該基底在目標服的正式型別或版本待確認")
 
+    has_open_slots = any(c["concept"] in ("open_prefix", "open_suffix") for c in parsed["conditions"])
+    item_category = equipment_category(db, realm, query) if item_bounds or has_open_slots else None
     for option in item_bounds:
         scope = {
             "weapon_filters": ({"weapon"}, "武器"),
@@ -135,16 +154,7 @@ def preview(matcher, phrase):
             scope = ({"weapon", "armour"}, "武器或防具")
         if scope:
             allowed_categories, label = scope
-            category = query["filters"].get("type_filters", {}).get("filters", {}).get("category", {})
-            base = query.get("type")
-            base_categories = {row[0] for row in db.execute(
-                "SELECT DISTINCT category FROM items WHERE realm=? AND kind='base' AND base=?",
-                (realm, base),
-            )} if base else set()
-            category_id = category.get("option", "")
-            if not (len(base_categories) == 1 and base_categories <= allowed_categories) and (
-                category_id.split(".", 1)[0] not in allowed_categories
-            ):
+            if item_category not in allowed_categories:
                 reasons.append(f"「{option['term']}」需要可核對的{label}基底或類別")
                 continue
         fields = query["filters"].setdefault(option["section"], {"filters": {}})["filters"]
@@ -173,6 +183,18 @@ def preview(matcher, phrase):
             reasons.append(f"「{term}」的 ID 未見於目標服官方快照")
             continue
         bounds = scalar_bounds(condition)
+        if condition["concept"] in ("open_prefix", "open_suffix"):
+            rare = any(o["field"] == "rarity" and o["option"] == "rare" for o in item_options)
+            if not rare or item_category not in {"weapon", "armour", "accessory"}:
+                reasons.append(f"「{term}」需明示稀有裝備與已核對的武器、防具或飾品範圍")
+                continue
+            if condition["operator"] == "present":
+                bounds = {"min": 1}
+            if not bounds or "min" not in bounds or any(
+                type(value) is not int or not 1 <= value <= 3 for value in bounds.values()
+            ):
+                reasons.append(f"「{term}」需確認 1–3 格的正整數空位條件，或零空位的市集行為")
+                continue
         if bounds is None:
             reasons.append(f"「{term}」的比較或數值尚無等價轉換")
             continue
