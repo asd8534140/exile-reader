@@ -78,17 +78,18 @@ t = open(m, encoding="utf-8").read()
 t += r'''
 
 #[cfg(target_os = "android")]
-fn unpack_pob(dir: &Path, app: &winit::platform::android::activity::AndroidApp) -> anyhow::Result<()> {
-    use std::io::Read;
-    if dir.join("src").join("Launch.lua").exists() {
+fn unpack_pob(dir: &Path, _app: &winit::platform::android::activity::AndroidApp) -> anyhow::Result<()> {
+    // The PoB tree (Lua + images, ~450 MB) is NOT inside the APK: the diagnostics page downloads it once into
+    // <files>/pob-data.zip. Unpack it here once (zip is deleted afterwards); APK updates keep the unpacked tree.
+    if dir.join("src").join("lua").join("xml.lua").exists() {
         return Ok(());
     }
-    // the full PoB tree (Lua + images) ships as an APK asset; unpack it once into the app's private storage
-    let name = std::ffi::CString::new("pob.zip")?;
-    let mut asset = app.asset_manager().open(&name).ok_or_else(|| anyhow::anyhow!("asset pob.zip missing"))?;
-    let mut bytes = Vec::new();
-    asset.read_to_end(&mut bytes)?;
-    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(bytes))?;
+    let zp = dir.join("pob-data.zip");
+    if !zp.exists() {
+        anyhow::bail!("pob-data.zip missing: download the PoB data once from the diagnostics page");
+    }
+    let _ = std::fs::remove_dir_all(dir.join("src"));
+    let mut zip = zip::ZipArchive::new(std::io::BufReader::new(std::fs::File::open(&zp)?))?;
     for i in 0..zip.len() {
         let mut f = zip.by_index(i)?;
         let Some(rel) = f.enclosed_name() else { continue };
@@ -99,11 +100,12 @@ fn unpack_pob(dir: &Path, app: &winit::platform::android::activity::AndroidApp) 
             if let Some(parent) = out.parent() {
                 std::fs::create_dir_all(parent)?;
             }
-            let mut buf = Vec::new();
-            f.read_to_end(&mut buf)?;
-            std::fs::write(&out, buf)?;
+            let mut o = std::fs::File::create(&out)?;
+            std::io::copy(&mut f, &mut o)?;
         }
     }
+    anyhow::ensure!(dir.join("src").join("lua").join("xml.lua").exists(), "data zip is missing src/lua/xml.lua");
+    let _ = std::fs::remove_file(&zp);
     Ok(())
 }
 

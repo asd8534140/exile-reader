@@ -35,17 +35,33 @@ jobs:
         with:
           ref: claude/exile-appraiser-android-59eiil
           path: app
-      - name: Full Path of Building tree (Lua + images, pinned commit, MIT) as an APK asset
+      - name: PoB data zip (Lua + images, pinned commit, MIT) - published ONCE as its own release, NOT inside the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git init -q pob && cd pob
-          git remote add origin https://github.com/PathOfBuildingCommunity/PathOfBuilding
-          git sparse-checkout set src runtime
-          git fetch -q --depth 1 --filter=blob:none origin 5606cc64fa9f15694e69001a52b90aa968d01a86
-          git checkout -q FETCH_HEAD
-          cp LICENSE.md LICENSE-PathOfBuilding.md
-          mkdir -p ../rusty/assets-bench
-          zip -qr9 ../rusty/assets-bench/pob.zip src runtime LICENSE-PathOfBuilding.md -x 'src/Data/TimelessJewelData/*'
-          ls -la ../rusty/assets-bench/pob.zip
+          DATA_TAG=pobdata-5606cc64-v2
+          echo "DATA_TAG=$DATA_TAG" >> "$GITHUB_ENV"
+          if gh release view "$DATA_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "data release $DATA_TAG already exists"
+          else
+            git init -q pob && cd pob
+            git remote add origin https://github.com/PathOfBuildingCommunity/PathOfBuilding
+            git sparse-checkout set src runtime
+            git fetch -q --depth 1 --filter=blob:none origin 5606cc64fa9f15694e69001a52b90aa968d01a86
+            git checkout -q FETCH_HEAD
+            # same layout as rusty's installer: src/* + runtime/lua -> src/lua + root files next to Launch.lua
+            cp -r runtime/lua src/lua
+            cp manifest.xml help.txt changelog.txt LICENSE.md src/
+            cp LICENSE.md src/LICENSE-PathOfBuilding.md
+            test -f src/lua/xml.lua && test -f src/Launch.lua && test -f src/manifest.xml
+            zip -qr9 ../pob-data.zip src -x 'src/Data/TimelessJewelData/*'
+            cd ..; ls -la pob-data.zip; sha256sum pob-data.zip
+            cp pob-data.zip pob.zip
+            gh release create "$DATA_TAG" pob.zip --repo "$GITHUB_REPOSITORY" --prerelease \
+              --title "PoB 資料包（PoB 社群版 5606cc64，MIT；PobBench 專用）" \
+              --notes "PobBench 首次啟動時由診斷頁下載一次（約 450 MB）。內容為 PathOfBuilding 社群版 commit 5606cc64 的 src／runtime/lua 與授權檔，不含永恆珠寶資料。"
+          fi
+          mkdir -p rusty/assets-bench && : > rusty/assets-bench/.keep
       - name: Patch the checked-out copy for Android (benchmark only)
         run: python3 app/android-reader/pob-bench/patch_rusty.py rusty
       - name: Cross-compile for arm64 Android (fails the job when it fails)
@@ -67,6 +83,7 @@ jobs:
           cat > ../AndroidManifest.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tw.poepocket.pobbench" android:versionCode="1" android:versionName="0.3.5-bench">
+            <uses-permission android:name="android.permission.INTERNET"/>
             <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
             <uses-feature android:name="android.hardware.vulkan.level" android:required="false"/>
             <application android:label="PoB Bench" android:hasCode="true" android:extractNativeLibs="false" android:allowBackup="false">
@@ -87,8 +104,8 @@ jobs:
           mkdir -p ../diagout && javac -source 8 -target 8 -cp "$PLAT/android.jar" -d ../diagout ../app/android-reader/pob-bench/diag/tw/poepocket/pobbench/Diag.java
           "$BT/d8" --release --min-api 28 --lib "$PLAT/android.jar" --output ../tree $(find ../diagout -name '*.class')
           ls -la ../tree/classes.dex
-          cp "$SO" ../tree/lib/arm64-v8a/librusty_pob.so && cp assets-bench/pob.zip ../tree/assets/pob.zip
-          (cd ../tree && zip -0 -r ../base.apk lib assets classes.dex)
+          cp "$SO" ../tree/lib/arm64-v8a/librusty_pob.so
+          (cd ../tree && zip -0 -r ../base.apk lib classes.dex)
           mkdir -p ../out
           keytool -genkey -v -keystore ../bench.jks -alias bench -keyalg RSA -keysize 2048 -validity 3650 -storepass benchpass -keypass benchpass -dname "CN=pob-bench" 2>&1 | tail -1
           "$BT/zipalign" -f -P 16 -v 4 ../base.apk ../aligned.apk | tail -2
@@ -109,7 +126,7 @@ jobs:
             "$BT/apksigner" verify --verbose --print-certs ../out/PobBench.apk 2>&1 | grep -v '^WARNING' | head -12
             "$BT/zipalign" -c -P 16 -v 4 ../out/PobBench.apk 2>&1 | tail -3
             "$BT/aapt" dump badging ../out/PobBench.apk 2>&1 | grep -E "^package|sdkVersion|targetSdk|native-code" | head
-            unzip -l ../out/PobBench.apk | grep -E "lib/|pob.zip|AndroidManifest"
+            unzip -l ../out/PobBench.apk | grep -E "lib/|classes.dex|AndroidManifest"
             sha256sum ../out/PobBench.apk
             echo '```'
           } | tee ../verify.txt | tee -a "$GITHUB_STEP_SUMMARY"

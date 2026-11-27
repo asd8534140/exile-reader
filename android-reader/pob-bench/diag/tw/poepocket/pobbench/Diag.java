@@ -18,6 +18,11 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.FileOutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStreamReader;
@@ -25,7 +30,10 @@ import java.util.List;
 
 /** Launcher: shows what happened last time PoB (separate process ":pob") started, so a phone-only user can copy the report. */
 public class Diag extends Activity {
+    private static final String DATA_URL = "https://github.com/asd8534140/exile-reader/releases/download/pobdata-5606cc64-v2/pob.zip";
     private TextView out;
+    private TextView status;
+    private volatile boolean downloading;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -37,8 +45,12 @@ public class Diag extends Activity {
         Button start = btn("啟動 PoB");
         Button refresh = btn("重新整理");
         Button copy = btn("複製報告");
-        bar.addView(start); bar.addView(refresh); bar.addView(copy);
+        Button dl = btn("下載資料");
+        bar.addView(start); bar.addView(dl); bar.addView(refresh); bar.addView(copy);
         root.addView(bar);
+        status = new TextView(this);
+        status.setTextSize(13);
+        root.addView(status);
         ScrollView sv = new ScrollView(this);
         out = new TextView(this);
         out.setTextSize(11);
@@ -47,17 +59,59 @@ public class Diag extends Activity {
         sv.addView(out);
         root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
         setContentView(root);
+        dl.setOnClickListener(v -> download());
         start.setOnClickListener(v -> {
+            if (!dataReady()) { status.setText("請先按「下載資料」（只需一次，之後更新 APK 不用再下載）"); return; }
             try { startActivity(new Intent(this, android.app.NativeActivity.class)); }
             catch (Throwable t) { out.setText("startActivity failed: " + t); }
         });
-        refresh.setOnClickListener(v -> out.setText(report()));
+        refresh.setOnClickListener(v -> { out.setText(report()); showStatus(); });
         copy.setOnClickListener(v -> {
             ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
             cm.setPrimaryClip(ClipData.newPlainText("pobbench", out.getText()));
             Toast.makeText(this, "已複製，貼給小克／GPT", Toast.LENGTH_SHORT).show();
         });
         out.setText(report());
+        showStatus();
+    }
+
+    private File dir(String n) { return new File(getFilesDir(), n); }
+    private boolean dataReady() { return dir("src/lua/xml.lua").exists() || dir("pob-data.zip").exists(); }
+    private void showStatus() {
+        if (downloading) return;
+        status.setText(dataReady() ? "PoB 資料：已就緒" : "PoB 資料：尚未下載（按「下載資料」，約 450 MB，只需一次）");
+    }
+
+    private void download() {
+        if (downloading) return;
+        if (dataReady()) { status.setText("PoB 資料已就緒，不需要再下載"); return; }
+        downloading = true;
+        new Thread(() -> {
+            File part = dir("pob-data.zip.part"), fin = dir("pob-data.zip");
+            try {
+                long have = part.exists() ? part.length() : 0;
+                HttpURLConnection c = (HttpURLConnection) new URL(DATA_URL).openConnection();
+                c.setConnectTimeout(20000); c.setReadTimeout(30000);
+                if (have > 0) c.setRequestProperty("Range", "bytes=" + have + "-");
+                int code = c.getResponseCode();
+                if (code != 200 && code != 206) throw new java.io.IOException("HTTP " + code);
+                if (code == 200) have = 0;
+                long total = have + c.getContentLengthLong();
+                long done = have, last = 0;
+                try (InputStream in = c.getInputStream(); OutputStream o = new FileOutputStream(part, have > 0)) {
+                    byte[] buf = new byte[1 << 16]; int n;
+                    while ((n = in.read(buf)) > 0) {
+                        o.write(buf, 0, n); done += n;
+                        long now = System.currentTimeMillis();
+                        if (now - last > 400) { last = now; final long d = done, t = total; runOnUiThread(() -> status.setText("下載中 " + d / 1048576 + " / " + t / 1048576 + " MB")); }
+                    }
+                }
+                if (!part.renameTo(fin)) throw new java.io.IOException("rename failed");
+                runOnUiThread(() -> status.setText("下載完成（" + fin.length() / 1048576 + " MB）。現在可按「啟動 PoB」，第一次會解壓。"));
+            } catch (Throwable t) {
+                runOnUiThread(() -> status.setText("下載失敗：" + t + "（再按一次會從中斷處續傳）"));
+            } finally { downloading = false; }
+        }).start();
     }
 
     private Button btn(String t) { Button x = new Button(this); x.setText(t); return x; }
