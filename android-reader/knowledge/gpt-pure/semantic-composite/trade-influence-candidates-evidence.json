@@ -1,0 +1,169 @@
+{
+  "catalog": "handoff.15",
+  "parent": "35604f9d9559aa24248c3949583568bd813b5533",
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "骸骨之戒、救贖者底材、有狩獵者勢力、生命至少60",
+      "influence_candidates": [
+        {
+          "term": "救贖者底材",
+          "wording": "有救贖者勢力",
+          "official_id": "pseudo.pseudo_has_redeemer_influence",
+          "domain": "item_influence",
+          "trade_encoding": "unverified",
+          "match": "legacy_alias_candidate"
+        },
+        {
+          "term": "有狩獵者勢力",
+          "wording": "有狩獵者勢力",
+          "official_id": "pseudo.pseudo_has_hunter_influence",
+          "domain": "item_influence",
+          "trade_encoding": "unverified",
+          "match": "official_wording"
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "勢力狀態有官方 ID 候選，交易篩選的存在條件仍待核對"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow, Has Shaper Influence, Has Elder Influence, physical dps at least 500",
+      "influence_candidates": [
+        {
+          "term": "Has Shaper Influence",
+          "wording": "Has Shaper Influence",
+          "official_id": "pseudo.pseudo_has_shaper_influence",
+          "domain": "item_influence",
+          "trade_encoding": "unverified",
+          "match": "official_wording"
+        },
+        {
+          "term": "Has Elder Influence",
+          "wording": "Has Elder Influence",
+          "official_id": "pseudo.pseudo_has_elder_influence",
+          "domain": "item_influence",
+          "trade_encoding": "unverified",
+          "match": "official_wording"
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "勢力狀態有官方 ID 候選，交易篩選的存在條件仍待核對"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "鞋子、有聖戰軍王勢力、跑速至少30%",
+      "influence_candidates": [
+        {
+          "term": "有聖戰軍王勢力",
+          "wording": "有聖戰軍王勢力",
+          "official_id": "pseudo.pseudo_has_crusader_influence",
+          "domain": "item_influence",
+          "trade_encoding": "unverified",
+          "match": "official_wording"
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "勢力狀態有官方 ID 候選，交易篩選的存在條件仍待核對"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "鞋子、有總督軍勢力、未腐化",
+      "influence_candidates": [
+        {
+          "term": "有總督軍勢力",
+          "wording": "有總督軍勢力",
+          "official_id": "pseudo.pseudo_has_warlord_influence",
+          "domain": "item_influence",
+          "trade_encoding": "unverified",
+          "match": "official_wording"
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "勢力狀態有官方 ID 候選，交易篩選的存在條件仍待核對"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow, not Has Shaper Influence, physical dps at least 500",
+      "influence_candidates": [],
+      "trade_json": null,
+      "reasons": [
+        "加權、排除或選項條件需要確認作用範圍",
+        "原句含有待確認條件",
+        "複合條件作用範圍待確認"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "鞋子、有吞噬天地勢力、跑速至少30%",
+      "influence_candidates": [],
+      "trade_json": null,
+      "reasons": [
+        "請確認特殊來源套用在哪一條詞綴",
+        "有未辨識條件",
+        "原句含有待確認條件",
+        "詞綴來源限制尚未驗證"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "頭盔、吞噬天地物品、最大品質能盾至少130",
+      "influence_candidates": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.helmet"
+                }
+              }
+            },
+            "armour_filters": {
+              "filters": {
+                "es": {
+                  "min": 130
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "tangled_item": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    }
+  ]
+}

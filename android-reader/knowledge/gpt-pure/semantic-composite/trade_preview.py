@@ -11,6 +11,7 @@ from trade_drop_tier import drop_tier_evidence
 from trade_generation import generation_evidence
 from trade_foulborn_variants import parse_foulborn_aliases, resolve_foulborn_variants, variant_reasons
 from trade_identity import parse_trade_identity, supports_item_option, unique_build_context
+from trade_influence import parse_influence_candidates
 from trade_item_bounds import ITEM_QUALITY, SOCKET_COUNT, UNIDENTIFIED_TIER, parse_item_bounds
 from trade_stat_sources import LOCAL_WEAPON_CRIT, MANA_CRAFT_STATS, parse_sourced_stats
 
@@ -143,6 +144,9 @@ def preview(matcher, phrase):
     remainder, foulborn_aliases = parse_foulborn_aliases(remainder, db, realm, names, item_options)
     remainder, sourced_stats, stat_source_reasons = parse_sourced_stats(remainder, matcher.affixes)
     reasons.extend(stat_source_reasons)
+    remainder, influences = parse_influence_candidates(remainder, db, realm)
+    if influences:
+        reasons.append("勢力狀態有官方 ID 候選，交易篩選的存在條件仍待核對")
     remainder, attribute_sums = parse_attribute_sums(remainder, db, realm)
     parsed = matcher.match(remainder)
     parsed["unresolved_groups"].extend(attribute_sums)
@@ -360,6 +364,7 @@ def preview(matcher, phrase):
                        for opt in item_options if opt["field"]=="corrupted"],
         "item_options": item_options,
         "sourced_stats": sourced_stats,
+        "influence_candidates": influences,
         "generation_evidence": generation,
         "drop_tier_evidence": None if reasons else drop_tier_evidence(
             db, realm, parsed["base"], query["filters"]
