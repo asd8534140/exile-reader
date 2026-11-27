@@ -1,0 +1,360 @@
+{
+  "catalog": "handoff.15",
+  "parent": "9f2ef45bfeb9267e63210b751640d07d75bc86f8",
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "項鍊、顯性詞綴：全部技能寶石等級至少+1、顯性詞綴：全部火焰技能寶石等級+1以上、生命66以上",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "accessory.amulet"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_4283407333",
+                  "value": {
+                    "min": 1
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "explicit.stat_599749213",
+                  "value": {
+                    "min": 1
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 66
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "level",
+          "operator": "min",
+          "value": 1,
+          "official_ids": [
+            "explicit.stat_4283407333"
+          ],
+          "official_template": "全部技能寶石等級 +#",
+          "choices": [],
+          "term": "顯性詞綴：全部技能寶石等級至少+1",
+          "source": "explicit"
+        },
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "level",
+          "operator": "min",
+          "value": 1,
+          "official_ids": [
+            "explicit.stat_599749213"
+          ],
+          "official_template": "全部火焰技能寶石等級 +#",
+          "choices": [],
+          "term": "顯性詞綴：全部火焰技能寶石等級+1以上",
+          "source": "explicit"
+        }
+      ],
+      "generation_evidence": [],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Amulet, explicit affix all spell skill gem levels at least +1, explicit affix all fire spell skill gem levels +1 or more",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "accessory.amulet"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_124131830",
+                  "value": {
+                    "min": 1
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "explicit.stat_591105508",
+                  "value": {
+                    "min": 1
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "level",
+          "operator": "min",
+          "value": 1,
+          "official_ids": [
+            "explicit.stat_124131830"
+          ],
+          "official_template": "+# to Level of all Spell Skill Gems",
+          "choices": [],
+          "term": "explicit affix all spell skill gem levels at least +1",
+          "source": "explicit"
+        },
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "level",
+          "operator": "min",
+          "value": 1,
+          "official_ids": [
+            "explicit.stat_591105508"
+          ],
+          "official_template": "+# to Level of all Fire Spell Skill Gems",
+          "choices": [],
+          "term": "explicit affix all fire spell skill gem levels +1 or more",
+          "source": "explicit"
+        }
+      ],
+      "generation_evidence": [],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、顯性詞綴：插槽中寶石等級至少+1、顯性詞綴：插槽中輔助寶石等級至少+2、六連",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.chest"
+                }
+              }
+            },
+            "socket_filters": {
+              "filters": {
+                "links": {
+                  "min": 6
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_2843100721",
+                  "value": {
+                    "min": 1
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "explicit.stat_4154259475",
+                  "value": {
+                    "min": 2
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "level",
+          "operator": "min",
+          "value": 1,
+          "official_ids": [
+            "explicit.stat_2843100721"
+          ],
+          "official_template": "此物品插槽中寶石等級 +#",
+          "choices": [],
+          "term": "顯性詞綴：插槽中寶石等級至少+1",
+          "source": "explicit"
+        },
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "level",
+          "operator": "min",
+          "value": 2,
+          "official_ids": [
+            "explicit.stat_4154259475"
+          ],
+          "official_template": "此物品插槽中輔助寶石等級 +#",
+          "choices": [],
+          "term": "顯性詞綴：插槽中輔助寶石等級至少+2",
+          "source": "explicit"
+        }
+      ],
+      "generation_evidence": [],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Vaal Regalia, explicit affix +1 to Level of Socketed Skill Gems or more",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "Vaal Regalia",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_524797741",
+                  "value": {
+                    "min": 1
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "term": "explicit affix +1 to Level of Socketed Skill Gems or more",
+          "operator": "min",
+          "unit": "level",
+          "domain": "official_numeric",
+          "official_ids": [
+            "explicit.stat_524797741"
+          ],
+          "choices": [],
+          "value": 1,
+          "official_template": "+# to level of socketed skill gems",
+          "source": "explicit"
+        }
+      ],
+      "generation_evidence": [
+        {
+          "trade_stat_id": "explicit.stat_524797741",
+          "natural_stat_id": "explicit.stat_524797741",
+          "base_en": "Vaal Regalia",
+          "reviewed_natural_candidates": 0,
+          "overlapping_candidates": [],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only"
+        }
+      ],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "項鍊、火焰寶石+2",
+      "trade_json": null,
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "項鍊、顯性詞綴：全部火焰技能寶石等級至少1%",
+      "trade_json": null,
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "「顯性詞綴：全部火焰技能寶石等級至少1%」的完整詞綴模板待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Amulet; explicit affix all spell skill gem levels at most +2",
+      "trade_json": null,
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "「explicit affix all spell skill gem levels at most +2」僅設上限時是否排除缺少該詞綴的物品待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、工藝詞綴：插槽中輔助寶石等級+2",
+      "trade_json": null,
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "「工藝詞綴：插槽中輔助寶石等級+2」的完整詞綴模板待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    }
+  ]
+}

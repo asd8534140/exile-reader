@@ -44,14 +44,28 @@ EXPLICIT_PERCENT_LOOKUP = {
     "最大全部抗性": "stat_569299859", "all maximum resistances": "stat_569299859",
 }
 EXPLICIT_PERCENT_SUFFIXES = frozenset(EXPLICIT_PERCENT_LOOKUP.values())
+GEM_LEVEL_LOOKUP = {
+    "全部技能寶石等級": "stat_4283407333", "all skill gem levels": "stat_4283407333",
+    "全部法術技能寶石等級": "stat_124131830", "all spell skill gem levels": "stat_124131830",
+    "全部火焰技能寶石等級": "stat_599749213", "all fire skill gem levels": "stat_599749213",
+    "全部火焰法術技能寶石等級": "stat_591105508", "all fire spell skill gem levels": "stat_591105508",
+    "插槽中寶石等級": "stat_2843100721", "socketed gem levels": "stat_2843100721",
+    "插槽中技能寶石等級": "stat_524797741", "socketed skill gem levels": "stat_524797741",
+    "插槽中輔助寶石等級": "stat_4154259475", "socketed support gem levels": "stat_4154259475",
+}
+GEM_LEVEL_SUFFIXES = frozenset(GEM_LEVEL_LOOKUP.values())
 REVIEWED_BY_SOURCE = {
     "fractured": REVIEWED_FRACTURED_CRAFTED,
     "crafted": REVIEWED_FRACTURED_CRAFTED,
-    "explicit": EXPLICIT_PERCENT_SUFFIXES | {"stat_1379411836", "stat_1050105434"},
+    "explicit": EXPLICIT_PERCENT_SUFFIXES | GEM_LEVEL_SUFFIXES | {"stat_1379411836", "stat_1050105434"},
 }
 EXPLICIT_PERCENT_ALIAS = re.compile(
     rf"(?P<label>{'|'.join(map(re.escape, EXPLICIT_PERCENT_LOOKUP))})\s*(?P<leading>至少|至多|最多|at least|at most)?"
     r"\s*\+?(?P<value>[1-9][0-9]{0,3})\s*%\s*(?P<trailing>以上|以下|or more|or less)?"
+)
+GEM_LEVEL_ALIAS = re.compile(
+    rf"(?P<label>{'|'.join(map(re.escape, GEM_LEVEL_LOOKUP))})\s*(?P<leading>至少|至多|最多|at least|at most)?"
+    r"\s*\+(?P<value>[1-9][0-9]{0,3})\s*(?P<trailing>以上|以下|or more|or less)?"
 )
 PARTIAL_LOCK = re.compile(
     r"(?:鎖(?P<count>[12一二兩])條?(?P<side>前綴|後綴)|"
@@ -178,22 +192,27 @@ def mana_craft_condition(wording, original, matcher):
     return candidates[0] if len(candidates) == 1 else None
 
 
-def explicit_percent_alias(wording, matcher):
+def explicit_scoped_alias(wording, matcher):
     found = EXPLICIT_PERCENT_ALIAS.fullmatch(wording)
     if not found:
-        return None
+        found = GEM_LEVEL_ALIAS.fullmatch(wording)
+        if not found:
+            return None
+        lookup, placeholder, unit = GEM_LEVEL_LOOKUP, "+#", "level"
+    else:
+        lookup, placeholder, unit = EXPLICIT_PERCENT_LOOKUP, "#%", "percent"
     ops = {"max" if mark == "至多" else affixes.OPERATORS[mark]
            for mark in (found["leading"], found["trailing"]) if mark}
     if len(ops) > 1:
         return None
-    stat_id = "explicit." + EXPLICIT_PERCENT_LOOKUP[found["label"]]
+    stat_id = "explicit." + lookup[found["label"]]
     official = matcher.db.execute(
         "SELECT text FROM stats WHERE realm=? AND id=?", (matcher.realm, stat_id)
     ).fetchone()
-    if not official or official[0].count("#%") != 1:
+    if not official or official[0].count(placeholder) != 1:
         return None
     return {
-        "concept": "official_wording", "domain": "official_numeric", "unit": "percent",
+        "concept": "official_wording", "domain": "official_numeric", "unit": unit,
         "operator": next(iter(ops), "exact"), "value": int(found["value"]),
         "official_ids": [stat_id], "official_template": official[0], "choices": [],
     }
@@ -219,7 +238,7 @@ def parse_sourced_stats(phrase, matcher):
         source = SOURCE_CODES[match["source"]]
         condition = matcher.numeric_official_condition(match["wording"])
         if not condition and source == "explicit":
-            condition = explicit_percent_alias(match["wording"], matcher)
+            condition = explicit_scoped_alias(match["wording"], matcher)
         if not condition or condition["domain"] != "official_numeric":
             reasons.append(f"「{part.strip()}」的完整詞綴模板待核對")
             continue
@@ -231,9 +250,12 @@ def parse_sourced_stats(phrase, matcher):
             if type(condition["value"]) is not int or condition["value"] <= 0:
                 reasons.append(f"「{part.strip()}」的顯性詞綴數值須為正整數")
                 continue
-            if ids[0].partition(".")[2] in EXPLICIT_PERCENT_SUFFIXES and condition["operator"] == "max":
+            if (ids[0].partition(".")[2] in EXPLICIT_PERCENT_SUFFIXES | GEM_LEVEL_SUFFIXES
+                    and condition["operator"] == "max"):
                 reasons.append(f"「{part.strip()}」僅設上限時是否排除缺少該詞綴的物品待核對")
                 continue
+            if ids[0].partition(".")[2] in GEM_LEVEL_SUFFIXES:
+                condition["unit"] = "level"
         sourced.append(condition | {
             "term": part.strip(), "source": source, "official_ids": ids,
         })

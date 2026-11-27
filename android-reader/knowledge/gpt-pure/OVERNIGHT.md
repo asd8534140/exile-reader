@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- 2026-11-27 第 20 時輪第 6 批。雙服七種顯性寶石等級加成拆分全域、插槽、技能和輔助範圍。8 個新例，4 預覽、4 保留；24 個回歸。見 `semantic-composite/TRADE-GEM-LEVEL-SCOPE.md`。沿用 `handoff.15`。
+
 - 2026-11-27 第 20 時輪第 5 批。六類最大抗性顯性詞綴可分開與普通抗性、物等組合。8 個新例，4 預覽、4 保留；15 個回歸。見 `semantic-composite/TRADE-MAX-RESISTANCE.md`。資料沿用 `handoff.15`。
 
 - 2026-11-27 第 20 時輪第 4 批。空白列表可組合正式傳奇、已核對物品狀態及面板，保留衝突及歧義。8 個新例，4 個預覽、4 保留，30 個相關回歸。見 `semantic-composite/TRADE-SPACE-STATUS.md`。資料沿用 `handoff.15`。
