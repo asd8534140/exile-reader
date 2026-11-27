@@ -1,0 +1,38 @@
+{
+  "parser_revision": "33623e4c8ed315424e731c0fba05ed863bc7e09f",
+  "platform": "Linux",
+  "architecture": "x86_64",
+  "python": "3.12.14",
+  "clock": "perf_counter",
+  "markets_called": false,
+  "android": false,
+  "per_realm": {
+    "tw": {
+      "cases": [
+        "冥河腰帶、未鑑定階級5、物等85以上、稀有裝備",
+        "紫晶戒指、已鑑定、右旋催化劑品質至少18%、稀有裝備、空前綴至少1",
+        "鋼鑄戒指、力敏智總和至少110、生命85以上"
+      ],
+      "samples": 60,
+      "matcher_init_ms": 175.565,
+      "first_preview_ms": 14.384,
+      "warm_median_ms": 10.091,
+      "warm_p95_ms": 14.425,
+      "warm_max_ms": 17.218
+    },
+    "en": {
+      "cases": [
+        "Amethyst Ring; synthesised item; dexterity at least 38; uncorrupted",
+        "Spine Bow; magic item; unidentified item tier 5; fractured item; item level at least 83",
+        "Onyx Amulet; uncrafted; unidentified; life at least 65"
+      ],
+      "samples": 60,
+      "matcher_init_ms": 134.222,
+      "first_preview_ms": 7.514,
+      "warm_median_ms": 7.099,
+      "warm_p95_ms": 10.147,
+      "warm_max_ms": 11.348
+    }
+  },
+  "catalog_sha256": "1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda"
+}
