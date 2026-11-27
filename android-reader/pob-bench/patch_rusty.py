@@ -367,6 +367,23 @@ tt = tt.replace(t4, """    };
 
     // NOTE: This is just an approximation and was chosen based on how it looks.""", 1)
 open(tp, "w", encoding="utf-8").write(tt)
+# TLS: libcurl on the phone has no CA bundle (SSL error 60 "unable to get local issuer certificate") -> point every easy handle at a bundled Mozilla CA file
+ep = os.path.join(d, "src", "pob", "modules", "luacurl", "easy.rs")
+et = open(ep, encoding="utf-8").read()
+assert et.count("Easy::new()") == 2, "expected two Easy::new() calls in luacurl/easy.rs"
+et = et.replace("Easy::new()", "make_easy()")
+et = et.replace("/// Helper for constructing a `mlua::Error::BadArgument`", """/// New curl handle; on Android it uses the CA bundle shipped in the APK (assets/lang/cacert.pem -> <files>/lang/cacert.pem).
+fn make_easy() -> Easy {
+    let mut e = Easy::new();
+    #[cfg(target_os = "android")]
+    {
+        let _ = e.cainfo("/data/data/tw.poepocket.pobbench/files/lang/cacert.pem");
+    }
+    e
+}
+
+/// Helper for constructing a `mlua::Error::BadArgument`""", 1)
+open(ep, "w", encoding="utf-8").write(et)
 # renderer: textures that failed to load must not panic the whole app (fall back to the dummy texture)
 rp = os.path.join(d, "src", "renderer.rs")
 rt = open(rp, encoding="utf-8").read()
@@ -556,7 +573,7 @@ pub mod i18n {
 fn unpack_lang(dir: &Path, app: &winit::platform::android::activity::AndroidApp) {
     // small language assets (pack JSON, subset CJK font) are copied into <files>/lang on every start
     let _ = std::fs::create_dir_all(dir.join("lang"));
-    for name in ["ui.json", "calculations.json", "zh-font.otf", "zh-font.name"] {
+    for name in ["ui.json", "calculations.json", "zh-font.otf", "zh-font.name", "cacert.pem"] {
         let Ok(cname) = std::ffi::CString::new(format!("lang/{name}")) else { continue };
         if let Some(mut a) = app.asset_manager().open(&cname) {
             if let Ok(mut o) = std::fs::File::create(dir.join("lang").join(name)) {
