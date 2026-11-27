@@ -1,0 +1,215 @@
+{
+  "catalog": "handoff.15",
+  "parent": "5a060c8b7ed24a79e49852d40a6facfe65647675",
+  "field": "misc_filters.quality",
+  "related_regressions": {
+    "base_defence": 9,
+    "weapon_panel": 8
+  },
+  "cases": [
+    {
+      "phrase": "瓦爾法衣、實際品質至少26%、最大品質能盾至少590、基礎百分比80%以上",
+      "realm": "tw",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "quality": {
+                  "min": 26
+                }
+              }
+            },
+            "armour_filters": {
+              "filters": {
+                "es": {
+                  "min": 590
+                },
+                "base_defence_percentile": {
+                  "min": 80
+                }
+              }
+            }
+          },
+          "type": "瓦爾法衣",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "Spine Bow; item quality > 24%; pdps at least 415",
+      "realm": "en",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "quality": {
+                  "min": 25
+                }
+              }
+            },
+            "weapon_filters": {
+              "filters": {
+                "pdps": {
+                  "min": 415
+                }
+              }
+            }
+          },
+          "type": "Spine Bow",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "弓、品質等於30%、未腐化",
+      "realm": "tw",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "weapon.bow"
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "quality": {
+                  "min": 30,
+                  "max": 30
+                },
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "Astral Plate; quality 19% or less",
+      "realm": "en",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "quality": {
+                  "max": 19
+                }
+              }
+            }
+          },
+          "type": "Astral Plate",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "瓦爾法衣、品質至少24%、品質21%以下",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "「品質21%以下」的上下限互相衝突"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "Spine Bow; quality 23.5%",
+      "realm": "en",
+      "trade_json": null,
+      "reasons": [
+        "「quality 23.5%」超出已驗證的整數條件範圍",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "紫晶戒指、品質20%以上",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "「品質20%以上」需要可核對的武器或防具基底或類別"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "瓦爾法衣、品質等於0%",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "「品質等於0%」涉及零品質或未顯示品質，市集行為待確認",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "瓦爾法衣、目前能盾至少590、實際品質至少24%",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "「目前能盾至少590」需確認防具面板是否依最大品質計算",
+        "有未辨識條件",
+        "原句含有待確認條件"
+      ],
+      "live_query": false
+    }
+  ]
+}

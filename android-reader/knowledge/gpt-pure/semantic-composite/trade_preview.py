@@ -9,7 +9,7 @@ from match import CompositeMatcher
 from trade_generation import generation_evidence
 from trade_foulborn_variants import parse_foulborn_aliases, resolve_foulborn_variants, variant_reasons
 from trade_identity import parse_trade_identity, unique_build_context
-from trade_item_bounds import parse_item_bounds
+from trade_item_bounds import ITEM_QUALITY, parse_item_bounds
 from trade_stat_sources import parse_sourced_stats
 
 # Only these single-field semantics were reviewed for this preview.
@@ -124,7 +124,9 @@ def preview(matcher, phrase):
 
     for option in item_bounds:
         panel_category = {"weapon_filters": "weapon", "armour_filters": "armour"}.get(option["section"])
-        if panel_category:
+        allowed_categories = ({panel_category} if panel_category else
+                              {"weapon", "armour"} if option["field"] == ITEM_QUALITY else set())
+        if allowed_categories:
             category = query["filters"].get("type_filters", {}).get("filters", {}).get("category", {})
             base = query.get("type")
             base_categories = {row[0] for row in db.execute(
@@ -132,10 +134,10 @@ def preview(matcher, phrase):
                 (realm, base),
             )} if base else set()
             category_id = category.get("option", "")
-            if base_categories != {panel_category} and not (
-                category_id == panel_category or category_id.startswith(panel_category + ".")
+            if not (len(base_categories) == 1 and base_categories <= allowed_categories) and (
+                category_id.split(".", 1)[0] not in allowed_categories
             ):
-                label = {"weapon": "武器", "armour": "防具"}[panel_category]
+                label = {"weapon": "武器", "armour": "防具"}.get(panel_category, "武器或防具")
                 reasons.append(f"「{option['term']}」需要可核對的{label}基底或類別")
                 continue
         fields = query["filters"].setdefault(option["section"], {"filters": {}})["filters"]

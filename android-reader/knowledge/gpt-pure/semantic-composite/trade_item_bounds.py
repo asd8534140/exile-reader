@@ -11,6 +11,7 @@ LIMIT = rf"(?:(?P<leading>{COMPARATOR})\s*)?(?P<value>{VALUE})"
 ENDING = r"(?:\s*(?P<trailing>以上|以下|or more|or less))?"
 PERCENT_ENDING = rf"\s*%?{ENDING}"
 BASE_DEFENCE_PERCENTILE = "base_defence_percentile"
+ITEM_QUALITY = "quality"
 WEAPON_FIELDS = {
     "pdps": "pdps|physical dps|物理dps|物理每秒傷害|每秒物理傷害",
     "edps": "edps|elemental dps|元素dps|元素每秒傷害|每秒元素傷害",
@@ -33,6 +34,8 @@ ITEM_FILTERS = (
      "socket_filters", "links", 6),
     (re.compile(rf"(?:基礎防禦(?:平均)?百分位|基礎百分比|(?:average )?base (?:defen[cs]e )?percentile)\s*{LIMIT}{PERCENT_ENDING}", re.I),
      "armour_filters", BASE_DEFENCE_PERCENTILE, 100),
+    (re.compile(rf"(?:實際品質|目前品質|裝備品質|品質|(?:actual |current |item )?quality)\s*{LIMIT}{PERCENT_ENDING}", re.I),
+     "misc_filters", ITEM_QUALITY, 2**53 - 1),
 ) + tuple(
     (re.compile(rf"(?:{labels})\s*{LIMIT}{ENDING}", re.I), "weapon_filters", field, None)
     for field, labels in WEAPON_FIELDS.items()
@@ -76,6 +79,7 @@ def parse_item_bounds(phrase, db, realm):
                 reasons.append(f"「{part.strip()}」的數值超出解析範圍")
                 break
             operator = comparison[0] if comparison else "min"
+            minimum = 0 if field == ITEM_QUALITY else 1
             if len(set(comparison))>1:
                 reasons.append(f"「{part.strip()}」的比較方向衝突")
             elif field == BASE_DEFENCE_PERCENTILE:
@@ -98,9 +102,11 @@ def parse_item_bounds(phrase, db, realm):
             elif section == "armour_filters" and (operator in ("gt", "lt") or
                                                    type(value) is not int or value > 2**53 - 1):
                 reasons.append(f"「{part.strip()}」的防具面板數值或嚴格比較待確認")
-            elif type(value) is not int or value<1 or (maximum is not None and value>maximum):
+            elif field == ITEM_QUALITY and (value == 0 or (operator == "lt" and value == 1)):
+                reasons.append(f"「{part.strip()}」涉及零品質或未顯示品質，市集行為待確認")
+            elif type(value) is not int or value<minimum or (maximum is not None and value>maximum):
                 reasons.append(f"「{part.strip()}」超出已驗證的整數條件範圍")
-            elif (operator=="gt" and value==maximum) or (operator=="lt" and value==1):
+            elif (operator=="gt" and value==maximum) or (operator=="lt" and value==minimum):
                 reasons.append(f"「{part.strip()}」在此整數範圍內沒有解")
             else:
                 bounds = {

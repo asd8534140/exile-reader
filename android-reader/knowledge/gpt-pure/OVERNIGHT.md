@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- `semantic-composite/TRADE-ITEM-QUALITY.md` 新增武器及防具實際品質欄位，與最大品質面板、基礎防禦百分位或武器面板自由組合。9 筆新驗證及 17 筆回歸通過，資料沿用 handoff.15。零品質顯示行為及催化品質分型待查。
+
 - `semantic-composite/TRADE-BASE-DEFENCE.md` 新增雙服平均基礎防禦百分位，與最大品質面板、物等及防具範圍獨立組合；單項百分位保留待確認。4 筆完整預覽、5 筆負例、10 筆回歸通過，資料沿用 handoff.15。
 
 - `semantic-composite/TRADE-DEFENCE-PANEL.md` 新增明示最大品質的雙服護甲、閃避、能盾面板條件，可與防具範圍、物等、六連、腐化組合。10 組新驗證及 16 組回歸通過。資料沿用 handoff.15，本條所在提交為本輪解析器版本。下一輪接續基礎防禦百分位口徑。
