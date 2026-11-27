@@ -21,7 +21,9 @@ WEAPON_FIELDS = {
     "pdps": "pdps|physical dps|物理dps|物理每秒傷害|每秒物理傷害",
     "edps": "edps|elemental dps|元素dps|元素每秒傷害|每秒元素傷害",
     "aps": "aps|attacks per second|每秒攻擊次數|每秒攻擊速度",
+    "dps": "總dps|總每秒傷害|武器總每秒傷害|total dps|total weapon dps|total damage per second",
 }
+WEAPON_CRIT = "武器(?:面板)?暴擊機率|weapon critical (?:strike )?chance|weapon crit chance"
 MAX_QUALITY = r"(?:最大品質(?:計算)?(?:的)?|滿品質(?:計算)?(?:的)?|(?:maximum|max)[ -]quality\s+)"
 DEFENCE_FIELDS = {
     "ar": "護甲(?:值)?|armour",
@@ -54,6 +56,8 @@ ITEM_FILTERS = (
     (re.compile(rf"(?:未鑑定階級|裝備掉落階級|unidentified (?:item )?tier)\s*"
                 rf"{LEADING_COMPARISON}(?:t\s*)?(?P<value>{VALUE}){ENDING}", re.I),
      "misc_filters", UNIDENTIFIED_TIER, 5),
+    (re.compile(rf"(?:{WEAPON_CRIT})\s*{LIMIT}{PERCENT_ENDING}", re.I),
+     "weapon_filters", "crit", 100),
 ) + tuple(
     (re.compile(rf"(?:{labels})\s*{LIMIT}{ENDING}", re.I), "weapon_filters", field, None)
     for field, labels in WEAPON_FIELDS.items()
@@ -116,7 +120,7 @@ def parse_item_bounds(phrase, db, realm):
                                        "bounds": bounds, "basis": "average_base_defence_percentile"})
             elif section == "weapon_filters":
                 if (isinstance(value, float) and not math.isfinite(value)
-                        or not 0 < value <= 2**53 - 1 or operator in ("gt", "lt")):
+                        or not 0 < value <= (maximum or 2**53 - 1) or operator in ("gt", "lt")):
                     reasons.append(f"「{part.strip()}」的武器面板數值或嚴格比較待確認")
                 else:
                     bounds = {"min": {"min": value}, "max": {"max": value},

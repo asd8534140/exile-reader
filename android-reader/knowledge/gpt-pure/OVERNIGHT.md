@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- 2026-11-27 第 19 時輪第 1 批。雙服可組合武器面板暴擊率、總 DPS、物理／元素 DPS。8 個新例，2 可預覽、6 保留；19 個回歸。見 `semantic-composite/TRADE-WEAPON-CRIT-TOTAL.md`。沿用 `handoff.15`，未送出交易。
+
 - 2026-11-27 16:00 輪第 8 批。雙服本機預覽支援引導／非引導固定減魔耗工藝，有號條件與玩家說的減幅分別轉換，保留不明範圍候選。11 個新例，4 可預覽、7 保留，26 個相關回歸。見 `semantic-composite/TRADE-MANA-CRAFT.md`。資料仍為 `handoff.15`。
 
 - 2026-11-27 16:00 輪第 7 批。將武器內建輔助的基底標籤、階級與混合詞綴來源接入本機解析，並保留兩類官方 ID 候選。8 個新例驗證候選及拒絕交接，32 個相關回歸。詳見 `semantic-composite/TRADE-SUPPORT-POOL-SCOPE.md`。更新包沿用 `handoff.15`。
