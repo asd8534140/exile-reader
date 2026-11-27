@@ -1,0 +1,319 @@
+{
+  "catalog": "handoff.15",
+  "parent": "473077bb49608d9e884b636a26a392cb0717122c",
+  "related_regressions": 16,
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、顯性詞綴：+13 全能力以上、未腐化、力敏智各至少20",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_1379411836",
+                  "value": {
+                    "min": 13
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_dexterity",
+                  "value": {
+                    "min": 20
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_intelligence",
+                  "value": {
+                    "min": 20
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_strength",
+                  "value": {
+                    "min": 20
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "term": "顯性詞綴：+13 全能力以上",
+          "operator": "min",
+          "unit": null,
+          "domain": "official_numeric",
+          "official_ids": [
+            "explicit.stat_1379411836"
+          ],
+          "choices": [],
+          "value": 13,
+          "official_template": "+# 全能力",
+          "source": "explicit"
+        }
+      ],
+      "generation_evidence": [
+        {
+          "trade_stat_id": "explicit.stat_1379411836",
+          "natural_stat_id": "explicit.stat_1379411836",
+          "base_en": "Amethyst Ring",
+          "reviewed_natural_candidates": 0,
+          "overlapping_candidates": [],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only"
+        }
+      ],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Onyx Amulet; explicit affix: +21 to all attributes; required level 80 or less",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "req_filters": {
+              "filters": {
+                "lvl": {
+                  "max": 80
+                }
+              }
+            }
+          },
+          "type": "Onyx Amulet",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_1379411836",
+                  "value": {
+                    "min": 21,
+                    "max": 21
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "term": "explicit affix: +21 to all attributes",
+          "operator": "exact",
+          "unit": null,
+          "domain": "official_numeric",
+          "official_ids": [
+            "explicit.stat_1379411836"
+          ],
+          "choices": [],
+          "value": 21,
+          "official_template": "+# to all attributes",
+          "source": "explicit"
+        }
+      ],
+      "generation_evidence": [
+        {
+          "trade_stat_id": "explicit.stat_1379411836",
+          "natural_stat_id": "explicit.stat_1379411836",
+          "base_en": "Onyx Amulet",
+          "reviewed_natural_candidates": 0,
+          "overlapping_candidates": [],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only"
+        }
+      ],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、+13 全能力以上",
+      "trade_json": null,
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "正式用語有多種官方來源，請選擇",
+        "原句含有待確認條件",
+        "「+13 全能力以上」未驗證為可表達的交易條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、工藝詞綴：+13 全能力",
+      "trade_json": null,
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "「工藝詞綴：+13 全能力」缺少經核對的單一來源 ID",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、顯性詞綴：+12.5 全能力",
+      "trade_json": null,
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "「顯性詞綴：+12.5 全能力」的顯性全能力數值須為正整數",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、顯性詞綴：+21 力量",
+      "trade_json": null,
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "「顯性詞綴：+21 力量」缺少經核對的單一來源 ID",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Onyx Amulet; explicit affix: +24 to all attributes or more; explicit affix: +21 to all attributes",
+      "trade_json": null,
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "term": "explicit affix: +24 to all attributes or more",
+          "operator": "min",
+          "unit": null,
+          "domain": "official_numeric",
+          "official_ids": [
+            "explicit.stat_1379411836"
+          ],
+          "choices": [],
+          "value": 24,
+          "official_template": "+# to all attributes",
+          "source": "explicit"
+        },
+        {
+          "concept": "official_wording",
+          "term": "explicit affix: +21 to all attributes",
+          "operator": "exact",
+          "unit": null,
+          "domain": "official_numeric",
+          "official_ids": [
+            "explicit.stat_1379411836"
+          ],
+          "choices": [],
+          "value": 21,
+          "official_template": "+# to all attributes",
+          "source": "explicit"
+        }
+      ],
+      "generation_evidence": [],
+      "reasons": [
+        "「explicit affix: +21 to all attributes」的上下限互相衝突"
+      ],
+      "live_query": false
+    }
+  ],
+  "raw_generation_pool": [
+    {
+      "id": "AllAttributes1",
+      "item_level": 1,
+      "side": "Suffix",
+      "spawn_tags": "[\"amulet\",\"ring\",\"default\"]",
+      "spawn_weights": "[\"800\",\"400\",\"0\"]",
+      "ranges": "[\"+(1-4) to all Attributes\"]"
+    },
+    {
+      "id": "AllAttributes2",
+      "item_level": 11,
+      "side": "Suffix",
+      "spawn_tags": "[\"amulet\",\"ring\",\"default\"]",
+      "spawn_weights": "[\"800\",\"400\",\"0\"]",
+      "ranges": "[\"+(5-8) to all Attributes\"]"
+    },
+    {
+      "id": "AllAttributes3",
+      "item_level": 22,
+      "side": "Suffix",
+      "spawn_tags": "[\"amulet\",\"ring\",\"default\"]",
+      "spawn_weights": "[\"800\",\"400\",\"0\"]",
+      "ranges": "[\"+(9-12) to all Attributes\"]"
+    },
+    {
+      "id": "AllAttributes4",
+      "item_level": 33,
+      "side": "Suffix",
+      "spawn_tags": "[\"amulet\",\"ring\",\"default\"]",
+      "spawn_weights": "[\"800\",\"400\",\"0\"]",
+      "ranges": "[\"+(13-16) to all Attributes\"]"
+    },
+    {
+      "id": "AllAttributes5",
+      "item_level": 44,
+      "side": "Suffix",
+      "spawn_tags": "[\"amulet\",\"default\"]",
+      "spawn_weights": "[\"800\",\"0\"]",
+      "ranges": "[\"+(17-20) to all Attributes\"]"
+    },
+    {
+      "id": "AllAttributes6",
+      "item_level": 55,
+      "side": "Suffix",
+      "spawn_tags": "[\"amulet\",\"default\"]",
+      "spawn_weights": "[\"800\",\"0\"]",
+      "ranges": "[\"+(21-24) to all Attributes\"]"
+    },
+    {
+      "id": "AllAttributes7",
+      "item_level": 66,
+      "side": "Suffix",
+      "spawn_tags": "[\"amulet\",\"default\"]",
+      "spawn_weights": "[\"800\",\"0\"]",
+      "ranges": "[\"+(25-28) to all Attributes\"]"
+    },
+    {
+      "id": "AllAttributes8",
+      "item_level": 77,
+      "side": "Suffix",
+      "spawn_tags": "[\"amulet\",\"default\"]",
+      "spawn_weights": "[\"800\",\"0\"]",
+      "ranges": "[\"+(29-32) to all Attributes\"]"
+    }
+  ]
+}
