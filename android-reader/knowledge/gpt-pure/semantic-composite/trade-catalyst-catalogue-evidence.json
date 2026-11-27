@@ -1,0 +1,680 @@
+{
+  "catalog": "handoff.15",
+  "parent": "fd4526a6715f3de4f4475137c80d1e9c5bb5eaeb",
+  "related_regressions": 29,
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、洶湧的催化劑品質至少11%、混抗至少21%",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_elemental_quality",
+                  "value": {
+                    "min": 11
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_chaos_resistance",
+                  "value": {
+                    "min": 21
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Onyx Amulet; turbulent catalyst quality at least 11%; life at least 62",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "Onyx Amulet",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_elemental_quality",
+                  "value": {
+                    "min": 11
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 62
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、充能的催化劑品質至少12%、混抗至少21%",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_caster_quality",
+                  "value": {
+                    "min": 12
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_chaos_resistance",
+                  "value": {
+                    "min": 21
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Onyx Amulet; imbued catalyst quality at least 12%; life at least 62",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "Onyx Amulet",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_caster_quality",
+                  "value": {
+                    "min": 12
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 62
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、研磨的催化劑品質至少13%、混抗至少21%",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_attack_quality",
+                  "value": {
+                    "min": 13
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_chaos_resistance",
+                  "value": {
+                    "min": 21
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Onyx Amulet; abrasive catalyst quality at least 13%; life at least 62",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "Onyx Amulet",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_attack_quality",
+                  "value": {
+                    "min": 13
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 62
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、冶鍊的催化劑品質至少14%、混抗至少21%",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_defense_quality",
+                  "value": {
+                    "min": 14
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_chaos_resistance",
+                  "value": {
+                    "min": 21
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Onyx Amulet; tempering catalyst quality at least 14%; life at least 62",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "Onyx Amulet",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_defense_quality",
+                  "value": {
+                    "min": 14
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 62
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、富饒的催化劑品質至少15%、混抗至少21%",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_resource_quality",
+                  "value": {
+                    "min": 15
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_chaos_resistance",
+                  "value": {
+                    "min": 21
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Onyx Amulet; fertile catalyst quality at least 15%; life at least 62",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "Onyx Amulet",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_resource_quality",
+                  "value": {
+                    "min": 15
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 62
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、毒性催化劑品質至少16%、混抗至少21%",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_physical_chaos_quality",
+                  "value": {
+                    "min": 16
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_chaos_resistance",
+                  "value": {
+                    "min": 21
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Onyx Amulet; noxious catalyst quality at least 16%; life at least 62",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "Onyx Amulet",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_physical_chaos_quality",
+                  "value": {
+                    "min": 16
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 62
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、加速催化劑品質至少17%、混抗至少21%",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_speed_quality",
+                  "value": {
+                    "min": 17
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_chaos_resistance",
+                  "value": {
+                    "min": 21
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Onyx Amulet; accelerating catalyst quality at least 17%; life at least 62",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "Onyx Amulet",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_speed_quality",
+                  "value": {
+                    "min": 17
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 62
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、易變催化劑品質至少18%、混抗至少21%",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_critical_quality",
+                  "value": {
+                    "min": 18
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_chaos_resistance",
+                  "value": {
+                    "min": 21
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Onyx Amulet; unstable catalyst quality at least 18%; life at least 62",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "Onyx Amulet",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_critical_quality",
+                  "value": {
+                    "min": 18
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 62
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、毒性催化劑品質至少18%、加速催化劑品質至少12%",
+      "trade_json": null,
+      "reasons": [
+        "同一件飾品的兩種催化品質類型互相衝突"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、左旋催化劑品質至少16%",
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow; abrasive catalyst quality at least 10%",
+      "trade_json": null,
+      "reasons": [
+        "「abrasive catalyst quality」需要可核對的戒指、項鍊或腰帶範圍",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Onyx Amulet; fertile catalyst quality at least 25%",
+      "trade_json": null,
+      "reasons": [
+        "「fertile catalyst quality」需確認催化品質在 1–20% 的正整數範圍及正下限",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、易變催化劑品質至少10%、易變催化劑品質8%以下",
+      "trade_json": null,
+      "reasons": [
+        "「易變催化劑品質」需確認催化品質在 1–20% 的正整數範圍及正下限"
+      ],
+      "live_query": false
+    }
+  ]
+}

@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- `semantic-composite/TRADE-CATALYST-CATALOGUE.md` 補齊另 8 種已核對標準催化品質。21 筆新例及 29 筆回歸通過。左旋、右旋及特殊套用途徑待查；資料包沿用 handoff.15。
+
 - `semantic-composite/TRADE-CATALYST-QUALITY.md` 新增能力與抗性兩種催化品質，可與詞綴總量和物品狀態合查。9 筆新例與 39 筆回歸通過，資料沿用 handoff.15。
 
 - `semantic-composite/TRADE-ATTRIBUTE-BASE-POOL.md` 為全能力顯性查詢補上已核對基底標籤的自然池旁證，包含物等、範圍與零權重。5 筆新例與 7 筆回歸通過，資料沿用 handoff.15。
