@@ -87,6 +87,19 @@ jobs:
               i = cs.index(k); j = cs.index(kb, i)
               cs = cs[:j] + kb + "\t\tif AndroidNoPan then AndroidNoPan() end\n" + cs[j+len(kb):]
               open(cp, "w", encoding="utf-8").write(cs)
+          # phone screen: the jewel-socket tree preview (Items tab) is far too big at 308x280, and scroll bars are too thin to hit with a finger
+          sp = "src/Classes/ItemSlotControl.lua"
+          ss = open(sp, encoding="utf-8").read()
+          sa = "\t\tlocal width = 308\n\t\tlocal height = 280\n"
+          assert sa in ss, "ItemSlotControl jewel viewer size not found"
+          ss = ss.replace(sa, "\t\tlocal width = 200\n\t\tlocal height = 170\n", 1)
+          open(sp, "w", encoding="utf-8").write(ss)
+          bp = "src/Classes/ScrollBarControl.lua"
+          bs = open(bp, encoding="utf-8").read()
+          ba = "\tself:Control(anchor, rect)\n\tself.step = step or self.width * 2\n"
+          assert ba in bs, "ScrollBarControl constructor not found"
+          bs = bs.replace(ba, "\tself:Control(anchor, rect)\n\tif type(self.width) == \"number\" and type(self.height) == \"number\" then if (dir or \"VERTICAL\") == \"HORIZONTAL\" then self.height = math.max(self.height, 24) else self.width = math.max(self.width, 24) end end\n\tself.step = step or self.width * 2\n", 1)
+          open(bp, "w", encoding="utf-8").write(bs)
           # the passive tree view reports its on-screen rectangle every frame, so touch gestures can tell tree (pinch = tree zoom) from other screens (pinch = UI zoom)
           tp = "src/Classes/PassiveTreeView.lua"
           ts = open(tp, encoding="utf-8").read()
