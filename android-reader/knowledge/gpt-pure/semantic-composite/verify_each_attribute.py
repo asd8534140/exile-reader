@@ -30,7 +30,7 @@ def verify(database):
             if isinstance(expected, str):
                 assert draft is None and any(expected in r for r in result["reasons"]), result
                 if "合計" in phrase:
-                    assert "力敏智合計至少90" in result["parsed"]["leftover"]
+                    assert result["parsed"]["unresolved_groups"][0]["text"] == "力敏智合計至少90"
             else:
                 query = draft["query"]
                 assert {s["id"]: s["value"] for s in query["stats"][0]["filters"]} == {

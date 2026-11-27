@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- `semantic-composite/TRADE-ATTRIBUTE-SUM.md` 辨識跨屬性合計的原文、門檻及雙服單項候選，因缺官方加權欄位行為證據而保留待確認。5 筆新例及 8 筆回歸通過，資料沿用 handoff.15。
+
 - `semantic-composite/TRADE-AFFIX-SIDE-CATALYSTS.md` 新增左旋／右旋品質，驗證與空詞綴及腐化共查；玷汙催化歷史保留待確認。7 筆新例及 58 筆回歸通過，資料沿用 handoff.15。
 
 - `semantic-composite/TRADE-CATALYST-CATALOGUE.md` 補齊另 8 種已核對標準催化品質。21 筆新例及 29 筆回歸通過。左旋、右旋及特殊套用途徑待查；資料包沿用 handoff.15。

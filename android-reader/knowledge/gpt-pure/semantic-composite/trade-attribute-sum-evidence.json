@@ -1,0 +1,287 @@
+{
+  "catalog": "handoff.15",
+  "parent": "7755a083c6f532202f76c776266eee7ba3186bff",
+  "related_regressions": 8,
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "黑曜護身符、力敏智合計至少116、生命70以上、未腐化",
+      "parsed": {
+        "base": "黑曜護身符",
+        "base_candidates": [
+          "黑曜護身符"
+        ],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 70
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "三項屬性合計的官方加權欄位及計算尚未核對"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": [
+          {
+            "text": "力敏智合計至少116",
+            "reason": "cross_attribute_trade_group_unverified",
+            "operator": "min",
+            "value": 116,
+            "unit": "flat",
+            "component_candidates": [
+              {
+                "concept": "strength",
+                "official_id": "pseudo.pseudo_total_strength",
+                "wording": "+# 力量",
+                "weight": 1
+              },
+              {
+                "concept": "dexterity",
+                "official_id": "pseudo.pseudo_total_dexterity",
+                "wording": "+# 敏捷",
+                "weight": 1
+              },
+              {
+                "concept": "intelligence",
+                "official_id": "pseudo.pseudo_total_intelligence",
+                "wording": "+# 智慧",
+                "weight": 1
+              }
+            ]
+          }
+        ]
+      },
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Onyx Amulet; sum of strength, dexterity and intelligence 140 or less; required level 80 or less",
+      "parsed": {
+        "base": "Onyx Amulet",
+        "base_candidates": [
+          "Onyx Amulet"
+        ],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "三項屬性合計的官方加權欄位及計算尚未核對"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": [
+          {
+            "text": "sum of strength, dexterity and intelligence 140 or less",
+            "reason": "cross_attribute_trade_group_unverified",
+            "operator": "max",
+            "value": 140,
+            "unit": "flat",
+            "component_candidates": [
+              {
+                "concept": "strength",
+                "official_id": "pseudo.pseudo_total_strength",
+                "wording": "+# total to Strength",
+                "weight": 1
+              },
+              {
+                "concept": "dexterity",
+                "official_id": "pseudo.pseudo_total_dexterity",
+                "wording": "+# total to Dexterity",
+                "weight": 1
+              },
+              {
+                "concept": "intelligence",
+                "official_id": "pseudo.pseudo_total_intelligence",
+                "wording": "+# total to Intelligence",
+                "weight": 1
+              }
+            ]
+          }
+        ]
+      },
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、三項屬性總和等於82、混抗20%以上",
+      "parsed": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "chaos_resistance",
+            "term": "混抗",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_chaos_resistance"
+            ],
+            "choices": [],
+            "value": 20
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "三項屬性合計的官方加權欄位及計算尚未核對"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": [
+          {
+            "text": "三項屬性總和等於82",
+            "reason": "cross_attribute_trade_group_unverified",
+            "operator": "exact",
+            "value": 82,
+            "unit": "flat",
+            "component_candidates": [
+              {
+                "concept": "strength",
+                "official_id": "pseudo.pseudo_total_strength",
+                "wording": "+# 力量",
+                "weight": 1
+              },
+              {
+                "concept": "dexterity",
+                "official_id": "pseudo.pseudo_total_dexterity",
+                "wording": "+# 敏捷",
+                "weight": 1
+              },
+              {
+                "concept": "intelligence",
+                "official_id": "pseudo.pseudo_total_intelligence",
+                "wording": "+# 智慧",
+                "weight": 1
+              }
+            ]
+          }
+        ]
+      },
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、力敏智總和至少100以下",
+      "parsed": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "三項屬性合計的官方加權欄位及計算尚未核對"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": [
+          {
+            "text": "力敏智總和至少100以下",
+            "reason": "cross_attribute_threshold_unconfirmed",
+            "component_candidates": [
+              {
+                "concept": "strength",
+                "official_id": "pseudo.pseudo_total_strength",
+                "wording": "+# 力量",
+                "weight": 1
+              },
+              {
+                "concept": "dexterity",
+                "official_id": "pseudo.pseudo_total_dexterity",
+                "wording": "+# 敏捷",
+                "weight": 1
+              },
+              {
+                "concept": "intelligence",
+                "official_id": "pseudo.pseudo_total_intelligence",
+                "wording": "+# 智慧",
+                "weight": 1
+              }
+            ]
+          }
+        ]
+      },
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、力敏智合計至少90.5",
+      "parsed": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "三項屬性合計的官方加權欄位及計算尚未核對"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": [
+          {
+            "text": "力敏智合計至少90.5",
+            "reason": "cross_attribute_threshold_unconfirmed",
+            "component_candidates": [
+              {
+                "concept": "strength",
+                "official_id": "pseudo.pseudo_total_strength",
+                "wording": "+# 力量",
+                "weight": 1
+              },
+              {
+                "concept": "dexterity",
+                "official_id": "pseudo.pseudo_total_dexterity",
+                "wording": "+# 敏捷",
+                "weight": 1
+              },
+              {
+                "concept": "intelligence",
+                "official_id": "pseudo.pseudo_total_intelligence",
+                "wording": "+# 智慧",
+                "weight": 1
+              }
+            ]
+          }
+        ]
+      },
+      "trade_json": null,
+      "live_query": false
+    }
+  ]
+}

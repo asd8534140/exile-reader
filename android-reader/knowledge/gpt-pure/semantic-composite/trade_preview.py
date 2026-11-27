@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 
 from match import CompositeMatcher
+from trade_attribute_sum import parse_attribute_sums
 from trade_generation import generation_evidence
 from trade_foulborn_variants import parse_foulborn_aliases, resolve_foulborn_variants, variant_reasons
 from trade_identity import parse_trade_identity, unique_build_context
@@ -113,11 +114,16 @@ def preview(matcher, phrase):
     remainder, foulborn_aliases = parse_foulborn_aliases(remainder, db, realm, names, item_options)
     remainder, sourced_stats, stat_source_reasons = parse_sourced_stats(remainder, matcher.affixes)
     reasons.extend(stat_source_reasons)
+    remainder, attribute_sums = parse_attribute_sums(remainder, db, realm)
     parsed = matcher.match(remainder)
+    parsed["unresolved_groups"].extend(attribute_sums)
     parsed["conditions"].extend(foulborn_aliases)
     foulborn_variants = resolve_foulborn_variants(db, realm, names, item_options, parsed)
     if not remainder.strip() and names:
         parsed.update(reasons=[], needs_confirmation=False)
+    if attribute_sums:
+        parsed["needs_confirmation"] = True
+        parsed["reasons"].append("三項屬性合計的官方加權欄位及計算尚未核對")
     reasons.extend(parsed["reasons"])
     reasons.extend(variant_reasons(foulborn_variants, parsed["conditions"]))
     if parsed["needs_confirmation"] or parsed["leftover"]:
