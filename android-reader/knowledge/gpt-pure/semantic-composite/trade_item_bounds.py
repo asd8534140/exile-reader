@@ -50,7 +50,7 @@ ITEM_FILTERS = (
      "misc_filters", "ilvl", None),
     (re.compile(rf"{SOCKET_LIMIT}\s*(?:連|连|l|[- ]?link(?:s|ed)?){ENDING}", re.I),
      "socket_filters", "links", 6),
-    (re.compile(rf"{SOCKET_LIMIT}\s*(?:孔|洞|插槽|sockets?){ENDING}", re.I),
+    (re.compile(rf"{SOCKET_LIMIT}\s*(?:孔|洞|插槽|sockets?|s){ENDING}", re.I),
      "socket_filters", SOCKET_COUNT, 6),
     (re.compile(rf"(?:總插槽(?:數量|數)?|插槽數量|total sockets|socket count)\s*{SOCKET_LIMIT}{ENDING}", re.I),
      "socket_filters", SOCKET_COUNT, 6),
