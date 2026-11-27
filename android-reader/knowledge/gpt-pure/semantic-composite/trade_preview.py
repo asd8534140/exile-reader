@@ -123,10 +123,15 @@ def preview(matcher, phrase):
             reasons.append("該基底在目標服的正式型別或版本待確認")
 
     for option in item_bounds:
-        panel_category = {"weapon_filters": "weapon", "armour_filters": "armour"}.get(option["section"])
-        allowed_categories = ({panel_category} if panel_category else
-                              {"weapon", "armour"} if option["field"] == ITEM_QUALITY else set())
-        if allowed_categories:
+        scope = {
+            "weapon_filters": ({"weapon"}, "武器"),
+            "armour_filters": ({"armour"}, "防具"),
+            "req_filters": ({"weapon", "armour", "accessory"}, "武器、防具或飾品"),
+        }.get(option["section"])
+        if option["field"] == ITEM_QUALITY:
+            scope = ({"weapon", "armour"}, "武器或防具")
+        if scope:
+            allowed_categories, label = scope
             category = query["filters"].get("type_filters", {}).get("filters", {}).get("category", {})
             base = query.get("type")
             base_categories = {row[0] for row in db.execute(
@@ -137,7 +142,6 @@ def preview(matcher, phrase):
             if not (len(base_categories) == 1 and base_categories <= allowed_categories) and (
                 category_id.split(".", 1)[0] not in allowed_categories
             ):
-                label = {"weapon": "武器", "armour": "防具"}.get(panel_category, "武器或防具")
                 reasons.append(f"「{option['term']}」需要可核對的{label}基底或類別")
                 continue
         fields = query["filters"].setdefault(option["section"], {"filters": {}})["filters"]

@@ -1,0 +1,249 @@
+{
+  "catalog": "handoff.15",
+  "parent": "4c00d73e175320448199ea9e34fed85f681ada4d",
+  "fields": [
+    "req_filters.lvl",
+    "req_filters.str",
+    "req_filters.dex",
+    "req_filters.int"
+  ],
+  "related_regressions": {
+    "item_quality": 9
+  },
+  "cases": [
+    {
+      "phrase": "瓦爾法衣、需求等級72以下、智慧需求200以下、物等至少84、6連",
+      "realm": "tw",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "req_filters": {
+              "filters": {
+                "lvl": {
+                  "max": 72
+                },
+                "int": {
+                  "max": 200
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 84
+                }
+              }
+            },
+            "socket_filters": {
+              "filters": {
+                "links": {
+                  "min": 6
+                }
+              }
+            }
+          },
+          "type": "瓦爾法衣",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "Spine Bow; dexterity requirement less than 220; item level at least 83; pdps at least 470",
+      "realm": "en",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "req_filters": {
+              "filters": {
+                "dex": {
+                  "max": 219
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 83
+                }
+              }
+            },
+            "weapon_filters": {
+              "filters": {
+                "pdps": {
+                  "min": 470
+                }
+              }
+            }
+          },
+          "type": "Spine Bow",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "紫晶戒指、需求力量不超過60、生命至少75",
+      "realm": "tw",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "req_filters": {
+              "filters": {
+                "str": {
+                  "max": 60
+                }
+              }
+            }
+          },
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 75
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "胸甲、需求等級75以下、敏捷需求至少100、最大品質閃避1200以上",
+      "realm": "tw",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.chest"
+                }
+              }
+            },
+            "req_filters": {
+              "filters": {
+                "lvl": {
+                  "max": 75
+                },
+                "dex": {
+                  "min": 100
+                }
+              }
+            },
+            "armour_filters": {
+              "filters": {
+                "ev": {
+                  "min": 1200
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "胸甲、智慧需求等於0",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "「智慧需求等於0」超出已驗證的整數條件範圍",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "Vaal Regalia; intelligence requirement 194%",
+      "realm": "en",
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件",
+        "「intelligence」未驗證為可表達的交易條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "瓦爾法衣、需求等級至少80、需求等級75以下",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "「需求等級75以下」的上下限互相衝突"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "瓦爾法衣、減少25%能力需求",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "弓、需求敏捷150以上、敏捷120以下",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "「敏捷」未驗證為可表達的交易條件"
+      ],
+      "live_query": false
+    }
+  ]
+}

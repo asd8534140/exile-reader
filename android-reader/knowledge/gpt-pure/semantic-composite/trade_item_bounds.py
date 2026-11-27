@@ -23,6 +23,12 @@ DEFENCE_FIELDS = {
     "ev": "閃避(?:值)?|evasion(?: rating)?",
     "es": "能量護盾(?:值)?|能盾|energy shield",
 }
+REQUIREMENT_FIELDS = {
+    "lvl": "需求等級|等級需求|穿戴等級|(?:required|equip) level|level requirement",
+    "str": "力量需求|需求力量|required strength|strength requirement",
+    "dex": "敏捷需求|需求敏捷|required dexterity|dexterity requirement",
+    "int": "智慧需求|需求智慧|required intelligence|intelligence requirement",
+}
 UNQUALIFIED_DEFENCE = re.compile(
     rf"(?:目前|當前|current\s+)?\s*(?:{'|'.join(DEFENCE_FIELDS.values())})\s*{LIMIT}{ENDING}",
     re.I,
@@ -43,6 +49,10 @@ ITEM_FILTERS = (
     (re.compile(rf"{MAX_QUALITY}\s*(?:{labels})\s*{LIMIT}{ENDING}", re.I),
      "armour_filters", field, None)
     for field, labels in DEFENCE_FIELDS.items()
+) + tuple(
+    (re.compile(rf"(?:{labels})\s*{LIMIT}{ENDING}", re.I),
+     "req_filters", field, 2**53 - 1)
+    for field, labels in REQUIREMENT_FIELDS.items()
 )
 
 

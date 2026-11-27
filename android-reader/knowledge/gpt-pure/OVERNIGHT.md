@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- `semantic-composite/TRADE-REQUIREMENTS.md` 新增穿戴等級及三項屬性需求，與物等、品質面板、六連及其他詞綴併用。4 筆完整預覽、5 筆負例、9 筆回歸通過；資料沿用 handoff.15。下一輪可核對裝備提供的屬性總量。
+
 - `semantic-composite/TRADE-ITEM-QUALITY.md` 新增武器及防具實際品質欄位，與最大品質面板、基礎防禦百分位或武器面板自由組合。9 筆新驗證及 17 筆回歸通過，資料沿用 handoff.15。零品質顯示行為及催化品質分型待查。
 
 - `semantic-composite/TRADE-BASE-DEFENCE.md` 新增雙服平均基礎防禦百分位，與最大品質面板、物等及防具範圍獨立組合；單項百分位保留待確認。4 筆完整預覽、5 筆負例、10 筆回歸通過，資料沿用 handoff.15。
