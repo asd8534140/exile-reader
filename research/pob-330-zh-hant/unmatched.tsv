@@ -1,0 +1,13 @@
+category	pob_path	line	english_or_shape	reason
+ui	src/Modules/Main.lua	273	Version: <version>	由版本號與發布分支動態組合，等格式規則確認
+ui	src/Modules/Build.lua	171	Current build:  <build name>	含使用者自訂配置名稱，等可識別的顯示上下文
+ui	src/Modules/Build.lua	271	Changing class to <class> ...	原始職業鍵、職業顯示名和多段提示要個別處理
+ui	src/Modules/Build.lua	1596	This build has unsaved changes. ...	多行與後續條件式片段，待實機診斷補樣本
+ui	src/Modules/Main.lua	1173	Copy Eldritch Implicits onto Display Item:	確認台服術語與選項語意
+ui	src/Classes/ImportTab.lua	601	URL is valid (<website>)	含網站名稱的動態輸出
+ui	src/Classes/ImportTab.lua	511	Code	編輯欄是否輸出 Code、Code: 或其他片段需實機確認，使用者內容排除
+ui	src/Classes/NotesTab.lua	21–23	Notes keyboard and colour-code instructions	多行內含控制字元與按鍵名稱，待小克確認分行方式
+calculations	src/Modules/BuildDisplayStats.lua	59	Max Eff. KF Attack Rate:	查證縮寫涉及的寶石名稱及計算含義
+calculations	src/Modules/BuildDisplayStats.lua	83	Corrupting Blood DPS:	確認台服機制名稱再啟用
+calculations	src/Modules/Build.lua	2617	<value> <stat label>	比較提示把數字和標籤合成一行，需帶索引模式或確定的分段契約
+configuration	src/Modules/ConfigOptions.lua		Config option labels	配置條件頁已翻譯入口與控制項，選項內容待後續批次

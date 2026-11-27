@@ -1,0 +1,233 @@
+category	english	zh-Hant-TW	pob_path	line	lua_literal	original_id	transform
+ui	<< Back	<< 返回	src/Modules/Build.lua	127	<< Back	back	display
+ui	Save	儲存	src/Modules/Build.lua	134	Save	save	display
+ui	Save As	另存新檔	src/Modules/Build.lua	140	Save As	saveAs	display
+ui	Auto	自動	src/Modules/Build.lua	221	Auto	levelScalingButton	display
+ui	Manual	手動	src/Modules/Build.lua	232	Manual	levelScalingButton	display
+ui	Import/Export Build	匯入／匯出配置	src/Modules/Build.lua	355	Import/Export Build	modeImport	display
+ui	Notes	備註	src/Modules/Build.lua	360	Notes	modeNotes	display
+ui	Configuration	配置條件	src/Modules/Build.lua	364	Configuration	modeConfig	display
+ui	Tree	天賦樹	src/Modules/Build.lua	368	Tree	modeTree	display
+ui	Skills	技能	src/Modules/Build.lua	372	Skills	modeSkills	display
+ui	Items	裝備	src/Modules/Build.lua	376	Items	modeItems	display
+ui	Calcs	計算	src/Modules/Build.lua	380	Calcs	modeCalcs	display
+ui	Party	隊伍	src/Modules/Build.lua	384	Party	modeParty	display
+ui	Compare	比較	src/Modules/Build.lua	388	Compare	modeCompare	display
+ui	Main Skill:	主要技能：	src/Modules/Build.lua	393	^7Main Skill:	mainSkillLabel	display
+ui	Stages:	階段：	src/Modules/Build.lua	419	^7Stages:	mainSkillStageCountLabel	display
+ui	Active Mines:	作用中地雷：	src/Modules/Build.lua	431	^7Active Mines:	mainSkillMineCountLabel	display
+ui	Manage Spectres...	管理幽魂…	src/Modules/Build.lua	472	Manage Spectres...	mainSkillMinionLibrary	display
+ui	Cancel	取消	src/Modules/Build.lua	1582	Cancel	cancel	display
+ui	Don't Save	不儲存	src/Modules/Build.lua	1602	Don't Save	noSave	display
+ui	Enter new build name:	輸入新配置名稱：	src/Modules/Build.lua	1635	^7Enter new build name:	label	display
+ui	Folder:	資料夾：	src/Modules/Build.lua	1640	^7Folder:	folderLabel	display
+ui	New Folder...	新增資料夾…	src/Modules/Build.lua	1641	New Folder...	newFolder	display
+ui	No Loadouts	沒有配置組合	src/Modules/Build.lua	685	No Loadouts	buildLoadouts	display
+ui	Loadouts:	配置組合：	src/Modules/Build.lua	688	^7^7Loadouts:		display
+ui	New	新增	src/Modules/BuildList.lua	48	New	new	display
+ui	New Folder	新增資料夾	src/Modules/BuildList.lua	51	New Folder	newFolder	display
+ui	Open	開啟	src/Modules/BuildList.lua	54	Open	open	display
+ui	Copy	複製	src/Modules/BuildList.lua	58	Copy	copy	display
+ui	Rename	重新命名	src/Modules/BuildList.lua	62	Rename	rename	display
+ui	Delete	刪除	src/Modules/BuildList.lua	66	Delete	delete	display
+ui	Search	搜尋	src/Modules/BuildList.lua	105	Search	searchText	display
+ui	Options	選項	src/Modules/Main.lua	243	Options	options	display
+ui	About	關於	src/Modules/Main.lua	246	About	about	display
+ui	Update Ready	更新已就緒	src/Modules/Main.lua	249	^x50E050Update Ready	applyUpdate	display
+ui	Check for Update	檢查更新	src/Modules/Main.lua	262	Check for Update		display
+ui	Dev Mode	開發模式	src/Modules/Main.lua	275	Dev Mode	devMode	display
+ui	Application options	應用程式選項	src/Modules/Main.lua	951	Application options		display
+ui	Connection Protocol:	連線通訊協定：	src/Modules/Main.lua	960	^7Connection Protocol:	connectionProtocolLabel	display
+ui	Proxy server:	代理伺服器：	src/Modules/Main.lua	970	^7Proxy server:	proxyLabel	display
+ui	Use system default	使用系統預設值	src/Modules/Main.lua	981	Use system default	dpiScaleOverride	display
+ui	UI scaling override:	自訂介面縮放：	src/Modules/Main.lua	996	^7UI scaling override:	dpiScaleOverrideLabel	display
+ui	Build save path:	配置儲存位置：	src/Modules/Main.lua	1002	^7Build save path:	buildPathLabel	display
+ui	Node Power colours:	天賦節點效益配色：	src/Modules/Main.lua	1016	^7Node Power colours:	nodePowerThemeLabel	display
+ui	Hex colour for positive values:	正值顏色（十六進位）：	src/Modules/Main.lua	1028	^7Hex colour for positive values:	colorPositiveLabel	display
+ui	Hex colour for negative values:	負值顏色（十六進位）：	src/Modules/Main.lua	1040	^7Hex colour for negative values:	colorNegativeLabel	display
+ui	Hex colour for highlight nodes:	醒目節點顏色（十六進位）：	src/Modules/Main.lua	1053	^7Hex colour for highlight nodes:	colorHighlightLabel	display
+ui	Show search circles at viewport edge	在畫面邊緣顯示搜尋提示圈	src/Modules/Main.lua	1063	^7Show search circles at viewport edge	edgeSearchHighlight	display
+ui	Show Animations:	顯示動畫：	src/Modules/Main.lua	1079	^7Show Animations:	showAnimations	display
+ui	Show all item affixes sliders:	顯示所有裝備詞綴的滑桿：	src/Modules/Main.lua	1084	^7Show all item affixes sliders:	showAllItemAffixes	display
+ui	Disable control scroll interaction:	停用滾輪調整控制項：	src/Modules/Main.lua	1090	^7Disable control scroll interaction:	disableScrollControlInteraction	display
+ui	Build-related options	配置相關選項	src/Modules/Main.lua	1106	Build-related options		display
+ui	Show thousands separators:	顯示千分位分隔符號：	src/Modules/Main.lua	1108	^7Show thousands separators:	showThousandsSeparators	display
+ui	Compact large numbers (e.g. 12.3K):	縮寫大數值（例如 12.3K）：	src/Modules/Main.lua	1114	^7Compact large numbers (e.g. 12.3K):	useCompactValues	display
+ui	Thousands separator:	千分位分隔符號：	src/Modules/Main.lua	1123	^7Thousands separator:	thousandsSeparatorLabel	display
+ui	Decimal separator:	小數點符號：	src/Modules/Main.lua	1129	^7Decimal separator:	decimalSeparatorLabel	display
+ui	Show build name in window title:	在視窗標題顯示配置名稱：	src/Modules/Main.lua	1132	^7Show build name in window title:	titlebarName	display
+ui	Default gem quality:	預設寶石品質：	src/Modules/Main.lua	1141	^7Default gem quality:	defaultGemQualityLabel	display
+ui	Default character level:	預設角色等級：	src/Modules/Main.lua	1148	^7Default character level:	defaultCharLevelLabel	display
+ui	Show build warnings:	顯示配置警告：	src/Modules/Main.lua	1161	^7Show build warnings:	showWarnings	display
+ui	Show tooltips only for affected slots:	只顯示受影響欄位的提示：	src/Modules/Main.lua	1167	^7Show tooltips only for affected slots:	slotOnlyTooltips	display
+ui	Invert slider scroll direction:	反轉滑桿滾輪方向：	src/Modules/Main.lua	1187	^7Invert slider scroll direction:	invertSliderScrollDirection	display
+ui	Disable Dev AutoSave:	停用開發版本的自動儲存：	src/Modules/Main.lua	1195	^7Disable Dev AutoSave:	disableDevAutoSave	display
+ui	Update	更新	src/Modules/Main.lua	1375	Update	update	display
+ui	Close	關閉	src/Modules/Main.lua	1478	Close	close	display
+ui	Authorize with Path of Exile	向《流亡黯道》授權	src/Classes/ImportTab.lua	165	^7Authorize with Path of Exile	authenticateButton	display
+ui	Choose character to import data from:	選擇要匯入資料的角色：	src/Classes/ImportTab.lua	187	^7Choose character to import data from:	charSelectHeader	display
+ui	League:	聯盟：	src/Classes/ImportTab.lua	228	^7League:	charSelectLeagueLabel	display
+ui	Import:	匯入：	src/Classes/ImportTab.lua	248	^7Import:	charImportHeader	display
+ui	Passive Tree and Jewels	天賦樹與珠寶	src/Classes/ImportTab.lua	250	Passive Tree and Jewels	charImportTree	display
+ui	Delete jewels:	刪除珠寶：	src/Classes/ImportTab.lua	285	Delete jewels:	charImportTreeClearJewels	display
+ui	Items and Skills	裝備與技能	src/Classes/ImportTab.lua	287	Items and Skills	charImportItems	display
+ui	Delete skills:	刪除技能：	src/Classes/ImportTab.lua	316	Delete skills:	charImportItemsClearSkills	display
+ui	Delete equipment:	刪除裝備：	src/Classes/ImportTab.lua	318	Delete equipment:	charImportItemsClearItems	display
+ui	Ignore weapon swap:	略過切換武器組：	src/Classes/ImportTab.lua	461	Ignore weapon swap:	siteCharImportItemsIgnoreWeaponSwap	display
+ui	Import From Your Account	從自己的帳號匯入	src/Classes/ImportTab.lua	489	Import From Your Account	sectionOauthCharImport	display
+ui	Import By Account Name	依帳號名稱匯入	src/Classes/ImportTab.lua	495	Import By Account Name	sectionCharSiteImport	display
+ui	Build Sharing	分享配置	src/Classes/ImportTab.lua	501	Build Sharing	sectionBuild	display
+ui	Generate a code to share this build with other Path of Building users:	產生代碼，與其他 PoB 使用者分享這份配置：	src/Classes/ImportTab.lua	503	^7Generate a code to share this build with other Path of Building users:	generateCodeLabel	display
+ui	Generate	產生	src/Classes/ImportTab.lua	504	Generate	generateCode	display
+ui	Share	分享	src/Classes/ImportTab.lua	540	Share	generateCodeByLink	display
+ui	Creating link...	正在建立連結…	src/Classes/ImportTab.lua	545	Creating link...	generateCodeByLink	display
+ui	Note: this code can be very long; you can use 'Share' to shrink it.	代碼可能很長，可用「分享」產生短連結。	src/Classes/ImportTab.lua	572	^7Note: this code can be very long; you can use 'Share' to shrink it.	generateCodeNote	display
+ui	To import a build, enter URL or code here:	輸入網址或代碼以匯入配置：	src/Classes/ImportTab.lua	573	^7To import a build, enter URL or code here:	importCodeHeader	display
+ui	Invalid input	輸入無效	src/Classes/ImportTab.lua	590	Invalid input		display
+ui	Import to this build	匯入目前配置	src/Classes/ImportTab.lua	681	Import to this build	importCodeMode	display
+ui	Import to a new build	匯入新配置	src/Classes/ImportTab.lua	681	Import to a new build	importCodeMode	display
+ui	Import as comparison	匯入以供比較	src/Classes/ImportTab.lua	681	Import as comparison	importCodeMode	display
+ui	Import	匯入	src/Classes/ImportTab.lua	685	Import	importCodeGo	display
+ui	Retrieving paste..	正在取得分享內容…	src/Classes/ImportTab.lua	711	Retrieving paste..		display
+ui	Compare:	比較：	src/Classes/TreeTab.lua	110	Compare:	compareCheck	display
+ui	Reset Tree/Tattoos	重置天賦樹／紋身	src/Classes/TreeTab.lua	133	Reset Tree/Tattoos	reset	display
+ui	Reset Tree	重置天賦樹	src/Classes/TreeTab.lua	137	Reset Tree	reset	display
+ui	Remove All Tattoos	移除所有紋身	src/Classes/TreeTab.lua	144	Remove All Tattoos	removeTattoo	display
+ui	Version:	版本：	src/Classes/TreeTab.lua	169	^7Version:	versionText	display
+ui	Find Timeless Jewel	搜尋永恆珠寶	src/Classes/TreeTab.lua	191	Find Timeless Jewel	findTimelessJewel	display
+ui	Show Node Power:	顯示天賦節點效益：	src/Classes/TreeTab.lua	199	Show Node Power:	treeHeatMap	display
+ui	Import Tree	匯入天賦樹	src/Classes/TreeTab.lua	639	Import Tree		display
+ui	Export Tree	匯出天賦樹	src/Classes/TreeTab.lua	643	Export Tree		display
+ui	Done	完成	src/Classes/TreeTab.lua	651	Done		display
+ui	Convert	轉換	src/Classes/TreeTab.lua	673	Convert	convert	display
+ui	Copy + Convert	複製 + 轉換	src/Classes/TreeTab.lua	677	Copy + Convert	convertCopy	display
+ui	Enter name for this passive tree:	輸入天賦樹名稱：	src/Classes/TreeTab.lua	763	Enter name for this passive tree:	nameLabel	display
+ui	Enter passive tree link:	輸入天賦樹連結：	src/Classes/TreeTab.lua	768	Enter passive tree link:	editLabel	display
+ui	Passive tree link:	天賦樹連結：	src/Classes/TreeTab.lua	836	Passive tree link:	label	display
+ui	Reset Node	重置節點	src/Classes/TreeTab.lua	957	Reset Node	reset	display
+ui	Skill set:	技能組：	src/Classes/SkillsTab.lua	107	^7Skill set:	setLabel	display
+ui	Manage...	管理…	src/Classes/SkillsTab.lua	108	Manage...	setManage	display
+ui	Gem Options	寶石選項	src/Classes/SkillsTab.lua	127	Gem Options	optionSection	display
+ui	Sort gems by DPS:	依 DPS 排序寶石：	src/Classes/SkillsTab.lua	128	Sort gems by DPS:	sortGemsByDPS	display
+ui	Default gem level:	預設寶石等級：	src/Classes/SkillsTab.lua	143	^7Default gem level:	defaultLevelLabel	display
+ui	Show support gems:	顯示輔助寶石：	src/Classes/SkillsTab.lua	151	^7Show support gems:	showSupportGemTypesLabel	display
+ui	Show legacy gems:	顯示舊版寶石：	src/Classes/SkillsTab.lua	152	^7Show legacy gems:	showLegacyGems	display
+ui	Socketed in:	插槽位置：	src/Classes/SkillsTab.lua	171	^7Socketed in:	groupSlotLabel	display
+ui	Enabled:	啟用：	src/Classes/SkillsTab.lua	207	Enabled:	groupEnabled	display
+ui	Include in Full DPS:	計入完整 DPS：	src/Classes/SkillsTab.lua	212	Include in Full DPS:	includeInFullDPS	display
+ui	Optimise Sockets	最佳化插槽	src/Classes/SkillsTab.lua	256	Optimise Sockets	optimiseSockets	display
+ui	Count:	數量：	src/Classes/SkillsTab.lua	371	^7Count:	groupCountLabel	display
+ui	Gem name:	寶石名稱：	src/Classes/SkillsTab.lua	432	^7Gem name:	gemNameHeader	display
+ui	Level:	等級：	src/Classes/SkillsTab.lua	433	^7Level:	gemLevelHeader	display
+ui	Quality:	品質：	src/Classes/SkillsTab.lua	434	^7Quality:	gemQualityHeader	display
+ui	Item set:	裝備組：	src/Classes/ItemsTab.lua	146	^7Item set:	setLabel	display
+ui	Trade for these items	在市集搜尋這些裝備	src/Classes/ItemsTab.lua	152	Trade for these items	priceDisplayItem	display
+ui	Passive tree:	天賦樹：	src/Classes/ItemsTab.lua	251	^7Passive tree:	specLabel	display
+ui	Equipped items:	已穿戴裝備：	src/Classes/ItemsTab.lua	268	^7Equipped items:	slotHeader	display
+ui	Weapon Set:	武器組：	src/Classes/ItemsTab.lua	309	^7Weapon Set:	weaponSwapLabel	display
+ui	Import from:	匯入來源：	src/Classes/ItemsTab.lua	319	^7Import from:	selectDBLabel	display
+ui	Craft item...	製作裝備…	src/Classes/ItemsTab.lua	342	Craft item...	craftDisplayItem	display
+ui	Create custom...	建立自訂裝備…	src/Classes/ItemsTab.lua	348	Create custom...	newDisplayItem	display
+ui	Edit...	編輯…	src/Classes/ItemsTab.lua	379	Edit...	editDisplayItem	display
+ui	Buy similar	搜尋類似裝備	src/Classes/ItemsTab.lua	387	Buy similar	displayItemBuySimilar	display
+ui	Corrupt...	腐化…	src/Classes/ItemsTab.lua	597	Corrupt...	displayItemCorrupt	display
+ui	Add Implicit...	新增固定詞綴…	src/Classes/ItemsTab.lua	603	Add Implicit...	displayItemAddImplicit	display
+ui	Modifier sorting:	詞綴排序：	src/Classes/ItemsTab.lua	757	^7Modifier sorting:	craftingSortingLabel	display
+ui	Add modifier...	新增詞綴…	src/Classes/ItemsTab.lua	1031	Add modifier...	displayItemAddCustom	display
+ui	Rarity:	稀有度：	src/Classes/ItemsTab.lua	2824	Rarity:	rarityLabel	display
+ui	Type:	類型：	src/Classes/ItemsTab.lua	2831	Type:	typeLabel	display
+ui	Base:	基底：	src/Classes/ItemsTab.lua	2837	Base:	baseLabel	display
+ui	Config set:	條件組：	src/Classes/ConfigTab.lua	176	^7Config set:	setLabel	display
+ui	Add Mod	新增詞綴	src/Classes/ConfigTab.lua	53	^7Add Mod	addModBtn	display
+ui	Add Mod Group	新增詞綴群組	src/Classes/ConfigTab.lua	818	^7Add Mod Group	customModsAddBlock	display
+ui	Show Color Codes	顯示色碼	src/Classes/NotesTab.lua	45	Show Color Codes	toggleColorCodes	display
+ui	Hide Color Codes	隱藏色碼	src/Classes/NotesTab.lua	56	Hide Color Codes	toggleColorCodes	display
+ui	Compare with:	比較對象：	src/Classes/CompareTab.lua	235	^7Compare with:	compareBuildLabel	display
+ui	Import...	匯入…	src/Classes/CompareTab.lua	247	Import...	importBtn	display
+ui	Re-import Current	重新匯入目前配置	src/Classes/CompareTab.lua	252	Re-import Current	reimportBtn	display
+ui	Remove	移除	src/Classes/CompareTab.lua	281	Remove	removeBtn	display
+ui	Tree set:	天賦樹組：	src/Classes/CompareTab.lua	298	^7Tree set:	compareSpecLabel	display
+ui	Show only differences	只顯示差異	src/Classes/CompareTab.lua	727	Show only differences	calcsShowOnlyDifferencesCheck	display
+ui	Overlay comparison	疊加比較	src/Classes/CompareTab.lua	754	Overlay comparison	treeOverlayCheck	display
+ui	Expanded mode	展開模式	src/Classes/CompareTab.lua	774	Expanded mode	itemsExpandedCheck	display
+ui	Copy tree	複製天賦樹	src/Classes/CompareTab.lua	898	Copy tree	copySpecBtn	display
+ui	Copy and use	複製並套用	src/Classes/CompareTab.lua	907	Copy and use	copySpecUseBtn	display
+ui	Paste a build code or URL to import as comparison:	貼上配置代碼或網址以匯入比較：	src/Classes/CompareTab.lua	1474	^7Paste a build code or URL to import as comparison:	label	display
+ui	Import from Folder	從資料夾匯入	src/Classes/CompareTab.lua	1524	Import from Folder	importFolder	display
+calculations	Active Minion Limit:	召喚物啟用上限：	src/Modules/BuildDisplayStats.lua	51	Active Minion Limit	ActiveMinionLimit	label_colon
+calculations	Average Hit:	平均每次擊中傷害：	src/Modules/BuildDisplayStats.lua	52	Average Hit	AverageHit	label_colon
+calculations	PvP Average Hit:	PvP 平均每次擊中傷害：	src/Modules/BuildDisplayStats.lua	53	PvP Average Hit	PvpAverageHit	label_colon
+calculations	Average Damage:	平均傷害：	src/Modules/BuildDisplayStats.lua	54	Average Damage	AverageDamage	label_colon
+calculations	Average Burst Damage:	平均爆發傷害：	src/Modules/BuildDisplayStats.lua	56	Average Burst Damage	AverageBurstDamage	label_colon
+calculations	Attack Rate:	每秒攻擊次數：	src/Modules/BuildDisplayStats.lua	58	Attack Rate	Speed	label_colon
+calculations	Cast Rate:	每秒施放次數：	src/Modules/BuildDisplayStats.lua	60	Cast Rate	Speed	label_colon
+calculations	Effective Trigger Rate:	有效觸發頻率：	src/Modules/BuildDisplayStats.lua	61	Effective Trigger Rate	Speed	label_colon
+calculations	Hit Rate:	擊中頻率：	src/Modules/BuildDisplayStats.lua	63	Hit Rate	HitSpeed	label_colon
+calculations	Trap Throwing Time:	陷阱投擲時間：	src/Modules/BuildDisplayStats.lua	66	Trap Throwing Time	TrapThrowingTime	label_colon
+calculations	Trap Cooldown:	陷阱冷卻時間：	src/Modules/BuildDisplayStats.lua	67	Trap Cooldown	TrapCooldown	label_colon
+calculations	Mine Throwing Time:	地雷投擲時間：	src/Modules/BuildDisplayStats.lua	68	Mine Throwing Time	MineLayingTime	label_colon
+calculations	Totem Placement Time:	圖騰放置時間：	src/Modules/BuildDisplayStats.lua	71	Totem Placement Time	TotemPlacementTime	label_colon
+calculations	Crit Chance:	暴擊率：	src/Modules/BuildDisplayStats.lua	72	Crit Chance	PreEffectiveCritChance	label_colon
+calculations	Effective Crit Chance:	有效暴擊率：	src/Modules/BuildDisplayStats.lua	73	Effective Crit Chance	CritChance	label_colon
+calculations	Crit Multiplier:	暴擊加成：	src/Modules/BuildDisplayStats.lua	74	Crit Multiplier	CritMultiplier	label_colon
+calculations	Hit Chance:	命中率：	src/Modules/BuildDisplayStats.lua	75	Hit Chance	HitChance	label_colon
+calculations	Hit DPS:	擊中 DPS：	src/Modules/BuildDisplayStats.lua	77	Hit DPS	TotalDPS	label_colon
+calculations	DoT DPS:	持續傷害 DPS：	src/Modules/BuildDisplayStats.lua	80	DoT DPS	TotalDot	label_colon
+calculations	Total DPS inc. DoT:	總 DPS（含持續傷害）：	src/Modules/BuildDisplayStats.lua	81	Total DPS inc. DoT	WithDotDPS	label_colon
+calculations	Bleed DPS:	流血 DPS：	src/Modules/BuildDisplayStats.lua	82	Bleed DPS	BleedDPS	label_colon
+calculations	Ignite DPS:	點燃 DPS：	src/Modules/BuildDisplayStats.lua	86	Ignite DPS	IgniteDPS	label_colon
+calculations	Burning Ground DPS:	燃燒地面 DPS：	src/Modules/BuildDisplayStats.lua	88	Burning Ground DPS	BurningGroundDPS	label_colon
+calculations	Single Poison DPS:	單層中毒 DPS：	src/Modules/BuildDisplayStats.lua	92	Single Poison DPS	PoisonDPS	label_colon
+calculations	Total DoT DPS:	總持續傷害 DPS：	src/Modules/BuildDisplayStats.lua	98	Total DoT DPS	TotalDotDPS	label_colon
+calculations	Combined DPS:	綜合 DPS：	src/Modules/BuildDisplayStats.lua	107	Combined DPS	CombinedDPS	label_colon
+calculations	Combined Total Damage:	綜合總傷害：	src/Modules/BuildDisplayStats.lua	108	Combined Total Damage	CombinedAvg	label_colon
+calculations	Skill Cooldown:	技能冷卻時間：	src/Modules/BuildDisplayStats.lua	111	Skill Cooldown	Cooldown	label_colon
+calculations	AoE Radius:	範圍效果半徑：	src/Modules/BuildDisplayStats.lua	115	AoE Radius	AreaOfEffectRadiusMetres	label_colon
+calculations	Mana Cost:	魔力消耗：	src/Modules/BuildDisplayStats.lua	118	Mana Cost	ManaCost	label_colon
+calculations	Mana Cost per second:	每秒魔力消耗：	src/Modules/BuildDisplayStats.lua	120	Mana Cost per second	ManaPerSecondCost	label_colon
+calculations	Life Cost:	生命消耗：	src/Modules/BuildDisplayStats.lua	122	Life Cost	LifeCost	label_colon
+calculations	Life Cost per second:	每秒生命消耗：	src/Modules/BuildDisplayStats.lua	124	Life Cost per second	LifePerSecondCost	label_colon
+calculations	Energy Shield Cost:	能量護盾消耗：	src/Modules/BuildDisplayStats.lua	126	Energy Shield Cost	ESCost	label_colon
+calculations	Strength:	力量：	src/Modules/BuildDisplayStats.lua	133	Strength	Str	label_colon
+calculations	Dexterity:	敏捷：	src/Modules/BuildDisplayStats.lua	135	Dexterity	Dex	label_colon
+calculations	Intelligence:	智慧：	src/Modules/BuildDisplayStats.lua	137	Intelligence	Int	label_colon
+calculations	Effective Hit Pool:	有效承傷量：	src/Modules/BuildDisplayStats.lua	144	Effective Hit Pool	TotalEHP	label_colon
+calculations	Phys Max Hit:	最大可承受物理擊中：	src/Modules/BuildDisplayStats.lua	146	Phys Max Hit	PhysicalMaximumHitTaken	label_colon
+calculations	Elemental Max Hit:	最大可承受元素擊中：	src/Modules/BuildDisplayStats.lua	147	Elemental Max Hit	LightningMaximumHitTaken	label_colon
+calculations	Fire Max Hit:	最大可承受火焰擊中：	src/Modules/BuildDisplayStats.lua	148	Fire Max Hit	FireMaximumHitTaken	label_colon
+calculations	Cold Max Hit:	最大可承受冰冷擊中：	src/Modules/BuildDisplayStats.lua	149	Cold Max Hit	ColdMaximumHitTaken	label_colon
+calculations	Lightning Max Hit:	最大可承受閃電擊中：	src/Modules/BuildDisplayStats.lua	150	Lightning Max Hit	LightningMaximumHitTaken	label_colon
+calculations	Chaos Max Hit:	最大可承受混沌擊中：	src/Modules/BuildDisplayStats.lua	151	Chaos Max Hit	ChaosMaximumHitTaken	label_colon
+calculations	Total Life:	總生命：	src/Modules/BuildDisplayStats.lua	155	Total Life	Life	label_colon
+calculations	Unreserved Life:	未保留生命：	src/Modules/BuildDisplayStats.lua	157	Unreserved Life	LifeUnreserved	label_colon
+calculations	Life Regen:	生命再生：	src/Modules/BuildDisplayStats.lua	160	Life Regen	LifeRegenRecovery	label_colon
+calculations	Life Recovery:	生命回復：	src/Modules/BuildDisplayStats.lua	161	Life Recovery	LifeRegenRecovery	label_colon
+calculations	Total Mana:	總魔力：	src/Modules/BuildDisplayStats.lua	166	Total Mana	Mana	label_colon
+calculations	Unreserved Mana:	未保留魔力：	src/Modules/BuildDisplayStats.lua	168	Unreserved Mana	ManaUnreserved	label_colon
+calculations	Mana Regen:	魔力再生：	src/Modules/BuildDisplayStats.lua	170	Mana Regen	ManaRegenRecovery	label_colon
+calculations	Mana Recovery:	魔力回復：	src/Modules/BuildDisplayStats.lua	171	Mana Recovery	ManaRegenRecovery	label_colon
+calculations	Energy Shield:	能量護盾：	src/Modules/BuildDisplayStats.lua	177	Energy Shield	EnergyShield	label_colon
+calculations	Evasion rating:	閃避值：	src/Modules/BuildDisplayStats.lua	196	Evasion rating	Evasion	label_colon
+calculations	Armour:	護甲：	src/Modules/BuildDisplayStats.lua	202	Armour	Armour	label_colon
+calculations	Phys. Damage Reduction:	物理傷害減免：	src/Modules/BuildDisplayStats.lua	204	Phys. Damage Reduction	PhysicalDamageReduction	label_colon
+calculations	Block Chance:	格擋率：	src/Modules/BuildDisplayStats.lua	206	Block Chance	EffectiveBlockChance	label_colon
+calculations	Spell Block Chance:	法術格擋率：	src/Modules/BuildDisplayStats.lua	207	Spell Block Chance	EffectiveSpellBlockChance	label_colon
+calculations	Spell Suppression Chance:	法術壓抑率：	src/Modules/BuildDisplayStats.lua	210	Spell Suppression Chance	EffectiveSpellSuppressionChance	label_colon
+calculations	Fire Resistance:	火焰抗性：	src/Modules/BuildDisplayStats.lua	212	Fire Resistance	FireResist	label_colon
+calculations	Cold Resistance:	冰冷抗性：	src/Modules/BuildDisplayStats.lua	214	Cold Resistance	ColdResist	label_colon
+calculations	Lightning Resistance:	閃電抗性：	src/Modules/BuildDisplayStats.lua	216	Lightning Resistance	LightningResist	label_colon
+calculations	Chaos Resistance:	混沌抗性：	src/Modules/BuildDisplayStats.lua	218	Chaos Resistance	ChaosResist	label_colon
+calculations	Skill Duration:	技能持續時間：	src/Modules/BuildDisplayStats.lua	225	Skill Duration	Duration	label_colon
+calculations	Projectile Count:	投射物數量：	src/Modules/BuildDisplayStats.lua	231	Projectile Count	ProjectileCount	label_colon
+calculations	Full DPS:	完整 DPS：	src/Modules/BuildDisplayStats.lua	244	Full DPS	FullDPS	label_colon
+calculations	Full Dot DPS:	完整持續傷害 DPS：	src/Modules/BuildDisplayStats.lua	245	Full Dot DPS	FullDotDPS	label_colon
+calculations	Skill DPS:	技能 DPS：	src/Modules/BuildDisplayStats.lua	247	Skill DPS	SkillDPS	label_colon
+calculations	Average Damage:	平均傷害：	src/Modules/BuildDisplayStats.lua	55	Average Damage	AverageDamage	label_colon
+calculations	Hit Chance:	命中率：	src/Modules/BuildDisplayStats.lua	76	Hit Chance	HitChance	label_colon
+calculations	Hit DPS:	擊中 DPS：	src/Modules/BuildDisplayStats.lua	79	Hit DPS	TotalDPS	label_colon
+calculations	Mana Cost:	魔力消耗：	src/Modules/BuildDisplayStats.lua	119	Mana Cost	ManaPercentCost	label_colon
+calculations	Mana Cost per second:	每秒魔力消耗：	src/Modules/BuildDisplayStats.lua	121	Mana Cost per second	ManaPercentPerSecondCost	label_colon
+calculations	Life Cost:	生命消耗：	src/Modules/BuildDisplayStats.lua	123	Life Cost	LifePercentCost	label_colon
+calculations	Life Cost per second:	每秒生命消耗：	src/Modules/BuildDisplayStats.lua	125	Life Cost per second	LifePercentPerSecondCost	label_colon
+calculations	Unreserved Life:	未保留生命：	src/Modules/BuildDisplayStats.lua	159	Unreserved Life	LifeUnreservedPercent	label_colon
+calculations	Unreserved Mana:	未保留魔力：	src/Modules/BuildDisplayStats.lua	169	Unreserved Mana	ManaUnreservedPercent	label_colon
