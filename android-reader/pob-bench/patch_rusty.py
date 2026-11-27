@@ -88,6 +88,23 @@ atx = atx.replace(a1, """        #[cfg(target_os = "android")]
         }
 """ + a1, 1)
 open(ap, "w", encoding="utf-8").write(atx)
+# app.rs: share the window with the paste watcher and feed queued characters into PoB on every redraw
+at2 = open(a, encoding="utf-8").read()
+w1 = "        self.stage.set_window(Arc::clone(&window));"
+assert w1 in at2, "set_window anchor"
+at2 = at2.replace(w1, w1 + """
+        #[cfg(target_os = "android")]
+        {
+            *crate::android_input::WINDOW.lock().unwrap_or_else(|e| e.into_inner()) = Some(Arc::clone(&window));
+        }""", 1)
+r1 = '                profiling::scope!("RedrawRequested");'
+assert r1 in at2, "RedrawRequested anchor"
+at2 = at2.replace(r1, r1 + """
+                #[cfg(target_os = "android")]
+                for ch in crate::android_input::drain() {
+                    self.handle_event(StageEvent::CharacterInput { ch });
+                }""", 1)
+open(a, "w", encoding="utf-8").write(at2)
 # touch -> mouse: one finger = left button / drag, two fingers = pinch zoom (mouse wheel notches at the pinch centre)
 at = open(a, encoding="utf-8").read()
 anchor = "            WindowEvent::CursorEntered { .. } => {"
@@ -217,11 +234,24 @@ c = os.path.join(d, "src", "clipboard.rs")
 ct = open(c, encoding="utf-8").read()
 ct = """#[cfg(target_os = "android")]
 mod arboard {
+    // Android clipboard bridge through two small files that PobActivity (Java) syncs with the system clipboard:
+    //   clip-out.txt  PoB -> system (Java copies it into the Android clipboard)
+    //   clip-in.txt   system -> PoB (Java refreshes it whenever the window gains focus or the paste button is pressed)
+    const DIR: &str = "/data/data/tw.poepocket.pobbench/files/";
     pub struct Clipboard;
     impl Clipboard {
-        pub fn new() -> Result<Self, String> { Err("no system clipboard on android (benchmark)".into()) }
-        pub fn set_text(&mut self, _t: String) -> Result<(), ()> { Ok(()) }
-        pub fn get_text(&mut self) -> Result<String, ()> { Err(()) }
+        pub fn new() -> Result<Self, String> { Ok(Self) }
+        pub fn set_text(&mut self, t: String) -> Result<(), ()> {
+            let _ = std::fs::write(format!("{DIR}clip-in.txt"), &t);
+            let tmp = format!("{DIR}clip-out.tmp");
+            if std::fs::write(&tmp, &t).is_ok() {
+                let _ = std::fs::rename(&tmp, format!("{DIR}clip-out.txt"));
+            }
+            Ok(())
+        }
+        pub fn get_text(&mut self) -> Result<String, ()> {
+            std::fs::read_to_string(format!("{DIR}clip-in.txt")).map_err(|_| ())
+        }
     }
 }
 """ + ct
@@ -229,6 +259,42 @@ open(c, "w", encoding="utf-8").write(ct)
 m = os.path.join(d, "src", "main.rs")
 t = open(m, encoding="utf-8").read()
 t += r'''
+
+#[cfg(target_os = "android")]
+pub mod android_input {
+    //! Text typed/pasted through PobActivity's overlay (and the soft keyboard) reaches PoB as character events.
+    use std::collections::VecDeque;
+    use std::sync::{Arc, Mutex};
+    pub static QUEUE: Mutex<VecDeque<char>> = Mutex::new(VecDeque::new());
+    pub static WINDOW: Mutex<Option<Arc<winit::window::Window>>> = Mutex::new(None);
+
+    pub fn drain() -> Vec<char> {
+        let mut q = QUEUE.lock().unwrap_or_else(|e| e.into_inner());
+        q.drain(..).collect()
+    }
+
+    /// Polls <files>/paste-in.txt (written by the Java paste button) and queues its characters.
+    pub fn start_watcher(dir: std::path::PathBuf) {
+        std::thread::spawn(move || {
+            let path = dir.join("paste-in.txt");
+            loop {
+                std::thread::sleep(std::time::Duration::from_millis(80));
+                if let Ok(text) = std::fs::read_to_string(&path) {
+                    let _ = std::fs::remove_file(&path);
+                    {
+                        let mut q = QUEUE.lock().unwrap_or_else(|e| e.into_inner());
+                        for ch in text.chars() {
+                            q.push_back(ch);
+                        }
+                    }
+                    if let Some(w) = WINDOW.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+                        w.request_redraw();
+                    }
+                }
+            }
+        });
+    }
+}
 
 #[cfg(target_os = "android")]
 pub fn android_ui_scale() -> Option<f32> {
@@ -317,6 +383,7 @@ fn android_main(android_app: winit::platform::android::activity::AndroidApp) {
     }));
     let dir = android_app.internal_data_path().expect("internal data path");
     pob_trace(&format!("data dir {dir:?}"));
+    android_input::start_watcher(dir.to_path_buf());
     if let Err(e) = unpack_pob(&dir, &android_app) {
         log::error!("unpack failed: {e:?}");
         pob_trace(&format!("unpack failed: {e:?}"));
