@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- 2026-11-27 第 20 時輪第 3 批。洞數與連線可附普通類別上限及自然物等證據，交易條件獨立。7 個新例，2 個普通生成受限、2 個無適用證據，26 個相關回歸。見 `semantic-composite/TRADE-SOCKET-GENERATION.md`。沿用 `handoff.15`。
+
 - 2026-11-27 第 20 時輪第 2 批。雙服顯性生命％、魔力固定／百分比、全域／區域能盾與面板可分開組合。8 個新例，4 個預覽、4 保留；25 個相關回歸。見 `semantic-composite/TRADE-RESOURCE-SCOPE.md`。沿用 `handoff.15`。
 
 - 2026-11-27 第 20 時輪第 1 批。已核對基底或類別之後，若可唯一定義面板子句，純空白可切分。8 個新例，4 個預覽、4 個保留，24 個相關回歸。見 `semantic-composite/TRADE-SPACE-PANEL.md`。資料沿用 `handoff.15`。

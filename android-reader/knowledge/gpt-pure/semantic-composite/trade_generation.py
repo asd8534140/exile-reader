@@ -5,6 +5,54 @@ import re
 
 ALL_ATTRIBUTES = "explicit.stat_1379411836"
 ALL_ATTRIBUTES_ROLL = re.compile(r"\+\((\d+)-(\d+)\) to all Attributes")
+SOCKET_LIMIT_BY_CATEGORY = {
+    "weapon.bow": 6, "armour.chest": 6, "armour.shield": 3,
+    "armour.helmet": 4, "armour.gloves": 4, "armour.boots": 4,
+}
+SOCKET_LIMIT_BY_TAG = {
+    "two_hand_weapon": 6, "body_armour": 6, "shield": 3,
+    "helmet": 4, "gloves": 4, "boots": 4,
+}
+NATURAL_SOCKET_LEVELS = {1: 1, 2: 1, 3: 2, 4: 25, 5: 35, 6: 50}
+
+
+def socket_generation_evidence(db, realm, query):
+    """Describe ordinary generation bounds independently of the trade filters."""
+    if "name" in query:
+        return None
+    filters = query["filters"]
+    sockets = filters.get("socket_filters", {}).get("filters", {})
+    minimum = max(sockets.get("sockets", {}).get("min", 0), sockets.get("links", {}).get("min", 0))
+    if minimum not in NATURAL_SOCKET_LEVELS:
+        return None
+    category = filters.get("type_filters", {}).get("filters", {}).get("category", {}).get("option")
+    limit = SOCKET_LIMIT_BY_CATEGORY.get(category)
+    base = query.get("type")
+    base_reference = None
+    if base and db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='affix_verified_base_tags'"
+    ).fetchone():
+        found = db.execute("""
+            SELECT tags,reference FROM affix_verified_base_tags
+            WHERE (CASE ? WHEN 'tw' THEN base_tw ELSE base_en END)=?
+        """, (realm, base)).fetchone()
+        if found:
+            limits = {SOCKET_LIMIT_BY_TAG[tag] for tag in json.loads(found[0]) if tag in SOCKET_LIMIT_BY_TAG}
+            if len(limits) == 1:
+                limit, = limits
+                base_reference = found[1]
+    if limit is None:
+        return None
+    required_level = NATURAL_SOCKET_LEVELS[minimum]
+    level_cap = filters.get("misc_filters", {}).get("filters", {}).get("ilvl", {}).get("max")
+    return {
+        "scope": "ordinary_socket_generation", "required_socket_count": minimum,
+        "ordinary_class_limit": limit, "above_class_limit": minimum > limit,
+        "ordinary_minimum_item_level": required_level if minimum <= limit else None,
+        "requested_item_level_max": level_cap,
+        "below_ordinary_level": minimum <= limit and level_cap is not None and level_cap < required_level,
+        "base_reference": base_reference, "reference": "https://poedb.tw/us/Item_socket",
+    }
 
 
 def all_attribute_base_pool(db, base_en):
