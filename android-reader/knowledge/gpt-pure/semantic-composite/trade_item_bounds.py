@@ -1,5 +1,6 @@
-"""Parse independently delimited integer equipment filters for trade previews."""
+"""Parse independently delimited equipment filters for trade previews."""
 import json
+import math
 import re
 
 from match import BLOCK_SEPARATORS, affixes
@@ -8,11 +9,19 @@ COMPARATOR = affixes.COMPARE.pattern
 VALUE = r"[+-]?[0-9]+(?:\.[0-9]+)?"
 LIMIT = rf"(?:(?P<leading>{COMPARATOR})\s*)?(?P<value>{VALUE})"
 ENDING = r"(?:\s*(?P<trailing>以上|以下|or more|or less))?"
+WEAPON_FIELDS = {
+    "pdps": "pdps|physical dps|物理dps|物理每秒傷害|每秒物理傷害",
+    "edps": "edps|elemental dps|元素dps|元素每秒傷害|每秒元素傷害",
+    "aps": "aps|attacks per second|每秒攻擊次數|每秒攻擊速度",
+}
 ITEM_FILTERS = (
     (re.compile(rf"(?:物品等級|物等|item level|ilvl)\s*{LIMIT}{ENDING}", re.I),
      "misc_filters", "ilvl", None),
     (re.compile(rf"{LIMIT}\s*(?:連|连|l|[- ]?link(?:s|ed)?){ENDING}", re.I),
      "socket_filters", "links", 6),
+) + tuple(
+    (re.compile(rf"(?:{labels})\s*{LIMIT}{ENDING}", re.I), "weapon_filters", field, None)
+    for field, labels in WEAPON_FIELDS.items()
 )
 
 
@@ -32,10 +41,23 @@ def parse_item_bounds(phrase, db, realm):
                 reasons.append(f"「{part.strip()}」缺少目標服官方上下限欄位")
                 break
             comparison = [affixes.OPERATORS[x] for x in (match["leading"],match["trailing"]) if x]
-            value = affixes.numeric(match["value"])
+            try:
+                value = affixes.numeric(match["value"])
+            except ValueError:
+                reasons.append(f"「{part.strip()}」的數值超出解析範圍")
+                break
             operator = comparison[0] if comparison else "min"
             if len(set(comparison))>1:
                 reasons.append(f"「{part.strip()}」的比較方向衝突")
+            elif section == "weapon_filters":
+                if (isinstance(value, float) and not math.isfinite(value)
+                        or not 0 < value <= 2**53 - 1 or operator in ("gt", "lt")):
+                    reasons.append(f"「{part.strip()}」的武器面板數值或嚴格比較待確認")
+                else:
+                    bounds = {"min": {"min": value}, "max": {"max": value},
+                              "exact": {"min": value, "max": value}}[operator]
+                    recognized.append({"term": part.strip(), "section": section,
+                                       "field": field, "bounds": bounds})
             elif type(value) is not int or value<1 or (maximum is not None and value>maximum):
                 reasons.append(f"「{part.strip()}」超出已驗證的整數條件範圍")
             elif (operator=="gt" and value==maximum) or (operator=="lt" and value==1):

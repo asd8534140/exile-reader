@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- `semantic-composite/TRADE-WEAPON-PANEL.md` 接上雙服武器面板 `pdps`／`edps`／`aps`，支援與明確武器範圍、腐化、百分比詞綴及數字比較組合。新例三筆完整預覽、五筆保留，穢生回歸八筆通過。沿用 handoff.15，本條所在提交為本輪解析器版本。下一輪接續防具面板與交易品質口徑。
+
 - `semantic-composite/TRADE-FOULBORN-VARIANTS.md` 將風暴籠罩、先祖預視的 5 個穢生替換版本連到雙服官方 Stat ID、數值範圍、替換關係及 10 個限定玩家別名。8 組新例四組完整、四組阻擋超界／互斥／錯誤版本；主機暖查 200 次 P95 7.20 ms。handoff.14 → handoff.15 實際匯入、雙版回滾、壞包拒絕及既有回歸通過。PoB 池只提供部分同效果連結，不作為穢生組合生成證明；實際掛單與 Android 仍未驗證。
 
 - `semantic-composite/TRADE-FOULBORN.md` 雙服核對穢生分類 `misc_filters.mutated`，原型可與風暴籠罩或先祖預視的正式名稱、腐化及物等組合。8 組新例四組輸出、四組保留。資料包沿用 handoff.14。下輪可從特定替換詞綴的正式 ID、版本互斥及可交接證據接續。

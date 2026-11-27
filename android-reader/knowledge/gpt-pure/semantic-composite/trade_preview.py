@@ -123,6 +123,19 @@ def preview(matcher, phrase):
             reasons.append("該基底在目標服的正式型別或版本待確認")
 
     for option in item_bounds:
+        if option["section"] == "weapon_filters":
+            category = query["filters"].get("type_filters", {}).get("filters", {}).get("category", {})
+            base = query.get("type")
+            base_categories = {row[0] for row in db.execute(
+                "SELECT DISTINCT category FROM items WHERE realm=? AND kind='base' AND base=?",
+                (realm, base),
+            )} if base else set()
+            category_id = category.get("option", "")
+            if base_categories != {"weapon"} and not (
+                category_id == "weapon" or category_id.startswith("weapon.")
+            ):
+                reasons.append(f"「{option['term']}」需要可核對的武器基底或類別")
+                continue
         fields = query["filters"].setdefault(option["section"], {"filters": {}})["filters"]
         if not intersect(fields.setdefault(option["field"], {}), option["bounds"]):
             reasons.append(f"「{option['term']}」的上下限互相衝突")
