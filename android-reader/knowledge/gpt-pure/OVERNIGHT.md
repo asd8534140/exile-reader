@@ -6,7 +6,7 @@
 
 唯一施工分支為草稿 PR #40 的 `work/gpt-pure-330-handoff`。PR #39 的最終交接點為 `e112a72a`，含 r6 資料及 5 筆獨立保留題。正式整合保留 #40 的後續研究，重疊紫晶戒指研究只計一次。
 
-原夜間排程已停用，新排程台灣時間 00:00–07:00 每小時接續，08:00 獨立交付。先前完整驗證包為 [r6 加獸園祝福](https://chatgpt.com/library?file_id=libfile_b68d663917bc8191b9fae2319c309ef8&account_id=personal)，SHA-256 `86f07dac30d982ac19762398ce7294913debaa0d490eaf6546e04747c4fd77e9`。最新完整驗證包為 [handoff.13](https://chatgpt.com/library?file_id=libfile_62549270ee4c81919c7459688c6c7606&account_id=personal)，SHA-256 `8f384aa9ab7f7d918123ef305e8e5ec67363b6461349a2e4a5091c5475fd026d`。前版回滾包為 [handoff.12](https://chatgpt.com/library?file_id=libfile_1f1d67f90de481919af0df50c60eba2d&account_id=personal)，SHA-256 `74f2fad3c87fb65fca9794613e577e3e2e9d4a46355bd63babe6b7fa28dc961f`。
+原夜間排程已停用，新排程台灣時間 00:00–07:00 每小時接續，08:00 獨立交付。先前完整驗證包為 [r6 加獸園祝福](https://chatgpt.com/library?file_id=libfile_b68d663917bc8191b9fae2319c309ef8&account_id=personal)，SHA-256 `86f07dac30d982ac19762398ce7294913debaa0d490eaf6546e04747c4fd77e9`。最新完整驗證包為 [handoff.14](https://chatgpt.com/library?file_id=libfile_dbf0e7b56d1481918ce920874d496400&account_id=personal)，SHA-256 `4eb4bcc8ca0cd80efe8ffa5d6668bf3f17862ad7c1d9bdde13a0ab3fe84925a1`。前版回滾包為 [handoff.13](https://chatgpt.com/library?file_id=libfile_62549270ee4c81919c7459688c6c7606&account_id=personal)，SHA-256 `8f384aa9ab7f7d918123ef305e8e5ec67363b6461349a2e4a5091c5475fd026d`。
 
 ## 研究方式 · 2026-11-27
 
@@ -35,6 +35,7 @@
 
 ## 接管後研究進展
 
+- `catalog-review/UNIQUE-AVOIDANCE.md` 將風暴籠罩、先祖預視的正式機制連到可交易的感電避免／法壓輸入，並保留穢生替換差異。原型顯示角色搭配證據，保留原句交易篩選。6 組新例四組預覽、兩組保留，主機 handoff.13 ↔ handoff.14 更新回滾及完整性驗證通過。
 - `catalog-review/AILMENT-AVOIDANCE.md` 加入 5 個無條件異常避免語意及 17 種中英表達。可與明確裝備及其他詞綴組合成交易預覽，避免機率與免疫、效果降低、附條件效果各自保留。9 組新例四組完整，五組未定條件保留。主機實測 handoff.12 ↔ handoff.13 更新回滾、完整性與舊資料保留。
 - `semantic-composite/TRADE-STAT-SOURCES.md` 限定子句來源後，可把雙服正式最大生命、區域物傷、攻速模板分別交接為破裂或工藝 ID。9 組新驗證四組完整、五組停止。另反查骸骨之戒普通 T4 生命來源，與正式交易來源選項分開記錄。資料包沿用 handoff.12。
 - `semantic-composite/TRADE-EACH-RES.md` 每種抗性可展開三條官方 AND 條件，單項取交集，並保留三抗總和及判斷界限矛盾。9 組新例四組完整、五組保留待確認。資料包沿用 handoff.12，實際掛單仍待驗證。

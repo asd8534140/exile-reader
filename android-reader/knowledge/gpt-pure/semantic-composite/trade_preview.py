@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 from match import CompositeMatcher
-from trade_identity import parse_trade_identity
+from trade_identity import parse_trade_identity, unique_build_context
 from trade_item_bounds import parse_item_bounds
 from trade_stat_sources import parse_sourced_stats
 
@@ -166,12 +166,14 @@ def preview(matcher, phrase):
         {"id": stat_id, "value": bounds, "disabled": False}
         for stat_id, bounds in sorted(bounds_by_id.items())
     ]}]
+    context = unique_build_context(db, names[0]["name"], realm) if len(names)==1 else None
     return {
         "phrase": phrase,
         "realm": realm,
         "parsed": parsed,
         "item_bounds": item_bounds,
         "unique_candidates": names,
+        "unique_build_context": context,
         "corruption": corruption,
         "sourced_stats": sourced_stats,
         "reasons": list(dict.fromkeys(reasons)),

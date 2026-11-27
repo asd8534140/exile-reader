@@ -44,3 +44,18 @@ def parse_trade_identity(phrase, db, realm):
     if not names and not flags and not reasons:
         return phrase, names, flags, reasons
     return "、".join(remaining), names, flags, reasons
+
+
+def unique_build_context(db, name, realm):
+    """Return verified character-level context for a fully identified item."""
+    if not db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='unique_avoidance_profile'"
+    ).fetchone():
+        return None
+    row = db.execute(
+        "SELECT data FROM unique_avoidance_profile WHERE json_extract(data, ?) = ?",
+        ("$." + realm, name),
+    ).fetchone()
+    if row is None:
+        return None
+    return json.loads(row[0]) | {"scope": "character_modifier", "separate_from_item_filters": True}
