@@ -12,10 +12,12 @@ FRACTURED_ITEM = {
     "未破裂": "false", "non-fractured item": "false",
 }
 RARITY = {"稀有裝備": "rare", "稀有物品": "rare", "rare item": "rare"}
+FOULBORN = {"穢生": "true", "foulborn": "true", "非穢生": "false", "not foulborn": "false"}
 ITEM_ENUMS = (
     ("misc_filters", "corrupted", CORRUPTION),
     ("misc_filters", "fractured_item", FRACTURED_ITEM),
     ("type_filters", "rarity", RARITY),
+    ("misc_filters", "mutated", FOULBORN),
 )
 
 

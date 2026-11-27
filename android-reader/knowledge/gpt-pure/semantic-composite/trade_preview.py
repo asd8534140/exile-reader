@@ -172,6 +172,8 @@ def preview(matcher, phrase):
         for stat_id, bounds in sorted(bounds_by_id.items())
     ]}]
     context = unique_build_context(db, names[0]["name"], realm) if len(names)==1 else None
+    if any(option["field"]=="mutated" for option in item_options) and not (context or {}).get("foulborn"):
+        reasons.append("指定的傳奇尚無已核對的穢生版本資料")
     generation = [] if reasons else generation_evidence(
         matcher.affixes, realm, parsed["base"], bounds_by_id, query["filters"],
     )
