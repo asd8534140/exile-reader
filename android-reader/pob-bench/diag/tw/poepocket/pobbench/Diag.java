@@ -62,7 +62,7 @@ public class Diag extends Activity {
         dli.setOnClickListener(v -> status.setText("圖片包（448 MB）因為專案是私人的，App 無法直接下載；先不影響測試。有 Wi-Fi 時再另外處理。"));
         start.setOnClickListener(v -> {
             if (!dataReady()) { status.setText("核心資料已內建，不需下載"); return; }
-            try { startActivity(new Intent(this, android.app.NativeActivity.class)); }
+            try { startActivity(new Intent(this, PobActivity.class)); }
             catch (Throwable t) { out.setText("startActivity failed: " + t); }
         });
         refresh.setOnClickListener(v -> { out.setText(report()); showStatus(); });

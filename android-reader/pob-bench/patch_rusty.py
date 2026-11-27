@@ -50,6 +50,25 @@ fn key_text(event: &winit::event::KeyEvent) -> Option<winit::keyboard::SmolStr> 
 }
 """
 open(a, "w", encoding="utf-8").write(at)
+# touch -> mouse (single finger): without this the Android build receives no input at all
+at = open(a, encoding="utf-8").read()
+anchor = "            WindowEvent::CursorEntered { .. } => {"
+assert anchor in at, "CursorEntered anchor not found"
+touch = """            #[cfg(target_os = "android")]
+            WindowEvent::Touch(touch) => {
+                use winit::event::{MouseButton, TouchPhase};
+                let pos = PhysicalPoint::new(touch.location.x as f32, touch.location.y as f32);
+                self.handle_event(StageEvent::MouseMoved { pos });
+                match touch.phase {
+                    TouchPhase::Started => self.handle_event(StageEvent::MouseDown { button: MouseButton::Left }),
+                    TouchPhase::Ended | TouchPhase::Cancelled => self.handle_event(StageEvent::MouseUp { button: MouseButton::Left }),
+                    TouchPhase::Moved => {}
+                }
+                self.request_redraw();
+            }
+"""
+at = at.replace(anchor, touch + anchor, 1)
+open(a, "w", encoding="utf-8").write(at)
 # pob.rs: Args::parse() exits the process (prints Usage) because Android has no argv -> no import URL there
 pb = os.path.join(d, "src", "pob.rs")
 pt = open(pb, encoding="utf-8").read()
