@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- `semantic-composite/TRADE-EACH-ATTRIBUTE.md` 支援力敏智各達門檻及個別條件交集；三項合計維持待確認。8 筆新例與 16 筆回歸通過，資料包沿用 handoff.15。
+
 - `semantic-composite/TRADE-OPEN-AFFIX-SLOTS.md` 將稀有武器、防具、飾品的空前綴與空後綴接上雙服 ID，保留工藝可行性與零空位的不確定性。8 筆新例及 61 筆回歸通過，資料沿用 handoff.15。
 
 - `semantic-composite/TRADE-ATTRIBUTE-TOTALS.md` 將力量、敏捷與智慧單項總量接上雙服官方 pseudo IDs，可和需求限制或面板複合；跨屬性合計及全能力需要另核對。8 筆新例與 9 筆需求回歸通過，資料沿用 handoff.15。

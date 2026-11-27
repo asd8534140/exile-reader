@@ -25,6 +25,8 @@
      "measure":"percent","domain":"implicit_each","ids":["implicit.stat_2901986750"]},
     {"key":"elemental_resistance_each","terms":["每種元素抗性","每种元素抗性","火冰電各","火冰电各","each elemental resistance"],
      "measure":"percent","domain":"compare_all_three_totals","ids":["pseudo.pseudo_total_fire_resistance","pseudo.pseudo_total_cold_resistance","pseudo.pseudo_total_lightning_resistance"]},
+    {"key":"attributes_each","terms":["三項屬性各","三項能力各","力敏智各","每項能力","each attribute","each of the three attributes"],
+     "measure":"flat","domain":"compare_all_three_attribute_totals","ids":["pseudo.pseudo_total_strength","pseudo.pseudo_total_dexterity","pseudo.pseudo_total_intelligence"]},
     {"key":"elemental_resistance_total","terms":["元素抗性總和","三抗總和","火冰電合計","元素抗性总和","三抗总和","total elemental resistance","sum of elemental resistance"],
      "measure":"percent","domain":"sum_fire_cold_lightning","ids":["pseudo.pseudo_total_elemental_resistance"]},
     {"key":"all_resistance_ambiguous","terms":["全抗性","全部抗性","全元素抗性","全部元素抗性","所有元素抗性","全抗","三抗","all elemental resistances","all res"],

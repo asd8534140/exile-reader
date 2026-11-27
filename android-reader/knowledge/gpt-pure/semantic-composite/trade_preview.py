@@ -39,6 +39,11 @@ REVIEWED = {
 ELEMENTAL_STAT_IDS = tuple(REVIEWED[key] for key in (
     "fire_resistance", "cold_resistance", "lightning_resistance",
 ))
+REQUIRED_EACH = {
+    "elemental_resistance_each": (ELEMENTAL_STAT_IDS, "每種元素抗性的條件未排除缺少該抗性的物品，待核對市集行為"),
+    "attributes_each": (tuple(REVIEWED[key] for key in ("strength", "dexterity", "intelligence")),
+                        "每項能力的條件未排除缺少該項數值的物品，待核對市集行為"),
+}
 UNREVIEWED_FIELDS = {
     "source_conditions": "詞綴來源限制尚未驗證",
     "granted_skills": "授予技能條件尚未驗證",
@@ -168,13 +173,13 @@ def preview(matcher, phrase):
     for condition in [*parsed["conditions"], *sourced_stats]:
         term = condition["term"]
         stat_id = condition.get("trade_stat_id") or REVIEWED.get(condition["concept"])
-        group = condition["concept"] == "elemental_resistance_each"
+        group = REQUIRED_EACH.get(condition["concept"])
         if condition.get("trade_stat_id"):
             ids = (condition["trade_stat_id"],)
         elif "source" in condition:
             ids = tuple(condition["official_ids"])
         else:
-            ids = ELEMENTAL_STAT_IDS if group else (stat_id,) if stat_id else ()
+            ids = group[0] if group else (stat_id,) if stat_id else ()
         if not ids or tuple(condition["official_ids"]) != ids or condition["choices"] or "tier" in condition:
             reasons.append(f"「{term}」未驗證為可表達的交易條件")
             continue
@@ -199,7 +204,10 @@ def preview(matcher, phrase):
             reasons.append(f"「{term}」的比較或數值尚無等價轉換")
             continue
         if group and bounds.get("min", 0) <= 0:
-            reasons.append("每種元素抗性的條件未排除缺少該抗性的物品，待核對市集行為")
+            reasons.append(group[1])
+            continue
+        if condition["concept"] == "attributes_each" and any(type(value) is not int for value in bounds.values()):
+            reasons.append("各項能力的點數須為整數")
             continue
         for key in ids:
             if not intersect(bounds_by_id.setdefault(key, {}), bounds):
