@@ -57,7 +57,14 @@ jobs:
           s = open(p, encoding="utf-8").read()
           a = "function EditClass:OnFocusGained()\n\tself.blinkStart = GetTime()\n"
           assert a in s, "EditControl OnFocusGained not found"
-          s = s.replace(a, a + "\tif AndroidTextInput and self.IsShown and self:IsShown() then AndroidTextInput(self.buf or \"\", self.lineHeight ~= nil) end\n", 1)
+          s = s.replace(a, a + "\tif AndroidTextInput and self.IsShown and self:IsShown() then local ex, ey = self:GetPos(); local ew, eh = self:GetSize(); AndroidTextInput(self.buf or \"\", self.lineHeight ~= nil, ex, ey, ew, eh) end\n", 1)
+          # the passive tree view reports its on-screen rectangle every frame, so touch gestures can tell tree (pinch = tree zoom) from other screens (pinch = UI zoom)
+          tp = "src/Classes/PassiveTreeView.lua"
+          ts = open(tp, encoding="utf-8").read()
+          ta = "function PassiveTreeViewClass:Draw(build, viewPort, inputEvents)\n"
+          assert ta in ts, "PassiveTreeView:Draw not found"
+          ts = ts.replace(ta, ta + "\tif AndroidTreeRect then AndroidTreeRect(viewPort.x, viewPort.y, viewPort.width, viewPort.height) end\n", 1)
+          open(tp, "w", encoding="utf-8").write(ts)
           b = "\tlocal ctrl =  IsKeyDown(\"CTRL\")\n"
           assert b in s, "OnKeyDown ctrl line not found"
           s = s.replace(b, b + "\tif AndroidTrace and (key == \"v\" or key == \"a\") then AndroidTrace(\"EditControl key \" .. key .. \" ctrl=\" .. tostring(ctrl) .. \" buflen=\" .. #self.buf) end\n", 1)

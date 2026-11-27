@@ -190,6 +190,8 @@ u1 = """                let FrameOutput {
 assert u1 in at3, "frame anchor"
 at3 = at3.replace(u1, """                #[cfg(target_os = "android")]
                 crate::android_input::busy_begin("frame (Lua OnFrame)");
+                #[cfg(target_os = "android")]
+                crate::android_input::frame_tick();
                 let frame_result = self.frame(inhibit_elision);
                 #[cfg(target_os = "android")]
                 {
@@ -245,8 +247,25 @@ mod touch_input {
         pinching: bool,
         last_dist: f64,
         accum: f64,
+        in_tree: bool,
+        scale0: f32,
+        dist0: f64,
+        last_cy: f64,
+        scroll_accum: f64,
+        scale_changed: bool,
     }
-    static STATE: Mutex<State> = Mutex::new(State { fingers: Vec::new(), pinching: false, last_dist: 0.0, accum: 0.0 });
+    static STATE: Mutex<State> = Mutex::new(State {
+        fingers: Vec::new(),
+        pinching: false,
+        last_dist: 0.0,
+        accum: 0.0,
+        in_tree: false,
+        scale0: 1.4,
+        dist0: 1.0,
+        last_cy: 0.0,
+        scroll_accum: 0.0,
+        scale_changed: false,
+    });
     const STEP_PX: f64 = 45.0; // one mouse-wheel notch per this many pixels of pinch
 
     fn mv(x: f64, y: f64) -> StageEvent {
@@ -257,6 +276,7 @@ mod touch_input {
         crate::android_input::note_touch();
         let mut st = STATE.lock().unwrap_or_else(|e| e.into_inner());
         let (x, y) = (t.location.x, t.location.y);
+        crate::android_input::note_touch_xy(x as f32, y as f32);
         let mut out = Vec::new();
         match t.phase {
             TouchPhase::Started => {
@@ -276,6 +296,13 @@ mod touch_input {
                     let (a, b) = (st.fingers[0], st.fingers[1]);
                     st.last_dist = ((a.1 - b.1).powi(2) + (a.2 - b.2).powi(2)).sqrt();
                     st.accum = 0.0;
+                    let (cx, cy) = ((a.1 + b.1) / 2.0, (a.2 + b.2) / 2.0);
+                    st.in_tree = crate::android_input::point_in_tree(cx as f32, cy as f32);
+                    st.scale0 = crate::android_input::ui_scale();
+                    st.dist0 = st.last_dist.max(1.0);
+                    st.last_cy = cy;
+                    st.scroll_accum = 0.0;
+                    st.scale_changed = false;
                 }
             }
             TouchPhase::Moved => {
@@ -283,7 +310,8 @@ mod touch_input {
                     f.1 = x;
                     f.2 = y;
                 }
-                if st.pinching && st.fingers.len() >= 2 {
+                if st.pinching && st.fingers.len() >= 2 && st.in_tree {
+                    // passive tree: pinch = mouse-wheel zoom around the pinch centre
                     let (a, b) = (st.fingers[0], st.fingers[1]);
                     let d = ((a.1 - b.1).powi(2) + (a.2 - b.2).powi(2)).sqrt();
                     st.accum += d - st.last_dist;
@@ -296,6 +324,27 @@ mod touch_input {
                     while st.accum <= -STEP_PX {
                         out.push(StageEvent::MouseWheel { delta: -1.0 });
                         st.accum += STEP_PX;
+                    }
+                } else if st.pinching && st.fingers.len() >= 2 {
+                    // everywhere else: pinch = zoom the whole UI, two-finger drag = scroll (mouse wheel over the pinch centre)
+                    let (a, b) = (st.fingers[0], st.fingers[1]);
+                    let d = ((a.1 - b.1).powi(2) + (a.2 - b.2).powi(2)).sqrt();
+                    let (cx, cy) = ((a.1 + b.1) / 2.0, (a.2 + b.2) / 2.0);
+                    let new_scale = (st.scale0 * (d / st.dist0) as f32).clamp(0.7, 3.5);
+                    if (new_scale - crate::android_input::ui_scale()).abs() > 0.01 {
+                        crate::android_input::set_ui_scale(new_scale);
+                        st.scale_changed = true;
+                    }
+                    out.push(mv(cx, cy));
+                    st.scroll_accum += cy - st.last_cy;
+                    st.last_cy = cy;
+                    while st.scroll_accum >= STEP_PX {
+                        out.push(StageEvent::MouseWheel { delta: 1.0 });
+                        st.scroll_accum -= STEP_PX;
+                    }
+                    while st.scroll_accum <= -STEP_PX {
+                        out.push(StageEvent::MouseWheel { delta: -1.0 });
+                        st.scroll_accum += STEP_PX;
                     }
                 } else if !st.pinching && st.fingers.len() == 1 {
                     crate::android_input::press_move(x, y);
@@ -312,6 +361,10 @@ mod touch_input {
                         out.push(StageEvent::MouseUp { button: MouseButton::Left });
                     } else {
                         crate::android_input::press_cancel();
+                        if st.scale_changed {
+                            crate::android_input::save_ui_scale();
+                            st.scale_changed = false;
+                        }
                     }
                     st.pinching = false;
                 }
@@ -420,10 +473,21 @@ assert reg in pt, "register_globals anchor"
 pt = pt.replace(reg, reg + """
         #[cfg(target_os = "android")]
         {
-            let f = lua.create_function(|_, (text, multiline): (Option<String>, Option<bool>)| {
-                crate::android_input::request_text_input(text.unwrap_or_default(), multiline.unwrap_or(false));
+            let f = lua.create_function(
+                |_, (text, multiline, x, y, w, h): (Option<String>, Option<bool>, Option<f32>, Option<f32>, Option<f32>, Option<f32>)| {
+                    let rect = match (x, y, w, h) {
+                        (Some(x), Some(y), Some(w), Some(h)) => Some((x, y, w, h)),
+                        _ => None,
+                    };
+                    crate::android_input::request_text_input(text.unwrap_or_default(), multiline.unwrap_or(false), rect);
+                    Ok(())
+                },
+            )?;
+            let tree = lua.create_function(|_, (x, y, w, h): (f32, f32, f32, f32)| {
+                crate::android_input::set_tree_rect(x, y, w, h);
                 Ok(())
             })?;
+            lua.globals().set("AndroidTreeRect", tree)?;
             lua.globals().set("AndroidTextInput", f)?;
             let tr = lua.create_function(|_, msg: String| {
                 crate::pob_trace(&format!("lua: {msg}"));
@@ -612,11 +676,69 @@ pub mod android_input {
     /// A text-dialog request waits here until the finger is lifted: a quick tap opens the dialog, a long press pastes instead.
     static PENDING_INPUT: Mutex<Option<(String, bool)>> = Mutex::new(None);
 
-    pub fn request_text_input(text: String, multiline: bool) {
+    // ---- UI scale (live, changed by pinch outside the passive tree) and touch / tree geometry
+    static UI_SCALE_BITS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    pub fn ui_scale() -> f32 {
+        let b = UI_SCALE_BITS.load(Ordering::Relaxed);
+        if b != 0 {
+            return f32::from_bits(b);
+        }
+        let v = std::fs::read_to_string("/data/data/tw.poepocket.pobbench/files/ui-scale.txt")
+            .ok()
+            .and_then(|t| t.trim().parse::<f32>().ok())
+            .unwrap_or(1.4)
+            .clamp(0.7, 3.5);
+        UI_SCALE_BITS.store(v.to_bits(), Ordering::Relaxed);
+        v
+    }
+    pub fn set_ui_scale(v: f32) {
+        UI_SCALE_BITS.store(v.clamp(0.7, 3.5).to_bits(), Ordering::Relaxed);
+    }
+    pub fn save_ui_scale() {
+        let _ = std::fs::write("/data/data/tw.poepocket.pobbench/files/ui-scale.txt", format!("{:.2}", ui_scale()));
+    }
+
+    static LAST_TOUCH_XY: Mutex<(f32, f32)> = Mutex::new((0.0, 0.0));
+    pub fn note_touch_xy(x: f32, y: f32) {
+        *LAST_TOUCH_XY.lock().unwrap_or_else(|e| e.into_inner()) = (x, y);
+    }
+    static FRAME_NO: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    pub fn frame_tick() {
+        FRAME_NO.fetch_add(1, Ordering::Relaxed);
+    }
+    static TREE_RECT: Mutex<Option<(f32, f32, f32, f32, u64)>> = Mutex::new(None);
+    pub fn set_tree_rect(x: f32, y: f32, w: f32, h: f32) {
+        *TREE_RECT.lock().unwrap_or_else(|e| e.into_inner()) = Some((x, y, w, h, FRAME_NO.load(Ordering::Relaxed)));
+    }
+    /// Is the (physical-pixel) point inside the passive tree viewport that was drawn in the current / previous frame?
+    pub fn point_in_tree(px: f32, py: f32) -> bool {
+        let s = ui_scale();
+        let g = TREE_RECT.lock().unwrap_or_else(|e| e.into_inner());
+        match *g {
+            Some((x, y, w, h, f)) if f + 1 >= FRAME_NO.load(Ordering::Relaxed) => {
+                let (lx, ly) = (px / s, py / s);
+                lx >= x && lx <= x + w && ly >= y && ly <= y + h
+            }
+            _ => false,
+        }
+    }
+
+    pub fn request_text_input(text: String, multiline: bool, rect: Option<(f32, f32, f32, f32)>) {
         let age = now_ms().saturating_sub(LAST_TOUCH_MS.load(Ordering::SeqCst));
         if age > 900 {
             crate::pob_trace(&format!("edit focus ignored (no recent touch, {age} ms)"));
             return;
+        }
+        // the finger must actually be on the edit box (PoB also focuses boxes by itself, e.g. after tapping a dropdown)
+        if let Some((x, y, w, h)) = rect {
+            let (tx, ty) = *LAST_TOUCH_XY.lock().unwrap_or_else(|e| e.into_inner());
+            let s = ui_scale();
+            let (lx, ly) = (tx / s, ty / s);
+            let pad = 6.0;
+            if lx < x - pad || lx > x + w + pad || ly < y - pad || ly > y + h + pad {
+                crate::pob_trace("edit focus ignored (touch is not on the edit box)");
+                return;
+            }
         }
         *PENDING_INPUT.lock().unwrap_or_else(|e| e.into_inner()) = Some((text, multiline));
     }
@@ -790,13 +912,7 @@ pub mod android_input {
 
 #[cfg(target_os = "android")]
 pub fn android_ui_scale() -> Option<f32> {
-    static S: std::sync::OnceLock<Option<f32>> = std::sync::OnceLock::new();
-    *S.get_or_init(|| {
-        std::fs::read_to_string("/data/data/tw.poepocket.pobbench/files/ui-scale.txt")
-            .ok()
-            .and_then(|t| t.trim().parse::<f32>().ok())
-            .or(Some(1.4))
-    })
+    Some(android_input::ui_scale())
 }
 
 #[cfg(target_os = "android")]
