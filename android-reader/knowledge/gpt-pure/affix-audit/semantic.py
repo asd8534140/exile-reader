@@ -27,6 +27,7 @@ NUMBER = re.compile(r"(?P<n>"+LEADING_NUMERIC+r")(?![A-Za-z0-9.])"
                     r"(?:\s*(?:~|至|到|[–—-])\s*(?P<hi>(?:[+-]\s*)?"+NUMERIC+
                     r")(?![A-Za-z0-9.]))?(?P<pct>\s*%)?")
 OFFICIAL_CLAUSE = re.compile(r"[^、;]+")
+QUERY_SEPARATOR = re.compile(r"[、;\n]|(?<![0-9]),|,(?![0-9])")
 OFFICIAL_COMPARISON = re.compile(r"(?P<op>以上|以下|\bor more|\bor less)$", re.I)
 OFFICIAL_NUMBER = re.compile(r"(?<![0-9.])(?P<sign>[+-]?)(?P<value>" + NUMERIC + r")(?![0-9.])")
 OFFICIAL_ENDPOINT_TEMPLATE = re.compile(r"#(?:\s*至\s*#| to #)")
@@ -86,6 +87,21 @@ def has_unhandled_qualifier(key,left):
 
 def overlaps(a,b):
     return a[0]<b[1] and b[0]<a[1]
+
+
+def is_unqualified_percent_clause(text,match):
+    """Allow bare effects only when surrounded by a single percentage comparison."""
+    before=QUERY_SEPARATOR.split(text[:match.start()])[-1]
+    after=QUERY_SEPARATOR.split(text[match.end():],maxsplit=1)[0]
+    for value_side,other_side in ((before,after),(after,before)):
+        values=list(NUMBER.finditer(value_side))
+        if len(values)!=1 or not values[0]["pct"]:
+            continue
+        value=values[0]
+        surrounding=(other_side,value_side[:value.start()],value_side[value.end():])
+        if all(not part.strip() or COMPARE.fullmatch(part.strip()) for part in surrounding):
+            return True
+    return False
 
 
 class Matcher:
@@ -405,6 +421,8 @@ class Matcher:
             reasons.append("多個基底或多種基底版本")
         matches=[m for m in self.alias_pattern.finditer(text)
                  if not any(overlaps(m.span(),span) for span in used)
+                 and (self.aliases[m.group()]["key"]!="physical_damage_ambiguous"
+                      or is_unqualified_percent_clause(text,m))
                  and not has_unhandled_qualifier(self.aliases[m.group()]["key"],text[:m.start()])]
         conditions=[]
         for m in matches:
@@ -412,7 +430,12 @@ class Matcher:
             conditions.append({"concept":row["key"],"term":m.group(),"operator":"present","unit":row["measure"],
                                "domain":row["domain"],"official_ids":row.get("ids",[]),"choices":row.get("choices",[])})
             if row.get("choices"):
-                reasons.append("請指定全抗是顯性詞、固定詞、每種至少或三抗合計")
+                reasons.append(row.get("confirmation","請指定全抗是顯性詞、固定詞、每種至少或三抗合計"))
+                if row["key"]=="physical_damage_ambiguous":
+                    conditions[-1]["scope_candidates"]=[
+                        {"concept":key,"official_ids":self.by_key[key]["ids"]}
+                        for key in row["choices"] if key in self.by_key
+                    ]
         used.extend(m.span() for m in matches)
 
         for n in NUMBER.finditer(text):

@@ -12,6 +12,9 @@
   "concepts":[
     {"key":"minimum_endurance","terms":["最小耐力球","最少耐力球","紅球下限","耐力球下限","最小紅球","红球下限","minimum endurance charges","minimum endurance charge"],
      "measure":"charge","domain":"explicit_or_preresolved_source","ids":["explicit.stat_3706959521"]},
+    {"key":"physical_damage_ambiguous","terms":["物理傷害","物傷","物理伤害","物伤","physical damage"],
+     "measure":"percent","domain":"needs_scope","choices":["explicit_local_weapon_physical","explicit_global_physical"],
+     "confirmation":"請確認物傷是區域、全域，還是其他計算方式"},
     {"key":"maximum_life","terms":["最大生命","maximum life","生命值","生命","血量","血","life","hp"],
      "measure":"flat","domain":"total_on_item","ids":["pseudo.pseudo_total_life"]},
     {"key":"explicit_flat_life","terms":["生命前綴","顯性最大生命","生命前缀","flat life prefix","explicit life"],
