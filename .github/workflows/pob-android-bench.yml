@@ -113,6 +113,20 @@ jobs:
             sha256sum ../out/PobBench.apk
             echo '```'
           } | tee ../verify.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Every non-weak undefined symbol must be exported by an NDK system library (fails the job)
+        run: |
+          set -e
+          cd rusty
+          NDK="${ANDROID_NDK_HOME:-$ANDROID_NDK_LATEST_HOME}"; [ -d "$NDK" ] || NDK=$(ls -d "$ANDROID_HOME"/ndk/* | sort -V | tail -1)
+          LLVM="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"; SYS="$NDK/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/28"
+          SO=target/aarch64-linux-android/release/librusty_pob.so
+          for l in libc libm libdl liblog libz libandroid; do "$LLVM/llvm-nm" -D --defined-only "$SYS/$l.so" | awk '{print $3}'; done | sed 's/@.*//' | sort -u > ../sysexports.txt
+          "$LLVM/llvm-nm" -D --undefined-only "$SO" > ../und_all.txt
+          # weak undefined symbols are allowed to stay unresolved; global ones are not
+          grep -v '^ *w ' ../und_all.txt | awk '{print $2}' | sed 's/@.*//' | sort -u > ../und_global.txt
+          comm -23 ../und_global.txt ../sysexports.txt > ../missing.txt
+          { echo '### missing non-weak symbols (must be empty)'; echo '```'; cat ../missing.txt; echo '```'; echo "weak: $(grep -c '^ *w ' ../und_all.txt)"; } | tee -a "$GITHUB_STEP_SUMMARY" | tee ../missing_report.txt
+          [ ! -s ../missing.txt ]
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -121,6 +135,7 @@ jobs:
             build.log
             verify.txt
             elf.txt
+            missing_report.txt
       - uses: actions/upload-artifact@v4
         with:
           name: PobBench-apk
