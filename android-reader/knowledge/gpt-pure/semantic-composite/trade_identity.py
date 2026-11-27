@@ -28,6 +28,14 @@ SYNTHESISED_STATUS = {
     "追憶之物": "true", "追憶物品": "true", "synthesised item": "true", "synthesized item": "true",
     "非追憶物品": "false", "非追憶之物": "false", "non-synthesised item": "false", "non-synthesized item": "false",
 }
+MIRRORED_STATUS = {
+    "已複製": "true", "mirrored": "true",
+    "未複製": "false", "not mirrored": "false", "unmirrored": "false",
+}
+SPLIT_STATUS = {
+    "已分化": "true", "分化": "true", "split item": "true",
+    "未分化": "false", "unsplit item": "false", "not split": "false",
+}
 FOULBORN = {"穢生": "true", "foulborn": "true", "非穢生": "false", "not foulborn": "false"}
 ITEM_ENUMS = (
     ("misc_filters", "corrupted", CORRUPTION),
@@ -37,6 +45,8 @@ ITEM_ENUMS = (
     ("misc_filters", "identified", IDENTIFICATION),
     ("misc_filters", "crafted", CRAFTED_STATUS),
     ("misc_filters", "synthesised_item", SYNTHESISED_STATUS),
+    ("misc_filters", "mirrored", MIRRORED_STATUS),
+    ("misc_filters", "split", SPLIT_STATUS),
     ("misc_filters", "mutated", FOULBORN),
 )
 

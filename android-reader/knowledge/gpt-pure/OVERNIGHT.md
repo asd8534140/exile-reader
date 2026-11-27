@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- `semantic-composite/TRADE-COPY-FLAGS.md` 新增雙服複製／分化旗標，區分搜尋現有狀態與製裝可行性。8 筆新例及 22 筆回歸通過，資料沿用 handoff.15。
+
 - `semantic-composite/TRADE-TWICE-CORRUPTED.md` 新增雙重腐化旗標及中文孔數／連線，保留指定固定詞綴的待確認語意。7 筆新例及 24 筆回歸通過，資料沿用 handoff.15。
 
 - `semantic-composite/TRADE-SOCKET-COUNT.md` 新增雙服總插槽欄，區分孔數和連線，並阻擋互斥上下限；顏色及特殊孔待查。9 筆新例及 17 筆回歸通過，資料沿用 handoff.15。

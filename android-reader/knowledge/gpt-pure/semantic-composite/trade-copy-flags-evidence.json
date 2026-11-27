@@ -1,0 +1,193 @@
+{
+  "catalog": "handoff.15",
+  "parent": "ba22a2600774f4b7081c84ea85ff81f8017d66ce",
+  "related_regressions": 22,
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、稀有裝備、已複製、已工藝、生命至少85",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "rarity": {
+                  "option": "rare"
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "mirrored": {
+                  "option": "true"
+                },
+                "crafted": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 85
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "暮光法衣、已分化、未複製、六洞",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "socket_filters": {
+              "filters": {
+                "sockets": {
+                  "min": 6,
+                  "max": 6
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "split": {
+                  "option": "true"
+                },
+                "mirrored": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "type": "暮光法衣",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow; not split; mirrored; pdps at least 680",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "weapon_filters": {
+              "filters": {
+                "pdps": {
+                  "min": 680
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "split": {
+                  "option": "false"
+                },
+                "mirrored": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "type": "Spine Bow",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、已複製、未複製",
+      "trade_json": null,
+      "reasons": [
+        "「mirrored」的物品狀態互相衝突"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、已分化、未分化、六洞",
+      "trade_json": null,
+      "reasons": [
+        "「split」的物品狀態互相衝突"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、未分化、可以分化",
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "脊弓、可複製、物理每秒傷害850以上",
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、已複製、可以上工藝",
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件",
+        "目前僅支援裝備搜尋意圖"
+      ],
+      "live_query": false
+    }
+  ]
+}
