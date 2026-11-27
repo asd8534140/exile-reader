@@ -1,0 +1,336 @@
+{
+  "catalog": "handoff.15",
+  "parent": "0de2bfc7719021175d3634127595d26bd0db082e",
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "盾、顯性詞綴：火大抗至少2%、火抗至少33%",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.shield"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_4095671657",
+                  "value": {
+                    "min": 2
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_fire_resistance",
+                  "value": {
+                    "min": 33
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 2,
+          "official_ids": [
+            "explicit.stat_4095671657"
+          ],
+          "official_template": "+#% 最大火焰抗性",
+          "choices": [],
+          "term": "顯性詞綴：火大抗至少2%",
+          "source": "explicit"
+        }
+      ],
+      "generation_evidence": [],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Shield, explicit affix all maximum elemental resistances at least 2%, explicit affix maximum chaos resistance at least 1%",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.shield"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_1301765461",
+                  "value": {
+                    "min": 1
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "explicit.stat_1978899297",
+                  "value": {
+                    "min": 2
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 2,
+          "official_ids": [
+            "explicit.stat_1978899297"
+          ],
+          "official_template": "+#% to all maximum Elemental Resistances",
+          "choices": [],
+          "term": "explicit affix all maximum elemental resistances at least 2%",
+          "source": "explicit"
+        },
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 1,
+          "official_ids": [
+            "explicit.stat_1301765461"
+          ],
+          "official_template": "+#% to maximum Chaos Resistance",
+          "choices": [],
+          "term": "explicit affix maximum chaos resistance at least 1%",
+          "source": "explicit"
+        }
+      ],
+      "generation_evidence": [],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、顯性詞綴：最大全部抗性至少1%、物等85以上",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.chest"
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 85
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_569299859",
+                  "value": {
+                    "min": 1
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 1,
+          "official_ids": [
+            "explicit.stat_569299859"
+          ],
+          "official_template": "+#% 最大全部抗性",
+          "choices": [],
+          "term": "顯性詞綴：最大全部抗性至少1%",
+          "source": "explicit"
+        }
+      ],
+      "generation_evidence": [],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Amulet, explicit affix +2% to maximum Cold Resistance or more, explicit affix maximum lightning resistance at least 1%",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "accessory.amulet"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_1011760251",
+                  "value": {
+                    "min": 1
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "explicit.stat_3676141501",
+                  "value": {
+                    "min": 2
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "term": "explicit affix +2% to maximum Cold Resistance or more",
+          "operator": "min",
+          "unit": "percent",
+          "domain": "official_numeric",
+          "official_ids": [
+            "explicit.stat_3676141501"
+          ],
+          "choices": [],
+          "value": 2,
+          "official_template": "+#% to maximum cold resistance",
+          "source": "explicit"
+        },
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 1,
+          "official_ids": [
+            "explicit.stat_1011760251"
+          ],
+          "official_template": "+#% to maximum Lightning Resistance",
+          "choices": [],
+          "term": "explicit affix maximum lightning resistance at least 1%",
+          "source": "explicit"
+        }
+      ],
+      "generation_evidence": [],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "盾、角色火抗上限至少88%",
+      "trade_json": null,
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件",
+        "「火抗」的比較或數值尚無等價轉換",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "盾、顯性詞綴：最大抗性總和至少4%",
+      "trade_json": null,
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "「顯性詞綴：最大抗性總和至少4%」的完整詞綴模板待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Shield; explicit affix Minions have +1% to all maximum Elemental Resistances",
+      "trade_json": null,
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "「explicit affix Minions have +1% to all maximum Elemental Resistances」缺少經核對的單一來源 ID",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Shield; explicit affix maximum fire resistance at most 3%",
+      "trade_json": null,
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "「explicit affix maximum fire resistance at most 3%」僅設上限時是否排除缺少該詞綴的物品待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    }
+  ]
+}

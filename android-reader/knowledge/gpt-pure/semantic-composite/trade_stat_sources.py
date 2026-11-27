@@ -36,6 +36,12 @@ EXPLICIT_PERCENT_LOOKUP = {
     "增加最大魔力": "stat_2748665614", "increased maximum mana": "stat_2748665614",
     "全域最大能量護盾": "stat_2482852589", "global maximum energy shield": "stat_2482852589",
     "區域能量護盾": "stat_4015621042", "local energy shield": "stat_4015621042",
+    "最大火焰抗性": "stat_4095671657", "火大抗": "stat_4095671657", "maximum fire resistance": "stat_4095671657",
+    "最大冰冷抗性": "stat_3676141501", "maximum cold resistance": "stat_3676141501",
+    "最大閃電抗性": "stat_1011760251", "maximum lightning resistance": "stat_1011760251",
+    "最大混沌抗性": "stat_1301765461", "maximum chaos resistance": "stat_1301765461",
+    "全部最大元素抗性": "stat_1978899297", "all maximum elemental resistances": "stat_1978899297",
+    "最大全部抗性": "stat_569299859", "all maximum resistances": "stat_569299859",
 }
 EXPLICIT_PERCENT_SUFFIXES = frozenset(EXPLICIT_PERCENT_LOOKUP.values())
 REVIEWED_BY_SOURCE = {
