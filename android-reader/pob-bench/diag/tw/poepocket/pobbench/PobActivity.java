@@ -88,6 +88,17 @@ public class PobActivity extends NativeActivity {
         return b;
     }
 
+    private void sendEsc() { write("key-cmd.txt", "esc"); }
+
+    /** Finish this activity (back to the diagnostics home page) and end the :pob process: winit cannot start a second event loop in a living process. */
+    private void exitPob() {
+        finishAndRemoveTask();
+        handler.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 400);
+    }
+
+    /** Android Back = Esc inside PoB (closes popups / goes up one level); leaving is the explicit 離開 button. */
+    @Override public void onBackPressed() { sendEsc(); }
+
     private boolean dialogShowing;
 
     /**
@@ -134,17 +145,19 @@ public class PobActivity extends NativeActivity {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         Button kb = small("輸入");
-        Button paste = small("貼上");
+        Button esc = small("Esc");
+        Button quit = small("離開");
         col.addView(kb);
-        col.addView(paste);
+        col.addView(esc);
+        col.addView(quit);
         kb.setOnClickListener(v -> showInputDialog("", true, false));
-        paste.setOnClickListener(v -> {
-            String t = clipboardText();
-            if (t == null || t.isEmpty()) { Toast.makeText(this, "剪貼簿是空的", Toast.LENGTH_SHORT).show(); return; }
-            write("clip-in.txt", t);
-            write("paste-cmd.txt", "v");
-            Toast.makeText(this, "已貼上 " + t.length() + " 字", Toast.LENGTH_SHORT).show();
-        });
+        esc.setOnClickListener(v -> sendEsc());
+        quit.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle("離開 PoB？")
+                .setMessage("回到診斷首頁。尚未儲存的 build 會消失。")
+                .setPositiveButton("離開", (dlg, w) -> exitPob())
+                .setNegativeButton("取消", null)
+                .show());
         overlayView = col;
     }
 

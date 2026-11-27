@@ -106,14 +106,19 @@ at2 = at2.replace(r1, r1 + """
                         self.handle_event(StageEvent::CharacterInput { ch });
                     }
                     let mode = crate::android_input::take_paste_mode();
-                    if mode >= 2 {
+                    if mode == 4 {
+                        let key = winit::keyboard::Key::Named(winit::keyboard::NamedKey::Escape);
+                        self.handle_event(StageEvent::KeyDown { key: key.clone() });
+                        self.handle_event(StageEvent::KeyUp { key });
+                    }
+                    if mode == 2 || mode == 3 {
                         self.android_ctrl_key("a");
                     }
                     if mode == 3 {
                         let key = winit::keyboard::Key::Named(winit::keyboard::NamedKey::Backspace);
                         self.handle_event(StageEvent::KeyDown { key: key.clone() });
                         self.handle_event(StageEvent::KeyUp { key });
-                    } else if mode >= 1 {
+                    } else if mode == 1 || mode == 2 {
                         self.android_ctrl_key("v");
                     }
                 }""", 1)
@@ -340,6 +345,10 @@ pub mod android_input {
                     let _ = std::fs::remove_file(&cmd);
                     mode = 1;
                 }
+                if dir.join("key-cmd.txt").exists() {
+                    let _ = std::fs::remove_file(dir.join("key-cmd.txt"));
+                    mode = 4;
+                }
                 if set.exists() {
                     let _ = std::fs::remove_file(&set);
                     let empty = std::fs::read_to_string(dir.join("clip-in.txt")).map(|t| t.is_empty()).unwrap_or(true);
@@ -404,8 +413,19 @@ fn unpack_pob(dir: &Path, app: &winit::platform::android::activity::AndroidApp) 
     // PoB data is NOT inside the APK: the diagnostics page downloads pob-core.zip (small) and optionally
     // pob-images.zip (large) into <files>. Each zip is unpacked here once and then deleted.
     let core = dir.join("pob-core.zip");
-    let marker = dir.join("core-v3.done");
-    let ready = marker.exists();
+    // assets/pob-core.id = hash of the bundled core zip; when it differs from what was unpacked, unpack again (over the old files)
+    let core_id = {
+        use std::io::Read;
+        let mut id = String::new();
+        if let Ok(name) = std::ffi::CString::new("pob-core.id") {
+            if let Some(mut a) = app.asset_manager().open(&name) {
+                let _ = a.read_to_string(&mut id);
+            }
+        }
+        id.trim().to_string()
+    };
+    let marker = dir.join("core.id");
+    let ready = !core_id.is_empty() && std::fs::read_to_string(&marker).map(|t| t.trim() == core_id).unwrap_or(false);
     if !ready {
         if !core.exists() {
             // the core zip (~19 MB) ships inside the APK (assets/pob-core.zip)
@@ -414,11 +434,10 @@ fn unpack_pob(dir: &Path, app: &winit::platform::android::activity::AndroidApp) 
             let mut o = std::fs::File::create(&core)?;
             std::io::copy(&mut asset, &mut o)?;
         }
-        let _ = std::fs::remove_dir_all(dir.join("src"));
         extract_zip(&core, dir)?;
         anyhow::ensure!(dir.join("src").join("lua").join("xml.lua").exists(), "core zip is missing src/lua/xml.lua");
         let _ = std::fs::remove_file(&core);
-        std::fs::write(&marker, b"ok")?;
+        std::fs::write(&marker, core_id.as_bytes())?;
     }
     // the minimal image set (UI + newest passive tree) ships inside the APK as assets/pob-images-min.zip
     let img_marker = dir.join("images-v1.done");

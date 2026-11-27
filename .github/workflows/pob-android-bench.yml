@@ -77,7 +77,7 @@ jobs:
           cd ..; ls -la pob-core.zip pob-images.zip; sha256sum pob-core.zip
           unzip -l pob-core.zip | grep -E "lua/xml.lua|src/Launch.lua|manifest.xml|LegionTradeIds"
           unzip -l pob-core.zip | grep -q 'TimelessJewelData/LegionTradeIds.lua'
-          mkdir -p rusty/assets-bench && cp pob-core.zip rusty/assets-bench/pob-core.zip && cp pob-images-min.zip rusty/assets-bench/pob-images-min.zip
+          mkdir -p rusty/assets-bench && cp pob-core.zip rusty/assets-bench/pob-core.zip && sha256sum pob-core.zip | cut -c1-16 > rusty/assets-bench/pob-core.id && cp pob-images-min.zip rusty/assets-bench/pob-images-min.zip
           # images are kept as a release asset only (download through a logged-in browser; the app cannot reach a private repo)
           if ! gh release view "$DATA_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create "$DATA_TAG" pob-core.zip pob-images.zip --repo "$GITHUB_REPOSITORY" --prerelease \
@@ -129,7 +129,7 @@ jobs:
           mkdir -p ../diagout && javac -source 8 -target 8 -cp "$PLAT/android.jar" -d ../diagout ../app/android-reader/pob-bench/diag/tw/poepocket/pobbench/Diag.java ../app/android-reader/pob-bench/diag/tw/poepocket/pobbench/PobActivity.java
           "$BT/d8" --release --min-api 28 --lib "$PLAT/android.jar" --output ../tree $(find ../diagout -name '*.class')
           ls -la ../tree/classes.dex
-          cp "$SO" ../tree/lib/arm64-v8a/librusty_pob.so && cp assets-bench/pob-core.zip ../tree/assets/pob-core.zip && cp assets-bench/pob-images-min.zip ../tree/assets/pob-images-min.zip
+          cp "$SO" ../tree/lib/arm64-v8a/librusty_pob.so && cp assets-bench/pob-core.zip ../tree/assets/pob-core.zip && cp assets-bench/pob-core.id ../tree/assets/pob-core.id && cp assets-bench/pob-images-min.zip ../tree/assets/pob-images-min.zip
           (cd ../tree && zip -0 -r ../base.apk lib assets classes.dex)
           mkdir -p ../out
           if [ -n "$KEY_B64" ] && [ -n "$KEY_PASS" ]; then
