@@ -42,6 +42,14 @@ if stage == "tree" then
             end
         end
     end
+elseif stage == "gems" then
+    for key, gem in pairs(read("src/Data/Gems.lua")) do
+        if gem.name then
+            emit(gem.tags and gem.tags.support and "support_gem" or "skill_gem",
+                key, gem.grantedEffectId or "", gem.variantId or "",
+                gem.gameId or "", gem.name, gem.baseTypeName or gem.name)
+        end
+    end
 else
     error("Unsupported extraction stage " .. tostring(stage))
 end

@@ -1,0 +1,40 @@
+{
+  "countsByKind": {
+    "skill_gem": {
+      "mapped": 561,
+      "total": 561
+    },
+    "support_gem": {
+      "mapped": 275,
+      "total": 275
+    }
+  },
+  "evidenceBySource": {
+    "GrantedEffects.Id": 1,
+    "GrantedEffects.Id + Pure TW name/discriminator": 821,
+    "PoEDB /tw/Detonate_Mines + Pure TW name/discriminator": 1,
+    "PoEDB /tw/Stormblast_Mine + Pure TW name/discriminator": 1,
+    "gem exact display": 12
+  },
+  "exactKeys": 836,
+  "inputsSha256": {
+    "dict/gem_names.json": "6455f260d008338eecf93e35eaa328f71e895235bab6abefbad41127b588e3bc",
+    "dict/gem_names_by_id.json": "7b8f7eab155cdcaa669e9a8fa84cbc72dd9b1bbd01a423b8616feb3ac6772735",
+    "dict/gems.json": "9fd41ee1f01b7b26e5833ac0ecbe7e437be66afbb70642f6c9dfebb6f524bfc7",
+    "pob/src/Data/Gems.lua": "3b2a87118b479af1d4fbfa5e8dc580ee20e414288510b9ed41f8a17296c00c61",
+    "pure/handoff.15/catalog.sqlite": "1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda"
+  },
+  "omittedExactCollisions": 0,
+  "outputsSha256": {
+    "gems.by-id.json": "8a3c25cc582b181e8e160feedc38e7a3e5fada2a368478a5ba0f769897f98b2a",
+    "gems.exact-conflicts.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "gems.glyphs.txt": "8b076232bf8c010df764655e7d7eb520c2abc7ad1b16791b9c1913909a2579ad",
+    "gems.json": "11c0bdc8cd2bc2f336cdf1b3de6e84e9816ce1faac39dec42f12d981f5374316"
+  },
+  "packVersion": 3,
+  "patterns": 0,
+  "pobCommit": "5606cc64fa9f15694e69001a52b90aa968d01a86",
+  "referenceDictionaryCommit": "40e0525b4f2ac52410c5d557a6f6fbca881b3aa6",
+  "runtimeJsonBytes": 37859,
+  "stage": "gems"
+}

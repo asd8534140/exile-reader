@@ -17,3 +17,14 @@ python3 build.py tree --pob /path/to/PoB --dictionary /path/to/zh-rTW \
 ```
 
 `tree.by-id.json` 含完整圖譜的可具名節點、職業、主昇華及額外昇華的 ID 與英文。未配對列保留英文。GGG 3.30 預覽樹可複核 PoB 英文圖譜名稱與節點 ID 的關係。遇到同一英文競爭多個繁中譯名，`tree.json` 不啟用該精確鍵，以免跨節點誤譯。字元清單與衝突檔隨本機產物生成。天賦和專精的效果文字於第 4 階段以原始 ID 處理。
+
+## 第 2 階段 v0.3
+
+`--pure` 指向 handoff.15 ZIP 內解出的 `catalog.sqlite`。程式使用唯讀連線。
+
+```sh
+python3 build.py gems --pob /path/to/PoB --dictionary /path/to/zh-rTW \
+  --pure /path/to/catalog.sqlite --output /path/to/local-output
+```
+
+以 PoB 資料鍵索引技能及輔助寶石，保存 `GrantedEffects.Id`、`variantId`、`gameId` 與顯示欄位。正式市場快照用同版本識別欄位複核，不把輻射版當普通火球。查證[引爆地雷](https://poedb.tw/tw/Detonate_Mines)與[風暴地雷](https://poedb.tw/tw/Stormblast_Mine)兩筆候選差異。

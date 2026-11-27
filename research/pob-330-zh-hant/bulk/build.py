@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sqlite3
 
 POB = "5606cc64fa9f15694e69001a52b90aa968d01a86"
 DICT = "40e0525b4f2ac52410c5d557a6f6fbca881b3aa6"
@@ -95,6 +96,54 @@ class Build:
                     candidate, source = by_name, "passives: exact display"
             self.add(kind, key, english, candidate, source)
 
+    def pure(self):
+        if self.args.pure is None:
+            return None
+        path = self.args.pure.resolve()
+        self.inputs["pure/handoff.15/catalog.sqlite"] = sha(path.read_bytes())
+        return sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
+
+    def gems(self):
+        self.read(self.args.pob, "src/Data/Gems.lua")
+        by_id = self.dictionary("gem_names_by_id")
+        names = self.dictionary("gem_names")
+        legacy = self.dictionary("gems")
+        official = defaultdict(set)
+        with self.pure() as db:
+            for realm, disc, name, data in db.execute(
+                "select realm,discriminator,name,data from items where kind='gem'"
+            ):
+                record = json.loads(data)
+                official[realm].add((disc, record.get("text", name)))
+        en_discriminators = defaultdict(set)
+        for disc, name in official["en"]:
+            en_discriminators[name].add(disc)
+        verified = {
+            ("GemDetonateMines", "Detonate Mines"): ("引爆地雷", "Detonate_Mines"),
+            ("StormblastMine", "Stormblast Mine"): ("風暴地雷", "Stormblast_Mine"),
+        }
+        for kind, key, grant, variant, game_id, name, base in self.extract("gems"):
+            for role, english in (("name", name), ("baseTypeName", base)):
+                if role == "baseTypeName" and base == name:
+                    continue
+                direct = by_id.get(grant) if role == "name" else None
+                display = names.get(english) or legacy.get(english)
+                zh, source = (direct, "GrantedEffects.Id") if direct else (display, "gem exact display")
+                if kind == "skill_gem" and direct and display and direct != display:
+                    zh, source = None, "GrantedEffects/display disagreement"
+                if zh is None and (grant, english) in verified:
+                    zh, article = verified[grant, english]
+                    source = "PoEDB /tw/" + article
+                official_en = english
+                if kind == "support_gem" and english not in en_discriminators:
+                    official_en = english + " Support"
+                if zh and any((disc, zh) in official["tw"]
+                              for disc in en_discriminators[official_en]):
+                    source += " + Pure TW name/discriminator"
+                self.add(kind, key if role == "name" else key + "#baseTypeName", english, zh, source)
+                self.rows[-1].update(grantedEffectId=grant, variantId=variant,
+                                     gameId=game_id, displayField=role)
+
     def save(self):
         stage = self.args.stage
         out = self.args.output
@@ -152,6 +201,8 @@ def main():
     cli.add_argument("--output", type=Path, required=True)
     cli.add_argument("--lua", default="texlua")
     args = cli.parse_args()
+    if args.stage in ("gems", "items", "templates") and not args.pure:
+        cli.error("--pure is required for official snapshot corroboration")
     build = Build(args)
     getattr(build, args.stage)()
     build.save()
