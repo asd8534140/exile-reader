@@ -1,0 +1,138 @@
+{
+  "dataset": "Independent from previous probe and upstream fixture; manually labelled by this research pass prior to run",
+  "cases": [
+    {
+      "id": "tw1",
+      "realm": "tw",
+      "raw": "前綴:生命/移速/獲取x%物理傷害的冰冷傷害",
+      "source": "https://forum.gamer.com.tw/Co.php?bsn=18966&sn=545334",
+      "spans": [
+        [
+          "生命",
+          "pseudo.pseudo_total_life"
+        ],
+        [
+          "移速",
+          "explicit.stat_2250533757"
+        ]
+      ],
+      "ready": false
+    },
+    {
+      "id": "tw2",
+      "realm": "tw",
+      "raw": "必修詞 = 100%免冰緩+跑速 生命 法壓 選修詞 = 混抗 單抗",
+      "source": "https://www.ptt.cc/bbs/PathofExile/M.1703915995.A.A33.html",
+      "spans": [
+        [
+          "跑速",
+          "explicit.stat_2250533757"
+        ],
+        [
+          "生命",
+          "pseudo.pseudo_total_life"
+        ],
+        [
+          "混抗",
+          "pseudo.pseudo_total_chaos_resistance"
+        ]
+      ],
+      "ready": false
+    },
+    {
+      "id": "tw3",
+      "realm": "tw",
+      "raw": "免暈/MP/30%跑",
+      "source": "https://forum.gamer.com.tw/Co.php?bsn=18966&sn=462474",
+      "spans": [
+        [
+          "30%跑",
+          "explicit.stat_2250533757"
+        ]
+      ],
+      "ready": false
+    },
+    {
+      "id": "en1",
+      "realm": "en",
+      "raw": "Boots you want 30% move speed, dual resist, and life.",
+      "source": "https://arstechnica.com/civis/threads/path-of-exile-2-0-0-the-awakening.1280983/page-2?thutp_user_id=13640",
+      "spans": [
+        [
+          "move speed",
+          "explicit.stat_2250533757"
+        ],
+        [
+          "life",
+          "pseudo.pseudo_total_life"
+        ]
+      ],
+      "ready": false
+    },
+    {
+      "id": "en2",
+      "realm": "en",
+      "raw": "My first successful graveyard craft: fractured 3-mod chaos res/%ms/life boots.",
+      "source": "https://www.reddit.com/r/pathofexile/comments/1cmjejs",
+      "spans": [
+        [
+          "chaos res",
+          "pseudo.pseudo_total_chaos_resistance"
+        ],
+        [
+          "%ms",
+          "explicit.stat_2250533757"
+        ],
+        [
+          "life",
+          "pseudo.pseudo_total_life"
+        ]
+      ],
+      "ready": false
+    },
+    {
+      "id": "en3",
+      "realm": "en",
+      "raw": "Boots: go for 30%+ movement speed.",
+      "source": "https://www.reddit.com/r/pathofexile/comments/c2qb0x",
+      "spans": [
+        [
+          "movement speed",
+          "explicit.stat_2250533757"
+        ]
+      ],
+      "ready": true,
+      "filter": {
+        "explicit.stat_2250533757": {
+          "min": 30
+        }
+      }
+    },
+    {
+      "id": "en4",
+      "realm": "en",
+      "raw": "Boots with 30 movement speed is also an early purchase.",
+      "source": "https://www.reddit.com/r/pathofexile/comments/15z9cyc",
+      "spans": [
+        [
+          "movement speed",
+          "explicit.stat_2250533757"
+        ]
+      ],
+      "ready": true,
+      "filter": {
+        "explicit.stat_2250533757": {
+          "min": 30
+        }
+      }
+    },
+    {
+      "id": "en5",
+      "realm": "en",
+      "raw": "Boots without % move speed are worthless.",
+      "source": "https://www.reddit.com/r/pathofexile/comments/1hm7d2g/boots_without_move_speed_are_worthless_the_stat/",
+      "spans": [],
+      "ready": false
+    }
+  ]
+}

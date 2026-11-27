@@ -4,6 +4,7 @@ import json
 import re
 
 from match import affixes
+from market_recall import MarketStatRecall
 
 
 def lexical(text):
@@ -15,7 +16,7 @@ def grams(text):
 
 
 class KnowledgeIndex:
-    def __init__(self, matcher, aliases=True, expand=True):
+    def __init__(self, matcher, aliases=True, expand=True, market_recall=False):
         self.entities = {}
         self.postings = defaultdict(set)
         self.terms = {}
@@ -60,6 +61,7 @@ class KnowledgeIndex:
         self.terms = {key: [(name, normalized, grams(normalized)) for name in row["names"]
                             if (normalized := lexical(name["text"]))]
                       for key, row in self.entities.items()}
+        self.market = MarketStatRecall(self.entities) if market_recall else None
 
     def add(self, key, kind, text, source, weight, base=None, expands_to=None):
         if not lexical(text):
@@ -104,4 +106,17 @@ class KnowledgeIndex:
                              "matched_name": best[3], "type_bonus": type_bonus},
                 "recall_only": True,
             })
-        return sorted(ranked, key=lambda row: (-row["score"], row["entity"]["id"]))[:limit]
+        baseline = sorted(ranked, key=lambda row: (-row["score"], row["entity"]["id"]))[:limit]
+        if self.market is None or expected_type != "STAT":
+            return baseline
+        exact = next((candidate for candidate in baseline
+                      if candidate["entity"]["type"] == "STAT"
+                      and lexical(candidate["evidence"]["matched_name"]) == query), None)
+        if exact:
+            return baseline
+        extra = [{"entity": self.entities[stat_id], "score": score,
+                  "evidence": {"method": "market_subsequence", "all_tokens": all_tokens,
+                               "matched_name": name}, "recall_only": True}
+                 for stat_id, all_tokens, score, name in self.market.search(text, min(5, limit))]
+        seen = {candidate["entity"]["id"] for candidate in extra}
+        return (extra + [candidate for candidate in baseline if candidate["entity"]["id"] not in seen])[:limit]

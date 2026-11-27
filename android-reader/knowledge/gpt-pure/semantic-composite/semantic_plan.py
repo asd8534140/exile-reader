@@ -171,10 +171,10 @@ def blocked_preview(matcher, nodes, graph):
 
 
 class SemanticPlanner:
-    def __init__(self, matcher, aliases=True, expand=True, types=True):
+    def __init__(self, matcher, aliases=True, expand=True, types=True, market_recall=False):
         self.matcher = matcher
         self.types = types
-        self.index = KnowledgeIndex(matcher, aliases=aliases, expand=expand)
+        self.index = KnowledgeIndex(matcher, aliases=aliases, expand=expand, market_recall=market_recall)
         labels = {label: "BASE" for label, _ in matcher.affixes.bases}
         labels.update((label, "SLOT") for label in matcher.equipment.categories)
         for item in self.index.entities.values():
@@ -373,7 +373,10 @@ class SemanticPlanner:
             candidates = [] if node["type"] == "PANEL" else self.index.recall(
                 node.get("anchor", node["raw"]), expected if self.types else None,
             )
-            gap = round(candidates[0]["score"] - candidates[1]["score"], 4) if len(candidates) > 1 else None
+            comparable = len(candidates) > 1 and all(
+                candidate["evidence"].get("method") != "market_subsequence" for candidate in candidates[:2]
+            )
+            gap = round(candidates[0]["score"] - candidates[1]["score"], 4) if comparable else None
             cause = {"PANEL": "panel_validation", "UNKNOWN": "uncovered_text"}.get(
                 node["type"], "scope_ambiguity",
             )
@@ -401,9 +404,11 @@ if __name__ == "__main__":
     cli.add_argument("database", type=Path)
     cli.add_argument("realm", choices=("tw", "en"))
     cli.add_argument("phrase")
+    cli.add_argument("--market-recall", action="store_true", help="Enable experimental candidate-only recall")
     args = cli.parse_args()
     matcher = CompositeMatcher(args.database, args.realm)
     try:
-        print(json.dumps(SemanticPlanner(matcher).plan(args.phrase), ensure_ascii=False, indent=2))
+        planner = SemanticPlanner(matcher, market_recall=args.market_recall)
+        print(json.dumps(planner.plan(args.phrase), ensure_ascii=False, indent=2))
     finally:
         matcher.affixes.db.close()

@@ -37,6 +37,8 @@
 
 ## 接管後研究進展
 
+- 2026-11-27 第二輪重用整合：移植 poe-market-zh MIT 召回作為 opt-in 候選。8 則公開原句的 13 段已標註候選前五名 10/13→11/13，完整 0/2，拒答 6/6，錯配 0。配對 handoff.15。保留失敗分層和實驗開關，下一批審核別名與正式靜態身分。見 `semantic-composite/PUBLIC-PLAYER-RECALL-AB.md`。
+
 - 2026-11-27 現成候選召回試驗。沿用已下載 poe-market-zh MIT 純函式，在相同雙服知識目錄測試。六個可標註片段的 top-5 候選命中 2/6→6/6，三個負例／歧義探針僅用於辨識風險。沒有接入正式解析。待獨立原句驗證與實機效能，再考慮受限候選引擎。見 `semantic-composite/UPSTREAM-STAT-RECALL.md`。
 
 - 2026-11-27 現成資源調查。依 [真實原句指導](https://github.com/asd8534140/exile-reader/pull/40#issuecomment-7220602309) 及 [重用指導](https://github.com/asd8534140/exile-reader/pull/40#issuecomment-7221280230) 實際取得與比對上游封存。37 條別名轉待審，正式雙服解析採用 nS 縮寫。新合成搜尋 0/4→4/4、拒答 4/4，公開摘錄新增正確認出洞數，既有回歸 17/17 完整、14/14 拒答、錯配 0。沿用格式 2 handoff.15。採用與來源見 `catalog-review/UPSTREAM-RESOURCE-AUDIT.md`，下一步量現成 MIT 召回函式對既有 n-gram 的差分。
