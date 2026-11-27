@@ -23,6 +23,7 @@ SAFE_CONCEPTS = set(REVIEWED) | set(REQUIRED_EACH) | {"all_resistance_ambiguous"
 PANEL_PATTERNS = ((ALL_WHITE_SOCKETS, "socket_filters", SOCKET_COUNT), *(
     (pattern, section, field) for pattern, section, field, _ in ITEM_FILTERS
 ))
+IDENTITY_ALIASES = Path(__file__).with_name("reviewed-identity-aliases.json")
 
 
 def normalize(text):
@@ -180,6 +181,8 @@ class SemanticPlanner:
         for item in self.index.entities.values():
             if item["type"] == "UNIQUE":
                 labels.update((affixes.clean(row["text"]), "UNIQUE") for row in item["names"])
+        self.identity_aliases = self.reviewed_identity_aliases(labels) if aliases else {}
+        labels.update((label, "UNIQUE") for label in self.identity_aliases)
         self.identity_labels = labels
         self.identity = re.compile(alternatives(labels))
         self.options = {label: (section, field, value) for section, field, table in ITEM_ENUMS
@@ -204,6 +207,24 @@ class SemanticPlanner:
             re.compile(rf"{compare}\s*{STAT_VALUE}\s*{word}\s*{ENDING}"),
         )
 
+    def reviewed_identity_aliases(self, labels):
+        """Admit only proven realm-local identity associations with a unique official target."""
+        result = {}
+        db, realm = self.matcher.affixes.db, self.matcher.affixes.realm
+        for row in json.loads(IDENTITY_ALIASES.read_text(encoding="utf-8")):
+            if row["realm"] != realm or row["kind"] != "unique":
+                continue
+            alias = affixes.clean(row["alias"])
+            if alias in labels or labels.get(affixes.clean(row["name"])) != "UNIQUE":
+                continue
+            matches = db.execute(
+                "SELECT DISTINCT base,discriminator FROM items WHERE realm=? AND kind='unique' AND name=?",
+                (realm, row["name"]),
+            ).fetchall()
+            if len(matches) == 1 and tuple(matches[0]) == (row["base"], ""):
+                result[alias] = row
+        return result
+
     def reviewed_slot_presence(self):
         result = {}
         for label, concept in self.stat_labels.items():
@@ -227,7 +248,11 @@ class SemanticPlanner:
             if (match := pattern.match(text, offset)) and boundary(text, offset, match.end()):
                 label = match[0]
                 node = {"type": self.identity_labels[label] if kind == "IDENTITY" else kind}
-                if kind == "OPTION":
+                if kind == "IDENTITY" and label in self.identity_aliases:
+                    row = self.identity_aliases[label]
+                    node.update(normalized=row["name"], origin="reviewed_player_identity",
+                                evidence=row["sources"])
+                elif kind == "OPTION":
                     section, field, value = self.options[label]
                     node.update(field=f"{section}.{field}", value=value, negated=value == "false")
                 yield match.end(), node

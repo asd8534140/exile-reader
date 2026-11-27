@@ -1,0 +1,364 @@
+[
+  {
+    "input": "AA盾",
+    "realm": "tw",
+    "reference": "幻芒聖盾",
+    "nodes": [
+      {
+        "type": "UNIQUE",
+        "normalized": "幻芒聖盾",
+        "origin": "reviewed_player_identity",
+        "evidence": [
+          "https://forum.gamer.com.tw/C.php?bsn=18966&page=2&snA=140572",
+          "https://forum.gamer.com.tw/C.php?bsn=18966&snA=609646",
+          "https://www.ptt.cc/bbs/PathofExile/M.1637461447.A.4E2.html"
+        ],
+        "raw": "AA盾",
+        "start": 0,
+        "end": 3
+      }
+    ],
+    "reasons": [],
+    "trade_json": {
+      "query": {
+        "status": {
+          "option": "online"
+        },
+        "filters": {},
+        "name": "幻芒聖盾",
+        "type": "鬥士鳶盾",
+        "stats": [
+          {
+            "type": "and",
+            "filters": []
+          }
+        ]
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "live_query": false
+  },
+  {
+    "input": "ＡＡ盾未腐化",
+    "realm": "tw",
+    "reference": "幻芒聖盾未腐化",
+    "nodes": [
+      {
+        "type": "UNIQUE",
+        "normalized": "幻芒聖盾",
+        "origin": "reviewed_player_identity",
+        "evidence": [
+          "https://forum.gamer.com.tw/C.php?bsn=18966&page=2&snA=140572",
+          "https://forum.gamer.com.tw/C.php?bsn=18966&snA=609646",
+          "https://www.ptt.cc/bbs/PathofExile/M.1637461447.A.4E2.html"
+        ],
+        "raw": "ＡＡ盾",
+        "start": 0,
+        "end": 3
+      },
+      {
+        "type": "OPTION",
+        "field": "misc_filters.corrupted",
+        "value": "false",
+        "negated": true,
+        "raw": "未腐化",
+        "start": 3,
+        "end": 6
+      }
+    ],
+    "reasons": [],
+    "trade_json": {
+      "query": {
+        "status": {
+          "option": "online"
+        },
+        "filters": {
+          "misc_filters": {
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              }
+            }
+          }
+        },
+        "name": "幻芒聖盾",
+        "type": "鬥士鳶盾",
+        "stats": [
+          {
+            "type": "and",
+            "filters": []
+          }
+        ]
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "live_query": false
+  },
+  {
+    "input": "AA盾物等至少81",
+    "realm": "tw",
+    "reference": "幻芒聖盾物等至少81",
+    "nodes": [
+      {
+        "type": "UNIQUE",
+        "normalized": "幻芒聖盾",
+        "origin": "reviewed_player_identity",
+        "evidence": [
+          "https://forum.gamer.com.tw/C.php?bsn=18966&page=2&snA=140572",
+          "https://forum.gamer.com.tw/C.php?bsn=18966&snA=609646",
+          "https://www.ptt.cc/bbs/PathofExile/M.1637461447.A.4E2.html"
+        ],
+        "raw": "AA盾",
+        "start": 0,
+        "end": 3
+      },
+      {
+        "type": "PANEL",
+        "role": "PROP",
+        "field": "misc_filters.ilvl",
+        "normalized": "物等至少81",
+        "origin": "official_filter_grammar",
+        "raw": "物等至少81",
+        "start": 3,
+        "end": 9,
+        "bounds": {
+          "min": 81
+        }
+      }
+    ],
+    "reasons": [],
+    "trade_json": {
+      "query": {
+        "status": {
+          "option": "online"
+        },
+        "filters": {
+          "misc_filters": {
+            "filters": {
+              "ilvl": {
+                "min": 81
+              }
+            }
+          }
+        },
+        "name": "幻芒聖盾",
+        "type": "鬥士鳶盾",
+        "stats": [
+          {
+            "type": "and",
+            "filters": []
+          }
+        ]
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "live_query": false
+  },
+  {
+    "input": "AA",
+    "realm": "tw",
+    "reference": null,
+    "nodes": [
+      {
+        "type": "UNKNOWN",
+        "raw": "AA",
+        "start": 0,
+        "end": 2
+      }
+    ],
+    "reasons": [
+      "缺少唯一且完整的已核對條件切分"
+    ],
+    "trade_json": null,
+    "live_query": false
+  },
+  {
+    "input": "xAA盾",
+    "realm": "tw",
+    "reference": null,
+    "nodes": [
+      {
+        "type": "UNKNOWN",
+        "raw": "xAA",
+        "start": 0,
+        "end": 3
+      },
+      {
+        "type": "SLOT",
+        "raw": "盾",
+        "start": 3,
+        "end": 4
+      }
+    ],
+    "reasons": [
+      "缺少唯一且完整的已核對條件切分"
+    ],
+    "trade_json": null,
+    "live_query": false
+  },
+  {
+    "input": "AA盾或幻芒聖盾",
+    "realm": "tw",
+    "reference": null,
+    "nodes": [
+      {
+        "type": "UNIQUE",
+        "normalized": "幻芒聖盾",
+        "origin": "reviewed_player_identity",
+        "evidence": [
+          "https://forum.gamer.com.tw/C.php?bsn=18966&page=2&snA=140572",
+          "https://forum.gamer.com.tw/C.php?bsn=18966&snA=609646",
+          "https://www.ptt.cc/bbs/PathofExile/M.1637461447.A.4E2.html"
+        ],
+        "raw": "AA盾",
+        "start": 0,
+        "end": 3
+      },
+      {
+        "type": "OPERATOR",
+        "operator": "OR",
+        "raw": "或",
+        "start": 3,
+        "end": 4
+      },
+      {
+        "type": "UNIQUE",
+        "raw": "幻芒聖盾",
+        "start": 4,
+        "end": 8
+      }
+    ],
+    "reasons": [
+      "缺少唯一且完整的已核對條件切分",
+      "條件的分支或否定範圍尚未驗證，請查看條件圖"
+    ],
+    "trade_json": null,
+    "live_query": false
+  },
+  {
+    "input": "AA盾假插槽",
+    "realm": "tw",
+    "reference": null,
+    "nodes": [
+      {
+        "type": "UNIQUE",
+        "normalized": "幻芒聖盾",
+        "origin": "reviewed_player_identity",
+        "evidence": [
+          "https://forum.gamer.com.tw/C.php?bsn=18966&page=2&snA=140572",
+          "https://forum.gamer.com.tw/C.php?bsn=18966&snA=609646",
+          "https://www.ptt.cc/bbs/PathofExile/M.1637461447.A.4E2.html"
+        ],
+        "raw": "AA盾",
+        "start": 0,
+        "end": 3
+      },
+      {
+        "type": "UNKNOWN",
+        "raw": "假插槽",
+        "start": 3,
+        "end": 6
+      }
+    ],
+    "reasons": [
+      "缺少唯一且完整的已核對條件切分"
+    ],
+    "trade_json": null,
+    "live_query": false
+  },
+  {
+    "input": "稀有裝備AA盾",
+    "realm": "tw",
+    "reference": null,
+    "nodes": [
+      {
+        "type": "OPTION",
+        "field": "type_filters.rarity",
+        "value": "rare",
+        "negated": false,
+        "raw": "稀有裝備",
+        "start": 0,
+        "end": 4
+      },
+      {
+        "type": "UNIQUE",
+        "normalized": "幻芒聖盾",
+        "origin": "reviewed_player_identity",
+        "evidence": [
+          "https://forum.gamer.com.tw/C.php?bsn=18966&page=2&snA=140572",
+          "https://forum.gamer.com.tw/C.php?bsn=18966&snA=609646",
+          "https://www.ptt.cc/bbs/PathofExile/M.1637461447.A.4E2.html"
+        ],
+        "raw": "AA盾",
+        "start": 4,
+        "end": 7
+      }
+    ],
+    "reasons": [
+      "正式傳奇名稱與魔法或稀有裝備條件互相衝突"
+    ],
+    "trade_json": null,
+    "live_query": false
+  },
+  {
+    "input": "我趕快去收一個ＡＡ盾好了，好像有點吸引人",
+    "realm": "tw",
+    "reference": null,
+    "nodes": [
+      {
+        "type": "UNKNOWN",
+        "raw": "我趕快去收一個",
+        "start": 0,
+        "end": 7
+      },
+      {
+        "type": "UNIQUE",
+        "normalized": "幻芒聖盾",
+        "origin": "reviewed_player_identity",
+        "evidence": [
+          "https://forum.gamer.com.tw/C.php?bsn=18966&page=2&snA=140572",
+          "https://forum.gamer.com.tw/C.php?bsn=18966&snA=609646",
+          "https://www.ptt.cc/bbs/PathofExile/M.1637461447.A.4E2.html"
+        ],
+        "raw": "ＡＡ盾",
+        "start": 7,
+        "end": 10
+      },
+      {
+        "type": "UNKNOWN",
+        "raw": "好了，好像有點吸引人",
+        "start": 10,
+        "end": 20
+      }
+    ],
+    "reasons": [
+      "缺少唯一且完整的已核對條件切分"
+    ],
+    "trade_json": null,
+    "live_query": false
+  },
+  {
+    "input": "AA盾",
+    "realm": "en",
+    "reference": null,
+    "nodes": [
+      {
+        "type": "UNKNOWN",
+        "raw": "AA盾",
+        "start": 0,
+        "end": 3
+      }
+    ],
+    "reasons": [
+      "缺少唯一且完整的已核對條件切分"
+    ],
+    "trade_json": null,
+    "live_query": false
+  }
+]
