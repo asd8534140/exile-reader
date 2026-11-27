@@ -35,6 +35,7 @@
 
 ## 接管後研究進展
 
+- `semantic-composite/TRADE-STAT-SOURCES.md` 限定子句來源後，可把雙服正式最大生命、區域物傷、攻速模板分別交接為破裂或工藝 ID。9 組新驗證四組完整、五組停止。另反查骸骨之戒普通 T4 生命來源，與正式交易來源選項分開記錄。資料包沿用 handoff.12。
 - `semantic-composite/TRADE-EACH-RES.md` 每種抗性可展開三條官方 AND 條件，單項取交集，並保留三抗總和及判斷界限矛盾。9 組新例四組完整、五組保留待確認。資料包沿用 handoff.12，實際掛單仍待驗證。
 - `semantic-composite/TRADE-IDENTITY.md` 由雙服正式物品及腐化篩選快照辨識傳奇名稱、基底、已腐化或未腐化，與其他經核對條件組合。10 組新例五組完整預覽、五組保留歧義。資料包沿用 handoff.12，正式掛單未實測。
 - `semantic-composite/TRADE-ITEM-BOUNDS.md` 新增物等、連線數與詞綴同查。兩個官方整數欄位可做嚴格比較等價轉換，10 組新例四組輸出、六組依未解限制停用。資料包沿用 handoff.12，解析器為本批提交，實際市集仍待驗證。

@@ -8,6 +8,7 @@ from pathlib import Path
 from match import CompositeMatcher
 from trade_identity import parse_trade_identity
 from trade_item_bounds import parse_item_bounds
+from trade_stat_sources import parse_sourced_stats
 
 # Only these single-field semantics were reviewed for this preview.
 REVIEWED = {
@@ -65,6 +66,8 @@ def preview(matcher, phrase):
     remainder, item_bounds, reasons = parse_item_bounds(phrase, db, realm)
     remainder, names, corruption, identity_reasons = parse_trade_identity(remainder, db, realm)
     reasons.extend(identity_reasons)
+    remainder, sourced_stats, stat_source_reasons = parse_sourced_stats(remainder, matcher.affixes)
+    reasons.extend(stat_source_reasons)
     parsed = matcher.match(remainder)
     if not remainder.strip() and names:
         parsed.update(reasons=[], needs_confirmation=False)
@@ -117,11 +120,14 @@ def preview(matcher, phrase):
         fields["corrupted"] = {"option": corruption[0]["option"]}
 
     bounds_by_id = {}
-    for condition in parsed["conditions"]:
+    for condition in [*parsed["conditions"], *sourced_stats]:
         term = condition["term"]
         stat_id = REVIEWED.get(condition["concept"])
         group = condition["concept"] == "elemental_resistance_each"
-        ids = ELEMENTAL_STAT_IDS if group else (stat_id,) if stat_id else ()
+        if "source" in condition:
+            ids = tuple(condition["official_ids"])
+        else:
+            ids = ELEMENTAL_STAT_IDS if group else (stat_id,) if stat_id else ()
         if not ids or tuple(condition["official_ids"]) != ids or condition["choices"] or "tier" in condition:
             reasons.append(f"「{term}」未驗證為可表達的交易條件")
             continue
@@ -162,6 +168,7 @@ def preview(matcher, phrase):
         "item_bounds": item_bounds,
         "unique_candidates": names,
         "corruption": corruption,
+        "sourced_stats": sourced_stats,
         "reasons": list(dict.fromkeys(reasons)),
         "trade_json": None if reasons else {"query": query, "sort": {"price": "asc"}},
         "live_query": False,
