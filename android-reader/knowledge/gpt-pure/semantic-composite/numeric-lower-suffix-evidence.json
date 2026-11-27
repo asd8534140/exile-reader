@@ -1,0 +1,571 @@
+[
+  {
+    "realm": "tw",
+    "raw": "鞋子27%+跑速生命至少62",
+    "expected": {
+      "explicit.stat_2250533757": {
+        "min": 27
+      },
+      "pseudo.pseudo_total_life": {
+        "min": 62
+      }
+    },
+    "nodes": [
+      {
+        "type": "SLOT",
+        "raw": "鞋子",
+        "start": 0,
+        "end": 2
+      },
+      {
+        "type": "STAT",
+        "concept": "movement_speed",
+        "ids": [
+          "explicit.stat_2250533757"
+        ],
+        "number": 27,
+        "unit": "percent",
+        "polarity": 1,
+        "comparison": "min",
+        "anchor": "跑速",
+        "scope": "explicit_increased_movement_speed",
+        "choice_concepts": [],
+        "origin": "legacy_semantic_catalogue",
+        "semanticOnly": false,
+        "normalized": "跑速 >= 27%",
+        "raw": "27%+跑速",
+        "start": 2,
+        "end": 8
+      },
+      {
+        "type": "STAT",
+        "concept": "maximum_life",
+        "ids": [
+          "pseudo.pseudo_total_life"
+        ],
+        "number": 62,
+        "unit": "flat",
+        "polarity": 1,
+        "comparison": "min",
+        "anchor": "生命",
+        "scope": "total_on_item",
+        "choice_concepts": [],
+        "origin": "legacy_semantic_catalogue",
+        "semanticOnly": false,
+        "raw": "生命至少62",
+        "start": 8,
+        "end": 14
+      }
+    ],
+    "trade_json": {
+      "query": {
+        "status": {
+          "option": "online"
+        },
+        "filters": {
+          "type_filters": {
+            "filters": {
+              "category": {
+                "option": "armour.boots"
+              }
+            }
+          }
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_2250533757",
+                "value": {
+                  "min": 27
+                },
+                "disabled": false
+              },
+              {
+                "id": "pseudo.pseudo_total_life",
+                "value": {
+                  "min": 62
+                },
+                "disabled": false
+              }
+            ]
+          }
+        ]
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "reasons": [],
+    "live_query": false
+  },
+  {
+    "realm": "tw",
+    "raw": "戒指35%+火抗生命65以上",
+    "expected": {
+      "pseudo.pseudo_total_fire_resistance": {
+        "min": 35
+      },
+      "pseudo.pseudo_total_life": {
+        "min": 65
+      }
+    },
+    "nodes": [
+      {
+        "type": "SLOT",
+        "raw": "戒指",
+        "start": 0,
+        "end": 2
+      },
+      {
+        "type": "STAT",
+        "concept": "fire_resistance",
+        "ids": [
+          "pseudo.pseudo_total_fire_resistance"
+        ],
+        "number": 35,
+        "unit": "percent",
+        "polarity": 1,
+        "comparison": "min",
+        "anchor": "火抗",
+        "scope": "total_on_item",
+        "choice_concepts": [],
+        "origin": "legacy_semantic_catalogue",
+        "semanticOnly": false,
+        "normalized": "火抗 >= 35%",
+        "raw": "35%+火抗",
+        "start": 2,
+        "end": 8
+      },
+      {
+        "type": "STAT",
+        "concept": "maximum_life",
+        "ids": [
+          "pseudo.pseudo_total_life"
+        ],
+        "number": 65,
+        "unit": "flat",
+        "polarity": 1,
+        "comparison": "min",
+        "anchor": "生命",
+        "scope": "total_on_item",
+        "choice_concepts": [],
+        "origin": "legacy_semantic_catalogue",
+        "semanticOnly": false,
+        "raw": "生命65以上",
+        "start": 8,
+        "end": 14
+      }
+    ],
+    "trade_json": {
+      "query": {
+        "status": {
+          "option": "online"
+        },
+        "filters": {
+          "type_filters": {
+            "filters": {
+              "category": {
+                "option": "accessory.ring"
+              }
+            }
+          }
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "pseudo.pseudo_total_fire_resistance",
+                "value": {
+                  "min": 35
+                },
+                "disabled": false
+              },
+              {
+                "id": "pseudo.pseudo_total_life",
+                "value": {
+                  "min": 65
+                },
+                "disabled": false
+              }
+            ]
+          }
+        ]
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "reasons": [],
+    "live_query": false
+  },
+  {
+    "realm": "tw",
+    "raw": "鞋子最多30%+移動速度",
+    "expected": null,
+    "nodes": [
+      {
+        "type": "SLOT",
+        "raw": "鞋子",
+        "start": 0,
+        "end": 2
+      },
+      {
+        "type": "UNKNOWN",
+        "raw": "最多",
+        "start": 2,
+        "end": 4
+      },
+      {
+        "type": "STAT",
+        "concept": "movement_speed",
+        "ids": [
+          "explicit.stat_2250533757"
+        ],
+        "number": 30,
+        "unit": "percent",
+        "polarity": 1,
+        "comparison": "min",
+        "anchor": "移動速度",
+        "scope": "explicit_increased_movement_speed",
+        "choice_concepts": [],
+        "origin": "legacy_semantic_catalogue",
+        "semanticOnly": false,
+        "normalized": "移動速度 >= 30%",
+        "raw": "30%+移動速度",
+        "start": 4,
+        "end": 12
+      }
+    ],
+    "trade_json": null,
+    "reasons": [
+      "缺少唯一且完整的已核對條件切分"
+    ],
+    "live_query": false
+  },
+  {
+    "realm": "tw",
+    "raw": "戒指70%+生命",
+    "expected": null,
+    "nodes": [
+      {
+        "type": "SLOT",
+        "raw": "戒指",
+        "start": 0,
+        "end": 2
+      },
+      {
+        "type": "UNKNOWN",
+        "raw": "70%+生命",
+        "start": 2,
+        "end": 8
+      }
+    ],
+    "trade_json": null,
+    "reasons": [
+      "缺少唯一且完整的已核對條件切分"
+    ],
+    "live_query": false
+  },
+  {
+    "realm": "tw",
+    "raw": "鞋子30%+跑速至少42",
+    "expected": null,
+    "nodes": [
+      {
+        "type": "SLOT",
+        "raw": "鞋子",
+        "start": 0,
+        "end": 2
+      },
+      {
+        "type": "UNKNOWN",
+        "raw": "30%+",
+        "start": 2,
+        "end": 6
+      },
+      {
+        "type": "STAT",
+        "concept": "movement_speed",
+        "ids": [
+          "explicit.stat_2250533757"
+        ],
+        "number": 42,
+        "unit": "percent",
+        "polarity": 1,
+        "comparison": "min",
+        "anchor": "跑速",
+        "scope": "explicit_increased_movement_speed",
+        "choice_concepts": [],
+        "origin": "legacy_semantic_catalogue",
+        "semanticOnly": false,
+        "raw": "跑速至少42",
+        "start": 6,
+        "end": 12
+      }
+    ],
+    "trade_json": null,
+    "reasons": [
+      "缺少唯一且完整的已核對條件切分"
+    ],
+    "live_query": false
+  },
+  {
+    "realm": "en",
+    "raw": "boots 29%+ movement speed 71 life or more",
+    "expected": {
+      "explicit.stat_2250533757": {
+        "min": 29
+      },
+      "pseudo.pseudo_total_life": {
+        "min": 71
+      }
+    },
+    "nodes": [
+      {
+        "type": "SLOT",
+        "raw": "boots",
+        "start": 0,
+        "end": 5
+      },
+      {
+        "type": "STAT",
+        "concept": "movement_speed",
+        "ids": [
+          "explicit.stat_2250533757"
+        ],
+        "number": 29,
+        "unit": "percent",
+        "polarity": 1,
+        "comparison": "min",
+        "anchor": "movement speed",
+        "scope": "explicit_increased_movement_speed",
+        "choice_concepts": [],
+        "origin": "legacy_semantic_catalogue",
+        "semanticOnly": false,
+        "normalized": "movement speed >= 29%",
+        "raw": "29%+ movement speed",
+        "start": 6,
+        "end": 25
+      },
+      {
+        "type": "STAT",
+        "concept": "maximum_life",
+        "ids": [
+          "pseudo.pseudo_total_life"
+        ],
+        "number": 71,
+        "unit": "flat",
+        "polarity": 1,
+        "comparison": "min",
+        "anchor": "life",
+        "scope": "total_on_item",
+        "choice_concepts": [],
+        "origin": "legacy_semantic_catalogue",
+        "semanticOnly": false,
+        "raw": "71 life or more",
+        "start": 26,
+        "end": 41
+      }
+    ],
+    "trade_json": {
+      "query": {
+        "status": {
+          "option": "online"
+        },
+        "filters": {
+          "type_filters": {
+            "filters": {
+              "category": {
+                "option": "armour.boots"
+              }
+            }
+          }
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_2250533757",
+                "value": {
+                  "min": 29
+                },
+                "disabled": false
+              },
+              {
+                "id": "pseudo.pseudo_total_life",
+                "value": {
+                  "min": 71
+                },
+                "disabled": false
+              }
+            ]
+          }
+        ]
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "reasons": [],
+    "live_query": false
+  },
+  {
+    "realm": "en",
+    "raw": "boots 25%+ movement speed or less",
+    "expected": null,
+    "nodes": [
+      {
+        "type": "SLOT",
+        "raw": "boots",
+        "start": 0,
+        "end": 5
+      },
+      {
+        "type": "UNKNOWN",
+        "raw": "25%+ movement speed",
+        "start": 6,
+        "end": 25
+      },
+      {
+        "type": "OPERATOR",
+        "operator": "OR",
+        "raw": "or",
+        "start": 26,
+        "end": 28
+      },
+      {
+        "type": "UNKNOWN",
+        "raw": "less",
+        "start": 29,
+        "end": 33
+      }
+    ],
+    "trade_json": null,
+    "reasons": [
+      "缺少唯一且完整的已核對條件切分",
+      "條件的分支或否定範圍尚未驗證，請查看條件圖",
+      "裝備身分適用於哪一側條件仍待確認"
+    ],
+    "live_query": false
+  },
+  {
+    "realm": "en",
+    "raw": "boots 30%+ movement speed or 60 life",
+    "expected": null,
+    "nodes": [
+      {
+        "type": "SLOT",
+        "raw": "boots",
+        "start": 0,
+        "end": 5
+      },
+      {
+        "type": "STAT",
+        "concept": "movement_speed",
+        "ids": [
+          "explicit.stat_2250533757"
+        ],
+        "number": 30,
+        "unit": "percent",
+        "polarity": 1,
+        "comparison": "min",
+        "anchor": "movement speed",
+        "scope": "explicit_increased_movement_speed",
+        "choice_concepts": [],
+        "origin": "legacy_semantic_catalogue",
+        "semanticOnly": false,
+        "normalized": "movement speed >= 30%",
+        "raw": "30%+ movement speed",
+        "start": 6,
+        "end": 25
+      },
+      {
+        "type": "OPERATOR",
+        "operator": "OR",
+        "raw": "or",
+        "start": 26,
+        "end": 28
+      },
+      {
+        "type": "STAT",
+        "concept": "maximum_life",
+        "ids": [
+          "pseudo.pseudo_total_life"
+        ],
+        "number": 60,
+        "unit": "flat",
+        "polarity": 1,
+        "comparison": "min",
+        "anchor": "life",
+        "scope": "total_on_item",
+        "choice_concepts": [],
+        "origin": "legacy_semantic_catalogue",
+        "semanticOnly": false,
+        "raw": "60 life",
+        "start": 29,
+        "end": 36
+      }
+    ],
+    "trade_json": null,
+    "reasons": [
+      "缺少唯一且完整的已核對條件切分",
+      "條件的分支或否定範圍尚未驗證，請查看條件圖",
+      "裝備身分適用於哪一側條件仍待確認"
+    ],
+    "live_query": false
+  },
+  {
+    "realm": "en",
+    "raw": "Boots: go for 30%+ movement speed.",
+    "expected": null,
+    "nodes": [
+      {
+        "type": "SLOT",
+        "raw": "Boots",
+        "start": 0,
+        "end": 5
+      },
+      {
+        "type": "UNKNOWN",
+        "raw": ": go for",
+        "start": 5,
+        "end": 13
+      },
+      {
+        "type": "STAT",
+        "concept": "movement_speed",
+        "ids": [
+          "explicit.stat_2250533757"
+        ],
+        "number": 30,
+        "unit": "percent",
+        "polarity": 1,
+        "comparison": "min",
+        "anchor": "movement speed",
+        "scope": "explicit_increased_movement_speed",
+        "choice_concepts": [],
+        "origin": "legacy_semantic_catalogue",
+        "semanticOnly": false,
+        "normalized": "movement speed >= 30%",
+        "raw": "30%+ movement speed",
+        "start": 14,
+        "end": 33
+      },
+      {
+        "type": "UNKNOWN",
+        "raw": ".",
+        "start": 33,
+        "end": 34
+      }
+    ],
+    "trade_json": null,
+    "reasons": [
+      "缺少唯一且完整的已核對條件切分"
+    ],
+    "live_query": false
+  }
+]

@@ -204,7 +204,7 @@ class SemanticPlanner:
         compare = rf"(?P<comparison>{COMPARATOR})?"
         self.stat_patterns = (
             re.compile(rf"{word}\s*{compare}\s*{STAT_VALUE}\s*{ENDING}"),
-            re.compile(rf"{compare}\s*{STAT_VALUE}\s*{word}\s*{ENDING}"),
+            re.compile(rf"{compare}\s*{STAT_VALUE}\s*(?P<lower_suffix>\+)?\s*{word}\s*{ENDING}"),
         )
 
     def reviewed_identity_aliases(self, labels):
@@ -301,6 +301,11 @@ class SemanticPlanner:
             if self.types and unit and (unit == "%") != (data["measure"] == "percent"):
                 continue
             ops = {affixes.OPERATORS[token] for token in (match["comparison"], match["tail"]) if token}
+            lower_suffix = number_first and match["lower_suffix"]
+            if lower_suffix:
+                if match["unit"] != "%" or data["measure"] != "percent" or match["value"].startswith(("+", "-")):
+                    continue
+                ops.add("min")
             if len(ops) > 1:
                 continue
             value = affixes.numeric(match["value"])
@@ -312,11 +317,18 @@ class SemanticPlanner:
                     "anchor": match["label"], "scope": data["domain"], "choice_concepts": data.get("choices", []),
                     "origin": "legacy_semantic_catalogue",
                     "semanticOnly": data["key"] not in SAFE_CONCEPTS}
-            if number_first and not match["tail"]:
+            if number_first and (lower_suffix or not match["tail"]):
                 following = self.stat_patterns[0].match(text, match.start("label"))
-                if following and (following["comparison"] or following["tail"]):
-                    continue
-            if match["percent_prefix"]:
+                if following:
+                    if following["comparison"] or following["tail"]:
+                        continue
+                    if lower_suffix:
+                        next_stat = self.stat_patterns[1].match(text, following.start("value"))
+                        if not next_stat or not next_stat["tail"]:
+                            continue
+            if lower_suffix:
+                node["normalized"] = f"{match['label']} >= {match['value']}%"
+            elif match["percent_prefix"]:
                 node["normalized"] = (
                     match["label"] + " " + (match["comparison"] or "") + match["value"] + "%" + (match["tail"] or "")
                 )
