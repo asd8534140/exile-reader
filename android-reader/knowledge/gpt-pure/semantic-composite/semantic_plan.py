@@ -48,25 +48,40 @@ def boundary(text, start, end):
 
 
 def condition_graph(nodes):
-    operators = [node["operator"] for node in nodes if node["type"] == "OPERATOR"]
-    scope = [i for i, node in enumerate(nodes) if node["type"] in ("BASE", "SLOT", "UNIQUE")]
-    branches = [[]]
-    for i, node in enumerate(nodes):
-        if node["type"] == "OPERATOR":
-            if node["operator"] == "OR":
-                branches.append([])
-        elif i not in scope:
-            domain = node.get("scope", "")
-            operator = ("EACH" if domain.startswith("compare_all_three") else
-                        "SUM" if domain.startswith("sum_") else "ATOM")
-            branches[-1].append({"operator": operator, "nodeIndex": i})
-    if "NEGATE" in operators or ("AND" in operators and "OR" in operators):
+    connectives = [i for i, node in enumerate(nodes) if node["type"] == "OPERATOR"]
+    operators = [nodes[i]["operator"] for i in connectives]
+    scope = {i for i, node in enumerate(nodes) if node["type"] in ("BASE", "SLOT", "UNIQUE")}
+    has_group_marks = any(node["type"] == "UNKNOWN"
+                          and any(char in node["raw"] for char in "()（）[]【】")
+                          for node in nodes)
+    if "NEGATE" in operators or "OR" in operators and ("AND" in operators or has_group_marks):
         operator = "UNRESOLVED"
     elif "OR" in operators:
         operator = "OR"
     else:
         operator = "AND"
-    return {"operator": operator, "connectives": operators, "scopeNodeIndices": scope,
+    shared_scope = scope if operator == "AND" else set()
+    branches = [[]]
+    for i, node in enumerate(nodes):
+        if node["type"] == "OPERATOR":
+            if node["operator"] == "OR":
+                branches.append([])
+        elif i not in shared_scope:
+            domain = node.get("scope", "")
+            relation = ("EACH" if domain.startswith("compare_all_three") else
+                        "SUM" if domain.startswith("sum_") else "ATOM")
+            branches[-1].append({"operator": relation, "nodeIndex": i})
+    scope_resolution = "none"
+    if scope:
+        if operator == "AND":
+            scope_resolution = "shared"
+        elif (operator == "OR" and not any(node["type"] == "UNKNOWN" for node in nodes)
+              and all(sum(child["nodeIndex"] in scope for child in branch) == 1 for branch in branches)):
+            scope_resolution = "branch_local"
+        else:
+            scope_resolution = "ambiguous"
+    return {"operator": operator, "connectives": operators, "connectiveNodeIndices": connectives,
+            "scopeNodeIndices": sorted(shared_scope), "scopeResolution": scope_resolution,
             "children": [{"operator": "AND", "children": branch} for branch in branches]
             if operator == "OR" else [node for branch in branches for node in branch]}
 
@@ -139,6 +154,8 @@ def blocked_preview(matcher, nodes, graph):
     result["reasons"] = list(result["parsed"]["reasons"])
     if conditional:
         result["reasons"].append("條件的分支或否定範圍尚未驗證，請查看條件圖")
+        if graph["scopeResolution"] == "ambiguous":
+            result["reasons"].append("裝備身分適用於哪一側條件仍待確認")
     else:
         for node in nodes:
             if node["type"] == "PANEL" and "bounds" in node:

@@ -59,6 +59,13 @@
             ]
           }
         },
+        "connectiveNodeIndices": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": 0}
+        },
+        "scopeResolution": {
+          "enum": ["none", "shared", "branch_local", "ambiguous"]
+        },
         "scopeNodeIndices": {
           "type": "array",
           "items": {
