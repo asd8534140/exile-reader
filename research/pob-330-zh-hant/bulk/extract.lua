@@ -50,6 +50,21 @@ elseif stage == "gems" then
                 gem.gameId or "", gem.name, gem.baseTypeName or gem.name)
         end
     end
+elseif stage == "items" then
+    local bases = {}
+    for i = 3, #arg do
+        local path = arg[i]
+        if path:find("/Bases/", 1, true) then
+            read(path)(bases)
+        else
+            for key, text in ipairs(read(path)) do
+                if type(text) == "string" then emit("unique", path, key, text) end
+            end
+        end
+    end
+    for name, base in pairs(bases) do
+        emit("base", base.baseId or "", base.type or "", name)
+    end
 else
     error("Unsupported extraction stage " .. tostring(stage))
 end

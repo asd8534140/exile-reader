@@ -28,3 +28,12 @@ python3 build.py gems --pob /path/to/PoB --dictionary /path/to/zh-rTW \
 ```
 
 以 PoB 資料鍵索引技能及輔助寶石，保存 `GrantedEffects.Id`、`variantId`、`gameId` 與顯示欄位。正式市場快照用同版本識別欄位複核，不把輻射版當普通火球。查證[引爆地雷](https://poedb.tw/tw/Detonate_Mines)與[風暴地雷](https://poedb.tw/tw/Stormblast_Mine)兩筆候選差異。
+
+## 第 3 階段 v0.4
+
+```sh
+python3 build.py items --pob /path/to/PoB --dictionary /path/to/zh-rTW \
+  --pure /path/to/catalog.sqlite --output /path/to/local-output
+```
+
+保留基底 `baseId`。傳奇資料依原始來源位置和基底定位，並以純淨腦雙服快照的類別、正式物品名及基底三欄交叉驗證。包含 PoB 的賽事與程式生成傳奇資料。無獨立傳奇 ID 的資料保留 PoB 檔案／序號與基底。原始基底異寫以核實過的 `Maelström Staff` 型號查找。[屍綻血玫](https://poedb.tw/tw/Corpse_Rose)由編年史補驗名稱與基底。

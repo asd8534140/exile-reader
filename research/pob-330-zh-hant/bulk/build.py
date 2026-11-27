@@ -47,9 +47,9 @@ class Build:
     def dictionary(self, name):
         return json.loads(self.read(self.args.dictionary, name + ".json"))["entries"]
 
-    def extract(self, stage):
+    def extract(self, stage, paths=()):
         result = subprocess.run(
-            [self.args.lua, str(ROOT / "extract.lua"), str(self.args.pob), stage],
+            [self.args.lua, str(ROOT / "extract.lua"), str(self.args.pob), stage, *paths],
             check=True, capture_output=True, encoding="utf-8",
         )
         return sorted(json.loads(line) for line in result.stdout.splitlines())
@@ -143,6 +143,99 @@ class Build:
                 self.add(kind, key if role == "name" else key + "#baseTypeName", english, zh, source)
                 self.rows[-1].update(grantedEffectId=grant, variantId=variant,
                                      gameId=game_id, displayField=role)
+
+    def items(self):
+        pob = self.args.pob
+        bases = sorted(p.relative_to(pob).as_posix() for p in (pob / "src/Data/Bases").glob("*.lua"))
+        uniques = sorted(p.relative_to(pob).as_posix() for p in (pob / "src/Data/Uniques").glob("*.lua"))
+        race = "src/Data/Uniques/Special/race.lua"
+        generated = "src/Data/Uniques/Special/Generated.lua"
+        files = bases + uniques + [race]
+        for path in files:
+            self.read(pob, path)
+        generated_text = self.read(pob, generated).decode()
+        base_names = self.dictionary("items")
+        unique_names = self.dictionary("uniques")
+        with self.pure() as db:
+            official = defaultdict(set)
+            for realm, kind, category, name, base in db.execute(
+                "select realm,kind,category,name,base from items where kind in ('base','unique')"
+            ):
+                official[realm, kind, name].add((category, base))
+        entries = self.extract("items", files)
+        base_ids = Counter(row[1] for row in entries if row[0] == "base")
+        base_id_by_name = {}
+        for kind, base_id, item_type, name in (row for row in entries if row[0] == "base"):
+            key = base_id if base_id and base_ids[base_id] == 1 else base_id + "#" + name
+            base_id_by_name[name] = base_id
+            verified_name = "Maelström Staff" if name == "Maelstrom Staff" else name
+            candidate = base_names.get(verified_name)
+            source = "items: exact base name" if verified_name == name else "PoB alias: Maelström Staff"
+            if candidate and ({c for c, _ in official["en", "base", verified_name]}
+                              & {c for c, _ in official["tw", "base", candidate]}):
+                source += " + Pure TW name/category"
+            self.add(kind, key, name, candidate, source)
+            self.rows[-1].update(baseId=base_id, itemType=item_type)
+
+        def record(key, name, base, source_path):
+            zh = unique_names.get(name) or base_names.get(name)
+            zh_base = base_names.get(base)
+            source = "uniques/items: exact name"
+            if (name, base) == ("Corpse Rose", "Imbued Wand") and not zh:
+                zh, source = "屍綻血玫", "PoEDB /tw/Corpse_Rose"
+            if zh and zh_base and any((category, zh_base) in official["tw", "unique", zh]
+                                      for category, en_base in official["en", "unique", name]
+                                      if en_base == base):
+                source += " + Pure TW category/name/base"
+            self.add("unique", key, name, zh, source)
+            self.rows[-1].update(base=base, baseId=base_id_by_name.get(base),
+                                 zhBase=zh_base, sourcePath=source_path)
+
+        for _, path, ordinal, raw in (row for row in entries if row[0] == "unique"):
+            lines = [s.strip() for s in raw.splitlines() if s.strip()]
+            while lines and lines[0].startswith(("Item Class:", "Rarity:")):
+                lines.pop(0)
+            if len(lines) < 2:
+                raise ValueError(f"Missing unique name/base at {path}:{ordinal}")
+            name = lines[0]
+            first_base = re.sub(r"^\{variant:[^}]+\}", "", lines[1])
+            variant_bases = []
+            for line in lines[1:]:
+                if (line.startswith("{variant:") and line == lines[1]) or (
+                    variant_bases and line.startswith("{variant:") and
+                    re.sub(r"^\{variant:[^}]+\}", "", line) in base_id_by_name
+                ):
+                    variant_bases.append(re.sub(r"^\{variant:[^}]+\}", "", line))
+                else:
+                    break
+            for base in dict.fromkeys(variant_bases or [first_base]):
+                record(f"{path}:{ordinal}:{base}", name, base, path)
+
+        variables = set(re.findall(r'table.insert\(data.uniques.generated, table.concat\((\w+),', generated_text))
+        for match in re.finditer(r'local (\w+) = \{\s*(?:\[\[\s*([^\n]+)\n\s*([^\n]+)|"([^"]+)",\s*"([^"]+)")',
+                                 generated_text):
+            variable, block_name, block_base, quoted_name, quoted_base = match.groups()
+            if variable not in variables:
+                continue
+            name = (block_name or quoted_name).strip()
+            base = (block_base or quoted_base).strip()
+            bases_for_unique = [base]
+            if base.startswith("{variant:"):
+                tail = generated_text[match.start(3):].splitlines()
+                bases_for_unique = []
+                for line in tail:
+                    if not line.startswith("{variant:"):
+                        break
+                    bases_for_unique.append(line.split("}", 1)[1])
+            for base in dict.fromkeys(bases_for_unique):
+                record(f"{generated}:{variable}:{base}", name, base, generated)
+            variables.remove(variable)
+        if variables:
+            raise ValueError(f"Generated uniques not recognized: {sorted(variables)}")
+        if '"Forbidden " .. name' not in generated_text:
+            raise ValueError("Generated Forbidden jewel naming changed")
+        for name, base in (("Forbidden Flame", "Crimson Jewel"), ("Forbidden Flesh", "Cobalt Jewel")):
+            record(f"{generated}:{name}:{base}", name, base, generated)
 
     def save(self):
         stage = self.args.stage
