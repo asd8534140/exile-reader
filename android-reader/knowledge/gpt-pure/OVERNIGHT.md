@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- 2026-11-27 第 19 時輪第 9 批。精確總插槽數與全白洞可組合預覽，與連線獨立。9 個新例，3 可預覽、6 保留，23 個相關回歸。見 `semantic-composite/TRADE-ALL-WHITE-SOCKETS.md`。資料沿用 `handoff.15`。
+
 - 2026-11-27 第 19 時輪第 8 批。雙服傳統六勢力可從正式詞或舊稱回傳原文與官方候選；存在條件尚待交易編碼驗證。7 個新例，1 個異能對照預覽、6 保留；16 個回歸。見 `semantic-composite/TRADE-INFLUENCE-CANDIDATES.md`。沿用 `handoff.15`。
 
 - 2026-11-27 第 19 時輪第 7 批。雙服可組合武器區域、全域、法術暴擊率與全域暴擊加成，保留武器面板欄位獨立。7 個新例，3 可預覽、4 保留，26 個相關回歸。見 `semantic-composite/TRADE-EXPLICIT-CRITICAL.md`。沿用 `handoff.15`。

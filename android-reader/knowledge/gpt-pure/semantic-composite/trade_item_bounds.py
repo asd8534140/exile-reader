@@ -15,6 +15,7 @@ BASE_DEFENCE_PERCENTILE = "base_defence_percentile"
 ITEM_QUALITY = "quality"
 UNIDENTIFIED_TIER = "unidentified_tier"
 SOCKET_COUNT = "sockets"
+ALL_WHITE_SOCKETS = re.compile(r"全部插槽(?:都|皆)?(?:是|為)白色|全白洞|all sockets (?:are )?white")
 SOCKET_NUMERALS = {"一": 1, "二": 2, "兩": 2, "三": 3, "四": 4, "五": 5, "六": 6}
 SOCKET_LIMIT = rf"{LEADING_COMPARISON}(?P<value>{VALUE}|[一二兩三四五六])"
 WEAPON_FIELDS = {
@@ -80,6 +81,17 @@ def parse_item_bounds(phrase, db, realm):
     remaining, recognized, reasons = [], [], []
     for part in BLOCK_SEPARATORS.split(phrase):
         text = affixes.clean(part).removesuffix("。")
+        if ALL_WHITE_SOCKETS.fullmatch(text):
+            row = db.execute("""
+                SELECT data FROM trade_filters
+                WHERE realm=? AND section='socket_filters' AND id='sockets'
+            """, (realm,)).fetchone()
+            if row and json.loads(row[0]).get("sockets") is True:
+                recognized.append({"term": part.strip(), "section": "socket_filters",
+                                   "field": SOCKET_COUNT, "bounds": {}, "all_white": True})
+            else:
+                reasons.append(f"「{part.strip()}」缺少目標服的彩色插槽欄位")
+            continue
         for pattern, section, field, maximum in ITEM_FILTERS:
             match = pattern.fullmatch(text)
             if match is None:

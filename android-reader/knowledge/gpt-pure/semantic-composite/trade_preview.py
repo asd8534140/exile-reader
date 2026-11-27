@@ -234,6 +234,12 @@ def preview(matcher, phrase):
     socket_filters = query["filters"].get("socket_filters", {}).get("filters", {})
     if socket_filters.get("links", {}).get("min", 0) > socket_filters.get(SOCKET_COUNT, {}).get("max", 6):
         reasons.append("連線下限超過總插槽上限")
+    if any(option.get("all_white") for option in item_bounds):
+        sockets = socket_filters.get(SOCKET_COUNT, {})
+        if sockets.get("min") is not None and sockets["min"] == sockets.get("max"):
+            sockets["w"] = sockets["min"]
+        else:
+            reasons.append("全白洞需有可核對的確切總插槽數")
     for option in item_options:
         fields = query["filters"].setdefault(option["section"], {"filters": {}})["filters"]
         fields[option["field"]] = {"option": option["option"]}

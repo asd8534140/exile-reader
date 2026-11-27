@@ -1,0 +1,360 @@
+{
+  "catalog": "handoff.15",
+  "parent": "bd714f4db9eb666cf59e5e8c169d4f983ca5c3a8",
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "暮光法衣、六洞、全白洞、5連",
+      "item_bounds": [
+        {
+          "term": "六洞",
+          "section": "socket_filters",
+          "field": "sockets",
+          "bounds": {
+            "min": 6,
+            "max": 6
+          }
+        },
+        {
+          "term": "全白洞",
+          "section": "socket_filters",
+          "field": "sockets",
+          "bounds": {},
+          "all_white": true
+        },
+        {
+          "term": "5連",
+          "section": "socket_filters",
+          "field": "links",
+          "bounds": {
+            "min": 5
+          }
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "socket_filters": {
+              "filters": {
+                "sockets": {
+                  "min": 6,
+                  "max": 6,
+                  "w": 6
+                },
+                "links": {
+                  "min": 5
+                }
+              }
+            }
+          },
+          "type": "暮光法衣",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Tabula Rasa, 6 sockets, all sockets are white, 6L",
+      "item_bounds": [
+        {
+          "term": "6 sockets",
+          "section": "socket_filters",
+          "field": "sockets",
+          "bounds": {
+            "min": 6,
+            "max": 6
+          }
+        },
+        {
+          "term": "all sockets are white",
+          "section": "socket_filters",
+          "field": "sockets",
+          "bounds": {},
+          "all_white": true
+        },
+        {
+          "term": "6L",
+          "section": "socket_filters",
+          "field": "links",
+          "bounds": {
+            "min": 6
+          }
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "socket_filters": {
+              "filters": {
+                "sockets": {
+                  "min": 6,
+                  "max": 6,
+                  "w": 6
+                },
+                "links": {
+                  "min": 6
+                }
+              }
+            }
+          },
+          "name": "Tabula Rasa",
+          "type": "Simple Robe",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "鞋子、四洞、全部插槽都是白色、跑速至少25%",
+      "item_bounds": [
+        {
+          "term": "四洞",
+          "section": "socket_filters",
+          "field": "sockets",
+          "bounds": {
+            "min": 4,
+            "max": 4
+          }
+        },
+        {
+          "term": "全部插槽都是白色",
+          "section": "socket_filters",
+          "field": "sockets",
+          "bounds": {},
+          "all_white": true
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.boots"
+                }
+              }
+            },
+            "socket_filters": {
+              "filters": {
+                "sockets": {
+                  "min": 4,
+                  "max": 4,
+                  "w": 4
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_2250533757",
+                  "value": {
+                    "min": 25
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、全白洞、六連",
+      "item_bounds": [
+        {
+          "term": "全白洞",
+          "section": "socket_filters",
+          "field": "sockets",
+          "bounds": {},
+          "all_white": true
+        },
+        {
+          "term": "六連",
+          "section": "socket_filters",
+          "field": "links",
+          "bounds": {
+            "min": 6
+          }
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "全白洞需有可核對的確切總插槽數"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、總插槽至少五、全白洞",
+      "item_bounds": [
+        {
+          "term": "總插槽至少五",
+          "section": "socket_filters",
+          "field": "sockets",
+          "bounds": {
+            "min": 5
+          }
+        },
+        {
+          "term": "全白洞",
+          "section": "socket_filters",
+          "field": "sockets",
+          "bounds": {},
+          "all_white": true
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "全白洞需有可核對的確切總插槽數"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、四洞、全白洞、六連",
+      "item_bounds": [
+        {
+          "term": "四洞",
+          "section": "socket_filters",
+          "field": "sockets",
+          "bounds": {
+            "min": 4,
+            "max": 4
+          }
+        },
+        {
+          "term": "全白洞",
+          "section": "socket_filters",
+          "field": "sockets",
+          "bounds": {},
+          "all_white": true
+        },
+        {
+          "term": "六連",
+          "section": "socket_filters",
+          "field": "links",
+          "bounds": {
+            "min": 6
+          }
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "連線下限超過總插槽上限"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、四洞、全白洞、兩紅兩白",
+      "item_bounds": [
+        {
+          "term": "四洞",
+          "section": "socket_filters",
+          "field": "sockets",
+          "bounds": {
+            "min": 4,
+            "max": 4
+          }
+        },
+        {
+          "term": "全白洞",
+          "section": "socket_filters",
+          "field": "sockets",
+          "bounds": {},
+          "all_white": true
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、六白洞",
+      "item_bounds": [],
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "全白洞、四洞",
+      "item_bounds": [
+        {
+          "term": "全白洞",
+          "section": "socket_filters",
+          "field": "sockets",
+          "bounds": {},
+          "all_white": true
+        },
+        {
+          "term": "四洞",
+          "section": "socket_filters",
+          "field": "sockets",
+          "bounds": {
+            "min": 4,
+            "max": 4
+          }
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件",
+        "請指定裝備基底或類別",
+        "「全白洞」需要可核對的武器、防具或飾品基底或類別",
+        "「四洞」需要可核對的武器、防具或飾品基底或類別",
+        "全白洞需有可核對的確切總插槽數"
+      ],
+      "live_query": false
+    }
+  ]
+}
