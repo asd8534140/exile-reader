@@ -1257,6 +1257,7 @@ public final class OverlayService extends Service {
                 expand(true);
                 reader.showAiStatus("請貼上物品文字，或選擇畫面擷取。");
                 break;
+            case "buy": expand(true);reader.startFinder();break;
             case "income": expand(true);reader.openIncome();break;
             case "reminders": openPetSettings("reminders");break;
             case "motions": openPetSettings("motions");break;

@@ -43,7 +43,7 @@ final class PetQuickMenu {
                 String uri=request.getUrl().toString();
                 if (uri.startsWith(ORIGIN)) {
                     String command=uri.substring(ORIGIN.length());
-                    if (command.matches("reader|price|income|reminders|settings|exit|close")) view.post(()->{
+                    if (command.matches("reader|price|buy|income|reminders|settings|exit|close")) view.post(()->{
                         if (attached) select.accept(command);
                     });
                 }
@@ -53,10 +53,10 @@ final class PetQuickMenu {
     }
 
     private static final String[][] ITEMS={
-        {"reader","📖","編年史"},{"price","💰","查價"},{"income","📈","收益"},{"reminders","🔔","提醒"},{"settings","⚙️","設定"}};
-    private static final int[] ARC_ABOVE={-160,-125,-90,-55,-20};
+        {"reader","📖","編年史"},{"price","💰","查價"},{"buy","🛒","買裝"},{"income","📈","收益"},{"reminders","🔔","提醒"},{"settings","⚙️","設定"}};
+    private static final int[] ARC_ABOVE={-180,-144,-108,-72,-36,0};
     /** Used when the pet sits near the top edge: the buttons fan out below/beside it instead (the gap at the bottom is for 離開). */
-    private static final int[] ARC_BELOW={200,160,125,55,20};
+    private static final int[] ARC_BELOW={195,160,125,55,20,-15};
 
     /** Round buttons fan out around the pet; 離開 sits under its feet. The window is a transparent square centred on the pet. */
     boolean show(View anchor,Rect area) {
@@ -65,7 +65,7 @@ final class PetQuickMenu {
         int cx=location[0]+anchor.getWidth()/2, cy=location[1]+anchor.getHeight()/2;
         int btn=dp(44);
         int half=Math.max(anchor.getWidth(),anchor.getHeight())/2;
-        int ring=Math.max(half+dp(30),dp(62));
+        int ring=Math.max(half+dp(32),dp(72));
         int size=2*(ring+btn/2+dp(8))+0;
         int exitH=dp(22);
         if (area.width()<dp(180) || area.height()<dp(180)) return false;
@@ -81,7 +81,7 @@ final class PetQuickMenu {
         for (int i=0;i<ITEMS.length;i++) {
             double ang=Math.toRadians(arc[i]);
             float x=(px+(float)(ring*Math.cos(ang)))/d, y=(py+(float)(ring*Math.sin(ang)))/d;
-            items.append("<a class=\"b\" href=\"/").append(ITEMS[i][0]).append("\" style=\"left:").append(Math.round(x))
+            items.append("<a class=\"b").append("buy".equals(ITEMS[i][0])?" hot":"").append("\" href=\"/").append(ITEMS[i][0]).append("\" style=\"left:").append(Math.round(x))
                 .append("px;top:").append(Math.round(y)).append("px;--i:").append(i).append("\"><i>").append(ITEMS[i][1])
                 .append("</i><b>").append(ITEMS[i][2]).append("</b></a>\n");
         }
