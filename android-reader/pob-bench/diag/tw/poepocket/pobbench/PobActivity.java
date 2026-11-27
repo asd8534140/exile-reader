@@ -50,6 +50,12 @@ public class PobActivity extends NativeActivity {
 
     private File f(String n) { return new File(getFilesDir(), n); }
 
+    private void trace(String m) {
+        try (FileOutputStream o = new FileOutputStream(f("pob-trace.txt"), true)) {
+            o.write(("[" + System.currentTimeMillis() / 1000 + "] java: " + m + "\n").getBytes(StandardCharsets.UTF_8));
+        } catch (Throwable t) { }
+    }
+
     private String read(File x) {
         try (FileInputStream in = new FileInputStream(x)) {
             java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
@@ -100,6 +106,7 @@ public class PobActivity extends NativeActivity {
     @Override public void onBackPressed() { sendEsc(); }
 
     private boolean dialogShowing;
+    private String lastClip = "";
 
     /**
      * A normal dialog window has its own focus and input method, so typing (incl. IME composing) works.
@@ -109,6 +116,7 @@ public class PobActivity extends NativeActivity {
     private void showInputDialog(String initial, boolean multiline, final boolean replaceAll) {
         if (dialogShowing) return;
         dialogShowing = true;
+        trace("text dialog shown (" + (initial == null ? 0 : initial.length()) + " chars)");
         final EditText e = new EditText(this);
         e.setMinLines(multiline ? 4 : 1);
         if (!multiline) e.setSingleLine(false);
@@ -128,6 +136,7 @@ public class PobActivity extends NativeActivity {
 
     /** Short plain text goes in as characters; anything longer (e.g. a build code) goes through PoB's own Ctrl+V once. */
     private void sendText(String t, boolean replaceAll) {
+        trace("dialog OK: " + t.length() + " chars, replaceAll=" + replaceAll);
         if (replaceAll) {
             write("clip-in.txt", t);
             write("input-set.txt", "1");
@@ -179,6 +188,10 @@ public class PobActivity extends NativeActivity {
     private void pollClipOut() {
         handler.postDelayed(new Runnable() {
             @Override public void run() {
+                if (hasWindowFocus() && !dialogShowing) {
+                    String c = clipboardText();
+                    if (c != null && !c.equals(lastClip)) { lastClip = c; write("clip-in.txt", c); }
+                }
                 File rq = f("input-req.txt");
                 if (rq.exists()) {
                     String r = read(rq);

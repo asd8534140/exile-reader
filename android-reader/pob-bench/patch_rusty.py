@@ -112,7 +112,13 @@ at2 = at2.replace(r1, r1 + """
                     for ch in crate::android_input::drain() {
                         self.handle_event(StageEvent::CharacterInput { ch });
                     }
+                    if crate::android_input::LONG_PRESS.swap(false, std::sync::atomic::Ordering::SeqCst) {
+                        self.android_ctrl_key("v");
+                    }
                     let mode = crate::android_input::take_paste_mode();
+                    if mode != 0 {
+                        crate::pob_trace(&format!("input command mode {mode}"));
+                    }
                     if mode == 4 {
                         let key = winit::keyboard::Key::Named(winit::keyboard::NamedKey::Escape);
                         self.handle_event(StageEvent::KeyDown { key: key.clone() });
@@ -147,6 +153,17 @@ impl App {
 }
 """
 open(a, "w", encoding="utf-8").write(at2)
+# measure every Lua frame: a long paste/parse shows up in the diagnostics trace as "slow frame"
+at3 = open(a, encoding="utf-8").read()
+u1 = "                if let Err(err) = self.update(event_loop) {"
+assert u1 in at3, "update anchor"
+at3 = at3.replace(u1, """                #[cfg(target_os = "android")]
+                let t_upd = std::time::Instant::now();
+                let upd_result = self.update(event_loop);
+                #[cfg(target_os = "android")]
+                crate::android_input::note_frame_ms(t_upd.elapsed().as_millis() as u64);
+                if let Err(err) = upd_result {""", 1)
+open(a, "w", encoding="utf-8").write(at3)
 # touch -> mouse: one finger = left button / drag, two fingers = pinch zoom (mouse wheel notches at the pinch centre)
 at = open(a, encoding="utf-8").read()
 anchor = "            WindowEvent::CursorEntered { .. } => {"
@@ -155,6 +172,9 @@ touch_arm = """            #[cfg(target_os = "android")]
             WindowEvent::Touch(touch) => {
                 for e in touch_input::handle(&touch) {
                     self.handle_event(e);
+                }
+                if crate::android_input::TAP_END.swap(false, std::sync::atomic::Ordering::SeqCst) {
+                    crate::android_input::flush_pending();
                 }
                 self.request_redraw();
             }
@@ -191,9 +211,11 @@ mod touch_input {
                 st.fingers.push((t.id, x, y));
                 if st.fingers.len() == 1 {
                     st.pinching = false;
+                    crate::android_input::press_begin(x, y);
                     out.push(mv(x, y));
                     out.push(StageEvent::MouseDown { button: MouseButton::Left });
                 } else if st.fingers.len() == 2 {
+                    crate::android_input::press_cancel();
                     if !st.pinching {
                         out.push(StageEvent::MouseUp { button: MouseButton::Left }); // cancel the one-finger press
                     }
@@ -223,6 +245,7 @@ mod touch_input {
                         st.accum += STEP_PX;
                     }
                 } else if !st.pinching && st.fingers.len() == 1 {
+                    crate::android_input::press_move(x, y);
                     out.push(mv(x, y));
                 }
             }
@@ -230,8 +253,12 @@ mod touch_input {
                 st.fingers.retain(|f| f.0 != t.id);
                 if st.fingers.is_empty() {
                     if !st.pinching {
+                        let tap = crate::android_input::press_end();
+                        crate::android_input::TAP_END.store(tap, std::sync::atomic::Ordering::SeqCst);
                         out.push(mv(x, y));
                         out.push(StageEvent::MouseUp { button: MouseButton::Left });
+                    } else {
+                        crate::android_input::press_cancel();
                     }
                     st.pinching = false;
                 }
@@ -342,13 +369,79 @@ pub mod android_input {
         LAST_TOUCH_MS.store(now_ms(), Ordering::SeqCst);
     }
 
+    /// A text-dialog request waits here until the finger is lifted: a quick tap opens the dialog, a long press pastes instead.
+    static PENDING_INPUT: Mutex<Option<(String, bool)>> = Mutex::new(None);
+
     pub fn request_text_input(text: String, multiline: bool) {
-        if now_ms().saturating_sub(LAST_TOUCH_MS.load(Ordering::SeqCst)) > 900 {
+        let age = now_ms().saturating_sub(LAST_TOUCH_MS.load(Ordering::SeqCst));
+        if age > 900 {
+            crate::pob_trace(&format!("edit focus ignored (no recent touch, {age} ms)"));
             return;
         }
-        let tmp = "/data/data/tw.poepocket.pobbench/files/input-req.tmp";
-        if std::fs::write(tmp, format!("{}\n{}", if multiline { 1 } else { 0 }, text)).is_ok() {
-            let _ = std::fs::rename(tmp, "/data/data/tw.poepocket.pobbench/files/input-req.txt");
+        *PENDING_INPUT.lock().unwrap_or_else(|e| e.into_inner()) = Some((text, multiline));
+    }
+
+    /// Called after a short tap has been delivered to PoB: opens the Java dialog if an edit box asked for one.
+    pub fn flush_pending() {
+        let p = PENDING_INPUT.lock().unwrap_or_else(|e| e.into_inner()).take();
+        if let Some((text, multiline)) = p {
+            crate::pob_trace(&format!("text dialog requested ({} chars)", text.len()));
+            let tmp = "/data/data/tw.poepocket.pobbench/files/input-req.tmp";
+            if std::fs::write(tmp, format!("{}\n{}", if multiline { 1 } else { 0 }, text)).is_ok() {
+                let _ = std::fs::rename(tmp, "/data/data/tw.poepocket.pobbench/files/input-req.txt");
+            }
+        }
+    }
+
+    // ---- long press = paste (Ctrl+V); detected by the watcher thread because a held finger produces no events
+    struct Press {
+        start: std::time::Instant,
+        x: f64,
+        y: f64,
+        fired: bool,
+    }
+    static PRESS: Mutex<Option<Press>> = Mutex::new(None);
+    pub static LONG_PRESS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    pub static TAP_END: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    const LONG_MS: u128 = 450;
+
+    pub fn press_begin(x: f64, y: f64) {
+        *PRESS.lock().unwrap_or_else(|e| e.into_inner()) = Some(Press { start: std::time::Instant::now(), x, y, fired: false });
+    }
+    pub fn press_move(x: f64, y: f64) {
+        let mut g = PRESS.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(p) = g.as_mut() {
+            if (p.x - x).hypot(p.y - y) > 14.0 {
+                *g = None; // moved: it is a drag, not a long press
+            }
+        }
+    }
+    pub fn press_cancel() {
+        *PRESS.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    }
+    /// Finger lifted. Returns true when it was a short tap (no long press fired).
+    pub fn press_end() -> bool {
+        let p = PRESS.lock().unwrap_or_else(|e| e.into_inner()).take();
+        match p {
+            Some(p) => !p.fired && p.start.elapsed().as_millis() < LONG_MS + 50,
+            None => false,
+        }
+    }
+    fn check_long_press() -> bool {
+        let mut g = PRESS.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(p) = g.as_mut() {
+            if !p.fired && p.start.elapsed().as_millis() >= LONG_MS {
+                p.fired = true;
+                return true;
+            }
+        }
+        false
+    }
+
+    static SLOW_FRAMES: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    pub fn note_frame_ms(ms: u64) {
+        if ms >= 300 && SLOW_FRAMES.fetch_add(1, Ordering::SeqCst) < 40 {
+            crate::pob_trace(&format!("slow frame: Lua update took {ms} ms"));
         }
     }
 
@@ -366,6 +459,14 @@ pub mod android_input {
             loop {
                 std::thread::sleep(std::time::Duration::from_millis(80));
                 let mut mode = 0u8;
+                if check_long_press() {
+                    PENDING_INPUT.lock().unwrap_or_else(|e| e.into_inner()).take();
+                    LONG_PRESS.store(true, Ordering::SeqCst);
+                    crate::pob_trace("long press -> paste");
+                    if let Some(w) = WINDOW.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+                        w.request_redraw();
+                    }
+                }
                 if cmd.exists() {
                     let _ = std::fs::remove_file(&cmd);
                     mode = 1;
