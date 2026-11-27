@@ -37,6 +37,8 @@
 
 ## 接管後研究進展
 
+- 2026-11-27 現成候選召回試驗。沿用已下載 poe-market-zh MIT 純函式，在相同雙服知識目錄測試。六個可標註片段的 top-5 候選命中 2/6→6/6，三個負例／歧義探針僅用於辨識風險。沒有接入正式解析。待獨立原句驗證與實機效能，再考慮受限候選引擎。見 `semantic-composite/UPSTREAM-STAT-RECALL.md`。
+
 - 2026-11-27 現成資源調查。依 [真實原句指導](https://github.com/asd8534140/exile-reader/pull/40#issuecomment-7220602309) 及 [重用指導](https://github.com/asd8534140/exile-reader/pull/40#issuecomment-7221280230) 實際取得與比對上游封存。37 條別名轉待審，正式雙服解析採用 nS 縮寫。新合成搜尋 0/4→4/4、拒答 4/4，公開摘錄新增正確認出洞數，既有回歸 17/17 完整、14/14 拒答、錯配 0。沿用格式 2 handoff.15。採用與來源見 `catalog-review/UPSTREAM-RESOURCE-AUDIT.md`，下一步量現成 MIT 召回函式對既有 n-gram 的差分。
 
 - 2026-11-27 候選召回技術評估。保存 handoff.15／`c9c730c` 的 11 個現況片段診斷及獨立玩家原句評分規格。既有候選不能判定數值、否定及面板範圍。見 `semantic-composite/SEMANTIC-RECALL-ASSESSMENT.md`。本提交也從權威前版復原兩筆新批保存時漏帶的既有接續紀錄。後續先整理外部玩家原句與盲測標註，再比較有界字元召回。防具面板口徑仍可另作規則開發項目。
