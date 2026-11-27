@@ -11,7 +11,10 @@ FRACTURED_ITEM = {
     "破裂之物": "true", "fractured item": "true",
     "未破裂": "false", "non-fractured item": "false",
 }
-RARITY = {"稀有裝備": "rare", "稀有物品": "rare", "rare item": "rare"}
+RARITY = {
+    "稀有裝備": "rare", "稀有物品": "rare", "rare item": "rare",
+    "魔法裝備": "magic", "魔法物品": "magic", "magic item": "magic",
+}
 IDENTIFICATION = {"已鑑定": "true", "identified": "true", "未鑑定": "false", "unidentified": "false"}
 FOULBORN = {"穢生": "true", "foulborn": "true", "非穢生": "false", "not foulborn": "false"}
 ITEM_ENUMS = (
@@ -21,6 +24,14 @@ ITEM_ENUMS = (
     ("misc_filters", "identified", IDENTIFICATION),
     ("misc_filters", "mutated", FOULBORN),
 )
+
+
+def supports_item_option(db, realm, section, field, value):
+    row = db.execute(
+        "SELECT data FROM trade_filters WHERE realm=? AND section=? AND id=?",
+        (realm, section, field),
+    ).fetchone()
+    return bool(row and any(entry["id"] == value for entry in json.loads(row[0])["option"]["options"]))
 
 
 def parse_trade_identity(phrase, db, realm):
@@ -33,12 +44,7 @@ def parse_trade_identity(phrase, db, realm):
                        if label in aliases), None)
         if option:
             section,field,value = option
-            row = db.execute(
-                "SELECT data FROM trade_filters WHERE realm=? AND section=? AND id=?",
-                (realm,section,field),
-            ).fetchone()
-            options = json.loads(row[0])["option"]["options"] if row else []
-            if any(entry["id"] == value for entry in options):
+            if supports_item_option(db, realm, section, field, value):
                 flags.append({"term":part.strip(),"option":value,"section":section,"field":field})
             else:
                 reasons.append(f"「{part.strip()}」缺少經核對的目標服選項")
@@ -58,8 +64,8 @@ def parse_trade_identity(phrase, db, realm):
     for _,field,_ in ITEM_ENUMS:
         if len({flag["option"] for flag in flags if flag["field"]==field})>1:
             reasons.append(f"「{field}」的物品狀態互相衝突")
-    if names and any(flag["field"]=="rarity" and flag["option"]=="rare" for flag in flags):
-        reasons.append("正式傳奇名稱與稀有裝備條件互相衝突")
+    if names and any(flag["field"] == "rarity" for flag in flags):
+        reasons.append("正式傳奇名稱與魔法或稀有裝備條件互相衝突")
     if not names and not flags and not reasons:
         return phrase, names, flags, reasons
     return "、".join(remaining), names, flags, reasons

@@ -7,11 +7,13 @@ from match import BLOCK_SEPARATORS, affixes
 
 COMPARATOR = affixes.COMPARE.pattern
 VALUE = r"[+-]?[0-9]+(?:\.[0-9]+)?"
-LIMIT = rf"(?:(?P<leading>{COMPARATOR})\s*)?(?P<value>{VALUE})"
+LEADING_COMPARISON = rf"(?:(?P<leading>{COMPARATOR})\s*)?"
+LIMIT = rf"{LEADING_COMPARISON}(?P<value>{VALUE})"
 ENDING = r"(?:\s*(?P<trailing>以上|以下|or more|or less))?"
 PERCENT_ENDING = rf"\s*%?{ENDING}"
 BASE_DEFENCE_PERCENTILE = "base_defence_percentile"
 ITEM_QUALITY = "quality"
+UNIDENTIFIED_TIER = "unidentified_tier"
 WEAPON_FIELDS = {
     "pdps": "pdps|physical dps|物理dps|物理每秒傷害|每秒物理傷害",
     "edps": "edps|elemental dps|元素dps|元素每秒傷害|每秒元素傷害",
@@ -42,6 +44,9 @@ ITEM_FILTERS = (
      "armour_filters", BASE_DEFENCE_PERCENTILE, 100),
     (re.compile(rf"(?:實際品質|目前品質|裝備品質|品質|(?:actual |current |item )?quality)\s*{LIMIT}{PERCENT_ENDING}", re.I),
      "misc_filters", ITEM_QUALITY, 2**53 - 1),
+    (re.compile(rf"(?:未鑑定階級|裝備掉落階級|unidentified (?:item )?tier)\s*"
+                rf"{LEADING_COMPARISON}(?:t\s*)?(?P<value>{VALUE}){ENDING}", re.I),
+     "misc_filters", UNIDENTIFIED_TIER, 5),
 ) + tuple(
     (re.compile(rf"(?:{labels})\s*{LIMIT}{ENDING}", re.I), "weapon_filters", field, None)
     for field, labels in WEAPON_FIELDS.items()
@@ -88,8 +93,8 @@ def parse_item_bounds(phrase, db, realm):
             except ValueError:
                 reasons.append(f"「{part.strip()}」的數值超出解析範圍")
                 break
-            operator = comparison[0] if comparison else "min"
-            minimum = 0 if field == ITEM_QUALITY else 1
+            operator = comparison[0] if comparison else "exact" if field == UNIDENTIFIED_TIER else "min"
+            minimum = {ITEM_QUALITY: 0, UNIDENTIFIED_TIER: 2}.get(field, 1)
             if len(set(comparison))>1:
                 reasons.append(f"「{part.strip()}」的比較方向衝突")
             elif field == BASE_DEFENCE_PERCENTILE:

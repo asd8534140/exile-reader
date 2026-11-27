@@ -35,6 +35,8 @@
 
 ## 接管後研究進展
 
+- `semantic-composite/TRADE-UNIDENTIFIED-TIER.md` 新增未鑑定掉落階級 2–5、魔法稀有度及組合防線，保留物等／個別詞綴階級的獨立口徑。10 筆新例及 24 筆回歸通過，資料沿用 handoff.15。
+
 - `semantic-composite/TRADE-IDENTIFICATION-STATUS.md` 新增雙服鑑定狀態，與可見裝備欄位併用；未鑑定與詞綴／面板／傳奇名稱的組合保留待確認。7 筆新例及 12 筆回歸通過，資料沿用 handoff.15。
 
 - `semantic-composite/TRADE-ATTRIBUTE-SUM.md` 辨識跨屬性合計的原文、門檻及雙服單項候選，因缺官方加權欄位行為證據而保留待確認。5 筆新例及 8 筆回歸通過，資料沿用 handoff.15。

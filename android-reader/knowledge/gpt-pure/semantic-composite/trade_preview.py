@@ -9,8 +9,8 @@ from match import CompositeMatcher
 from trade_attribute_sum import parse_attribute_sums
 from trade_generation import generation_evidence
 from trade_foulborn_variants import parse_foulborn_aliases, resolve_foulborn_variants, variant_reasons
-from trade_identity import parse_trade_identity, unique_build_context
-from trade_item_bounds import ITEM_QUALITY, parse_item_bounds
+from trade_identity import parse_trade_identity, supports_item_option, unique_build_context
+from trade_item_bounds import ITEM_QUALITY, UNIDENTIFIED_TIER, parse_item_bounds
 from trade_stat_sources import parse_sourced_stats
 
 # Only these single-field semantics were reviewed for this preview.
@@ -110,6 +110,16 @@ def preview(matcher, phrase):
     db, realm = matcher.affixes.db, matcher.affixes.realm
     remainder, item_bounds, reasons = parse_item_bounds(phrase, db, realm)
     remainder, names, item_options, identity_reasons = parse_trade_identity(remainder, db, realm)
+    if tier := next((o for o in item_bounds if o["field"] == UNIDENTIFIED_TIER), None):
+        states = {o["option"] for o in item_options if o["field"] == "identified"}
+        if "true" in states:
+            reasons.append("已鑑定與未鑑定階級互相衝突")
+        elif not states:
+            if supports_item_option(db, realm, "misc_filters", "identified", "false"):
+                item_options.append({"term": tier["term"], "section": "misc_filters",
+                                     "field": "identified", "option": "false"})
+            else:
+                reasons.append("缺少已核對的未鑑定選項")
     reasons.extend(identity_reasons)
     remainder, foulborn_aliases = parse_foulborn_aliases(remainder, db, realm, names, item_options)
     remainder, sourced_stats, stat_source_reasons = parse_sourced_stats(remainder, matcher.affixes)
@@ -178,6 +188,8 @@ def preview(matcher, phrase):
         }.get(option["section"])
         if option["field"] == ITEM_QUALITY:
             scope = ({"weapon", "armour"}, "武器或防具")
+        if option["field"] == UNIDENTIFIED_TIER:
+            scope = ({"weapon", "armour", "accessory"}, "武器、防具或飾品")
         if scope:
             allowed_categories, label = scope
             if item_category not in allowed_categories:
