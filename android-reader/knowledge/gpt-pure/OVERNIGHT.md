@@ -6,7 +6,7 @@
 
 唯一施工分支為草稿 PR #40 的 `work/gpt-pure-330-handoff`。PR #39 的最終交接點為 `e112a72a`，含 r6 資料及 5 筆獨立保留題。正式整合保留 #40 的後續研究，重疊紫晶戒指研究只計一次。
 
-原夜間排程已停用，新排程台灣時間 00:00–07:00 每小時接續，08:00 獨立交付。先前完整驗證包為 [r6 加獸園祝福](https://chatgpt.com/library?file_id=libfile_b68d663917bc8191b9fae2319c309ef8&account_id=personal)，SHA-256 `86f07dac30d982ac19762398ce7294913debaa0d490eaf6546e04747c4fd77e9`。最新完整驗證包為 [handoff.12](https://chatgpt.com/library?file_id=libfile_1f1d67f90de481919af0df50c60eba2d&account_id=personal)，SHA-256 `74f2fad3c87fb65fca9794613e577e3e2e9d4a46355bd63babe6b7fa28dc961f`。前版回滾包為 [handoff.11](https://chatgpt.com/library?file_id=libfile_e3bc70eafa908191bf580a8184589341&account_id=personal)，SHA-256 `a977460214881d750c16885d427cf1ab28be4265de0b08d90c95d09bfb1ad303`。
+原夜間排程已停用，新排程台灣時間 00:00–07:00 每小時接續，08:00 獨立交付。先前完整驗證包為 [r6 加獸園祝福](https://chatgpt.com/library?file_id=libfile_b68d663917bc8191b9fae2319c309ef8&account_id=personal)，SHA-256 `86f07dac30d982ac19762398ce7294913debaa0d490eaf6546e04747c4fd77e9`。最新完整驗證包為 [handoff.13](https://chatgpt.com/library?file_id=libfile_62549270ee4c81919c7459688c6c7606&account_id=personal)，SHA-256 `8f384aa9ab7f7d918123ef305e8e5ec67363b6461349a2e4a5091c5475fd026d`。前版回滾包為 [handoff.12](https://chatgpt.com/library?file_id=libfile_1f1d67f90de481919af0df50c60eba2d&account_id=personal)，SHA-256 `74f2fad3c87fb65fca9794613e577e3e2e9d4a46355bd63babe6b7fa28dc961f`。
 
 ## 研究方式 · 2026-11-27
 
@@ -35,6 +35,7 @@
 
 ## 接管後研究進展
 
+- `catalog-review/AILMENT-AVOIDANCE.md` 加入 5 個無條件異常避免語意及 17 種中英表達。可與明確裝備及其他詞綴組合成交易預覽，避免機率與免疫、效果降低、附條件效果各自保留。9 組新例四組完整，五組未定條件保留。主機實測 handoff.12 ↔ handoff.13 更新回滾、完整性與舊資料保留。
 - `semantic-composite/TRADE-STAT-SOURCES.md` 限定子句來源後，可把雙服正式最大生命、區域物傷、攻速模板分別交接為破裂或工藝 ID。9 組新驗證四組完整、五組停止。另反查骸骨之戒普通 T4 生命來源，與正式交易來源選項分開記錄。資料包沿用 handoff.12。
 - `semantic-composite/TRADE-EACH-RES.md` 每種抗性可展開三條官方 AND 條件，單項取交集，並保留三抗總和及判斷界限矛盾。9 組新例四組完整、五組保留待確認。資料包沿用 handoff.12，實際掛單仍待驗證。
 - `semantic-composite/TRADE-IDENTITY.md` 由雙服正式物品及腐化篩選快照辨識傳奇名稱、基底、已腐化或未腐化，與其他經核對條件組合。10 組新例五組完整預覽、五組保留歧義。資料包沿用 handoff.12，正式掛單未實測。

@@ -23,6 +23,11 @@ REVIEWED = {
     "attack_speed": "explicit.stat_681332047",
     "explicit_local_weapon_physical": "explicit.stat_1509134228",
     "explicit_global_physical": "explicit.stat_1310194496",
+    "avoid_elemental_ailments": "explicit.stat_3005472710",
+    "avoid_bleeding": "explicit.stat_1618589784",
+    "avoid_poisoned": "explicit.stat_4053951709",
+    "avoid_ignited": "explicit.stat_1783006896",
+    "avoid_shocked": "explicit.stat_1871765599",
 }
 ELEMENTAL_STAT_IDS = tuple(REVIEWED[key] for key in (
     "fire_resistance", "cold_resistance", "lightning_resistance",

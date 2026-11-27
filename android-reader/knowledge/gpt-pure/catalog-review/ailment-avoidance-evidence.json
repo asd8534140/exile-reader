@@ -1,0 +1,98 @@
+{
+  "freeze": {
+    "parent": {
+      "version": "gpt-pure-3.30-2026.11.27-handoff.12",
+      "catalog_sha256": "ce560e1d05ba2d8f0c1fb9faac6b41a665d2183cb1d1093ba2fa339d0e0e1e56"
+    },
+    "version": "gpt-pure-3.30-2026.11.27-handoff.13",
+    "catalog_sha256": "fd509177036b21145973ce9c23692a3d29486d775821e98dc733d99af79bc217",
+    "ailment_avoidance": {
+      "counts": {
+        "concepts": 5,
+        "aliases": 17,
+        "bilingual_wordings": 10
+      },
+      "references": [
+        "https://poedb.tw/us/Avoid_elemental_ailment",
+        "https://poedb.tw/us/Avoidance",
+        "https://poedb.tw/us/Bleeding"
+      ],
+      "script_sha256": "be0b74273b93f74c6a0b92faa5828296673c6251e13639d45306ff316576249c",
+      "packager_sha256": "0df471df7673bc595c107595a8d298a443888957eef3b39d84d9b42f77d08965"
+    }
+  },
+  "counts": {
+    "concepts": 5,
+    "aliases": 17,
+    "bilingual_wordings": 10
+  },
+  "sources": {
+    "avoid_elemental_ailments": {
+      "id": "explicit.stat_3005472710",
+      "wording": {
+        "en": "#% chance to Avoid Elemental Ailments",
+        "tw": "#% 機率避免元素異常狀態"
+      },
+      "pool_sources": {
+        "ModExplicit": 12,
+        "ModItemExclusive": 4
+      }
+    },
+    "avoid_bleeding": {
+      "id": "explicit.stat_1618589784",
+      "wording": {
+        "en": "#% chance to Avoid Bleeding",
+        "tw": "#% 機率避免流血"
+      },
+      "pool_sources": {
+        "ModExplicit": 6,
+        "ModItemExclusive": 2,
+        "ModJewel": 2,
+        "ModJewelAbyss": 4,
+        "ModJewelCluster": 1
+      }
+    },
+    "avoid_poisoned": {
+      "id": "explicit.stat_4053951709",
+      "wording": {
+        "en": "#% chance to Avoid being Poisoned",
+        "tw": "#% 機率避免被中毒"
+      },
+      "pool_sources": {
+        "ModExplicit": 6,
+        "ModItemExclusive": 2,
+        "ModJewel": 2,
+        "ModJewelAbyss": 4,
+        "ModJewelCluster": 1
+      }
+    },
+    "avoid_ignited": {
+      "id": "explicit.stat_1783006896",
+      "wording": {
+        "en": "#% chance to Avoid being Ignited",
+        "tw": "#% 機率避免被點燃"
+      },
+      "pool_sources": {
+        "ModExplicit": 8,
+        "ModItemExclusive": 1,
+        "ModJewel": 2,
+        "ModJewelAbyss": 3,
+        "ModJewelCluster": 1
+      }
+    },
+    "avoid_shocked": {
+      "id": "explicit.stat_1871765599",
+      "wording": {
+        "en": "#% chance to Avoid being Shocked",
+        "tw": "#% 機率避免被感電"
+      },
+      "pool_sources": {
+        "ModExplicit": 10,
+        "ModItemExclusive": 1,
+        "ModJewel": 2,
+        "ModJewelAbyss": 3,
+        "ModJewelCluster": 1
+      }
+    }
+  }
+}

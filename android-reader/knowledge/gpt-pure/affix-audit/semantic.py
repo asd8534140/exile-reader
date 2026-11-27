@@ -110,7 +110,7 @@ class Matcher:
         self.db=sqlite3.connect(Path(database).resolve().as_uri()+"?mode=ro",uri=True)
         self.db.row_factory=sqlite3.Row
         self.by_key={x["key"]:x for x in CONTRACT["concepts"]}
-        for table in ("affix_vocabulary","affix_scoped_vocabulary"):
+        for table in ("affix_vocabulary","affix_scoped_vocabulary","affix_avoidance_vocabulary"):
             if not self.db.execute(
                 "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)
             ).fetchone():
@@ -421,7 +421,7 @@ class Matcher:
             reasons.append("多個基底或多種基底版本")
         matches=[m for m in self.alias_pattern.finditer(text)
                  if not any(overlaps(m.span(),span) for span in used)
-                 and (self.aliases[m.group()]["key"]!="physical_damage_ambiguous"
+                 and (not self.aliases[m.group()].get("whole_percent_clause")
                       or is_unqualified_percent_clause(text,m))
                  and not has_unhandled_qualifier(self.aliases[m.group()]["key"],text[:m.start()])]
         conditions=[]
