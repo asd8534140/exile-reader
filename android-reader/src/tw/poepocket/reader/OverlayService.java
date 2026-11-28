@@ -259,11 +259,12 @@ public final class OverlayService extends Service {
                 int request=++keyboardEpoch;
                 updateWindow();
                 input.requestFocus();
-                input.postDelayed(()->{
+                // show the keyboard only once the system has really given this window focus (over Chrome it can take a moment)
+                whenWindowFocused(600,focused->input.postDelayed(()->{
                     if (request==keyboardEpoch && acceptsFocus() && input.isShown() && input.hasFocus()) {
                         input.getContext().getSystemService(InputMethodManager.class).showSoftInput(input,InputMethodManager.SHOW_IMPLICIT);
                     }
-                },120);
+                },focused?60:0));
             }
             public void disable(EditText input) {
                 keyboardEpoch++;
@@ -273,6 +274,7 @@ public final class OverlayService extends Service {
                 layout.y=beforeKeyboardY;
                 updateWindow();
             }
+            public void withFocus(Runnable read) {readWithFocus(read);}
             public void webInput(boolean on) {
                 // The trade page has its own text boxes: keep the window focusable while it is shown.
                 webTyping=on;
@@ -931,7 +933,51 @@ public final class OverlayService extends Service {
     }
 
     private boolean acceptsFocus() {
-        return OverlayInputPolicy.focus(expanded,typing,macroHidden,root==null || root.isShown());
+        return OverlayInputPolicy.focus(expanded,typing||clipboardFocus,macroHidden,root==null || root.isShown());
+    }
+
+    private boolean clipboardFocus;
+    private int clipboardEpoch;
+
+    /**
+     * 貼上鍵：Android 10 以後只有取得輸入焦點的 App 能讀剪貼簿，浮窗平常不可聚焦（不搶遊戲／瀏覽器的鍵盤），
+     * 所以在 Chrome 上按貼上會讀到空的。這裡讓浮窗短暫可聚焦、等系統真的把視窗焦點給它（最多 600 ms）再讀，
+     * 讀完馬上交還（不是正在打字就恢復不可聚焦）。沒有可聚焦的輸入框，所以不會叫出鍵盤；也不跳離 GFN。
+     */
+    private void readWithFocus(Runnable read) {
+        if (root==null || !root.isAttachedToWindow()) {read.run();return;}
+        int epoch=++clipboardEpoch;
+        boolean had=root.hasWindowFocus();
+        long started=android.os.SystemClock.elapsedRealtime();
+        clipboardFocus=true;
+        if (!had) updateWindow();
+        whenWindowFocused(600,focused->{
+            Diagnostics.technical("貼上焦點：原本 "+had+" → "+focused+"（"+(android.os.SystemClock.elapsedRealtime()-started)
+                +" ms）· 展開 "+expanded+" · 打字中 "+typing+" · 浮窗 "+layout.width+"×"+layout.height+" @"+layout.x+","+layout.y);
+            try {read.run();}
+            finally {
+                if (epoch==clipboardEpoch) {
+                    clipboardFocus=false;
+                    if (!had) updateWindow();
+                }
+            }
+        });
+    }
+
+    /** Runs {@code then} (main thread, once) as soon as the overlay window has focus, or after {@code timeoutMs} with false. */
+    private void whenWindowFocused(int timeoutMs,java.util.function.Consumer<Boolean> then) {
+        if (root.hasWindowFocus()) {then.accept(true);return;}
+        android.view.ViewTreeObserver.OnWindowFocusChangeListener[] watch=new android.view.ViewTreeObserver.OnWindowFocusChangeListener[1];
+        boolean[] done={false};
+        java.util.function.Consumer<Boolean> once=focused->{
+            if (done[0]) return;
+            done[0]=true;
+            if (root.getViewTreeObserver().isAlive()) root.getViewTreeObserver().removeOnWindowFocusChangeListener(watch[0]);
+            then.accept(focused);
+        };
+        watch[0]=hasFocus->{if (hasFocus) root.post(()->once.accept(true));};
+        root.getViewTreeObserver().addOnWindowFocusChangeListener(watch[0]);
+        root.postDelayed(()->once.accept(root.hasWindowFocus()),timeoutMs);
     }
 
     private int windowFlags() {

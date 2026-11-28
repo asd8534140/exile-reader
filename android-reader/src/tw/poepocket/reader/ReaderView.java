@@ -49,6 +49,30 @@ final class ReaderView extends LinearLayout {
         void disable(EditText input);
         /** The trade web page needs keyboard focus (overlay window becomes focusable while it is shown). */
         default void webInput(boolean on) {}
+        /**
+         * Run {@code read} while this window has input focus. Android 10+ only lets the focused app read the
+         * clipboard; the floating window is normally not focusable, so 「貼上」 over Chrome read nothing.
+         * Activities already have focus: run it now.
+         */
+        default void withFocus(Runnable read) {read.run();}
+    }
+
+    /**
+     * 讀剪貼簿（貼上鍵）：先讓浮窗短暫取得輸入焦點再讀，讀完交還；不叫出鍵盤。got 在主執行緒收到文字（讀不到是空字串）。
+     * 不記錄剪貼簿內容，只在診斷寫「有沒有拿到焦點、有沒有內容」。
+     */
+    void readClipboard(java.util.function.Consumer<String> got) {
+        keyboard.withFocus(()->{
+            ClipboardManager clipboard=(ClipboardManager)getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+            CharSequence text=null;
+            try {
+                if (clipboard!=null && clipboard.hasPrimaryClip() && clipboard.getPrimaryClip().getItemCount()>0)
+                    text=clipboard.getPrimaryClip().getItemAt(0).coerceToText(getContext());
+            } catch (RuntimeException denied) {text=null;}
+            String value=text==null?"":text.toString();
+            Diagnostics.technical("貼上：視窗焦點 "+hasWindowFocus()+" · 剪貼簿"+(value.trim().isEmpty()?"讀不到或是空的":"有內容"));
+            got.accept(value);
+        });
     }
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -957,12 +981,10 @@ final class ReaderView extends LinearLayout {
         else addRow(content,action("全部清除",()->{LearnedTerms.clear(getContext());learnedTermsPage(back);}));
         addRow(content,label("教學聊天室的規則包：先在聊天室複製規則包文字，再按下面的按鈕。只收驗證過、App 認得的詞；新版規則包會移除已撤銷的詞。",12,MUTED,false));
         addRow(content,action("同步規則包（從你的聊天室）",()->roomSync(()->learnedTermsPage(back))));
-        addRow(content,action("匯入規則包（讀剪貼簿）",()->{
-            ClipboardManager cm=(ClipboardManager)getContext().getSystemService(Context.CLIPBOARD_SERVICE);
-            CharSequence text=cm!=null && cm.hasPrimaryClip() && cm.getPrimaryClip().getItemCount()>0?cm.getPrimaryClip().getItemAt(0).coerceToText(getContext()):"";
-            Toast.makeText(getContext(),LearnedTerms.importPack(getContext(),String.valueOf(text)),Toast.LENGTH_LONG).show();
+        addRow(content,action("匯入規則包（讀剪貼簿）",()->readClipboard(text->{
+            Toast.makeText(getContext(),LearnedTerms.importPack(getContext(),text),Toast.LENGTH_LONG).show();
             learnedTermsPage(back);
-        }));
+        })));
     }
 
     /** Network off the main thread; the result goes to a Toast. Not configured → open the settings page. */
@@ -1218,12 +1240,10 @@ final class ReaderView extends LinearLayout {
         }
         query.setText("");
         query.setHint("貼上 PoB 分享碼或連結…");
-        Button paste=action("📋 貼上剪貼簿的連結／分享碼",()->{
-            ClipboardManager clipboard=(ClipboardManager)getContext().getSystemService(Context.CLIPBOARD_SERVICE);
-            CharSequence text=clipboard!=null && clipboard.hasPrimaryClip() && clipboard.getPrimaryClip().getItemCount()>0?clipboard.getPrimaryClip().getItemAt(0).coerceToText(getContext()):"";
-            if (text==null || text.toString().trim().isEmpty()) {Toast.makeText(getContext(),"剪貼簿是空的：先在 Maxroll／pobb.in 複製連結，再按這個鍵。",Toast.LENGTH_LONG).show();return;}
-            importGuidePob(text.toString().trim(),null);
-        });
+        Button paste=action("📋 貼上剪貼簿的連結／分享碼",()->readClipboard(text->{
+            if (text.trim().isEmpty()) {Toast.makeText(getContext(),"讀不到剪貼簿：先在 Maxroll／pobb.in 複製連結，再按這個鍵；若仍讀不到，點一下浮窗本體再按一次。",Toast.LENGTH_LONG).show();return;}
+            importGuidePob(text.trim(),null);
+        }));
         paste.setTextSize(17);
         paste.setMinHeight(dp(56));
         paste.setMinimumHeight(dp(56));
@@ -2074,12 +2094,12 @@ final class ReaderView extends LinearLayout {
 
     /** The player pastes the guide text they want to read (## headings split the stages). Nothing is read unless they press the button. */
     private void pasteGuide(GuideDocument.Source source,Runnable again) {
-        ClipboardManager clipboard=(ClipboardManager)getContext().getSystemService(Context.CLIPBOARD_SERVICE);
-        CharSequence text=null;
-        if (clipboard!=null && clipboard.hasPrimaryClip() && clipboard.getPrimaryClip().getItemCount()>0)
-            text=clipboard.getPrimaryClip().getItemAt(0).coerceToText(getContext());
-        if (text==null || text.toString().trim().isEmpty()) {
-            Toast.makeText(getContext(),"剪貼簿是空的：先在原站複製攻略文字，再按「貼上」。",Toast.LENGTH_LONG).show();
+        readClipboard(text->pasteGuide(source,again,text));
+    }
+
+    private void pasteGuide(GuideDocument.Source source,Runnable again,String text) {
+        if (text.trim().isEmpty()) {
+            Toast.makeText(getContext(),"讀不到剪貼簿：先在原站複製攻略文字，再按「貼上」；若仍讀不到，點一下浮窗本體再按一次。",Toast.LENGTH_LONG).show();
             return;
         }
         final GuideDocument document;
