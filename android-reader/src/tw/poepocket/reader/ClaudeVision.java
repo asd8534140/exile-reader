@@ -177,6 +177,35 @@ final class ClaudeVision {
         if (!unique && !rare) return text;
         int nameAt=rarity+1, baseAt=rarity+2;
         if (baseAt>=lines.length || lines[baseAt].trim().startsWith("--")) return text;
+        if (unique) {
+            // 異化（Foulborn）傳奇：AI 常寫成「Foulborn 名稱 基底」同一行、中英混合。核心只認「穢生 名稱」，所以先拆開再校正。
+            String nameLine=lines[nameAt].trim(), baseLine=lines[baseAt].trim();
+            java.util.regex.Matcher foul=java.util.regex.Pattern.compile("^(?i:foulborn|穢生)\\s*(.+)$").matcher(nameLine);
+            if (foul.matches()) {
+                String rest=foul.group(1).trim();
+                if (!baseLine.isEmpty() && rest.endsWith(baseLine) && rest.length()>baseLine.length()) rest=rest.substring(0,rest.length()-baseLine.length()).trim();
+                else {
+                    int cut=rest.lastIndexOf(' ');
+                    if (cut>0) {
+                        String tail=rest.substring(cut+1);
+                        int diff=0;
+                        if (tail.length()==baseLine.length()) for (int i=0;i<tail.length();i++) if (tail.charAt(i)!=baseLine.charAt(i)) diff++;
+                        if (tail.length()==baseLine.length() && diff<=1 || catalog.fixBase(tail).equals(catalog.fixBase(baseLine))) rest=rest.substring(0,cut).trim();
+                    }
+                }
+                String[] fixedFoul=catalog.correctHeading(rest,baseLine,true);
+                String name=fixedFoul[0];
+                java.util.List<String> onBase=catalog.uniquesOnBase(fixedFoul[1]);
+                if (!onBase.contains(name)) {
+                    if (onBase.size()==1) name=onBase.get(0);
+                    else if (!onBase.isEmpty()) notes.append("名稱待確認（").append(rest).append("；可能是 ").append(String.join("、",onBase)).append("） ");
+                }
+                lines[nameAt]="穢生 "+name;
+                if (!fixedFoul[1].equals(baseLine)) lines[baseAt]=fixedFoul[1];
+                notes.append("異化傳奇 ").append(rest).append("→").append(name).append(" ");
+                return String.join("\n",lines);
+            }
+        }
         String[] fixed=catalog.correctHeading(lines[nameAt].trim(),lines[baseAt].trim(),unique);
         if (unique && !fixed[0].equals(lines[nameAt].trim())) {notes.append("名稱校正 ").append(lines[nameAt].trim()).append("→").append(fixed[0]).append(" ");lines[nameAt]=fixed[0];}
         if (!fixed[1].equals(lines[baseAt].trim())) {notes.append("基底校正 ").append(lines[baseAt].trim()).append("→").append(fixed[1]).append(" ");lines[baseAt]=fixed[1];}

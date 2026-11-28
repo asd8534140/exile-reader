@@ -21,6 +21,15 @@ public final class AiHeadingCheck {
         notes.setLength(0);
         String unknown="物品種類: 頭盔\n稀有度: 傳奇\n完全不存在的名字\n喚骨頭盔\n--------\nx";
         expect(ClaudeVision.correctHeadings(unknown,db,notes).contains("完全不存在的名字"),"no guess when far off");
+        // 實機回報：異化爪被 AI 寫成「Foulborn 女王之手 帝國之爪」同一行、中英混合 → 拆成「穢生 名稱」＋基底，名稱多個候選時不亂猜
+        notes.setLength(0);
+        String foul="物品種類: 爪\n稀有度: 傳奇\nFoulborn 思動之手 帝國戰爪\n帝國戰爪\n--------\nx";
+        String foulFixed=ClaudeVision.correctHeadings(foul,db,notes);
+        expect(foulFixed.contains("\n穢生 思動之手\n帝國戰爪\n"),"foulborn: prefix → 穢生, base split off ("+notes+")");
+        notes.setLength(0);
+        String foulMixed="物品種類: 爪\n稀有度: 傳奇\nFoulborn 女王之手 帝國之爪\n帝國戰爪\n--------\nx";
+        String foulMixedFixed=ClaudeVision.correctHeadings(foulMixed,db,notes);
+        expect(foulMixedFixed.contains("\n穢生 女王之手\n") && notes.toString().contains("名稱待確認") && notes.toString().contains("思動之手"),"foulborn: unknown name with several uniques on the base is not guessed ("+notes+")");
         expect(ClaudeVision.clean("```\n稀有度: 稀有\n```").equals("稀有度: 稀有"),"code fence stripped");
         java.util.Set<String> gems=new java.util.HashSet<>(java.util.List.of("貝達特誓約","戈沃誓約","火球","雷鳴湍流輔助"));
         notes.setLength(0);

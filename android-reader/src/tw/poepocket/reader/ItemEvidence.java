@@ -237,6 +237,24 @@ final class ItemEvidence {
         return false;
     }
 
+    /** Chinese names of the uniques that use this base (the base may be a slightly wrong Chinese name); empty if the base is not recognised. */
+    List<String> uniquesOnBase(String base) {
+        List<String> names=new ArrayList<>();
+        if (base==null || base.isEmpty()) return names;
+        Set<String> refs=closeHeading(bases,base);
+        if (refs.size()!=1) return names;
+        String baseRef=refs.iterator().next();
+        Set<String> seen=new LinkedHashSet<>();
+        for (Set<String> entries:unique.values()) for (String entry:entries) {
+            String[] id=entry.split("\t",2);
+            if (id.length==2 && id[1].equals(baseRef) && seen.add(id[0])) names.add(chinese.getOrDefault(id[0],id[0]));
+        }
+        return names;
+    }
+
+    /** The Chinese base name when the (possibly misspelt) base is one known base, else the input. */
+    String fixBase(String base) {return correctHeading("",base,false)[1];}
+
     String[] correctHeading(String name,String base,boolean isUnique) {
         String fixedBase=base;
         String baseRef="";
