@@ -354,7 +354,6 @@ public final class OverlayService extends Service {
             }
         },petSettings);
         companion.start();
-        ui.postDelayed(()->petSay("我在這","點一下開功能選單 · 長按進階 · 可拖曳",4500),700);
         lastScreen=fullScreen();
         lastRotation=rotation();
         displays.registerDisplayListener(displayListener,ui);
@@ -641,9 +640,13 @@ public final class OverlayService extends Service {
                 if (ItemText.looksLikeItem(result.text)) {
                     StringBuilder notes=new StringBuilder();
                     String corrected=ClaudeVision.correctGem(result.text,gemNames(),notes);
-                    corrected=ClaudeVision.correctEnglishName(corrected,catalog(),notes);   // English screenshot / blank rarity (corpses, currency)
-                    corrected=ClaudeVision.correctRarity(corrected,catalog(),notes);   // a unique the AI called 通貨
-                    corrected=ClaudeVision.correctHeadings(corrected,catalog(),notes);
+                    String unified=ClaudeVision.unifyLanguage(corrected,catalog(),notes);   // English screen: the whole text in the core's English format
+                    if (!unified.equals(corrected)) corrected=unified;
+                    else {
+                        corrected=ClaudeVision.correctEnglishName(corrected,catalog(),notes);   // Chinese text with an English name / blank rarity
+                        corrected=ClaudeVision.correctRarity(corrected,catalog(),notes);   // a unique the AI called 通貨
+                        corrected=ClaudeVision.correctHeadings(corrected,catalog(),notes);
+                    }
                     result=new ClaudeVision.Result(corrected,result.model,result.inputTokens,result.outputTokens,result.millis);
                     fixNotes=notes.toString().trim();
                 }

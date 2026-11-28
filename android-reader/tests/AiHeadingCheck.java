@@ -52,6 +52,21 @@ public final class AiHeadingCheck {
         notes.setLength(0);
         String enUnique="物品種類: 爪\n稀有度: Unique\nHand of Thought and Motion\nImperial Claw\n--------\nx";
         expect(ClaudeVision.correctEnglishName(enUnique,db,notes).contains("\n思動之手\n帝國戰爪\n"),"English unique name and base → 繁中 ("+notes+")");
+        // 實機原文（GPT #7241903018 fixture A／B）：英文網站畫面被 AI 寫成「繁中標題＋英文名稱／詞綴」，核心當繁中解析 → item.unknown
+        notes.setLength(0);
+        String fa="物品種類: 靴子\n稀有度: 傳奇\nLeviathan Greaves\nRune Hoof\n--------\n護甲: 548\n--------\n46% increased Armour\n+106 to maximum Life";
+        String ua=ClaudeVision.unifyLanguage(fa,db,notes);
+        expect(ua.startsWith("Item Class: Boots\nRarity: Rare\nRune Hoof\nLeviathan Greaves\n--------\nArmour: 548") && !ua.matches("(?s).*[\u3400-\u9fff].*"),"fixture A → English, name/base swapped back, not-a-unique → Rare ("+notes+")");
+        notes.setLength(0);
+        String fbx="物品種類: 爪\n稀有度: 傳奇\n穢生 Hand of Thought\n帝國戰爪\n--------\n物品等級: 71\n--------\n12% increased Strength\n12% increased Dexterity";
+        String ub=ClaudeVision.unifyLanguage(fbx,db,notes);
+        expect(ub.startsWith("Item Class: Claws\nRarity: Unique\nFoulborn Hand of Thought and Motion\nImperial Claw\n") && ub.contains("Item Level: 71"),"fixture B → Foulborn name completed (only one unique on the base starts with it) ("+notes+")");
+        notes.setLength(0);
+        String fc="物品種類: \n稀有度: \nPerfect Conjuror of Rot\n--------\nItem Level: 83\n--------\nCreates Blood Pustules";
+        expect(ClaudeVision.unifyLanguage(fc,db,notes).startsWith("Item Class: Unknown\nRarity: Currency\nPerfect Conjuror of Rot\n"),"English corpse, blank rarity → Currency ("+notes+")");
+        notes.setLength(0);
+        String zhItem="物品種類: 頭盔\n稀有度: 傳奇\n吞噬之冠\n操靈者之冠\n--------\n+80 最大生命";
+        expect(ClaudeVision.unifyLanguage(zhItem,db,notes).equals(zhItem),"Chinese item untouched by the English converter");
         expect(ClaudeVision.clean("```\n稀有度: 稀有\n```").equals("稀有度: 稀有"),"code fence stripped");
         java.util.Set<String> gems=new java.util.HashSet<>(java.util.List.of("貝達特誓約","戈沃誓約","火球","雷鳴湍流輔助"));
         notes.setLength(0);

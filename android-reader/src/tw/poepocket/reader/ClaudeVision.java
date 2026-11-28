@@ -30,7 +30,7 @@ final class ClaudeVision {
         +"之後每個區塊照說明框由上而下的順序，區塊之間用一行 -------- 分隔：屬性（如 格擋率、護甲、等級、品質）、"
         +"物品等級（有顯示才寫）、固定詞綴（說明框裡第一條分隔線後的隱性詞綴）、詞綴、腐化等。\n"
         +"為了速度，不要寫需求、插槽、斜體故事文字、使用說明，只寫查價需要的內容。\n"
-        +"名稱與基底：畫面是繁體中文就照繁中逐字抄寫；畫面是英文就照英文原字逐字抄寫，不要自己翻譯、不要自己改名；字形相近的字（例如 獸/獄）要特別小心。\n"
+        +"畫面是繁體中文就照上面的繁中格式；畫面是英文（英文客戶端或網站）就整段改用英文 Ctrl+C 格式（Item Class: / Rarity: / Item Level: 與英文詞綴），名稱、基底、詞綴都照英文原字逐字抄寫，不要翻譯、不要中英混寫；字形相近的字（例如 獸/獄）要特別小心。\n"
         +"稀有度看不出來（標題被遮住、顏色不明）就把稀有度那一行留空白，不要猜；說明框有「未鑑定／Unidentified」就在詞綴區塊最後加一行 未鑑定；"
         +"不是裝備的特殊物品（例如屍體）照圖上的類型與等級抄，不要改寫成別的種類。\n"
         +"規則：數字、正負號、百分比、小數點完全照圖上；看不到的值不要寫、不要猜（例如沒顯示物品等級就不寫）；"
@@ -166,6 +166,119 @@ final class ClaudeVision {
         notes.append("稀有度校正 通貨→傳奇 ");
         lines[rarity]="稀有度: 傳奇";
         return String.join("\n",lines);
+    }
+
+    private static final String[][] CLASS_EN={
+        {"護身符","Amulets"},{"項鍊","Amulets"},{"戒指","Rings"},{"腰帶","Belts"},{"胸甲","Body Armours"},{"頭盔","Helmets"},{"手套","Gloves"},
+        {"鞋子","Boots"},{"靴子","Boots"},{"盾","Shields"},{"盾牌","Shields"},{"箭袋","Quivers"},{"爪","Claws"},{"匕首","Daggers"},{"符文匕首","Rune Daggers"},
+        {"法杖","Wands"},{"短杖","Wands"},{"單手劍","One Hand Swords"},{"細劍","Thrusting One Hand Swords"},{"雙手劍","Two Hand Swords"},
+        {"單手斧","One Hand Axes"},{"雙手斧","Two Hand Axes"},{"單手錘","One Hand Maces"},{"雙手錘","Two Hand Maces"},{"權杖","Sceptres"},
+        {"長杖","Staves"},{"戰杖","Warstaves"},{"弓","Bows"},{"珠寶","Jewels"},{"深淵珠寶","Abyss Jewels"},{"生命藥劑","Life Flasks"},
+        {"魔力藥劑","Mana Flasks"},{"複合藥劑","Hybrid Flasks"},{"功能藥劑","Utility Flasks"},{"地圖","Maps"},{"可堆疊通貨","Stackable Currency"},
+        {"技能寶石","Skill Gems"},{"輔助寶石","Support Gems"},{"命運卡","Divination Cards"},{"地圖碎片","Map Fragments"},{"酊劑","Tinctures"}};
+    private static final String[][] RARITY_EN={{"傳奇","Unique"},{"稀有","Rare"},{"魔法","Magic"},{"普通","Normal"},{"通貨","Currency"},{"寶石","Gem"},{"命運卡","Divination Card"}};
+    private static final String[][] PROPERTY_EN={
+        {"物品等級","Item Level"},{"品質","Quality"},{"護甲","Armour"},{"閃避值","Evasion Rating"},{"能量護盾","Energy Shield"},{"格擋率","Chance to Block"},
+        {"物理傷害","Physical Damage"},{"元素傷害","Elemental Damage"},{"暴擊機率","Critical Strike Chance"},{"每秒攻擊次數","Attacks per Second"},
+        {"武器範圍","Weapon Range"},{"等級","Level"},{"堆疊數量","Stack Size"},{"地圖階級","Map Tier"},{"插槽","Sockets"}};
+
+    /**
+     * 英文畫面（網站上的 Maxroll／pobb.in 或英文客戶端）：AI 常寫成「繁中標題＋英文名稱／詞綴」的混合文字。
+     * App 依「有沒有中文字」決定核心語言，混合文字一律被當繁中解析，英文詞綴與名稱全部變 item.unknown。
+     * 詞綴主要是英文時，把整段轉成核心認得的英文 Ctrl+C 格式：標題列、稀有度、屬性名換英文，名稱／基底用雙語目錄換成官方英文名。
+     * 傳奇名稱被截斷時，只在該基底上唯一一個英文名以它開頭的傳奇才補完；名稱和基底順序顛倒會換回來；
+     * 名稱不在任何傳奇清單、基底認得時改當稀有查（來源註記寫明）。不認得的中文行省略並註記。中文詞綴為主就原樣交回。
+     */
+    static String unifyLanguage(String text,ItemEvidence catalog,StringBuilder notes) {
+        String[] lines=text.split("\n",-1);
+        int english=0, chinese=0;
+        boolean pastHeader=false;
+        for (String raw:lines) {
+            String line=raw.trim();
+            if (line.startsWith("--")) {pastHeader=true;continue;}
+            if (!pastHeader || line.isEmpty() || line.matches("[^:：]{1,8}[:：].*")) continue;   // headings and 屬性: 值 lines do not decide
+            if (line.matches(".*[\\u3400-\\u9fff].*")) chinese++; else if (line.matches(".*[A-Za-z]{3,}.*")) english++;
+        }
+        if (english==0 || english<=chinese) return text;
+        StringBuilder dropped=new StringBuilder();
+        int rarity=-1, nameAt=-1;
+        java.util.List<String> out=new java.util.ArrayList<>();
+        boolean sawClass=false;
+        for (int i=0;i<lines.length;i++) {
+            String line=lines[i].trim();
+            java.util.regex.Matcher kv=java.util.regex.Pattern.compile("^([^:：]{1,10})\\s*[:：]\\s*(.*)$").matcher(line);
+            if (kv.matches() && kv.group(1).matches(".*[\\u3400-\\u9fff].*")) {
+                String key=kv.group(1).trim(), value=kv.group(2).trim();
+                if (key.equals("物品種類")) {
+                    String en="Unknown";
+                    for (String[] c:CLASS_EN) if (c[0].equals(value)) en=c[1];
+                    out.add("Item Class: "+en);sawClass=true;continue;
+                }
+                if (key.equals("稀有度")) {
+                    String en="";
+                    for (String[] r:RARITY_EN) if (r[0].equals(value)) en=r[1];
+                    if (en.isEmpty() && value.matches("[A-Za-z ]+")) en=value;
+                    rarity=out.size();
+                    out.add("Rarity: "+en);continue;
+                }
+                String en=null;
+                for (String[] p:PROPERTY_EN) if (p[0].equals(key)) en=p[1];
+                if (en!=null && !value.matches(".*[\\u3400-\\u9fff].*")) {out.add(en+": "+value);continue;}
+                dropped.append(line).append("；");continue;
+            }
+            if (line.equals("未鑑定")) {out.add("Unidentified");continue;}
+            if (line.matches(".*[\\u3400-\\u9fff].*") && !(rarity>=0 && out.size()<=rarity+2)) {dropped.append(line).append("；");continue;}
+            out.add(lines[i]);
+        }
+        if (!sawClass) out.add(0,"Item Class: Unknown");
+        if (rarity<0) {
+            for (int i=0;i<out.size();i++) if (out.get(i).startsWith("Rarity:")) rarity=i;
+        }
+        if (rarity>=0 && rarity+1<out.size()) {
+            String kind=out.get(rarity).substring("Rarity:".length()).trim();
+            nameAt=rarity+1;
+            int baseAt=nameAt+1<out.size() && !out.get(nameAt+1).trim().startsWith("--")?nameAt+1:-1;
+            String name=out.get(nameAt).trim(), base=baseAt>0?out.get(baseAt).trim():"";
+            boolean foulborn=false;
+            java.util.regex.Matcher fb=java.util.regex.Pattern.compile("^(?i:foulborn|穢生)\\s*(.+)$").matcher(name);
+            if (fb.matches()) {foulborn=true;name=fb.group(1).trim();}
+            // name and base written the other way round (base first)
+            if (baseAt>0 && catalog.enItemName(name)!=null && catalog.enItemName(base)==null && catalog.enUnique(name)==null) {
+                notes.append("名稱／基底順序對調 ");
+                String t=name;name=base;base=t;
+            }
+            String baseEn=base.isEmpty()?null:catalog.enItemName(base);
+            if (baseEn!=null && !baseEn.equals(base)) {notes.append("基底改英文 ").append(base).append("→").append(baseEn).append(" ");base=baseEn;}
+            if (kind.equals("Unique") || kind.isEmpty() && baseAt>0) {
+                String[] u=catalog.enUnique(name);
+                if (u==null && !base.isEmpty()) {
+                    java.util.List<String> starts=catalog.uniquesStartingWith(base,name);
+                    if (starts.size()==1) {notes.append("名稱補完 ").append(name).append("→").append(starts.get(0)).append(" ");name=starts.get(0);u=new String[]{name,base};}
+                    else if (starts.size()>1) notes.append("名稱待確認（可能是 ").append(String.join("、",starts)).append("） ");
+                }
+                if (u!=null) {
+                    if (!u[0].equals(name)) notes.append("名稱改英文 ").append(name).append("→").append(u[0]).append(" ");
+                    name=u[0];
+                    if (base.isEmpty() && !u[1].isEmpty()) base=u[1];
+                    if (kind.isEmpty()) {out.set(rarity,"Rarity: Unique");kind="Unique";}
+                } else if (catalog.enItemName(base)!=null && !foulborn) {
+                    out.set(rarity,"Rarity: Rare");kind="Rare";
+                    notes.append("「").append(name).append("」不在傳奇清單，改當稀有查 ");
+                }
+            } else if (kind.isEmpty() || kind.equals("Currency") || kind.equals("Normal")) {
+                String item=catalog.enItemName(name);
+                if (item!=null) {
+                    if (!item.equals(name)) notes.append("名稱改英文 ").append(name).append("→").append(item).append(" ");
+                    name=item;
+                    if (kind.isEmpty()) {out.set(rarity,"Rarity: Currency");notes.append("缺稀有度，當通貨查 ");}
+                }
+            }
+            out.set(nameAt,(foulborn?"Foulborn ":"")+name);
+            if (baseAt>0) out.set(baseAt,base);
+        }
+        if (dropped.length()>0) notes.append("省略看不懂的中文行：").append(dropped).append(" ");
+        notes.append("英文畫面，改用英文格式查 ");
+        return String.join("\n",out);
     }
 
     /**

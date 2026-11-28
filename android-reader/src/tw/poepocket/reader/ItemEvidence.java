@@ -271,6 +271,38 @@ final class ItemEvidence {
         return ids.size()==1?chinese.get(ids.iterator().next()):null;
     }
 
+    private String trimKey(String text) {return key(text).replaceAll("^[^\\p{L}]+|[^\\p{L}]+$","");}
+
+    /** English name of exactly one known non-unique item / base (given its Chinese or English name), else null. */
+    String enItemName(String name) {
+        if (name==null || name.isEmpty()) return null;
+        Set<String> refs=bases.get(trimKey(name));
+        return refs!=null && refs.size()==1?refs.iterator().next():null;
+    }
+
+    /** {English unique name, English base} of exactly one unique (given its Chinese or English name), else null. */
+    String[] enUnique(String name) {
+        if (name==null || name.isEmpty()) return null;
+        Set<String> found=unique.get(trimKey(name));
+        if (found==null) return null;
+        Set<String> ids=new LinkedHashSet<>();
+        String base="";
+        for (String entry:found) {String[] id=entry.split("\t",2);ids.add(id[0]);if (id.length==2) base=id[1];}
+        return ids.size()==1?new String[]{ids.iterator().next(),base}:null;
+    }
+
+    /** English names of the uniques on this (English) base whose English name starts with the given (cut-off) text. */
+    List<String> uniquesStartingWith(String baseRef,String start) {
+        List<String> out=new ArrayList<>();
+        String want=start.trim().toLowerCase(Locale.ROOT);
+        if (want.length()<4) return out;
+        for (String ref:uniquesByBase.getOrDefault(baseRef,Collections.emptySet())) {
+            String en=ref.split("\t",2)[0];
+            if (en.toLowerCase(Locale.ROOT).startsWith(want) && !out.contains(en)) out.add(en);
+        }
+        return out;
+    }
+
     /** True when the text is (or is one typo from) exactly one known base type. */
     boolean knownBase(String base) {
         return base!=null && !base.isEmpty() && closeHeading(bases,base).size()==1;
