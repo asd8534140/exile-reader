@@ -206,6 +206,7 @@ final class ReaderView extends LinearLayout {
         LayoutParams pricing=new LayoutParams(dp(compact?33:50),dp(45));
         pricing.setMarginStart(dp(3));
         searchRow.addView(priceButton,pricing);
+        priceButton.setVisibility(GONE);   // price check lives in the ring / home 「查價」 now; the top-bar 價 is not needed
         setPriceMode(false);
         addView(searchRow,new LayoutParams(-1,-2));
 
@@ -373,12 +374,12 @@ final class ReaderView extends LinearLayout {
         if (queryBox.getParent()!=null) ((android.view.ViewGroup)queryBox.getParent()).removeView(queryBox);
         searchRow.addView(queryBox,maximizeButton!=null?1:0,new LayoutParams(0,dp(45),1));
         submitButton.setVisibility(VISIBLE);
-        priceButton.setVisibility(VISIBLE);
         setPriceMode(priceMode);
     }
 
     private void clear() {
         searchBackToTop();
+        finderInput=false;
         if (chat!=null) {chat=null;chatList=null;}
         craftTargetSearch=null;
         query.setHint(searchHint());
@@ -529,14 +530,66 @@ final class ReaderView extends LinearLayout {
 
     void openIncome() {income(this::home);}
 
+    private static final java.text.DateFormat STAMP=java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT,java.text.DateFormat.SHORT);
+
+    /** 收益: stash snapshots drawn as a heart-rate style line. Each 「記錄倉庫」 is one stash valuation; income is the change between them. */
     private void income(Runnable back) {
         endInput();
         resetRequest();
         cancelLookup();
         clear();
         backBar(back);
-        FarmingSession session=FarmingSession.get();
         Runnable self=()->income(back);
+        addRow(content,label("收益",19,INK,true));
+        addRow(content,label("開著倉庫頁按下面的鍵記一次；過一段時間再記一次，曲線就是資產變化。每次請用同一個倉庫頁（例如通貨頁），中間不要買賣，數字才準。",12,MUTED,false));
+        Button record=action("📸  記錄倉庫",()->{
+            if (stashAction!=null) stashAction.run();
+            else Toast.makeText(getContext(),"倉庫估價要在浮窗裡用（需要 AI 設定的金鑰）。",Toast.LENGTH_LONG).show();
+        });
+        record.setTextSize(19);
+        record.setMinHeight(dp(64));
+        record.setMinimumHeight(dp(64));
+        record.setBackground(shape(GOLD,LINE,12));
+        record.setTextColor(BG);
+        addRow(content,record);
+        List<StashHistory.Snap> snaps=StashHistory.load(getContext());
+        if (snaps.isEmpty()) {
+            addRow(content,label("還沒有紀錄。打開倉庫頁，按上面的「記錄倉庫」。",14,INK,false));
+        } else {
+            StashHistory.Snap last=snaps.get(snaps.size()-1);
+            double rate=last.chaosPerDivine;
+            LinearLayout box=new LinearLayout(getContext());
+            box.setOrientation(VERTICAL);
+            box.setBackground(shape(PANEL,GOLD,10));
+            box.setPadding(dp(10),dp(8),dp(10),dp(8));
+            box.addView(label(String.format(java.util.Locale.ROOT,"現在 %,.0f C",last.chaos)+(rate>1?String.format(java.util.Locale.ROOT,"（≈ %.1f D）",last.chaos/rate):""),20,GOLD,true));
+            double delta=StashHistory.lastDelta(snaps), hourly=StashHistory.perHour(snaps);
+            if (!Double.isNaN(delta)) box.addView(label(String.format(java.util.Locale.ROOT,"較上次 %+,.0f C",delta),15,delta>=0?0xFF6FCF97:0xFFEB5757,true));
+            box.addView(label(Double.isNaN(hourly)?"每小時：至少要兩筆、相隔 5 分鐘以上才算":String.format(java.util.Locale.ROOT,"平均 %+,.0f C／小時",hourly)
+                +(rate>1?String.format(java.util.Locale.ROOT,"（≈ %+.2f D／小時）",hourly/rate):""),14,INK,false));
+            addRow(content,box);
+            EcgView ecg=new EcgView(getContext(),snaps);
+            addRow(content,ecg);
+            addRow(content,label("每個點是一次「記錄倉庫」；綠＝上升，紅＝下降。",11,MUTED,false));
+            addRow(content,label("紀錄（最近 20 筆）",14,GOLD,true));
+            for (int i=snaps.size()-1;i>=0 && i>=snaps.size()-20;i--) {
+                StashHistory.Snap e=snaps.get(i);
+                String change=i==0?"":String.format(java.util.Locale.ROOT,"　%+,.0f",e.chaos-snaps.get(i-1).chaos);
+                addRow(content,label(STAMP.format(new java.util.Date(e.atMs))+"　"+String.format(java.util.Locale.ROOT,"%,.0f C",e.chaos)+change,13,INK,false));
+            }
+            addRow(content,action("清除紀錄",()->{StashHistory.clear(getContext());self.run();}));
+        }
+        addRow(content,action("手動記收益（舊版）",()->incomeManual(back)));
+    }
+
+    private void incomeManual(Runnable back) {
+        endInput();
+        resetRequest();
+        cancelLookup();
+        clear();
+        backBar(back);
+        FarmingSession session=FarmingSession.get();
+        Runnable self=()->incomeManual(back);
         addRow(content,label("刷圖收益",19,INK,true));
         addRow(content,label("只算你在查價畫面按「撿到了，記入收益」確認的物品（毛收入，估價未售；不看倉庫、不看畫面）。計時只在「進行中」累計，收起浮窗不會停。",12,MUTED,false));
         long active=session.activeMs();
@@ -601,7 +654,7 @@ final class ReaderView extends LinearLayout {
         addRow(content,label("共 "+session.mapNumber()+" 張圖、"+clock(session.activeMs())+"、"+session.pickups()+" 件\n毛收入 "
             +String.format(java.util.Locale.ROOT,"%,.1f C",chaos)+(rate?String.format(java.util.Locale.ROOT,"（≈ %.2f D）",chaos/session.chaosPerDivine):""),16,GOLD,true));
         addRow(content,label("這是估價（掛單價）毛收入，不是已賣出的現金，也沒扣成本。清除後無法復原；這個版本不保存歷史。",12,MUTED,false));
-        addRow(content,action("清除並開始新的一輪",()->{session.reset();income(back);}));
+        addRow(content,action("清除並開始新的一輪",()->{session.reset();incomeManual(back);}));
         addRow(content,action("先不清除，回到收益",resume));
     }
 
@@ -665,6 +718,55 @@ final class ReaderView extends LinearLayout {
     }
 
     /** D/h curve (only the shape and the window label matter). */
+    /** Heart-rate style line of the stash snapshots: grid, glow line, green when rising and red when falling. */
+    private static final class EcgView extends View {
+        private final List<StashHistory.Snap> snaps;
+        private final android.graphics.Paint grid=new android.graphics.Paint(), glow=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG),
+            line=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG), dot=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG),
+            text=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        EcgView(Context context,List<StashHistory.Snap> snaps) {
+            super(context);
+            this.snaps=snaps;
+            float d=context.getResources().getDisplayMetrics().density;
+            setMinimumHeight(Math.round(170*d));
+            grid.setColor(0x33B76C44);grid.setStrokeWidth(Math.max(1f,d*0.7f));
+            glow.setStyle(android.graphics.Paint.Style.STROKE);glow.setStrokeWidth(d*6f);glow.setStrokeCap(android.graphics.Paint.Cap.ROUND);glow.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+            line.setStyle(android.graphics.Paint.Style.STROKE);line.setStrokeWidth(d*2.2f);line.setStrokeCap(android.graphics.Paint.Cap.ROUND);line.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+            text.setColor(MUTED);text.setTextSize(d*10f);
+        }
+        @Override protected void onMeasure(int w,int h) {setMeasuredDimension(View.getDefaultSize(0,w),Math.max(getSuggestedMinimumHeight(),View.getDefaultSize(0,h)));}
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            float w=getWidth(),h=getHeight(),d=getResources().getDisplayMetrics().density,left=d*6,right=w-d*6,top=d*14,bottom=h-d*16;
+            for (int i=0;i<=4;i++) {float y=top+(bottom-top)*i/4f;c.drawLine(left,y,right,y,grid);}
+            for (int i=0;i<=8;i++) {float x=left+(right-left)*i/8f;c.drawLine(x,top,x,bottom,grid);}
+            if (snaps.isEmpty()) return;
+            double min=Double.MAX_VALUE,max=-Double.MAX_VALUE;
+            for (StashHistory.Snap s:snaps) {min=Math.min(min,s.chaos);max=Math.max(max,s.chaos);}
+            double pad=Math.max((max-min)*0.15,Math.max(1,max*0.01));
+            min-=pad;max+=pad;
+            long t0=snaps.get(0).atMs,t1=snaps.get(snaps.size()-1).atMs;
+            float[] xs=new float[snaps.size()],ys=new float[snaps.size()];
+            for (int i=0;i<snaps.size();i++) {
+                xs[i]=t1==t0?(left+right)/2f:left+(float)((snaps.get(i).atMs-t0)/(double)(t1-t0))*(right-left);
+                ys[i]=(float)(bottom-(bottom-top)*(snaps.get(i).chaos-min)/(max-min));
+            }
+            for (int i=1;i<snaps.size();i++) {
+                boolean up=snaps.get(i).chaos>=snaps.get(i-1).chaos;
+                int color=up?0xFF6FCF97:0xFFEB5757;
+                glow.setColor((color&0x00FFFFFF)|0x33000000);
+                line.setColor(color);
+                c.drawLine(xs[i-1],ys[i-1],xs[i],ys[i],glow);
+                c.drawLine(xs[i-1],ys[i-1],xs[i],ys[i],line);
+            }
+            for (int i=0;i<snaps.size();i++) {
+                dot.setColor(i==snaps.size()-1?GOLD:0xFFE8D4BF);
+                c.drawCircle(xs[i],ys[i],d*(i==snaps.size()-1?4.5f:2.5f),dot);
+            }
+            c.drawText(String.format(java.util.Locale.ROOT,"%,.0f C",max),left,top-d*3,text);
+            c.drawText(String.format(java.util.Locale.ROOT,"%,.0f C",min),left,h-d*3,text);
+        }
+    }
+
     private static final class SparkView extends View {
         private final double[] values;
         private final android.graphics.Paint line=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG),
@@ -693,13 +795,16 @@ final class ReaderView extends LinearLayout {
     }
 
     /** 幫我找: the search box with 「幫我找 」 typed and the keyboard up. */
+    /** 買裝 (app home): the box is 「幫我找：」 only; what is typed is the sentence, sent straight to the trade site. */
+    private boolean finderInput;
+
     void startFinder() {
         finderBack=null;
         home();
-        query.setText("幫我找 ");
+        finderInput=true;
+        query.setText("");
+        query.setHint("幫我找：混抗30 生命70 戒指");
         beginInput();
-        query.setSelection(query.getText().length());
-        Toast.makeText(getContext(),"例：血量100以上 混抗30 的戒指／魔血國際服多少",Toast.LENGTH_LONG).show();
     }
 
     private static volatile TradeFinder.Items finderItems;
@@ -1175,6 +1280,7 @@ final class ReaderView extends LinearLayout {
         backBar(this::home);
         addRow(content,label("倉庫估價",19,INK,true));
         StashAppraiser.Summary sum=StashAppraiser.summarize(stacks,divineRate,6);
+        if (sum.chaos>0) StashHistory.record(getContext(),sum.chaos,divineRate);   // feeds the 收益 line
         LinearLayout box=new LinearLayout(getContext());
         box.setOrientation(VERTICAL);
         box.setBackground(shape(PANEL,GOLD,9));
@@ -1238,7 +1344,19 @@ final class ReaderView extends LinearLayout {
         }
         query.setText("");
         query.setHint("貼上 PoB 分享碼或連結…");
-        beginInput();
+        Button paste=action("📋 貼上剪貼簿的連結／分享碼",()->{
+            ClipboardManager clipboard=(ClipboardManager)getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+            CharSequence text=clipboard!=null && clipboard.hasPrimaryClip() && clipboard.getPrimaryClip().getItemCount()>0?clipboard.getPrimaryClip().getItemAt(0).coerceToText(getContext()):"";
+            if (text==null || text.toString().trim().isEmpty()) {Toast.makeText(getContext(),"剪貼簿是空的：先在 Maxroll／pobb.in 複製連結，再按這個鍵。",Toast.LENGTH_LONG).show();return;}
+            importGuidePob(text.toString().trim(),null);
+        });
+        paste.setTextSize(17);
+        paste.setMinHeight(dp(56));
+        paste.setMinimumHeight(dp(56));
+        paste.setBackground(shape(GOLD,LINE,10));
+        paste.setTextColor(BG);
+        addRow(content,paste);
+        addRow(content,label("或點上面的輸入框直接貼上。",12,MUTED,false));
     }
 
     /** A share link (pobb.in, poe.ninja/pob, pastebin…): fetch the code from the site's raw URL, then show it. */
@@ -1849,7 +1967,7 @@ final class ReaderView extends LinearLayout {
         // the same six entries as the pet ring, so the app and the floating window match
         Runnable price=()->{if (snapshotAction!=null) priceByScreenshot(); else enterPrice();};
         Runnable settings=()->getContext().startActivity(new Intent(getContext(),SettingsHubActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        String[][] entries={{"📖","編年史"},{"💰","查價"},{"🛒","買裝"},{"📈","收益"},{"⚔️","流派"},{"⚙️","設定"}};
+        String[][] entries={{"📖","編年史"},{"💰","查價"},{"🛒","買裝"},{"📈","收益"},{"⚔️","機體"},{"⚙️","設定"}};
         Runnable[] runs={this::openChronicle,price,this::startFinder,this::openIncome,this::startCharacter,settings};
         LinearLayout grid=null;
         for (int i=0;i<entries.length;i++) {
@@ -1936,6 +2054,7 @@ final class ReaderView extends LinearLayout {
         if (priceMode) {returnToDatabase();return;}
         String term = query.getText().toString().trim();
         if (term.isEmpty()) { beginInput(); return; }
+        if (finderInput) {finderInput=false;finderAuto(term);return;}
         if (craftTargetSearch!=null) {
             java.util.function.Consumer<String> search=craftTargetSearch;
             craftTargetSearch=null;
