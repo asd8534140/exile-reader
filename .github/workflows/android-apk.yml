@@ -12,7 +12,8 @@ name: Android APK
 
 on:
   push:
-    branches: ['claude/**', 'main', 'master']
+    # claude/** removed on purpose: every push there spent ~7 build minutes of the 2,000 free Actions minutes; build with workflow_dispatch (publish) instead
+    branches: ['main', 'master']
     paths: ['android-reader/**', '.github/workflows/android-apk.yml']
   workflow_dispatch:
     inputs:
