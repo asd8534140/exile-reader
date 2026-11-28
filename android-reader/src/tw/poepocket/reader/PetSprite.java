@@ -23,9 +23,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Plays the orange-maid atlas (assets/pet/orange-maid, SpriteManifest). Only the pages the current
- * frame needs (plus the next one) stay decoded; a page that is not ready yet keeps the last frame
- * on screen. Atlas decoding runs on one background thread. Call everything else on the UI thread.
+ * Plays the orange-maid atlas (assets/pet/orange-maid, SpriteManifest) or the original Claude pack. orange-maid: only the
+ * pages the current frame needs (plus the next one) stay decoded. Claude pack: see {@link #requestRegions}. A frame that is
+ * not ready yet keeps the last one on screen. Decoding runs on one background thread. Call everything else on the UI thread.
  */
 final class PetSprite {
     static final String DIR="pet/orange-maid/";
@@ -38,7 +38,18 @@ final class PetSprite {
     private MediaPlayer audio;
     private boolean audioStarted;
     final SpriteManifest manifest;
-    private final Map<String,Bitmap> pages=new HashMap<>();
+    /** orange-maid: atlas pages by name. Claude pack: decoded sheet bands / whole sheets by {@link #sheetKey}, least recently used first. */
+    private final Map<String,Bitmap> pages=new java.util.LinkedHashMap<>(16,0.75f,true);
+    /** Claude pack: keys already stored in {@link #pages} (read by the loader thread to skip work a whole sheet made useless). */
+    private final Set<String> ready=java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private long cachedBytes;
+    private volatile int epoch;   // bumped by release(): queued decodes of a hidden pet are dropped
+    /** Claude pack decode subsampling: 2 when the pet is drawn at most ~60% of the 640 px frame (it usually is), else 1. */
+    private int sample=2;
+    private static final long CLAUDE_CACHE_BYTES=40L*1024*1024;
+    /** Whole-sheet decodes run here with their own decoder, so a new clip's first band never waits behind one. */
+    private ExecutorService wholeLoader;
+    private volatile String currentSheet="";
     private final Set<String> loading=new HashSet<>();
     private final Handler main=new Handler(Looper.getMainLooper());
     private final Set<String> wanted=new HashSet<>();
@@ -152,9 +163,9 @@ final class PetSprite {
         renderedFrame=-1;
         finished=false;
         if (claude()) {
-            generation++;
-            wanted.clear();loading.clear();pages.clear();
-            // keep the previous frame on screen until the new clip's first frame is decoded (clearing it made the pet blink out on every tap / drag)
+            currentSheet=next.pages.get(0);
+            // decoded sheets stay cached across clips (replays and the idle loop start at once); the previous frame
+            // stays on screen until the new clip's first band is decoded (clearing it made the pet blink out on every tap / drag)
             requestRegions(0);
         } else request(next.frames.get(0).page);
     }
@@ -205,9 +216,23 @@ final class PetSprite {
         }
         SpriteManifest.Frame frame=action.frames.get(index);
         String pageName=action.pages.get(frame.page);
-        if (claude()) requestRegions(index);
-        else if (!wanted.contains(pageName) || !wanted.contains(following(frame.page))) request(frame.page);
-        Bitmap page=pages.get(claude()?Integer.toString(index):pageName);
+        Bitmap page;
+        if (claude()) {
+            int want=dest.width()<=manifest.tile*0.6f?2:1;
+            if (want!=sample) sample=want;
+            requestRegions(index);
+            int k=sample;
+            Bitmap whole=pages.get(sheetKey(pageName,-1));
+            if (whole!=null) {page=whole;claudeSrc.set(frame.x/k,frame.y/k,(frame.x+frame.w)/k,(frame.y+frame.h)/k);}
+            else {
+                page=pages.get(sheetKey(pageName,frame.y/manifest.height));
+                if (page!=null) claudeSrc.set(frame.x/k,0,(frame.x+frame.w)/k,frame.h/k);
+            }
+            if (page!=null && (claudeSrc.right>page.getWidth() || claudeSrc.bottom>page.getHeight())) page=null;   // a band of another size: wait for the right one
+        } else {
+            if (!wanted.contains(pageName) || !wanted.contains(following(frame.page))) request(frame.page);
+            page=pages.get(pageName);
+        }
         if (page!=null) {
             if (started<0) {
                 started=now;
@@ -219,7 +244,7 @@ final class PetSprite {
             }
             renderedFrame=index;
             lastBitmap=page;
-            if (claude()) lastSrc.set(0,0,page.getWidth(),page.getHeight());
+            if (claude()) lastSrc.set(claudeSrc);
             else lastSrc.set(frame.x,frame.y,frame.x+frame.w,frame.y+frame.h);
         } else if (started>=0 && !shortTap) {
             started+=now-previousDraw;
@@ -268,59 +293,93 @@ final class PetSprite {
         }
     }
 
-    // Decode only the current cell and three original following cells, never the 5120×5400 sheet.
+    private final Rect claudeSrc=new Rect();
+
+    private String sheetKey(String sheet,int row) {return sheet+"|"+sample+"|"+row;}
+
+    /**
+     * Claude pack sheets are WebP up to 5120×5400 (8 frames of 640×360 per row). WebP decodes top-down, so cutting one
+     * frame near the bottom costs almost a whole-sheet decode — doing that for every frame made long motions crawl
+     * (實機：長按播放非常緩慢、桌寵卡頓). Now: the band (row of 8 frames) the clip is in and the next one first, so the
+     * clip starts at once, then the whole sheet once at half size (it is drawn at about that size), after which every
+     * frame is instant; decoded sheets stay cached (LRU, 40 MB) across clips. Large pets (sample 1) use bands only.
+     */
     private void requestRegions(int current) {
-        Set<String> keep=new HashSet<>();
-        int frames=action.frames.size();
-        for (int offset=0;offset<4;offset++) {
-            int index=current+offset;
-            if (index>=frames) {
-                if (once) break;
-                index%=frames;
-            }
-            keep.add(Integer.toString(index));
-        }
-        if (wanted.equals(keep)) return;
-        wanted.clear();
-        wanted.addAll(keep);
-        pages.keySet().retainAll(keep);
         String sheet=action.pages.get(0);
-        for (int offset=0;offset<4;offset++) {
-            int index=current+offset;
-            if (index>=frames) {
-                if (once) break;
-                index%=frames;
-            }
-            String key=Integer.toString(index);
-            if (pages.containsKey(key) || !loading.add(key)) continue;
-            SpriteManifest.Frame frame=action.frames.get(index);
-            int token=generation;
-            ensureLoader();
-            loader.execute(()->{
-                if (token!=generation) return;
-                Bitmap result=null;
-                try {
+        if (pages.containsKey(sheetKey(sheet,-1))) return;
+        int rows=action.frames.get(action.frames.size()-1).y/manifest.height+1;
+        int row=action.frames.get(current).y/manifest.height;
+        decodeSheet(sheet,row,rows);
+        if (row+1<rows) decodeSheet(sheet,row+1,rows);
+        else if (!once && rows>1) decodeSheet(sheet,0,rows);
+        if (sample>=2 && rows>2) decodeSheet(sheet,-1,rows);
+    }
+
+    /** row −1 = the whole sheet. Runs on the loader thread; stores on the main thread. */
+    private void decodeSheet(String sheet,int row,int rows) {
+        String key=sheetKey(sheet,row), whole=sheetKey(sheet,-1);
+        if (pages.containsKey(key) || !loading.add(key)) return;
+        int k=sample, token=epoch, bandHeight=manifest.height;
+        ensureLoader();
+        if (row<0 && wholeLoader==null) wholeLoader=Executors.newSingleThreadExecutor(r->new Thread(r,"poe-pet-sheet"));
+        (row<0?wholeLoader:loader).execute(()->{
+            boolean useless=row>=0?ready.contains(whole):!sheet.equals(currentSheet);   // a whole sheet for a clip no longer playing
+            if (token!=epoch || useless) {main.post(()->{if (token==epoch) loading.remove(key);});return;}
+            Bitmap result=null;
+            BitmapRegionDecoder own=null;
+            try {
+                BitmapRegionDecoder source;
+                if (row<0) source=own=BitmapRegionDecoder.newInstance(new File(originalPack,sheet).getPath(),false);
+                else {
                     if (!sheet.equals(decoderSheet)) {
                         closeDecoder();
                         decoder=BitmapRegionDecoder.newInstance(new File(originalPack,sheet).getPath(),false);
                         decoderSheet=sheet;
                     }
-                    if (decoder!=null) {
-                        BitmapFactory.Options options=new BitmapFactory.Options();
-                        options.inPreferredConfig=Bitmap.Config.ARGB_8888;
-                        result=decoder.decodeRegion(new Rect(frame.x,frame.y,frame.x+frame.w,frame.y+frame.h),options);
+                    source=decoder;
+                }
+                if (source!=null) {
+                    BitmapFactory.Options options=new BitmapFactory.Options();
+                    options.inPreferredConfig=Bitmap.Config.ARGB_8888;
+                    options.inSampleSize=k;
+                    int width=source.getWidth(), height=Math.min(source.getHeight(),rows*bandHeight);
+                    Rect region=row<0?new Rect(0,0,width,height):new Rect(0,row*bandHeight,width,Math.min(height,(row+1)*bandHeight));
+                    result=source.decodeRegion(region,options);
+                }
+            } catch (IOException | RuntimeException | OutOfMemoryError ignored) {}
+            finally {if (own!=null) own.recycle();}
+            Bitmap bitmap=result;
+            main.post(()->{
+                if (token!=epoch) return;
+                loading.remove(key);
+                if (bitmap==null) {if (row>=0) failed=true;return;}   // a whole sheet that does not fit in memory: bands keep working
+                store(key,bitmap);
+                if (row<0) {   // the bands of this sheet are no longer needed
+                    String prefix=sheet+"|"+k+"|";
+                    for (java.util.Iterator<Map.Entry<String,Bitmap>> it=pages.entrySet().iterator();it.hasNext();) {
+                        Map.Entry<String,Bitmap> entry=it.next();
+                        if (entry.getKey().startsWith(prefix) && !entry.getKey().equals(key)) {
+                            cachedBytes-=entry.getValue().getAllocationByteCount();ready.remove(entry.getKey());it.remove();
+                        }
                     }
-                } catch (IOException | RuntimeException | OutOfMemoryError ignored) {}
-                Bitmap bitmap=result;
-                main.post(()->{
-                    if (token!=generation) return;
-                    loading.remove(key);
-                    if (!wanted.contains(key)) return;
-                    if (bitmap==null) failed=true;
-                    else pages.put(key,bitmap);
-                    if (onLoaded!=null) onLoaded.run();
-                });
+                }
+                if (onLoaded!=null) onLoaded.run();
             });
+        });
+    }
+
+    private void store(String key,Bitmap bitmap) {
+        Bitmap old=pages.put(key,bitmap);
+        if (old!=null) cachedBytes-=old.getAllocationByteCount();
+        cachedBytes+=bitmap.getAllocationByteCount();
+        ready.add(key);
+        // least recently drawn first; the bitmap on screen is never recycled, only dropped from the cache
+        for (java.util.Iterator<Map.Entry<String,Bitmap>> it=pages.entrySet().iterator();cachedBytes>CLAUDE_CACHE_BYTES && it.hasNext();) {
+            Map.Entry<String,Bitmap> entry=it.next();
+            if (entry.getKey().equals(key)) continue;
+            cachedBytes-=entry.getValue().getAllocationByteCount();
+            ready.remove(entry.getKey());
+            it.remove();
         }
     }
 
@@ -357,11 +416,14 @@ final class PetSprite {
     /** Frees decoded pages and invalidates queued work when the pet is hidden. */
     void release() {
         generation++;
+        epoch++;
         stopAudio();
         if (claude() && loader!=null) loader.execute(this::closeDecoder);
         wanted.clear();
         loading.clear();
         pages.clear();
+        ready.clear();
+        cachedBytes=0;
         lastBitmap=null;
         action=null;
         finished=false;
@@ -370,5 +432,6 @@ final class PetSprite {
     void close() {
         release();
         if (loader!=null) {loader.shutdown();loader=null;}
+        if (wholeLoader!=null) {wholeLoader.shutdown();wholeLoader=null;}
     }
 }

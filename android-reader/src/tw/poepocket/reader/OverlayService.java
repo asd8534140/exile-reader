@@ -980,8 +980,22 @@ public final class OverlayService extends Service {
         root.postDelayed(()->once.accept(root.hasWindowFocus()),timeoutMs);
     }
 
+    /**
+     * 桌寵（收合）時，視窗四周透明邊（精靈圖畫框比角色大）可以超出螢幕，讓看得到的角色本體貼到邊；角色本體不會出界，
+     * 所以一定拉得回來。{left, top, right, bottom} px；面板或沒有精靈圖時全是 0。
+     */
+    private int[] petSlack() {
+        if (!petMode || expanded || petView==null || petBox==null || petView.getWidth()<=0 || layout==null) return new int[4];
+        android.graphics.RectF body=petView.characterBounds();
+        int ox=petBox.getLeft()+petView.getLeft(), oy=petBox.getTop()+petView.getTop();
+        return new int[]{
+            Math.max(0,ox+Math.round(body.left)), Math.max(0,oy+Math.round(body.top)),
+            Math.max(0,layout.width-(ox+Math.round(body.right))), Math.max(0,layout.height-(oy+Math.round(body.bottom)))};
+    }
+
     private int windowFlags() {
         int value=WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL;
+        if (petMode && !expanded) value|=WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;   // see petSlack
         if (!acceptsFocus()) value|=WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
         if (macroHidden) value|=WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
         return value;
@@ -1112,8 +1126,9 @@ public final class OverlayService extends Service {
         layout.height=Math.min(availableHeight,!expanded?collapsedHeight:maximized?availableHeight:
             preferredHeight>0?preferredHeight:reader.overlayHeight()+dp(24));
         if (expanded && maximized) {layout.x=0;layout.y=0;}
-        layout.x=Math.max(0,Math.min(layout.x,availableWidth-layout.width));
-        layout.y=Math.max(0,Math.min(layout.y,availableHeight-layout.height));
+        int[] slack=petSlack();
+        layout.x=Math.max(-slack[0],Math.min(layout.x,availableWidth-layout.width+slack[2]));
+        layout.y=Math.max(-slack[1],Math.min(layout.y,availableHeight-layout.height+slack[3]));
         if(acceptsFocus() && imeVisible) layout.y=Math.min(layout.y,dp(8));
         try { manager.updateViewLayout(root,layout); }
         catch (IllegalArgumentException | SecurityException ignored) { stopSelf(); return; }
@@ -1363,7 +1378,7 @@ public final class OverlayService extends Service {
     private void openPetQuickMenu() {
         if (!petShowing() || !petView.isShown() || destroying || busy || macroHidden
             || petQuickMenu!=null || (petDialogs!=null && petDialogs.showing())) return;
-        PetQuickMenu menu=new PetQuickMenu(root.getContext(),manager,this::selectPetAction,this::closePetQuickMenu,petTouch,this::nudgePet);
+        PetQuickMenu menu=new PetQuickMenu(root.getContext(),manager,this::selectPetAction,this::closePetQuickMenu,petTouch);
         if (menu.show(petView,usableArea())) {
             petQuickMenu=menu;
             petView.setMenuOpen(true);
@@ -1371,14 +1386,6 @@ public final class OverlayService extends Service {
             menu.close();
             petSay("選單暫時無法顯示","可再點一次試試",2500);
         }
-    }
-
-    /** The ring would not fit next to a screen edge: move the pet inward a little (the ring follows). */
-    private void nudgePet(int[] delta) {
-        layout.x+=delta[0];
-        layout.y+=delta[1];
-        updateWindow();
-        saveGeometry();
     }
 
     private void closePetQuickMenu() {
@@ -1406,6 +1413,10 @@ public final class OverlayService extends Service {
         if ("motions".equals(command)) {
             String name=petView.playNextMotion();
             if (name==null) {closePetQuickMenu();showPetNotice("動作","還沒有可播放的動作。到 設定→桌寵設定→動作預覽 先下載。",3500);}
+            else {
+                petView.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);   // a tap you can feel even before the first frame shows
+                Diagnostics.technical("動作短按：播放「"+name+"」");
+            }
             return true;
         }
         java.util.List<String[]> list=petView.manualMotions();

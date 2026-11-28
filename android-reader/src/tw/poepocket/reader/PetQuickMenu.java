@@ -24,9 +24,8 @@ final class PetQuickMenu {
     private boolean attached, disposed;
     private View petTarget;
 
-    PetQuickMenu(Context context,WindowManager manager,Consumer<String> select,Runnable dismiss,View.OnTouchListener petTouch,Consumer<int[]> nudge) {
+    PetQuickMenu(Context context,WindowManager manager,Consumer<String> select,Runnable dismiss,View.OnTouchListener petTouch) {
         this.manager=manager;
-        this.nudge=nudge;
         this.petTouch=petTouch;
         view=new WebView(context);
         view.setBackgroundColor(Color.TRANSPARENT);
@@ -78,18 +77,15 @@ final class PetQuickMenu {
 
     private static final String[][] ITEMS={
         {"reader","📖","編年史"},{"price","💰","查價"},{"buy","🛒","買裝"},{"motions","🎭","動作"},{"build","⚔️","機體"},{"settings","⚙️","設定"}};
-    /** Angles (deg, 0 = right, -90 = up) on an ellipse that hugs the pet; the gap at the bottom is for 離開 under its feet. */
-    private static final int[] ARC_ABOVE={-200,-156,-112,-68,-24,20};
 
     private WindowManager.LayoutParams window;
     private int size,petX,petY,petHalfW,petHalfH;
     private boolean forwarding;
     private long longPressAt;
     private final View.OnTouchListener petTouch;
-    private final Consumer<int[]> nudge;
     private float offCx,offCy;   // centre of the visible character relative to the pet view
 
-    /** Round buttons sit close around the pet; 離開 sits under its feet. The window is a transparent square around the pet. */
+    /** Round buttons sit close around the pet (PetRingLayout); 離開 on the opposite side. The window just covers pet, buttons and 離開. */
     boolean show(View anchor,Rect area) {
         petTarget=anchor;
         int[] location=new int[2];
@@ -100,50 +96,33 @@ final class PetQuickMenu {
         int cx=Math.round(location[0]+offCx), cy=Math.round(location[1]+offCy);
         int btn=dp(38), gap=dp(3), margin=dp(8);
         int hw=Math.max(Math.round(body.width()/2),dp(20)), hh=Math.max(Math.round(body.height()/2),dp(20));
-        double rx=hw+btn/2.0+gap, ry=hh+btn/2.0+gap;
-        // adjacent buttons must not touch: grow the ellipse until the chord is wide enough
-        double k=1;
-        for (; k<1.9; k+=0.04) {
-            double min=1e9;
-            for (int i=0;i+1<ARC_ABOVE.length;i++) {
-                double a1=Math.toRadians(ARC_ABOVE[i]),a2=Math.toRadians(ARC_ABOVE[i+1]);
-                min=Math.min(min,Math.hypot(rx*k*(Math.cos(a1)-Math.cos(a2)),ry*k*(Math.sin(a1)-Math.sin(a2))));
-            }
-            if (min>=btn+dp(3)) break;
-        }
-        rx*=k;ry*=k;
-        size=(int)Math.ceil(2*(Math.max(rx,ry)+btn/2.0+margin));
-        if (area.width()<size || area.height()<size) return false;
-        // near a screen edge the ring would be cut off: nudge the pet (and so the ring) inward just enough
-        int needX=(int)Math.ceil(rx+btn/2.0+margin), needTop=(int)Math.ceil(ry+btn/2.0+margin);
-        int needBottom=Math.max(needTop,hh+dp(22)+dp(8));
-        int dx=cx-needX<area.left?area.left+needX-cx:cx+needX>area.right?area.right-needX-cx:0;
-        int dy=cy-needTop<area.top?area.top+needTop-cy:cy+needBottom>area.bottom?area.bottom-needBottom-cy:0;
-        if ((dx!=0 || dy!=0) && nudge!=null) {nudge.accept(new int[]{dx,dy});cx+=dx;cy+=dy;}
-        int wx=PetMath.clamp(cx-size/2,area.left,Math.max(area.left,area.right-size));
-        int wy=PetMath.clamp(cy-size/2,area.top,Math.max(area.top,area.bottom-size));
-        petX=cx-wx; petY=cy-wy; petHalfW=hw; petHalfH=hh;
-        boolean flip=petY-ry-btn/2.0<dp(2);          // no room above: fan out below, 離開 goes above the head
+        // near an edge or corner the ring fans out toward the screen instead of pushing the pet inward (the pet stays where it was put)
+        PetRingLayout ring=PetRingLayout.compute(cx,cy,hw,hh,btn,gap,margin,dp(60),dp(22),ITEMS.length,area.left,area.top,area.right,area.bottom);
+        if (ring.windowW<btn || ring.windowH<btn) return false;
+        double rx=ring.rx, ry=ring.ry;
+        size=Math.max(ring.windowW,ring.windowH);
+        petX=ring.petX; petY=ring.petY; petHalfW=hw; petHalfH=hh;
+        int wx=ring.windowX, wy=ring.windowY;
+        if (!ring.fits) android.util.Log.w("PetQuickMenu","ring does not fully fit the usable area");
         float d=view.getResources().getDisplayMetrics().density;
         StringBuilder items=new StringBuilder();
         for (int i=0;i<ITEMS.length;i++) {
-            double ang=Math.toRadians(flip?-ARC_ABOVE[i]:ARC_ABOVE[i]);
-            float x=(petX+(float)(rx*Math.cos(ang)))/d, y=(petY+(float)(ry*Math.sin(ang)))/d;
+            float x=ring.buttons[i][0]/d, y=ring.buttons[i][1]/d;
             items.append("<a class=\"b\" href=\"/").append(ITEMS[i][0]).append("\" style=\"left:").append(Math.round(x))
                 .append("px;top:").append(Math.round(y)).append("px;--i:").append(i).append("\"><i>").append(ITEMS[i][1])
                 .append("</i><b>").append(ITEMS[i][2]).append("</b></a>\n");
         }
         StringBuilder sparks=new StringBuilder();
-        int[][] spots={{-150,10},{-95,8},{-40,10},{-195,5},{10,5}};
+        int[][] spots={{-150,10},{-95,8},{-40,10},{-195,5},{10,5}};   // relative to the arc's centre direction (-90 = straight along it)
         for (int i=0;i<spots.length;i++) {
-            double ang=Math.toRadians(flip?-spots[i][0]:spots[i][0]);
+            double ang=Math.toRadians(ring.direction+spots[i][0]+90);
             double rr=Math.max(rx,ry)+btn/2.0+dp(spots[i][1]);
             float x=(petX+(float)(rr*Math.cos(ang)))/d, y=(petY+(float)(rr*Math.sin(ang)))/d;
             sparks.append("<span class=\"spark\" style=\"left:").append(Math.round(x)).append("px;top:").append(Math.round(y))
                 .append("px;animation-delay:").append(i*0.3f).append("s\">✦</span>");
         }
-        int exitH=dp(22);
-        int exitY=flip?petY-hh-exitH-dp(2):Math.min(size-exitH-dp(2),petY+hh+dp(2));
+        int exitY=ring.exitY;
+        int exitX=ring.exitX;
         try {
             if (source==null) try (InputStream input=view.getContext().getAssets().open(PAGE)) {
                 java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream();
@@ -156,9 +135,9 @@ final class PetQuickMenu {
                 .replace("{{RING_L}}",String.valueOf(Math.round((petX-rx)/d))).replace("{{RING_T}}",String.valueOf(Math.round((petY-ry)/d)))
                 .replace("{{RING_W}}",String.valueOf(Math.round(2*rx/d))).replace("{{RING_H}}",String.valueOf(Math.round(2*ry/d)))
                 .replace("{{ITEMS}}",items.toString()).replace("{{SPARKS}}",sparks.toString())
-                .replace("{{EXIT_X}}",String.valueOf(Math.round(petX/d))).replace("{{EXIT_Y}}",String.valueOf(Math.round(exitY/d)));
+                .replace("{{EXIT_X}}",String.valueOf(Math.round(exitX/d))).replace("{{EXIT_Y}}",String.valueOf(Math.round(exitY/d)));
             view.loadDataWithBaseURL(ORIGIN,html,"text/html","UTF-8",null);
-            window=new WindowManager.LayoutParams(size,size,
+            window=new WindowManager.LayoutParams(ring.windowW,ring.windowH,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                     |WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN|WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,PixelFormat.TRANSLUCENT);

@@ -48,7 +48,32 @@ final class PetMathCheck {
         expect("gif".equals(PetSettingsActivity.imageSignature("GIF89a......".getBytes())),"gif");
         expect("webp".equals(PetSettingsActivity.imageSignature("RIFF\0\0\0\0WEBP".getBytes())),"webp");
         expect(PetSettingsActivity.imageSignature("ÿØÿàJFIF....".getBytes())==null,"jpeg rejected");
-        System.out.println("PASS: pet sizes, edge snap, bubble placement, menu, blink/sip/breath timeline, picture types");
+        // 圈圈選單：角色在中間、四邊、四角都不挪角色，所有按鈕與離開鍵都在可用範圍內、互不重疊、不壓在角色身上
+        int dp=3, W=1080, H=2340, btn=38*dp, hw=28*dp, hh=34*dp;
+        int[][] spots={{W/2,H/2},{hw,H/2},{W-hw,H/2},{W/2,hh},{W/2,H-hh},{hw,hh},{W-hw,hh},{hw,H-hh},{W-hw,H-hh},{2340-hw,1080/2}};
+        for (int[] pos:spots) {
+            int right=pos==spots[9]?2340:W, bottom=pos==spots[9]?1080:H;   // last one: landscape, right edge
+            PetRingLayout r=PetRingLayout.compute(pos[0],pos[1],hw,hh,btn,3*dp,8*dp,60*dp,22*dp,6,0,0,right,bottom);
+            String where=pos[0]+","+pos[1]+" dir "+r.direction+" spread "+r.spread;
+            expect(r.fits,"ring fits at "+where);
+            expect(r.windowX+r.petX==pos[0] && r.windowY+r.petY==pos[1],"pet not moved at "+where);
+            expect(r.windowX>=0 && r.windowY>=0 && r.windowX+r.windowW<=right && r.windowY+r.windowH<=bottom,"window inside at "+where);
+            for (int i=0;i<6;i++) {
+                int x=r.windowX+r.buttons[i][0], y=r.windowY+r.buttons[i][1];
+                expect(x-btn/2>=0 && x+btn/2<=right && y-btn/2>=0 && y+btn/2<=bottom,"button "+i+" on screen at "+where);
+                expect(r.buttons[i][0]-btn/2>=0 && r.buttons[i][0]+btn/2<=r.windowW && r.buttons[i][1]-btn/2>=0 && r.buttons[i][1]+btn/2<=r.windowH,"button "+i+" inside its window at "+where);
+                double ex=Math.abs(x-pos[0])/(double)(hw+btn/2), ey=Math.abs(y-pos[1])/(double)(hh+btn/2);
+                expect(ex*ex+ey*ey>=0.99,"button "+i+" clear of the character at "+where);
+                for (int j=i+1;j<6;j++) expect(Math.hypot(r.buttons[i][0]-r.buttons[j][0],r.buttons[i][1]-r.buttons[j][1])>=btn,"buttons "+i+"/"+j+" apart at "+where);
+            }
+            int exitLeft=r.windowX+r.exitX-30*dp, exitTop=r.windowY+r.exitY;
+            expect(exitLeft>=0 && exitLeft+60*dp<=right && exitTop>=0 && exitTop+22*dp<=bottom,"離開 on screen at "+where);
+        }
+        PetRingLayout middle=PetRingLayout.compute(W/2,H/2,hw,hh,btn,3*dp,8*dp,60*dp,22*dp,6,0,0,W,H);
+        expect(middle.direction==-90 && middle.spread==220,"middle of the screen: the usual arc over the head");
+        expect(Math.cos(Math.toRadians((PetRingLayout.compute(hw,H/2,hw,hh,btn,3*dp,8*dp,60*dp,22*dp,6,0,0,W,H).direction)))>0.2,"left edge: arc leans right (inward)");
+        expect(Math.cos(Math.toRadians((PetRingLayout.compute(W-hw,H/2,hw,hh,btn,3*dp,8*dp,60*dp,22*dp,6,0,0,W,H).direction)))<-0.2,"right edge: arc leans left (inward)");
+        System.out.println("PASS: pet sizes, edge snap, bubble placement, menu, ring layout at edges/corners (pet never moved), blink/sip/breath timeline, picture types");
     }
 
     private static void expect(boolean ok,String what) {if (!ok) throw new AssertionError(what);}
