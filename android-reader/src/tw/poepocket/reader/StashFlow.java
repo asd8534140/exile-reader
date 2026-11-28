@@ -276,6 +276,7 @@ final class StashFlow implements StashGridPanel.Actions {
         if (!overlayAttached) {
             try {
                 manager.addView(overlay,overlayWindow);
+                OverlayCurtain.added(overlay);
                 overlayAttached=true;
             } catch (RuntimeException refused) {
                 host.failed("Android 未能顯示價格疊層（"+refused.getClass().getSimpleName()+"）。仍可在列表看價格。");
@@ -286,6 +287,7 @@ final class StashFlow implements StashGridPanel.Actions {
     private void removeOverlay() {
         if (overlay!=null && overlayAttached) {
             try {manager.removeViewImmediate(overlay);} catch (RuntimeException ignored) {}
+            OverlayCurtain.removed(overlay);
         }
         overlayAttached=false;
         overlay=null;

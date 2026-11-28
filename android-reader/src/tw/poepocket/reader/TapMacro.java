@@ -76,6 +76,7 @@ final class TapMacro {
         buttonLayout.y=prefs().getInt("y",dp(120));
         button.setOnTouchListener(new DragOrClick());
         manager.addView(button,buttonLayout);
+        OverlayCurtain.added(button);
         synchronized (ADDED) {ADDED.put(button,manager);}
     }
 

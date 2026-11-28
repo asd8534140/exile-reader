@@ -142,6 +142,7 @@ final class PetChatPill {
             box.setScaleX(0.85f);
             box.setScaleY(0.85f);
             manager.addView(box,window);
+            OverlayCurtain.added(box);
             attached=true;
             box.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200).start();   // pops in about 0.2 s
             if (finder) box.postDelayed(this::startTyping,120);   // the keyboard comes up by itself: type, press ›
@@ -198,6 +199,7 @@ final class PetChatPill {
             if (box.isAttachedToWindow()) {
                 try {manager.removeViewImmediate(box);}
                 catch (IllegalArgumentException alreadyDetached) {}
+                OverlayCurtain.removed(box);
             }
         }
     }

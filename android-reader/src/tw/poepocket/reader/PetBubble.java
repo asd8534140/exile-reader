@@ -81,6 +81,7 @@ final class PetBubble {
             if (!shown) {
                 place();
                 manager.addView(box,layout);
+                OverlayCurtain.added(box);
                 TapMacro.track(box,manager);
                 shown=true;
             }
@@ -106,6 +107,7 @@ final class PetBubble {
         if (!shown) return;
         shown=false;
         try {manager.removeView(box);} catch (RuntimeException ignored) {}
+        OverlayCurtain.removed(box);
         TapMacro.untrack(box);
     }
 }

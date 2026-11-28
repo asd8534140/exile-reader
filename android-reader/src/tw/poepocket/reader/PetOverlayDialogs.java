@@ -45,11 +45,13 @@ final class PetOverlayDialogs {
         dialog.setCanceledOnTouchOutside(true);
         dialog.setOnDismissListener(ignored->{
             open.remove(dialog);
+            OverlayCurtain.removed(window.getDecorView());
             if (dismissed!=null) dismissed.run();
         });
         try {
             dialog.show();
             open.add(dialog);
+            OverlayCurtain.added(window.getDecorView());
             Rect usable=area.get();
             window.setLayout(Math.min(dp(360),Math.max(1,usable.width()-dp(20))),
                 Math.min(dp(380),Math.max(1,usable.height()-dp(16))));

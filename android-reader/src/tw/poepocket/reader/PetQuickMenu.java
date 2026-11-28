@@ -168,6 +168,7 @@ final class PetQuickMenu {
             window.y=wy;
             window.setTitle("桌寵功能選單");
             manager.addView(view,window);
+            OverlayCurtain.added(view);
             attached=true;
             return true;
         } catch (IOException | RuntimeException failure) {
@@ -193,6 +194,7 @@ final class PetQuickMenu {
             if (view.isAttachedToWindow()) {
                 try {manager.removeViewImmediate(view);}
                 catch (IllegalArgumentException alreadyDetached) {}
+                OverlayCurtain.removed(view);
             }
         }
         view.destroy();

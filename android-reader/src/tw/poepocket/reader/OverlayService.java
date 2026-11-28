@@ -331,6 +331,7 @@ public final class OverlayService extends Service {
         bubble.setVisibility(petMode?View.GONE:View.VISIBLE);
         petBox.setVisibility(petMode?View.VISIBLE:View.GONE);
         manager.addView(root,layout);
+        OverlayCurtain.added(root);
         petBubble=new PetBubble(windowContext,manager);
         petDialogs=new PetOverlayDialogs(windowContext,this::usableArea);
         macro=new TapMacro(windowContext,manager,this::aiQuick,hidden->{
@@ -415,6 +416,7 @@ public final class OverlayService extends Service {
         try {
             root.setVisibility(View.INVISIBLE);
             manager.addView(frame, fullscreenWindow("遊戲內透明框選"));
+            OverlayCurtain.added(frame);
             selection=frame;
         } catch (RuntimeException error) {
             root.setVisibility(View.VISIBLE);
@@ -438,6 +440,7 @@ public final class OverlayService extends Service {
     private void hideSelection() {
         if (selection!=null) {
             if (selection.isAttachedToWindow()) manager.removeViewImmediate(selection);
+            OverlayCurtain.removed(selection);
             selection=null;
         }
         if (root!=null) root.setVisibility(View.VISIBLE);
@@ -448,6 +451,27 @@ public final class OverlayService extends Service {
         previousRegion=new Rect(region);
         hideSelection();
         captureFrame(region);
+    }
+
+    private OverlayCurtain.Token curtain;
+
+    /**
+     * 取圖前：本 App 所有浮窗（主浮窗、桌寵、圈圈、膠囊、對話框、倉庫標籤、連點鈕…）一起遮起來、收鍵盤（OverlayCurtain）。
+     * 取到圖、失敗、取消都會 openCurtain；萬一都沒回來，8 秒後自己還原，不會一直藏著。
+     */
+    private void closeCurtain() {
+        if (petBubble!=null) petBubble.hide();
+        OverlayCurtain.open(curtain);
+        OverlayCurtain.Token token=OverlayCurtain.close(this);
+        curtain=token;
+        Diagnostics.technical("截圖遮簾：隱藏 "+token.count()+" 個本 App 浮窗（共 "+OverlayCurtain.attached()+" 個）");
+        ui.postDelayed(()->{if (curtain==token) openCurtain();},8000);
+    }
+
+    private void openCurtain() {
+        OverlayCurtain.Token token=curtain;
+        curtain=null;
+        OverlayCurtain.open(token);
     }
 
     private void takeSnapshot() {
@@ -461,8 +485,7 @@ public final class OverlayService extends Service {
         }
         busy=true;
         int request=++snapshotRequest;
-        if (petBubble!=null) petBubble.hide();
-        root.setVisibility(View.INVISIBLE);
+        closeCurtain();
         ui.postDelayed(()->{
             if (destroying || request!=snapshotRequest) return;
             int orientation=rotation();
@@ -479,7 +502,7 @@ public final class OverlayService extends Service {
                     return;
                 }
                 if (frame==null) {captureFailed(error);return;}
-                root.setVisibility(View.VISIBLE);
+                openCurtain();
                 if (stashGridNext) {stashGridNext=false;stashGridSnapshot(frame);} else if (stashNext) {stashNext=false;stashSnapshot(frame);} else if (new ClaudeKey(this).enabled()) aiSnapshot(frame); else acceptSnapshot(frame);
             });
         },180);
@@ -497,9 +520,9 @@ public final class OverlayService extends Service {
         int lockedRotation=rotation();
         CaptureSession session=capture;
         busy=true;
-        if (petBubble!=null) petBubble.hide();
-        root.setVisibility(View.INVISIBLE);
-        // Let both overlay layers leave the compositor before attaching a fresh frame surface.
+        closeCurtain();
+        // Let every overlay window leave the compositor before attaching a fresh frame surface
+        // (the virtual display only delivers frames composed after the surface is attached, so no stale frame).
         ui.postDelayed(()->{
             if (destroying) return;
             Rect currentScreen=fullScreen();
@@ -510,7 +533,7 @@ public final class OverlayService extends Service {
             int frameRotation=rotation();
             session.capture(region,currentScreen,(crop,error)->{
                 if (destroying) {if (crop!=null) crop.recycle();return;}
-                root.setVisibility(View.VISIBLE);
+                openCurtain();
                 if (error!=null || crop==null) {captureFailed(error);return;}
                 if (frameRotation!=rotation() || !currentScreen.equals(fullScreen())) {
                     crop.recycle();
@@ -815,6 +838,7 @@ public final class OverlayService extends Service {
         try {
             root.setVisibility(View.INVISIBLE);
             manager.addView(viewer,fullscreenWindow("擷取畫面預覽"));
+            OverlayCurtain.added(viewer);
             preview=viewer;
             if (!captureActive()) viewer.hideShareControl();
         } catch (RuntimeException error) {
@@ -826,6 +850,7 @@ public final class OverlayService extends Service {
     private void hideSnapshot() {
         if (preview!=null) {
             if (preview.isAttachedToWindow()) manager.removeViewImmediate(preview);
+            OverlayCurtain.removed(preview);
             preview=null;
         }
         if (root!=null) root.setVisibility(View.VISIBLE);
@@ -880,6 +905,7 @@ public final class OverlayService extends Service {
         busy=false;
         stashNext=false;
         stashGridNext=false;
+        openCurtain();
         root.setVisibility(View.VISIBLE);
         reader.showCaptureStatus(reason==null?"Android 沒有回傳可用畫面。":reason);
         if (petShowing()) {
