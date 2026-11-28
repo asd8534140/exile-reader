@@ -2786,6 +2786,17 @@ final class ReaderView extends LinearLayout {
                 +(itemEntry.complete?"":"\n⚠ 文字可能不完整"),12,itemEntry.complete?MUTED:GOLD,false));
         }
         if (!appraisalStatus.isEmpty()) addRow(content,label(appraisalStatus,14,MUTED,false));
+        if (itemEntry!=null && itemEntry.origin.contains("稀有度待確認")) {
+            // the AI could not tell the rarity (未鑑定 uniques and rares both show only the base name): let the player switch
+            addRow(content,label("稀有度看不出來，先當稀有查；不對的話改一下：",13,GOLD,false));
+            LinearLayout pick=horizontal();
+            String[][] choices={{"傳奇","Unique"},{"稀有","Rare"},{"魔法","Magic"},{"普通","Normal"}};
+            for (String[] c:choices) pick.addView(action("當"+c[0]+"查",()->{
+                String text=itemEntry.text.replaceFirst("(?m)^稀有度\\s*[:：].*$","稀有度: "+c[0]).replaceFirst("(?m)^Rarity\\s*[:：].*$","Rarity: "+c[1]);
+                showItemText(new ItemText.Entry(text,itemEntry.origin.replace("稀有度待確認","稀有度已手動選「"+c[0]+"」"),itemEntry.complete));
+            }),new LayoutParams(0,dp(38),1));
+            addRow(content,pick);
+        }
         if (appraisal!=null) renderAppraisalBody();
         if (itemEntry!=null) {
             LinearLayout debug=new LinearLayout(getContext());

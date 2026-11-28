@@ -303,6 +303,13 @@ final class ItemEvidence {
         return out;
     }
 
+    /** True when this (Chinese or English) name is an equipment base (ring, boots, claw…), i.e. never currency. */
+    boolean isEquipmentBase(String name) {
+        String ref=enItemName(name);
+        if (ref==null) return false;
+        return hints!=null && hints.categories.containsKey(ref) || uniquesByBase.containsKey(ref);
+    }
+
     /** True when the text is (or is one typo from) exactly one known base type. */
     boolean knownBase(String base) {
         return base!=null && !base.isEmpty() && closeHeading(bases,base).size()==1;

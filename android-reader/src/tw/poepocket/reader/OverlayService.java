@@ -640,13 +640,14 @@ public final class OverlayService extends Service {
                 if (ItemText.looksLikeItem(result.text)) {
                     StringBuilder notes=new StringBuilder();
                     String corrected=ClaudeVision.correctGem(result.text,gemNames(),notes);
-                    String unified=ClaudeVision.unifyLanguage(corrected,catalog(),notes);   // English screen: the whole text in the core's English format
+                    String unified=ClaudeVision.unifyLanguage(corrected,catalog(),notes);
                     if (!unified.equals(corrected)) corrected=unified;
                     else {
                         corrected=ClaudeVision.correctEnglishName(corrected,catalog(),notes);   // Chinese text with an English name / blank rarity
                         corrected=ClaudeVision.correctRarity(corrected,catalog(),notes);   // a unique the AI called 通貨
                         corrected=ClaudeVision.correctHeadings(corrected,catalog(),notes);
                     }
+                    corrected=ClaudeVision.correctEquipmentCurrency(corrected,catalog(),notes);   // an equipment base is never 通貨
                     result=new ClaudeVision.Result(corrected,result.model,result.inputTokens,result.outputTokens,result.millis);
                     fixNotes=notes.toString().trim();
                 }

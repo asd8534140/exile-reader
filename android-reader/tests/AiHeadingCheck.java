@@ -67,6 +67,14 @@ public final class AiHeadingCheck {
         notes.setLength(0);
         String zhItem="物品種類: 頭盔\n稀有度: 傳奇\n吞噬之冠\n操靈者之冠\n--------\n+80 最大生命";
         expect(ClaudeVision.unifyLanguage(zhItem,db,notes).equals(zhItem),"Chinese item untouched by the English converter");
+        // 實機：英文客戶端未鑑定的亡命之戒被寫成「可堆疊通貨／通貨」→ 查到別的東西。裝備基底不是通貨，先當稀有並標「稀有度待確認」
+        notes.setLength(0);
+        String fugitive="物品種類: 可堆疊通貨\n稀有度: 通貨\n亡命之戒\n--------\n物品等級: 85";
+        String ringFixed=ClaudeVision.correctEquipmentCurrency(fugitive,db,notes);
+        expect(ringFixed.contains("稀有度: 稀有\n亡命之戒") && !ringFixed.contains("可堆疊通貨") && notes.toString().contains("稀有度待確認"),"equipment base called 通貨 → 稀有, flagged ("+notes+")");
+        notes.setLength(0);
+        String realCurrency="物品種類: 可堆疊通貨\n稀有度: 通貨\n崇高石\n--------\n堆疊數量: 1/20";
+        expect(ClaudeVision.correctEquipmentCurrency(realCurrency,db,notes).equals(realCurrency),"real currency untouched by the equipment check");
         expect(ClaudeVision.clean("```\n稀有度: 稀有\n```").equals("稀有度: 稀有"),"code fence stripped");
         java.util.Set<String> gems=new java.util.HashSet<>(java.util.List.of("貝達特誓約","戈沃誓約","火球","雷鳴湍流輔助"));
         notes.setLength(0);

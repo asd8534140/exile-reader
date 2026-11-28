@@ -282,6 +282,26 @@ final class ClaudeVision {
     }
 
     /**
+     * 裝備基底被標成「通貨」（實機：未鑑定的亡命之戒被寫成 可堆疊通貨／通貨，查到別的東西）：裝備絕不是通貨。
+     * 稀有度從文字看不出來（未鑑定時傳奇與稀有都只顯示基底名），先當稀有查，並在來源註記「稀有度待確認」，查價頁會給「改當傳奇／普通查」按鈕。
+     */
+    static String correctEquipmentCurrency(String text,ItemEvidence catalog,StringBuilder notes) {
+        String[] lines=text.split("\n",-1);
+        int rarity=-1;
+        for (int i=0;i<lines.length;i++) if (lines[i].matches("\\s*(稀有度|Rarity)\\s*[:：].*")) {rarity=i;break;}
+        if (rarity<0 || rarity+1>=lines.length) return text;
+        String kind=lines[rarity].replaceFirst("^.*?[:：]\\s*","").trim();
+        if (!kind.isEmpty() && !kind.equals("通貨") && !kind.equalsIgnoreCase("Currency")) return text;
+        String name=lines[rarity+1].trim();
+        if (!catalog.isEquipmentBase(name)) return text;
+        boolean english=lines[rarity].trim().startsWith("Rarity");
+        lines[rarity]=english?"Rarity: Rare":"稀有度: 稀有";
+        for (int i=0;i<lines.length;i++) if (lines[i].matches("\\s*(物品種類|Item Class)\\s*[:：].*(通貨|Currency).*")) lines[i]=english?"Item Class: Unknown":"物品種類: 裝備";
+        notes.append("稀有度待確認（").append(name).append(" 是裝備基底，不是通貨；先當稀有查） ");
+        return String.join("\n",lines);
+    }
+
+    /**
      * 英文畫面／缺稀有度的物品（幽魂屍體、通貨、碎片…）：核心只認官方繁中名。名稱在雙語清單裡剛好是一個非傳奇物品時，
      * 改成繁中名；稀有度行缺少或空白時補成核心認得的通貨格式，物品等級照圖（不猜）。不認得就原樣。
      */
