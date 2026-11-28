@@ -2961,6 +2961,8 @@ final class ReaderView extends LinearLayout {
         }
         if (info.has("linked")) identity+=" · "+info.optInt("linked")+" 連";
         addRow(content,label(identity,14,INK,false));
+        if (item.foulbornHeld>0) addRow(content,label("穢生：先只用「名稱＋基底＋只看穢生」查。下面 "+item.foulbornHeld
+            +" 條詞綴條件預設沒有套用（穢生詞綴在交易站的編號還沒核實，勾錯會查到 0 筆），要的話自己勾再重新查價。",13,GOLD,false));
 
 
         if (item.presetIds.size()>1) {

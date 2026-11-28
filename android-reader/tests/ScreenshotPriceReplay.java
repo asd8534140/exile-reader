@@ -83,6 +83,23 @@ public final class ScreenshotPriceReplay {
         if (!e[5].equals("-") && item.optBoolean("foulborn")!=Boolean.parseBoolean(e[5])) return "穢生應為 "+e[5];
         if (!row.has("request")) return "沒有交易 query（"+row.optString("searchError")+"）";
         if (!e[6].equals("-") && !e[6].equals(mutated(row))) return "穢生篩選 mutated 應為 "+e[6];
+        if (item.optBoolean("foulborn") && "Unique".equals(item.optString("rarity"))) {
+            // 穢生：App 預設不送任何詞綴條件（GPT #7246914655 Q2），只用名稱＋基底＋mutated
+            try {
+                Appraisal app=new Appraisal(row.getJSONObject("raw"),null);
+                if (app.foulbornHeld==0) return "穢生傳奇應該有預設不套用的詞綴條件";
+                for (Appraisal.Row r:app.rows) if (r.enabled) return "穢生傳奇的詞綴「"+r.text+"」不該預設勾選";
+            } catch (org.json.JSONException bad) {return "Appraisal 解析失敗："+bad.getMessage();}
+            JSONObject held=row.optJSONObject("requestHeld");
+            if (held==null) return "沒有穢生預設 query";
+            org.json.JSONArray groups=held.getJSONObject("query").optJSONArray("stats");
+            if (groups!=null) for (int g=0;g<groups.length();g++) {
+                org.json.JSONArray fs=groups.getJSONObject(g).optJSONArray("filters");
+                if (fs!=null) for (int f=0;f<fs.length();f++) if (!fs.getJSONObject(f).optBoolean("disabled",false)) return "穢生預設 query 還帶著詞綴 "+fs.getJSONObject(f).optString("id");
+            }
+            JSONObject sentHeld=new JSONObject(TradeStatus.rewrite(held.toString(),true)).getJSONObject("query");
+            if (!sentHeld.has("name") || !sentHeld.has("type")) return "穢生預設 query 要有名稱與基底";
+        }
         return null;
     }
 

@@ -40,9 +40,21 @@ core.configure(source, async () => { throw new Error('offline replay: no network
         if (!r.ok) row.error = r.error
         else {
           row.item = r.item
+          row.raw = r
           const s = await core.search(r.active, [], {}, false)
           if (s.ok && s.request) row.request = s.request
           else row.searchError = s.error || 'no request (' + (s.api || '?') + ')'
+          if (r.item.foulborn) {
+            // what the app sends for a Foulborn unique (Appraisal.holdFoulbornStats): every modifier condition unticked
+            const preset = r.presets.find(p => p.id === r.active) || r.presets[0]
+            const edits = []
+            preset.stats.forEach((st, i) => {
+              if (st.children) st.children.forEach((_, c) => edits.push({ index: i, child: c, disabled: true }))
+              else edits.push({ index: i, disabled: true })
+            })
+            const held = await core.search(r.active, edits, {}, false)
+            if (held.ok && held.request) row.requestHeld = held.request
+          }
         }
       } catch (e) { row.ok = false; row.error = String((e && e.message) || e) }
       out.push(JSON.stringify(row))

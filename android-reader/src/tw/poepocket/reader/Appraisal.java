@@ -81,6 +81,8 @@ final class Appraisal {
     String presetId;
     JSONObject filters;
     boolean itemLevelEnabled, gemLevelEnabled, qualityEnabled, linksEnabled, onlineOnly=true;
+    /** 穢生傳奇：核心原本會勾選、但這裡預設不送的詞綴條件數（交易站穢生詞綴的 stat id 尚未核實）。 */
+    int foulbornHeld;
 
     private final UniqueRanges uniques;
 
@@ -127,6 +129,21 @@ final class Appraisal {
             if (!rarity.equals("Unique")) row.fixed=false;
             applyRareRule(row,ladders);
             checkRange(row,ladders);
+        }
+        holdFoulbornStats();
+    }
+
+    /**
+     * 穢生（Foulborn）傳奇：核心會把它的詞綴全勾上送出，但穢生換上的詞綴在交易站的 stat id 還沒核實（GPT #7246914655 Q2），
+     * 勾錯一條就可能 0 筆。預設只用名稱＋基底＋穢生篩選（mutated）查，詞綴條件全部列出但不勾，玩家要再自己勾。
+     */
+    private void holdFoulbornStats() {
+        foulbornHeld=0;
+        if (!rarity.equals("Unique") || !item.optBoolean("foulborn")) return;
+        for (Row row:rows) if (row.enabled) {
+            row.enabled=false;
+            row.note="穢生：預設未套用，要的話自己勾";
+            foulbornHeld++;
         }
     }
 
