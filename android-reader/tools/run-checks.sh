@@ -78,6 +78,8 @@ run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.Kn
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.KnowledgeEval android-reader/assets/appraiser/data/poe1/cmn-Hant/items.ndjson android-reader/assets/itemdb/aliases.tsv android-reader/assets/itemdb/search-knowledge.tsv.gz android-reader/tools/train/data/accepted-cases.jsonl 45
 echo "-- exam bot gatekeeping (offline)"
 run python3 android-reader/exam/auto/test_exam_bot.py
+echo "-- teach-room (mock, zero cost: pipeline, budget caps, auth/replay, rule pack)"
+TOOLS="$TOOLS" run python3 android-reader/teach-room/test_room.py
 echo "-- BrainIsolationCheck (official-only lexicon, exact item names first, same result in every brain)"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.BrainIsolationCheck android-reader/assets/itemdb android-reader/assets/appraiser/data/poe1/cmn-Hant/items.ndjson android-reader/assets/itemdb/aliases.tsv android-reader/assets/knowledge/gpt-brain.zip
 echo "-- ExamRegressionCheck (exam wrong answers, permanent)"

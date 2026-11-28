@@ -26,6 +26,8 @@ public final class ExamRegressionCheck {
         SearchKnowledge.install(new java.io.FileInputStream(a[2]));
         SearchKnowledge.installCatalog(new java.io.FileInputStream(new java.io.File(new java.io.File(a[2]).getParentFile(), "stat-catalog.tsv.gz")));
         BuildShopping shop = BuildShopping.load(new java.io.FileInputStream(a[3]));
+        String pack = System.getenv("LEARNED_PACK");   // optional: a candidate rule pack to test against every regression case
+        if (pack != null && !pack.isEmpty()) LearnedTerms.install(LearnedTerms.parse(new String(Files.readAllBytes(java.nio.file.Paths.get(pack)), StandardCharsets.UTF_8)));
         java.io.File[] files = new java.io.File(a[4]).listFiles((d, n) -> n.endsWith(".jsonl"));
         if (files == null) {System.out.println("no regression files"); return;}
         java.util.Arrays.sort(files);

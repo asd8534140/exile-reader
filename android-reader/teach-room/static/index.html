@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>教學聊天室</title>
+<style>
+:root{--bg:#fff;--fg:#1d1b17;--card:#f4efe8;--me:#d9732b;--line:#d9d0c4}
+@media (prefers-color-scheme:dark){:root{--bg:#161412;--fg:#f1ebe3;--card:#24201c;--line:#3a342d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh}
+header{padding:10px 16px;border-bottom:1px solid var(--line);font-size:14px;display:flex;justify-content:space-between;gap:8px}
+#log{flex:1;overflow:auto;padding:12px 16px}
+.m{margin:8px 0;padding:8px 12px;border-radius:12px;background:var(--card);max-width:92%;white-space:pre-wrap;word-break:break-word}
+.m.user{background:var(--me);color:#fff;margin-left:auto}.m small{opacity:.6;display:block;font-size:12px}
+.row{display:flex;gap:8px;padding:8px 16px;border-top:1px solid var(--line)}
+input{flex:1;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);min-width:0}
+button{font:inherit;padding:10px 14px;border-radius:10px;border:0;background:var(--me);color:#fff}button.alt{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+</style></head><body>
+<header><b>教學聊天室</b><span id="bud"></span></header>
+<div id="log"></div>
+<div class="row" id="act" hidden><button id="yes">對</button><input id="intent" placeholder="不是的話，說你想搜什麼"><button class="alt" id="no">更正</button></div>
+<div class="row"><input id="q" placeholder="打一句查詢，例如：戒指 爆傷40以上"><button id="send">送出</button></div>
+<script>
+let token=localStorage.getItem('room_token')||prompt('請輸入聊天室密碼');if(token)localStorage.setItem('room_token',token);
+let curCase=null;
+async function api(path,body){
+  const h={'Authorization':'Bearer '+token,'X-Nonce':crypto.randomUUID(),'X-Time':String(Date.now()/1000)};
+  if(body){h['Content-Type']='application/json'}
+  const r=await fetch(path,{method:body?'POST':'GET',headers:h,body:body?JSON.stringify(body):undefined});
+  const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j;
+}
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function refresh(){
+  try{const d=await api('/api/messages');
+    document.getElementById('log').innerHTML=d.messages.map(m=>`<div class="m ${m.role}"><small>${m.role}</small>${esc(m.content)}</div>`).join('');
+    document.getElementById('bud').textContent=(d.real_api?'真實API ':'Mock ')+'已用 US$'+d.budget.spent.toFixed(3)+' / '+d.budget.total_cap;
+    const l=document.getElementById('log');l.scrollTop=l.scrollHeight;
+  }catch(e){document.getElementById('log').textContent='錯誤：'+e.message}
+}
+document.getElementById('send').onclick=async()=>{
+  const el=document.getElementById('q'),s=el.value.trim();if(!s)return;el.value='';
+  try{const r=await api('/api/ask',{sentence:s});curCase=r.case?r.case.id:null;document.getElementById('act').hidden=!curCase}catch(e){alert(e.message)}
+  refresh()};
+document.getElementById('yes').onclick=async()=>{try{await api('/api/confirm',{case:curCase,yes:true});}catch(e){alert(e.message)}document.getElementById('act').hidden=true;refresh()};
+document.getElementById('no').onclick=async()=>{const t=document.getElementById('intent').value.trim();if(!t)return alert('請說你想搜什麼');
+  try{await api('/api/confirm',{case:curCase,yes:false,intent:t});document.getElementById('intent').value=''}catch(e){alert(e.message)}refresh()};
+refresh();
+</script></body></html>

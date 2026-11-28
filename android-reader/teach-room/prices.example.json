@@ -1,0 +1,5 @@
+{
+  "_說明": "複製成 prices.json。每個模型必須填『官方當前價格』（美元／百萬 token）、核實日期與官方網址；缺任何一項，程式一律拒絕呼叫。下面是格式範例，數字不是實際價格，不可直接使用。",
+  "openai/<模型ID>": {"in_per_mtok": 0.0, "out_per_mtok": 0.0, "verified_on": "YYYY-MM-DD", "source": "https://官方定價頁"},
+  "anthropic/<模型ID>": {"in_per_mtok": 0.0, "out_per_mtok": 0.0, "verified_on": "YYYY-MM-DD", "source": "https://官方定價頁"}
+}

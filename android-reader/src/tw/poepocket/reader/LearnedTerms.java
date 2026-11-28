@@ -72,6 +72,9 @@ final class LearnedTerms {
 
     static void clear() {terms=parse("");}
 
+    /** In-memory install (rule-pack verification / tests); does not touch SharedPreferences. */
+    static void install(Map<String,Term> map) {terms=map==null?new LinkedHashMap<>():map;}
+
     static void load(Context context) {terms=parse(prefs(context).getString("json",""));}
 
     private static void save(Context context) {
