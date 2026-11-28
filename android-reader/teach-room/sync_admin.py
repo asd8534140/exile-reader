@@ -9,7 +9,11 @@ import room as R
 
 
 def api(base, token, path, body=None):
-    h = {"Authorization": "Bearer " + token, "X-Nonce": uuid.uuid4().hex, "X-Time": str(time.time())}
+    # Cloudflare 會擋 Python 預設的 User-Agent（error 1010），所以帶一個明確的用戶端名稱。
+    # token 為空字串時不送 Authorization：由網路代理注入已存的 ADMIN_TOKEN（我不經手金鑰）。
+    h = {"X-Nonce": uuid.uuid4().hex, "X-Time": str(time.time()), "User-Agent": "teach-room-sync/1.0"}
+    if token:
+        h["Authorization"] = "Bearer " + token
     data = None
     if body is not None:
         data = json.dumps(body, ensure_ascii=False).encode()
@@ -66,7 +70,7 @@ def run(base, token, tools, once=True):
 
 if __name__ == "__main__":
     base = os.environ.get("ROOM_URL") or sys.exit("需要 ROOM_URL")
-    token = os.environ.get("ADMIN_TOKEN") or sys.exit("需要 ADMIN_TOKEN")
+    token = os.environ.get("ADMIN_TOKEN", "")   # 可留空：由代理注入
     tools = os.environ.get("TOOLS") or sys.exit("需要 TOOLS")
     for cid, what, (code, out) in run(base, token, tools):
         print(f"case {cid} {what}: {code} {json.dumps(out, ensure_ascii=False)[:200]}")
