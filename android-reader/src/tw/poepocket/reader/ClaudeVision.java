@@ -30,7 +30,9 @@ final class ClaudeVision {
         +"之後每個區塊照說明框由上而下的順序，區塊之間用一行 -------- 分隔：屬性（如 格擋率、護甲、等級、品質）、"
         +"物品等級（有顯示才寫）、固定詞綴（說明框裡第一條分隔線後的隱性詞綴）、詞綴、腐化等。\n"
         +"為了速度，不要寫需求、插槽、斜體故事文字、使用說明，只寫查價需要的內容。\n"
-        +"名稱與基底請照遊戲官方繁體中文名稱逐字抄寫，字形相近的字（例如 獸/獄）要特別小心。\n"
+        +"名稱與基底：畫面是繁體中文就照繁中逐字抄寫；畫面是英文就照英文原字逐字抄寫，不要自己翻譯、不要自己改名；字形相近的字（例如 獸/獄）要特別小心。\n"
+        +"稀有度看不出來（標題被遮住、顏色不明）就把稀有度那一行留空白，不要猜；說明框有「未鑑定／Unidentified」就在詞綴區塊最後加一行 未鑑定；"
+        +"不是裝備的特殊物品（例如屍體）照圖上的類型與等級抄，不要改寫成別的種類。\n"
         +"規則：數字、正負號、百分比、小數點完全照圖上；看不到的值不要寫、不要猜（例如沒顯示物品等級就不寫）；"
         +"詞綴每條一行。如果說明框有顯示詳細詞綴（像 { 前綴 \"…\"（階級：1）— 生命 } 這種標題行，或數值後面有 (10-20) 這種範圍），"
         +"要逐字保留這些標題行與範圍；全形（）括號內的提示說明和斜體故事文字可省略。\n"
@@ -164,6 +166,52 @@ final class ClaudeVision {
         notes.append("稀有度校正 通貨→傳奇 ");
         lines[rarity]="稀有度: 傳奇";
         return String.join("\n",lines);
+    }
+
+    /**
+     * 英文畫面／缺稀有度的物品（幽魂屍體、通貨、碎片…）：核心只認官方繁中名。名稱在雙語清單裡剛好是一個非傳奇物品時，
+     * 改成繁中名；稀有度行缺少或空白時補成核心認得的通貨格式，物品等級照圖（不猜）。不認得就原樣。
+     */
+    static String correctEnglishName(String text,ItemEvidence catalog,StringBuilder notes) {
+        String[] lines=text.split("\n",-1);
+        int rarity=-1;
+        for (int i=0;i<lines.length;i++) if (lines[i].matches("\\s*(稀有度|Rarity)\\s*[:：].*")) {rarity=i;break;}
+        boolean hasRarity=rarity>=0 && !lines[rarity].replaceFirst("^.*?[:：]\\s*","").trim().isEmpty();
+        if (hasRarity) {
+            if (rarity+1>=lines.length) return text;
+            String kind=lines[rarity].replaceFirst("^.*?[:：]\\s*","").trim();
+            if (kind.equals("寶石")) return text;
+            boolean unique=kind.equals("傳奇")||kind.equalsIgnoreCase("Unique");
+            boolean named=unique || kind.equals("稀有")||kind.equalsIgnoreCase("Rare")||kind.equals("魔法")||kind.equalsIgnoreCase("Magic");
+            if (named) {   // English screenshot: unique name and base → official Chinese; rare/magic: only the base line
+                if (unique) {
+                    String zhName=catalog.zhUniqueName(lines[rarity+1].trim());
+                    if (zhName!=null && !zhName.equals(lines[rarity+1].trim())) {notes.append("名稱改繁中 ").append(lines[rarity+1].trim()).append("→").append(zhName).append(" ");lines[rarity+1]=zhName;}
+                }
+                int baseAt=rarity+2;
+                if (baseAt<lines.length && !lines[baseAt].trim().startsWith("--")) {
+                    String zhBase=catalog.zhItemName(lines[baseAt].trim());
+                    if (zhBase!=null && !zhBase.equals(lines[baseAt].trim())) {notes.append("基底改繁中 ").append(lines[baseAt].trim()).append("→").append(zhBase).append(" ");lines[baseAt]=zhBase;}
+                }
+                return String.join("\n",lines);
+            }
+            String zh=catalog.zhItemName(lines[rarity+1].trim());
+            if (zh!=null && !zh.equals(lines[rarity+1].trim())) {notes.append("名稱改繁中 ").append(lines[rarity+1].trim()).append("→").append(zh).append(" ");lines[rarity+1]=zh;}
+            return String.join("\n",lines);
+        }
+        // no usable 稀有度 line: the item name is the first line the catalog knows
+        for (int i=0;i<lines.length && i<6;i++) {
+            String line=lines[i].trim();
+            if (line.isEmpty() || line.startsWith("--") || line.matches("\\s*(物品種類|Item Class|稀有度|Rarity)\\s*[:：].*")) continue;
+            String zh=catalog.zhItemName(line);
+            if (zh==null) return text;
+            String level="";
+            java.util.regex.Matcher m=java.util.regex.Pattern.compile("(?:物品等級|Item Level)\\s*[:：]\\s*(\\d+)").matcher(text);
+            if (m.find()) level="\n--------\n物品等級: "+m.group(1);
+            notes.append("缺稀有度，補成通貨格式：").append(line).append("→").append(zh).append(" ");
+            return "物品種類: 可堆疊通貨\n稀有度: 通貨\n"+zh+level;
+        }
+        return text;
     }
 
     static String correctHeadings(String text,ItemEvidence catalog,StringBuilder notes) {

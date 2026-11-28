@@ -38,6 +38,20 @@ public final class AiHeadingCheck {
         notes.setLength(0);
         String realUnique="物品種類: 爪\n稀有度: 傳奇\n思動之手\n帝國戰爪\n--------\nx";
         expect(ClaudeVision.correctHeadings(realUnique,db,notes).equals(realUnique),"a real unique stays unique");
+        // 實機回報：英文畫面的幽魂屍體（稀有度空白、名稱英文）→ 核心 item.parse_error／unknown；改成繁中名＋核心認得的格式，物等照圖
+        notes.setLength(0);
+        String corpse="物品種類: \n稀有度: \nPerfect Conjuror of Rot\n--------\nItem Level: 83\nCreates Blood Pustules";
+        String corpseFixed=ClaudeVision.correctEnglishName(corpse,db,notes);
+        expect(corpseFixed.equals("物品種類: 可堆疊通貨\n稀有度: 通貨\n完美腐化魔者\n--------\n物品等級: 83"),"corpse: English name, blank rarity → zh name, 通貨 format ("+corpseFixed.replace("\n","|")+")");
+        notes.setLength(0);
+        String enScarab="物品種類: 可堆疊通貨\n稀有度: 通貨\nAbyss Scarab\n--------\n堆疊數量: 1/1";
+        expect(ClaudeVision.correctEnglishName(enScarab,db,notes).contains("\n聖甲蟲：深淵\n"),"English currency name → zh");
+        notes.setLength(0);
+        String keep="物品種類: 戒指\n稀有度: 稀有\nDread Loop\nAmethyst Ring\n--------\nx";
+        expect(ClaudeVision.correctEnglishName(keep,db,notes).equals("物品種類: 戒指\n稀有度: 稀有\nDread Loop\n紫晶戒指\n--------\nx"),"rare: random name kept, English base → 繁中");
+        notes.setLength(0);
+        String enUnique="物品種類: 爪\n稀有度: Unique\nHand of Thought and Motion\nImperial Claw\n--------\nx";
+        expect(ClaudeVision.correctEnglishName(enUnique,db,notes).contains("\n思動之手\n帝國戰爪\n"),"English unique name and base → 繁中 ("+notes+")");
         expect(ClaudeVision.clean("```\n稀有度: 稀有\n```").equals("稀有度: 稀有"),"code fence stripped");
         java.util.Set<String> gems=new java.util.HashSet<>(java.util.List.of("貝達特誓約","戈沃誓約","火球","雷鳴湍流輔助"));
         notes.setLength(0);

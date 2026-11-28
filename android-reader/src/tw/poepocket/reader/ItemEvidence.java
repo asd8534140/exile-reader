@@ -252,6 +252,25 @@ final class ItemEvidence {
         return names;
     }
 
+    /** The Chinese official name when this (Chinese or English) text is exactly one known non-unique item (currency, corpse, fragment…), else null. */
+    String zhItemName(String name) {
+        if (name==null || name.isEmpty()) return null;
+        Set<String> refs=bases.get(key(name).replaceAll("^[^\\p{L}]+|[^\\p{L}]+$",""));
+        if (refs==null || refs.size()!=1) return null;
+        String ref=refs.iterator().next();
+        return chinese.getOrDefault(ref,null);
+    }
+
+    /** The Chinese official name of a unique given its Chinese or English name (exact), else null. */
+    String zhUniqueName(String name) {
+        if (name==null || name.isEmpty()) return null;
+        Set<String> found=unique.get(key(name).replaceAll("^[^\\p{L}]+|[^\\p{L}]+$",""));
+        if (found==null) return null;
+        Set<String> ids=new LinkedHashSet<>();
+        for (String entry:found) ids.add(entry.split("\t",2)[0]);
+        return ids.size()==1?chinese.get(ids.iterator().next()):null;
+    }
+
     /** True when the text is (or is one typo from) exactly one known base type. */
     boolean knownBase(String base) {
         return base!=null && !base.isEmpty() && closeHeading(bases,base).size()==1;

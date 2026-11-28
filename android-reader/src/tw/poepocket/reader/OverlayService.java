@@ -641,6 +641,7 @@ public final class OverlayService extends Service {
                 if (ItemText.looksLikeItem(result.text)) {
                     StringBuilder notes=new StringBuilder();
                     String corrected=ClaudeVision.correctGem(result.text,gemNames(),notes);
+                    corrected=ClaudeVision.correctEnglishName(corrected,catalog(),notes);   // English screenshot / blank rarity (corpses, currency)
                     corrected=ClaudeVision.correctRarity(corrected,catalog(),notes);   // a unique the AI called 通貨
                     corrected=ClaudeVision.correctHeadings(corrected,catalog(),notes);
                     result=new ClaudeVision.Result(corrected,result.model,result.inputTokens,result.outputTokens,result.millis);
