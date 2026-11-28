@@ -120,17 +120,32 @@ class BudgetTests(unittest.TestCase):
 
 
 class ProviderGateTests(unittest.TestCase):
-    def test_real_api_needs_everything_else_is_mock(self):
-        for env in ({}, {"ROOM_REAL_API": "1"}, {"ROOM_REAL_API": "1", "OPENAI_API_KEY": "k"}):
-            old = {k: os.environ.pop(k, None) for k in ("ROOM_REAL_API", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_MODEL", "ANTHROPIC_MODEL")}
-            os.environ.update(env)
-            try:
-                p, r = providers.build()
-                self.assertFalse(p.real or r.real)
-            finally:
-                for k in env: os.environ.pop(k, None)
-                for k, v in old.items():
-                    if v is not None: os.environ[k] = v
+    KEYS = ("ROOM_REAL_API", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_MODEL", "ANTHROPIC_MODEL")
+
+    def with_env(self, env, fn):
+        old = {k: os.environ.pop(k, None) for k in self.KEYS}
+        os.environ.update(env)
+        try:
+            return fn()
+        finally:
+            for k in self.KEYS: os.environ.pop(k, None)
+            for k, v in old.items():
+                if v is not None: os.environ[k] = v
+
+    def test_default_is_mock(self):
+        p, r = self.with_env({}, providers.build)
+        self.assertFalse(p.real or r.real)
+
+    def test_real_mode_with_missing_config_is_an_explicit_error_not_a_silent_mock(self):
+        for env in ({"ROOM_REAL_API": "1"}, {"ROOM_REAL_API": "1", "OPENAI_API_KEY": "k"},
+                    {"ROOM_REAL_API": "1", "OPENAI_API_KEY": "k", "OPENAI_MODEL": "m", "ANTHROPIC_API_KEY": "k"}):
+            with self.assertRaises(providers.ConfigError) as cm:
+                self.with_env(env, providers.build)
+            self.assertIn("缺少設定", str(cm.exception))
+
+    def test_real_mode_complete_config_builds_real_providers(self):
+        p, r = self.with_env({"ROOM_REAL_API": "1", "OPENAI_API_KEY": "k", "OPENAI_MODEL": "a", "ANTHROPIC_API_KEY": "k", "ANTHROPIC_MODEL": "b"}, providers.build)
+        self.assertTrue(p.real and r.real)
 
     def test_real_call_without_price_is_refused_before_network(self):
         room = make()

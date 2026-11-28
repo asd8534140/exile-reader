@@ -1,5 +1,5 @@
-"""模型提供者。預設全是 Mock（零費用）。真實 API 只有在：ROOM_REAL_API=1、對應金鑰環境變數、模型 ID 都設定，
-且 prices.json 有該模型的官方價格時才會啟用；否則回到 Mock。金鑰只讀環境變數，不寫入 repo／APK／聊天。"""
+"""模型提供者。預設全是 Mock（零費用）。真實 API 只有在 ROOM_REAL_API=1 且金鑰、模型 ID 都設定、prices.json 有官方價格時才啟用；
+要求真實模式但缺設定會明確報錯（ConfigError），不會靜默退回 Mock。金鑰只讀環境變數，不寫入 repo／APK／聊天。"""
 import json, os, urllib.request, urllib.error
 
 
@@ -79,11 +79,17 @@ class AnthropicProvider(Provider):
         return text, u.get("input_tokens", 0), u.get("output_tokens", 0)
 
 
+class ConfigError(Exception):
+    pass
+
+
 def build(mock_knowledge=None):
-    """回傳 (proposer, reviewer)。真實模式需要明確開啟＋金鑰＋模型 ID；缺任何一項就用 Mock，絕不靜默花錢。"""
+    """回傳 (proposer, reviewer)。沒有開 ROOM_REAL_API 才是 Mock；要求真實模式但設定缺任何一項 → 明確報錯，絕不靜默假裝真實回答。"""
     if os.environ.get("ROOM_REAL_API") == "1":
-        ok, ak = os.environ.get("OPENAI_API_KEY"), os.environ.get("ANTHROPIC_API_KEY")
-        om, am = os.environ.get("OPENAI_MODEL"), os.environ.get("ANTHROPIC_MODEL")
-        if ok and om and ak and am:
-            return OpenAIProvider(om, ok), AnthropicProvider(am, ak)
+        need = ["OPENAI_API_KEY", "OPENAI_MODEL", "ANTHROPIC_API_KEY", "ANTHROPIC_MODEL"]
+        missing = [k for k in need if not os.environ.get(k)]
+        if missing:
+            raise ConfigError("已要求真實 API 模式，但缺少設定：" + ", ".join(missing) + "（不會退回 Mock，請補齊或關閉 ROOM_REAL_API）")
+        return (OpenAIProvider(os.environ["OPENAI_MODEL"], os.environ["OPENAI_API_KEY"]),
+                AnthropicProvider(os.environ["ANTHROPIC_MODEL"], os.environ["ANTHROPIC_API_KEY"]))
     return MockProvider("proposer", mock_knowledge), MockProvider("reviewer", mock_knowledge)
