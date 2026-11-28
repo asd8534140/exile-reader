@@ -55,7 +55,7 @@ public final class PetSettingsActivity extends Activity {
         setContentView(BackBar.wrap(this,scroll));
 
         form.addView(label("桌寵設定",23,ReaderView.GOLD));
-        form.addView(label("點一下桌寵，會先播放互動動作再打開頭頂選單。長按可開進階選單，拖曳放手後會貼到左右邊。",14,ReaderView.INK));
+        form.addView(label("點一下桌寵，會先播放互動動作再打開頭頂選單。長按可開進階選單。",14,ReaderView.INK));
 
         form.addView(label("角色",16,ReaderView.GOLD));
         character=new Spinner(this);
@@ -163,8 +163,6 @@ public final class PetSettingsActivity extends Activity {
         });
         form.addView(alpha);
 
-        CheckBox toolbar=check("顯示下方小工具列（✎ 打字、語音、︿ 選單）",settings.toolbar());
-        form.addView(toolbar);
         CheckBox bubble=check("顯示對話泡泡（狀態、AI 讀圖中…）",settings.bubble());
         form.addView(bubble);
         CheckBox maid=check("女僕頭飾與圍裙",settings.maid());
@@ -204,8 +202,6 @@ public final class PetSettingsActivity extends Activity {
         form.addView(label("桌寵陪伴",16,ReaderView.GOLD));
         CheckBox chat=check("偶爾閒聊（只在你沒在操作時）",settings.chat());
         form.addView(chat);
-        CheckBox lootBubble=check("記入收益時顯示泡泡",settings.lootBubble());
-        form.addView(lootBubble);
         CheckBox reminderBubble=check("顯示提醒泡泡（休息、喝水等）",settings.reminderBubble());
         form.addView(reminderBubble);
         Button reminders=new Button(this);
@@ -231,11 +227,11 @@ public final class PetSettingsActivity extends Activity {
             }
             int size=0;
             for (int i=0;i<3;i++) if (sizes.getCheckedRadioButtonId()==sizeButtons[i].getId()) size=i;
-            settings.save(enabled.isChecked(),size,alpha.getProgress()+40,toolbar.isChecked(),bubble.isChecked(),
+            settings.save(enabled.isChecked(),size,alpha.getProgress()+40,settings.toolbar(),bubble.isChecked(),
                 maid.isChecked(),usePicture.isChecked() && settings.customFile().isFile());
             settings.saveCharacter(selectedClaude(),sound.isChecked());
             settings.saveMotion(autoMotion.isChecked(),motionSeconds.getProgress()+PetMotion.MIN_SECONDS);
-            settings.saveCompanion(chat.isChecked(),lootBubble.isChecked(),reminderBubble.isChecked(),bubbleSec.getProgress()+2,chatMin.getProgress()+1);
+            settings.saveCompanion(chat.isChecked(),settings.lootBubble(),reminderBubble.isChecked(),bubbleSec.getProgress()+2,chatMin.getProgress()+1);
             if (OverlayService.running()) {
                 startService(new Intent(this,OverlayService.class).setAction(PetSettings.RELOAD));
                 feedback.setText("已套用到浮窗。");
