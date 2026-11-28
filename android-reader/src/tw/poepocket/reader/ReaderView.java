@@ -1691,13 +1691,22 @@ final class ReaderView extends LinearLayout {
                 TextView gemDetail=label(gemCardText(gem,facts,name),12,MUTED,false);
                 gemDetail.setVisibility(GONE);
                 gemDetail.setPadding(dp(44),0,0,dp(6));
-                gemRow.setOnClickListener(view->gemDetail.setVisibility(gemDetail.getVisibility()==GONE?VISIBLE:GONE));
+                // a real touch target with a visible ▸／▾, so it is clear the row opens (實機：技能點不開)
+                gemRow.setClickable(true);
+                gemRow.setMinimumHeight(dp(44));
+                TextView arrow=label("▸",14,MUTED,false);
+                gemRow.setOnClickListener(view->{
+                    boolean open=gemDetail.getVisibility()==GONE;
+                    gemDetail.setVisibility(open?VISIBLE:GONE);
+                    arrow.setText(open?"▾":"▸");
+                });
                 android.widget.ImageView gemIcon=iconView(iconUrl(v.names,gem.name),32);
                 int size=first?36:28;
                 LayoutParams iconParams=new LayoutParams(dp(size),dp(size));
                 iconParams.setMarginEnd(dp(8));
                 gemRow.addView(gemIcon,iconParams);
                 gemRow.addView(t,new LayoutParams(0,-2,1));
+                gemRow.addView(arrow,new LayoutParams(dp(24),-2));
                 card.addView(gemRow);
                 card.addView(gemDetail);
             }
@@ -1722,6 +1731,14 @@ final class ReaderView extends LinearLayout {
     }
 
     private boolean pobZh() {return preferences.getBoolean("pob_zh",true);}
+
+    /** Picture for a PoB item: the unique's own, else the base's (found inside a magic / normal item's name). */
+    private static String itemIcon(StashAppraiser.Index names,PobCode.Item item,boolean unique) {
+        String picture=iconUrl(names,unique?item.name:item.base);
+        if (picture==null) picture=iconUrl(names,item.base);
+        if (picture==null && names!=null) picture=iconUrl(names,names.baseInName(item.base));
+        return picture;
+    }
 
     /** The game's own picture for an item / gem name (the item data carries the image address), or null. */
     private static String iconUrl(StashAppraiser.Index names,String english) {
@@ -1755,10 +1772,22 @@ final class ReaderView extends LinearLayout {
             case "Ring 2": return "戒指（右）";
             case "Ring 3": return "戒指（三）";
             case "Belt": return "腰帶";
+            // other spellings seen in exported builds (實機：Head／Body／Arm 是英文)
+            case "Head": case "Helm": return "頭盔";
+            case "Body": case "Chest": return "胸甲";
+            case "Arm": case "Arms": case "Hand": case "Hands": return "手套";
+            case "Feet": case "Foot": return "鞋子";
+            case "Neck": return "項鍊";
+            case "Waist": return "腰帶";
+            case "Weapon": case "Main Hand": return "武器";
+            case "Offhand": case "Off Hand": case "Off-hand": case "Shield": return "副手";
+            case "Quiver": return "箭袋";
             default:
                 if (s.startsWith("Flask")) return "藥劑"+s.substring(5);
                 if (s.startsWith("Jewel")) return "珠寶"+s.substring(5);
-                return s;
+                if (s.startsWith("Abyssal Socket")) return "深淵插槽"+s.substring(14);
+                if (s.startsWith("Ring")) return "戒指"+s.substring(4);
+                return s.isEmpty()?"":"欄位 "+s;
         }
     }
 
@@ -1857,8 +1886,7 @@ final class ReaderView extends LinearLayout {
             row.setBackground(shape(PANEL,LINE,9));
             row.setPadding(dp(10),dp(6),dp(10),dp(8));
             TradeFinder.Item unique=item.rarity.equalsIgnoreCase("UNIQUE")?v.uniques.byRef.get(TradeFinder.norm(item.name.replaceFirst("^(?i)Foulborn\\s+",""))):null;
-            String picture=iconUrl(v.names,unique!=null?item.name:item.base);
-            if (picture==null) picture=iconUrl(v.names,item.base);
+            String picture=itemIcon(v.names,item,unique!=null);
             int rarityColor=item.rarity.equalsIgnoreCase("UNIQUE")?0xFFE8A04C:item.rarity.equalsIgnoreCase("RARE")?0xFFF2DC6B:item.rarity.equalsIgnoreCase("MAGIC")?0xFF9BA8FF:INK;
             LinearLayout header=horizontal();
             LinearLayout headText=new LinearLayout(getContext());

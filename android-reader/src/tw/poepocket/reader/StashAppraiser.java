@@ -37,6 +37,21 @@ final class StashAppraiser {
     /** Names → namespace + English name, from the price core's items.ndjson (台服 and English names). */
     static final class Index {
         final Map<String,String[]> byEn=new HashMap<>(), byZh=new HashMap<>();
+
+        /**
+         * PoB 的魔法／普通裝備只有一行名稱（「Experimenter's Divine Life Flask of the Ample」），沒有獨立的基底列，用整個名稱
+         * 查不到圖片（實機：藥劑 1／2／3 一直是空白）。回傳名稱裡最長、且是已知物品基底的連續字詞（英文 refName），找不到 null。
+         */
+        String baseInName(String name) {
+            if (name==null || name.isEmpty()) return null;
+            String[] words=name.trim().split("\\s+");
+            for (int len=words.length;len>=1;len--) for (int from=0;from+len<=words.length;from++) {
+                String span=String.join(" ",java.util.Arrays.copyOfRange(words,from,from+len));
+                String[] hit=byEn.get(key(span));
+                if (hit!=null && "ITEM".equals(hit[0])) return hit[1];
+            }
+            return null;
+        }
         static Index load(java.io.InputStream ndjson) throws java.io.IOException {
             Index out=new Index();
             try (java.io.BufferedReader in=new java.io.BufferedReader(new java.io.InputStreamReader(ndjson,java.nio.charset.StandardCharsets.UTF_8))) {

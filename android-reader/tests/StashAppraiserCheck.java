@@ -30,6 +30,13 @@ final class StashAppraiserCheck {
         expect(sum.line().equals("這頁 ≈ 3.7 D / 1,374 C"), sum.line());
         expect(StashAppraiser.parse("沒有").isEmpty() && StashAppraiser.parse("{\"items\":[]}").isEmpty(), "empty replies");
         System.out.println("  ok  " + sum.line() + "；不確定 2 格不算、查不到 1 種；最值錢：神聖石 × 3");
+        // PoB 魔法／普通裝備只有一行名稱：從名稱找出基底（藥劑圖片）
+        String flask = index.baseInName("Experimenter's Divine Life Flask of the Ample");
+        if (!"Divine Life Flask".equals(flask)) throw new AssertionError("magic flask base: " + flask);
+        if (!"Quicksilver Flask".equals(index.baseInName("Chemist's Quicksilver Flask of Adrenaline"))) throw new AssertionError("quicksilver");
+        if (index.baseInName("Nothing Known Here") != null) throw new AssertionError("no guess");
+        if (index.byEn.get(StashAppraiser.key(flask))[3].isEmpty()) throw new AssertionError("flask base has a picture");
+        System.out.println("  ok  magic flask name → base Divine Life Flask (has a picture)");
         System.out.println("PASS: stash JSON (merge, unsure), English/台服 name resolution, chaos = 1c, totals, top list");
     }
 
