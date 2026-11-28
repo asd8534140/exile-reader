@@ -356,7 +356,7 @@ final class ReaderView extends LinearLayout {
 
     /** Chronicle pages: the search box leaves the top bar (and 查／價 hide) and sits under the title. Every other page restores it. */
     private void searchIntoContent() {
-        if (!compact || queryBox==null || searchInContent) return;
+        if (queryBox==null || searchInContent) return;
         if (queryBox.getParent()!=null) ((android.view.ViewGroup)queryBox.getParent()).removeView(queryBox);
         queryBox.setVisibility(VISIBLE);
         submitButton.setVisibility(GONE);
@@ -719,7 +719,7 @@ final class ReaderView extends LinearLayout {
     private Runnable finderBack() {return finderBack!=null?finderBack:this::home;}
 
     /** 「幫我找 …」: understand the sentence offline, then price check or open the trade search. */
-    private void finder(String sentence) {finder(sentence,false);}
+    private void finder(String sentence) {finder(sentence,true);}
 
     /** Desk pet → 買裝: the sentence typed above her head. Understood completely → straight to the trade search. */
     void finderAuto(String sentence) {
@@ -1340,7 +1340,7 @@ final class ReaderView extends LinearLayout {
 
     /** tab: 0 天賦, 1 技能, 2 裝備, 3 筆記. */
     private void renderPob(PobView v,int tab,int spec,int skillSet,int itemSet) {
-        if (compact && tab==0) tab=3;   // overlay viewer: gear / links / tree / notes only (no damage calculation)
+        if (tab==0) tab=3;   // viewer: gear / links / tree / notes only (no damage calculation), overlay and in-app
         final int shownTab=tab;
         clear();
         PobCode.Build build=v.build;
@@ -1357,7 +1357,7 @@ final class ReaderView extends LinearLayout {
         addRow(content,head);
         String[] names={"傷害","天賦","技能","裝備","筆記"};
         LinearLayout tabs=horizontal();
-        for (int i=compact?1:0;i<names.length;i++) {
+        for (int i=1;i<names.length;i++) {
             int index=i;
             Button b=action(names[i],()->renderPob(v,index,spec,skillSet,itemSet));
             b.setBackground(shape(PANEL,i==shownTab?GOLD:LINE,7));
@@ -2182,7 +2182,7 @@ final class ReaderView extends LinearLayout {
         if (disposed||!priceMode) return;
         clear();
         backBar(this::returnToDatabase);
-        if (compact) {
+        if (snapshotAction!=null) {   // screenshot is available (overlay, or in-app with the screen capture set up): status + one retake button
             addRow(content,label("裝備查價",18,INK,true));
             addRow(content,label(status,14,MUTED,false));
             addRow(content,action("再截一張",this::requestSnapshot));
@@ -3129,7 +3129,7 @@ final class ReaderView extends LinearLayout {
         settings.setDomStorageEnabled(true);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
-        if (compact) settings.setTextZoom(85);   // overlay: start a bit smaller; pinch to enlarge
+        settings.setTextZoom(85);   // start a bit smaller (overlay and in-app); pinch to enlarge
         settings.setBuiltInZoomControls(true);
         settings.setDisplayZoomControls(false);
         settings.setAllowFileAccess(false);

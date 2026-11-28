@@ -1316,6 +1316,7 @@ public final class OverlayService extends Service {
 
     private void selectPetAction(String command) {
         closePetQuickMenu();
+        closePetChat();   // the small chat pill goes away with the ring, whatever was pressed (settings, 套用…)
         switch (command) {
             case "reader": expand(true);reader.openChronicle();break;
             case "price": expand(true);reader.priceByScreenshot();break;
