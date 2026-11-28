@@ -8,6 +8,8 @@
 
 查價核心 = ExileAppraiser（流亡鑑價）v0.3.13 原始程式（https://github.com/Hsiung-Shao/exile-appraiser），未修改。
 
+## v1.28.14：新 App 圖示（GPT＋小克定稿，含 adaptive icon）
+
 ## v1.28.13：機體頁—簡化天賦樹、裝備排列
 - 機體「天賦」頁：用 PoB 節點座標畫整棵樹（`tools/build_tree_geometry.py` → `assets/itemdb/tree-geometry.tsv.gz`），已點的亮起，可拖曳、雙指縮放，點節點看中文名稱。
 - 機體「裝備」頁：圖示依欄位排列（仿 Maxroll／pobb.in），點一下展開該件的中文詞綴與查價。
