@@ -53,13 +53,16 @@ public final class MainActivity extends Activity {
         settings.setText("設定 ▾");
         settings.setOnClickListener(view->startActivity(new Intent(this,SettingsHubActivity.class)));
         heading.addView(settings,new LinearLayout.LayoutParams(-2,dp(44)));
-        screen.addView(heading);
+        final LinearLayout chrome=new LinearLayout(this);
+        chrome.setOrientation(LinearLayout.VERTICAL);
+        screen.addView(chrome);
+        chrome.addView(heading);
         TextView description=label("進遊戲前開啟浮窗。點 Claude 桌寵（或「流」）開功能選單，拖曳可以移動。",15,ReaderView.INK);
         description.setPadding(0,dp(2),0,dp(9));
-        screen.addView(description);
+        chrome.addView(description);
 
         permission=label("",13,ReaderView.MUTED);
-        screen.addView(permission);
+        chrome.addView(permission);
         LinearLayout controls=new LinearLayout(this);
         launch=new Button(this);
         launch.setAllCaps(false);
@@ -79,12 +82,12 @@ public final class MainActivity extends Activity {
             Toast.makeText(this,"浮窗已關閉",Toast.LENGTH_SHORT).show();
         });
         controls.addView(stop,new LinearLayout.LayoutParams(-2,dp(46)));
-        screen.addView(controls);
+        chrome.addView(controls);
         captureLaunch=new Button(this);
         captureLaunch.setAllCaps(false);
         captureLaunch.setText("截圖設定");
         captureLaunch.setOnClickListener(view->showCaptureOptions());
-        screen.addView(captureLaunch,new LinearLayout.LayoutParams(-1,dp(40)));
+        chrome.addView(captureLaunch,new LinearLayout.LayoutParams(-1,dp(40)));
         reader=new ReaderView(this,new ReaderView.InputMode(){
             public void enable(EditText input) {
                 input.requestFocus();
@@ -94,6 +97,7 @@ public final class MainActivity extends Activity {
                 getSystemService(InputMethodManager.class).hideSoftInputFromWindow(input.getWindowToken(),0);
             }
         });
+        reader.setChromeHider(deep->chrome.setVisibility(deep?android.view.View.GONE:android.view.View.VISIBLE));
         reader.installCapture(null,this::snapshotFromApp,null);   // 查價頁的「截一張」：收起 App、截後面的遊戲畫面
         screen.addView(reader,new LinearLayout.LayoutParams(-1,0,1));
         screen.setFocusableInTouchMode(true);

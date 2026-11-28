@@ -8,6 +8,13 @@
 
 查價核心 = ExileAppraiser（流亡鑑價）v0.3.13 原始程式（https://github.com/Hsiung-Shao/exile-appraiser），未修改。
 
+## v1.28.15 補：機體頁依實機回報修正
+- 天賦圖載入失敗已修（Gradle 會把 .gz 資產解壓改名，改走 AssetStreams）；新增 TreeGeometryCheck。
+- 機體裝備「查價／買裝」改走買裝條件頁（PobPricing）：傳奇與異化（Foulborn）直接對應，稀有逐條詞綴解析，未對應的列出；不再拼假 Ctrl+C 文字。
+- 裝備排列改為武器直立左右、中間頭盔→項鍊→胸甲→腰帶、藥劑一排；沒圖示的格子顯示欄位名。
+- 技能：主動寶石排前面；寶石依紅綠藍上色；點寶石展開中文名／等級品質／類型（資料 `assets/itemdb/gem-info.tsv`）。
+- 進入機體頁時收起 App 首頁的標題、啟動浮窗、截圖設定。
+
 ## v1.28.15：設定→版本與更新
 - 顯示 App／核心／資料版本；手動「檢查更新」（只比對版本、顯示說明與 SHA-256，下載交給瀏覽器、安裝交給系統驗簽章）。更新來源 `assets/update/update-source.txt` 目前空白，會明講「尚無更新來源」；不背景輪詢、不自動安裝。
 - PobBench：同樣有「版本與更新」；打包 versionCode 隨 run 遞增、一定要永久金鑰（缺金鑰就失敗，不再用拋棄式簽章）、CI 釘死憑證指紋。

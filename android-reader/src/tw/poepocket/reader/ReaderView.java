@@ -379,7 +379,13 @@ final class ReaderView extends LinearLayout {
         setPriceMode(priceMode);
     }
 
+    private java.util.function.Consumer<Boolean> chromeHider;
+    /** The host can hide its own header / launch buttons while a detail page (機體) uses the whole screen. */
+    void setChromeHider(java.util.function.Consumer<Boolean> hider) {chromeHider=hider;}
+    private void deepPage(boolean deep) {if (chromeHider!=null) chromeHider.accept(deep);}
+
     private void clear() {
+        deepPage(false);
         searchBackToTop();
         finderInput=false;
         if (chat!=null) {chat=null;chatList=null;}
@@ -1473,6 +1479,7 @@ final class ReaderView extends LinearLayout {
         if (tab==0) tab=3;   // viewer: gear / links / tree / notes only (no damage calculation), overlay and in-app
         final int shownTab=tab;
         clear();
+        deepPage(true);
         PobCode.Build build=v.build;
         Runnable self=()->renderPob(v,shownTab,spec,skillSet,itemSet);
         backBar(this::startCharacter);
@@ -1734,6 +1741,20 @@ final class ReaderView extends LinearLayout {
         addRow(content,list);
     }
 
+    /** 點寶石：展開中文名、等級品質、顏色、標籤（頁內展開，浮窗也能用）。官方繁中效果描述沒有收錄，明講而不編造。 */
+    private String gemCardText(PobCode.Gem gem,GemInfo facts,String zhName) {
+        StringBuilder text=new StringBuilder();
+        text.append(zhName).append("（").append(gem.name).append("）\n");
+        text.append(gem.support?"輔助寶石":"主動技能寶石").append("　等級 ").append(gem.level).append("／品質 ").append(gem.quality).append('\n');
+        if (facts!=null) {
+            text.append("顏色：").append(facts.colorName());
+            if (!facts.tags.isEmpty()) text.append("　類型：").append(facts.tags);
+            text.append("　最高等級 ").append(facts.maxLevel).append('\n');
+        } else text.append("（這顆寶石沒有基本資料）\n");
+        text.append("效果說明：官方繁中描述資料尚未收錄，不編造。");
+        return text.toString();
+    }
+
     private void pobSkills(PobView v,int spec,int skillSet,int itemSet) {
         PobCode.Build build=v.build;
         List<String> titles=new ArrayList<>();
@@ -1749,9 +1770,12 @@ final class ReaderView extends LinearLayout {
             card.setPadding(dp(10),dp(6),dp(10),dp(8));
             String head=(main?"★ ":"")+(group.slot.isEmpty()?"技能":slotZh(group.slot))+(group.enabled?"":"（未啟用）");
             card.addView(label(head,12,main?GOLD:MUTED,true));
-            for (int i=0;i<group.gems.size();i++) {
-                PobCode.Gem gem=group.gems.get(i);
-                boolean first=i==0, last=i==group.gems.size()-1;
+            List<PobCode.Gem> ordered=new ArrayList<>();   // active gems first: a support is never the group's heading
+            for (PobCode.Gem gem:group.gems) if (!gem.support) ordered.add(gem);
+            for (PobCode.Gem gem:group.gems) if (gem.support) ordered.add(gem);
+            for (int i=0;i<ordered.size();i++) {
+                PobCode.Gem gem=ordered.get(i);
+                boolean first=i==0, last=i==ordered.size()-1;
                 String name=zhName(v.names,gem.name).replaceAll("（.*）$","");
                 String prefix=first?"":(last?"└─ ":"├─ ");
                 android.text.SpannableStringBuilder line=new android.text.SpannableStringBuilder(prefix+name);
@@ -1759,9 +1783,14 @@ final class ReaderView extends LinearLayout {
                 line.append("   ").append(String.valueOf(gem.level)).append("/").append(String.valueOf(gem.quality));
                 line.setSpan(new android.text.style.RelativeSizeSpan(0.8f),from,line.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 line.setSpan(new android.text.style.ForegroundColorSpan(MUTED),from,line.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                TextView t=label("",first?17:14,gem.support?0xFFD9C7B4:INK,first && !gem.support);
+                GemInfo facts=GemInfo.find(getContext(),gem.name);
+                TextView t=label("",first?17:14,facts!=null?facts.argb():gem.support?0xFFD9C7B4:INK,first && !gem.support);
                 t.setText(line);
                 LinearLayout gemRow=horizontal();
+                TextView gemDetail=label(gemCardText(gem,facts,name),12,MUTED,false);
+                gemDetail.setVisibility(GONE);
+                gemDetail.setPadding(dp(44),0,0,dp(6));
+                gemRow.setOnClickListener(view->gemDetail.setVisibility(gemDetail.getVisibility()==GONE?VISIBLE:GONE));
                 android.widget.ImageView gemIcon=iconView(iconUrl(v.names,gem.name),32);
                 int size=first?36:28;
                 LayoutParams iconParams=new LayoutParams(dp(size),dp(size));
@@ -1769,6 +1798,7 @@ final class ReaderView extends LinearLayout {
                 gemRow.addView(gemIcon,iconParams);
                 gemRow.addView(t,new LayoutParams(0,-2,1));
                 card.addView(gemRow);
+                card.addView(gemDetail);
             }
             addRow(content,card);
         }
@@ -1842,40 +1872,52 @@ final class ReaderView extends LinearLayout {
         }
     }
 
-    /** 裝備欄位排列（仿 Maxroll／pobb.in）：只放圖示，點一下在下方展開那件裝備的中文詞綴與查價。 */
+    /** 裝備欄位排列（仿 Maxroll／pobb.in）：武器直立在左右、中間頭盔→項鍊→胸甲→腰帶、戒指／手套／鞋在兩側，藥劑一排；只放有裝備的格子，點一下在下方展開中文詞綴與查價。 */
     private View gearGrid(List<String> slots,List<View> rows,List<String> pictures,List<Integer> colors) {
-        String[][] layout={
-            {"Weapon 1","","Helmet","","Weapon 2"},
-            {"Ring 1","","Body Armour","Amulet","Ring 2"},
-            {"Gloves","","Belt","","Boots"},
-            {"Flask 1","Flask 2","Flask 3","Flask 4","Flask 5"}};
         LinearLayout grid=new LinearLayout(getContext());
         grid.setOrientation(VERTICAL);
         grid.setPadding(0,dp(4),0,dp(4));
         boolean[] used=new boolean[slots.size()];
-        View[] selectedTile={null};
         java.util.function.IntConsumer show=index->{
             for (int i=0;i<rows.size();i++) rows.get(i).setVisibility(i==index && rows.get(i).getVisibility()==GONE?VISIBLE:GONE);
         };
-        List<Integer> extras=new ArrayList<>();
-        for (String[] line:layout) {
-            LinearLayout rowView=new LinearLayout(getContext());
-            rowView.setOrientation(HORIZONTAL);
-            boolean any=false;
-            for (String slot:line) {
-                int index=slot.isEmpty()?-1:slots.indexOf(slot);
-                if (index>=0) {used[index]=true;any=true;}
-                rowView.addView(gearTile(index,slot,slots,pictures,colors,show),new LayoutParams(0,dp(64),1));
+        String[][][] columns={
+            {{"Weapon 1","128"},{"Ring 1","56"},{"Gloves","76"}},
+            {{"Helmet","76"},{"Amulet","52"},{"Body Armour","116"},{"Belt","52"}},
+            {{"Weapon 2","128"},{"Ring 2","56"},{"Boots","76"}}};
+        float[] weights={1f,1.25f,1f};
+        LinearLayout body=new LinearLayout(getContext());
+        body.setOrientation(HORIZONTAL);
+        for (int c=0;c<3;c++) {
+            LinearLayout column=new LinearLayout(getContext());
+            column.setOrientation(VERTICAL);
+            for (String[] spec:columns[c]) {
+                int index=slots.indexOf(spec[0]);
+                if (index<0) continue;
+                used[index]=true;
+                column.addView(gearTile(index,spec[0],slots,pictures,colors,show),new LayoutParams(-1,dp(Integer.parseInt(spec[1]))));
             }
-            if (any || line!=layout[3]) grid.addView(rowView);
+            body.addView(column,new LayoutParams(0,-2,weights[c]));
         }
+        grid.addView(body);
+        LinearLayout flasks=new LinearLayout(getContext());
+        flasks.setOrientation(HORIZONTAL);
+        int flaskCount=0;
+        for (int n=1;n<=5;n++) {
+            int index=slots.indexOf("Flask "+n);
+            if (index<0) continue;
+            used[index]=true;flaskCount++;
+            flasks.addView(gearTile(index,"Flask "+n,slots,pictures,colors,show),new LayoutParams(0,dp(72),1));
+        }
+        if (flaskCount>0) grid.addView(flasks);
+        List<Integer> extras=new ArrayList<>();
         for (int i=0;i<slots.size();i++) if (!used[i]) extras.add(i);
         for (int start=0;start<extras.size();start+=5) {
             LinearLayout rowView=new LinearLayout(getContext());
             rowView.setOrientation(HORIZONTAL);
             for (int k=0;k<5;k++) {
                 int index=start+k<extras.size()?extras.get(start+k):-1;
-                rowView.addView(gearTile(index,index>=0?slots.get(index):"",slots,pictures,colors,show),new LayoutParams(0,dp(64),1));
+                rowView.addView(index>=0?gearTile(index,slots.get(index),slots,pictures,colors,show):new View(getContext()),new LayoutParams(0,dp(60),1));
             }
             grid.addView(rowView);
         }
@@ -1886,7 +1928,7 @@ final class ReaderView extends LinearLayout {
         FrameLayout cell=new FrameLayout(getContext());
         cell.setPadding(dp(2),dp(2),dp(2),dp(2));
         if (slot.isEmpty()) return cell;
-        TextView back=label(index>=0?"":slotZh(slot),11,MUTED,false);
+        TextView back=label(index>=0 && pictures.get(index)!=null?"":slotZh(slot),11,MUTED,false);
         back.setGravity(android.view.Gravity.CENTER);
         back.setBackground(shape(PANEL,LINE,8));
         cell.addView(back,new FrameLayout.LayoutParams(-1,-1));
