@@ -1030,9 +1030,10 @@ public final class OverlayService extends Service {
         try { manager.updateViewLayout(root,layout); }
         catch (IllegalArgumentException | SecurityException ignored) { stopSelf(); return; }
         if (petBubble!=null) petBubble.anchor(layout.x,layout.y,layout.width,layout.height,availableWidth,screen.height());
-        if ((petQuickMenu!=null || petChat!=null) && petView!=null) petView.post(()->{
+        if ((petQuickMenu!=null || petChat!=null || petFinder!=null) && petView!=null) petView.post(()->{
             if (petQuickMenu!=null) petQuickMenu.follow(petView);
             if (petChat!=null) petChat.follow(petView);
+            if (petFinder!=null) petFinder.follow(petView);
         });
     }
 
@@ -1210,6 +1211,7 @@ public final class OverlayService extends Service {
     /** 關閉桌寵 = end the floating service, exactly like the notification's 關閉浮窗. */
     private void closeEverything() {
         closePetChat();
+        closePetFinder();
         if (macro!=null) macro.dismiss();
         TapMacro.removeAll();
         stopSelf();
@@ -1220,13 +1222,14 @@ public final class OverlayService extends Service {
 
     private PetQuickMenu petQuickMenu;
 
-    private PetChatPill petChat;
+    private PetChatPill petChat, petFinder;
 
     /**
      * Normally only the pet is shown. Tap her: the ring menu and the small chat pill pop in together (~0.2 s) and both stay
      * when other places are tapped; tap the pet again to put them away.
      */
     private void onPetClick() {
+        if (petFinder!=null) {closePetFinder();return;}
         if (petQuickMenu!=null || petChat!=null) {closePetQuickMenu();closePetChat();return;}
         if (petView.playingClip() || busy) return;
         if (petBubble!=null) petBubble.hide();
@@ -1238,10 +1241,31 @@ public final class OverlayService extends Service {
         if (petChat!=null || petView==null || !petShowing() || destroying) return;
         PetChatPill pill=new PetChatPill(root.getContext(),manager,text->{
             closePetChat();
+        closePetFinder();
             expand(true);
             reader.submitTyped(text);
         });
         if (pill.show(petView,usableArea())) petChat=pill; else pill.close();
+    }
+
+    /** 買裝: the ring and the small chat pill go away; a 「幫我找」 box opens above the head. Typed + sent → the answer (recognised → trade search). */
+    private void openPetFinder() {
+        closePetChat();
+        closePetFinder();
+        if (petFinder!=null || petView==null || !petShowing() || destroying) return;
+        PetChatPill pill=new PetChatPill(root.getContext(),manager,text->{
+            closePetFinder();
+            expand(true);
+            reader.finderAuto(text);
+        },true);
+        if (pill.show(petView,usableArea())) petFinder=pill; else pill.close();
+    }
+
+    private void closePetFinder() {
+        if (petFinder==null) return;
+        PetChatPill pill=petFinder;
+        petFinder=null;
+        pill.close();
     }
 
     private void closePetChat() {
@@ -1293,13 +1317,11 @@ public final class OverlayService extends Service {
     private void selectPetAction(String command) {
         closePetQuickMenu();
         switch (command) {
-            case "reader": expand(true); break;
-            case "price":
-                expand(true);
-                reader.showAiStatus("請貼上物品文字，或選擇畫面擷取。");
-                break;
-            case "buy": expand(true);reader.startFinder();break;
+            case "reader": expand(true);reader.openChronicle();break;
+            case "price": expand(true);reader.priceByScreenshot();break;
+            case "buy": openPetFinder();break;
             case "income": expand(true);reader.openIncome();break;
+            case "build": expand(true);reader.startCharacter();break;
             case "reminders": openPetSettings("reminders");break;
             case "motions": openPetSettings("motions");break;
             case "settings": openPetSettings("");break;
@@ -1447,6 +1469,7 @@ public final class OverlayService extends Service {
     @Override public void onDestroy() {
         destroying=true;
         closePetChat();
+        closePetFinder();
         cancelPetInteraction();
         releaseOverlayInput();
         if (companion!=null) companion.stop();

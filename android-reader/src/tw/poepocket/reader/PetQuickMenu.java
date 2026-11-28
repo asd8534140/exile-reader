@@ -66,7 +66,7 @@ final class PetQuickMenu {
     }
 
     private static final String[][] ITEMS={
-        {"reader","📖","編年史"},{"price","💰","查價"},{"buy","🛒","買裝"},{"income","📈","收益"},{"reminders","🔔","提醒"},{"settings","⚙️","設定"}};
+        {"reader","📖","編年史"},{"price","💰","查價"},{"buy","🛒","買裝"},{"income","📈","收益"},{"build","⚔️","流派"},{"settings","⚙️","設定"}};
     /** Angles (deg, 0 = right, -90 = up) on an ellipse that hugs the pet; the gap at the bottom is for 離開 under its feet. */
     private static final int[] ARC_ABOVE={-200,-156,-112,-68,-24,20};
 

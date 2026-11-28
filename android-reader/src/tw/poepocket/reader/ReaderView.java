@@ -352,7 +352,33 @@ final class ReaderView extends LinearLayout {
         return row;
     }
 
+    private boolean searchInContent;
+
+    /** Chronicle pages: the search box leaves the top bar (and 查／價 hide) and sits under the title. Every other page restores it. */
+    private void searchIntoContent() {
+        if (!compact || queryBox==null || searchInContent) return;
+        if (queryBox.getParent()!=null) ((android.view.ViewGroup)queryBox.getParent()).removeView(queryBox);
+        queryBox.setVisibility(VISIBLE);
+        submitButton.setVisibility(GONE);
+        priceButton.setVisibility(GONE);
+        LayoutParams params=new LayoutParams(-1,dp(45));
+        params.topMargin=dp(5);
+        content.addView(queryBox,params);
+        searchInContent=true;
+    }
+
+    private void searchBackToTop() {
+        if (!searchInContent) return;
+        searchInContent=false;
+        if (queryBox.getParent()!=null) ((android.view.ViewGroup)queryBox.getParent()).removeView(queryBox);
+        searchRow.addView(queryBox,maximizeButton!=null?1:0,new LayoutParams(0,dp(45),1));
+        submitButton.setVisibility(VISIBLE);
+        priceButton.setVisibility(VISIBLE);
+        setPriceMode(priceMode);
+    }
+
     private void clear() {
+        searchBackToTop();
         if (chat!=null) {chat=null;chatList=null;}
         craftTargetSearch=null;
         query.setHint(searchHint());
@@ -693,7 +719,21 @@ final class ReaderView extends LinearLayout {
     private Runnable finderBack() {return finderBack!=null?finderBack:this::home;}
 
     /** 「幫我找 …」: understand the sentence offline, then price check or open the trade search. */
-    private void finder(String sentence) {
+    private void finder(String sentence) {finder(sentence,false);}
+
+    /** Desk pet → 買裝: the sentence typed above her head. Understood completely → straight to the trade search. */
+    void finderAuto(String sentence) {
+        finderBack=null;
+        endInput();
+        finder(sentence.trim(),true);
+    }
+
+    private boolean autoSearchReady(TradeFinder.Plan plan) {
+        return plan.understood() && !plan.priceOnly() && plan.leftover.isEmpty() && plan.question==null && !plan.uncertain
+            && TradeFinder.conflict(plan)==null && !plan.unsupportedQualifier;
+    }
+
+    private void finder(String sentence,boolean auto) {
         resetRequest();
         cancelLookup();
         clear();
@@ -717,7 +757,11 @@ final class ReaderView extends LinearLayout {
                 }
                 TradeFinder.Items items=finderItems();
                 TradeFinder.Plan plan=parseWithBrain(sentence,items);
-                post(()->{if (!disposed && current==ticket) showPlan(sentence,plan,null);});
+                post(()->{
+                    if (disposed || current!=ticket) return;
+                    if (auto && autoSearchReady(plan)) runFinderSearch(sentence,plan,plan.realm==null?realm():plan.realm,finderBack());
+                    else showPlan(sentence,plan,null);   // not understood: the usual page (teach the word, send to the chat room, AI)
+                });
             } catch (Exception error) {
                 post(()->{if (!disposed && current==ticket) failure("物品資料讀取失敗："+error.getClass().getSimpleName(),()->finder(sentence),this::home);});
             }
@@ -1296,9 +1340,11 @@ final class ReaderView extends LinearLayout {
 
     /** tab: 0 天賦, 1 技能, 2 裝備, 3 筆記. */
     private void renderPob(PobView v,int tab,int spec,int skillSet,int itemSet) {
+        if (compact && tab==0) tab=3;   // overlay viewer: gear / links / tree / notes only (no damage calculation)
+        final int shownTab=tab;
         clear();
         PobCode.Build build=v.build;
-        Runnable self=()->renderPob(v,tab,spec,skillSet,itemSet);
+        Runnable self=()->renderPob(v,shownTab,spec,skillSet,itemSet);
         backBar(this::startCharacter);
         LinearLayout head=horizontal();
         head.addView(label(v.title,18,INK,true),new LayoutParams(0,-2,1));
@@ -1311,10 +1357,10 @@ final class ReaderView extends LinearLayout {
         addRow(content,head);
         String[] names={"傷害","天賦","技能","裝備","筆記"};
         LinearLayout tabs=horizontal();
-        for (int i=0;i<names.length;i++) {
+        for (int i=compact?1:0;i<names.length;i++) {
             int index=i;
             Button b=action(names[i],()->renderPob(v,index,spec,skillSet,itemSet));
-            b.setBackground(shape(PANEL,i==tab?GOLD:LINE,7));
+            b.setBackground(shape(PANEL,i==shownTab?GOLD:LINE,7));
             b.setPadding(0,0,0,0);
             LayoutParams p=new LayoutParams(0,dp(38),1);
             p.setMarginEnd(dp(3));
@@ -1322,11 +1368,11 @@ final class ReaderView extends LinearLayout {
         }
         addRow(content,tabs);
         v.selSpec=spec;v.selSkill=skillSet;v.selItem=itemSet;
-        shownPob=v;shownPobTab=tab;pobRedraw=self;
-        if (tab==0) pobDamage(v);
-        else if (tab==1) pobTree(v,spec,skillSet,itemSet);
-        else if (tab==2) pobSkills(v,spec,skillSet,itemSet);
-        else if (tab==3) pobItems(v,spec,skillSet,itemSet,self);
+        shownPob=v;shownPobTab=shownTab;pobRedraw=self;
+        if (shownTab==0) pobDamage(v);
+        else if (shownTab==1) pobTree(v,spec,skillSet,itemSet);
+        else if (shownTab==2) pobSkills(v,spec,skillSet,itemSet);
+        else if (shownTab==3) pobItems(v,spec,skillSet,itemSet,self);
         else pobNotes(v);
     }
 
@@ -1755,7 +1801,10 @@ final class ReaderView extends LinearLayout {
         TextView title = label("最近開過",17,INK,true);
         top.addView(title,new LayoutParams(0,-2,1));
         top.addView(action("自訂資料",this::managePersonalEntries),new LayoutParams(dp(83),dp(40)));
-        top.addView(action("收藏",this::favorites),new LayoutParams(dp(62),dp(40)));
+        Button favoritesButton=action("☆",this::favorites);
+        favoritesButton.setContentDescription("收藏");
+        favoritesButton.setTextSize(18);
+        top.addView(favoritesButton,new LayoutParams(dp(50),dp(40)));
         addRow(content,top);
         savedRows("recent",this::home);
     }
@@ -2078,6 +2127,20 @@ final class ReaderView extends LinearLayout {
             "按「截一張」擷取當前畫面，再縮放、框選裝備文字。");
     }
 
+    /** Desk pet → 查價: take the screenshot immediately; the result goes straight to the price / trade answer. */
+    void priceByScreenshot() {
+        if (snapshotAction==null) {enterPrice();return;}
+        if (!priceMode) {
+            endInput();
+            resetRequest();
+            clear();
+            setPriceMode(true);
+            appraiser().warmUp();
+        }
+        showCaptureStatus("截圖中…");
+        snapshotAction.run();
+    }
+
     private void requestSnapshot() {
         if (snapshotAction==null) {
             showCaptureStatus("可在首頁設定單張截圖或備用螢幕分享，再到 GFN 內按浮窗的「價」。");
@@ -2119,6 +2182,12 @@ final class ReaderView extends LinearLayout {
         if (disposed||!priceMode) return;
         clear();
         backBar(this::returnToDatabase);
+        if (compact) {
+            addRow(content,label("裝備查價",18,INK,true));
+            addRow(content,label(status,14,MUTED,false));
+            addRow(content,action("再截一張",this::requestSnapshot));
+            return;
+        }
         addRow(content,label("裝備查價",18,INK,true));
         addRow(content,label("推薦：手把選好物品，按金色「查」或上方「截一張」，AI 看圖後自動查價（主畫面「AI 設定」貼金鑰）。",12,MUTED,false));
         itemTextOptions();
@@ -3060,6 +3129,7 @@ final class ReaderView extends LinearLayout {
         settings.setDomStorageEnabled(true);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
+        if (compact) settings.setTextZoom(85);   // overlay: start a bit smaller; pinch to enlarge
         settings.setBuiltInZoomControls(true);
         settings.setDisplayZoomControls(false);
         settings.setAllowFileAccess(false);
@@ -3358,15 +3428,18 @@ final class ReaderView extends LinearLayout {
         remember("recent",saved,12);
         LinearLayout bar=backBar(parent);
         bar.addView(new View(getContext()),new LayoutParams(0,1,1));
-        Button save=action(isSaved(entry.slug)?"已收藏":"收藏",()->{});
+        Button save=action(isSaved(entry.slug)?"★":"☆",()->{});
+        save.setContentDescription("收藏");
+        save.setTextSize(18);
         save.setOnClickListener(view->{
             if (isSaved(entry.slug)) remove("favorites",entry.slug);
             else remember("favorites",saved,120);
-            save.setText(isSaved(entry.slug)?"已收藏":"收藏");
+            save.setText(isSaved(entry.slug)?"★":"☆");
         });
-        bar.addView(save,new LayoutParams(dp(62),dp(37)));
-        Button collection=action("收藏清單",this::favorites);
-        LayoutParams collectionSize=new LayoutParams(dp(76),dp(37));
+        bar.addView(save,new LayoutParams(dp(44),dp(37)));
+        Button collection=action("☆清單",this::favorites);
+        collection.setContentDescription("收藏清單");
+        LayoutParams collectionSize=new LayoutParams(dp(62),dp(37));
         collectionSize.setMarginStart(dp(4));
         bar.addView(collection,collectionSize);
         return bar;
@@ -3652,6 +3725,7 @@ final class ReaderView extends LinearLayout {
         }
         detailBar(parent,new Poedb.Entry(ChronicleDirectory.PREFIX+id,title,"編年史"));
         addRow(content,label(title,21,INK,true));
+        searchIntoContent();
         switch (id) {
             case ChronicleDirectory.LAB: showLabyrinth(here); return;
             case ChronicleDirectory.TIMELESS: showTimeless(here); return;
@@ -3666,9 +3740,25 @@ final class ReaderView extends LinearLayout {
         }
         for (ChronicleDirectory.Group group:ChronicleDirectory.groups(id)) {
             if (!group.name.isEmpty()) addRow(content,label(group.name,14,GOLD,true));
+            // links without a note become small buttons, three to a row: all the categories are visible at a glance
+            LinearLayout grid=null;
+            int inRow=0;
             for (ChronicleDirectory.Link link:group.links) {
-                addRow(content,entryRow(new Poedb.Entry(link.slug,link.title,link.note),()->open(link.slug,here)));
+                if (link.note==null || link.note.isEmpty()) {
+                    if (grid==null || inRow==3) {grid=horizontal();addRow(content,grid);inRow=0;}
+                    LayoutParams cell=new LayoutParams(0,dp(40),1);
+                    cell.setMarginEnd(dp(4));
+                    Button b=action(link.title,()->open(link.slug,here));
+                    b.setPadding(dp(2),0,dp(2),0);
+                    grid.addView(b,cell);
+                    inRow++;
+                } else {
+                    if (grid!=null) while (inRow++<3) grid.addView(new View(getContext()),new LayoutParams(0,dp(40),1));
+                    grid=null;inRow=0;
+                    addRow(content,entryRow(new Poedb.Entry(link.slug,link.title,link.note),()->open(link.slug,here)));
+                }
             }
+            if (grid!=null) while (inRow++<3) grid.addView(new View(getContext()),new LayoutParams(0,dp(40),1));
         }
         if (topic==null && !id.equals("mechanics")) {
             for (AffixCatalog.Part part:AffixCatalog.PARTS) {

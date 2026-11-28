@@ -30,11 +30,16 @@ final class PetChatPill {
     private WindowManager.LayoutParams window;
     private boolean attached, typing, closed;
     private int offsetX, offsetY;
+    private final boolean finder;
 
-    PetChatPill(Context context,WindowManager manager,Consumer<String> send) {
+    PetChatPill(Context context,WindowManager manager,Consumer<String> send) {this(context,manager,send,false);}
+
+    /** finder: the 「幫我找」 box that sits above the pet's head (desk pet → 買裝). */
+    PetChatPill(Context context,WindowManager manager,Consumer<String> send,boolean finder) {
         this.context=context;
         this.manager=manager;
         this.send=send;
+        this.finder=finder;
         box=new LinearLayout(context);
         box.setOrientation(LinearLayout.HORIZONTAL);
         box.setGravity(Gravity.CENTER_VERTICAL);
@@ -48,10 +53,10 @@ final class PetChatPill {
         input.setBackground(null);
         input.setPadding(0,0,0,0);
         input.setSingleLine(true);
-        input.setTextSize(11);
+        input.setTextSize(finder?14:11);
         input.setTextColor(Color.rgb(255,240,225));
         input.setHintTextColor(Color.argb(150,255,226,205));
-        input.setHint("✎");
+        input.setHint(finder?"幫我找：混抗30 生命70 戒指":"✎");
         input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         input.setImeOptions(EditorInfo.IME_ACTION_SEND);
         input.setOnEditorActionListener((view,action,event)->{
@@ -85,9 +90,21 @@ final class PetChatPill {
         int[] location=new int[2];
         anchor.getLocationOnScreen(location);
         android.graphics.RectF body=anchor instanceof PetView?((PetView)anchor).characterBounds():new android.graphics.RectF(0,0,anchor.getWidth(),anchor.getHeight());
-        int w=Math.max(dp(60),Math.min(dp(92),Math.round(body.width()*0.9f))), h=dp(22);
-        offsetX=Math.round(body.centerX()-w/2f);
-        offsetY=Math.round(body.top+body.height()*0.56f);
+        int w,h;
+        if (finder) {
+            // directly above the head, wide enough to type a sentence; if there is no room above, just below the feet
+            w=Math.min(dp(260),Math.max(dp(160),area.width()-dp(16)));
+            h=dp(36);
+            int left=Math.round(location[0]+body.centerX()-w/2f);
+            left=Math.max(area.left+dp(8),Math.min(left,area.right-dp(8)-w));
+            offsetX=left-location[0];
+            int above=Math.round(location[1]+body.top)-h-dp(4);
+            offsetY=above>=area.top?Math.round(body.top)-h-dp(4):Math.round(body.bottom)+dp(4);
+        } else {
+            w=Math.max(dp(60),Math.min(dp(92),Math.round(body.width()*0.9f)));h=dp(22);
+            offsetX=Math.round(body.centerX()-w/2f);
+            offsetY=Math.round(body.top+body.height()*0.56f);
+        }
         window=new WindowManager.LayoutParams(w,h,WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                 |WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN|WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
@@ -105,6 +122,7 @@ final class PetChatPill {
             manager.addView(box,window);
             attached=true;
             box.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200).start();   // pops in about 0.2 s
+            if (finder) box.postDelayed(this::startTyping,120);   // the keyboard comes up by itself: type, press ›
             return true;
         } catch (RuntimeException failure) {
             return false;
