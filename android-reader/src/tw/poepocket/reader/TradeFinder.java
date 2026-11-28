@@ -1433,7 +1433,7 @@ final class TradeFinder {
     /** Official trade search body (same shape the upstream core sends). */
     static JSONObject request(Plan plan,String realm) {
         try {
-            JSONObject query=new JSONObject().put("status",new JSONObject().put("option","online"));
+            JSONObject query=new JSONObject().put("status",new JSONObject().put("option",TradeStatus.option()));
             boolean intl="intl".equals(realm);
             if (plan.unique!=null) {
                 query.put("name",intl?plan.unique.ref:plan.unique.name);

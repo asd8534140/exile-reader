@@ -96,7 +96,7 @@ final class PriceLookup {
         if (itemText) filters.put("misc_filters",new JSONObject().put("filters",
             new JSONObject().put("corrupted",new JSONObject().put("option",Boolean.toString(corrupted)))));
         String item=taiwan||english.isEmpty()?name:english;
-        JSONObject query=new JSONObject().put("status",new JSONObject().put("option","online"))
+        JSONObject query=new JSONObject().put("status",new JSONObject().put("option",TradeStatus.option()))
             .put("term",item);
         if (!type.isEmpty()) query.put("name",item).remove("term");
         if (filters.length()>0) query.put("filters",filters);

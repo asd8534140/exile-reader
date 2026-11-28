@@ -209,6 +209,16 @@ final class ClaudeVision {
         String[] fixed=catalog.correctHeading(lines[nameAt].trim(),lines[baseAt].trim(),unique);
         if (unique && !fixed[0].equals(lines[nameAt].trim())) {notes.append("名稱校正 ").append(lines[nameAt].trim()).append("→").append(fixed[0]).append(" ");lines[nameAt]=fixed[0];}
         if (!fixed[1].equals(lines[baseAt].trim())) {notes.append("基底校正 ").append(lines[baseAt].trim()).append("→").append(fixed[1]).append(" ");lines[baseAt]=fixed[1];}
+        if (unique) {
+            // AI 常把稀有裝備標成傳奇（原標題被遮住時）：名稱不是這個基底上的任何傳奇，核心必回 item.unknown。
+            // 基底認得、名稱不在傳奇清單 → 改當稀有查（來源註記寫明；若其實是新傳奇，可在買裝頁自己改）。
+            String finalName=lines[nameAt].trim(), finalBase=lines[baseAt].trim();
+            java.util.List<String> onBase=catalog.uniquesOnBase(finalBase);
+            if (catalog.knownBase(finalBase) && !onBase.contains(finalName) && !catalog.isUniqueName(finalName)) {
+                lines[rarity]=lines[rarity].replaceFirst("(傳奇|Unique)","稀有");
+                notes.append("名稱「").append(finalName).append("」不在傳奇清單，改當稀有查 ");
+            }
+        }
         return String.join("\n",lines);
     }
 

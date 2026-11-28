@@ -221,9 +221,10 @@ final class AppraiserEngine {
                 reply(id,"window.__httpFail("+id+","+JSONObject.quote("只允許官方交易站與 poe.ninja")+")");
                 return;
             }
+            final String sent=address.contains("/api/trade/search/") && "POST".equalsIgnoreCase(method)?TradeStatus.rewrite(body):body;
             network.execute(()->{
                 String script;
-                try {script=fetch(id,address,method,headers,body,timeout);}
+                try {script=fetch(id,address,method,headers,sent,timeout);}
                 catch (Exception error) {
                     String message=error instanceof java.net.SocketTimeoutException?"交易站連線逾時":
                         error instanceof java.net.UnknownHostException?"無法連線交易站（請確認網路）":

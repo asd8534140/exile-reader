@@ -30,6 +30,14 @@ public final class AiHeadingCheck {
         String foulMixed="物品種類: 爪\n稀有度: 傳奇\nFoulborn 女王之手 帝國之爪\n帝國戰爪\n--------\nx";
         String foulMixedFixed=ClaudeVision.correctHeadings(foulMixed,db,notes);
         expect(foulMixedFixed.contains("\n穢生 女王之手\n") && notes.toString().contains("名稱待確認") && notes.toString().contains("思動之手"),"foulborn: unknown name with several uniques on the base is not guessed ("+notes+")");
+        // 實機回報：稀有長杖被 AI 標成傳奇（勁風 聖棒／堅木長杖）→ 核心 item.unknown；名稱不在傳奇清單時改當稀有
+        notes.setLength(0);
+        String staff="物品種類: 長杖\n稀有度: 傳奇\n勁風 聖棒\n堅木長杖\n--------\nx";
+        String staffFixed=ClaudeVision.correctHeadings(staff,db,notes);
+        expect(staffFixed.contains("稀有度: 稀有\n勁風 聖棒\n堅木長杖") && notes.toString().contains("改當稀有"),"unique-labelled rare staff → 稀有 ("+notes+")");
+        notes.setLength(0);
+        String realUnique="物品種類: 爪\n稀有度: 傳奇\n思動之手\n帝國戰爪\n--------\nx";
+        expect(ClaudeVision.correctHeadings(realUnique,db,notes).equals(realUnique),"a real unique stays unique");
         expect(ClaudeVision.clean("```\n稀有度: 稀有\n```").equals("稀有度: 稀有"),"code fence stripped");
         java.util.Set<String> gems=new java.util.HashSet<>(java.util.List.of("貝達特誓約","戈沃誓約","火球","雷鳴湍流輔助"));
         notes.setLength(0);

@@ -138,6 +138,7 @@ final class ReaderView extends LinearLayout {
 
     ReaderView(Context context, InputMode keyboard, boolean compact) {
         super(context);
+        TradeStatus.init(context);
         this.keyboard = keyboard;
         this.compact = compact;
         preferences = context.getSharedPreferences("reader", Context.MODE_PRIVATE);
@@ -2867,7 +2868,19 @@ final class ReaderView extends LinearLayout {
         if (item.filters.has("quality")) toggles.addView(toggle("品質 ≥"+item.filters.optJSONObject("quality").optInt("value"),
             item.qualityEnabled,v->item.qualityEnabled=v));
         if (item.filters.has("linkedSockets")) toggles.addView(toggle("連線",item.linksEnabled,v->item.linksEnabled=v));
-        toggles.addView(toggle("只看線上",item.onlineOnly,v->item.onlineOnly=v));
+        Button tradeMode=action("交易："+TradeStatus.label()+" ▾",()->{});
+        tradeMode.setOnClickListener(view->{
+            android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),tradeMode);
+            for (int i=0;i<TradeStatus.OPTIONS.length;i++) menu.getMenu().add(0,i,i,TradeStatus.OPTIONS[i][1]);
+            menu.setOnMenuItemClickListener(pick->{
+                TradeStatus.set(getContext(),TradeStatus.OPTIONS[pick.getItemId()][0]);
+                searchResult=null;
+                renderAppraisal();
+                return true;
+            });
+            menu.show();
+        });
+        toggles.addView(tradeMode,new LayoutParams(-2,dp(36)));
         HorizontalScrollView toggleScroll=new HorizontalScrollView(getContext());
         toggleScroll.addView(toggles);
         addRow(content,toggleScroll);

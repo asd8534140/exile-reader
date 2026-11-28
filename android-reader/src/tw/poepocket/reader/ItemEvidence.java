@@ -252,6 +252,18 @@ final class ItemEvidence {
         return names;
     }
 
+    /** True when the text is (or is one typo from) exactly one known base type. */
+    boolean knownBase(String base) {
+        return base!=null && !base.isEmpty() && closeHeading(bases,base).size()==1;
+    }
+
+    /** True when the text is the Chinese name of any unique in the catalog. */
+    boolean isUniqueName(String name) {
+        if (name==null || name.isEmpty()) return false;
+        Set<String> found=unique.get(key(name).replaceAll("^[^\\p{L}]+|[^\\p{L}]+$",""));
+        return found!=null && !found.isEmpty();
+    }
+
     /** The Chinese base name when the (possibly misspelt) base is one known base, else the input. */
     String fixBase(String base) {return correctHeading("",base,false)[1];}
 
