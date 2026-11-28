@@ -1213,6 +1213,13 @@ final class ReaderView extends LinearLayout {
         clear();
         backBar(this::home);
         addRow(content,label("機體",19,INK,true));
+        PobView session=sessionPob;
+        if (session!=null) {
+            Button again=action("↩ 回到剛才的機體：「"+session.title+"」",()->{session.scrollTab=session.lastTab;renderPob(session,session.lastTab,session.selSpec,session.selSkill,session.selItem);});
+            again.setBackground(shape(GOLD,LINE,7));
+            again.setTextColor(BG);
+            addRow(content,again);
+        }
         searchIntoContent();   // the paste box sits in the page (a box in the top bar folds the page away while typing)
         addRow(content,label("貼上分享碼或連結（pobb.in、poe.ninja、pastebin、maxroll、mobalytics…）",13,MUTED,false));
         List<PobLibrary.Saved> saved=PobLibrary.list(getContext());
@@ -1338,6 +1345,25 @@ final class ReaderView extends LinearLayout {
         boolean running;
         String xml, baseXml;
         long calcStart;
+        /** 返回時還原：最後看的 tab、點開的那件裝備（裝備清單裡的序號）、捲動位置（scrollTab＝那個位置屬於哪個 tab）。 */
+        int lastTab=3, openRow=-1, scrollY, scrollTab=-1;
+    }
+
+    /**
+     * 這次浮窗／桌寵服務期間最後看的機體（含階段、tab、裝備組、點開的裝備、捲動位置）。切首頁、查價、買裝、收起面板再打開
+     * 都能回來，不用重貼分享碼；服務關掉（關閉桌寵）才清。收藏與歷史另外存，不受影響。
+     */
+    private PobView sessionPob;
+
+    /** 圈圈「機體」：有剛才看的機體就直接回到它（原 tab、裝備組、捲動），沒有才到貼分享碼的頁。 */
+    void openCharacter() {
+        PobView v=sessionPob;
+        if (v==null) {startCharacter();return;}
+        endInput();
+        resetRequest();
+        cancelLookup();
+        v.scrollTab=v.lastTab;
+        renderPob(v,v.lastTab,v.selSpec,v.selSkill,v.selItem);
     }
 
     private String className(String english) {
@@ -1366,8 +1392,9 @@ final class ReaderView extends LinearLayout {
         clear();
         deepPage(true);
         PobCode.Build build=v.build;
-        Runnable self=()->renderPob(v,shownTab,spec,skillSet,itemSet);
-        backBar(this::startCharacter);
+        if (itemSet!=v.selItem) v.openRow=-1;   // another item set: the opened slot belonged to the old one
+        Runnable self=()->{v.scrollY=scroll.getScrollY();v.scrollTab=shownTab;renderPob(v,shownTab,spec,skillSet,itemSet);};
+        backBar(()->{v.scrollY=scroll.getScrollY();v.scrollTab=shownTab;startCharacter();});
         LinearLayout head=horizontal();
         head.addView(label(v.title,18,INK,true),new LayoutParams(0,-2,1));
         boolean saved=PobLibrary.has(getContext(),v.code);
@@ -1389,13 +1416,19 @@ final class ReaderView extends LinearLayout {
             tabs.addView(b,p);
         }
         addRow(content,tabs);
-        v.selSpec=spec;v.selSkill=skillSet;v.selItem=itemSet;
+        v.selSpec=spec;v.selSkill=skillSet;v.selItem=itemSet;v.lastTab=shownTab;
         shownPob=v;shownPobTab=shownTab;pobRedraw=self;
+        sessionPob=v;
         if (shownTab==0) pobDamage(v);
         else if (shownTab==1) pobTree(v,spec,skillSet,itemSet);
         else if (shownTab==2) pobSkills(v,spec,skillSet,itemSet);
         else if (shownTab==3) pobItems(v,spec,skillSet,itemSet,self);
         else pobNotes(v);
+        if (v.scrollTab==shownTab && v.scrollY>0) {   // coming back (price page, 上一頁, 回到剛才的機體): same place on the page
+            int y=v.scrollY;
+            scroll.post(()->scroll.scrollTo(0,y));
+        }
+        v.scrollTab=-1;
     }
 
     // ---------------------------------------------------------------- 傷害（Path of Building 計算）
@@ -1730,13 +1763,15 @@ final class ReaderView extends LinearLayout {
     }
 
     /** 裝備欄位排列（仿 Maxroll／pobb.in）：武器直立在左右、中間頭盔→項鍊→胸甲→腰帶、戒指／手套／鞋在兩側，藥劑一排；只放有裝備的格子，點一下在下方展開中文詞綴與查價。 */
-    private View gearGrid(List<String> slots,List<View> rows,List<String> pictures,List<Integer> colors) {
+    private View gearGrid(List<String> slots,List<View> rows,List<String> pictures,List<Integer> colors,java.util.function.IntConsumer opened) {
         LinearLayout grid=new LinearLayout(getContext());
         grid.setOrientation(VERTICAL);
         grid.setPadding(0,dp(4),0,dp(4));
         boolean[] used=new boolean[slots.size()];
         java.util.function.IntConsumer show=index->{
-            for (int i=0;i<rows.size();i++) rows.get(i).setVisibility(i==index && rows.get(i).getVisibility()==GONE?VISIBLE:GONE);
+            boolean open=index>=0 && index<rows.size() && rows.get(index).getVisibility()==GONE;
+            for (int i=0;i<rows.size();i++) rows.get(i).setVisibility(i==index && open?VISIBLE:GONE);
+            if (opened!=null) opened.accept(open?index:-1);
         };
         String[][][] columns={
             {{"Weapon 1","128"},{"Ring 1","56"},{"Gloves","76"}},
@@ -1850,9 +1885,14 @@ final class ReaderView extends LinearLayout {
             row.addView(mods);
             header.setOnClickListener(view->mods.setVisibility(mods.getVisibility()==GONE?VISIBLE:GONE));
             if (unique!=null) priced.add(unique);
+            int rowIndex=detailRows.size();
             row.addView(action("💰 查價／買裝",()->{
                 PobPricing.Result priceResult=PobPricing.plan(item,v.uniques,modTranslator());
-                priceBack=self;
+                v.openRow=rowIndex;v.scrollY=scroll.getScrollY();v.scrollTab=3;
+                // the 買裝 page's 上一頁 uses finderBack (it was null → went home and the build was gone): back to this build, same place
+                Runnable backToBuild=()->{finderBack=null;v.scrollTab=3;renderPob(v,3,spec,skillSet,itemSet);};
+                finderBack=backToBuild;
+                priceBack=backToBuild;
                 String forNote=priceResult.note+(priceResult.unmapped.isEmpty()?"":"\n未對應：\n"+String.join("\n",priceResult.unmapped));
                 showPlan(priceResult.sentence,priceResult.plan,forNote);
             }),new LayoutParams(-2,dp(38)));
@@ -1863,7 +1903,8 @@ final class ReaderView extends LinearLayout {
             tilePictures.add(picture);
             tileColors.add(rarityColor);
         }
-        addRow(content,gearGrid(slotOrder,detailRows,tilePictures,tileColors));
+        if (v.openRow>=0 && v.openRow<detailRows.size()) detailRows.get(v.openRow).setVisibility(VISIBLE);   // the item that was open before 查價
+        addRow(content,gearGrid(slotOrder,detailRows,tilePictures,tileColors,i->v.openRow=i));
         addRow(content,detail);
         if (priced.isEmpty()) return;
         TextView total=label("",15,GOLD,true);

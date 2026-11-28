@@ -1443,7 +1443,7 @@ public final class OverlayService extends Service {
             case "price": expand(true);reader.priceByScreenshot();break;
             case "buy": openPetFinder();break;
             case "income": expand(true);reader.openIncome();break;   // no longer in the ring (kept reachable)
-            case "build": expand(true);reader.startCharacter();break;
+            case "build": expand(true);reader.openCharacter();break;   // back to the build from earlier in this session, if any
             case "reminders": openPetSettings("reminders");break;
             case "motions": openPetSettings("motions");break;
             case "settings": startActivity(new Intent(this,SettingsHubActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));break;
