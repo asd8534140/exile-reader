@@ -88,6 +88,25 @@ atx = atx.replace(a1, """        #[cfg(target_os = "android")]
         }
 """ + a1, 1)
 open(ap, "w", encoding="utf-8").write(atx)
+# diagnostics for phones whose GPU/driver cannot run PoB's renderer: record WHY graphics init failed and which GPU it was
+ap_diag = os.path.join(d, "src", "app.rs")
+atd = open(ap_diag, encoding="utf-8").read()
+e1 = "        if let Err(err) = self.create_window(event_loop) {\n            log::error!(\"{err}\");\n            event_loop.exit();"
+assert e1 in atd, "resumed error anchor"
+atd = atd.replace(e1, "        if let Err(err) = self.create_window(event_loop) {\n            log::error!(\"{err}\");\n            #[cfg(target_os = \"android\")]\n            crate::pob_trace(&format!(\"graphics init failed: {err:#}\"));\n            event_loop.exit();", 1)
+open(ap_diag, "w", encoding="utf-8").write(atd)
+gp_diag = os.path.join(d, "src", "gfx.rs")
+gtd = open(gp_diag, encoding="utf-8").read()
+g_anchor = "        let required_features = wgpu::Features::TEXTURE_COMPRESSION_BC"
+assert g_anchor in gtd, "gfx required_features anchor"
+gtd = gtd.replace(g_anchor, """        #[cfg(target_os = "android")]
+        {
+            let info = adapter.get_info();
+            crate::pob_trace(&format!("gpu: {} | backend {:?} | driver {} {}", info.name, info.backend, info.driver, info.driver_info));
+            crate::pob_trace(&format!("gpu limits: array layers {} | binding array {} | sampled images/stage {}", adapter.limits().max_texture_array_layers, adapter.limits().max_binding_array_elements_per_shader_stage, adapter.limits().max_sampled_textures_per_shader_stage));
+        }
+""" + g_anchor, 1)
+open(gp_diag, "w", encoding="utf-8").write(gtd)
 # app.rs: share the window with the paste watcher and feed queued characters into PoB on every redraw
 at2 = open(a, encoding="utf-8").read()
 w1 = "        self.stage.set_window(Arc::clone(&window));"
