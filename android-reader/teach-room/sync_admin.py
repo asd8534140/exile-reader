@@ -26,6 +26,48 @@ def api(base, token, path, body=None):
         return e.code, json.load(e)
 
 
+def handoff_dir():
+    return os.environ.get("HANDOFF_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "handoff"))
+
+
+def _append(name, record):
+    os.makedirs(handoff_dir(), exist_ok=True)
+    with open(os.path.join(handoff_dir(), name), "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def _core_version():
+    try:
+        import subprocess
+        sha = subprocess.run(["git", "-C", os.path.dirname(os.path.abspath(__file__)), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    except Exception:
+        sha = ""
+    return sha or "unknown"
+
+
+def record_handoff(case, rule, verdict, reasons, evidence):
+    """GPT 讀取審查用的交接紀錄（去識別：只含詞、官方欄位、範例句；不含密碼／金鑰／私有聊天）。
+    verified → verified-rules.jsonl；隔離／未通過 → review-queue.jsonl。每筆可追溯到聊天室案件編號與撤銷鍵。"""
+    import hashlib
+    rid = hashlib.sha256(f"{rule['t']}|{rule['k']}|{rule['v']}".encode()).hexdigest()[:12]
+    rec = {
+        "schema_version": 1,
+        "rule_id": rid,
+        "concept": rule.get("l", rule["t"]),
+        "aliases": [rule["t"]],
+        "scope": {"kind": rule["k"], "realm": "tw+intl（官方欄位／選項在兩服相同才採用；未核實雙服 ID 差異）"},
+        "official": {rule["k"]: rule["v"]},
+        "comparison": ">=（App 以句中數值方向決定；規則本身只定義詞的意思）",
+        "source": {"origin": "教學聊天室（水水說明意圖，小克離線驗證）", "case_id": case["id"], "sentence": case["sentence"]},
+        "tests": {"examples": evidence.get("examples", []), "regression_cases": evidence.get("regression_cases")},
+        "verified_by": {"verifier": "TeachVerify+ExamRegressionCheck", "repo_commit": _core_version(), "reviewer_verdict": (case["data"].get("review") or {}).get("verdict")},
+        "status": verdict,
+        "reasons": reasons,
+        "revoke_or_replace": None,
+    }
+    _append("verified-rules.jsonl" if verdict == "verified" else "review-queue.jsonl", rec)
+
+
 def summarize(plan):
     return "；".join(c["describe"] for c in plan["conditions"]) or "（沒有詞綴條件）"
 
@@ -64,7 +106,10 @@ def run(base, token, tools, once=True):
                 reasons.append("既有回歸未全過：" + " | ".join(reg["tail"]))
             body = {"case": c["id"], "ok": not reasons, "reasons": reasons, "rule": rule,
                     "evidence": {"examples": [e["ok"] for e in chk["examples"]], "regression_cases": reg["cases"], "verifier": "TeachVerify+ExamRegressionCheck"}}
-            done.append((c["id"], "verify", api(base, token, "/api/admin/verified", body)))
+            res = api(base, token, "/api/admin/verified", body)
+            outcome = "verified" if res[1].get("verified") else "quarantine"
+            record_handoff(c, rule, outcome, body["reasons"] if outcome == "quarantine" and body["reasons"] else (["與已驗證規則衝突或其他隔離原因（見聊天室）"] if outcome == "quarantine" else []), body["evidence"])
+            done.append((c["id"], "verify", res))
     return done
 
 
