@@ -161,6 +161,8 @@ jobs:
           cp "$(python3 -c 'import certifi;print(certifi.where())')" rusty/assets-bench/lang/cacert.pem 2>/dev/null || { mkdir -p rusty/assets-bench/lang; cp "$(python3 -c 'import certifi;print(certifi.where())')" rusty/assets-bench/lang/cacert.pem; }
           mkdir -p rusty/assets-bench/lang
           cp app/android-reader/pob-bench/lang/zh-Hant-TW/ui.json app/android-reader/pob-bench/lang/zh-Hant-TW/calculations.json rusty/assets-bench/lang/
+          # optional: a language pack ZIP kept in the (private) repo is bundled and auto-imported on first launch
+          [ -f app/android-reader/pob-bench/lang/lang-pack.zip ] && cp app/android-reader/pob-bench/lang/lang-pack.zip rusty/assets-bench/lang/lang-pack.zip || true
           curl -fsSL -o NotoSansTC-Regular.otf https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/TC/NotoSansTC-Regular.otf
           curl -fsSL -o rusty/assets-bench/lang/OFL.txt https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/LICENSE || true
           python3 - <<'PYEOF'

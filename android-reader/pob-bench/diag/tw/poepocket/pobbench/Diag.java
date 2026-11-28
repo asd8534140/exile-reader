@@ -37,50 +37,92 @@ public class Diag extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(24, 48, 24, 24);
-        LinearLayout bar = new LinearLayout(this);
-        bar.setOrientation(LinearLayout.HORIZONTAL);
-        Button start = btn("啟動 PoB");
-        Button refresh = btn("重新整理");
-        Button copy = btn("複製報告");
-        Button miss = btn("複製缺詞");
-        Button dli = btn("圖片包");
-        bar.addView(start); bar.addView(dli); bar.addView(miss); bar.addView(refresh); bar.addView(copy);
-        root.addView(bar);
-        LinearLayout bar2 = new LinearLayout(this);
-        bar2.setOrientation(LinearLayout.HORIZONTAL);
-        Button impLang = btn("匯入語言包");
-        Button delLang = btn("移除語言包");
-        bar2.addView(impLang); bar2.addView(delLang);
-        root.addView(bar2);
+        final int BG = 0xFF0F1426, PANEL = 0xFF1A2140, GOLD = 0xFFE6C36A, INK = 0xFFE9E3D4, MUTED = 0xFF9AA3BD;
+        // ---- widgets (same ones as before; they now live on two screens: main = 啟動 + 設定, settings = everything else) ----
+        Button start = pill("▶  啟動 PoB", 0xFFD9822B, 0xFFFFFFFF, 22);
+        Button settings = pill("⚙  設定", PANEL, INK, 16);
+        Button refresh = pill("重新整理", PANEL, INK, 14);
+        Button copy = pill("複製報告", PANEL, INK, 14);
+        Button miss = pill("複製缺詞（給 GPT 補譯）", PANEL, INK, 14);
+        Button dli = pill("圖片包", PANEL, INK, 14);
+        Button impLang = pill("匯入語言包", PANEL, INK, 14);
+        Button delLang = pill("移除語言包", PANEL, INK, 14);
+        Button back = pill("← 返回", PANEL, INK, 14);
+
+        // main screen
+        final LinearLayout mainScreen = new LinearLayout(this);
+        mainScreen.setOrientation(LinearLayout.VERTICAL);
+        mainScreen.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        mainScreen.setPadding(dp(28), dp(72), dp(28), dp(28));
+        mainScreen.addView(new TreeLogo(this), new LinearLayout.LayoutParams(dp(150), dp(150)));
+        TextView title = new TextView(this);
+        title.setText("PoB 流亡構築");
+        title.setTextColor(GOLD); title.setTextSize(28); title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setGravity(android.view.Gravity.CENTER);
+        title.setPadding(0, dp(14), 0, dp(4));
+        mainScreen.addView(title);
+        TextView sub = new TextView(this);
+        sub.setText("繁體中文版 Path of Building");
+        sub.setTextColor(MUTED); sub.setTextSize(14); sub.setGravity(android.view.Gravity.CENTER);
+        mainScreen.addView(sub);
+        status = new TextView(this);
+        status.setTextSize(12); status.setTextColor(MUTED); status.setGravity(android.view.Gravity.CENTER);
+        status.setPadding(0, dp(18), 0, dp(24));
+        mainScreen.addView(status);
+        mainScreen.addView(start, new LinearLayout.LayoutParams(-1, dp(64)));
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, dp(52)); sp.topMargin = dp(14);
+        mainScreen.addView(settings, sp);
+
+        // settings screen
+        final ScrollView settingsScreen = new ScrollView(this);
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(20), dp(48), dp(20), dp(24));
+        settingsScreen.addView(form);
+        form.addView(back, new LinearLayout.LayoutParams(dp(110), dp(44)));
+        TextView st = new TextView(this);
+        st.setText("設定"); st.setTextColor(GOLD); st.setTextSize(24); st.setTypeface(Typeface.DEFAULT_BOLD);
+        st.setPadding(0, dp(12), 0, dp(8));
+        form.addView(st);
+        form.addView(section("語言包", GOLD));
+        form.addView(impLang, rowParams()); form.addView(delLang, rowParams());
+        form.addView(miss, rowParams());
+        form.addView(section("畫面縮放（預設 1.4，數字越小畫面越多）", GOLD));
         LinearLayout sc = new LinearLayout(this);
         sc.setOrientation(LinearLayout.HORIZONTAL);
-        TextView lab = new TextView(this); lab.setText("PoB 畫面縮放（預設 1.4，數字越小畫面越多）："); sc.addView(lab);
         for (final String v : new String[]{"1.0", "1.2", "1.4", "1.8", "2.2"}) {
-            Button b2 = btn(v);
+            Button b2 = pill(v, PANEL, INK, 14);
             b2.setOnClickListener(w -> {
                 try (java.io.FileWriter fw = new java.io.FileWriter(new File(getFilesDir(), "ui-scale.txt"))) { fw.write(v); } catch (Throwable t) { }
                 Toast.makeText(this, "縮放 " + v + "（下次啟動 PoB 生效）", Toast.LENGTH_SHORT).show();
             });
-            sc.addView(b2);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(46), 1f); lp.rightMargin = dp(6);
+            sc.addView(b2, lp);
         }
-        root.addView(sc);
-        status = new TextView(this);
-        status.setTextSize(13);
-        root.addView(status);
-        ScrollView sv = new ScrollView(this);
+        form.addView(sc);
+        form.addView(section("資料", GOLD));
+        form.addView(dli, rowParams());
+        form.addView(section("診斷", GOLD));
+        form.addView(refresh, rowParams()); form.addView(copy, rowParams());
         out = new TextView(this);
-        out.setTextSize(11);
+        out.setTextSize(11); out.setTextColor(MUTED);
         out.setTypeface(Typeface.MONOSPACE);
         out.setTextIsSelectable(true);
-        sv.addView(out);
-        root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
+        out.setPadding(0, dp(10), 0, dp(10));
+        form.addView(out);
+
+        final android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        root.setBackgroundColor(BG);
+        root.addView(mainScreen);
+        root.addView(settingsScreen);
+        settingsScreen.setVisibility(View.GONE);
+        settings.setOnClickListener(v -> { mainScreen.setVisibility(View.GONE); settingsScreen.setVisibility(View.VISIBLE); inSettings = true; out.setText(report()); });
+        back.setOnClickListener(v -> { settingsScreen.setVisibility(View.GONE); mainScreen.setVisibility(View.VISIBLE); inSettings = false; showStatus(); });
+        backAction = () -> { if (settingsScreen.getVisibility() == View.VISIBLE) { back.performClick(); return true; } return false; };
         setContentView(root);
-        dli.setOnClickListener(v -> status.setText("圖片包（448 MB）因為專案是私人的，App 無法直接下載；先不影響測試。有 Wi-Fi 時再另外處理。"));
+        dli.setOnClickListener(v -> say("圖片包（448 MB）因為專案是私人的，App 無法直接下載；先不影響測試。有 Wi-Fi 時再另外處理。"));
         start.setOnClickListener(v -> {
-            if (!dataReady()) { status.setText("核心資料已內建，不需下載"); return; }
+            if (!dataReady()) { say("核心資料已內建，不需下載"); return; }
             // make sure no half-dead :pob process from an earlier run is still around (winit cannot start a second event loop in it)
             try { ((ActivityManager) getSystemService(Context.ACTIVITY_SERVICE)).killBackgroundProcesses(getPackageName()); } catch (Throwable t) { }
             appendTrace("start pressed");
@@ -94,12 +136,12 @@ public class Diag extends Activity {
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             i.addCategory(Intent.CATEGORY_OPENABLE);
             i.setType("*/*");
-            try { startActivityForResult(i, 7001); } catch (Throwable t) { status.setText("開啟檔案選擇器失敗：" + t); }
+            try { startActivityForResult(i, 7001); } catch (Throwable t) { say("開啟檔案選擇器失敗：" + t); }
         });
         delLang.setOnClickListener(v -> {
             deleteDir(dir("lang-user"));
             appendTrace("private language pack removed");
-            status.setText("已移除自備語言包，回到內建繁中（下次啟動 PoB 生效）");
+            say("已移除自備語言包，回到內建繁中（下次啟動 PoB 生效）");
         });
         miss.setOnClickListener(v -> {
             String t = read(new File(getFilesDir(), "untranslated.txt"), 200000);
@@ -114,19 +156,43 @@ public class Diag extends Activity {
         });
         out.setText(report());
         showStatus();
+        installBundledPack();
+    }
+
+    /** 隨 APK 附的語言包（assets/lang/lang-pack.zip，若有）：第一次啟動或換了新版語言包時自動匯入，別人不用自己找檔案。 */
+    private void installBundledPack() {
+        new Thread(() -> {
+            try {
+                byte[] zip;
+                try (InputStream in = getAssets().open("lang/lang-pack.zip"); java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream()) {
+                    byte[] buf = new byte[1 << 16]; int n;
+                    while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+                    zip = bo.toByteArray();
+                } catch (java.io.FileNotFoundException none) { return; }
+                String id = sha256(zip);
+                File mark = new File(getFilesDir(), "lang-bundled.id");
+                if (id.equals(read(mark, 200).trim())) return;
+                String msg = importPack(new java.io.ByteArrayInputStream(zip));
+                try (java.io.FileWriter fw = new java.io.FileWriter(mark)) { fw.write(id); }
+                appendTrace("bundled language pack: " + msg);
+                runOnUiThread(() -> { status.setText(msg); });
+            } catch (Throwable t) {
+                appendTrace("bundled language pack failed: " + t);
+            }
+        }).start();
     }
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         if (req != 7001 || res != RESULT_OK || data == null || data.getData() == null) return;
         final android.net.Uri uri = data.getData();
-        status.setText("匯入語言包中…");
+        say("匯入語言包中…");
         new Thread(() -> {
             String msg;
             try { msg = importPack(uri); } catch (Throwable t) { msg = "匯入失敗（保留原本的語言包）：" + t.getMessage(); }
             final String m = msg;
             appendTrace("language pack import: " + m);
-            runOnUiThread(() -> status.setText(m));
+            runOnUiThread(() -> say(m));
         }).start();
     }
 
@@ -148,9 +214,13 @@ public class Diag extends Activity {
 
     /** Validates a private language-pack ZIP (flat files + MANIFEST.json with sizes and SHA-256), then atomically replaces <files>/lang-user. */
     private String importPack(android.net.Uri uri) throws Exception {
+        try (InputStream raw = getContentResolver().openInputStream(uri)) { return importPack(raw); }
+    }
+
+    private String importPack(InputStream raw) throws Exception {
         java.util.HashMap<String, byte[]> got = new java.util.HashMap<>();
         long total = 0;
-        try (InputStream raw = getContentResolver().openInputStream(uri); java.util.zip.ZipInputStream z = new java.util.zip.ZipInputStream(raw)) {
+        try (java.util.zip.ZipInputStream z = new java.util.zip.ZipInputStream(raw)) {
             java.util.zip.ZipEntry e;
             while ((e = z.getNextEntry()) != null) {
                 String name = e.getName();
@@ -211,7 +281,7 @@ public class Diag extends Activity {
 
     private void download(String name) {
         if (downloading) return;
-        if (name.equals("pob-core.zip") && dataReady()) { status.setText("核心資料已就緒，不需要再下載"); return; }
+        if (name.equals("pob-core.zip") && dataReady()) { say("核心資料已就緒，不需要再下載"); return; }
         downloading = true;
         new Thread(() -> {
             File part = dir(name + ".part"), fin = dir(name);
@@ -230,13 +300,13 @@ public class Diag extends Activity {
                     while ((n = in.read(buf)) > 0) {
                         o.write(buf, 0, n); done += n;
                         long now = System.currentTimeMillis();
-                        if (now - last > 400) { last = now; final long d = done, t = total; runOnUiThread(() -> status.setText("下載中 " + d / 1048576 + " / " + t / 1048576 + " MB")); }
+                        if (now - last > 400) { last = now; final long d = done, t = total; runOnUiThread(() -> say("下載中 " + d / 1048576 + " / " + t / 1048576 + " MB")); }
                     }
                 }
                 if (!part.renameTo(fin)) throw new java.io.IOException("rename failed");
-                runOnUiThread(() -> status.setText("下載完成（" + fin.length() / 1048576 + " MB）。現在可按「啟動 PoB」，第一次會解壓。"));
+                runOnUiThread(() -> say("下載完成（" + fin.length() / 1048576 + " MB）。現在可按「啟動 PoB」，第一次會解壓。"));
             } catch (Throwable t) {
-                runOnUiThread(() -> status.setText("下載失敗：" + t + "（再按一次會從中斷處續傳）"));
+                runOnUiThread(() -> say("下載失敗：" + t + "（再按一次會從中斷處續傳）"));
             } finally { downloading = false; }
         }).start();
     }
@@ -248,6 +318,59 @@ public class Diag extends Activity {
     }
 
     private Button btn(String t) { Button x = new Button(this); x.setText(t); return x; }
+
+    private interface BackAction { boolean run(); }
+    private BackAction backAction;
+    @Override public void onBackPressed() { if (backAction == null || !backAction.run()) super.onBackPressed(); }
+
+    private boolean inSettings;
+    private void say(String m) {
+        status.setText(m);
+        if (inSettings) Toast.makeText(this, m, Toast.LENGTH_LONG).show();
+    }
+
+    private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density + 0.5f); }
+
+    private Button pill(String text, int bg, int fg, int sizeSp) {
+        Button x = new Button(this);
+        x.setText(text); x.setAllCaps(false); x.setTextColor(fg); x.setTextSize(sizeSp);
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setColor(bg); g.setCornerRadius(dp(16)); g.setStroke(dp(1), 0x33FFFFFF);
+        x.setBackground(g);
+        x.setStateListAnimator(null);
+        return x;
+    }
+
+    private TextView section(String t, int color) {
+        TextView v = new TextView(this);
+        v.setText(t); v.setTextColor(color); v.setTextSize(15); v.setTypeface(Typeface.DEFAULT_BOLD);
+        v.setPadding(0, dp(18), 0, dp(6));
+        return v;
+    }
+
+    private LinearLayout.LayoutParams rowParams() {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, dp(48)); p.bottomMargin = dp(8); return p;
+    }
+
+    /** 啟動畫面的圖案：天賦樹節點與連線（程式畫的，不需要圖檔）。 */
+    private static final class TreeLogo extends View {
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        TreeLogo(Context c) { super(c); }
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            float w = getWidth(), h = getHeight(), cx = w / 2, cy = h / 2, r = Math.min(w, h) / 2 - 6;
+            p.setStyle(android.graphics.Paint.Style.FILL); p.setColor(0xFF1A2140); c.drawCircle(cx, cy, r, p);
+            p.setStyle(android.graphics.Paint.Style.STROKE); p.setStrokeWidth(5); p.setColor(0xFFE6C36A); c.drawCircle(cx, cy, r, p);
+            float[][] n = {{0f, 0f}, {0f, -0.55f}, {0.48f, 0.3f}, {-0.48f, 0.3f}, {0f, -0.85f}, {0.8f, 0.45f}, {-0.8f, 0.45f}, {0.75f, 0.05f}, {-0.75f, 0.05f}};
+            int[][] e = {{0, 1}, {0, 2}, {0, 3}, {1, 4}, {2, 5}, {3, 6}, {1, 7}, {1, 8}};
+            p.setStrokeWidth(4); p.setColor(0xFFB8913F);
+            for (int[] l : e) c.drawLine(cx + n[l[0]][0] * r * 0.85f, cy + n[l[0]][1] * r * 0.85f, cx + n[l[1]][0] * r * 0.85f, cy + n[l[1]][1] * r * 0.85f, p);
+            p.setStyle(android.graphics.Paint.Style.FILL);
+            for (int i = 0; i < n.length; i++) {
+                p.setColor(i == 0 ? 0xFFFF8A3D : i == 4 || i == 5 || i == 6 ? 0xFFFFE08A : 0xFFE6C36A);
+                c.drawCircle(cx + n[i][0] * r * 0.85f, cy + n[i][1] * r * 0.85f, i == 0 ? 15 : i > 3 ? 11 : 8, p);
+            }
+        }
+    }
 
     private String report() {
         StringBuilder sb = new StringBuilder();
