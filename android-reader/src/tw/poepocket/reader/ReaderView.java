@@ -2698,6 +2698,7 @@ final class ReaderView extends LinearLayout {
         }
         itemEntry=entry;
         appraisal=null;
+        fixChoices=null;
         ninjaResult=null;
         searchResult=null;
         searchError="";
@@ -2711,6 +2712,18 @@ final class ReaderView extends LinearLayout {
             if (!result.optBoolean("ok")) {
                 appraisalStatus="流亡鑑價無法解析這段文字："+result.optString("error","未知原因");
                 renderAppraisal();
+                // 不停在錯誤：列出這個基底上的傳奇與稀有度，讓玩家選一個重查（不自動選、不猜）
+                io.execute(()->{
+                    java.util.List<PriceFix.Choice> choices;
+                    try {choices=PriceFix.choices(entry.text,finderItems());}
+                    catch (java.io.IOException unreadable) {choices=PriceFix.choices(entry.text,null);}
+                    java.util.List<PriceFix.Choice> found=choices;
+                    post(()->{
+                        if (disposed || itemEntry!=entry || appraisal!=null) return;
+                        fixChoices=found;
+                        renderAppraisal();
+                    });
+                });
                 return;
             }
             io.execute(()->{
@@ -2755,6 +2768,8 @@ final class ReaderView extends LinearLayout {
     }
 
     private ItemText.Entry renderedEntry;
+    /** 核心解析失敗時的「改名稱／稀有度重查」選項（PriceFix）；null＝沒有失敗或還在算。 */
+    private java.util.List<PriceFix.Choice> fixChoices;
 
     private void renderAppraisal() {
         if (disposed || !priceMode) return;
@@ -2786,6 +2801,20 @@ final class ReaderView extends LinearLayout {
                 +(itemEntry.complete?"":"\n⚠ 文字可能不完整"),12,itemEntry.complete?MUTED:GOLD,false));
         }
         if (!appraisalStatus.isEmpty()) addRow(content,label(appraisalStatus,14,MUTED,false));
+        if (appraisal==null && fixChoices!=null && itemEntry!=null) {
+            if (fixChoices.isEmpty()) addRow(content,label("看不出是哪件物品。可以按「查看原始物品文字」核對，或重新截圖。",13,GOLD,false));
+            else {
+                addRow(content,label("核心認不出名稱或稀有度。選一個重查（只改名稱／稀有度，其餘照原文）：",13,GOLD,false));
+                LinearLayout row=null;
+                for (int i=0;i<fixChoices.size();i++) {
+                    PriceFix.Choice c=fixChoices.get(i);
+                    if (i%2==0) {row=horizontal();addRow(content,row);}
+                    ItemText.Entry from=itemEntry;
+                    row.addView(action(c.label,()->showItemText(new ItemText.Entry(c.text,from.origin+" · "+c.note,from.complete))),new LayoutParams(0,dp(40),1));
+                }
+                if (fixChoices.size()%2==1 && row!=null) row.addView(new View(getContext()),new LayoutParams(0,dp(40),1));
+            }
+        }
         if (itemEntry!=null && itemEntry.origin.contains("稀有度待確認")) {
             // the AI could not tell the rarity (未鑑定 uniques and rares both show only the base name): let the player switch
             addRow(content,label("稀有度看不出來，先當稀有查；不對的話改一下：",13,GOLD,false));
@@ -2920,6 +2949,8 @@ final class ReaderView extends LinearLayout {
         String unit="div".equals(n.optString("currency"))?"神聖石":"混沌石";
         String text="參考價 "+Appraisal.number(n.optDouble("amount"))+" "+unit+"（poe.ninja"
             +(n.optBoolean("intl")?" 國際服":"")+(n.optBoolean("lowConfidence")?" · 樣本少":"")+"）";
+        // poe.ninja 這裡查的是名稱＋基底，不分穢生：穢生版只當普通版參考，掛單價以下方交易站（已篩穢生）為準
+        if (appraisal!=null && appraisal.item.optBoolean("foulborn")) text+="\n↑ 普通版參考價；穢生版價格看下方交易站（已只篩穢生）";
         TextView line=label(text,13,MUTED,false);
         String url=n.optString("url");
         if (!url.isEmpty()) line.setOnClickListener(view->openUrl(url));

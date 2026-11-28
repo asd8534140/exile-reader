@@ -1,0 +1,17 @@
+# 截圖查價離線重播預期（tests/ScreenshotPriceReplay check）。欄位：id realm ok rarity name foulborn mutated；"-" 不檢查，realm "*" 兩服
+# mutated＝App 送出時的穢生篩選（misc_filters.filters.mutated）：傳奇普通版 false、穢生版 true、非傳奇不送（none）
+A-rune-hoof-swapped	*	true	Rare	-	false	none
+B-foulborn-hand-of-thought	*	true	Unique	Hand of Thought and Motion	true	true
+C-hand-of-thought-normal	*	true	Unique	思動之手	false	false
+D-corpse-english	*	true	-	Perfect Conjuror of Rot	false	none
+E-devouring-diadem	*	true	Unique	吞噬之冠	false	false
+F-rare-ring-zh	*	true	Rare	紫晶戒指	false	none
+G-unid-ring-called-currency	*	true	Rare	亡命之戒	false	none
+H-rare-staff-called-unique	*	true	Rare	堅木長杖	false	none
+I-english-rare-with-chinese-name	*	true	Rare	Amethyst Ring	false	none
+# 穢生＋名稱讀錯：帝國戰爪上思動之手／智行之手的指紋相同（敏捷％、智慧％），不猜 → 核心 item.unknown，查價頁給候選按鈕
+J-foulborn-zh-misread-name	*	false	-	-	-	-
+K-unique-misread-name-by-mods	*	true	Unique	思動之手	false	false
+L-unique-garbled-name-zh-by-mods	*	true	Unique	極度苦痛	false	false
+M-unique-garbled-name-en-by-mods	*	true	Unique	Touch of Anguish	false	false
+J2-after-picking-candidate	*	true	Unique	思動之手	true	true

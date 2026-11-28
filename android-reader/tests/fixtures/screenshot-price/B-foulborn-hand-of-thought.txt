@@ -1,0 +1,21 @@
+物品種類: 爪
+稀有度: 傳奇
+穢生 Hand of Thought
+帝國戰爪
+--------
+Quality: +20%
+Physical Damage: 30-78
+Critical Strike Chance: 7.00%
+Attacks per Second: 1.60
+Range: 11
+--------
+物品等級: 71
+--------
+Quality does not increase Physical Damage
+1% increased Attack Speed per 8% Quality
+Grants 46 Life per Enemy Hit
+12% increased Strength
+12% increased Dexterity
+10% increased Intelligence
+Adds 1 to 12 Lightning Damage to Attacks with this Weapon per 10 Dexterity
+5% increased Critical Strike Chance per 25 Intelligence

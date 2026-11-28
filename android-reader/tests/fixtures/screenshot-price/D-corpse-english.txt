@@ -1,0 +1,7 @@
+物品種類: 
+稀有度: 
+Perfect Conjuror of Rot
+--------
+Item Level: 83
+--------
+Creates Blood Pustules

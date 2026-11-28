@@ -54,7 +54,7 @@ sed 's/ \&\& item.name.contains("原文待確認")//' android-reader/tests/ItemE
 grep -v '"OCR roll rejected"' android-reader/tests/EquipmentHintsCheck.java > "$work/EquipmentHintsCheck.java"
 javac -nowarn -encoding UTF-8 -proc:none -cp "$cp_:$TOOLS/ort.jar" -d "$work/classes" \
   $(find android-reader/src -name '*.java') "$work/ItemEvidenceCheck.java" "$work/EquipmentHintsCheck.java" \
-  android-reader/tests/{PobPricingCheck,TreeGeometryCheck,ModTranslatorCheck,StashHistoryCheck,RoomClientCheck,LearnedPackCheck,AffixFilterCheck,OverlayBoundsCheck,AppraisalCheck,AiHeadingCheck,ClusterTermsCheck,PoedbTableCheck,TradeZhCheck,PetMathCheck,AffixCatalogCheck,AliasLearnerCheck,TradeFinderCheck,StashAppraiserCheck,ChatSessionCheck,PobCodeCheck,PoedbDirectoryCheck,PobSourcesCheck,PobLuaCheck,PoedbGridCheck,SpriteManifestCheck,PobTimelessCheck,TopicCatalogCheck,ChronicleCheck,FarmingLedgerCheck,PetCompanionRulesCheck,PobDump,DiagnosticLogCheck,GuideDocumentCheck,StashGridCheck,StashFlowRulesCheck,MapRegexCatalogCheck,TimelessLutCheck,GuideAutoReaderCheck,PetRemindersCheck,KnowledgeEval,SearchRegressionCheck,SearchEval,CandidateDump,TradeBodies,KnowledgeMine,BuildShoppingCheck,BrainComparison,BrainIsolationCheck,ExamRunner,ExamRegressionCheck,StashCurrencyLayoutCheck,TimelessLocaleCheck}.java 2>&1 | grep -v '^Note' || true
+  android-reader/tests/{PobPricingCheck,TreeGeometryCheck,ModTranslatorCheck,StashHistoryCheck,RoomClientCheck,LearnedPackCheck,AffixFilterCheck,OverlayBoundsCheck,AppraisalCheck,AiHeadingCheck,ClusterTermsCheck,PoedbTableCheck,TradeZhCheck,PetMathCheck,ScreenshotPriceReplay,AffixCatalogCheck,AliasLearnerCheck,TradeFinderCheck,StashAppraiserCheck,ChatSessionCheck,PobCodeCheck,PoedbDirectoryCheck,PobSourcesCheck,PobLuaCheck,PoedbGridCheck,SpriteManifestCheck,PobTimelessCheck,TopicCatalogCheck,ChronicleCheck,FarmingLedgerCheck,PetCompanionRulesCheck,PobDump,DiagnosticLogCheck,GuideDocumentCheck,StashGridCheck,StashFlowRulesCheck,MapRegexCatalogCheck,TimelessLutCheck,GuideAutoReaderCheck,PetRemindersCheck,KnowledgeEval,SearchRegressionCheck,SearchEval,CandidateDump,TradeBodies,KnowledgeMine,BuildShoppingCheck,BrainComparison,BrainIsolationCheck,ExamRunner,ExamRegressionCheck,StashCurrencyLayoutCheck,TimelessLocaleCheck}.java 2>&1 | grep -v '^Note' || true
 node android-reader/appraiser/test/dump.cjs "$UPSTREAM" android-reader/appraiser/build/exile-core.cjs "$work/dump" \
   "$F/quality/body-armour-q20-rare.txt" "$F/cmn-Hant/boots-unique-vestigial-01.txt" "$F/cmn-Hant/gem-support-01.txt" \
   android-reader/tests/fixtures/body-armour-plain.txt android-reader/tests/fixtures/body-armour-misread.txt \
@@ -68,6 +68,10 @@ echo "-- AliasLearnerCheck"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.AliasLearnerCheck android-reader/assets/itemdb/aliases.tsv
 echo "-- TradeFinderCheck"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.TradeFinderCheck android-reader/assets/appraiser/data/poe1/cmn-Hant/items.ndjson android-reader/assets/itemdb/aliases.tsv
+echo "-- ScreenshotPriceReplay (截圖 AI 原文 → App 校正 → APK 內同一份核心解析／交易 query → 送出前改寫；離線，不含 HTTP)"
+run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.ScreenshotPriceReplay prepare android-reader/tests/fixtures/screenshot-price "$work/screenshot-corrected.jsonl"
+run node android-reader/appraiser/test/screenshot-replay.cjs android-reader/assets/appraiser "$work/screenshot-corrected.jsonl" "$work/screenshot-replay.jsonl"
+run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.ScreenshotPriceReplay check "$work/screenshot-replay.jsonl" android-reader/tests/fixtures/screenshot-price/expect.tsv
 echo "-- StashAppraiserCheck"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.StashAppraiserCheck android-reader/assets/appraiser/data/poe1/cmn-Hant/items.ndjson
 echo "-- ChatSessionCheck"

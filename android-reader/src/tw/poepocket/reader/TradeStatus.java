@@ -44,14 +44,48 @@ final class TradeStatus {
     }
 
     /** The search body with the chosen 交易方式 (anything that is not a search body with a status is returned unchanged). */
-    static String rewrite(String body) {
+    static String rewrite(String body) {return rewrite(body,false);}
+
+    /**
+     * 交易方式＋穢生篩選。{@code foulbornUnique}：這次查價的物品被核心解析成穢生（Foulborn）傳奇。
+     * Anything that is not a search body with a status is returned unchanged.
+     */
+    static String rewrite(String body,boolean foulbornUnique) {
         if (body==null) return null;
         try {
             JSONObject json=new JSONObject(body);
             JSONObject query=json.optJSONObject("query");
             if (query==null || !query.has("status")) return body;
             query.put("status",new JSONObject().put("option",current));
+            foulborn(query,foulbornUnique);
             return json.toString();
         } catch (org.json.JSONException notJson) {return body;}
+    }
+
+    /**
+     * 穢生（Foulborn）：交易站的篩選欄位是 misc_filters.filters.mutated（網頁顯示「Foulborn」）。上游核心 v0.3.13 送的
+     * foulborn_item 交易站會忽略（Hsiung-Shao/exile-appraiser 後續版本註記，2026-11-19 實測 Headhunter：不帶／帶 foulborn_item
+     * 都 10000+ 筆、mutated true 277 筆），所以普通版傳奇的價格會混進穢生版。核心只在普通版送 foulborn_item=false、
+     * 穢生版什麼都不送（靠進階文字的穢生詞綴標記，截圖文字沒有）。這裡：foulborn_item 改名 mutated（同值）；
+     * 穢生傳奇的搜尋（有名稱、沒有非傳奇的稀有度篩選、沒有任何穢生欄位）補 mutated=true。已有 mutated 的不動。
+     */
+    static void foulborn(JSONObject query,boolean foulbornUnique) throws org.json.JSONException {
+        JSONObject filters=query.optJSONObject("filters");
+        JSONObject misc=filters==null?null:filters.optJSONObject("misc_filters");
+        JSONObject miscFilters=misc==null?null:misc.optJSONObject("filters");
+        if (miscFilters!=null && miscFilters.has("foulborn_item")) {
+            Object value=miscFilters.remove("foulborn_item");
+            if (!miscFilters.has("mutated")) miscFilters.put("mutated",value);
+            return;
+        }
+        if (!foulbornUnique || miscFilters!=null && miscFilters.has("mutated") || !query.has("name")) return;
+        JSONObject type=filters==null?null:filters.optJSONObject("type_filters");
+        JSONObject typeFilters=type==null?null:type.optJSONObject("filters");
+        JSONObject rarity=typeFilters==null?null:typeFilters.optJSONObject("rarity");
+        if (rarity!=null && !rarity.optString("option").startsWith("unique")) return;   // the core sends uniques by name, without a rarity filter
+        if (filters==null) {filters=new JSONObject();query.put("filters",filters);}
+        if (misc==null) {misc=new JSONObject();filters.put("misc_filters",misc);}
+        if (miscFilters==null) {miscFilters=new JSONObject();misc.put("filters",miscFilters);}
+        miscFilters.put("mutated",new JSONObject().put("option","true"));
     }
 }

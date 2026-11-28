@@ -1486,13 +1486,13 @@ final class TradeFinder {
             JSONObject all=new JSONObject();
             if (type.length()>0) all.put("type_filters",new JSONObject().put("filters",type));
             if (plan.corrupted!=null) miscF.put("corrupted",new JSONObject().put("option",String.valueOf(plan.corrupted)));
+            // 穢生：交易站欄位是 mutated（見 TradeStatus.foulborn）。指定傳奇時兩個方向都送，普通版不混穢生、穢生版不混普通版。
+            if (plan.unique!=null) miscF.put("mutated",new JSONObject().put("option",String.valueOf(plan.foulborn)));
             if (miscF.length()>0) all.put("misc_filters",new JSONObject().put("filters",miscF));
             if (weaponF.length()>0) all.put("weapon_filters",new JSONObject().put("filters",weaponF));
             if (armour.length()>0) all.put("armour_filters",new JSONObject().put("filters",armour));
             if (plan.links!=null) all.put("socket_filters",new JSONObject().put("filters",
                 new JSONObject().put("links",new JSONObject().put("min",plan.links))));
-            // 穢生: the trade sites no longer have a foulborn filter (upstream note, 2026-11), so the
-            // search lists both; the price screen (Ctrl+C text with 「穢生」) handles it properly.
             query.put("filters",all);
             return new JSONObject().put("query",query).put("sort",new JSONObject().put("price","asc"));
         } catch (org.json.JSONException impossible) {throw new IllegalStateException(impossible);}
@@ -1515,8 +1515,7 @@ final class TradeFinder {
         List<String> out=new ArrayList<>();
         out.add("伺服器："+("intl".equals(realm)?"國際服":"台服"));
         if (plan.unique!=null) out.add("物品："+(plan.foulborn?"穢生 ":"")+plan.unique.name+"（"+plan.unique.ref+"）");
-        if (plan.foulborn && !plan.priceOnly()) out.add("注意：交易站沒有「穢生」篩選，結果會混一般版本");
-        else if (plan.other!=null) out.add("物品："+plan.other.name);
+        if (plan.other!=null) out.add("物品："+plan.other.name);
         if (plan.baseName!=null) out.add("基底："+plan.baseName+"（"+plan.baseRef+"）");
         if (plan.categoryLabel!=null) out.add("種類："+plan.categoryLabel+"（非傳奇）");
         for (Condition c:plan.conditions) out.add("條件："+c.describe());

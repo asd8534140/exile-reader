@@ -93,8 +93,11 @@ final class PriceLookup {
         JSONObject filters=new JSONObject();
         if (links>=5) filters.put("socket_filters",new JSONObject().put("filters",
             new JSONObject().put("links",new JSONObject().put("min",links).put("max",links))));
-        if (itemText) filters.put("misc_filters",new JSONObject().put("filters",
-            new JSONObject().put("corrupted",new JSONObject().put("option",Boolean.toString(corrupted)))));
+        JSONObject misc=new JSONObject();
+        if (itemText) misc.put("corrupted",new JSONObject().put("option",Boolean.toString(corrupted)));
+        // 傳奇：只查普通版（交易站穢生欄位 mutated，見 TradeStatus.foulborn）
+        if (type.startsWith("Unique")) misc.put("mutated",new JSONObject().put("option","false"));
+        if (misc.length()>0) filters.put("misc_filters",new JSONObject().put("filters",misc));
         String item=taiwan||english.isEmpty()?name:english;
         JSONObject query=new JSONObject().put("status",new JSONObject().put("option",TradeStatus.option()))
             .put("term",item);

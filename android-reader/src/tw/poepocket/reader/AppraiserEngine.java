@@ -68,18 +68,38 @@ final class AppraiserEngine {
 
     AppraiserEngine(ViewGroup host) {this.host=host;userAgent(host.getContext());}
 
+    /**
+     * 核心語言：看標題列（英文 Ctrl+C 有「Rarity:」、繁中有「稀有度:」），沒有標題列才看有沒有中文字。
+     * 英文畫面轉成英文格式後，稀有裝備的隨機名稱可能還是中文（不影響查價），不能因此整段當繁中解析。
+     */
+    static String clientLanguage(String text) {
+        java.util.regex.Matcher heading=java.util.regex.Pattern.compile("(?m)^\\s*(Rarity|稀有度)\\s*[:：]").matcher(text);
+        if (heading.find()) return heading.group(1).equals("Rarity")?"en":"cmn-Hant";
+        return text.matches("(?s).*[\\u3400-\\u9fff].*")?"cmn-Hant":"en";
+    }
+
     /** Start loading early (first parse of the 2×~5 MB data set happens on the first call). */
     void warmUp() {if (web==null && !closed) create();}
 
+    /** 這次查價的物品是穢生（Foulborn）傳奇（核心解析結果）：之後的交易搜尋補上穢生篩選，見 {@link TradeStatus#foulborn}. */
+    private volatile boolean sessionFoulborn;
+
     void appraise(String text,String realm,String league,Done done) {
+        sessionFoulborn=false;
+        Done track=(result,error)->{
+            JSONObject item=result==null?null:result.optJSONObject("item");
+            sessionFoulborn=item!=null && result.optBoolean("ok") && item.optBoolean("foulborn")
+                && "Unique".equals(item.optString("rarity"));
+            done.done(result,error);
+        };
         JSONArray args=new JSONArray();
         args.put(text);
         try {
             args.put(new JSONObject().put("realm",realm).put("league",league)
-                .put("clientLanguage",text.matches("(?s).*[\\u3400-\\u9fff].*")?"cmn-Hant":"en")
+                .put("clientLanguage",clientLanguage(text))
                 .put("searchStatRange",10));
         } catch (org.json.JSONException impossible) {throw new IllegalStateException(impossible);}
-        call("appraise",args,done);
+        call("appraise",args,track);
     }
 
     void search(String preset,JSONArray stats,JSONObject filters,boolean send,Done done) {
@@ -221,7 +241,7 @@ final class AppraiserEngine {
                 reply(id,"window.__httpFail("+id+","+JSONObject.quote("只允許官方交易站與 poe.ninja")+")");
                 return;
             }
-            final String sent=address.contains("/api/trade/search/") && "POST".equalsIgnoreCase(method)?TradeStatus.rewrite(body):body;
+            final String sent=address.contains("/api/trade/search/") && "POST".equalsIgnoreCase(method)?TradeStatus.rewrite(body,sessionFoulborn):body;
             network.execute(()->{
                 String script;
                 try {script=fetch(id,address,method,headers,sent,timeout);}

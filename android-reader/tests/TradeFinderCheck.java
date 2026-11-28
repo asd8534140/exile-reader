@@ -30,6 +30,40 @@ final class TradeFinderCheck {
         expect(foul.priceOnly() && foul.foulborn && TradeFinder.priceText(foul).contains("\n穢生 魔血\n"), "穢生魔血 price text");
         System.out.println("  ok  穢生魔血 → 查價文字「穢生 魔血」（上游解析器會辨識穢生）");
 
+        // 穢生篩選：交易站欄位是 misc_filters.filters.mutated（上游核心送的 foulborn_item 會被忽略）
+        TradeFinder.Plan foulCond = TradeFinder.parse("6L穢生血誓", items);
+        org.json.JSONObject fm = TradeFinder.request(foulCond, "tw").getJSONObject("query").getJSONObject("filters").getJSONObject("misc_filters").getJSONObject("filters");
+        expect(fm.getJSONObject("mutated").getString("option").equals("true") && !fm.has("foulborn_item"), "穢生血誓 → mutated true " + fm);
+        org.json.JSONObject nm = TradeFinder.request(TradeFinder.parse("買 hh 國際服", items), "intl").getJSONObject("query").getJSONObject("filters").getJSONObject("misc_filters").getJSONObject("filters");
+        expect(nm.getJSONObject("mutated").getString("option").equals("false"), "普通版 獵首 → mutated false " + nm);
+        expect(!TradeFinder.request(ring, "tw").toString().contains("mutated"), "非傳奇條件搜尋不送穢生欄位");
+        // 核心送來的搜尋：普通版 foulborn_item=false 改名 mutated；穢生版（核心沒送任何欄位）補 mutated=true；別的不動
+        String coreNormal = "{\"query\":{\"status\":{\"option\":\"online\"},\"name\":\"魔血\",\"type\":\"重革腰帶\",\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}},\"misc_filters\":{\"filters\":{\"foulborn_item\":{\"option\":\"false\"}}}}},\"sort\":{\"price\":\"asc\"}}";
+        org.json.JSONObject rn = new org.json.JSONObject(TradeStatus.rewrite(coreNormal, false)).getJSONObject("query").getJSONObject("filters").getJSONObject("misc_filters").getJSONObject("filters");
+        expect(rn.getJSONObject("mutated").getString("option").equals("false") && !rn.has("foulborn_item"), "核心普通版 → mutated false " + rn);
+        String coreFoul = "{\"query\":{\"status\":{\"option\":\"online\"},\"name\":\"思動之手\",\"type\":\"帝國戰爪\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"unique\"}}}}},\"sort\":{\"price\":\"asc\"}}";
+        org.json.JSONObject rf = new org.json.JSONObject(TradeStatus.rewrite(coreFoul, true)).getJSONObject("query");
+        expect(rf.getJSONObject("filters").getJSONObject("misc_filters").getJSONObject("filters").getJSONObject("mutated").getString("option").equals("true"), "核心穢生版 → mutated true " + rf);
+        expect(!TradeStatus.rewrite(coreFoul, false).contains("mutated"), "不是穢生的工作階段不補");
+        String coreFoulNoRarity = "{\"query\":{\"status\":{\"option\":\"online\"},\"name\":\"Hand of Thought and Motion\",\"type\":\"Imperial Claw\",\"filters\":{\"misc_filters\":{\"filters\":{\"corrupted\":{\"option\":\"false\"}}}}}}";
+        expect(new org.json.JSONObject(TradeStatus.rewrite(coreFoulNoRarity, true)).getJSONObject("query").getJSONObject("filters").getJSONObject("misc_filters").getJSONObject("filters").getJSONObject("mutated").getString("option").equals("true"), "核心穢生版（只有名稱、沒有稀有度篩選）→ mutated true");
+        String rareBody = "{\"query\":{\"status\":{\"option\":\"online\"},\"type\":\"帝國戰爪\",\"filters\":{\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"nonunique\"}}}}}}";
+        expect(!TradeStatus.rewrite(rareBody, true).contains("mutated"), "非傳奇搜尋不補穢生欄位");
+        System.out.println("  ok  穢生篩選 mutated：普通版 false、穢生版 true（TradeFinder 與核心兩條路都是）");
+
+        // 核心認不出（item.unknown）時的重查選項：這個基底上的傳奇（保留穢生）＋稀有度；穢生不給改稀有
+        String j = "物品種類: 爪\n稀有度: 傳奇\n穢生 女王之手\n帝國戰爪\n--------\n物品等級: 71\n--------\n增加 12% 力量";
+        java.util.List<PriceFix.Choice> fix = PriceFix.choices(j, items);
+        java.util.List<String> labels = new java.util.ArrayList<>();
+        for (PriceFix.Choice c : fix) labels.add(c.label);
+        expect(labels.contains("當「穢生 思動之手」查") && labels.contains("當「穢生 智行之手」查") && labels.stream().noneMatch(l -> l.contains("稀有")), "穢生候選 " + labels);
+        PriceFix.Choice pick = fix.stream().filter(c -> c.label.contains("思動之手")).findFirst().get();
+        expect(pick.text.equals("物品種類: 爪\n稀有度: 傳奇\n穢生 思動之手\n帝國戰爪\n--------\n物品等級: 71\n--------\n增加 12% 力量"), "只改名稱行: " + pick.text);
+        java.util.List<PriceFix.Choice> rare = PriceFix.choices("Item Class: Boots\nRarity: Unique\nRune Hoof\nLeviathan Greaves\n--------\n+106 to maximum Life", items);
+        expect(rare.stream().anyMatch(c -> c.label.equals("當稀有查") && c.text.startsWith("Item Class: Boots\nRarity: Rare\nRune Hoof\n"))
+            && rare.stream().anyMatch(c -> c.text.contains("\nDoryani's Delusion\nLeviathan Greaves\n")), "英文：稀有度與基底上的傳奇（英文名）");
+        System.out.println("  ok  解析失敗時的重查選項（基底上的傳奇、穢生保留、稀有度）");
+
         TradeFinder.Plan alias = TradeFinder.parse("買 hh 國際服", items);
         expect(alias.unique != null && alias.unique.ref.equals("Headhunter"), "alias hh");
         org.json.JSONObject intl = TradeFinder.request(alias, "intl").getJSONObject("query");

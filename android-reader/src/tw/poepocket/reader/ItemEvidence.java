@@ -252,6 +252,23 @@ final class ItemEvidence {
         return names;
     }
 
+    /** English names of the uniques that use this (Chinese or English, possibly one typo off) base; empty if the base is not recognised. */
+    List<String> enUniquesOnBase(String base) {
+        List<String> names=new ArrayList<>();
+        if (base==null || base.isEmpty()) return names;
+        Set<String> refs=closeHeading(bases,base);
+        if (refs.size()!=1) return names;
+        for (String ref:uniquesByBase.getOrDefault(refs.iterator().next(),Collections.emptySet())) {
+            String en=ref.split("\t",2)[0];
+            if (!names.contains(en)) names.add(en);
+        }
+        Collections.sort(names);
+        return names;
+    }
+
+    /** Official Chinese name of an English item / unique name, or the English name when there is none. */
+    String zhName(String english) {return chinese.getOrDefault(english,english);}
+
     /** The Chinese official name when this (Chinese or English) text is exactly one known non-unique item (currency, corpse, fragment…), else null. */
     String zhItemName(String name) {
         if (name==null || name.isEmpty()) return null;

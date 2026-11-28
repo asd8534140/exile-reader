@@ -539,6 +539,18 @@ public final class OverlayService extends Service {
     }
 
     private static java.util.Set<String> gemNamesCache;
+    private static UniqueFingerprints fingerprintsCache;
+
+    /** 傳奇詞綴指紋（截圖文字名稱不明時用詞綴認傳奇）；讀不到就是 null（校正照舊、不認傳奇）。 */
+    private UniqueFingerprints fingerprints() {
+        synchronized (OverlayService.class) {
+            if (fingerprintsCache==null) {
+                try (java.io.InputStream in=getAssets().open("itemdb/unique-fingerprints.tsv")) {fingerprintsCache=new UniqueFingerprints(in);}
+                catch (java.io.IOException ignored) {}
+            }
+            return fingerprintsCache;
+        }
+    }
 
     /** Chinese gem names (itemdb/gem-catalog.tsv) for the AI gem name check; empty if unreadable. */
     private java.util.Set<String> gemNames() {
@@ -639,15 +651,7 @@ public final class OverlayService extends Service {
                 }
                 if (ItemText.looksLikeItem(result.text)) {
                     StringBuilder notes=new StringBuilder();
-                    String corrected=ClaudeVision.correctGem(result.text,gemNames(),notes);
-                    String unified=ClaudeVision.unifyLanguage(corrected,catalog(),notes);
-                    if (!unified.equals(corrected)) corrected=unified;
-                    else {
-                        corrected=ClaudeVision.correctEnglishName(corrected,catalog(),notes);   // Chinese text with an English name / blank rarity
-                        corrected=ClaudeVision.correctRarity(corrected,catalog(),notes);   // a unique the AI called 通貨
-                        corrected=ClaudeVision.correctHeadings(corrected,catalog(),notes);
-                    }
-                    corrected=ClaudeVision.correctEquipmentCurrency(corrected,catalog(),notes);   // an equipment base is never 通貨
+                    String corrected=ClaudeVision.correctAll(result.text,gemNames(),catalog(),fingerprints(),notes);
                     result=new ClaudeVision.Result(corrected,result.model,result.inputTokens,result.outputTokens,result.millis);
                     fixNotes=notes.toString().trim();
                 }

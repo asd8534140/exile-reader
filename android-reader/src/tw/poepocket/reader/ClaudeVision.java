@@ -145,6 +145,57 @@ final class ClaudeVision {
     }
 
     /**
+     * 截圖 AI 文字的完整校正順序（App 與離線重播 tests/ScreenshotPriceReplay 共用同一個函式）：
+     * 寶石 → 英文畫面整段轉英文（有轉就不再走繁中校正）／繁中：英文名轉繁中、通貨誤標傳奇、名稱基底校正 → 裝備基底不是通貨。
+     */
+    static String correctAll(String text,java.util.Collection<String> gemNames,ItemEvidence catalog,UniqueFingerprints prints,StringBuilder notes) {
+        String corrected=correctGem(text,gemNames,notes);
+        String unified=unifyLanguage(corrected,catalog,prints,notes);
+        if (!unified.equals(corrected)) corrected=unified;
+        else {
+            corrected=correctEnglishName(corrected,catalog,notes);   // Chinese text with an English name / blank rarity
+            corrected=correctRarity(corrected,catalog,notes);   // a unique the AI called 通貨
+            corrected=correctHeadings(corrected,catalog,prints,notes);
+        }
+        return correctEquipmentCurrency(corrected,catalog,notes);   // an equipment base is never 通貨
+    }
+
+    /** {@link #identify} result: the unique (English name) the mods identify, or whether to price it as a rare (and ask). */
+    static final class Identity {
+        final String unique;
+        final boolean rare, confirm;
+        Identity(String unique,boolean rare,boolean confirm) {this.unique=unique;this.rare=rare;this.confirm=confirm;}
+    }
+
+    /**
+     * 名稱不是這個基底上的傳奇（被截斷、寫錯、或其實是稀有被誤標傳奇）：用詞綴指紋決定，不只看名稱。
+     * 只有一個候選傳奇可靠地對上 → 是它；基底上根本沒有傳奇 → 稀有；其他 → 先當稀有查並「稀有度待確認」（查價頁有改稀有度的按鈕）。
+     * {@code pool}：候選傳奇英文名（null＝這個基底上全部）。
+     */
+    static Identity identify(String text,String name,String base,java.util.List<String> pool,ItemEvidence catalog,UniqueFingerprints prints,StringBuilder notes) {
+        java.util.List<String> candidates=pool!=null?pool:catalog.enUniquesOnBase(base);
+        if (candidates.isEmpty()) {
+            if (!catalog.knownBase(base)) return new Identity(null,false,false);
+            notes.append("「").append(name).append("」不在傳奇清單、這個基底也沒有傳奇，改當稀有查 ");
+            return new Identity(null,true,false);
+        }
+        java.util.List<String> mods=UniqueFingerprints.mods(text);
+        java.util.List<UniqueFingerprints.Match> ranked=prints==null?new java.util.ArrayList<>():prints.rank(candidates,mods);
+        String found=UniqueFingerprints.reliable(ranked);
+        if (found!=null) {
+            UniqueFingerprints.Match m=ranked.get(0);
+            notes.append("依詞綴認出傳奇 ").append(catalog.zhName(found)).append("（指紋 ").append(m.matched).append("/").append(m.size).append(" 條相符） ");
+            return new Identity(found,false,false);
+        }
+        StringBuilder maybe=new StringBuilder();
+        for (UniqueFingerprints.Match m:ranked) if (m.matched>0 && maybe.length()<40) maybe.append(maybe.length()==0?"":"、").append(catalog.zhName(m.unique));
+        notes.append("「").append(name).append("」不在傳奇清單")
+            .append(prints!=null && UniqueFingerprints.noneMatch(ranked,mods.size())?"、詞綴也不像這個基底的傳奇":"")
+            .append("，先改當稀有查；稀有度待確認").append(maybe.length()>0?"（也可能是 "+maybe+"）":"").append(" ");
+        return new Identity(null,true,true);
+    }
+
+    /**
      * Correct the name/base lines of AI output with the item database. Returns the corrected text;
      * notes (e.g. 「名稱校正 A→B」) are appended to {@code notes}. Package-private for tests.
      */
@@ -189,7 +240,9 @@ final class ClaudeVision {
      * 傳奇名稱被截斷時，只在該基底上唯一一個英文名以它開頭的傳奇才補完；名稱和基底順序顛倒會換回來；
      * 名稱不在任何傳奇清單、基底認得時改當稀有查（來源註記寫明）。不認得的中文行省略並註記。中文詞綴為主就原樣交回。
      */
-    static String unifyLanguage(String text,ItemEvidence catalog,StringBuilder notes) {
+    static String unifyLanguage(String text,ItemEvidence catalog,StringBuilder notes) {return unifyLanguage(text,catalog,null,notes);}
+
+    static String unifyLanguage(String text,ItemEvidence catalog,UniqueFingerprints prints,StringBuilder notes) {
         String[] lines=text.split("\n",-1);
         int english=0, chinese=0;
         boolean pastHeader=false;
@@ -254,16 +307,18 @@ final class ClaudeVision {
                 if (u==null && !base.isEmpty()) {
                     java.util.List<String> starts=catalog.uniquesStartingWith(base,name);
                     if (starts.size()==1) {notes.append("名稱補完 ").append(name).append("→").append(starts.get(0)).append(" ");name=starts.get(0);u=new String[]{name,base};}
-                    else if (starts.size()>1) notes.append("名稱待確認（可能是 ").append(String.join("、",starts)).append("） ");
+                    else if (catalog.enItemName(base)!=null) {
+                        Identity id=identify(String.join("\n",out),name,base,starts.size()>1?starts:null,catalog,prints,notes);
+                        if (id.unique!=null) {name=id.unique;u=new String[]{name,base};}
+                        else if (foulborn) notes.append("穢生傳奇名稱待確認 ");   // 穢生一定是傳奇：不改稀有
+                        else if (id.rare) {out.set(rarity,"Rarity: Rare");kind="Rare";}
+                    }
                 }
                 if (u!=null) {
                     if (!u[0].equals(name)) notes.append("名稱改英文 ").append(name).append("→").append(u[0]).append(" ");
                     name=u[0];
                     if (base.isEmpty() && !u[1].isEmpty()) base=u[1];
                     if (kind.isEmpty()) {out.set(rarity,"Rarity: Unique");kind="Unique";}
-                } else if (catalog.enItemName(base)!=null && !foulborn) {
-                    out.set(rarity,"Rarity: Rare");kind="Rare";
-                    notes.append("「").append(name).append("」不在傳奇清單，改當稀有查 ");
                 }
             } else if (kind.isEmpty() || kind.equals("Currency") || kind.equals("Normal")) {
                 String item=catalog.enItemName(name);
@@ -347,7 +402,9 @@ final class ClaudeVision {
         return text;
     }
 
-    static String correctHeadings(String text,ItemEvidence catalog,StringBuilder notes) {
+    static String correctHeadings(String text,ItemEvidence catalog,StringBuilder notes) {return correctHeadings(text,catalog,null,notes);}
+
+    static String correctHeadings(String text,ItemEvidence catalog,UniqueFingerprints prints,StringBuilder notes) {
         String[] lines=text.split("\n",-1);
         int rarity=-1;
         for (int i=0;i<lines.length;i++) if (lines[i].matches("\\s*(稀有度|Rarity)\\s*[:：].*")) {rarity=i;break;}
@@ -379,7 +436,12 @@ final class ClaudeVision {
                 java.util.List<String> onBase=catalog.uniquesOnBase(fixedFoul[1]);
                 if (!onBase.contains(name)) {
                     if (onBase.size()==1) name=onBase.get(0);
-                    else if (!onBase.isEmpty()) notes.append("名稱待確認（").append(rest).append("；可能是 ").append(String.join("、",onBase)).append("） ");
+                    else if (!onBase.isEmpty()) {
+                        StringBuilder quiet=new StringBuilder();
+                        Identity id=prints==null?null:identify(text,rest,fixedFoul[1],null,catalog,prints,quiet);
+                        if (id!=null && id.unique!=null) {name=catalog.zhName(id.unique);notes.append(quiet);}
+                        else notes.append("名稱待確認（").append(rest).append("；可能是 ").append(String.join("、",onBase)).append("） ");
+                    }
                 }
                 lines[nameAt]="穢生 "+name;
                 if (!fixedFoul[1].equals(baseLine)) lines[baseAt]=fixedFoul[1];
@@ -396,8 +458,9 @@ final class ClaudeVision {
             String finalName=lines[nameAt].trim(), finalBase=lines[baseAt].trim();
             java.util.List<String> onBase=catalog.uniquesOnBase(finalBase);
             if (catalog.knownBase(finalBase) && !onBase.contains(finalName) && !catalog.isUniqueName(finalName)) {
-                lines[rarity]=lines[rarity].replaceFirst("(傳奇|Unique)","稀有");
-                notes.append("名稱「").append(finalName).append("」不在傳奇清單，改當稀有查 ");
+                Identity id=identify(text,finalName,finalBase,null,catalog,prints,notes);
+                if (id.unique!=null) lines[nameAt]=catalog.zhName(id.unique);
+                else if (id.rare) lines[rarity]=lines[rarity].replaceFirst("(傳奇|Unique)","稀有");
             }
         }
         return String.join("\n",lines);

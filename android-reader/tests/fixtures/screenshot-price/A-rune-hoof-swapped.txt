@@ -1,0 +1,13 @@
+物品種類: 靴子
+稀有度: 傳奇
+Leviathan Greaves
+Rune Hoof
+--------
+護甲: 548
+--------
+46% increased Armour
++106 to maximum Life
++11% to Item Rarity
++40% to Fire Resistance
+Minions have 26% increased maximum Life
+20% increased Movement Speed
