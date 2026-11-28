@@ -25,7 +25,7 @@ public final class AiSettingsActivity extends Activity {
         form.setPadding(dp(16),dp(16),dp(16),dp(16));
         form.setFocusableInTouchMode(true);
         scroll.addView(form);
-        setContentView(scroll);
+        setContentView(BackBar.wrap(this,scroll));
 
         form.addView(label("截圖 AI 查價（推薦）",23,ReaderView.GOLD));
         ClaudeKey claude=new ClaudeKey(this);

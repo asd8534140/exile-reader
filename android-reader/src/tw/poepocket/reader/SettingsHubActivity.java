@@ -26,7 +26,7 @@ public final class SettingsHubActivity extends Activity {
         form.setOrientation(LinearLayout.VERTICAL);
         form.setPadding(dp(16),dp(16),dp(16),dp(16));
         scroll.addView(form);
-        setContentView(scroll);
+        setContentView(BackBar.wrap(this,scroll));
         TextView title=new TextView(this);
         title.setText("設定");
         title.setTextSize(24);

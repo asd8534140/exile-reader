@@ -49,7 +49,7 @@ public final class DiagnosticsActivity extends Activity {
         details.addView(list);
         scroll.addView(details);
         root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        setContentView(root);
+        setContentView(BackBar.wrap(this,root));
         refresh();
     }
 

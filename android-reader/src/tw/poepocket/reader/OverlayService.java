@@ -1036,7 +1036,18 @@ public final class OverlayService extends Service {
         if(acceptsFocus() && imeVisible) layout.y=Math.min(layout.y,dp(8));
         try { manager.updateViewLayout(root,layout); }
         catch (IllegalArgumentException | SecurityException ignored) { stopSelf(); return; }
-        if (petBubble!=null) petBubble.anchor(layout.x,layout.y,layout.width,layout.height,availableWidth,screen.height());
+        if (petBubble!=null) {
+            petBubble.anchor(layout.x,layout.y,layout.width,layout.height,availableWidth,screen.height());
+            final int screenWidth=availableWidth, screenHeight=screen.height();
+            if (petView!=null) petView.post(()->{   // then hug the visible character (the sprite frame has a lot of empty margin above her head)
+                if (petBubble==null || petView==null || !petView.isAttachedToWindow()) return;
+                int[] at=new int[2];
+                petView.getLocationOnScreen(at);
+                android.graphics.RectF body=petView.characterBounds();
+                if (body.width()<=0 || body.height()<=0) return;
+                petBubble.anchor(at[0]+Math.round(body.left),at[1]+Math.round(body.top),Math.round(body.width()),Math.round(body.height()),screenWidth,screenHeight);
+            });
+        }
         if ((petQuickMenu!=null || petChat!=null || petFinder!=null) && petView!=null && !followPending) {
             followPending=true;
             petView.postOnAnimation(()->{
@@ -1247,6 +1258,7 @@ public final class OverlayService extends Service {
         if (petQuickMenu!=null || petChat!=null) {closePetQuickMenu();closePetChat();return;}
         if (petView.playingClip() || busy) return;
         if (petBubble!=null) petBubble.hide();
+        petView.playTap(null);   // a visible reaction to the tap
         openPetQuickMenu();
         if (petQuickMenu!=null) openPetChat();
     }
@@ -1335,7 +1347,7 @@ public final class OverlayService extends Service {
             case "reader": expand(true);reader.openChronicle();break;
             case "price": expand(true);reader.priceByScreenshot();break;
             case "buy": openPetFinder();break;
-            case "income": expand(true);reader.openIncome();break;
+            case "income": expand(true);reader.openIncome();break;   // no longer in the ring (kept reachable)
             case "build": expand(true);reader.startCharacter();break;
             case "reminders": openPetSettings("reminders");break;
             case "motions": openPetSettings("motions");break;

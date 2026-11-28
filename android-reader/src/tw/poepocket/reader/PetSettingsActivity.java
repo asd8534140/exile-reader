@@ -52,7 +52,7 @@ public final class PetSettingsActivity extends Activity {
         form.setOrientation(LinearLayout.VERTICAL);
         form.setPadding(dp(16),dp(16),dp(16),dp(16));
         scroll.addView(form);
-        setContentView(scroll);
+        setContentView(BackBar.wrap(this,scroll));
 
         form.addView(label("桌寵設定",23,ReaderView.GOLD));
         form.addView(label("點一下桌寵，會先播放互動動作再打開頭頂選單。長按可開進階選單，拖曳放手後會貼到左右邊。",14,ReaderView.INK));

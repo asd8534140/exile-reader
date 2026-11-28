@@ -56,7 +56,7 @@ final class PetQuickMenu {
                 String uri=request.getUrl().toString();
                 if (uri.startsWith(ORIGIN)) {
                     String command=uri.substring(ORIGIN.length());
-                    if (command.matches("reader|price|buy|income|build|reminders|settings|exit|close")) view.post(()->{
+                    if (command.matches("reader|price|buy|income|motions|build|reminders|settings|exit|close")) view.post(()->{
                         if (attached) select.accept(command);
                     });
                 }
@@ -66,7 +66,7 @@ final class PetQuickMenu {
     }
 
     private static final String[][] ITEMS={
-        {"reader","📖","編年史"},{"price","💰","查價"},{"buy","🛒","買裝"},{"income","📈","收益"},{"build","⚔️","機體"},{"settings","⚙️","設定"}};
+        {"reader","📖","編年史"},{"price","💰","查價"},{"buy","🛒","買裝"},{"motions","🎭","動作"},{"build","⚔️","機體"},{"settings","⚙️","設定"}};
     /** Angles (deg, 0 = right, -90 = up) on an ellipse that hugs the pet; the gap at the bottom is for 離開 under its feet. */
     private static final int[] ARC_ABOVE={-200,-156,-112,-68,-24,20};
 

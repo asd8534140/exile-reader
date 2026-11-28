@@ -90,7 +90,7 @@ public final class BrainActivity extends Activity {
         restoreClaude=addManage(root,"小克腦",BrainPack.CLAUDE);
         restoreGpt=addManage(root,"GPT 腦",BrainPack.GPT);
         refreshControls();
-        setContentView(scroll);
+        setContentView(BackBar.wrap(this,scroll));
         root.requestFocus();
     }
 

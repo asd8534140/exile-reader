@@ -280,11 +280,12 @@ final class ReaderView extends LinearLayout {
 
     private void syncPanels() {
         if (!compact) return;
-        boolean hasBody = !editing && content.getChildCount()>0;
+        // while typing, the page normally folds away for the suggestions; not when the search box itself sits inside the page (chronicle, 機體)
+        boolean hasBody = (!editing || searchInContent) && content.getChildCount()>0;
         int count = suggestions.getChildCount();
         content.setVisibility(hasBody?VISIBLE:GONE);
         scroll.setVisibility(hasBody || count>0?VISIBLE:GONE);
-        int height = hasBody?315:55+(count==0?0:4+count*43);
+        int height = hasBody?315+(searchInContent && count>0?Math.min(count,4)*43:0):55+(count==0?0:4+count*43);
         if (height!=overlayHeight) {
             overlayHeight=height;
             if (resizeOverlay!=null) resizeOverlay.run();
@@ -1317,7 +1318,8 @@ final class ReaderView extends LinearLayout {
         cancelLookup();
         clear();
         backBar(this::home);
-        addRow(content,label("PoB",19,INK,true));
+        addRow(content,label("機體",19,INK,true));
+        searchIntoContent();   // the paste box sits in the page (a box in the top bar folds the page away while typing)
         addRow(content,label("貼上分享碼或連結（pobb.in、poe.ninja、pastebin、maxroll、mobalytics…）",13,MUTED,false));
         List<PobLibrary.Saved> saved=PobLibrary.list(getContext());
         if (!saved.isEmpty()) {
@@ -1967,8 +1969,9 @@ final class ReaderView extends LinearLayout {
         // the same six entries as the pet ring, so the app and the floating window match
         Runnable price=()->{if (compact && snapshotAction!=null) priceByScreenshot(); else enterPrice();};
         Runnable settings=()->getContext().startActivity(new Intent(getContext(),SettingsHubActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        String[][] entries={{"📖","編年史"},{"💰","查價"},{"🛒","買裝"},{"📈","收益"},{"⚔️","機體"},{"⚙️","設定"}};
-        Runnable[] runs={this::openChronicle,price,this::startFinder,this::openIncome,this::startCharacter,settings};
+        Runnable motions=()->getContext().startActivity(new Intent(getContext(),PetSettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        String[][] entries={{"📖","編年史"},{"💰","查價"},{"🛒","買裝"},{"🎭","動作"},{"⚔️","機體"},{"⚙️","設定"}};
+        Runnable[] runs={this::openChronicle,price,this::startFinder,motions,this::startCharacter,settings};
         LinearLayout grid=null;
         for (int i=0;i<entries.length;i++) {
             if (i%3==0) {grid=horizontal();addRow(content,grid);}
