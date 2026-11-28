@@ -1,0 +1,350 @@
+{
+  "catalog": "handoff.15",
+  "parent": "2a0703372d3512de2bc82700e3f0198a404daebd",
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "戒指、顯性詞綴：每秒固定生命回復至少12.5、顯性詞綴：每秒生命回復比例至少0.8%、生命65以上",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "accessory.ring"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_3325883026",
+                  "value": {
+                    "min": 12.5
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "explicit.stat_836936635",
+                  "value": {
+                    "min": 0.8
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 65
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "flat",
+          "operator": "min",
+          "value": 12.5,
+          "official_ids": [
+            "explicit.stat_3325883026"
+          ],
+          "official_template": "# 每秒生命回復",
+          "choices": [],
+          "term": "顯性詞綴：每秒固定生命回復至少12.5",
+          "source": "explicit"
+        },
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 0.8,
+          "official_ids": [
+            "explicit.stat_836936635"
+          ],
+          "official_template": "每秒回復 #% 生命",
+          "choices": [],
+          "term": "顯性詞綴：每秒生命回復比例至少0.8%",
+          "source": "explicit"
+        }
+      ],
+      "generation_evidence": [],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Amulet, explicit affix life regeneration rate at least 12%, explicit affix life recovery rate at least 8%",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "accessory.amulet"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_3240073117",
+                  "value": {
+                    "min": 8
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "explicit.stat_44972811",
+                  "value": {
+                    "min": 12
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 12,
+          "official_ids": [
+            "explicit.stat_44972811"
+          ],
+          "official_template": "#% increased Life Regeneration rate",
+          "choices": [],
+          "term": "explicit affix life regeneration rate at least 12%",
+          "source": "explicit"
+        },
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 8,
+          "official_ids": [
+            "explicit.stat_3240073117"
+          ],
+          "official_template": "#% increased Life Recovery rate",
+          "choices": [],
+          "term": "explicit affix life recovery rate at least 8%",
+          "source": "explicit"
+        }
+      ],
+      "generation_evidence": [],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "項鍊、顯性詞綴：每秒固定魔力回復2.5以上、顯性詞綴：魔力恢復率至少35%",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "accessory.amulet"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_4291461939",
+                  "value": {
+                    "min": 2.5
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "explicit.stat_789117908",
+                  "value": {
+                    "min": 35
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "flat",
+          "operator": "min",
+          "value": 2.5,
+          "official_ids": [
+            "explicit.stat_4291461939"
+          ],
+          "official_template": "每秒 # 基本魔力回復",
+          "choices": [],
+          "term": "顯性詞綴：每秒固定魔力回復2.5以上",
+          "source": "explicit"
+        },
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 35,
+          "official_ids": [
+            "explicit.stat_789117908"
+          ],
+          "official_template": "增加 #% 魔力恢復率",
+          "choices": [],
+          "term": "顯性詞綴：魔力恢復率至少35%",
+          "source": "explicit"
+        }
+      ],
+      "generation_evidence": [],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Amulet; explicit affix Regenerate 5.5 Life per second or more",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "accessory.amulet"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_3325883026",
+                  "value": {
+                    "min": 5.5
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "term": "explicit affix Regenerate 5.5 Life per second or more",
+          "operator": "min",
+          "unit": "flat",
+          "domain": "official_numeric",
+          "official_ids": [
+            "explicit.stat_3325883026"
+          ],
+          "choices": [],
+          "value": 5.5,
+          "official_template": "regenerate # life per second",
+          "source": "explicit"
+        }
+      ],
+      "generation_evidence": [],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "項鍊、顯性詞綴：每秒固定魔力回復至少2.5%",
+      "trade_json": null,
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "「顯性詞綴：每秒固定魔力回復至少2.5%」的完整詞綴模板待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、顯性詞綴：每秒生命回復比例至少0.5",
+      "trade_json": null,
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "「顯性詞綴：每秒生命回復比例至少0.5」的完整詞綴模板待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Amulet; explicit affix life recovery rate at most 8%",
+      "trade_json": null,
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "「explicit affix life recovery rate at most 8%」僅設上限時是否排除缺少該詞綴的物品待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、角色秒回1500以上",
+      "trade_json": null,
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    }
+  ]
+}

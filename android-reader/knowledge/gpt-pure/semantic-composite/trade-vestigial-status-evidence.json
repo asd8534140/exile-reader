@@ -1,0 +1,238 @@
+{
+  "catalog": "handoff.15",
+  "parent": "96431410d84fb7548233a4c1be71dd2f6d31dce4",
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "薛朗的護身長袍、殘存、五連、物等78以上",
+      "item_options": [
+        {
+          "term": "殘存",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "vestigial"
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "socket_filters": {
+              "filters": {
+                "links": {
+                  "min": 5
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 78
+                },
+                "vestigial": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "name": "薛朗的護身長袍",
+          "type": "秘術長衣",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Scold's Bridle; Vestigial; maximum quality energy shield at least 75",
+      "item_options": [
+        {
+          "term": "Vestigial",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "vestigial"
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "armour_filters": {
+              "filters": {
+                "es": {
+                  "min": 75
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "vestigial": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "name": "Scold's Bridle",
+          "type": "Mind Cage",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "禁語、非殘存、未腐化",
+      "item_options": [
+        {
+          "term": "非殘存",
+          "option": "false",
+          "section": "misc_filters",
+          "field": "vestigial"
+        },
+        {
+          "term": "未腐化",
+          "option": "false",
+          "section": "misc_filters",
+          "field": "corrupted"
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "vestigial": {
+                  "option": "false"
+                },
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "name": "禁語",
+          "type": "靈能之籠",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "禁語、殘存、非殘存",
+      "item_options": [
+        {
+          "term": "殘存",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "vestigial"
+        },
+        {
+          "term": "非殘存",
+          "option": "false",
+          "section": "misc_filters",
+          "field": "vestigial"
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "「vestigial」的物品狀態互相衝突"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "頭盔、殘存、物等78以上",
+      "item_options": [
+        {
+          "term": "殘存",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "vestigial"
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "殘存狀態需搭配一個已核對的正式傳奇名稱"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "薛朗的護身長袍、穢生、殘存",
+      "item_options": [
+        {
+          "term": "穢生",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "mutated"
+        },
+        {
+          "term": "殘存",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "vestigial"
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "指定的傳奇尚無已核對的穢生版本資料",
+        "殘存與穢生同時指定的版本關係待確認"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "薛朗的護身長袍、殘存、混沌傷害至少80%不穿透能盾",
+      "item_options": [
+        {
+          "term": "殘存",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "vestigial"
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件"
+      ],
+      "live_query": false
+    }
+  ]
+}

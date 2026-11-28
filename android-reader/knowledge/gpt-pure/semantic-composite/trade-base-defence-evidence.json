@@ -1,0 +1,206 @@
+{
+  "catalog": "handoff.15",
+  "parent": "bb633f926d9b8707e6e28a1c9042a66b024ca7ca",
+  "field": "armour_filters.base_defence_percentile",
+  "basis": "average of base defence roll percentiles",
+  "related_regressions": 10,
+  "cases": [
+    {
+      "phrase": "瓦爾法衣、基礎防禦百分位至少90%、最大品質能盾至少580",
+      "realm": "tw",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "armour_filters": {
+              "filters": {
+                "base_defence_percentile": {
+                  "min": 90
+                },
+                "es": {
+                  "min": 580
+                }
+              }
+            }
+          },
+          "type": "瓦爾法衣",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "Astral Plate; base percentile 87.5 or more; ilvl at least 84",
+      "realm": "en",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "armour_filters": {
+              "filters": {
+                "base_defence_percentile": {
+                  "min": 87.5
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 84
+                }
+              }
+            }
+          },
+          "type": "Astral Plate",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "胸甲、基礎防禦平均百分位95%以上、滿品質閃避800以上",
+      "realm": "tw",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.chest"
+                }
+              }
+            },
+            "armour_filters": {
+              "filters": {
+                "base_defence_percentile": {
+                  "min": 95
+                },
+                "ev": {
+                  "min": 800
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "Vaal Regalia; base percentile 0 or less",
+      "realm": "en",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "armour_filters": {
+              "filters": {
+                "base_defence_percentile": {
+                  "max": 0
+                }
+              }
+            }
+          },
+          "type": "Vaal Regalia",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "胸甲、基礎護甲百分位90%以上",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "紫晶戒指、基礎百分比91%以上",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "「基礎百分比91%以上」需要可核對的防具基底或類別"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "Vaal Regalia; base percentile > 95",
+      "realm": "en",
+      "trade_json": null,
+      "reasons": [
+        "「base percentile > 95」超出 0–100 百分位或需要確認嚴格比較",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "胸甲、基礎百分比101%以上",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "「基礎百分比101%以上」超出 0–100 百分位或需要確認嚴格比較",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "胸甲、基礎百分比90%以上、基礎百分比85%以下",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "「基礎百分比85%以下」的上下限互相衝突"
+      ],
+      "live_query": false
+    }
+  ]
+}

@@ -1,0 +1,556 @@
+{
+  "catalog": "handoff.15",
+  "parent": "cf415a5825a52a18072c3d932dd2d2516563cbea",
+  "related_regressions": 7,
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、顯性詞綴：+13 全能力以上、物等40以下",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "max": 40
+                }
+              }
+            }
+          },
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_1379411836",
+                  "value": {
+                    "min": 13
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "generation_evidence": [
+        {
+          "trade_stat_id": "explicit.stat_1379411836",
+          "natural_stat_id": "explicit.stat_1379411836",
+          "base_en": "Amethyst Ring",
+          "reviewed_natural_candidates": 0,
+          "overlapping_candidates": [],
+          "item_level_cap": 40,
+          "scope": "natural_pool_evidence_only",
+          "verified_tag_pool": {
+            "base_reference": "https://poedb.tw/us/Amethyst_Ring",
+            "rows": [
+              {
+                "mod_id": "AllAttributes1",
+                "side": "Suffix",
+                "item_level": 1,
+                "roll_min": 1,
+                "roll_max": 4,
+                "matched_tag": "ring",
+                "raw_weight": 400
+              },
+              {
+                "mod_id": "AllAttributes2",
+                "side": "Suffix",
+                "item_level": 11,
+                "roll_min": 5,
+                "roll_max": 8,
+                "matched_tag": "ring",
+                "raw_weight": 400
+              },
+              {
+                "mod_id": "AllAttributes3",
+                "side": "Suffix",
+                "item_level": 22,
+                "roll_min": 9,
+                "roll_max": 12,
+                "matched_tag": "ring",
+                "raw_weight": 400
+              },
+              {
+                "mod_id": "AllAttributes4",
+                "side": "Suffix",
+                "item_level": 33,
+                "roll_min": 13,
+                "roll_max": 16,
+                "matched_tag": "ring",
+                "raw_weight": 400
+              },
+              {
+                "mod_id": "AllAttributes5",
+                "side": "Suffix",
+                "item_level": 44,
+                "roll_min": 17,
+                "roll_max": 20,
+                "matched_tag": "default",
+                "raw_weight": 0
+              },
+              {
+                "mod_id": "AllAttributes6",
+                "side": "Suffix",
+                "item_level": 55,
+                "roll_min": 21,
+                "roll_max": 24,
+                "matched_tag": "default",
+                "raw_weight": 0
+              },
+              {
+                "mod_id": "AllAttributes7",
+                "side": "Suffix",
+                "item_level": 66,
+                "roll_min": 25,
+                "roll_max": 28,
+                "matched_tag": "default",
+                "raw_weight": 0
+              },
+              {
+                "mod_id": "AllAttributes8",
+                "side": "Suffix",
+                "item_level": 77,
+                "roll_min": 29,
+                "roll_max": 32,
+                "matched_tag": "default",
+                "raw_weight": 0
+              }
+            ],
+            "scope": "unmodified_verified_base_tags",
+            "overlapping_positive_weight_mod_ids": [
+              "AllAttributes4"
+            ]
+          }
+        }
+      ],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "骸骨之戒、顯性詞綴：+13 全能力以上、物等32以下",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "max": 32
+                }
+              }
+            }
+          },
+          "type": "骸骨之戒",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_1379411836",
+                  "value": {
+                    "min": 13
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "generation_evidence": [
+        {
+          "trade_stat_id": "explicit.stat_1379411836",
+          "natural_stat_id": "explicit.stat_1379411836",
+          "base_en": "Bone Ring",
+          "reviewed_natural_candidates": 4,
+          "overlapping_candidates": [],
+          "item_level_cap": 32,
+          "scope": "natural_pool_evidence_only",
+          "verified_tag_pool": {
+            "base_reference": "https://poedb.tw/us/Bone_Ring",
+            "rows": [
+              {
+                "mod_id": "AllAttributes1",
+                "side": "Suffix",
+                "item_level": 1,
+                "roll_min": 1,
+                "roll_max": 4,
+                "matched_tag": "ring",
+                "raw_weight": 400
+              },
+              {
+                "mod_id": "AllAttributes2",
+                "side": "Suffix",
+                "item_level": 11,
+                "roll_min": 5,
+                "roll_max": 8,
+                "matched_tag": "ring",
+                "raw_weight": 400
+              },
+              {
+                "mod_id": "AllAttributes3",
+                "side": "Suffix",
+                "item_level": 22,
+                "roll_min": 9,
+                "roll_max": 12,
+                "matched_tag": "ring",
+                "raw_weight": 400
+              },
+              {
+                "mod_id": "AllAttributes4",
+                "side": "Suffix",
+                "item_level": 33,
+                "roll_min": 13,
+                "roll_max": 16,
+                "matched_tag": "ring",
+                "raw_weight": 400
+              },
+              {
+                "mod_id": "AllAttributes5",
+                "side": "Suffix",
+                "item_level": 44,
+                "roll_min": 17,
+                "roll_max": 20,
+                "matched_tag": "default",
+                "raw_weight": 0
+              },
+              {
+                "mod_id": "AllAttributes6",
+                "side": "Suffix",
+                "item_level": 55,
+                "roll_min": 21,
+                "roll_max": 24,
+                "matched_tag": "default",
+                "raw_weight": 0
+              },
+              {
+                "mod_id": "AllAttributes7",
+                "side": "Suffix",
+                "item_level": 66,
+                "roll_min": 25,
+                "roll_max": 28,
+                "matched_tag": "default",
+                "raw_weight": 0
+              },
+              {
+                "mod_id": "AllAttributes8",
+                "side": "Suffix",
+                "item_level": 77,
+                "roll_min": 29,
+                "roll_max": 32,
+                "matched_tag": "default",
+                "raw_weight": 0
+              }
+            ],
+            "scope": "unmodified_verified_base_tags",
+            "overlapping_positive_weight_mod_ids": []
+          }
+        }
+      ],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、顯性詞綴：+17 全能力以上",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_1379411836",
+                  "value": {
+                    "min": 17
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "generation_evidence": [
+        {
+          "trade_stat_id": "explicit.stat_1379411836",
+          "natural_stat_id": "explicit.stat_1379411836",
+          "base_en": "Amethyst Ring",
+          "reviewed_natural_candidates": 0,
+          "overlapping_candidates": [],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only",
+          "verified_tag_pool": {
+            "base_reference": "https://poedb.tw/us/Amethyst_Ring",
+            "rows": [
+              {
+                "mod_id": "AllAttributes1",
+                "side": "Suffix",
+                "item_level": 1,
+                "roll_min": 1,
+                "roll_max": 4,
+                "matched_tag": "ring",
+                "raw_weight": 400
+              },
+              {
+                "mod_id": "AllAttributes2",
+                "side": "Suffix",
+                "item_level": 11,
+                "roll_min": 5,
+                "roll_max": 8,
+                "matched_tag": "ring",
+                "raw_weight": 400
+              },
+              {
+                "mod_id": "AllAttributes3",
+                "side": "Suffix",
+                "item_level": 22,
+                "roll_min": 9,
+                "roll_max": 12,
+                "matched_tag": "ring",
+                "raw_weight": 400
+              },
+              {
+                "mod_id": "AllAttributes4",
+                "side": "Suffix",
+                "item_level": 33,
+                "roll_min": 13,
+                "roll_max": 16,
+                "matched_tag": "ring",
+                "raw_weight": 400
+              },
+              {
+                "mod_id": "AllAttributes5",
+                "side": "Suffix",
+                "item_level": 44,
+                "roll_min": 17,
+                "roll_max": 20,
+                "matched_tag": "default",
+                "raw_weight": 0
+              },
+              {
+                "mod_id": "AllAttributes6",
+                "side": "Suffix",
+                "item_level": 55,
+                "roll_min": 21,
+                "roll_max": 24,
+                "matched_tag": "default",
+                "raw_weight": 0
+              },
+              {
+                "mod_id": "AllAttributes7",
+                "side": "Suffix",
+                "item_level": 66,
+                "roll_min": 25,
+                "roll_max": 28,
+                "matched_tag": "default",
+                "raw_weight": 0
+              },
+              {
+                "mod_id": "AllAttributes8",
+                "side": "Suffix",
+                "item_level": 77,
+                "roll_min": 29,
+                "roll_max": 32,
+                "matched_tag": "default",
+                "raw_weight": 0
+              }
+            ],
+            "scope": "unmodified_verified_base_tags",
+            "overlapping_positive_weight_mod_ids": []
+          }
+        }
+      ],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow; explicit affix: +13 to all attributes or more",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "Spine Bow",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_1379411836",
+                  "value": {
+                    "min": 13
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "generation_evidence": [
+        {
+          "trade_stat_id": "explicit.stat_1379411836",
+          "natural_stat_id": "explicit.stat_1379411836",
+          "base_en": "Spine Bow",
+          "reviewed_natural_candidates": 0,
+          "overlapping_candidates": [],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only",
+          "verified_tag_pool": {
+            "base_reference": "https://poedb.tw/us/Spine_Bow",
+            "rows": [
+              {
+                "mod_id": "AllAttributes1",
+                "side": "Suffix",
+                "item_level": 1,
+                "roll_min": 1,
+                "roll_max": 4,
+                "matched_tag": "default",
+                "raw_weight": 0
+              },
+              {
+                "mod_id": "AllAttributes2",
+                "side": "Suffix",
+                "item_level": 11,
+                "roll_min": 5,
+                "roll_max": 8,
+                "matched_tag": "default",
+                "raw_weight": 0
+              },
+              {
+                "mod_id": "AllAttributes3",
+                "side": "Suffix",
+                "item_level": 22,
+                "roll_min": 9,
+                "roll_max": 12,
+                "matched_tag": "default",
+                "raw_weight": 0
+              },
+              {
+                "mod_id": "AllAttributes4",
+                "side": "Suffix",
+                "item_level": 33,
+                "roll_min": 13,
+                "roll_max": 16,
+                "matched_tag": "default",
+                "raw_weight": 0
+              },
+              {
+                "mod_id": "AllAttributes5",
+                "side": "Suffix",
+                "item_level": 44,
+                "roll_min": 17,
+                "roll_max": 20,
+                "matched_tag": "default",
+                "raw_weight": 0
+              },
+              {
+                "mod_id": "AllAttributes6",
+                "side": "Suffix",
+                "item_level": 55,
+                "roll_min": 21,
+                "roll_max": 24,
+                "matched_tag": "default",
+                "raw_weight": 0
+              },
+              {
+                "mod_id": "AllAttributes7",
+                "side": "Suffix",
+                "item_level": 66,
+                "roll_min": 25,
+                "roll_max": 28,
+                "matched_tag": "default",
+                "raw_weight": 0
+              },
+              {
+                "mod_id": "AllAttributes8",
+                "side": "Suffix",
+                "item_level": 77,
+                "roll_min": 29,
+                "roll_max": 32,
+                "matched_tag": "default",
+                "raw_weight": 0
+              }
+            ],
+            "scope": "unmodified_verified_base_tags",
+            "overlapping_positive_weight_mod_ids": []
+          }
+        }
+      ],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Onyx Amulet; explicit affix: +21 to all attributes or more",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "Onyx Amulet",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_1379411836",
+                  "value": {
+                    "min": 21
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "generation_evidence": [
+        {
+          "trade_stat_id": "explicit.stat_1379411836",
+          "natural_stat_id": "explicit.stat_1379411836",
+          "base_en": "Onyx Amulet",
+          "reviewed_natural_candidates": 0,
+          "overlapping_candidates": [],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only"
+        }
+      ],
+      "reasons": [],
+      "live_query": false
+    }
+  ]
+}

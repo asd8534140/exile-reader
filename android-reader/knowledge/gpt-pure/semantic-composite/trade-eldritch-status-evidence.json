@@ -1,0 +1,304 @@
+{
+  "catalog": "handoff.15",
+  "parent": "5d9674b705d9d7eee31c9e2cdcbbb71772a37849",
+  "new_cases": 9,
+  "related_regressions": null,
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "暮光法衣、稀有裝備、灼烙總督物品、吞噬天地物品、最大品質能盾至少650",
+      "item_options": [
+        {
+          "term": "稀有裝備",
+          "option": "rare",
+          "section": "type_filters",
+          "field": "rarity"
+        },
+        {
+          "term": "灼烙總督物品",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "searing_item"
+        },
+        {
+          "term": "吞噬天地物品",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "tangled_item"
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "armour_filters": {
+              "filters": {
+                "es": {
+                  "min": 650
+                }
+              }
+            },
+            "type_filters": {
+              "filters": {
+                "rarity": {
+                  "option": "rare"
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "searing_item": {
+                  "option": "true"
+                },
+                "tangled_item": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "type": "暮光法衣",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "鞋子、吞噬天地物品、非灼烙總督物品、移動速度35%以上",
+      "item_options": [
+        {
+          "term": "吞噬天地物品",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "tangled_item"
+        },
+        {
+          "term": "非灼烙總督物品",
+          "option": "false",
+          "section": "misc_filters",
+          "field": "searing_item"
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.boots"
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "tangled_item": {
+                  "option": "true"
+                },
+                "searing_item": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_2250533757",
+                  "value": {
+                    "min": 35
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spiked Gloves; Searing Exarch Item; not an Eater of Worlds Item; life at least 65",
+      "item_options": [
+        {
+          "term": "Searing Exarch Item",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "searing_item"
+        },
+        {
+          "term": "not an Eater of Worlds Item",
+          "option": "false",
+          "section": "misc_filters",
+          "field": "tangled_item"
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "searing_item": {
+                  "option": "true"
+                },
+                "tangled_item": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "type": "Spiked Gloves",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 65
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "鞋子、吞噬天地物品、非吞噬天地物品",
+      "item_options": [
+        {
+          "term": "吞噬天地物品",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "tangled_item"
+        },
+        {
+          "term": "非吞噬天地物品",
+          "option": "false",
+          "section": "misc_filters",
+          "field": "tangled_item"
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "「tangled_item」的物品狀態互相衝突"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "脊弓、灼烙總督物品、物理每秒傷害750以上",
+      "item_options": [
+        {
+          "term": "灼烙總督物品",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "searing_item"
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "異能固定詞綴需要已核對的胸甲、鞋子、手套或頭盔範圍"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "箭袋、吞噬天地物品、生命70以上",
+      "item_options": [
+        {
+          "term": "吞噬天地物品",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "tangled_item"
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "異能固定詞綴需要已核對的胸甲、鞋子、手套或頭盔範圍"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、灼烙總督物品、至少卓越階級",
+      "item_options": [
+        {
+          "term": "灼烙總督物品",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "searing_item"
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "手套、吞噬天地物品、吞噬隱性火抗20%以上",
+      "item_options": [
+        {
+          "term": "吞噬天地物品",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "tangled_item"
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、沒有異能勢力",
+      "item_options": [],
+      "trade_json": null,
+      "reasons": [
+        "加權、排除或選項條件需要確認作用範圍",
+        "原句含有待確認條件",
+        "複合條件作用範圍待確認",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    }
+  ]
+}

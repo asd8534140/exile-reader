@@ -1,0 +1,30 @@
+{
+  "freeze": {
+    "parent": {
+      "version": "gpt-pure-3.30-2026.11.27-handoff.10",
+      "catalog_sha256": "58ec07816f8590fc01a6a592909dd58dcbe6e52b7884342dc992c40b8ae719ee"
+    },
+    "version": "gpt-pure-3.30-2026.11.27-handoff.11",
+    "catalog_sha256": "c11e2ec6874f59232a53ceb3c5b3ba0fba4465171343e9fa45ff5c1ba1a53157",
+    "scoped_stat_vocabulary": {
+      "counts": {
+        "concepts": 9,
+        "aliases": 28,
+        "verified_realm_wordings": 18
+      },
+      "references": [
+        "https://poedb.tw/tw/Damage_over_time",
+        "https://poedb.tw/tw/The_Hunter",
+        "https://poedb.tw/us/Cane_of_Unravelling",
+        "https://poedb.tw/tw/Minion"
+      ],
+      "script_sha256": "c0a343842e1db33ceb59adf254df5cd8467357c723729d249f5217d836879225",
+      "packager_sha256": "0df471df7673bc595c107595a8d298a443888957eef3b39d84d9b42f77d08965"
+    }
+  },
+  "counts": {
+    "concepts": 9,
+    "aliases": 28,
+    "verified_realm_wordings": 18
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "catalog": "handoff.15",
+  "parent": "8e91684bd6d79d0b3dd841720b9c6c02ba937591",
+  "new_cases": 8,
+  "related_regressions": 14,
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "風暴籠罩、穢生、感電效果至少31%、最多43%感電效果、未複製",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "mutated": {
+                  "option": "true"
+                },
+                "mirrored": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "name": "風暴籠罩",
+          "type": "翠綠珠寶",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_2527686725",
+                  "value": {
+                    "min": 31,
+                    "max": 43
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false,
+      "foulborn_variants": [
+        {
+          "term": "感電效果至少31%",
+          "stat_id": "explicit.stat_2527686725",
+          "minimum": 25,
+          "maximum": 50,
+          "replaces": "shock_avoidance_conversion",
+          "retains_original": false,
+          "reference": "https://poedb.tw/tw/Stormshroud"
+        },
+        {
+          "term": "最多43%感電效果",
+          "stat_id": "explicit.stat_2527686725",
+          "minimum": 25,
+          "maximum": 50,
+          "replaces": "shock_avoidance_conversion",
+          "retains_original": false,
+          "reference": "https://poedb.tw/tw/Stormshroud"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "phrase": "Ancestral Vision; Foulborn; spell suppression at most 9%; uncorrupted",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "mutated": {
+                  "option": "true"
+                },
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "name": "Ancestral Vision",
+          "type": "Viridian Jewel",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_3680664274",
+                  "value": {
+                    "max": 9
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false,
+      "foulborn_variants": [
+        {
+          "term": "spell suppression at most 9%",
+          "stat_id": "explicit.stat_3680664274",
+          "minimum": 5,
+          "maximum": 10,
+          "replaces": "dexterity",
+          "retains_original": true,
+          "reference": "https://poedb.tw/tw/Ancestral_Vision"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "phrase": "先祖預視、穢生、額外阻止壓抑傷害5%以下、未腐化",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "mutated": {
+                  "option": "true"
+                },
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "name": "先祖預視",
+          "type": "翠綠珠寶",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_4116705863",
+                  "value": {
+                    "max": 5
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false,
+      "foulborn_variants": [
+        {
+          "term": "額外阻止壓抑傷害5%以下",
+          "stat_id": "explicit.stat_4116705863",
+          "minimum": 3,
+          "maximum": 5,
+          "replaces": "suppression_avoidance_conversion",
+          "retains_original": false,
+          "reference": "https://poedb.tw/tw/Ancestral_Vision"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "phrase": "風暴籠罩、穢生、感電效果至少42%、感電效果最多39%",
+      "trade_json": null,
+      "reasons": [
+        "「感電效果最多39%」的上下限互相衝突"
+      ],
+      "live_query": false,
+      "foulborn_variants": [
+        {
+          "term": "感電效果至少42%",
+          "stat_id": "explicit.stat_2527686725",
+          "minimum": 25,
+          "maximum": 50,
+          "replaces": "shock_avoidance_conversion",
+          "retains_original": false,
+          "reference": "https://poedb.tw/tw/Stormshroud"
+        },
+        {
+          "term": "感電效果最多39%",
+          "stat_id": "explicit.stat_2527686725",
+          "minimum": 25,
+          "maximum": 50,
+          "replaces": "shock_avoidance_conversion",
+          "retains_original": false,
+          "reference": "https://poedb.tw/tw/Stormshroud"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "phrase": "先祖預視、穢生、額外阻止壓抑傷害3.5%",
+      "trade_json": null,
+      "reasons": [
+        "「額外阻止壓抑傷害3.5%」的穢生詞綴只核對了整數百分點"
+      ],
+      "live_query": false,
+      "foulborn_variants": [
+        {
+          "term": "額外阻止壓抑傷害3.5%",
+          "stat_id": "explicit.stat_4116705863",
+          "minimum": 3,
+          "maximum": 5,
+          "replaces": "suppression_avoidance_conversion",
+          "retains_original": false,
+          "reference": "https://poedb.tw/tw/Ancestral_Vision"
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "phrase": "風暴籠罩、穢生、感電效果至少38%以下",
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件"
+      ],
+      "live_query": false,
+      "foulborn_variants": []
+    },
+    {
+      "realm": "tw",
+      "phrase": "先祖預視、穢生、法壓最多4%",
+      "trade_json": null,
+      "reasons": [
+        "「法壓最多4%」超出該穢生替換版本的 5–10 範圍"
+      ],
+      "live_query": false,
+      "foulborn_variants": [
+        {
+          "term": "法壓最多4%",
+          "stat_id": "explicit.stat_3680664274",
+          "minimum": 5,
+          "maximum": 10,
+          "replaces": "dexterity",
+          "retains_original": true,
+          "reference": "https://poedb.tw/tw/Ancestral_Vision"
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "phrase": "Stormshroud; not Foulborn; shock effect at most 40%",
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件"
+      ],
+      "live_query": false,
+      "foulborn_variants": []
+    }
+  ]
+}

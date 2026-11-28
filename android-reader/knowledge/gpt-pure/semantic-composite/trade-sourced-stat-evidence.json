@@ -1,0 +1,587 @@
+{
+  "base": "b36ce4b",
+  "catalog": "handoff.12",
+  "cases": [
+    {
+      "phrase": "骸骨之戒、破裂詞綴：+61 最大生命以上、混抗至少20%",
+      "realm": "tw",
+      "parsed": {
+        "base": "骸骨之戒",
+        "base_candidates": [
+          "骸骨之戒"
+        ],
+        "conditions": [
+          {
+            "concept": "chaos_resistance",
+            "term": "混抗",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_chaos_resistance"
+            ],
+            "choices": [],
+            "value": 20
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "term": "破裂詞綴：+61 最大生命以上",
+          "operator": "min",
+          "unit": null,
+          "domain": "official_numeric",
+          "official_ids": [
+            "fractured.stat_3299347043"
+          ],
+          "choices": [],
+          "value": 61,
+          "official_template": "+# 最大生命",
+          "source": "fractured"
+        }
+      ],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "骸骨之戒",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "fractured.stat_3299347043",
+                  "value": {
+                    "min": 61
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_chaos_resistance",
+                  "value": {
+                    "min": 20
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "長杖、工藝詞綴 增加 13% 攻擊速度、物等至少72",
+      "realm": "tw",
+      "parsed": {
+        "base": "長杖",
+        "base_candidates": [
+          "長杖"
+        ],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [
+        {
+          "term": "物等至少72",
+          "section": "misc_filters",
+          "field": "ilvl",
+          "bounds": {
+            "min": 72
+          }
+        }
+      ],
+      "unique_candidates": [],
+      "corruption": [],
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "term": "工藝詞綴 增加 13% 攻擊速度",
+          "operator": "exact",
+          "unit": "percent",
+          "domain": "official_numeric",
+          "official_ids": [
+            "crafted.stat_681332047"
+          ],
+          "choices": [],
+          "value": 13,
+          "official_template": "增加 #% 攻擊速度",
+          "source": "crafted"
+        }
+      ],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 72
+                }
+              }
+            }
+          },
+          "type": "長杖",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "crafted.stat_681332047",
+                  "value": {
+                    "min": 13,
+                    "max": 13
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "Spine Bow; fractured affix 125% increased Physical Damage or more; ilvl at least 82",
+      "realm": "en",
+      "parsed": {
+        "base": "Spine Bow",
+        "base_candidates": [
+          "Spine Bow"
+        ],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [
+        {
+          "term": "ilvl at least 82",
+          "section": "misc_filters",
+          "field": "ilvl",
+          "bounds": {
+            "min": 82
+          }
+        }
+      ],
+      "unique_candidates": [],
+      "corruption": [],
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "term": "fractured affix 125% increased Physical Damage or more",
+          "operator": "min",
+          "unit": "percent",
+          "domain": "official_numeric",
+          "official_ids": [
+            "fractured.stat_1509134228"
+          ],
+          "choices": [],
+          "value": 125,
+          "official_template": "#% increased physical damage",
+          "source": "fractured"
+        }
+      ],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 82
+                }
+              }
+            }
+          },
+          "type": "Spine Bow",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "fractured.stat_1509134228",
+                  "value": {
+                    "min": 125
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "Boots; crafted affix +45 to maximum Life or more",
+      "realm": "en",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.boots",
+            "text": "Boots"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "term": "crafted affix +45 to maximum Life or more",
+          "operator": "min",
+          "unit": null,
+          "domain": "official_numeric",
+          "official_ids": [
+            "crafted.stat_3299347043"
+          ],
+          "choices": [],
+          "value": 45,
+          "official_template": "+# to maximum life",
+          "source": "crafted"
+        }
+      ],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.boots"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "crafted.stat_3299347043",
+                  "value": {
+                    "min": 45
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "胸甲、破裂詞綴 +16% 壓抑法術傷害率",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.chest",
+            "text": "胸甲"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "sourced_stats": [],
+      "reasons": [
+        "「破裂詞綴 +16% 壓抑法術傷害率」缺少經核對的單一來源 ID",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "Gloves; fractured affix +55 to maximum Life or +74 to maximum Life",
+      "realm": "en",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.gloves",
+            "text": "Gloves"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "sourced_stats": [],
+      "reasons": [
+        "「fractured affix +55 to maximum Life or +74 to maximum Life」的完整詞綴模板待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "鞋子、破裂詞綴 附加 23 至 39 物理傷害 (部分)",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.boots",
+            "text": "鞋子"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "sourced_stats": [],
+      "reasons": [
+        "「破裂詞綴 附加 23 至 39 物理傷害 (部分)」的完整詞綴模板待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "長杖、破裂詞綴、攻速至少16%",
+      "realm": "tw",
+      "parsed": {
+        "base": "長杖",
+        "base_candidates": [
+          "長杖"
+        ],
+        "conditions": [
+          {
+            "concept": "attack_speed",
+            "term": "攻速",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_increased_attack_speed",
+            "official_ids": [
+              "explicit.stat_681332047"
+            ],
+            "choices": [],
+            "value": 16
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [
+          {
+            "source": "fractured",
+            "text": "破裂",
+            "applies_to": "unresolved"
+          }
+        ],
+        "leftover": "詞綴",
+        "needs_confirmation": true,
+        "reasons": [
+          "請確認特殊來源套用在哪一條詞綴",
+          "有未辨識條件"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "sourced_stats": [],
+      "reasons": [
+        "請確認特殊來源套用在哪一條詞綴",
+        "有未辨識條件",
+        "原句含有待確認條件",
+        "詞綴來源限制尚未驗證"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "手套、工藝詞綴 +60 最大生命以上、工藝詞綴 +50 最大生命以下",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.gloves",
+            "text": "手套"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "term": "工藝詞綴 +60 最大生命以上",
+          "operator": "min",
+          "unit": null,
+          "domain": "official_numeric",
+          "official_ids": [
+            "crafted.stat_3299347043"
+          ],
+          "choices": [],
+          "value": 60,
+          "official_template": "+# 最大生命",
+          "source": "crafted"
+        },
+        {
+          "concept": "official_wording",
+          "term": "工藝詞綴 +50 最大生命以下",
+          "operator": "max",
+          "unit": null,
+          "domain": "official_numeric",
+          "official_ids": [
+            "crafted.stat_3299347043"
+          ],
+          "choices": [],
+          "value": 50,
+          "official_template": "+# 最大生命",
+          "source": "crafted"
+        }
+      ],
+      "reasons": [
+        "「工藝詞綴 +50 最大生命以下」的上下限互相衝突"
+      ],
+      "trade_json": null,
+      "live_query": false
+    }
+  ],
+  "source_pool_cross_check": {
+    "stat_id": "explicit.stat_3299347043",
+    "base": "Bone Ring",
+    "tier4": [
+      {
+        "tier": 4,
+        "item_level": 24,
+        "roll_min": 55,
+        "roll_max": 69,
+        "side": "prefix",
+        "source": "ModExplicit",
+        "mod_id": "IncreasedLife4",
+        "affix_group": "IncreasedLife",
+        "unmodified_base_spawn": {
+          "matched_tag": "default",
+          "raw_weight": 1000
+        },
+        "raw_tag_weights": [
+          [
+            "fishing_rod",
+            0
+          ],
+          [
+            "weapon",
+            0
+          ],
+          [
+            "default",
+            1000
+          ]
+        ]
+      }
+    ]
+  }
+}

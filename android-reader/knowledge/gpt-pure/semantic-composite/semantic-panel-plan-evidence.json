@@ -1,0 +1,1636 @@
+{
+  "before": {
+    "correct_status": 8,
+    "retained_panel_atoms": 0,
+    "warm_p95_ms": 134.497,
+    "cases": [
+      {
+        "raw": "頭盔 三洞全白洞物等大於78",
+        "realm": "tw",
+        "expected_status": "offline_preview",
+        "expected_panels": [
+          [
+            "socket_filters.sockets",
+            {
+              "min": 3,
+              "max": 3
+            }
+          ],
+          [
+            "socket_filters.sockets",
+            {}
+          ],
+          [
+            "misc_filters.ilvl",
+            {
+              "min": 79
+            }
+          ]
+        ],
+        "status": "offline_preview",
+        "panels": [],
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "頭盔",
+            "start": 0,
+            "end": 2
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.sockets",
+            "origin": "official_filter_grammar",
+            "raw": "三洞",
+            "start": 3,
+            "end": 5
+          },
+          {
+            "type": "PANEL",
+            "raw": "全白洞",
+            "start": 5,
+            "end": 8
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "misc_filters.ilvl",
+            "origin": "official_filter_grammar",
+            "raw": "物等大於78",
+            "start": 8,
+            "end": 14
+          }
+        ],
+        "item_bounds": [
+          {
+            "term": "三洞",
+            "section": "socket_filters",
+            "field": "sockets",
+            "bounds": {
+              "min": 3,
+              "max": 3
+            }
+          },
+          {
+            "term": "全白洞",
+            "section": "socket_filters",
+            "field": "sockets",
+            "bounds": {},
+            "all_white": true
+          },
+          {
+            "term": "物等大於78",
+            "section": "misc_filters",
+            "field": "ilvl",
+            "bounds": {
+              "min": 79
+            }
+          }
+        ],
+        "trade_json": {
+          "query": {
+            "status": {
+              "option": "online"
+            },
+            "filters": {
+              "type_filters": {
+                "filters": {
+                  "category": {
+                    "option": "armour.helmet"
+                  }
+                }
+              },
+              "socket_filters": {
+                "filters": {
+                  "sockets": {
+                    "min": 3,
+                    "max": 3,
+                    "w": 3
+                  }
+                }
+              },
+              "misc_filters": {
+                "filters": {
+                  "ilvl": {
+                    "min": 79
+                  }
+                }
+              }
+            },
+            "stats": [
+              {
+                "type": "and",
+                "filters": []
+              }
+            ]
+          },
+          "sort": {
+            "price": "asc"
+          }
+        },
+        "reasons": [],
+        "conditionGraph": {
+          "operator": "AND",
+          "connectives": [],
+          "scopeNodeIndices": [
+            0
+          ],
+          "children": [
+            {
+              "operator": "ATOM",
+              "nodeIndex": 1
+            },
+            {
+              "operator": "ATOM",
+              "nodeIndex": 2
+            },
+            {
+              "operator": "ATOM",
+              "nodeIndex": 3
+            }
+          ]
+        },
+        "live_query": false
+      },
+      {
+        "raw": "手套 未腐化 已腐化 物等78",
+        "realm": "tw",
+        "expected_status": "needs_confirmation",
+        "expected_panels": [
+          [
+            "misc_filters.ilvl",
+            {
+              "min": 78
+            }
+          ]
+        ],
+        "status": "needs_confirmation",
+        "panels": [],
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "手套",
+            "start": 0,
+            "end": 2
+          },
+          {
+            "type": "OPTION",
+            "field": "misc_filters.corrupted",
+            "value": "false",
+            "negated": true,
+            "raw": "未腐化",
+            "start": 3,
+            "end": 6
+          },
+          {
+            "type": "OPTION",
+            "field": "misc_filters.corrupted",
+            "value": "true",
+            "negated": false,
+            "raw": "已腐化",
+            "start": 7,
+            "end": 10
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "misc_filters.ilvl",
+            "origin": "official_filter_grammar",
+            "raw": "物等78",
+            "start": 11,
+            "end": 15
+          }
+        ],
+        "item_bounds": [
+          {
+            "term": "物等78",
+            "section": "misc_filters",
+            "field": "ilvl",
+            "bounds": {
+              "min": 78
+            }
+          }
+        ],
+        "trade_json": null,
+        "reasons": [
+          "「corrupted」的物品狀態互相衝突"
+        ],
+        "conditionGraph": {
+          "operator": "AND",
+          "connectives": [],
+          "scopeNodeIndices": [
+            0
+          ],
+          "children": [
+            {
+              "operator": "ATOM",
+              "nodeIndex": 1
+            },
+            {
+              "operator": "ATOM",
+              "nodeIndex": 2
+            },
+            {
+              "operator": "ATOM",
+              "nodeIndex": 3
+            }
+          ]
+        },
+        "live_query": false
+      },
+      {
+        "raw": "雙手劍每秒攻擊次數至少1.35月光印記",
+        "realm": "tw",
+        "expected_status": "needs_confirmation",
+        "expected_panels": [
+          [
+            "weapon_filters.aps",
+            {
+              "min": 1.35
+            }
+          ]
+        ],
+        "status": "needs_confirmation",
+        "panels": [],
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "雙手劍",
+            "start": 0,
+            "end": 3
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "weapon_filters.aps",
+            "origin": "official_filter_grammar",
+            "raw": "每秒攻擊次數至少1.35",
+            "start": 3,
+            "end": 15
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "月光印記",
+            "start": 15,
+            "end": 19
+          }
+        ],
+        "item_bounds": [],
+        "trade_json": null,
+        "reasons": [
+          "缺少唯一且完整的已核對條件切分"
+        ],
+        "conditionGraph": {
+          "operator": "AND",
+          "connectives": [],
+          "scopeNodeIndices": [
+            0
+          ],
+          "children": [
+            {
+              "operator": "ATOM",
+              "nodeIndex": 1
+            },
+            {
+              "operator": "ATOM",
+              "nodeIndex": 2
+            }
+          ]
+        },
+        "live_query": false
+      },
+      {
+        "raw": "胸甲五連或總插槽數四",
+        "realm": "tw",
+        "expected_status": "needs_confirmation",
+        "expected_panels": [
+          [
+            "socket_filters.links",
+            {
+              "min": 5
+            }
+          ],
+          [
+            "socket_filters.sockets",
+            {
+              "min": 4,
+              "max": 4
+            }
+          ]
+        ],
+        "status": "needs_confirmation",
+        "panels": [],
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "胸甲",
+            "start": 0,
+            "end": 2
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.links",
+            "origin": "official_filter_grammar",
+            "raw": "五連",
+            "start": 2,
+            "end": 4
+          },
+          {
+            "type": "OPERATOR",
+            "operator": "OR",
+            "raw": "或",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.sockets",
+            "origin": "official_filter_grammar",
+            "raw": "總插槽數四",
+            "start": 5,
+            "end": 10
+          }
+        ],
+        "item_bounds": [],
+        "trade_json": null,
+        "reasons": [
+          "缺少唯一且完整的已核對條件切分",
+          "條件的分支或否定範圍尚未驗證，請查看條件圖"
+        ],
+        "conditionGraph": {
+          "operator": "OR",
+          "connectives": [
+            "OR"
+          ],
+          "scopeNodeIndices": [
+            0
+          ],
+          "children": [
+            {
+              "operator": "AND",
+              "children": [
+                {
+                  "operator": "ATOM",
+                  "nodeIndex": 1
+                }
+              ]
+            },
+            {
+              "operator": "AND",
+              "children": [
+                {
+                  "operator": "ATOM",
+                  "nodeIndex": 3
+                }
+              ]
+            }
+          ]
+        },
+        "live_query": false
+      },
+      {
+        "raw": "頭盔物等大於84以下",
+        "realm": "tw",
+        "expected_status": "needs_confirmation",
+        "expected_panels": [],
+        "status": "needs_confirmation",
+        "panels": [],
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "頭盔",
+            "start": 0,
+            "end": 2
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "misc_filters.ilvl",
+            "origin": "official_filter_grammar",
+            "raw": "物等大於84以下",
+            "start": 2,
+            "end": 10
+          }
+        ],
+        "item_bounds": [],
+        "trade_json": null,
+        "reasons": [
+          "「物等大於84以下」的比較方向衝突",
+          "原句未提供已驗證的詞綴或物品條件"
+        ],
+        "conditionGraph": {
+          "operator": "AND",
+          "connectives": [],
+          "scopeNodeIndices": [
+            0
+          ],
+          "children": [
+            {
+              "operator": "ATOM",
+              "nodeIndex": 1
+            }
+          ]
+        },
+        "live_query": false
+      },
+      {
+        "raw": "bow elemental dps at most 474 item level at least 75",
+        "realm": "en",
+        "expected_status": "offline_preview",
+        "expected_panels": [
+          [
+            "weapon_filters.edps",
+            {
+              "max": 474
+            }
+          ],
+          [
+            "misc_filters.ilvl",
+            {
+              "min": 75
+            }
+          ]
+        ],
+        "status": "offline_preview",
+        "panels": [],
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "bow",
+            "start": 0,
+            "end": 3
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "weapon_filters.edps",
+            "origin": "official_filter_grammar",
+            "raw": "elemental dps at most 474",
+            "start": 4,
+            "end": 29
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "misc_filters.ilvl",
+            "origin": "official_filter_grammar",
+            "raw": "item level at least 75",
+            "start": 30,
+            "end": 52
+          }
+        ],
+        "item_bounds": [
+          {
+            "term": "elemental dps at most 474",
+            "section": "weapon_filters",
+            "field": "edps",
+            "bounds": {
+              "max": 474
+            }
+          },
+          {
+            "term": "item level at least 75",
+            "section": "misc_filters",
+            "field": "ilvl",
+            "bounds": {
+              "min": 75
+            }
+          }
+        ],
+        "trade_json": {
+          "query": {
+            "status": {
+              "option": "online"
+            },
+            "filters": {
+              "type_filters": {
+                "filters": {
+                  "category": {
+                    "option": "weapon.bow"
+                  }
+                }
+              },
+              "weapon_filters": {
+                "filters": {
+                  "edps": {
+                    "max": 474
+                  }
+                }
+              },
+              "misc_filters": {
+                "filters": {
+                  "ilvl": {
+                    "min": 75
+                  }
+                }
+              }
+            },
+            "stats": [
+              {
+                "type": "and",
+                "filters": []
+              }
+            ]
+          },
+          "sort": {
+            "price": "asc"
+          }
+        },
+        "reasons": [],
+        "conditionGraph": {
+          "operator": "AND",
+          "connectives": [],
+          "scopeNodeIndices": [
+            0
+          ],
+          "children": [
+            {
+              "operator": "ATOM",
+              "nodeIndex": 1
+            },
+            {
+              "operator": "ATOM",
+              "nodeIndex": 2
+            }
+          ]
+        },
+        "live_query": false
+      },
+      {
+        "raw": "amulet required dexterity at most 77 quiet eclipse",
+        "realm": "en",
+        "expected_status": "needs_confirmation",
+        "expected_panels": [
+          [
+            "req_filters.dex",
+            {
+              "max": 77
+            }
+          ]
+        ],
+        "status": "needs_confirmation",
+        "panels": [],
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "amulet",
+            "start": 0,
+            "end": 6
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "req_filters.dex",
+            "origin": "official_filter_grammar",
+            "raw": "required dexterity at most 77",
+            "start": 7,
+            "end": 36
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "quiet eclipse",
+            "start": 37,
+            "end": 50
+          }
+        ],
+        "item_bounds": [],
+        "trade_json": null,
+        "reasons": [
+          "缺少唯一且完整的已核對條件切分"
+        ],
+        "conditionGraph": {
+          "operator": "AND",
+          "connectives": [],
+          "scopeNodeIndices": [
+            0
+          ],
+          "children": [
+            {
+              "operator": "ATOM",
+              "nodeIndex": 1
+            },
+            {
+              "operator": "ATOM",
+              "nodeIndex": 2
+            }
+          ]
+        },
+        "live_query": false
+      },
+      {
+        "raw": "gloves 3 sockets 4L all sockets white",
+        "realm": "en",
+        "expected_status": "needs_confirmation",
+        "expected_panels": [
+          [
+            "socket_filters.sockets",
+            {
+              "min": 3,
+              "max": 3
+            }
+          ],
+          [
+            "socket_filters.links",
+            {
+              "min": 4
+            }
+          ],
+          [
+            "socket_filters.sockets",
+            {}
+          ]
+        ],
+        "status": "needs_confirmation",
+        "panels": [],
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "gloves",
+            "start": 0,
+            "end": 6
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.sockets",
+            "origin": "official_filter_grammar",
+            "raw": "3 sockets",
+            "start": 7,
+            "end": 16
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.links",
+            "origin": "official_filter_grammar",
+            "raw": "4L",
+            "start": 17,
+            "end": 19
+          },
+          {
+            "type": "PANEL",
+            "raw": "all sockets white",
+            "start": 20,
+            "end": 37
+          }
+        ],
+        "item_bounds": [
+          {
+            "term": "3 sockets",
+            "section": "socket_filters",
+            "field": "sockets",
+            "bounds": {
+              "min": 3,
+              "max": 3
+            }
+          },
+          {
+            "term": "4L",
+            "section": "socket_filters",
+            "field": "links",
+            "bounds": {
+              "min": 4
+            }
+          },
+          {
+            "term": "all sockets white",
+            "section": "socket_filters",
+            "field": "sockets",
+            "bounds": {},
+            "all_white": true
+          }
+        ],
+        "trade_json": null,
+        "reasons": [
+          "連線下限超過總插槽上限"
+        ],
+        "conditionGraph": {
+          "operator": "AND",
+          "connectives": [],
+          "scopeNodeIndices": [
+            0
+          ],
+          "children": [
+            {
+              "operator": "ATOM",
+              "nodeIndex": 1
+            },
+            {
+              "operator": "ATOM",
+              "nodeIndex": 2
+            },
+            {
+              "operator": "ATOM",
+              "nodeIndex": 3
+            }
+          ]
+        },
+        "live_query": false
+      }
+    ]
+  },
+  "after": {
+    "correct_status": 8,
+    "retained_panel_atoms": 13,
+    "warm_p95_ms": 358.033,
+    "cases": [
+      {
+        "raw": "頭盔 三洞全白洞物等大於78",
+        "realm": "tw",
+        "expected_status": "offline_preview",
+        "expected_panels": [
+          [
+            "socket_filters.sockets",
+            {
+              "min": 3,
+              "max": 3
+            }
+          ],
+          [
+            "socket_filters.sockets",
+            {}
+          ],
+          [
+            "misc_filters.ilvl",
+            {
+              "min": 79
+            }
+          ]
+        ],
+        "status": "offline_preview",
+        "panels": [
+          [
+            "socket_filters.sockets",
+            {
+              "min": 3,
+              "max": 3
+            }
+          ],
+          [
+            "socket_filters.sockets",
+            {}
+          ],
+          [
+            "misc_filters.ilvl",
+            {
+              "min": 79
+            }
+          ]
+        ],
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "頭盔",
+            "start": 0,
+            "end": 2
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.sockets",
+            "normalized": "三洞",
+            "origin": "official_filter_grammar",
+            "raw": "三洞",
+            "start": 3,
+            "end": 5,
+            "bounds": {
+              "min": 3,
+              "max": 3
+            }
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.sockets",
+            "normalized": "全白洞",
+            "origin": "official_filter_grammar",
+            "raw": "全白洞",
+            "start": 5,
+            "end": 8,
+            "bounds": {},
+            "allWhite": true
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "misc_filters.ilvl",
+            "normalized": "物等大於78",
+            "origin": "official_filter_grammar",
+            "raw": "物等大於78",
+            "start": 8,
+            "end": 14,
+            "bounds": {
+              "min": 79
+            }
+          }
+        ],
+        "item_bounds": [
+          {
+            "term": "三洞",
+            "section": "socket_filters",
+            "field": "sockets",
+            "bounds": {
+              "min": 3,
+              "max": 3
+            }
+          },
+          {
+            "term": "全白洞",
+            "section": "socket_filters",
+            "field": "sockets",
+            "bounds": {},
+            "all_white": true
+          },
+          {
+            "term": "物等大於78",
+            "section": "misc_filters",
+            "field": "ilvl",
+            "bounds": {
+              "min": 79
+            }
+          }
+        ],
+        "trade_json": {
+          "query": {
+            "status": {
+              "option": "online"
+            },
+            "filters": {
+              "type_filters": {
+                "filters": {
+                  "category": {
+                    "option": "armour.helmet"
+                  }
+                }
+              },
+              "socket_filters": {
+                "filters": {
+                  "sockets": {
+                    "min": 3,
+                    "max": 3,
+                    "w": 3
+                  }
+                }
+              },
+              "misc_filters": {
+                "filters": {
+                  "ilvl": {
+                    "min": 79
+                  }
+                }
+              }
+            },
+            "stats": [
+              {
+                "type": "and",
+                "filters": []
+              }
+            ]
+          },
+          "sort": {
+            "price": "asc"
+          }
+        },
+        "reasons": [],
+        "conditionGraph": {
+          "operator": "AND",
+          "connectives": [],
+          "scopeNodeIndices": [
+            0
+          ],
+          "children": [
+            {
+              "operator": "ATOM",
+              "nodeIndex": 1
+            },
+            {
+              "operator": "ATOM",
+              "nodeIndex": 2
+            },
+            {
+              "operator": "ATOM",
+              "nodeIndex": 3
+            }
+          ]
+        },
+        "live_query": false
+      },
+      {
+        "raw": "手套 未腐化 已腐化 物等78",
+        "realm": "tw",
+        "expected_status": "needs_confirmation",
+        "expected_panels": [
+          [
+            "misc_filters.ilvl",
+            {
+              "min": 78
+            }
+          ]
+        ],
+        "status": "needs_confirmation",
+        "panels": [
+          [
+            "misc_filters.ilvl",
+            {
+              "min": 78
+            }
+          ]
+        ],
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "手套",
+            "start": 0,
+            "end": 2
+          },
+          {
+            "type": "OPTION",
+            "field": "misc_filters.corrupted",
+            "value": "false",
+            "negated": true,
+            "raw": "未腐化",
+            "start": 3,
+            "end": 6
+          },
+          {
+            "type": "OPTION",
+            "field": "misc_filters.corrupted",
+            "value": "true",
+            "negated": false,
+            "raw": "已腐化",
+            "start": 7,
+            "end": 10
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "misc_filters.ilvl",
+            "normalized": "物等78",
+            "origin": "official_filter_grammar",
+            "raw": "物等78",
+            "start": 11,
+            "end": 15,
+            "bounds": {
+              "min": 78
+            }
+          }
+        ],
+        "item_bounds": [
+          {
+            "term": "物等78",
+            "section": "misc_filters",
+            "field": "ilvl",
+            "bounds": {
+              "min": 78
+            }
+          }
+        ],
+        "trade_json": null,
+        "reasons": [
+          "「corrupted」的物品狀態互相衝突"
+        ],
+        "conditionGraph": {
+          "operator": "AND",
+          "connectives": [],
+          "scopeNodeIndices": [
+            0
+          ],
+          "children": [
+            {
+              "operator": "ATOM",
+              "nodeIndex": 1
+            },
+            {
+              "operator": "ATOM",
+              "nodeIndex": 2
+            },
+            {
+              "operator": "ATOM",
+              "nodeIndex": 3
+            }
+          ]
+        },
+        "live_query": false
+      },
+      {
+        "raw": "雙手劍每秒攻擊次數至少1.35月光印記",
+        "realm": "tw",
+        "expected_status": "needs_confirmation",
+        "expected_panels": [
+          [
+            "weapon_filters.aps",
+            {
+              "min": 1.35
+            }
+          ]
+        ],
+        "status": "needs_confirmation",
+        "panels": [
+          [
+            "weapon_filters.aps",
+            {
+              "min": 1.35
+            }
+          ]
+        ],
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "雙手劍",
+            "start": 0,
+            "end": 3
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "weapon_filters.aps",
+            "normalized": "每秒攻擊次數至少1.35",
+            "origin": "official_filter_grammar",
+            "raw": "每秒攻擊次數至少1.35",
+            "start": 3,
+            "end": 15,
+            "bounds": {
+              "min": 1.35
+            }
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "月光印記",
+            "start": 15,
+            "end": 19
+          }
+        ],
+        "item_bounds": [
+          {
+            "term": "每秒攻擊次數至少1.35",
+            "section": "weapon_filters",
+            "field": "aps",
+            "bounds": {
+              "min": 1.35
+            },
+            "start": 3,
+            "end": 15
+          }
+        ],
+        "trade_json": null,
+        "reasons": [
+          "缺少唯一且完整的已核對條件切分"
+        ],
+        "conditionGraph": {
+          "operator": "AND",
+          "connectives": [],
+          "scopeNodeIndices": [
+            0
+          ],
+          "children": [
+            {
+              "operator": "ATOM",
+              "nodeIndex": 1
+            },
+            {
+              "operator": "ATOM",
+              "nodeIndex": 2
+            }
+          ]
+        },
+        "live_query": false
+      },
+      {
+        "raw": "胸甲五連或總插槽數四",
+        "realm": "tw",
+        "expected_status": "needs_confirmation",
+        "expected_panels": [
+          [
+            "socket_filters.links",
+            {
+              "min": 5
+            }
+          ],
+          [
+            "socket_filters.sockets",
+            {
+              "min": 4,
+              "max": 4
+            }
+          ]
+        ],
+        "status": "needs_confirmation",
+        "panels": [
+          [
+            "socket_filters.links",
+            {
+              "min": 5
+            }
+          ],
+          [
+            "socket_filters.sockets",
+            {
+              "min": 4,
+              "max": 4
+            }
+          ]
+        ],
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "胸甲",
+            "start": 0,
+            "end": 2
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.links",
+            "normalized": "五連",
+            "origin": "official_filter_grammar",
+            "raw": "五連",
+            "start": 2,
+            "end": 4,
+            "bounds": {
+              "min": 5
+            }
+          },
+          {
+            "type": "OPERATOR",
+            "operator": "OR",
+            "raw": "或",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.sockets",
+            "normalized": "總插槽數四",
+            "origin": "official_filter_grammar",
+            "raw": "總插槽數四",
+            "start": 5,
+            "end": 10,
+            "bounds": {
+              "min": 4,
+              "max": 4
+            }
+          }
+        ],
+        "item_bounds": [],
+        "trade_json": null,
+        "reasons": [
+          "缺少唯一且完整的已核對條件切分",
+          "條件的分支或否定範圍尚未驗證，請查看條件圖"
+        ],
+        "conditionGraph": {
+          "operator": "OR",
+          "connectives": [
+            "OR"
+          ],
+          "scopeNodeIndices": [
+            0
+          ],
+          "children": [
+            {
+              "operator": "AND",
+              "children": [
+                {
+                  "operator": "ATOM",
+                  "nodeIndex": 1
+                }
+              ]
+            },
+            {
+              "operator": "AND",
+              "children": [
+                {
+                  "operator": "ATOM",
+                  "nodeIndex": 3
+                }
+              ]
+            }
+          ]
+        },
+        "live_query": false
+      },
+      {
+        "raw": "頭盔物等大於84以下",
+        "realm": "tw",
+        "expected_status": "needs_confirmation",
+        "expected_panels": [],
+        "status": "needs_confirmation",
+        "panels": [],
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "頭盔",
+            "start": 0,
+            "end": 2
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "misc_filters.ilvl",
+            "normalized": "物等大於84以下",
+            "origin": "official_filter_grammar",
+            "raw": "物等大於84以下",
+            "start": 2,
+            "end": 10,
+            "semanticOnly": true,
+            "reasons": [
+              "「物等大於84以下」的比較方向衝突"
+            ]
+          }
+        ],
+        "item_bounds": [],
+        "trade_json": null,
+        "reasons": [
+          "「物等大於84以下」的比較方向衝突",
+          "原句未提供已驗證的詞綴或物品條件"
+        ],
+        "conditionGraph": {
+          "operator": "AND",
+          "connectives": [],
+          "scopeNodeIndices": [
+            0
+          ],
+          "children": [
+            {
+              "operator": "ATOM",
+              "nodeIndex": 1
+            }
+          ]
+        },
+        "live_query": false
+      },
+      {
+        "raw": "bow elemental dps at most 474 item level at least 75",
+        "realm": "en",
+        "expected_status": "offline_preview",
+        "expected_panels": [
+          [
+            "weapon_filters.edps",
+            {
+              "max": 474
+            }
+          ],
+          [
+            "misc_filters.ilvl",
+            {
+              "min": 75
+            }
+          ]
+        ],
+        "status": "offline_preview",
+        "panels": [
+          [
+            "weapon_filters.edps",
+            {
+              "max": 474
+            }
+          ],
+          [
+            "misc_filters.ilvl",
+            {
+              "min": 75
+            }
+          ]
+        ],
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "bow",
+            "start": 0,
+            "end": 3
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "weapon_filters.edps",
+            "normalized": "elemental dps at most 474",
+            "origin": "official_filter_grammar",
+            "raw": "elemental dps at most 474",
+            "start": 4,
+            "end": 29,
+            "bounds": {
+              "max": 474
+            }
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "misc_filters.ilvl",
+            "normalized": "item level at least 75",
+            "origin": "official_filter_grammar",
+            "raw": "item level at least 75",
+            "start": 30,
+            "end": 52,
+            "bounds": {
+              "min": 75
+            }
+          }
+        ],
+        "item_bounds": [
+          {
+            "term": "elemental dps at most 474",
+            "section": "weapon_filters",
+            "field": "edps",
+            "bounds": {
+              "max": 474
+            }
+          },
+          {
+            "term": "item level at least 75",
+            "section": "misc_filters",
+            "field": "ilvl",
+            "bounds": {
+              "min": 75
+            }
+          }
+        ],
+        "trade_json": {
+          "query": {
+            "status": {
+              "option": "online"
+            },
+            "filters": {
+              "type_filters": {
+                "filters": {
+                  "category": {
+                    "option": "weapon.bow"
+                  }
+                }
+              },
+              "weapon_filters": {
+                "filters": {
+                  "edps": {
+                    "max": 474
+                  }
+                }
+              },
+              "misc_filters": {
+                "filters": {
+                  "ilvl": {
+                    "min": 75
+                  }
+                }
+              }
+            },
+            "stats": [
+              {
+                "type": "and",
+                "filters": []
+              }
+            ]
+          },
+          "sort": {
+            "price": "asc"
+          }
+        },
+        "reasons": [],
+        "conditionGraph": {
+          "operator": "AND",
+          "connectives": [],
+          "scopeNodeIndices": [
+            0
+          ],
+          "children": [
+            {
+              "operator": "ATOM",
+              "nodeIndex": 1
+            },
+            {
+              "operator": "ATOM",
+              "nodeIndex": 2
+            }
+          ]
+        },
+        "live_query": false
+      },
+      {
+        "raw": "amulet required dexterity at most 77 quiet eclipse",
+        "realm": "en",
+        "expected_status": "needs_confirmation",
+        "expected_panels": [
+          [
+            "req_filters.dex",
+            {
+              "max": 77
+            }
+          ]
+        ],
+        "status": "needs_confirmation",
+        "panels": [
+          [
+            "req_filters.dex",
+            {
+              "max": 77
+            }
+          ]
+        ],
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "amulet",
+            "start": 0,
+            "end": 6
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "req_filters.dex",
+            "normalized": "required dexterity at most 77",
+            "origin": "official_filter_grammar",
+            "raw": "required dexterity at most 77",
+            "start": 7,
+            "end": 36,
+            "bounds": {
+              "max": 77
+            }
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "quiet eclipse",
+            "start": 37,
+            "end": 50
+          }
+        ],
+        "item_bounds": [
+          {
+            "term": "required dexterity at most 77",
+            "section": "req_filters",
+            "field": "dex",
+            "bounds": {
+              "max": 77
+            },
+            "start": 7,
+            "end": 36
+          }
+        ],
+        "trade_json": null,
+        "reasons": [
+          "缺少唯一且完整的已核對條件切分"
+        ],
+        "conditionGraph": {
+          "operator": "AND",
+          "connectives": [],
+          "scopeNodeIndices": [
+            0
+          ],
+          "children": [
+            {
+              "operator": "ATOM",
+              "nodeIndex": 1
+            },
+            {
+              "operator": "ATOM",
+              "nodeIndex": 2
+            }
+          ]
+        },
+        "live_query": false
+      },
+      {
+        "raw": "gloves 3 sockets 4L all sockets white",
+        "realm": "en",
+        "expected_status": "needs_confirmation",
+        "expected_panels": [
+          [
+            "socket_filters.sockets",
+            {
+              "min": 3,
+              "max": 3
+            }
+          ],
+          [
+            "socket_filters.links",
+            {
+              "min": 4
+            }
+          ],
+          [
+            "socket_filters.sockets",
+            {}
+          ]
+        ],
+        "status": "needs_confirmation",
+        "panels": [
+          [
+            "socket_filters.sockets",
+            {
+              "min": 3,
+              "max": 3
+            }
+          ],
+          [
+            "socket_filters.links",
+            {
+              "min": 4
+            }
+          ],
+          [
+            "socket_filters.sockets",
+            {}
+          ]
+        ],
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "gloves",
+            "start": 0,
+            "end": 6
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.sockets",
+            "normalized": "3 sockets",
+            "origin": "official_filter_grammar",
+            "raw": "3 sockets",
+            "start": 7,
+            "end": 16,
+            "bounds": {
+              "min": 3,
+              "max": 3
+            }
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.links",
+            "normalized": "4l",
+            "origin": "official_filter_grammar",
+            "raw": "4L",
+            "start": 17,
+            "end": 19,
+            "bounds": {
+              "min": 4
+            }
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.sockets",
+            "normalized": "all sockets white",
+            "origin": "official_filter_grammar",
+            "raw": "all sockets white",
+            "start": 20,
+            "end": 37,
+            "bounds": {},
+            "allWhite": true
+          }
+        ],
+        "item_bounds": [
+          {
+            "term": "3 sockets",
+            "section": "socket_filters",
+            "field": "sockets",
+            "bounds": {
+              "min": 3,
+              "max": 3
+            }
+          },
+          {
+            "term": "4l",
+            "section": "socket_filters",
+            "field": "links",
+            "bounds": {
+              "min": 4
+            }
+          },
+          {
+            "term": "all sockets white",
+            "section": "socket_filters",
+            "field": "sockets",
+            "bounds": {},
+            "all_white": true
+          }
+        ],
+        "trade_json": null,
+        "reasons": [
+          "連線下限超過總插槽上限"
+        ],
+        "conditionGraph": {
+          "operator": "AND",
+          "connectives": [],
+          "scopeNodeIndices": [
+            0
+          ],
+          "children": [
+            {
+              "operator": "ATOM",
+              "nodeIndex": 1
+            },
+            {
+              "operator": "ATOM",
+              "nodeIndex": 2
+            },
+            {
+              "operator": "ATOM",
+              "nodeIndex": 3
+            }
+          ]
+        },
+        "live_query": false
+      }
+    ]
+  }
+}

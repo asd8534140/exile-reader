@@ -1,0 +1,13 @@
+{
+  "old_package": "handoff.14",
+  "new_package": "handoff.15",
+  "actual_update_rollback_pass": true,
+  "reviewed_variants": 5,
+  "reviewed_aliases": 10,
+  "two_realm_official_ids": 5,
+  "integrity_check": "ok",
+  "exact_import": true,
+  "invalid_archive_pointer_unchanged": true,
+  "new_catalog_sha256": "1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda",
+  "new_zip_sha256": "ba2697947c0fd9a0bd467ccd8e503f6ef82aaad6677280b555de78842d76f300"
+}

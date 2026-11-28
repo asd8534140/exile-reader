@@ -1,0 +1,25 @@
+[
+  {
+    "alias": "MS",
+    "concept": "movement_speed",
+    "language": "en",
+    "patch": "PoE1; checked against 3.30 snapshot",
+    "scope": "armour.boots",
+    "explicit_unit": "%",
+    "ambiguity": "May mean milliseconds or another game concept without an equipment context.",
+    "license": "Single attested term; no copied source definitions or glossary compilation.",
+    "confidence": "context_verified",
+    "sources": ["https://www.poewiki.net/wiki/Guide:Community_shorthand", "https://www.reddit.com/r/pathofexile/comments/1ol30td"]
+  },
+  {
+    "alias": "移速",
+    "concept": "movement_speed",
+    "language": "zh-Hant-TW",
+    "patch": "PoE1; checked against 3.30 snapshot",
+    "scope": "armour.boots",
+    "ambiguity": "May refer to character or minion movement speed outside equipment context.",
+    "license": "Single attested term; no copied source definitions or glossary compilation.",
+    "confidence": "context_verified",
+    "sources": ["https://forum.gamer.com.tw/Co.php?bPage=0&bsn=18966&sn=611661&subbsn=14", "https://forum.gamer.com.tw/G2.php?bsn=18966&sn=1575"]
+  }
+]

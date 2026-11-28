@@ -1,0 +1,105 @@
+{
+  "parser_revision": "6d6771a29d48564ff222853447e4ea7dddf743ae",
+  "catalog": "handoff.15",
+  "catalog_sha256": "1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda",
+  "zip_sha256": "ba2697947c0fd9a0bd467ccd8e503f6ef82aaad6677280b555de78842d76f300",
+  "integrity_check": "ok",
+  "platform": "Linux x86_64",
+  "live_query": false,
+  "android": false,
+  "benchmarks": {
+    "tw": {
+      "cases": [
+        [
+          "項鍊 顯性詞綴：全部火焰技能寶石等級至少+1 工藝詞綴：非引導魔耗減少至少4 未複製",
+          true
+        ],
+        [
+          "紫晶戒指、顯性詞綴：每秒固定生命回復至少9.5、顯性詞綴：火大抗至少2%",
+          true
+        ],
+        [
+          "鞋子 顯性詞綴：區域能量護盾至少82% 選項",
+          false
+        ]
+      ],
+      "warm_samples": 60,
+      "p95_ms": 11.142
+    },
+    "en": {
+      "cases": [
+        [
+          "Spine Bow weapon crit chance at least 7.35% explicit affix local weapon critical strike chance at least 19%",
+          true
+        ],
+        [
+          "Amulet explicit affix Regenerate 5.75 Life per second explicit affix all fire spell skill gem levels at least +1",
+          true
+        ],
+        [
+          "Vaal Regalia item level at most 34 4 sockets 6L uncorrupted",
+          false
+        ]
+      ],
+      "warm_samples": 60,
+      "p95_ms": 10.925
+    }
+  },
+  "earlier_checkpoint": {
+    "parser_revision": "eed2e2a673bcc5d3629ddfc345a64254b1f029ee",
+    "catalog": "handoff.15",
+    "zip_sha256": "ba2697947c0fd9a0bd467ccd8e503f6ef82aaad6677280b555de78842d76f300",
+    "catalog_sha256": "1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda",
+    "integrity_check": "ok",
+    "platform": "Linux",
+    "arch": "x86_64",
+    "android": false,
+    "live_query": false,
+    "benchmarks": {
+      "tw": {
+        "cases": [
+          [
+            "脊弓 未複製 總DPS840以上 武器暴擊機率至少7.5%",
+            true
+          ],
+          [
+            "暮光法衣、顯性詞綴：區域能量護盾至少95%、顯性詞綴：增加最大生命至少7%、六連",
+            true
+          ],
+          [
+            "手套、顯性詞綴：每秒生命回復比例至少0.7%、混抗至少12%",
+            true
+          ],
+          [
+            "鞋子 有塑者勢力 未腐化",
+            false
+          ]
+        ],
+        "warm_samples": 80,
+        "warm_p95_ms": 12.675
+      },
+      "en": {
+        "cases": [
+          [
+            "Spine Bow item level at least 75 5L not mirrored",
+            true
+          ],
+          [
+            "Amulet, explicit affix all fire skill gem levels at least +1, explicit affix maximum lightning resistance at least 1%",
+            true
+          ],
+          [
+            "Doryani's Fist; unidentified; grants level 20 Doryani's Touch",
+            false
+          ],
+          [
+            "Vaal Regalia 4 sockets 6L uncorrupted",
+            false
+          ]
+        ],
+        "warm_samples": 80,
+        "warm_p95_ms": 8.232
+      }
+    }
+  }
+}

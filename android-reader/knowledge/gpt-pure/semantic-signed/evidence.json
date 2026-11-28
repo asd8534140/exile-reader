@@ -1,0 +1,357 @@
+{
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "−1 最小耐力球",
+      "actual": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "minimum_endurance",
+            "term": "最小耐力球",
+            "operator": "exact",
+            "unit": "charge",
+            "domain": "explicit_or_preresolved_source",
+            "official_ids": [
+              "explicit.stat_3706959521"
+            ],
+            "choices": [],
+            "value": -1
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指 混抗低於−10%",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "chaos_resistance",
+            "term": "混抗",
+            "operator": "lt",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_chaos_resistance"
+            ],
+            "choices": [],
+            "value": -10
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指 混抗-12至-5%",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "chaos_resistance",
+            "term": "混抗",
+            "operator": "range",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_chaos_resistance"
+            ],
+            "choices": [],
+            "value": -12,
+            "upper": -5
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指 混抗− 2.5%",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "chaos_resistance",
+            "term": "混抗",
+            "operator": "exact",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_chaos_resistance"
+            ],
+            "choices": [],
+            "value": -2.5
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指 混抗最多-5%",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "chaos_resistance",
+            "term": "混抗",
+            "operator": "max",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_chaos_resistance"
+            ],
+            "choices": [],
+            "value": -5
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指 −2.5% 混抗",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "chaos_resistance",
+            "term": "混抗",
+            "operator": "exact",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_chaos_resistance"
+            ],
+            "choices": [],
+            "value": -2.5
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指 生命至少70 以下",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 70
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "同一數值收到互相衝突的比較條件"
+        ]
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指 混抗-5至−12%",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "chaos_resistance",
+            "term": "混抗",
+            "operator": "range",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_chaos_resistance"
+            ],
+            "choices": [],
+            "value": -5,
+            "upper": -12
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "數值範圍或比較條件需確認"
+        ]
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "紅球下限-2至-0.5",
+      "actual": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "minimum_endurance",
+            "term": "紅球下限",
+            "operator": "range",
+            "unit": "charge",
+            "domain": "explicit_or_preresolved_source",
+            "official_ids": [
+              "explicit.stat_3706959521"
+            ],
+            "choices": [],
+            "value": -2,
+            "upper": -0.5
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "球數與空詞綴格數應是整數"
+        ]
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "Amethyst Ring chaos resistance less than -5%",
+      "actual": {
+        "base": "Amethyst Ring",
+        "base_candidates": [
+          "Amethyst Ring"
+        ],
+        "conditions": [
+          {
+            "concept": "chaos_resistance",
+            "term": "chaos resistance",
+            "operator": "lt",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_chaos_resistance"
+            ],
+            "choices": [],
+            "value": -5
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "Amethyst Ring life 70 or more",
+      "actual": {
+        "base": "Amethyst Ring",
+        "base_candidates": [
+          "Amethyst Ring"
+        ],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "life",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 70
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "Amethyst Ring chaos resistance exactly -4%",
+      "actual": {
+        "base": "Amethyst Ring",
+        "base_candidates": [
+          "Amethyst Ring"
+        ],
+        "conditions": [
+          {
+            "concept": "chaos_resistance",
+            "term": "chaos resistance",
+            "operator": "exact",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_chaos_resistance"
+            ],
+            "choices": [],
+            "value": -4
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    }
+  ]
+}

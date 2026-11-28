@@ -1,0 +1,30 @@
+{
+  "wording_links": 84,
+  "effect_ids": 61,
+  "samples": {
+    "GrantsDeathWishUnique__1__": {
+      "skill_level": 20,
+      "effect_id": "explicit.effect_1543118831",
+      "tw": "賦予等級 # 的 咒死",
+      "en": "Grants Level # Death Wish"
+    },
+    "GrantsTouchOfGodUnique__1": {
+      "skill_level": 20,
+      "effect_id": "explicit.effect_2753888557",
+      "tw": "賦予等級 # 的 多里亞尼之觸",
+      "en": "Grants Level # Doryani's Touch"
+    },
+    "IcestormUniqueStaff12": {
+      "skill_level": 1,
+      "effect_id": "explicit.effect_3952702255",
+      "tw": "賦予等級 # 的 冰風暴",
+      "en": "Grants Level # Icestorm"
+    }
+  },
+  "envy_levels": [
+    1,
+    15,
+    25
+  ],
+  "actual_update_rollback_pass": true
+}

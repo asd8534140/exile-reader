@@ -1,0 +1,236 @@
+{
+  "catalog": "handoff.15",
+  "parent": "13732cd521f85db466a2a553809b886c2276b7d6",
+  "fields": [
+    "armour_filters.ar",
+    "armour_filters.ev",
+    "armour_filters.es"
+  ],
+  "basis": "maximum quality (tw/en locked tooltip)",
+  "regression": {
+    "weapon_panel": 8,
+    "foulborn_variants": 8
+  },
+  "cases": [
+    {
+      "phrase": "瓦爾法衣、最大品質能盾至少600、未腐化、6連",
+      "realm": "tw",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "armour_filters": {
+              "filters": {
+                "es": {
+                  "min": 600
+                }
+              }
+            },
+            "socket_filters": {
+              "filters": {
+                "links": {
+                  "min": 6
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "type": "瓦爾法衣",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "Astral Plate; maximum-quality armour at least 1800; item level at least 84",
+      "realm": "en",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "armour_filters": {
+              "filters": {
+                "ar": {
+                  "min": 1800
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 84
+                }
+              }
+            }
+          },
+          "type": "Astral Plate",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "胸甲、滿品質閃避800以上、最大品質能盾至少250",
+      "realm": "tw",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.chest"
+                }
+              }
+            },
+            "armour_filters": {
+              "filters": {
+                "ev": {
+                  "min": 800
+                },
+                "es": {
+                  "min": 250
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "Vaal Regalia; max-quality energy shield 700 or less",
+      "realm": "en",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "armour_filters": {
+              "filters": {
+                "es": {
+                  "max": 700
+                }
+              }
+            }
+          },
+          "type": "Vaal Regalia",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "瓦爾法衣、目前能盾600以上",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "「目前能盾600以上」需確認防具面板是否依最大品質計算",
+        "有未辨識條件",
+        "原句含有待確認條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "瓦爾法衣、能盾600以上",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "「能盾600以上」需確認防具面板是否依最大品質計算",
+        "有未辨識條件",
+        "原句含有待確認條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "紫晶戒指、滿品質能盾300以上",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "「滿品質能盾300以上」需要可核對的防具基底或類別"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "瓦爾法衣、滿品質能盾600%、6連",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "Vaal Regalia; max-quality energy shield > 600",
+      "realm": "en",
+      "trade_json": null,
+      "reasons": [
+        "「max-quality energy shield > 600」的防具面板數值或嚴格比較待確認",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "瓦爾法衣、滿品質能盾至少600、最大品質能盾500以下",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "「最大品質能盾500以下」的上下限互相衝突"
+      ],
+      "live_query": false
+    }
+  ]
+}

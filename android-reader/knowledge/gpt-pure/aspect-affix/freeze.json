@@ -1,0 +1,18 @@
+{
+  "parent": {
+    "version": "gpt-pure-3.30-2026.11.26.6",
+    "catalog_sha256": "a6b1630ec32156eabc4202600b77e76cb40d4bfcced60649320f1648698e80bf"
+  },
+  "version": "gpt-pure-3.30-2026.11.26.6-handoff.2",
+  "catalog_sha256": "654ec4cd0611d951ca88273fad60898def65d2d33a29510a73d774d94b6cd41b",
+  "aspect_affix": {
+    "pool_links": 8,
+    "distinct_official_ids": 4,
+    "references": [
+      "https://poedb.tw/tw/Bestiary_Recipe",
+      "https://poedb.tw/tw/Aspect",
+      "https://poedb.tw/tw/Modifiers_list"
+    ],
+    "script_sha256": "790820f665d992d30c23c634bcb871f5a25849b31e3a681ad9c08eb2f23dc364"
+  }
+}

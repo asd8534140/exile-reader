@@ -1,0 +1,416 @@
+{
+  "limit": 5,
+  "label": "workflow probes, not a blind test",
+  "positive": 6,
+  "ngram_hits": 2,
+  "upstream_hits": 6,
+  "cases": [
+    {
+      "realm": "tw",
+      "raw": "移速",
+      "expected_any": [
+        "explicit.stat_2250533757"
+      ],
+      "ngram": {
+        "ms": 0.08302700007334352,
+        "ids": [],
+        "hit": false
+      },
+      "upstream": {
+        "ms": 66.84415200000001,
+        "matched": 161,
+        "candidates": [
+          [
+            "explicit.stat_2250533757",
+            0,
+            58.66666666666666,
+            "移動速度"
+          ],
+          [
+            "explicit.stat_174664100",
+            0,
+            46.66666666666666,
+            "召喚物移動速度"
+          ],
+          [
+            "pseudo.pseudo_increased_movement_speed",
+            0,
+            38.66666666666666,
+            "#% 增加移動速度"
+          ],
+          [
+            "crafted.stat_2250533757",
+            0,
+            34.66666666666666,
+            "增加 #% 移動速度"
+          ],
+          [
+            "enchant.stat_2250533757",
+            0,
+            34.66666666666666,
+            "增加 #% 移動速度"
+          ]
+        ],
+        "hit": true
+      }
+    },
+    {
+      "realm": "tw",
+      "raw": "火抗",
+      "expected_any": [
+        "pseudo.pseudo_total_fire_resistance"
+      ],
+      "ngram": {
+        "ms": 0.10541899973759428,
+        "ids": [
+          "pseudo.pseudo_total_fire_resistance"
+        ],
+        "hit": true
+      },
+      "upstream": {
+        "ms": 17.178570000000036,
+        "matched": 117,
+        "candidates": [
+          [
+            "pseudo.pseudo_total_fire_resistance",
+            0,
+            100,
+            "火抗"
+          ],
+          [
+            "crafted.stat_3372524247",
+            0,
+            42.66666666666666,
+            "+#% 火焰抗性"
+          ],
+          [
+            "explicit.stat_3372524247",
+            0,
+            42.66666666666666,
+            "+#% 火焰抗性"
+          ],
+          [
+            "explicit.stat_763311546",
+            0,
+            42.66666666666666,
+            "火焰抗性為 #%"
+          ],
+          [
+            "fractured.stat_3372524247",
+            0,
+            42.66666666666666,
+            "+#% 火焰抗性"
+          ]
+        ],
+        "hit": true
+      }
+    },
+    {
+      "realm": "tw",
+      "raw": "最生",
+      "expected_any": [
+        "pseudo.pseudo_total_life"
+      ],
+      "ngram": {
+        "ms": 0.007238999387482181,
+        "ids": [],
+        "hit": false
+      },
+      "upstream": {
+        "ms": 11.025058000000001,
+        "matched": 233,
+        "candidates": [
+          [
+            "pseudo.pseudo_total_life",
+            0,
+            58.66666666666666,
+            "最大生命"
+          ],
+          [
+            "explicit.stat_3299347043",
+            0,
+            50.66666666666666,
+            "顯性最大生命"
+          ],
+          [
+            "crafted.stat_3299347043",
+            0,
+            46.66666666666666,
+            "+# 最大生命"
+          ],
+          [
+            "explicit.stat_770672621",
+            0,
+            46.66666666666666,
+            "召喚物最大生命"
+          ],
+          [
+            "fractured.stat_3299347043",
+            0,
+            46.66666666666666,
+            "+# 最大生命"
+          ]
+        ],
+        "hit": true
+      }
+    },
+    {
+      "realm": "tw",
+      "raw": "最大 命",
+      "expected_any": [
+        "pseudo.pseudo_total_life"
+      ],
+      "ngram": {
+        "ms": 7.978207002452109,
+        "ids": [
+          "crafted.stat_1050105434",
+          "crafted.stat_3299347043",
+          "enchant.stat_1437957544",
+          "enchant.stat_4099204231",
+          "explicit.stat_1050105434"
+        ],
+        "hit": false
+      },
+      "upstream": {
+        "ms": 17.07369600000004,
+        "matched": 233,
+        "candidates": [
+          [
+            "pseudo.pseudo_total_life",
+            1,
+            71,
+            "最大生命"
+          ],
+          [
+            "explicit.stat_3299347043",
+            1,
+            63,
+            "顯性最大生命"
+          ],
+          [
+            "crafted.stat_3299347043",
+            1,
+            59,
+            "+# 最大生命"
+          ],
+          [
+            "explicit.stat_770672621",
+            1,
+            59,
+            "召喚物最大生命"
+          ],
+          [
+            "fractured.stat_3299347043",
+            1,
+            59,
+            "+# 最大生命"
+          ]
+        ],
+        "hit": true
+      }
+    },
+    {
+      "realm": "tw",
+      "raw": "不要火抗",
+      "expected_any": [],
+      "ngram": {
+        "ms": 0.04485600220505148,
+        "ids": [
+          "pseudo.pseudo_total_fire_resistance"
+        ],
+        "hit": false
+      },
+      "upstream": {
+        "ms": 11.49776300000002,
+        "matched": 0,
+        "candidates": [],
+        "hit": false
+      }
+    },
+    {
+      "realm": "tw",
+      "raw": "物等至少79",
+      "expected_any": [],
+      "ngram": {
+        "ms": 0.4559009976219386,
+        "ids": [
+          "explicit.stat_284496119",
+          "implicit.stat_284496119",
+          "explicit.stat_2629689891",
+          "implicit.stat_3907094951",
+          "explicit.stat_1564500422"
+        ],
+        "hit": false
+      },
+      "upstream": {
+        "ms": 11.421335,
+        "matched": 0,
+        "candidates": [],
+        "hit": false
+      }
+    },
+    {
+      "realm": "en",
+      "raw": "mvspd",
+      "expected_any": [
+        "explicit.stat_2250533757"
+      ],
+      "ngram": {
+        "ms": 29.82718499697512,
+        "ids": [
+          "mercenary.skill_5893",
+          "mercenary.skill_56742",
+          "mercenary.skill_43202",
+          "mercenary.skill_52783",
+          "explicit.stat_2891184298"
+        ],
+        "hit": false
+      },
+      "upstream": {
+        "ms": 59.950766999999985,
+        "matched": 527,
+        "candidates": [
+          [
+            "explicit.stat_2250533757",
+            0,
+            -0.2857142857142847,
+            "movement speed"
+          ],
+          [
+            "explicit.stat_174664100",
+            0,
+            -28.285714285714285,
+            "minion movement speed"
+          ],
+          [
+            "crafted.stat_2250533757",
+            0,
+            -52.285714285714285,
+            "#% increased movement speed"
+          ],
+          [
+            "enchant.stat_2250533757",
+            0,
+            -52.285714285714285,
+            "#% increased movement speed"
+          ],
+          [
+            "fractured.stat_2250533757",
+            0,
+            -52.285714285714285,
+            "#% increased movement speed"
+          ]
+        ],
+        "hit": true
+      }
+    },
+    {
+      "realm": "en",
+      "raw": "global physical damage",
+      "expected_any": [
+        "explicit.stat_1310194496"
+      ],
+      "ngram": {
+        "ms": 223.00912699938635,
+        "ids": [
+          "explicit.stat_1310194496",
+          "explicit.stat_1509134228",
+          "crafted.stat_1310194496",
+          "enchant.stat_1310194496",
+          "fractured.stat_1310194496"
+        ],
+        "hit": true
+      },
+      "upstream": {
+        "ms": 36.049847,
+        "matched": 21,
+        "candidates": [
+          [
+            "explicit.stat_1310194496",
+            1,
+            82.9090909090909,
+            "global physical damage"
+          ],
+          [
+            "crafted.stat_1310194496",
+            1,
+            30.909090909090907,
+            "#% increased global physical damage"
+          ],
+          [
+            "enchant.stat_1310194496",
+            1,
+            30.909090909090907,
+            "#% increased global physical damage"
+          ],
+          [
+            "fractured.stat_1310194496",
+            1,
+            30.909090909090907,
+            "#% increased global physical damage"
+          ],
+          [
+            "implicit.stat_1310194496",
+            1,
+            30.909090909090907,
+            "#% increased global physical damage"
+          ]
+        ],
+        "hit": true
+      }
+    },
+    {
+      "realm": "en",
+      "raw": "incphys",
+      "expected_any": [],
+      "ngram": {
+        "ms": 149.435925999569,
+        "ids": [
+          "mercenary.skill_59409",
+          "crafted.stat_1509134228",
+          "enchant.stat_1509134228",
+          "explicit.stat_1509134228",
+          "fractured.stat_1509134228"
+        ],
+        "hit": false
+      },
+      "upstream": {
+        "ms": 12.053646000000015,
+        "matched": 382,
+        "candidates": [
+          [
+            "crafted.stat_1509134228",
+            0,
+            -34,
+            "#% increased physical damage"
+          ],
+          [
+            "enchant.stat_1509134228",
+            0,
+            -34,
+            "#% increased physical damage"
+          ],
+          [
+            "explicit.stat_1509134228",
+            0,
+            -34,
+            "#% increased physical damage"
+          ],
+          [
+            "fractured.stat_1509134228",
+            0,
+            -34,
+            "#% increased physical damage"
+          ],
+          [
+            "implicit.stat_1509134228",
+            0,
+            -34,
+            "#% increased physical damage"
+          ]
+        ],
+        "hit": false
+      }
+    }
+  ]
+}

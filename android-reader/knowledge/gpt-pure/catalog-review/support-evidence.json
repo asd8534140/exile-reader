@@ -1,0 +1,1101 @@
+{
+  "freeze": {
+    "parent": {
+      "version": "gpt-pure-3.30-2026.11.26.6-handoff.4",
+      "catalog_sha256": "a7150f66d6322a67d4c4fb52f8c4d80fc9bbc0708f08571a21ade7c4a4a44296"
+    },
+    "version": "gpt-pure-3.30-2026.11.26-handoff.5",
+    "catalog_sha256": "c7635310f9e76e3154a4c686bbd73e3ae24eaea388346b9089d2f49442dc30c8",
+    "support_hybrid": {
+      "counts": {
+        "whole_source_records": 30,
+        "different_supports": 10,
+        "held": 3,
+        "newly_explained_records": 30
+      },
+      "references": [
+        "https://poedb.tw/us/The_Elder",
+        "https://poedb.tw/The_Shaper",
+        "https://poedb.tw/us/Physical_damage",
+        "https://poedb.tw/Fire_damage"
+      ],
+      "script_sha256": "190ac13a2f15a2c49da5d95cdb8cb122f75379d1678cbda7c0f2df0471988ff5",
+      "packager_sha256": "0df471df7673bc595c107595a8d298a443888957eef3b39d84d9b42f77d08965"
+    }
+  },
+  "counts": {
+    "whole_source_records": 30,
+    "different_supports": 10,
+    "held": 3,
+    "newly_explained_records": 30
+  },
+  "held": [
+    "LocalIncreasedPhysicalDamagePercentIronGripUber1",
+    "LocalIncreasedPhysicalDamagePercentIronGripUber2_",
+    "LocalIncreasedPhysicalDamagePercentIronGripUber3"
+  ],
+  "records": [
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentAddedFireUber1",
+      "family": "LocalPhysicalDamagePercentAddedFireDamage",
+      "item_level": 68,
+      "support_id": "explicit.effect_1571191461",
+      "support_level": 16,
+      "local_damage": [
+        101,
+        115
+      ],
+      "spawn_weights": [
+        [
+          "sword_shaper",
+          400
+        ],
+        [
+          "axe_shaper",
+          400
+        ],
+        [
+          "mace_shaper",
+          400
+        ],
+        [
+          "claw_shaper",
+          400
+        ],
+        [
+          "sceptre_shaper",
+          400
+        ],
+        [
+          "dagger_shaper",
+          400
+        ],
+        [
+          "rune_dagger_shaper",
+          400
+        ],
+        [
+          "wand_shaper",
+          400
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentAddedFireUber2",
+      "family": "LocalPhysicalDamagePercentAddedFireDamage",
+      "item_level": 75,
+      "support_id": "explicit.effect_1571191461",
+      "support_level": 18,
+      "local_damage": [
+        116,
+        126
+      ],
+      "spawn_weights": [
+        [
+          "sword_shaper",
+          200
+        ],
+        [
+          "axe_shaper",
+          200
+        ],
+        [
+          "mace_shaper",
+          200
+        ],
+        [
+          "claw_shaper",
+          200
+        ],
+        [
+          "sceptre_shaper",
+          200
+        ],
+        [
+          "dagger_shaper",
+          200
+        ],
+        [
+          "rune_dagger_shaper",
+          200
+        ],
+        [
+          "wand_shaper",
+          200
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentAddedFireUber3_",
+      "family": "LocalPhysicalDamagePercentAddedFireDamage",
+      "item_level": 80,
+      "support_id": "explicit.effect_1571191461",
+      "support_level": 20,
+      "local_damage": [
+        127,
+        134
+      ],
+      "spawn_weights": [
+        [
+          "sword_shaper",
+          100
+        ],
+        [
+          "axe_shaper",
+          100
+        ],
+        [
+          "mace_shaper",
+          100
+        ],
+        [
+          "claw_shaper",
+          100
+        ],
+        [
+          "sceptre_shaper",
+          100
+        ],
+        [
+          "dagger_shaper",
+          100
+        ],
+        [
+          "rune_dagger_shaper",
+          100
+        ],
+        [
+          "wand_shaper",
+          100
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentBrutalityUber1",
+      "family": "LocalPhysicalDamagePercentBrutality",
+      "item_level": 68,
+      "support_id": "explicit.effect_3869346801",
+      "support_level": 16,
+      "local_damage": [
+        101,
+        115
+      ],
+      "spawn_weights": [
+        [
+          "sword_elder",
+          400
+        ],
+        [
+          "axe_elder",
+          400
+        ],
+        [
+          "mace_elder",
+          400
+        ],
+        [
+          "claw_elder",
+          400
+        ],
+        [
+          "sceptre_elder",
+          400
+        ],
+        [
+          "dagger_elder",
+          400
+        ],
+        [
+          "rune_dagger_elder",
+          400
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentBrutalityUber2_",
+      "family": "LocalPhysicalDamagePercentBrutality",
+      "item_level": 75,
+      "support_id": "explicit.effect_3869346801",
+      "support_level": 18,
+      "local_damage": [
+        116,
+        126
+      ],
+      "spawn_weights": [
+        [
+          "sword_elder",
+          200
+        ],
+        [
+          "axe_elder",
+          200
+        ],
+        [
+          "mace_elder",
+          200
+        ],
+        [
+          "claw_elder",
+          200
+        ],
+        [
+          "sceptre_elder",
+          200
+        ],
+        [
+          "dagger_elder",
+          200
+        ],
+        [
+          "rune_dagger_elder",
+          200
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentBrutalityUber3",
+      "family": "LocalPhysicalDamagePercentBrutality",
+      "item_level": 80,
+      "support_id": "explicit.effect_3869346801",
+      "support_level": 20,
+      "local_damage": [
+        127,
+        134
+      ],
+      "spawn_weights": [
+        [
+          "sword_elder",
+          100
+        ],
+        [
+          "axe_elder",
+          100
+        ],
+        [
+          "mace_elder",
+          100
+        ],
+        [
+          "claw_elder",
+          100
+        ],
+        [
+          "sceptre_elder",
+          100
+        ],
+        [
+          "dagger_elder",
+          100
+        ],
+        [
+          "rune_dagger_elder",
+          100
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentEnduranceChargeOnStunUber1",
+      "family": "LocalPhysicalDamagePercentEnduranceChargeOnStun",
+      "item_level": 68,
+      "support_id": "explicit.effect_144941225",
+      "support_level": 16,
+      "local_damage": [
+        101,
+        115
+      ],
+      "spawn_weights": [
+        [
+          "grants_2h_support",
+          0
+        ],
+        [
+          "2h_sword_elder",
+          0
+        ],
+        [
+          "2h_axe_elder",
+          0
+        ],
+        [
+          "staff_elder",
+          0
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentEnduranceChargeOnStunUber2",
+      "family": "LocalPhysicalDamagePercentEnduranceChargeOnStun",
+      "item_level": 75,
+      "support_id": "explicit.effect_144941225",
+      "support_level": 18,
+      "local_damage": [
+        116,
+        126
+      ],
+      "spawn_weights": [
+        [
+          "grants_2h_support",
+          0
+        ],
+        [
+          "2h_sword_elder",
+          0
+        ],
+        [
+          "2h_axe_elder",
+          0
+        ],
+        [
+          "staff_elder",
+          0
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentEnduranceChargeOnStunUber3",
+      "family": "LocalPhysicalDamagePercentEnduranceChargeOnStun",
+      "item_level": 80,
+      "support_id": "explicit.effect_144941225",
+      "support_level": 20,
+      "local_damage": [
+        127,
+        134
+      ],
+      "spawn_weights": [
+        [
+          "grants_2h_support",
+          0
+        ],
+        [
+          "2h_sword_elder",
+          0
+        ],
+        [
+          "2h_axe_elder",
+          0
+        ],
+        [
+          "staff_elder",
+          0
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentFasterProjectilesUber1",
+      "family": "LocalIncreasedPhysicalDamagePercentFasterProjectiles",
+      "item_level": 68,
+      "support_id": "explicit.effect_1770376530",
+      "support_level": 16,
+      "local_damage": [
+        101,
+        115
+      ],
+      "spawn_weights": [
+        [
+          "grants_2h_support",
+          0
+        ],
+        [
+          "bow_elder",
+          0
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentFasterProjectilesUber2_",
+      "family": "LocalIncreasedPhysicalDamagePercentFasterProjectiles",
+      "item_level": 75,
+      "support_id": "explicit.effect_1770376530",
+      "support_level": 18,
+      "local_damage": [
+        116,
+        126
+      ],
+      "spawn_weights": [
+        [
+          "grants_2h_support",
+          0
+        ],
+        [
+          "bow_elder",
+          0
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentFasterProjectilesUber3",
+      "family": "LocalIncreasedPhysicalDamagePercentFasterProjectiles",
+      "item_level": 80,
+      "support_id": "explicit.effect_1770376530",
+      "support_level": 20,
+      "local_damage": [
+        127,
+        134
+      ],
+      "spawn_weights": [
+        [
+          "grants_2h_support",
+          0
+        ],
+        [
+          "bow_elder",
+          0
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentFortifyUber1",
+      "family": "LocalPhysicalDamagePercentFortify",
+      "item_level": 68,
+      "support_id": "explicit.effect_3543464371",
+      "support_level": 16,
+      "local_damage": [
+        101,
+        115
+      ],
+      "spawn_weights": [
+        [
+          "grants_2h_support",
+          0
+        ],
+        [
+          "2h_sword_elder",
+          0
+        ],
+        [
+          "2h_axe_elder",
+          0
+        ],
+        [
+          "staff_elder",
+          0
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentFortifyUber2_",
+      "family": "LocalPhysicalDamagePercentFortify",
+      "item_level": 75,
+      "support_id": "explicit.effect_3543464371",
+      "support_level": 18,
+      "local_damage": [
+        116,
+        126
+      ],
+      "spawn_weights": [
+        [
+          "grants_2h_support",
+          0
+        ],
+        [
+          "2h_sword_elder",
+          0
+        ],
+        [
+          "2h_axe_elder",
+          0
+        ],
+        [
+          "staff_elder",
+          0
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentFortifyUber3",
+      "family": "LocalPhysicalDamagePercentFortify",
+      "item_level": 80,
+      "support_id": "explicit.effect_3543464371",
+      "support_level": 20,
+      "local_damage": [
+        127,
+        134
+      ],
+      "spawn_weights": [
+        [
+          "grants_2h_support",
+          0
+        ],
+        [
+          "2h_sword_elder",
+          0
+        ],
+        [
+          "2h_axe_elder",
+          0
+        ],
+        [
+          "staff_elder",
+          0
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentMeleePhysicalUber1",
+      "family": "LocalPhysicalDamagePercentMeleePhysicalDamage",
+      "item_level": 68,
+      "support_id": "explicit.effect_369135889",
+      "support_level": 16,
+      "local_damage": [
+        101,
+        115
+      ],
+      "spawn_weights": [
+        [
+          "sword_elder",
+          400
+        ],
+        [
+          "axe_elder",
+          400
+        ],
+        [
+          "mace_elder",
+          400
+        ],
+        [
+          "claw_elder",
+          400
+        ],
+        [
+          "sceptre_elder",
+          400
+        ],
+        [
+          "dagger_elder",
+          400
+        ],
+        [
+          "rune_dagger_elder",
+          400
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentMeleePhysicalUber2",
+      "family": "LocalPhysicalDamagePercentMeleePhysicalDamage",
+      "item_level": 75,
+      "support_id": "explicit.effect_369135889",
+      "support_level": 18,
+      "local_damage": [
+        116,
+        126
+      ],
+      "spawn_weights": [
+        [
+          "sword_elder",
+          200
+        ],
+        [
+          "axe_elder",
+          200
+        ],
+        [
+          "mace_elder",
+          200
+        ],
+        [
+          "claw_elder",
+          200
+        ],
+        [
+          "sceptre_elder",
+          200
+        ],
+        [
+          "dagger_elder",
+          200
+        ],
+        [
+          "rune_dagger_elder",
+          200
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentMeleePhysicalUber3",
+      "family": "LocalPhysicalDamagePercentMeleePhysicalDamage",
+      "item_level": 80,
+      "support_id": "explicit.effect_369135889",
+      "support_level": 20,
+      "local_damage": [
+        127,
+        134
+      ],
+      "spawn_weights": [
+        [
+          "sword_elder",
+          100
+        ],
+        [
+          "axe_elder",
+          100
+        ],
+        [
+          "mace_elder",
+          100
+        ],
+        [
+          "claw_elder",
+          100
+        ],
+        [
+          "sceptre_elder",
+          100
+        ],
+        [
+          "dagger_elder",
+          100
+        ],
+        [
+          "rune_dagger_elder",
+          100
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentOnslaughtUber1",
+      "family": "LocalPhysicalDamagePercentOnslaught",
+      "item_level": 68,
+      "support_id": "explicit.effect_3893320621",
+      "support_level": 16,
+      "local_damage": [
+        101,
+        115
+      ],
+      "spawn_weights": [
+        [
+          "grants_2h_support",
+          0
+        ],
+        [
+          "2h_sword_elder",
+          0
+        ],
+        [
+          "2h_axe_elder",
+          0
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentOnslaughtUber2",
+      "family": "LocalPhysicalDamagePercentOnslaught",
+      "item_level": 75,
+      "support_id": "explicit.effect_3893320621",
+      "support_level": 18,
+      "local_damage": [
+        116,
+        126
+      ],
+      "spawn_weights": [
+        [
+          "grants_2h_support",
+          0
+        ],
+        [
+          "2h_sword_elder",
+          0
+        ],
+        [
+          "2h_axe_elder",
+          0
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentOnslaughtUber3",
+      "family": "LocalPhysicalDamagePercentOnslaught",
+      "item_level": 80,
+      "support_id": "explicit.effect_3893320621",
+      "support_level": 20,
+      "local_damage": [
+        127,
+        134
+      ],
+      "spawn_weights": [
+        [
+          "grants_2h_support",
+          0
+        ],
+        [
+          "2h_sword_elder",
+          0
+        ],
+        [
+          "2h_axe_elder",
+          0
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentPowerChargeOnCritUber1",
+      "family": "LocalIncreasedPhysicalDamagePercentPowerChargeOnCrit",
+      "item_level": 68,
+      "support_id": "explicit.effect_949715883",
+      "support_level": 16,
+      "local_damage": [
+        101,
+        115
+      ],
+      "spawn_weights": [
+        [
+          "grants_2h_support",
+          0
+        ],
+        [
+          "staff_elder",
+          0
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentPowerChargeOnCritUber2",
+      "family": "LocalIncreasedPhysicalDamagePercentPowerChargeOnCrit",
+      "item_level": 75,
+      "support_id": "explicit.effect_949715883",
+      "support_level": 18,
+      "local_damage": [
+        116,
+        126
+      ],
+      "spawn_weights": [
+        [
+          "grants_2h_support",
+          0
+        ],
+        [
+          "staff_elder",
+          0
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentPowerChargeOnCritUber3",
+      "family": "LocalIncreasedPhysicalDamagePercentPowerChargeOnCrit",
+      "item_level": 80,
+      "support_id": "explicit.effect_949715883",
+      "support_level": 20,
+      "local_damage": [
+        127,
+        134
+      ],
+      "spawn_weights": [
+        [
+          "grants_2h_support",
+          0
+        ],
+        [
+          "staff_elder",
+          0
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentProjectileAttackDamageUber1",
+      "family": "LocalIncreasedPhysicalDamagePercentProjectileAttackDamage",
+      "item_level": 68,
+      "support_id": "explicit.effect_4119948431",
+      "support_level": 16,
+      "local_damage": [
+        101,
+        115
+      ],
+      "spawn_weights": [
+        [
+          "grants_2h_support",
+          0
+        ],
+        [
+          "bow_elder",
+          0
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentProjectileAttackDamageUber2",
+      "family": "LocalIncreasedPhysicalDamagePercentProjectileAttackDamage",
+      "item_level": 75,
+      "support_id": "explicit.effect_4119948431",
+      "support_level": 18,
+      "local_damage": [
+        116,
+        126
+      ],
+      "spawn_weights": [
+        [
+          "grants_2h_support",
+          0
+        ],
+        [
+          "bow_elder",
+          0
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentProjectileAttackDamageUber3",
+      "family": "LocalIncreasedPhysicalDamagePercentProjectileAttackDamage",
+      "item_level": 80,
+      "support_id": "explicit.effect_4119948431",
+      "support_level": 20,
+      "local_damage": [
+        127,
+        134
+      ],
+      "spawn_weights": [
+        [
+          "grants_2h_support",
+          0
+        ],
+        [
+          "bow_elder",
+          0
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentRuthlessUber1",
+      "family": "LocalPhysicalDamagePercentRuthless",
+      "item_level": 68,
+      "support_id": "explicit.effect_3921181872",
+      "support_level": 16,
+      "local_damage": [
+        101,
+        115
+      ],
+      "spawn_weights": [
+        [
+          "sword_elder",
+          400
+        ],
+        [
+          "axe_elder",
+          400
+        ],
+        [
+          "mace_elder",
+          400
+        ],
+        [
+          "claw_elder",
+          400
+        ],
+        [
+          "sceptre_elder",
+          400
+        ],
+        [
+          "dagger_elder",
+          400
+        ],
+        [
+          "rune_dagger_elder",
+          400
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentRuthlessUber2__",
+      "family": "LocalPhysicalDamagePercentRuthless",
+      "item_level": 75,
+      "support_id": "explicit.effect_3921181872",
+      "support_level": 18,
+      "local_damage": [
+        116,
+        126
+      ],
+      "spawn_weights": [
+        [
+          "sword_elder",
+          200
+        ],
+        [
+          "axe_elder",
+          200
+        ],
+        [
+          "mace_elder",
+          200
+        ],
+        [
+          "claw_elder",
+          200
+        ],
+        [
+          "sceptre_elder",
+          200
+        ],
+        [
+          "dagger_elder",
+          200
+        ],
+        [
+          "rune_dagger_elder",
+          200
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    },
+    {
+      "source_key": "LocalIncreasedPhysicalDamagePercentRuthlessUber3",
+      "family": "LocalPhysicalDamagePercentRuthless",
+      "item_level": 80,
+      "support_id": "explicit.effect_3921181872",
+      "support_level": 20,
+      "local_damage": [
+        127,
+        134
+      ],
+      "spawn_weights": [
+        [
+          "sword_elder",
+          100
+        ],
+        [
+          "axe_elder",
+          100
+        ],
+        [
+          "mace_elder",
+          100
+        ],
+        [
+          "claw_elder",
+          100
+        ],
+        [
+          "sceptre_elder",
+          100
+        ],
+        [
+          "dagger_elder",
+          100
+        ],
+        [
+          "rune_dagger_elder",
+          100
+        ],
+        [
+          "default",
+          0
+        ]
+      ]
+    }
+  ]
+}

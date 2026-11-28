@@ -1,0 +1,73 @@
+{
+  "samples": {
+    "ChillingConfluxInfluence1__": [
+      "explicit.stat_1190121450|1",
+      "exact",
+      1
+    ],
+    "DoubleMinionLimitsUnique_1": [
+      "explicit.stat_56473917|1",
+      "exact",
+      2
+    ],
+    "JewelUniqueAllocateDisconnectedPassives": [
+      "explicit.stat_1725885727",
+      "exact",
+      2
+    ],
+    "ChanceToFreeze1": [
+      "explicit.stat_2309614417",
+      "range_template",
+      1
+    ]
+  },
+  "all_have_two_realms": true,
+  "reverse_lookup_pass": true,
+  "held": [
+    {
+      "source": "ModExplicit",
+      "mod_id": "OnslaughtOnKillInfluence1",
+      "candidate_ids": [
+        "explicit.stat_3023957681",
+        "explicit.stat_665823128"
+      ],
+      "lines": [
+        "(5-7)% chance to gain Onslaught for 4 seconds on Kill"
+      ]
+    },
+    {
+      "source": "ModExplicit",
+      "mod_id": "OnslaughtOnKillInfluence2_",
+      "candidate_ids": [
+        "explicit.stat_3023957681",
+        "explicit.stat_665823128"
+      ],
+      "lines": [
+        "(8-10)% chance to gain Onslaught for 4 seconds on Kill"
+      ]
+    },
+    {
+      "source": "ModJewelAbyss",
+      "mod_id": "AbyssChanceToGainOnslaughtOnKillJewel1",
+      "candidate_ids": [
+        "explicit.stat_3023957681",
+        "explicit.stat_665823128"
+      ],
+      "lines": [
+        "(3-5)% chance to gain Onslaught for 4 seconds on Kill"
+      ]
+    },
+    {
+      "source": "ModJewelAbyss",
+      "mod_id": "AbyssChanceToGainOnslaughtOnKillJewel2",
+      "candidate_ids": [
+        "explicit.stat_3023957681",
+        "explicit.stat_665823128"
+      ],
+      "lines": [
+        "(6-8)% chance to gain Onslaught for 4 seconds on Kill"
+      ]
+    }
+  ],
+  "actual_update_rollback_pass": true
+}

@@ -1,0 +1,246 @@
+{
+  "catalog": "handoff.15",
+  "parent": "29a1fb3608184ab7322d79cccd47c87c0a65f93f",
+  "related_regressions": 24,
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "釦釘手套、稀有裝備、未鑑定階級T4以上、物等85以上",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "unidentified_tier": {
+                  "min": 4
+                },
+                "ilvl": {
+                  "min": 85
+                },
+                "identified": {
+                  "option": "false"
+                }
+              }
+            },
+            "type_filters": {
+              "filters": {
+                "rarity": {
+                  "option": "rare"
+                }
+              }
+            }
+          },
+          "type": "釦釘手套",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、未鑑定階級T2、未腐化",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "unidentified_tier": {
+                  "min": 2,
+                  "max": 2
+                },
+                "corrupted": {
+                  "option": "false"
+                },
+                "identified": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow; magic item; unidentified item tier 5; fractured item",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "unidentified_tier": {
+                  "min": 5,
+                  "max": 5
+                },
+                "fractured_item": {
+                  "option": "true"
+                },
+                "identified": {
+                  "option": "false"
+                }
+              }
+            },
+            "type_filters": {
+              "filters": {
+                "rarity": {
+                  "option": "magic"
+                }
+              }
+            }
+          },
+          "type": "Spine Bow",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Astral Plate; rare item; unidentified tier less than 4; 6L",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "unidentified_tier": {
+                  "max": 3
+                },
+                "identified": {
+                  "option": "false"
+                }
+              }
+            },
+            "socket_filters": {
+              "filters": {
+                "links": {
+                  "min": 6
+                }
+              }
+            },
+            "type_filters": {
+              "filters": {
+                "rarity": {
+                  "option": "rare"
+                }
+              }
+            }
+          },
+          "type": "Astral Plate",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、未鑑定階級4、已鑑定",
+      "trade_json": null,
+      "reasons": [
+        "已鑑定與未鑑定階級互相衝突"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、未鑑定階級5、生命80以上",
+      "trade_json": null,
+      "reasons": [
+        "未鑑定裝備搭配傳奇名稱、詞綴或面板條件的市場行為待確認"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、未鑑定階級6",
+      "trade_json": null,
+      "reasons": [
+        "「未鑑定階級6」超出已驗證的整數條件範圍",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、未鑑定階級高於5",
+      "trade_json": null,
+      "reasons": [
+        "「未鑑定階級高於5」在此整數範圍內沒有解",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、生命T4",
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件",
+        "「生命」的比較或數值尚無等價轉換",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Stormshroud; unidentified item tier 5",
+      "trade_json": null,
+      "reasons": [
+        "「unidentified item tier 5」需要可核對的武器、防具或飾品基底或類別",
+        "未鑑定裝備搭配傳奇名稱、詞綴或面板條件的市場行為待確認"
+      ],
+      "live_query": false
+    }
+  ]
+}

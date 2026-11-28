@@ -1,0 +1,306 @@
+{
+  "catalog": "handoff.15",
+  "parent": "54571db77852a669078f2fe07fe554e347690795",
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "多里亞尼之拳、未腐化、物等78以上",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 78
+                },
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "name": "多里亞尼之拳",
+          "type": "瓦爾護手",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "unique_candidates": [
+        {
+          "name": "多里亞尼之拳",
+          "base": "瓦爾護手",
+          "discriminator": ""
+        }
+      ],
+      "unique_usage_context": {
+        "en": "Doryani's Fist",
+        "tw": "多里亞尼之拳",
+        "base_en": "Vaal Gauntlets",
+        "base_tw": "瓦爾護手",
+        "references": [
+          "https://poedb.tw/tw/Doryanis_Fist",
+          "https://www.ptt.cc/bbs/PathofExile/M.1594610087.A.293.html",
+          "https://forum.gamer.com.tw/C.php?bsn=18966&snA=133406"
+        ],
+        "mechanics": [
+          {
+            "property": "granted_skill",
+            "skill": "Doryani's Touch",
+            "level": 20,
+            "effect_id": "explicit.effect_2753888557"
+          },
+          {
+            "property": "added_melee_lightning",
+            "requires": "unarmed"
+          },
+          {
+            "property": "added_spell_lightning",
+            "requires": "unarmed"
+          }
+        ],
+        "aliases": [
+          {
+            "term": "神主拳",
+            "status": "hold-ambiguous",
+            "meaning": "可能指手套、多里亞尼之觸或流派",
+            "evidence": "https://www.ptt.cc/bbs/PathofExile/M.1594610087.A.293.html",
+            "additional_evidence": "https://forum.gamer.com.tw/C.php?bsn=18966&snA=133406"
+          }
+        ],
+        "scope": "versioned_item_reference",
+        "separate_from_item_filters": true
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Pillar of the Caged God, uncorrupted, 5L",
+      "trade_json": null,
+      "unique_candidates": [
+        {
+          "name": "Pillar of the Caged God",
+          "base": "Iron Staff",
+          "discriminator": ""
+        },
+        {
+          "name": "Pillar of the Caged God",
+          "base": "Long Staff",
+          "discriminator": "legacy"
+        }
+      ],
+      "unique_usage_context": {
+        "en": "Pillar of the Caged God",
+        "tw": "囚神杵",
+        "base_en": "Iron Staff",
+        "base_tw": "鐵鍛長杖",
+        "references": [
+          "https://poedb.tw/tw/Pillar_of_the_Caged_God"
+        ],
+        "mechanics": [
+          {
+            "property": "physical_weapon_damage_scaling",
+            "percent": 16,
+            "per_strength": 10
+          },
+          {
+            "property": "attack_speed_scaling",
+            "percent": 1,
+            "per_dexterity": 10
+          },
+          {
+            "property": "area_scaling",
+            "percent": 1,
+            "per_intelligence": 20
+          }
+        ],
+        "aliases": [],
+        "scope": "versioned_item_reference",
+        "separate_from_item_filters": true
+      },
+      "reasons": [
+        "正式傳奇名稱對應多種基底或版本"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Doryani's Fist; grants level 20 Doryani's Touch",
+      "trade_json": null,
+      "unique_candidates": [
+        {
+          "name": "Doryani's Fist",
+          "base": "Vaal Gauntlets",
+          "discriminator": ""
+        }
+      ],
+      "unique_usage_context": {
+        "en": "Doryani's Fist",
+        "tw": "多里亞尼之拳",
+        "base_en": "Vaal Gauntlets",
+        "base_tw": "瓦爾護手",
+        "references": [
+          "https://poedb.tw/tw/Doryanis_Fist",
+          "https://www.ptt.cc/bbs/PathofExile/M.1594610087.A.293.html",
+          "https://forum.gamer.com.tw/C.php?bsn=18966&snA=133406"
+        ],
+        "mechanics": [
+          {
+            "property": "granted_skill",
+            "skill": "Doryani's Touch",
+            "level": 20,
+            "effect_id": "explicit.effect_2753888557"
+          },
+          {
+            "property": "added_melee_lightning",
+            "requires": "unarmed"
+          },
+          {
+            "property": "added_spell_lightning",
+            "requires": "unarmed"
+          }
+        ],
+        "aliases": [
+          {
+            "term": "神主拳",
+            "status": "hold-ambiguous",
+            "meaning": "可能指手套、多里亞尼之觸或流派",
+            "evidence": "https://www.ptt.cc/bbs/PathofExile/M.1594610087.A.293.html",
+            "additional_evidence": "https://forum.gamer.com.tw/C.php?bsn=18966&snA=133406"
+          }
+        ],
+        "scope": "versioned_item_reference",
+        "separate_from_item_filters": true
+      },
+      "reasons": [
+        "授予技能條件尚未驗證"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "多里亞尼之拳、穢生、物等80以上",
+      "trade_json": null,
+      "unique_candidates": [
+        {
+          "name": "多里亞尼之拳",
+          "base": "瓦爾護手",
+          "discriminator": ""
+        }
+      ],
+      "unique_usage_context": {
+        "en": "Doryani's Fist",
+        "tw": "多里亞尼之拳",
+        "base_en": "Vaal Gauntlets",
+        "base_tw": "瓦爾護手",
+        "references": [
+          "https://poedb.tw/tw/Doryanis_Fist",
+          "https://www.ptt.cc/bbs/PathofExile/M.1594610087.A.293.html",
+          "https://forum.gamer.com.tw/C.php?bsn=18966&snA=133406"
+        ],
+        "mechanics": [
+          {
+            "property": "granted_skill",
+            "skill": "Doryani's Touch",
+            "level": 20,
+            "effect_id": "explicit.effect_2753888557"
+          },
+          {
+            "property": "added_melee_lightning",
+            "requires": "unarmed"
+          },
+          {
+            "property": "added_spell_lightning",
+            "requires": "unarmed"
+          }
+        ],
+        "aliases": [
+          {
+            "term": "神主拳",
+            "status": "hold-ambiguous",
+            "meaning": "可能指手套、多里亞尼之觸或流派",
+            "evidence": "https://www.ptt.cc/bbs/PathofExile/M.1594610087.A.293.html",
+            "additional_evidence": "https://forum.gamer.com.tw/C.php?bsn=18966&snA=133406"
+          }
+        ],
+        "scope": "versioned_item_reference",
+        "separate_from_item_filters": true
+      },
+      "reasons": [
+        "指定的傳奇尚無已核對的穢生版本資料"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "神主拳、未腐化",
+      "trade_json": null,
+      "unique_candidates": [],
+      "unique_usage_context": null,
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件",
+        "請指定裝備基底或類別"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "手套、未腐化、最大品質護甲至少180",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.gloves"
+                }
+              }
+            },
+            "armour_filters": {
+              "filters": {
+                "ar": {
+                  "min": 180
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "unique_candidates": [],
+      "unique_usage_context": null,
+      "reasons": [],
+      "live_query": false
+    }
+  ]
+}

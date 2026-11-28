@@ -1,0 +1,476 @@
+{
+  "catalog_version": "handoff.12",
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "長杖、物傷大於145%、攻速17%以上",
+      "result": {
+        "base": "長杖",
+        "base_candidates": [
+          "長杖"
+        ],
+        "conditions": [
+          {
+            "concept": "physical_damage_ambiguous",
+            "term": "物傷",
+            "operator": "gt",
+            "unit": "percent",
+            "domain": "needs_scope",
+            "official_ids": [],
+            "choices": [
+              "explicit_local_weapon_physical",
+              "explicit_global_physical"
+            ],
+            "scope_candidates": [
+              {
+                "concept": "explicit_local_weapon_physical",
+                "official_ids": [
+                  "explicit.stat_1509134228"
+                ]
+              },
+              {
+                "concept": "explicit_global_physical",
+                "official_ids": [
+                  "explicit.stat_1310194496"
+                ]
+              }
+            ],
+            "value": 145
+          },
+          {
+            "concept": "attack_speed",
+            "term": "攻速",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_increased_attack_speed",
+            "official_ids": [
+              "explicit.stat_681332047"
+            ],
+            "choices": [],
+            "value": 17
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "請確認物傷是區域、全域，還是其他計算方式"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "物理傷害92%以下",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "physical_damage_ambiguous",
+            "term": "物理傷害",
+            "operator": "max",
+            "unit": "percent",
+            "domain": "needs_scope",
+            "official_ids": [],
+            "choices": [
+              "explicit_local_weapon_physical",
+              "explicit_global_physical"
+            ],
+            "scope_candidates": [
+              {
+                "concept": "explicit_local_weapon_physical",
+                "official_ids": [
+                  "explicit.stat_1509134228"
+                ]
+              },
+              {
+                "concept": "explicit_global_physical",
+                "official_ids": [
+                  "explicit.stat_1310194496"
+                ]
+              }
+            ],
+            "value": 92
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "請確認物傷是區域、全域，還是其他計算方式"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "物傷148%以上，火抗40%以上",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "physical_damage_ambiguous",
+            "term": "物傷",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "needs_scope",
+            "official_ids": [],
+            "choices": [
+              "explicit_local_weapon_physical",
+              "explicit_global_physical"
+            ],
+            "scope_candidates": [
+              {
+                "concept": "explicit_local_weapon_physical",
+                "official_ids": [
+                  "explicit.stat_1509134228"
+                ]
+              },
+              {
+                "concept": "explicit_global_physical",
+                "official_ids": [
+                  "explicit.stat_1310194496"
+                ]
+              }
+            ],
+            "value": 148
+          },
+          {
+            "concept": "fire_resistance",
+            "term": "火抗",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance"
+            ],
+            "choices": [],
+            "value": 40
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "請確認物傷是區域、全域，還是其他計算方式"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "at least 95% physical damage",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "physical_damage_ambiguous",
+            "term": "physical damage",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "needs_scope",
+            "official_ids": [],
+            "choices": [
+              "explicit_local_weapon_physical",
+              "explicit_global_physical"
+            ],
+            "scope_candidates": [
+              {
+                "concept": "explicit_local_weapon_physical",
+                "official_ids": [
+                  "explicit.stat_1509134228"
+                ]
+              },
+              {
+                "concept": "explicit_global_physical",
+                "official_ids": [
+                  "explicit.stat_1310194496"
+                ]
+              }
+            ],
+            "value": 95
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "請確認物傷是區域、全域，還是其他計算方式"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "physical damage 95% or less",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "physical_damage_ambiguous",
+            "term": "physical damage",
+            "operator": "max",
+            "unit": "percent",
+            "domain": "needs_scope",
+            "official_ids": [],
+            "choices": [
+              "explicit_local_weapon_physical",
+              "explicit_global_physical"
+            ],
+            "scope_candidates": [
+              {
+                "concept": "explicit_local_weapon_physical",
+                "official_ids": [
+                  "explicit.stat_1509134228"
+                ]
+              },
+              {
+                "concept": "explicit_global_physical",
+                "official_ids": [
+                  "explicit.stat_1310194496"
+                ]
+              }
+            ],
+            "value": 95
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "請確認物傷是區域、全域，還是其他計算方式"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "獲得 18% 物理傷害的額外火焰傷害",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "獲得 18% 物理傷害 額外火焰傷害",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識條件",
+          "未找到可靠的物品或詞綴"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "Gain 18% of Physical Damage as Extra Fire Damage",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "gain 18% of physical damage as extra fire damage",
+            "operator": "exact",
+            "unit": "percent",
+            "domain": "official_numeric",
+            "official_ids": [
+              "explicit.stat_369494213",
+              "fractured.stat_369494213",
+              "implicit.stat_369494213"
+            ],
+            "choices": [],
+            "value": 18,
+            "official_template": "gain #% of physical damage as extra fire damage"
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "正式用語有多種官方來源，請選擇"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "物傷130",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "物傷130",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識條件",
+          "未找到可靠的物品或詞綴"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "附加 23 至 39 物理傷害 (部分)",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "附加 23 至 39 物理傷害 (部分)",
+            "operator": "exact_pair",
+            "unit": null,
+            "domain": "official_damage_endpoints",
+            "official_ids": [
+              "crafted.stat_1940865751",
+              "explicit.stat_1940865751",
+              "fractured.stat_1940865751",
+              "implicit.stat_1940865751",
+              "scourge.stat_1940865751"
+            ],
+            "choices": [],
+            "values": [
+              23,
+              39
+            ],
+            "official_template": "附加 # 至 # 物理傷害 (部分)"
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "正式用語有多種官方來源，請選擇"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "區域物理傷害至少132%、攻速至少18%",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "explicit_local_weapon_physical",
+            "term": "區域物理傷害",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_increased_local_weapon_physical",
+            "official_ids": [
+              "explicit.stat_1509134228"
+            ],
+            "choices": [],
+            "value": 132
+          },
+          {
+            "concept": "attack_speed",
+            "term": "攻速",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_increased_attack_speed",
+            "official_ids": [
+              "explicit.stat_681332047"
+            ],
+            "choices": [],
+            "value": 18
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "全域物理傷害至少35%、生命75以上",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "explicit_global_physical",
+            "term": "全域物理傷害",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_increased_global_physical",
+            "official_ids": [
+              "explicit.stat_1310194496"
+            ],
+            "choices": [],
+            "value": 35
+          },
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 75
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    }
+  ]
+}

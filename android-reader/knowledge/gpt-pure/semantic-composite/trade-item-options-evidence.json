@@ -1,0 +1,662 @@
+{
+  "base": "ab07435",
+  "catalog": "handoff.14",
+  "cases": [
+    {
+      "phrase": "手套、稀有裝備、未腐化、火抗至少37%",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "fire_resistance",
+            "term": "火抗",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance"
+            ],
+            "choices": [],
+            "value": 37
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.gloves",
+            "text": "手套"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "unique_build_context": null,
+      "corruption": [
+        {
+          "term": "未腐化",
+          "option": "false"
+        }
+      ],
+      "item_options": [
+        {
+          "term": "稀有裝備",
+          "option": "rare",
+          "section": "type_filters",
+          "field": "rarity"
+        },
+        {
+          "term": "未腐化",
+          "option": "false",
+          "section": "misc_filters",
+          "field": "corrupted"
+        }
+      ],
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.gloves"
+                },
+                "rarity": {
+                  "option": "rare"
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_fire_resistance",
+                  "value": {
+                    "min": 37
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "骸骨之戒、稀有物品、破裂之物、物等至少84",
+      "realm": "tw",
+      "parsed": {
+        "base": "骸骨之戒",
+        "base_candidates": [
+          "骸骨之戒"
+        ],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [
+        {
+          "term": "物等至少84",
+          "section": "misc_filters",
+          "field": "ilvl",
+          "bounds": {
+            "min": 84
+          }
+        }
+      ],
+      "unique_candidates": [],
+      "unique_build_context": null,
+      "corruption": [],
+      "item_options": [
+        {
+          "term": "稀有物品",
+          "option": "rare",
+          "section": "type_filters",
+          "field": "rarity"
+        },
+        {
+          "term": "破裂之物",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "fractured_item"
+        }
+      ],
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 84
+                },
+                "fractured_item": {
+                  "option": "true"
+                }
+              }
+            },
+            "type_filters": {
+              "filters": {
+                "rarity": {
+                  "option": "rare"
+                }
+              }
+            }
+          },
+          "type": "骸骨之戒",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "Spine Bow; rare item; fractured item; at least 5 links; fractured affix 141% increased Physical Damage or more",
+      "realm": "en",
+      "parsed": {
+        "base": "Spine Bow",
+        "base_candidates": [
+          "Spine Bow"
+        ],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [
+        {
+          "term": "at least 5 links",
+          "section": "socket_filters",
+          "field": "links",
+          "bounds": {
+            "min": 5
+          }
+        }
+      ],
+      "unique_candidates": [],
+      "unique_build_context": null,
+      "corruption": [],
+      "item_options": [
+        {
+          "term": "rare item",
+          "option": "rare",
+          "section": "type_filters",
+          "field": "rarity"
+        },
+        {
+          "term": "fractured item",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "fractured_item"
+        }
+      ],
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "term": "fractured affix 141% increased Physical Damage or more",
+          "operator": "min",
+          "unit": "percent",
+          "domain": "official_numeric",
+          "official_ids": [
+            "fractured.stat_1509134228"
+          ],
+          "choices": [],
+          "value": 141,
+          "official_template": "#% increased physical damage",
+          "source": "fractured"
+        }
+      ],
+      "generation_evidence": [
+        {
+          "trade_stat_id": "fractured.stat_1509134228",
+          "natural_stat_id": "explicit.stat_1509134228",
+          "base_en": "Spine Bow",
+          "reviewed_natural_candidates": 0,
+          "overlapping_candidates": [],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only"
+        }
+      ],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "socket_filters": {
+              "filters": {
+                "links": {
+                  "min": 5
+                }
+              }
+            },
+            "type_filters": {
+              "filters": {
+                "rarity": {
+                  "option": "rare"
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "fractured_item": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "type": "Spine Bow",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "fractured.stat_1509134228",
+                  "value": {
+                    "min": 141
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "Boots; rare item; non-fractured item; avoid shock at least 17%; each elemental resistance at least 14%",
+      "realm": "en",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "avoid_shocked",
+            "term": "avoid shock",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_unconditional_ailment_avoidance",
+            "official_ids": [
+              "explicit.stat_1871765599"
+            ],
+            "choices": [],
+            "value": 17
+          },
+          {
+            "concept": "elemental_resistance_each",
+            "term": "each elemental resistance",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "compare_all_three_totals",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance",
+              "pseudo.pseudo_total_cold_resistance",
+              "pseudo.pseudo_total_lightning_resistance"
+            ],
+            "choices": [],
+            "value": 14
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.boots",
+            "text": "Boots"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "unique_build_context": null,
+      "corruption": [],
+      "item_options": [
+        {
+          "term": "rare item",
+          "option": "rare",
+          "section": "type_filters",
+          "field": "rarity"
+        },
+        {
+          "term": "non-fractured item",
+          "option": "false",
+          "section": "misc_filters",
+          "field": "fractured_item"
+        }
+      ],
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.boots"
+                },
+                "rarity": {
+                  "option": "rare"
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "fractured_item": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_1871765599",
+                  "value": {
+                    "min": 17
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_cold_resistance",
+                  "value": {
+                    "min": 14
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_fire_resistance",
+                  "value": {
+                    "min": 14
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_lightning_resistance",
+                  "value": {
+                    "min": 14
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "胸甲、未破裂、破裂詞綴 +63 最大生命",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.chest",
+            "text": "胸甲"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "unique_build_context": null,
+      "corruption": [],
+      "item_options": [
+        {
+          "term": "未破裂",
+          "option": "false",
+          "section": "misc_filters",
+          "field": "fractured_item"
+        }
+      ],
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "term": "破裂詞綴 +63 最大生命",
+          "operator": "exact",
+          "unit": null,
+          "domain": "official_numeric",
+          "official_ids": [
+            "fractured.stat_3299347043"
+          ],
+          "choices": [],
+          "value": 63,
+          "official_template": "+# 最大生命",
+          "source": "fractured"
+        }
+      ],
+      "generation_evidence": [],
+      "reasons": [
+        "指定破裂詞綴與未破裂物品互相衝突"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "烈炎之翼、稀有裝備、物等至少82",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [
+        {
+          "term": "物等至少82",
+          "section": "misc_filters",
+          "field": "ilvl",
+          "bounds": {
+            "min": 82
+          }
+        }
+      ],
+      "unique_candidates": [
+        {
+          "name": "烈炎之翼",
+          "base": "厚裝鳶盾",
+          "discriminator": ""
+        }
+      ],
+      "unique_build_context": null,
+      "corruption": [],
+      "item_options": [
+        {
+          "term": "稀有裝備",
+          "option": "rare",
+          "section": "type_filters",
+          "field": "rarity"
+        }
+      ],
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "正式傳奇名稱與稀有裝備條件互相衝突"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "鞋子、破裂之物、未破裂",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.boots",
+            "text": "鞋子"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "unique_build_context": null,
+      "corruption": [],
+      "item_options": [
+        {
+          "term": "破裂之物",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "fractured_item"
+        },
+        {
+          "term": "未破裂",
+          "option": "false",
+          "section": "misc_filters",
+          "field": "fractured_item"
+        }
+      ],
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "「fractured_item」的物品狀態互相衝突"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "盾、稀有裝備或傳奇、避免元素異常至少26%",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "加權、排除或選項條件需要確認作用範圍"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": [
+          {
+            "text": "盾、稀有裝備或傳奇、避免元素異常至少26%",
+            "reason": "weighted_or_alternative_scope"
+          }
+        ]
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "unique_build_context": null,
+      "corruption": [],
+      "item_options": [],
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "加權、排除或選項條件需要確認作用範圍",
+        "原句含有待確認條件",
+        "複合條件作用範圍待確認",
+        "請指定裝備基底或類別",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    }
+  ],
+  "host_ms": {
+    "runs": 100,
+    "median": 9.67,
+    "p95": 19.27
+  }
+}

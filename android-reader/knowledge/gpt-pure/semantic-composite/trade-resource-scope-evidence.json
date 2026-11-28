@@ -1,0 +1,332 @@
+{
+  "catalog": "handoff.15",
+  "parent": "0cac3439b2ce611946fa3b7f4dec45d3de8656bc",
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "暮光法衣、顯性詞綴：區域能量護盾至少88%、滿品質能盾至少550",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "armour_filters": {
+              "filters": {
+                "es": {
+                  "min": 550
+                }
+              }
+            }
+          },
+          "type": "暮光法衣",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_4015621042",
+                  "value": {
+                    "min": 88
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 88,
+          "official_ids": [
+            "explicit.stat_4015621042"
+          ],
+          "official_template": "增加 #% 能量護盾 (部分)",
+          "choices": [],
+          "term": "顯性詞綴：區域能量護盾至少88%",
+          "source": "explicit"
+        }
+      ],
+      "generation_evidence": [
+        {
+          "trade_stat_id": "explicit.stat_4015621042",
+          "natural_stat_id": "explicit.stat_4015621042",
+          "base_en": "Twilight Regalia",
+          "reviewed_natural_candidates": 0,
+          "overlapping_candidates": [],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only"
+        }
+      ],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Amulet, explicit affix increased maximum mana at least 9%, explicit affix +47 to maximum Mana or more",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "accessory.amulet"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_1050105434",
+                  "value": {
+                    "min": 47
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "explicit.stat_2748665614",
+                  "value": {
+                    "min": 9
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 9,
+          "official_ids": [
+            "explicit.stat_2748665614"
+          ],
+          "official_template": "#% increased maximum Mana",
+          "choices": [],
+          "term": "explicit affix increased maximum mana at least 9%",
+          "source": "explicit"
+        },
+        {
+          "concept": "official_wording",
+          "term": "explicit affix +47 to maximum Mana or more",
+          "operator": "min",
+          "unit": null,
+          "domain": "official_numeric",
+          "official_ids": [
+            "explicit.stat_1050105434"
+          ],
+          "choices": [],
+          "value": 47,
+          "official_template": "+# to maximum mana",
+          "source": "explicit"
+        }
+      ],
+      "generation_evidence": [],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "戒指、顯性詞綴：增加最大生命至少7%、生命64以上",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "accessory.ring"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_983749596",
+                  "value": {
+                    "min": 7
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 64
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 7,
+          "official_ids": [
+            "explicit.stat_983749596"
+          ],
+          "official_template": "增加 #% 最大生命",
+          "choices": [],
+          "term": "顯性詞綴：增加最大生命至少7%",
+          "source": "explicit"
+        }
+      ],
+      "generation_evidence": [],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Amulet; explicit affix global maximum energy shield at least 10%",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "accessory.amulet"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_2482852589",
+                  "value": {
+                    "min": 10
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 10,
+          "official_ids": [
+            "explicit.stat_2482852589"
+          ],
+          "official_template": "#% increased maximum Energy Shield",
+          "choices": [],
+          "term": "explicit affix global maximum energy shield at least 10%",
+          "source": "explicit"
+        }
+      ],
+      "generation_evidence": [],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "戒指、顯性詞綴：區域能量護盾至少60%",
+      "trade_json": null,
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 60,
+          "official_ids": [
+            "explicit.stat_4015621042"
+          ],
+          "official_template": "增加 #% 能量護盾 (部分)",
+          "choices": [],
+          "term": "顯性詞綴：區域能量護盾至少60%",
+          "source": "explicit"
+        }
+      ],
+      "generation_evidence": [],
+      "reasons": [
+        "「顯性詞綴：區域能量護盾至少60%」需要已核對的防具基底或類別",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "項鍊、顯性詞綴：最大魔力至少10",
+      "trade_json": null,
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "「顯性詞綴：最大魔力至少10」的完整詞綴模板待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、顯性詞綴：區域能量護盾90.5%",
+      "trade_json": null,
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "「顯性詞綴：區域能量護盾90.5%」的完整詞綴模板待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Vaal Regalia; explicit affix +45 to maximum Energy Shield",
+      "trade_json": null,
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "「explicit affix +45 to maximum Energy Shield」缺少經核對的單一來源 ID",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    }
+  ]
+}

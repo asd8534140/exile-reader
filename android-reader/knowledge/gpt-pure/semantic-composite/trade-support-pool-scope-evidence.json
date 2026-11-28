@@ -1,0 +1,478 @@
+{
+  "catalog": "handoff.15",
+  "parent": "9d21499f7ed9dcd5d7e7a1b9e843fc23cf5ff6bf",
+  "new_cases": 8,
+  "related_regressions": 32,
+  "cases": [
+    {
+      "realm": "en",
+      "phrase": "Woodsplitter; Socketed Gems are Supported by Level 18 Added Fire Damage Support; pdps at least 500",
+      "support": {
+        "kind": "item_support",
+        "term": "added fire damage support",
+        "requested_level": 18,
+        "level_operator": "exact",
+        "source_candidates": [
+          {
+            "scope": "socketed",
+            "official_ids": [
+              "explicit.effect_1571191461",
+              "explicit.indexable_support_126"
+            ],
+            "catalog_level": null
+          }
+        ],
+        "clause": "Socketed Gems are Supported by Level 18 Added Fire Damage Support",
+        "hybrid_pool_evidence": [
+          {
+            "stat_candidate": "explicit.effect_1571191461",
+            "mod_id": "LocalIncreasedPhysicalDamagePercentAddedFireUber2",
+            "side": "Prefix",
+            "support_level": 18,
+            "item_level_min": 75,
+            "local_physical_damage_id": "explicit.stat_1509134228",
+            "local_physical_damage_range": [
+              116,
+              126
+            ],
+            "positive_spawn_tags": [
+              "sword_shaper",
+              "axe_shaper",
+              "mace_shaper",
+              "claw_shaper",
+              "sceptre_shaper",
+              "dagger_shaper",
+              "rune_dagger_shaper",
+              "wand_shaper"
+            ],
+            "verified_base_tags": [
+              "axe",
+              "default",
+              "two_hand_weapon",
+              "twohand",
+              "weapon"
+            ],
+            "matching_positive_spawn_tags": [
+              "axe_shaper"
+            ]
+          }
+        ]
+      },
+      "reasons": [
+        "輔助技能條件尚未驗證"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "柴斧、插槽中的寶石被等級20的殘虐輔助、武器區域物理傷害至少140%",
+      "support": {
+        "kind": "item_support",
+        "term": "殘虐輔助",
+        "requested_level": 20,
+        "level_operator": "exact",
+        "source_candidates": [
+          {
+            "scope": "socketed",
+            "official_ids": [
+              "explicit.effect_3869346801",
+              "explicit.indexable_support_114"
+            ],
+            "catalog_level": null
+          }
+        ],
+        "clause": "插槽中的寶石被等級20的殘虐輔助",
+        "hybrid_pool_evidence": [
+          {
+            "stat_candidate": "explicit.effect_3869346801",
+            "mod_id": "LocalIncreasedPhysicalDamagePercentBrutalityUber3",
+            "side": "Prefix",
+            "support_level": 20,
+            "item_level_min": 80,
+            "local_physical_damage_id": "explicit.stat_1509134228",
+            "local_physical_damage_range": [
+              127,
+              134
+            ],
+            "positive_spawn_tags": [
+              "sword_elder",
+              "axe_elder",
+              "mace_elder",
+              "claw_elder",
+              "sceptre_elder",
+              "dagger_elder",
+              "rune_dagger_elder"
+            ],
+            "verified_base_tags": [
+              "axe",
+              "default",
+              "two_hand_weapon",
+              "twohand",
+              "weapon"
+            ],
+            "matching_positive_spawn_tags": [
+              "axe_elder"
+            ]
+          }
+        ]
+      },
+      "reasons": [
+        "輔助技能條件尚未驗證"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow; Socketed Gems are Supported by Level 18 Added Fire Damage Support; pdps at least 500",
+      "support": {
+        "kind": "item_support",
+        "term": "added fire damage support",
+        "requested_level": 18,
+        "level_operator": "exact",
+        "source_candidates": [
+          {
+            "scope": "socketed",
+            "official_ids": [
+              "explicit.effect_1571191461",
+              "explicit.indexable_support_126"
+            ],
+            "catalog_level": null
+          }
+        ],
+        "clause": "Socketed Gems are Supported by Level 18 Added Fire Damage Support",
+        "hybrid_pool_evidence": [
+          {
+            "stat_candidate": "explicit.effect_1571191461",
+            "mod_id": "LocalIncreasedPhysicalDamagePercentAddedFireUber2",
+            "side": "Prefix",
+            "support_level": 18,
+            "item_level_min": 75,
+            "local_physical_damage_id": "explicit.stat_1509134228",
+            "local_physical_damage_range": [
+              116,
+              126
+            ],
+            "positive_spawn_tags": [
+              "sword_shaper",
+              "axe_shaper",
+              "mace_shaper",
+              "claw_shaper",
+              "sceptre_shaper",
+              "dagger_shaper",
+              "rune_dagger_shaper",
+              "wand_shaper"
+            ],
+            "verified_base_tags": [
+              "bow",
+              "default",
+              "ranged",
+              "top_tier_base_item_type",
+              "two_hand_weapon",
+              "twohand",
+              "weapon"
+            ],
+            "matching_positive_spawn_tags": []
+          }
+        ]
+      },
+      "reasons": [
+        "輔助技能條件尚未驗證"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow; Socketed Gems are Supported by Level 18 Faster Projectiles Support; pdps at least 500",
+      "support": {
+        "kind": "item_support",
+        "term": "faster projectiles support",
+        "requested_level": 18,
+        "level_operator": "exact",
+        "source_candidates": [
+          {
+            "scope": "socketed",
+            "official_ids": [
+              "explicit.effect_1770376530",
+              "explicit.indexable_support_84"
+            ],
+            "catalog_level": null
+          }
+        ],
+        "clause": "Socketed Gems are Supported by Level 18 Faster Projectiles Support",
+        "hybrid_pool_evidence": [
+          {
+            "stat_candidate": "explicit.effect_1770376530",
+            "mod_id": "LocalIncreasedPhysicalDamagePercentFasterProjectilesUber2_",
+            "side": "Prefix",
+            "support_level": 18,
+            "item_level_min": 75,
+            "local_physical_damage_id": "explicit.stat_1509134228",
+            "local_physical_damage_range": [
+              116,
+              126
+            ],
+            "positive_spawn_tags": [],
+            "verified_base_tags": [
+              "bow",
+              "default",
+              "ranged",
+              "top_tier_base_item_type",
+              "two_hand_weapon",
+              "twohand",
+              "weapon"
+            ],
+            "matching_positive_spawn_tags": []
+          }
+        ]
+      },
+      "reasons": [
+        "輔助技能條件尚未驗證"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Woodsplitter; built-in Added Fire Damage Support",
+      "support": {
+        "kind": "item_support",
+        "term": "added fire damage support",
+        "requested_level": null,
+        "level_operator": "present",
+        "source_candidates": [
+          {
+            "scope": "imbued",
+            "official_ids": [
+              "imbued.pseudo_built_in_support|2554120916"
+            ],
+            "catalog_level": 1
+          },
+          {
+            "scope": "socketed",
+            "official_ids": [
+              "explicit.effect_1571191461",
+              "explicit.indexable_support_126"
+            ],
+            "catalog_level": null
+          }
+        ],
+        "clause": "built-in Added Fire Damage Support",
+        "hybrid_pool_evidence": [
+          {
+            "stat_candidate": "explicit.effect_1571191461",
+            "mod_id": "LocalIncreasedPhysicalDamagePercentAddedFireUber1",
+            "side": "Prefix",
+            "support_level": 16,
+            "item_level_min": 68,
+            "local_physical_damage_id": "explicit.stat_1509134228",
+            "local_physical_damage_range": [
+              101,
+              115
+            ],
+            "positive_spawn_tags": [
+              "sword_shaper",
+              "axe_shaper",
+              "mace_shaper",
+              "claw_shaper",
+              "sceptre_shaper",
+              "dagger_shaper",
+              "rune_dagger_shaper",
+              "wand_shaper"
+            ],
+            "verified_base_tags": [
+              "axe",
+              "default",
+              "two_hand_weapon",
+              "twohand",
+              "weapon"
+            ],
+            "matching_positive_spawn_tags": [
+              "axe_shaper"
+            ]
+          },
+          {
+            "stat_candidate": "explicit.effect_1571191461",
+            "mod_id": "LocalIncreasedPhysicalDamagePercentAddedFireUber2",
+            "side": "Prefix",
+            "support_level": 18,
+            "item_level_min": 75,
+            "local_physical_damage_id": "explicit.stat_1509134228",
+            "local_physical_damage_range": [
+              116,
+              126
+            ],
+            "positive_spawn_tags": [
+              "sword_shaper",
+              "axe_shaper",
+              "mace_shaper",
+              "claw_shaper",
+              "sceptre_shaper",
+              "dagger_shaper",
+              "rune_dagger_shaper",
+              "wand_shaper"
+            ],
+            "verified_base_tags": [
+              "axe",
+              "default",
+              "two_hand_weapon",
+              "twohand",
+              "weapon"
+            ],
+            "matching_positive_spawn_tags": [
+              "axe_shaper"
+            ]
+          },
+          {
+            "stat_candidate": "explicit.effect_1571191461",
+            "mod_id": "LocalIncreasedPhysicalDamagePercentAddedFireUber3_",
+            "side": "Prefix",
+            "support_level": 20,
+            "item_level_min": 80,
+            "local_physical_damage_id": "explicit.stat_1509134228",
+            "local_physical_damage_range": [
+              127,
+              134
+            ],
+            "positive_spawn_tags": [
+              "sword_shaper",
+              "axe_shaper",
+              "mace_shaper",
+              "claw_shaper",
+              "sceptre_shaper",
+              "dagger_shaper",
+              "rune_dagger_shaper",
+              "wand_shaper"
+            ],
+            "verified_base_tags": [
+              "axe",
+              "default",
+              "two_hand_weapon",
+              "twohand",
+              "weapon"
+            ],
+            "matching_positive_spawn_tags": [
+              "axe_shaper"
+            ]
+          }
+        ]
+      },
+      "reasons": [
+        "請確認需要裝備內建輔助、灌注輔助或任一來源",
+        "原句含有待確認條件",
+        "輔助技能條件尚未驗證",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Woodsplitter; Socketed Gems are Supported by Level 17 Added Fire Damage Support",
+      "support": {
+        "kind": "item_support",
+        "term": "added fire damage support",
+        "requested_level": 17,
+        "level_operator": "exact",
+        "source_candidates": [
+          {
+            "scope": "socketed",
+            "official_ids": [
+              "explicit.effect_1571191461",
+              "explicit.indexable_support_126"
+            ],
+            "catalog_level": null
+          }
+        ],
+        "clause": "Socketed Gems are Supported by Level 17 Added Fire Damage Support"
+      },
+      "reasons": [
+        "輔助技能條件尚未驗證",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Woodsplitter; imbued with Added Fire Damage Support",
+      "support": {
+        "kind": "item_support",
+        "term": "added fire damage support",
+        "requested_level": null,
+        "level_operator": "present",
+        "source_candidates": [
+          {
+            "scope": "imbued",
+            "official_ids": [
+              "imbued.pseudo_built_in_support|2554120916"
+            ],
+            "catalog_level": 1
+          }
+        ],
+        "clause": "imbued with Added Fire Damage Support"
+      },
+      "reasons": [
+        "輔助技能條件尚未驗證",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "插槽中的寶石被等級20的殘虐輔助",
+      "support": {
+        "kind": "item_support",
+        "term": "殘虐輔助",
+        "requested_level": 20,
+        "level_operator": "exact",
+        "source_candidates": [
+          {
+            "scope": "socketed",
+            "official_ids": [
+              "explicit.effect_3869346801",
+              "explicit.indexable_support_114"
+            ],
+            "catalog_level": null
+          }
+        ],
+        "clause": "插槽中的寶石被等級20的殘虐輔助",
+        "hybrid_pool_evidence": [
+          {
+            "stat_candidate": "explicit.effect_3869346801",
+            "mod_id": "LocalIncreasedPhysicalDamagePercentBrutalityUber3",
+            "side": "Prefix",
+            "support_level": 20,
+            "item_level_min": 80,
+            "local_physical_damage_id": "explicit.stat_1509134228",
+            "local_physical_damage_range": [
+              127,
+              134
+            ],
+            "positive_spawn_tags": [
+              "sword_elder",
+              "axe_elder",
+              "mace_elder",
+              "claw_elder",
+              "sceptre_elder",
+              "dagger_elder",
+              "rune_dagger_elder"
+            ],
+            "verified_base_tags": [],
+            "matching_positive_spawn_tags": []
+          }
+        ]
+      },
+      "reasons": [
+        "輔助技能條件尚未驗證",
+        "請指定裝備基底或類別",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    }
+  ]
+}

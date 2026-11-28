@@ -1,0 +1,73 @@
+{
+  "freeze": {
+    "parent": {
+      "version": "gpt-pure-3.30-2026.11.26.6-handoff.3",
+      "catalog_sha256": "129b6b1aa0d416d4efcdd99ec1fcefcf436a1bb6c9035b67bb0b0508dea5e242"
+    },
+    "version": "gpt-pure-3.30-2026.11.26.6-handoff.4",
+    "catalog_sha256": "a7150f66d6322a67d4c4fb52f8c4d80fc9bbc0708f08571a21ade7c4a4a44296",
+    "stat_wording": {
+      "counts": {
+        "reviewed": 1416,
+        "wording_links": 200,
+        "remaining_unlinked": 1216,
+        "distinct_stat_ids": 25,
+        "multiline_links": 3,
+        "ambiguous": 4
+      },
+      "references": [
+        "https://poedb.tw/us/Modifiers_list",
+        "https://poedb.tw/us/Conflux",
+        "https://poedb.tw/us/Intuitive_Leap"
+      ],
+      "script_sha256": "305bb09c03b7e24f810dc2860a3674a00aed6ee61f9c2f54389a62c89912fd31",
+      "source": "locked PoB affix_pool and official bilingual stat_wordings"
+    }
+  },
+  "ambiguous": [
+    {
+      "source": "ModExplicit",
+      "mod_id": "OnslaughtOnKillInfluence1",
+      "candidate_ids": [
+        "explicit.stat_3023957681",
+        "explicit.stat_665823128"
+      ],
+      "lines": [
+        "(5-7)% chance to gain Onslaught for 4 seconds on Kill"
+      ]
+    },
+    {
+      "source": "ModExplicit",
+      "mod_id": "OnslaughtOnKillInfluence2_",
+      "candidate_ids": [
+        "explicit.stat_3023957681",
+        "explicit.stat_665823128"
+      ],
+      "lines": [
+        "(8-10)% chance to gain Onslaught for 4 seconds on Kill"
+      ]
+    },
+    {
+      "source": "ModJewelAbyss",
+      "mod_id": "AbyssChanceToGainOnslaughtOnKillJewel1",
+      "candidate_ids": [
+        "explicit.stat_3023957681",
+        "explicit.stat_665823128"
+      ],
+      "lines": [
+        "(3-5)% chance to gain Onslaught for 4 seconds on Kill"
+      ]
+    },
+    {
+      "source": "ModJewelAbyss",
+      "mod_id": "AbyssChanceToGainOnslaughtOnKillJewel2",
+      "candidate_ids": [
+        "explicit.stat_3023957681",
+        "explicit.stat_665823128"
+      ],
+      "lines": [
+        "(6-8)% chance to gain Onslaught for 4 seconds on Kill"
+      ]
+    }
+  ]
+}

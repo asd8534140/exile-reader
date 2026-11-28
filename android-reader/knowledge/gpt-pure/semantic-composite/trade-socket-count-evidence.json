@@ -1,0 +1,192 @@
+{
+  "catalog": "handoff.15",
+  "parent": "8d85d54949defcd7bf15af7c1037def62bc6fbdc",
+  "related_regressions": 17,
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "胸甲、6洞、5連、已鑑定",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.chest"
+                }
+              }
+            },
+            "socket_filters": {
+              "filters": {
+                "sockets": {
+                  "min": 6,
+                  "max": 6
+                },
+                "links": {
+                  "min": 5
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "identified": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow; socket count at least 5; 4-link; uncorrupted",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "socket_filters": {
+              "filters": {
+                "sockets": {
+                  "min": 5
+                },
+                "links": {
+                  "min": 4
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "type": "Spine Bow",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Astral Plate; at least 4 sockets; 5 sockets or less",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "socket_filters": {
+              "filters": {
+                "sockets": {
+                  "min": 4,
+                  "max": 5
+                }
+              }
+            }
+          },
+          "type": "Astral Plate",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "瓦爾法衣、插槽數量5以下、6連",
+      "trade_json": null,
+      "reasons": [
+        "連線下限超過總插槽上限"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、6白洞",
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、6洞、3紅2藍1綠",
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、7洞",
+      "trade_json": null,
+      "reasons": [
+        "「7洞」超出已驗證的整數條件範圍",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、0洞",
+      "trade_json": null,
+      "reasons": [
+        "「0洞」超出已驗證的整數條件範圍",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "翠綠珠寶、2洞",
+      "trade_json": null,
+      "reasons": [
+        "「2洞」需要可核對的武器、防具或飾品基底或類別"
+      ],
+      "live_query": false
+    }
+  ]
+}

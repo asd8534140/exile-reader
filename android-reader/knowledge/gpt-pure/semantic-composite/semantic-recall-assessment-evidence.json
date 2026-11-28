@@ -1,0 +1,327 @@
+{
+  "catalog": "handoff.15",
+  "parser": "c9c730c74b97286dff0626fe87d258c52e3e4bdd",
+  "scope": "development diagnostics, no golden labels",
+  "cases": [
+    {
+      "realm": "tw",
+      "raw": "混抗",
+      "lexical": "混抗",
+      "ms": 0.091,
+      "candidates": [
+        {
+          "id": "pseudo.pseudo_total_chaos_resistance",
+          "name": "混抗",
+          "score": 1.35,
+          "recall_only": true
+        },
+        {
+          "id": "explicit.stat_2266636761",
+          "name": "混抗僅限持續傷害",
+          "score": 0.1962,
+          "recall_only": true
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "raw": "抗",
+      "lexical": "抗",
+      "ms": 0.004,
+      "candidates": []
+    },
+    {
+      "realm": "tw",
+      "raw": "混抗至少23%",
+      "lexical": "混抗至少",
+      "ms": 0.468,
+      "candidates": [
+        {
+          "id": "pseudo.pseudo_total_chaos_resistance",
+          "name": "混抗",
+          "score": 0.33,
+          "recall_only": true
+        },
+        {
+          "id": "implicit.stat_3907094951",
+          "name": "區域含有至少 1 個軍團",
+          "score": 0.2026,
+          "recall_only": true
+        },
+        {
+          "id": "explicit.stat_1564500422",
+          "name": "區域內的保險箱至少為稀有",
+          "score": 0.19,
+          "recall_only": true
+        },
+        {
+          "id": "explicit.stat_179010262",
+          "name": "你的行動速度至少為基礎值的 90%",
+          "score": 0.187,
+          "recall_only": true
+        },
+        {
+          "id": "explicit.stat_534844170",
+          "name": "當你至少有 # 層盛怒時，免疫詛咒",
+          "score": 0.187,
+          "recall_only": true
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "raw": "混抗至少67%",
+      "lexical": "混抗至少",
+      "ms": 0.203,
+      "candidates": [
+        {
+          "id": "pseudo.pseudo_total_chaos_resistance",
+          "name": "混抗",
+          "score": 0.33,
+          "recall_only": true
+        },
+        {
+          "id": "implicit.stat_3907094951",
+          "name": "區域含有至少 1 個軍團",
+          "score": 0.2026,
+          "recall_only": true
+        },
+        {
+          "id": "explicit.stat_1564500422",
+          "name": "區域內的保險箱至少為稀有",
+          "score": 0.19,
+          "recall_only": true
+        },
+        {
+          "id": "explicit.stat_179010262",
+          "name": "你的行動速度至少為基礎值的 90%",
+          "score": 0.187,
+          "recall_only": true
+        },
+        {
+          "id": "explicit.stat_534844170",
+          "name": "當你至少有 # 層盛怒時，免疫詛咒",
+          "score": 0.187,
+          "recall_only": true
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "raw": "毒氣不痛",
+      "lexical": "毒氣不痛",
+      "ms": 0.009,
+      "candidates": []
+    },
+    {
+      "realm": "tw",
+      "raw": "不要混抗",
+      "lexical": "不要混抗",
+      "ms": 0.016,
+      "candidates": [
+        {
+          "id": "pseudo.pseudo_total_chaos_resistance",
+          "name": "混抗",
+          "score": 0.33,
+          "recall_only": true
+        },
+        {
+          "id": "explicit.stat_2266636761",
+          "name": "混抗僅限持續傷害",
+          "score": 0.1853,
+          "recall_only": true
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "raw": "物品等級至少79",
+      "lexical": "物品等級至少",
+      "ms": 15.365,
+      "candidates": [
+        {
+          "id": "explicit.stat_1238581103",
+          "name": "你地圖中的怪物和保險箱掉落的物品有 #% 機率 +1 物品等級",
+          "score": 0.2587,
+          "recall_only": true
+        },
+        {
+          "id": "explicit.stat_2843100721",
+          "name": "此物品插槽中寶石等級 +#",
+          "score": 0.2333,
+          "recall_only": true
+        },
+        {
+          "id": "fractured.stat_2843100721",
+          "name": "此物品插槽中寶石等級 +#",
+          "score": 0.2333,
+          "recall_only": true
+        },
+        {
+          "id": "implicit.stat_2843100721",
+          "name": "此物品插槽中寶石等級 +#",
+          "score": 0.2333,
+          "recall_only": true
+        },
+        {
+          "id": "scourge.stat_2843100721",
+          "name": "此物品插槽中寶石等級 +#",
+          "score": 0.2333,
+          "recall_only": true
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "raw": "lightning resistance",
+      "lexical": "lightningresistance",
+      "ms": 265.593,
+      "candidates": [
+        {
+          "id": "pseudo.pseudo_total_lightning_resistance",
+          "name": "lightning resistance",
+          "score": 1.35,
+          "recall_only": true
+        },
+        {
+          "id": "explicit.stat_1942151132",
+          "name": "Lightning Resistance is #%",
+          "score": 1.0711,
+          "recall_only": true
+        },
+        {
+          "id": "implicit.stat_1942151132",
+          "name": "Lightning Resistance is #%",
+          "score": 1.0711,
+          "recall_only": true
+        },
+        {
+          "id": "crafted.stat_1671376347",
+          "name": "+#% to Lightning Resistance",
+          "score": 1.0474,
+          "recall_only": true
+        },
+        {
+          "id": "explicit.stat_1671376347",
+          "name": "+#% to Lightning Resistance",
+          "score": 1.0474,
+          "recall_only": true
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "raw": "lightning exposure",
+      "lexical": "lightningexposure",
+      "ms": 249.696,
+      "candidates": [
+        {
+          "id": "enchant.stat_4265906483",
+          "name": "#% chance to inflict Lightning Exposure on Hit",
+          "score": 0.5993,
+          "recall_only": true
+        },
+        {
+          "id": "explicit.stat_4265906483",
+          "name": "#% chance to inflict Lightning Exposure on Hit",
+          "score": 0.5993,
+          "recall_only": true
+        },
+        {
+          "id": "fractured.stat_4265906483",
+          "name": "#% chance to inflict Lightning Exposure on Hit",
+          "score": 0.5993,
+          "recall_only": true
+        },
+        {
+          "id": "scourge.stat_4265906483",
+          "name": "#% chance to inflict Lightning Exposure on Hit",
+          "score": 0.5993,
+          "recall_only": true
+        },
+        {
+          "id": "pseudo.pseudo_total_lightning_resistance",
+          "name": "lightning res",
+          "score": 0.55,
+          "recall_only": true
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "raw": "life",
+      "lexical": "life",
+      "ms": 88.826,
+      "candidates": [
+        {
+          "id": "pseudo.pseudo_total_life",
+          "name": "life",
+          "score": 1.35,
+          "recall_only": true
+        },
+        {
+          "id": "explicit.stat_770672621",
+          "name": "minion life",
+          "score": 0.4147,
+          "recall_only": true
+        },
+        {
+          "id": "explicit.stat_3299347043",
+          "name": "explicit life",
+          "score": 0.375,
+          "recall_only": true
+        },
+        {
+          "id": "crafted.stat_3299347043",
+          "name": "+# to maximum Life",
+          "score": 0.3674,
+          "recall_only": true
+        },
+        {
+          "id": "fractured.stat_3299347043",
+          "name": "+# to maximum Life",
+          "score": 0.3674,
+          "recall_only": true
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "raw": "life regeneration",
+      "lexical": "liferegeneration",
+      "ms": 421.441,
+      "candidates": [
+        {
+          "id": "explicit.stat_854225133",
+          "name": "You have no Life Regeneration",
+          "score": 0.7722,
+          "recall_only": true
+        },
+        {
+          "id": "scourge.stat_854225133",
+          "name": "You have no Life Regeneration",
+          "score": 0.7722,
+          "recall_only": true
+        },
+        {
+          "id": "crafted.stat_44972811",
+          "name": "#% increased Life Regeneration rate",
+          "score": 0.71,
+          "recall_only": true
+        },
+        {
+          "id": "explicit.stat_44972811",
+          "name": "#% increased Life Regeneration rate",
+          "score": 0.71,
+          "recall_only": true
+        },
+        {
+          "id": "fractured.stat_44972811",
+          "name": "#% increased Life Regeneration rate",
+          "score": 0.71,
+          "recall_only": true
+        }
+      ]
+    }
+  ]
+}

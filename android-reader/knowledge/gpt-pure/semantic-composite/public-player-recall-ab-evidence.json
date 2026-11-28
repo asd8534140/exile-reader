@@ -1,0 +1,493 @@
+{
+  "fixture_sha256": "1055231a65236f00d24884968f5b4e48cd649627a5906e89caf6ffd4a40eeeb6",
+  "baseline": {
+    "spans": 13,
+    "recall_at_five": 10,
+    "complete_correct": 0,
+    "complete_cases": 2,
+    "correct_reject": 6,
+    "wrong_ready": 0,
+    "plan_median_ms": 242.438,
+    "plan_p95_ms": 520.679,
+    "candidate_median_ms": 18.604,
+    "candidate_p95_ms": 372.53,
+    "startup_ms_tw_en": [
+      1760.701,
+      3047.692
+    ],
+    "cases": [
+      {
+        "id": "tw1",
+        "ready": false,
+        "query": null,
+        "exact": false,
+        "positive": false,
+        "spans": [
+          {
+            "span": "生命",
+            "expected": "pseudo.pseudo_total_life",
+            "ids": [
+              "pseudo.pseudo_total_life",
+              "crafted.stat_3299347043",
+              "explicit.stat_2492660287",
+              "explicit.stat_3299347043",
+              "fractured.stat_3299347043"
+            ],
+            "hit": true
+          },
+          {
+            "span": "移速",
+            "expected": "explicit.stat_2250533757",
+            "ids": [],
+            "hit": false
+          }
+        ],
+        "reject_correct": true,
+        "wrong_ready": false
+      },
+      {
+        "id": "tw2",
+        "ready": false,
+        "query": null,
+        "exact": false,
+        "positive": false,
+        "spans": [
+          {
+            "span": "跑速",
+            "expected": "explicit.stat_2250533757",
+            "ids": [
+              "explicit.stat_2250533757"
+            ],
+            "hit": true
+          },
+          {
+            "span": "生命",
+            "expected": "pseudo.pseudo_total_life",
+            "ids": [
+              "pseudo.pseudo_total_life",
+              "crafted.stat_3299347043",
+              "explicit.stat_2492660287",
+              "explicit.stat_3299347043",
+              "fractured.stat_3299347043"
+            ],
+            "hit": true
+          },
+          {
+            "span": "混抗",
+            "expected": "pseudo.pseudo_total_chaos_resistance",
+            "ids": [
+              "pseudo.pseudo_total_chaos_resistance",
+              "explicit.stat_2266636761"
+            ],
+            "hit": true
+          }
+        ],
+        "reject_correct": true,
+        "wrong_ready": false
+      },
+      {
+        "id": "tw3",
+        "ready": false,
+        "query": null,
+        "exact": false,
+        "positive": false,
+        "spans": [
+          {
+            "span": "30%跑",
+            "expected": "explicit.stat_2250533757",
+            "ids": [],
+            "hit": false
+          }
+        ],
+        "reject_correct": true,
+        "wrong_ready": false
+      },
+      {
+        "id": "en1",
+        "ready": false,
+        "query": null,
+        "exact": false,
+        "positive": false,
+        "spans": [
+          {
+            "span": "move speed",
+            "expected": "explicit.stat_2250533757",
+            "ids": [
+              "explicit.stat_2250533757",
+              "explicit.stat_174664100",
+              "crafted.stat_2250533757",
+              "enchant.stat_2250533757",
+              "fractured.stat_2250533757"
+            ],
+            "hit": true
+          },
+          {
+            "span": "life",
+            "expected": "pseudo.pseudo_total_life",
+            "ids": [
+              "pseudo.pseudo_total_life",
+              "explicit.stat_770672621",
+              "explicit.stat_3299347043",
+              "crafted.stat_3299347043",
+              "fractured.stat_3299347043"
+            ],
+            "hit": true
+          }
+        ],
+        "reject_correct": true,
+        "wrong_ready": false
+      },
+      {
+        "id": "en2",
+        "ready": false,
+        "query": null,
+        "exact": false,
+        "positive": false,
+        "spans": [
+          {
+            "span": "chaos res",
+            "expected": "pseudo.pseudo_total_chaos_resistance",
+            "ids": [
+              "pseudo.pseudo_total_chaos_resistance",
+              "explicit.stat_2923486259",
+              "fractured.stat_2923486259",
+              "implicit.stat_2923486259",
+              "scourge.stat_2923486259"
+            ],
+            "hit": true
+          },
+          {
+            "span": "%ms",
+            "expected": "explicit.stat_2250533757",
+            "ids": [
+              "explicit.stat_3292262540",
+              "fractured.stat_3292262540",
+              "implicit.stat_3292262540",
+              "scourge.stat_3292262540",
+              "mercenary.skill_11879"
+            ],
+            "hit": false
+          },
+          {
+            "span": "life",
+            "expected": "pseudo.pseudo_total_life",
+            "ids": [
+              "pseudo.pseudo_total_life",
+              "explicit.stat_770672621",
+              "explicit.stat_3299347043",
+              "crafted.stat_3299347043",
+              "fractured.stat_3299347043"
+            ],
+            "hit": true
+          }
+        ],
+        "reject_correct": true,
+        "wrong_ready": false
+      },
+      {
+        "id": "en3",
+        "ready": false,
+        "query": null,
+        "exact": false,
+        "positive": true,
+        "spans": [
+          {
+            "span": "movement speed",
+            "expected": "explicit.stat_2250533757",
+            "ids": [
+              "explicit.stat_2250533757",
+              "explicit.stat_174664100",
+              "crafted.stat_2250533757",
+              "enchant.stat_2250533757",
+              "fractured.stat_2250533757"
+            ],
+            "hit": true
+          }
+        ],
+        "reject_correct": false,
+        "wrong_ready": false
+      },
+      {
+        "id": "en4",
+        "ready": false,
+        "query": null,
+        "exact": false,
+        "positive": true,
+        "spans": [
+          {
+            "span": "movement speed",
+            "expected": "explicit.stat_2250533757",
+            "ids": [
+              "explicit.stat_2250533757",
+              "explicit.stat_174664100",
+              "crafted.stat_2250533757",
+              "enchant.stat_2250533757",
+              "fractured.stat_2250533757"
+            ],
+            "hit": true
+          }
+        ],
+        "reject_correct": false,
+        "wrong_ready": false
+      },
+      {
+        "id": "en5",
+        "ready": false,
+        "query": null,
+        "exact": false,
+        "positive": false,
+        "spans": [],
+        "reject_correct": true,
+        "wrong_ready": false
+      }
+    ]
+  },
+  "market": {
+    "spans": 13,
+    "recall_at_five": 11,
+    "complete_correct": 0,
+    "complete_cases": 2,
+    "correct_reject": 6,
+    "wrong_ready": 0,
+    "plan_median_ms": 229.939,
+    "plan_p95_ms": 498.305,
+    "candidate_median_ms": 23.53,
+    "candidate_p95_ms": 232.87,
+    "startup_ms_tw_en": [
+      894.109,
+      2119.342
+    ],
+    "cases": [
+      {
+        "id": "tw1",
+        "ready": false,
+        "query": null,
+        "exact": false,
+        "positive": false,
+        "spans": [
+          {
+            "span": "生命",
+            "expected": "pseudo.pseudo_total_life",
+            "ids": [
+              "pseudo.pseudo_total_life",
+              "crafted.stat_3299347043",
+              "explicit.stat_2492660287",
+              "explicit.stat_3299347043",
+              "fractured.stat_3299347043"
+            ],
+            "hit": true
+          },
+          {
+            "span": "移速",
+            "expected": "explicit.stat_2250533757",
+            "ids": [
+              "explicit.stat_2250533757",
+              "explicit.stat_174664100",
+              "pseudo.pseudo_increased_movement_speed",
+              "crafted.stat_2250533757",
+              "enchant.stat_2250533757"
+            ],
+            "hit": true
+          }
+        ],
+        "reject_correct": true,
+        "wrong_ready": false
+      },
+      {
+        "id": "tw2",
+        "ready": false,
+        "query": null,
+        "exact": false,
+        "positive": false,
+        "spans": [
+          {
+            "span": "跑速",
+            "expected": "explicit.stat_2250533757",
+            "ids": [
+              "explicit.stat_2250533757"
+            ],
+            "hit": true
+          },
+          {
+            "span": "生命",
+            "expected": "pseudo.pseudo_total_life",
+            "ids": [
+              "pseudo.pseudo_total_life",
+              "crafted.stat_3299347043",
+              "explicit.stat_2492660287",
+              "explicit.stat_3299347043",
+              "fractured.stat_3299347043"
+            ],
+            "hit": true
+          },
+          {
+            "span": "混抗",
+            "expected": "pseudo.pseudo_total_chaos_resistance",
+            "ids": [
+              "pseudo.pseudo_total_chaos_resistance",
+              "explicit.stat_2266636761"
+            ],
+            "hit": true
+          }
+        ],
+        "reject_correct": true,
+        "wrong_ready": false
+      },
+      {
+        "id": "tw3",
+        "ready": false,
+        "query": null,
+        "exact": false,
+        "positive": false,
+        "spans": [
+          {
+            "span": "30%跑",
+            "expected": "explicit.stat_2250533757",
+            "ids": [],
+            "hit": false
+          }
+        ],
+        "reject_correct": true,
+        "wrong_ready": false
+      },
+      {
+        "id": "en1",
+        "ready": false,
+        "query": null,
+        "exact": false,
+        "positive": false,
+        "spans": [
+          {
+            "span": "move speed",
+            "expected": "explicit.stat_2250533757",
+            "ids": [
+              "explicit.stat_2250533757",
+              "explicit.stat_174664100",
+              "crafted.stat_2250533757",
+              "enchant.stat_2250533757",
+              "fractured.stat_2250533757"
+            ],
+            "hit": true
+          },
+          {
+            "span": "life",
+            "expected": "pseudo.pseudo_total_life",
+            "ids": [
+              "pseudo.pseudo_total_life",
+              "explicit.stat_770672621",
+              "explicit.stat_3299347043",
+              "crafted.stat_3299347043",
+              "fractured.stat_3299347043"
+            ],
+            "hit": true
+          }
+        ],
+        "reject_correct": true,
+        "wrong_ready": false
+      },
+      {
+        "id": "en2",
+        "ready": false,
+        "query": null,
+        "exact": false,
+        "positive": false,
+        "spans": [
+          {
+            "span": "chaos res",
+            "expected": "pseudo.pseudo_total_chaos_resistance",
+            "ids": [
+              "pseudo.pseudo_total_chaos_resistance",
+              "explicit.stat_2923486259",
+              "fractured.stat_2923486259",
+              "implicit.stat_2923486259",
+              "scourge.stat_2923486259"
+            ],
+            "hit": true
+          },
+          {
+            "span": "%ms",
+            "expected": "explicit.stat_2250533757",
+            "ids": [
+              "explicit.stat_1060236362",
+              "explicit.stat_2859664487",
+              "explicit.stat_64913248",
+              "implicit.stat_3193713651",
+              "explicit.stat_2710898947"
+            ],
+            "hit": false
+          },
+          {
+            "span": "life",
+            "expected": "pseudo.pseudo_total_life",
+            "ids": [
+              "pseudo.pseudo_total_life",
+              "explicit.stat_770672621",
+              "explicit.stat_3299347043",
+              "crafted.stat_3299347043",
+              "fractured.stat_3299347043"
+            ],
+            "hit": true
+          }
+        ],
+        "reject_correct": true,
+        "wrong_ready": false
+      },
+      {
+        "id": "en3",
+        "ready": false,
+        "query": null,
+        "exact": false,
+        "positive": true,
+        "spans": [
+          {
+            "span": "movement speed",
+            "expected": "explicit.stat_2250533757",
+            "ids": [
+              "explicit.stat_2250533757",
+              "explicit.stat_174664100",
+              "crafted.stat_2250533757",
+              "enchant.stat_2250533757",
+              "fractured.stat_2250533757"
+            ],
+            "hit": true
+          }
+        ],
+        "reject_correct": false,
+        "wrong_ready": false
+      },
+      {
+        "id": "en4",
+        "ready": false,
+        "query": null,
+        "exact": false,
+        "positive": true,
+        "spans": [
+          {
+            "span": "movement speed",
+            "expected": "explicit.stat_2250533757",
+            "ids": [
+              "explicit.stat_2250533757",
+              "explicit.stat_174664100",
+              "crafted.stat_2250533757",
+              "enchant.stat_2250533757",
+              "fractured.stat_2250533757"
+            ],
+            "hit": true
+          }
+        ],
+        "reject_correct": false,
+        "wrong_ready": false
+      },
+      {
+        "id": "en5",
+        "ready": false,
+        "query": null,
+        "exact": false,
+        "positive": false,
+        "spans": [],
+        "reject_correct": true,
+        "wrong_ready": false
+      }
+    ]
+  }
+}

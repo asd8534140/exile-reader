@@ -1,0 +1,298 @@
+{
+  "catalog": "handoff.15",
+  "baseline_revision": "6d6771a29d48564ff222853447e4ea7dddf743ae",
+  "layered_revision": "e5afa674911c11ac2849bc50ee9e2df233b80312",
+  "cases": [
+    [
+      "unpunctuated",
+      "tw",
+      "骸骨之戒混抗至少17%生命至少71已鑑定",
+      [
+        "骸骨之戒",
+        "混抗至少17%",
+        "生命至少71",
+        "已鑑定"
+      ],
+      {
+        "type": "骸骨之戒",
+        "pseudo.pseudo_total_chaos_resistance": {
+          "min": 17
+        },
+        "pseudo.pseudo_total_life": {
+          "min": 71
+        },
+        "misc_filters.identified": {
+          "option": "true"
+        }
+      }
+    ],
+    [
+      "unpunctuated",
+      "tw",
+      "術士長靴跑速至少百分之25冰抗至少百分之29",
+      [
+        "術士長靴",
+        "跑速至少百分之25",
+        "冰抗至少百分之29"
+      ],
+      {
+        "type": "術士長靴",
+        "explicit.stat_2250533757": {
+          "min": 25
+        },
+        "pseudo.pseudo_total_cold_resistance": {
+          "min": 29
+        }
+      }
+    ],
+    [
+      "unpunctuated",
+      "en",
+      "Woodsplitter total DPS at least 275 life at least 42 uncorrupted",
+      [
+        "Woodsplitter",
+        "total DPS at least 275",
+        "life at least 42",
+        "uncorrupted"
+      ],
+      {
+        "type": "Woodsplitter",
+        "weapon_filters.dps": {
+          "min": 275
+        },
+        "pseudo.pseudo_total_life": {
+          "min": 42
+        },
+        "misc_filters.corrupted": {
+          "option": "false"
+        }
+      }
+    ],
+    [
+      "shorthand",
+      "tw",
+      "紫晶戒指 火冰電各至少18% 血量至少78",
+      [
+        "紫晶戒指",
+        "火冰電各至少18%",
+        "血量至少78"
+      ],
+      {
+        "type": "紫晶戒指",
+        "pseudo.pseudo_total_fire_resistance": {
+          "min": 18
+        },
+        "pseudo.pseudo_total_cold_resistance": {
+          "min": 18
+        },
+        "pseudo.pseudo_total_lightning_resistance": {
+          "min": 18
+        },
+        "pseudo.pseudo_total_life": {
+          "min": 78
+        }
+      }
+    ],
+    [
+      "shorthand",
+      "tw",
+      "釦釘手套 三抗總和至少78% 火抗至少33% 生命至少66",
+      [
+        "釦釘手套",
+        "三抗總和至少78%",
+        "火抗至少33%",
+        "生命至少66"
+      ],
+      {
+        "type": "釦釘手套",
+        "pseudo.pseudo_total_elemental_resistance": {
+          "min": 78
+        },
+        "pseudo.pseudo_total_fire_resistance": {
+          "min": 33
+        },
+        "pseudo.pseudo_total_life": {
+          "min": 66
+        }
+      }
+    ],
+    [
+      "shorthand",
+      "en",
+      "Glorious Plate hp at least 92 fire res at least 27% not mirrored",
+      [
+        "Glorious Plate",
+        "hp at least 92",
+        "fire res at least 27%",
+        "not mirrored"
+      ],
+      {
+        "type": "Glorious Plate",
+        "pseudo.pseudo_total_life": {
+          "min": 92
+        },
+        "pseudo.pseudo_total_fire_resistance": {
+          "min": 27
+        },
+        "misc_filters.mirrored": {
+          "option": "false"
+        }
+      }
+    ],
+    [
+      "omission",
+      "tw",
+      "暮光法衣 ４洞 全白洞 ４連 最大品質能盾至少５０１",
+      [
+        "暮光法衣",
+        "４洞",
+        "全白洞",
+        "４連",
+        "最大品質能盾至少５０１"
+      ],
+      {
+        "type": "暮光法衣",
+        "socket_filters.sockets": {
+          "min": 4,
+          "max": 4,
+          "w": 4
+        },
+        "socket_filters.links": {
+          "min": 4
+        },
+        "armour_filters.es": {
+          "min": 501
+        }
+      }
+    ],
+    [
+      "omission",
+      "tw",
+      "紫晶戒指 67 生命以上 21% 火抗以上",
+      [
+        "紫晶戒指",
+        "67 生命以上",
+        "21% 火抗以上"
+      ],
+      {
+        "type": "紫晶戒指",
+        "pseudo.pseudo_total_life": {
+          "min": 67
+        },
+        "pseudo.pseudo_total_fire_resistance": {
+          "min": 21
+        }
+      }
+    ],
+    [
+      "omission",
+      "en",
+      "Bone Ring explicit affix Regenerate 6.5 Life per second or more item level at least 80",
+      [
+        "Bone Ring",
+        "explicit affix Regenerate 6.5 Life per second or more",
+        "item level at least 80"
+      ],
+      {
+        "type": "Bone Ring",
+        "explicit.stat_3325883026": {
+          "min": 6.5
+        },
+        "misc_filters.ilvl": {
+          "min": 80
+        }
+      }
+    ],
+    [
+      "adversarial",
+      "tw",
+      "釦釘手套三抗至少40%混抗至少17%",
+      [
+        "釦釘手套",
+        "三抗至少40%",
+        "混抗至少17%"
+      ],
+      null
+    ],
+    [
+      "adversarial",
+      "tw",
+      "術士長靴跑速至少27點未複製",
+      [
+        "術士長靴",
+        "跑速至少27點",
+        "未複製"
+      ],
+      null
+    ],
+    [
+      "adversarial",
+      "en",
+      "Bone Ring hp at least 71 or chaos res at least 19%",
+      [
+        "Bone Ring",
+        "hp at least 71",
+        "or",
+        "chaos res at least 19%"
+      ],
+      null
+    ],
+    [
+      "adversarial",
+      "tw",
+      "紫晶戒指生命至少70未腐化25 e 內",
+      [
+        "紫晶戒指",
+        "生命至少70",
+        "未腐化",
+        "25 e 內"
+      ],
+      null
+    ],
+    [
+      "adversarial",
+      "tw",
+      "釦釘手套 召喚物攻速至少14% 玩家攻速至少12%",
+      [
+        "釦釘手套",
+        "召喚物攻速至少14%",
+        "玩家攻速至少12%"
+      ],
+      null
+    ],
+    [
+      "adversarial",
+      "en",
+      "Glorious Plate 3 sockets 5L uncorrupted",
+      [
+        "Glorious Plate",
+        "3 sockets",
+        "5L",
+        "uncorrupted"
+      ],
+      null
+    ],
+    [
+      "adversarial",
+      "tw",
+      "暮光法衣 生命至少69% 未腐化",
+      [
+        "暮光法衣",
+        "生命至少69%",
+        "未腐化"
+      ],
+      null
+    ],
+    [
+      "adversarial",
+      "tw",
+      "紫晶戒指 火抗至少39% 火抗最多26%",
+      [
+        "紫晶戒指",
+        "火抗至少39%",
+        "火抗最多26%"
+      ],
+      null
+    ]
+  ]
+}

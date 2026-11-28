@@ -1,0 +1,582 @@
+{
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指 能洗T1生命",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "explicit_flat_life",
+            "term": "生命",
+            "operator": "present",
+            "unit": "flat",
+            "domain": "explicit",
+            "official_ids": [
+              "explicit.stat_3299347043"
+            ],
+            "choices": [],
+            "tier": 1,
+            "availability": "natural_pool_evidence",
+            "tier_evidence": [
+              {
+                "item_level": 44,
+                "min": 100,
+                "max": 114,
+                "side": "Prefix"
+              }
+            ]
+          }
+        ],
+        "intent": "craft",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "Amethyst Ring can roll T1 life",
+      "actual": {
+        "base": "Amethyst Ring",
+        "base_candidates": [
+          "Amethyst Ring"
+        ],
+        "conditions": [
+          {
+            "concept": "explicit_flat_life",
+            "term": "life",
+            "operator": "present",
+            "unit": "flat",
+            "domain": "explicit",
+            "official_ids": [
+              "explicit.stat_3299347043"
+            ],
+            "choices": [],
+            "tier": 1,
+            "availability": "natural_pool_evidence",
+            "tier_evidence": [
+              {
+                "item_level": 44,
+                "min": 100,
+                "max": 114,
+                "side": "Prefix"
+              }
+            ]
+          }
+        ],
+        "intent": "craft",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指 T1生命",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "present",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "tier": 1
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "指定實際詞綴階級，交易詞綴 ID 本身無法確認"
+        ]
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指 能洗T9生命",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "explicit_flat_life",
+            "term": "生命",
+            "operator": "present",
+            "unit": "flat",
+            "domain": "explicit",
+            "official_ids": [
+              "explicit.stat_3299347043"
+            ],
+            "choices": [],
+            "tier": 9,
+            "availability": "unverified"
+          }
+        ],
+        "intent": "craft",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "指定基底的詞綴階級或來源待查"
+        ]
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指 工藝詞 +1最小耐力球",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "minimum_endurance",
+            "term": "最小耐力球",
+            "operator": "min",
+            "unit": "charge",
+            "domain": "bench_crafted",
+            "official_ids": [
+              "crafted.stat_3706959521"
+            ],
+            "choices": [],
+            "value": 1,
+            "base_source_evidence": [
+              {
+                "method": "bench",
+                "family": "MinimumEnduranceCharges",
+                "side": "Suffix",
+                "effects": [
+                  {
+                    "stat_id": "crafted.stat_3706959521",
+                    "min": 1,
+                    "max": 1
+                  }
+                ],
+                "references": [
+                  "https://poedb.tw/tw/Endurance_charge",
+                  "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/fadfacb5fa0a62679f9f4ab2433daa15f0bd82b7f52ee5c3205c354c33d2d710"
+                ]
+              },
+              {
+                "method": "unveil",
+                "family": "MinimumEnduranceCharges",
+                "side": "Suffix",
+                "mod_item_level": 60,
+                "spawn_weight": 1500,
+                "effects": [
+                  {
+                    "stat_id": "explicit.stat_3706959521",
+                    "min": 1,
+                    "max": 1
+                  },
+                  {
+                    "stat_id": "explicit.stat_1054322244",
+                    "min": 3,
+                    "max": 4
+                  }
+                ],
+                "references": [
+                  "https://poedb.tw/tw/Endurance_charge",
+                  "https://poedb.tw/cache1/us/Poe_Data_Mods_hover/da9461d0d2e70868cd0a708e730f0bf8e9960ce20adc378f3e71e1416e97da50"
+                ]
+              }
+            ]
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [
+          {
+            "source": "crafted",
+            "text": "工藝詞",
+            "applies_to": "minimum_endurance"
+          }
+        ],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指 隱匿 +1最小耐力球",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "minimum_endurance",
+            "term": "最小耐力球",
+            "operator": "min",
+            "unit": "charge",
+            "domain": "base_source_needs_selection",
+            "official_ids": [],
+            "choices": [],
+            "value": 1,
+            "base_source_evidence": [
+              {
+                "method": "bench",
+                "family": "MinimumEnduranceCharges",
+                "side": "Suffix",
+                "effects": [
+                  {
+                    "stat_id": "crafted.stat_3706959521",
+                    "min": 1,
+                    "max": 1
+                  }
+                ],
+                "references": [
+                  "https://poedb.tw/tw/Endurance_charge",
+                  "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/fadfacb5fa0a62679f9f4ab2433daa15f0bd82b7f52ee5c3205c354c33d2d710"
+                ]
+              },
+              {
+                "method": "unveil",
+                "family": "MinimumEnduranceCharges",
+                "side": "Suffix",
+                "mod_item_level": 60,
+                "spawn_weight": 1500,
+                "effects": [
+                  {
+                    "stat_id": "explicit.stat_3706959521",
+                    "min": 1,
+                    "max": 1
+                  },
+                  {
+                    "stat_id": "explicit.stat_1054322244",
+                    "min": 3,
+                    "max": 4
+                  }
+                ],
+                "references": [
+                  "https://poedb.tw/tw/Endurance_charge",
+                  "https://poedb.tw/cache1/us/Poe_Data_Mods_hover/da9461d0d2e70868cd0a708e730f0bf8e9960ce20adc378f3e71e1416e97da50"
+                ]
+              }
+            ]
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [
+          {
+            "source": "veiled",
+            "text": "隱匿",
+            "applies_to": "unresolved"
+          }
+        ],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "請確認特殊來源套用在哪一條詞綴",
+          "請確認最小耐力球的來源，工藝台與隱匿詞綴使用不同條件"
+        ]
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指 工藝詞 70生命 +1最小耐力球",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 70
+          },
+          {
+            "concept": "minimum_endurance",
+            "term": "最小耐力球",
+            "operator": "min",
+            "unit": "charge",
+            "domain": "base_source_needs_selection",
+            "official_ids": [],
+            "choices": [],
+            "value": 1,
+            "base_source_evidence": [
+              {
+                "method": "bench",
+                "family": "MinimumEnduranceCharges",
+                "side": "Suffix",
+                "effects": [
+                  {
+                    "stat_id": "crafted.stat_3706959521",
+                    "min": 1,
+                    "max": 1
+                  }
+                ],
+                "references": [
+                  "https://poedb.tw/tw/Endurance_charge",
+                  "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/fadfacb5fa0a62679f9f4ab2433daa15f0bd82b7f52ee5c3205c354c33d2d710"
+                ]
+              },
+              {
+                "method": "unveil",
+                "family": "MinimumEnduranceCharges",
+                "side": "Suffix",
+                "mod_item_level": 60,
+                "spawn_weight": 1500,
+                "effects": [
+                  {
+                    "stat_id": "explicit.stat_3706959521",
+                    "min": 1,
+                    "max": 1
+                  },
+                  {
+                    "stat_id": "explicit.stat_1054322244",
+                    "min": 3,
+                    "max": 4
+                  }
+                ],
+                "references": [
+                  "https://poedb.tw/tw/Endurance_charge",
+                  "https://poedb.tw/cache1/us/Poe_Data_Mods_hover/da9461d0d2e70868cd0a708e730f0bf8e9960ce20adc378f3e71e1416e97da50"
+                ]
+              }
+            ]
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [
+          {
+            "source": "crafted",
+            "text": "工藝詞",
+            "applies_to": "unresolved"
+          }
+        ],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "請確認特殊來源套用在哪一條詞綴",
+          "請確認最小耐力球的來源，工藝台與隱匿詞綴使用不同條件"
+        ]
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "幫我找最小耐力球 70生命以上 39全抗性的紫晶戒指",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "minimum_endurance",
+            "term": "最小耐力球",
+            "operator": "present",
+            "unit": "charge",
+            "domain": "base_source_needs_selection",
+            "official_ids": [],
+            "choices": [],
+            "base_source_evidence": [
+              {
+                "method": "bench",
+                "family": "MinimumEnduranceCharges",
+                "side": "Suffix",
+                "effects": [
+                  {
+                    "stat_id": "crafted.stat_3706959521",
+                    "min": 1,
+                    "max": 1
+                  }
+                ],
+                "references": [
+                  "https://poedb.tw/tw/Endurance_charge",
+                  "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/fadfacb5fa0a62679f9f4ab2433daa15f0bd82b7f52ee5c3205c354c33d2d710"
+                ]
+              },
+              {
+                "method": "unveil",
+                "family": "MinimumEnduranceCharges",
+                "side": "Suffix",
+                "mod_item_level": 60,
+                "spawn_weight": 1500,
+                "effects": [
+                  {
+                    "stat_id": "explicit.stat_3706959521",
+                    "min": 1,
+                    "max": 1
+                  },
+                  {
+                    "stat_id": "explicit.stat_1054322244",
+                    "min": 3,
+                    "max": 4
+                  }
+                ],
+                "references": [
+                  "https://poedb.tw/tw/Endurance_charge",
+                  "https://poedb.tw/cache1/us/Poe_Data_Mods_hover/da9461d0d2e70868cd0a708e730f0bf8e9960ce20adc378f3e71e1416e97da50"
+                ]
+              }
+            ]
+          },
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 70
+          },
+          {
+            "concept": "all_resistance_ambiguous",
+            "term": "全抗性",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "needs_scope",
+            "official_ids": [],
+            "choices": [
+              "explicit_all_elemental_resistance",
+              "implicit_all_elemental_resistance",
+              "elemental_resistance_each",
+              "elemental_resistance_total"
+            ],
+            "value": 39
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "請指定全抗是顯性詞、固定詞、每種至少或三抗合計",
+          "請確認最小耐力球的來源，工藝台與隱匿詞綴使用不同條件"
+        ]
+      }
+    }
+  ],
+  "reverse": {
+    "life": {
+      "method": "natural",
+      "family": "IncreasedLife",
+      "source": "ModExplicit",
+      "tiers": [
+        {
+          "tier": 1,
+          "mod_id": "IncreasedLife7",
+          "weight": 1000
+        },
+        {
+          "tier": 2,
+          "mod_id": "IncreasedLife6",
+          "weight": 1000
+        },
+        {
+          "tier": 3,
+          "mod_id": "IncreasedLife5",
+          "weight": 1000
+        },
+        {
+          "tier": 4,
+          "mod_id": "IncreasedLife4",
+          "weight": 1000
+        },
+        {
+          "tier": 5,
+          "mod_id": "IncreasedLife3",
+          "weight": 1000
+        },
+        {
+          "tier": 6,
+          "mod_id": "IncreasedLife2",
+          "weight": 1000
+        },
+        {
+          "tier": 7,
+          "mod_id": "IncreasedLife1",
+          "weight": 1000
+        },
+        {
+          "tier": 8,
+          "mod_id": "IncreasedLife0",
+          "weight": 1000
+        }
+      ],
+      "references": [
+        "https://poedb.tw/tw/Amethyst_Ring",
+        "https://poedb.tw/tw/Modifiers_list",
+        "https://www.poewiki.net/wiki/List_of_modifiers_for_rings"
+      ]
+    },
+    "bench": {
+      "method": "bench",
+      "family": "MinimumEnduranceCharges",
+      "side": "Suffix",
+      "effects": [
+        {
+          "stat_id": "crafted.stat_3706959521",
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "references": [
+        "https://poedb.tw/tw/Endurance_charge",
+        "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/fadfacb5fa0a62679f9f4ab2433daa15f0bd82b7f52ee5c3205c354c33d2d710"
+      ]
+    },
+    "unveil": {
+      "method": "unveil",
+      "family": "MinimumEnduranceCharges",
+      "side": "Suffix",
+      "mod_item_level": 60,
+      "spawn_weight": 1500,
+      "effects": [
+        {
+          "stat_id": "explicit.stat_3706959521",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "stat_id": "explicit.stat_1054322244",
+          "min": 3,
+          "max": 4
+        }
+      ],
+      "references": [
+        "https://poedb.tw/tw/Endurance_charge",
+        "https://poedb.tw/cache1/us/Poe_Data_Mods_hover/da9461d0d2e70868cd0a708e730f0bf8e9960ce20adc378f3e71e1416e97da50"
+      ]
+    }
+  },
+  "actual_update_rollback_pass": true,
+  "timing_ms": {
+    "cold_load": 87.84,
+    "queries": 160,
+    "warm_median": 0.31,
+    "warm_p95": 0.98
+  }
+}

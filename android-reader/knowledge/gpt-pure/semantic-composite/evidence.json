@@ -1,0 +1,388 @@
+{
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "喚骨頭盔、70生命以上、混抗低於−5%、附帶等級20的咒死",
+      "actual": {
+        "base": "喚骨頭盔",
+        "base_candidates": [
+          "喚骨頭盔"
+        ],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 70
+          },
+          {
+            "concept": "chaos_resistance",
+            "term": "混抗",
+            "operator": "lt",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_chaos_resistance"
+            ],
+            "choices": [],
+            "value": -5
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "granted_skills": [
+          {
+            "kind": "item_granted_skill",
+            "term": "咒死",
+            "official_ids": [
+              "explicit.effect_1543118831"
+            ],
+            "operator": "exact",
+            "skill_level": 20
+          }
+        ],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、30等傲貓祝福、三抗總和≥39",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "elemental_resistance_total",
+            "term": "三抗總和",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "sum_fire_cold_lightning",
+            "official_ids": [
+              "pseudo.pseudo_total_elemental_resistance"
+            ],
+            "choices": [],
+            "value": 39
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "granted_skills": [
+          {
+            "kind": "item_granted_skill",
+            "term": "30等傲貓祝福",
+            "official_ids": [
+              "explicit.effect_771254875"
+            ],
+            "operator": "exact",
+            "skill_level": 30,
+            "source_profiles": [
+              {
+                "source": "ModExplicit",
+                "mod_id": "GrantsCatAspectCrafted",
+                "method": "beastcraft",
+                "family": "GrantsCatAspect",
+                "side": "Suffix",
+                "skill_level": 20
+              },
+              {
+                "source": "ModExplicit",
+                "mod_id": "GrantsCatAspectCrafted30",
+                "method": "beastcraft",
+                "family": "GrantsCatAspect",
+                "side": "Suffix",
+                "skill_level": 30
+              }
+            ]
+          }
+        ],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "Vile Staff, grants level 1 Icestorm",
+      "actual": {
+        "base": "Vile Staff",
+        "base_candidates": [
+          "Vile Staff"
+        ],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "granted_skills": [
+          {
+            "kind": "item_granted_skill",
+            "term": "icestorm",
+            "official_ids": [
+              "explicit.effect_3952702255"
+            ],
+            "operator": "exact",
+            "skill_level": 1
+          }
+        ],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "Vile Staff, grants Icestorm",
+      "actual": {
+        "base": "Vile Staff",
+        "base_candidates": [
+          "Vile Staff"
+        ],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "granted_skills": [
+          {
+            "kind": "item_granted_skill",
+            "term": "icestorm",
+            "official_ids": [
+              "explicit.effect_3952702255"
+            ],
+            "operator": "present",
+            "skill_level": null
+          }
+        ],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "Amethyst Ring, life not less than 70",
+      "actual": {
+        "base": "Amethyst Ring",
+        "base_candidates": [
+          "Amethyst Ring"
+        ],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "life",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 70
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "granted_skills": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "Amethyst Ring, life at least 1,001",
+      "actual": {
+        "base": "Amethyst Ring",
+        "base_candidates": [
+          "Amethyst Ring"
+        ],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "life",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 1001
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "granted_skills": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "70生命、加權總和至少100、三抗總和45",
+      "actual": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "加權、排除或選項條件需要確認作用範圍"
+        ],
+        "granted_skills": [],
+        "unresolved_groups": [
+          {
+            "text": "70生命、加權總和至少100、三抗總和45",
+            "reason": "weighted_or_alternative_scope"
+          }
+        ]
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指 或 三相戒指",
+      "actual": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "加權、排除或選項條件需要確認作用範圍"
+        ],
+        "granted_skills": [],
+        "unresolved_groups": [
+          {
+            "text": "紫晶戒指 或 三相戒指",
+            "reason": "weighted_or_alternative_scope"
+          }
+        ]
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "Amethyst Ring with either maximum life or chaos resistance",
+      "actual": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "加權、排除或選項條件需要確認作用範圍"
+        ],
+        "granted_skills": [],
+        "unresolved_groups": [
+          {
+            "text": "Amethyst Ring with either maximum life or chaos resistance",
+            "reason": "weighted_or_alternative_scope"
+          }
+        ]
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、不要30等傲貓祝福、生命70",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 70
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "加權、排除或選項條件需要確認作用範圍"
+        ],
+        "granted_skills": [],
+        "unresolved_groups": [
+          {
+            "text": "不要30等傲貓祝福",
+            "reason": "exclusion_scope"
+          }
+        ]
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "Amethyst Ring, excluding chaos resistance",
+      "actual": {
+        "base": "Amethyst Ring",
+        "base_candidates": [
+          "Amethyst Ring"
+        ],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "加權、排除或選項條件需要確認作用範圍"
+        ],
+        "granted_skills": [],
+        "unresolved_groups": [
+          {
+            "text": "excluding chaos resistance",
+            "reason": "exclusion_scope"
+          }
+        ]
+      }
+    }
+  ],
+  "unknown": {
+    "base": "紫晶戒指",
+    "base_candidates": [
+      "紫晶戒指"
+    ],
+    "conditions": [],
+    "intent": "search",
+    "source_conditions": [],
+    "leftover": "附帶等級20 未知技能",
+    "needs_confirmation": true,
+    "reasons": [
+      "有未辨識條件"
+    ],
+    "granted_skills": [],
+    "unresolved_groups": []
+  },
+  "host_ms": {
+    "two_realms_cold_init": 190.89,
+    "runs": 220,
+    "warm_median": 0.29,
+    "warm_p95": 0.59
+  }
+}

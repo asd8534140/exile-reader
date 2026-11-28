@@ -1,0 +1,175 @@
+{
+  "catalog": "handoff.15",
+  "parent": "6cb2ae7773d48e30b01fd830698659855724dd2a",
+  "related_regressions": 49,
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、追憶之物、未腐化、生命70以上",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "synthesised_item": {
+                  "option": "true"
+                },
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 70
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow; non-synthesised item; fractured item; PDPS at least 445",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "weapon_filters": {
+              "filters": {
+                "pdps": {
+                  "min": 445
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "synthesised_item": {
+                  "option": "false"
+                },
+                "fractured_item": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "type": "Spine Bow",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、追憶物品、已腐化、抗性催化品質至少15%",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "synthesised_item": {
+                  "option": "true"
+                },
+                "corrupted": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_resistance_quality",
+                  "value": {
+                    "min": 15
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、追憶之物、非追憶之物",
+      "trade_json": null,
+      "reasons": [
+        "「synthesised_item」的物品狀態互相衝突"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、追憶之物、破裂之物",
+      "trade_json": null,
+      "reasons": [
+        "追憶與破裂同件裝備的組合需核對"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Amethyst Ring; synthesised item; fractured affix: +75 to maximum life",
+      "trade_json": null,
+      "reasons": [
+        "追憶與破裂同件裝備的組合需核對"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、追憶之物、追憶固定詞綴：+13 全能力",
+      "trade_json": null,
+      "reasons": [
+        "請確認特殊來源套用在哪一條詞綴",
+        "有未辨識條件",
+        "原句含有待確認條件",
+        "詞綴來源限制尚未驗證",
+        "「全能力」未驗證為可表達的交易條件"
+      ],
+      "live_query": false
+    }
+  ]
+}

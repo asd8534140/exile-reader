@@ -1,0 +1,234 @@
+{
+  "catalog": "handoff.15",
+  "baseline_revision": "6d6771a29d48564ff222853447e4ea7dddf743ae",
+  "cases": [
+    [
+      "unpunctuated",
+      "tw",
+      "術士長靴跑速至少27%生命至少64",
+      [
+        "術士長靴",
+        "跑速至少27%",
+        "生命至少64"
+      ],
+      {
+        "type": "術士長靴",
+        "explicit.stat_2250533757": {
+          "min": 27
+        },
+        "pseudo.pseudo_total_life": {
+          "min": 64
+        }
+      }
+    ],
+    [
+      "unpunctuated",
+      "tw",
+      "釦釘手套生命至少73火抗至少31%未腐化",
+      [
+        "釦釘手套",
+        "生命至少73",
+        "火抗至少31%",
+        "未腐化"
+      ],
+      {
+        "type": "釦釘手套",
+        "pseudo.pseudo_total_life": {
+          "min": 73
+        },
+        "pseudo.pseudo_total_fire_resistance": {
+          "min": 31
+        },
+        "misc_filters.corrupted": {
+          "option": "false"
+        }
+      }
+    ],
+    [
+      "unpunctuated",
+      "en",
+      "Glorious Plate 4 sockets life at least 73",
+      [
+        "Glorious Plate",
+        "4 sockets",
+        "life at least 73"
+      ],
+      {
+        "type": "Glorious Plate",
+        "socket_filters.sockets": {
+          "min": 4,
+          "max": 4
+        },
+        "pseudo.pseudo_total_life": {
+          "min": 73
+        }
+      }
+    ],
+    [
+      "shorthand",
+      "tw",
+      "骸骨之戒 混抗 １２％以上 血量 ６３以上",
+      [
+        "骸骨之戒",
+        "混抗 １２％以上",
+        "血量 ６３以上"
+      ],
+      {
+        "type": "骸骨之戒",
+        "pseudo.pseudo_total_chaos_resistance": {
+          "min": 12
+        },
+        "pseudo.pseudo_total_life": {
+          "min": 63
+        }
+      }
+    ],
+    [
+      "shorthand",
+      "en",
+      "Bone Ring hp at least 51 fire res at least 31%",
+      [
+        "Bone Ring",
+        "hp at least 51",
+        "fire res at least 31%"
+      ],
+      {
+        "type": "Bone Ring",
+        "pseudo.pseudo_total_life": {
+          "min": 51
+        },
+        "pseudo.pseudo_total_fire_resistance": {
+          "min": 31
+        }
+      }
+    ],
+    [
+      "omission",
+      "tw",
+      "紫晶戒指 57 生命以上 冰抗至少33%",
+      [
+        "紫晶戒指",
+        "57 生命以上",
+        "冰抗至少33%"
+      ],
+      {
+        "type": "紫晶戒指",
+        "pseudo.pseudo_total_life": {
+          "min": 57
+        },
+        "pseudo.pseudo_total_cold_resistance": {
+          "min": 33
+        }
+      }
+    ],
+    [
+      "omission",
+      "tw",
+      "暮光法衣 ５連 最大品質能盾至少６５５ 未複製",
+      [
+        "暮光法衣",
+        "５連",
+        "最大品質能盾至少６５５",
+        "未複製"
+      ],
+      {
+        "type": "暮光法衣",
+        "socket_filters.links": {
+          "min": 5
+        },
+        "armour_filters.es": {
+          "min": 655
+        },
+        "misc_filters.mirrored": {
+          "option": "false"
+        }
+      }
+    ],
+    [
+      "shorthand",
+      "tw",
+      "骸骨之戒 三抗總和至少48% 生命至少59",
+      [
+        "骸骨之戒",
+        "三抗總和至少48%",
+        "生命至少59"
+      ],
+      {
+        "type": "骸骨之戒",
+        "pseudo.pseudo_total_elemental_resistance": {
+          "min": 48
+        },
+        "pseudo.pseudo_total_life": {
+          "min": 59
+        }
+      }
+    ],
+    [
+      "adversarial",
+      "tw",
+      "骸骨之戒 三抗至少45% 生命至少60",
+      [
+        "骸骨之戒",
+        "三抗至少45%",
+        "生命至少60"
+      ],
+      null
+    ],
+    [
+      "adversarial",
+      "tw",
+      "盾 火抗至少34% 或 冰抗至少35%",
+      [
+        "盾",
+        "火抗至少34%",
+        "或",
+        "冰抗至少35%"
+      ],
+      null
+    ],
+    [
+      "adversarial",
+      "en",
+      "Bone Ring life at least 60 without fire resistance",
+      [
+        "Bone Ring",
+        "life at least 60",
+        "without fire resistance"
+      ],
+      null
+    ],
+    [
+      "adversarial",
+      "tw",
+      "紫晶戒指 生命至少62 20 e 內",
+      [
+        "紫晶戒指",
+        "生命至少62",
+        "20 e 內"
+      ],
+      null
+    ],
+    [
+      "adversarial",
+      "tw",
+      "釦釘手套 召喚物生命至少19% 生命至少59",
+      [
+        "釦釘手套",
+        "召喚物生命至少19%",
+        "生命至少59"
+      ],
+      null
+    ],
+    [
+      "adversarial",
+      "en",
+      "Bone Ring life at least 70 life at most 61",
+      [
+        "Bone Ring",
+        "life at least 70",
+        "life at most 61"
+      ],
+      null
+    ]
+  ]
+}

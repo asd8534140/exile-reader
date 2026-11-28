@@ -1,0 +1,30 @@
+{
+  "sources": [
+    "https://poedb.tw/tw/Modifiers_list",
+    "https://poedb.tw/tw/Dexterity",
+    "https://poedb.tw/tw/Intelligence",
+    "https://poedb.tw/tw/Attack_speed",
+    "https://poedb.tw/tw/Cast_speed",
+    "https://forum.gamer.com.tw/G2.php?bsn=18966&sn=1432",
+    "https://forum.gamer.com.tw/C.php?bsn=18966&snA=19302"
+  ],
+  "concepts": [
+    {"key":"fire_resistance","terms":["火焰抗性","火抗","fire resistance","fire res"],"measure":"percent","domain":"total_on_item","ids":["pseudo.pseudo_total_fire_resistance"]},
+    {"key":"cold_resistance","terms":["冰冷抗性","冰抗","cold resistance","cold res"],"measure":"percent","domain":"total_on_item","ids":["pseudo.pseudo_total_cold_resistance"]},
+    {"key":"lightning_resistance","terms":["閃電抗性","電抗","lightning resistance","lightning res"],"measure":"percent","domain":"total_on_item","ids":["pseudo.pseudo_total_lightning_resistance"]},
+    {"key":"strength","terms":["力量","strength"],"measure":"flat","domain":"total_on_item","ids":["pseudo.pseudo_total_strength"]},
+    {"key":"dexterity","terms":["敏捷","dexterity"],"measure":"flat","domain":"total_on_item","ids":["pseudo.pseudo_total_dexterity"]},
+    {"key":"intelligence","terms":["智慧","intelligence"],"measure":"flat","domain":"total_on_item","ids":["pseudo.pseudo_total_intelligence"]},
+    {"key":"explicit_all_attributes","terms":["全能力","全部能力","all attributes"],"measure":"flat","domain":"explicit_shared_attributes","ids":["explicit.stat_1379411836"]},
+    {"key":"maximum_mana","terms":["最大魔力","maximum mana"],"measure":"flat","domain":"total_flat_mana_on_item","ids":["pseudo.pseudo_total_mana"]},
+    {"key":"flat_energy_shield","terms":["額外能量護盾","flat energy shield"],"measure":"flat","domain":"flat_stat_not_final_defence","ids":["explicit.stat_3489782002"]},
+    {"key":"movement_speed","terms":["移動速度","跑速","movement speed"],"measure":"percent","domain":"explicit_increased_movement_speed","ids":["explicit.stat_2250533757"]},
+    {"key":"attack_speed","terms":["攻擊速度","攻速","attack speed"],"measure":"percent","domain":"explicit_increased_attack_speed","ids":["explicit.stat_681332047"]},
+    {"key":"cast_speed","terms":["施放速度","cast speed"],"measure":"percent","domain":"explicit_increased_cast_speed","ids":["explicit.stat_2891184298"]},
+    {"key":"explicit_spell_damage","terms":["法術傷害增加","增加法術傷害","increased spell damage"],"measure":"percent","domain":"explicit_increased_spell_damage","ids":["explicit.stat_2974417149"]},
+    {"key":"explicit_local_weapon_physical","terms":["武器區域物理傷害","區域物理傷害","local physical damage"],"measure":"percent","domain":"explicit_increased_local_weapon_physical","ids":["explicit.stat_1509134228"]},
+    {"key":"explicit_global_physical","terms":["全域物理傷害","global physical damage"],"measure":"percent","domain":"explicit_increased_global_physical","ids":["explicit.stat_1310194496"]},
+    {"key":"dot_multiplier","terms":["持續傷害加成","damage over time multiplier"],"measure":"percent","domain":"explicit_untyped_dot_multiplier","ids":["explicit.stat_3988349707"]},
+    {"key":"global_critical_multiplier","terms":["全域暴擊加成","全域暴擊傷害加成","global critical strike multiplier"],"measure":"percent","domain":"explicit_global_critical_multiplier","ids":["explicit.stat_3556824919"]}
+  ]
+}

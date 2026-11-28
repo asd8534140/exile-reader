@@ -1,0 +1,691 @@
+{
+  "base": "8cc2a5d",
+  "catalog": "handoff.12",
+  "cases": [
+    {
+      "phrase": "手套、每種元素抗性至少20%、火抗至少33%",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "elemental_resistance_each",
+            "term": "每種元素抗性",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "compare_all_three_totals",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance",
+              "pseudo.pseudo_total_cold_resistance",
+              "pseudo.pseudo_total_lightning_resistance"
+            ],
+            "choices": [],
+            "value": 20
+          },
+          {
+            "concept": "fire_resistance",
+            "term": "火抗",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance"
+            ],
+            "choices": [],
+            "value": 33
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.gloves",
+            "text": "手套"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.gloves"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_cold_resistance",
+                  "value": {
+                    "min": 20
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_fire_resistance",
+                  "value": {
+                    "min": 33
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_lightning_resistance",
+                  "value": {
+                    "min": 20
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "骸骨之戒、火冰電各至少18%、三抗總和至少76%",
+      "realm": "tw",
+      "parsed": {
+        "base": "骸骨之戒",
+        "base_candidates": [
+          "骸骨之戒"
+        ],
+        "conditions": [
+          {
+            "concept": "elemental_resistance_each",
+            "term": "火冰電各",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "compare_all_three_totals",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance",
+              "pseudo.pseudo_total_cold_resistance",
+              "pseudo.pseudo_total_lightning_resistance"
+            ],
+            "choices": [],
+            "value": 18
+          },
+          {
+            "concept": "elemental_resistance_total",
+            "term": "三抗總和",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "sum_fire_cold_lightning",
+            "official_ids": [
+              "pseudo.pseudo_total_elemental_resistance"
+            ],
+            "choices": [],
+            "value": 76
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "骸骨之戒",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_cold_resistance",
+                  "value": {
+                    "min": 18
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_elemental_resistance",
+                  "value": {
+                    "min": 76
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_fire_resistance",
+                  "value": {
+                    "min": 18
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_lightning_resistance",
+                  "value": {
+                    "min": 18
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "Boots; at least 16% each elemental resistance; total elemental resistance at least 72%",
+      "realm": "en",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "elemental_resistance_each",
+            "term": "each elemental resistance",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "compare_all_three_totals",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance",
+              "pseudo.pseudo_total_cold_resistance",
+              "pseudo.pseudo_total_lightning_resistance"
+            ],
+            "choices": [],
+            "value": 16
+          },
+          {
+            "concept": "elemental_resistance_total",
+            "term": "total elemental resistance",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "sum_fire_cold_lightning",
+            "official_ids": [
+              "pseudo.pseudo_total_elemental_resistance"
+            ],
+            "choices": [],
+            "value": 72
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.boots",
+            "text": "Boots"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.boots"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_cold_resistance",
+                  "value": {
+                    "min": 16
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_elemental_resistance",
+                  "value": {
+                    "min": 72
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_fire_resistance",
+                  "value": {
+                    "min": 16
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_lightning_resistance",
+                  "value": {
+                    "min": 16
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "Gloves; each elemental resistance at least 19%; fire resistance at least 37%",
+      "realm": "en",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "elemental_resistance_each",
+            "term": "each elemental resistance",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "compare_all_three_totals",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance",
+              "pseudo.pseudo_total_cold_resistance",
+              "pseudo.pseudo_total_lightning_resistance"
+            ],
+            "choices": [],
+            "value": 19
+          },
+          {
+            "concept": "fire_resistance",
+            "term": "fire resistance",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance"
+            ],
+            "choices": [],
+            "value": 37
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.gloves",
+            "text": "Gloves"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.gloves"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_cold_resistance",
+                  "value": {
+                    "min": 19
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_fire_resistance",
+                  "value": {
+                    "min": 37
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_lightning_resistance",
+                  "value": {
+                    "min": 19
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "項鍊、每種元素抗性至少22%、火抗18%以下",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "elemental_resistance_each",
+            "term": "每種元素抗性",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "compare_all_three_totals",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance",
+              "pseudo.pseudo_total_cold_resistance",
+              "pseudo.pseudo_total_lightning_resistance"
+            ],
+            "choices": [],
+            "value": 22
+          },
+          {
+            "concept": "fire_resistance",
+            "term": "火抗",
+            "operator": "max",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance"
+            ],
+            "choices": [],
+            "value": 18
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "accessory.amulet",
+            "text": "項鍊"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "reasons": [
+        "「火抗」的上下限互相衝突"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "胸甲、每種元素抗性至少31%、三抗總和90%以下",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "elemental_resistance_each",
+            "term": "每種元素抗性",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "compare_all_three_totals",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance",
+              "pseudo.pseudo_total_cold_resistance",
+              "pseudo.pseudo_total_lightning_resistance"
+            ],
+            "choices": [],
+            "value": 31
+          },
+          {
+            "concept": "elemental_resistance_total",
+            "term": "三抗總和",
+            "operator": "max",
+            "unit": "percent",
+            "domain": "sum_fire_cold_lightning",
+            "official_ids": [
+              "pseudo.pseudo_total_elemental_resistance"
+            ],
+            "choices": [],
+            "value": 90
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.chest",
+            "text": "胸甲"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "reasons": [
+        "三種抗性的個別下限合計高於總和上限"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "胸甲、每種元素抗性等於25%、三抗總和至少76%",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "elemental_resistance_each",
+            "term": "每種元素抗性",
+            "operator": "exact",
+            "unit": "percent",
+            "domain": "compare_all_three_totals",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance",
+              "pseudo.pseudo_total_cold_resistance",
+              "pseudo.pseudo_total_lightning_resistance"
+            ],
+            "choices": [],
+            "value": 25
+          },
+          {
+            "concept": "elemental_resistance_total",
+            "term": "三抗總和",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "sum_fire_cold_lightning",
+            "official_ids": [
+              "pseudo.pseudo_total_elemental_resistance"
+            ],
+            "choices": [],
+            "value": 76
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.chest",
+            "text": "胸甲"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "reasons": [
+        "三種抗性的個別上限合計低於總和下限"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "鞋子、每種元素抗性20%以下",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "elemental_resistance_each",
+            "term": "每種元素抗性",
+            "operator": "max",
+            "unit": "percent",
+            "domain": "compare_all_three_totals",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance",
+              "pseudo.pseudo_total_cold_resistance",
+              "pseudo.pseudo_total_lightning_resistance"
+            ],
+            "choices": [],
+            "value": 20
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.boots",
+            "text": "鞋子"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "reasons": [
+        "每種元素抗性的條件未排除缺少該抗性的物品，待核對市集行為",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "鞋子、全抗27%以上",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "all_resistance_ambiguous",
+            "term": "全抗",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "needs_scope",
+            "official_ids": [],
+            "choices": [
+              "explicit_all_elemental_resistance",
+              "implicit_all_elemental_resistance",
+              "elemental_resistance_each",
+              "elemental_resistance_total"
+            ],
+            "value": 27
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "請指定全抗是顯性詞、固定詞、每種至少或三抗合計"
+        ],
+        "item_categories": [
+          {
+            "id": "armour.boots",
+            "text": "鞋子"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "reasons": [
+        "請指定全抗是顯性詞、固定詞、每種至少或三抗合計",
+        "原句含有待確認條件",
+        "「全抗」未驗證為可表達的交易條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    }
+  ]
+}

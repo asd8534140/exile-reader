@@ -1,0 +1,91 @@
+{
+  "actual_update_rollback_pass": true,
+  "bases": 8,
+  "evaluations": 626,
+  "positive": 624,
+  "zero": 2,
+  "examples": {
+    "Spine Bow": {
+      "CriticalMultiplier5": 0,
+      "LocalCriticalMultiplier5": 1000
+    },
+    "Woodsplitter": {
+      "CriticalMultiplier5": 0,
+      "LocalCriticalMultiplier5": 1000
+    },
+    "Bone Ring": [
+      {
+        "tier": 1,
+        "item_level": 40,
+        "roll_min": 14,
+        "roll_max": 16,
+        "side": "suffix",
+        "source": "ModExplicit",
+        "mod_id": "MinionAttackAndCastSpeed4",
+        "affix_group": "MinionAttackSpeedAndCastSpeed",
+        "unmodified_base_spawn": {
+          "matched_tag": "ring_can_roll_minion_modifiers",
+          "raw_weight": 2000
+        },
+        "raw_tag_weights": [
+          [
+            "two_hand_weapon",
+            0
+          ],
+          [
+            "weapon_can_roll_minion_modifiers",
+            2000
+          ],
+          [
+            "ring_can_roll_minion_modifiers",
+            2000
+          ],
+          [
+            "default",
+            0
+          ]
+        ]
+      }
+    ],
+    "craft_phrase": {
+      "base": "紫晶戒指",
+      "base_candidates": [
+        "紫晶戒指"
+      ],
+      "conditions": [
+        {
+          "concept": "explicit_flat_life",
+          "term": "生命",
+          "operator": "present",
+          "unit": "flat",
+          "domain": "explicit",
+          "official_ids": [
+            "explicit.stat_3299347043"
+          ],
+          "choices": [],
+          "tier": 1,
+          "availability": "natural_pool_evidence",
+          "tier_evidence": [
+            {
+              "item_level": 44,
+              "min": 100,
+              "max": 114,
+              "side": "Prefix"
+            }
+          ],
+          "tier_spawn_evidence": [
+            {
+              "matched_tag": "default",
+              "raw_weight": 1000
+            }
+          ]
+        }
+      ],
+      "intent": "craft",
+      "source_conditions": [],
+      "leftover": "",
+      "needs_confirmation": false,
+      "reasons": []
+    }
+  }
+}
