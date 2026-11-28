@@ -16,7 +16,6 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.IntConsumer;
-import java.util.zip.GZIPInputStream;
 
 /**
  * 簡化天賦樹：用 PoB TreeData 的節點座標（assets/itemdb/tree-geometry.tsv.gz，tools/build_tree_geometry.py）
@@ -54,7 +53,7 @@ final class TreeMapView extends View {
 
         static Geometry load(InputStream gz) throws IOException {
             java.util.List<String[]> rows=new java.util.ArrayList<>();
-            try (BufferedReader in=new BufferedReader(new InputStreamReader(new GZIPInputStream(gz),StandardCharsets.UTF_8))) {
+            try (BufferedReader in=new BufferedReader(new InputStreamReader(AssetStreams.text(gz),StandardCharsets.UTF_8))) {
                 for (String line;(line=in.readLine())!=null;) {
                     if (line.startsWith("#")) continue;
                     String[] c=line.split("\t",-1);
@@ -67,7 +66,7 @@ final class TreeMapView extends View {
 
     private static Geometry shared;
     static synchronized Geometry geometry(Context context) throws IOException {
-        if (shared==null) shared=Geometry.load(context.getAssets().open("itemdb/tree-geometry.tsv.gz"));
+        if (shared==null) shared=Geometry.load(AssetStreams.open(context.getAssets(),"itemdb/tree-geometry.tsv.gz"));
         return shared;
     }
 
