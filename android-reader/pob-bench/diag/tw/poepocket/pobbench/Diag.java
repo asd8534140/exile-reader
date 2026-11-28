@@ -41,7 +41,8 @@ public class Diag extends Activity {
         // ---- widgets (same ones as before; they now live on two screens: main = 啟動 + 設定, settings = everything else) ----
         Button start = pill("▶  啟動 PoB", 0xFFD9822B, 0xFFFFFFFF, 22);
         Button settings = pill("⚙  設定", PANEL, INK, 16);
-        Button refresh = pill("重新整理", PANEL, INK, 14);
+        Button refresh = pill("展開診斷報告", PANEL, INK, 14);
+        Button reportIssue = pill("回報問題", PANEL, INK, 14);
         Button copy = pill("複製報告", PANEL, INK, 14);
         Button miss = pill("複製缺詞（給 GPT 補譯）", PANEL, INK, 14);
         Button dli = pill("圖片包", PANEL, INK, 14);
@@ -117,13 +118,14 @@ public class Diag extends Activity {
             say(src.isEmpty() ? "尚未設定更新來源，所以還不能檢查更新。（新版請向分享的人取得 APK，直接覆蓋安裝即可，設定與語言包會保留）" : "已設定更新來源，下一版開放檢查。");
         });
         form.addView(upd, rowParams());
-        form.addView(section("診斷", GOLD));
-        form.addView(refresh, rowParams()); form.addView(copy, rowParams());
+        form.addView(section("診斷與問題回報", GOLD));
+        form.addView(refresh, rowParams()); form.addView(copy, rowParams()); form.addView(reportIssue, rowParams());
         out = new TextView(this);
         out.setTextSize(11); out.setTextColor(MUTED);
         out.setTypeface(Typeface.MONOSPACE);
         out.setTextIsSelectable(true);
         out.setPadding(0, dp(10), 0, dp(10));
+        out.setVisibility(View.GONE);   // the long report stays folded until asked for
         form.addView(out);
 
         final android.widget.FrameLayout root = new android.widget.FrameLayout(this);
@@ -131,7 +133,7 @@ public class Diag extends Activity {
         root.addView(mainScreen);
         root.addView(settingsScreen);
         settingsScreen.setVisibility(View.GONE);
-        settings.setOnClickListener(v -> { mainScreen.setVisibility(View.GONE); settingsScreen.setVisibility(View.VISIBLE); inSettings = true; out.setText(report()); });
+        settings.setOnClickListener(v -> { mainScreen.setVisibility(View.GONE); settingsScreen.setVisibility(View.VISIBLE); inSettings = true; });
         back.setOnClickListener(v -> { settingsScreen.setVisibility(View.GONE); mainScreen.setVisibility(View.VISIBLE); inSettings = false; showStatus(); });
         backAction = () -> { if (settingsScreen.getVisibility() == View.VISIBLE) { back.performClick(); return true; } return false; };
         setContentView(root);
@@ -143,10 +145,31 @@ public class Diag extends Activity {
             appendTrace("start pressed");
             new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
                 try { startActivity(new Intent(this, PobActivity.class)); }
-                catch (Throwable t) { out.setText("startActivity failed: " + t); }
+                catch (Throwable t) { say("PoB 啟動失敗：" + t); }
             }, 300);
         });
-        refresh.setOnClickListener(v -> { out.setText(report()); showStatus(); });
+        refresh.setOnClickListener(v -> {
+            boolean open = out.getVisibility() != View.VISIBLE;
+            if (open) out.setText(report());
+            out.setVisibility(open ? View.VISIBLE : View.GONE);
+            refresh.setText(open ? "收起診斷報告" : "展開診斷報告");
+            showStatus();
+        });
+        reportIssue.setOnClickListener(v -> {
+            final String full = report();
+            new android.app.AlertDialog.Builder(this).setTitle("回報問題")
+                .setMessage("1. 按「複製報告並開啟回報頁」：完整診斷報告會複製到剪貼簿（不含金鑰、帳號或機體內容），再用瀏覽器開啟回報頁。\n"
+                    + "2. 在回報頁寫：發生什麼事、怎麼重現（第幾步按了什麼）、App 版本，然後把報告貼上。\n"
+                    + "回報頁需要有專案權限的 GitHub 帳號；沒有的話，把報告直接傳給分享 App 給你的人即可。不會自動上傳任何東西。")
+                .setPositiveButton("複製報告並開啟回報頁", (d, w) -> {
+                    if (copyReport(full)) {
+                        try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/asd8534140/exile-reader/issues/new"))); }
+                        catch (Throwable t) { say("找不到瀏覽器；報告已複製，可以直接貼給分享 App 的人。"); }
+                    }
+                })
+                .setNeutralButton("只複製報告", (d, w) -> copyReport(full))
+                .setNegativeButton("取消", null).show();
+        });
         impLang.setOnClickListener(v -> {
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             i.addCategory(Intent.CATEGORY_OPENABLE);
@@ -164,12 +187,7 @@ public class Diag extends Activity {
             cm.setPrimaryClip(ClipData.newPlainText("untranslated", t));
             Toast.makeText(this, "已複製缺詞清單（給 GPT／Work 補譯）", Toast.LENGTH_SHORT).show();
         });
-        copy.setOnClickListener(v -> {
-            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-            cm.setPrimaryClip(ClipData.newPlainText("pobbench", out.getText()));
-            Toast.makeText(this, "已複製，貼給小克／GPT", Toast.LENGTH_SHORT).show();
-        });
-        out.setText(report());
+        copy.setOnClickListener(v -> copyReport(report()));
         showStatus();
         installBundledPack();
     }
@@ -337,6 +355,20 @@ public class Diag extends Activity {
     private interface BackAction { boolean run(); }
     private BackAction backAction;
     @Override public void onBackPressed() { if (backAction == null || !backAction.run()) super.onBackPressed(); }
+
+    /** Copies the whole report (fresh, even while it is folded); says so only when the clipboard really took it. */
+    private boolean copyReport(String text) {
+        try {
+            if (text == null || text.trim().isEmpty()) { Toast.makeText(this, "報告是空的，沒有複製", Toast.LENGTH_SHORT).show(); return false; }
+            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            cm.setPrimaryClip(ClipData.newPlainText("pobbench", text));
+            Toast.makeText(this, "已複製完整診斷報告（" + text.length() + " 字）", Toast.LENGTH_SHORT).show();
+            return true;
+        } catch (Throwable t) {
+            Toast.makeText(this, "複製失敗：" + t.getClass().getSimpleName(), Toast.LENGTH_LONG).show();
+            return false;
+        }
+    }
 
     private boolean inSettings;
     private void say(String m) {

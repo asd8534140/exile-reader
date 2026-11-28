@@ -204,11 +204,11 @@ jobs:
             <uses-permission android:name="android.permission.INTERNET"/>
             <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
             <uses-feature android:name="android.hardware.vulkan.level" android:required="false"/>
-            <application android:label="PoB Bench" android:hasCode="true" android:extractNativeLibs="false" android:allowBackup="false">
-              <activity android:name="tw.poepocket.pobbench.Diag" android:label="PoB Bench 診斷" android:exported="true">
+            <application android:label="Path of Building" android:icon="@mipmap/ic_launcher" android:hasCode="true" android:extractNativeLibs="false" android:allowBackup="false">
+              <activity android:name="tw.poepocket.pobbench.Diag" android:label="Path of Building" android:exported="true">
                 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
               </activity>
-              <activity android:name="tw.poepocket.pobbench.PobActivity" android:label="PoB Bench" android:exported="false" android:process=":pob"
+              <activity android:name="tw.poepocket.pobbench.PobActivity" android:label="Path of Building" android:exported="false" android:process=":pob"
                   android:screenOrientation="sensorLandscape" android:launchMode="singleTask"
                   android:configChanges="orientation|keyboardHidden|keyboard|screenSize|screenLayout|smallestScreenSize|uiMode|navigation">
                 <meta-data android:name="android.app.lib_name" android:value="rusty_pob"/>
@@ -217,7 +217,9 @@ jobs:
           </manifest>
           XML
           sed -i 's/^          //' ../AndroidManifest.xml
-          "$BT/aapt2" link -o ../base.apk -I "$PLAT/android.jar" --manifest ../AndroidManifest.xml --min-sdk-version 28 --target-sdk-version 34 --version-code ${{ github.run_number }} --version-name 0.4.${{ github.run_number }}-bench
+          # launcher icon: Path of Building Community's own PathOfBuilding.ico (MIT), see android-reader/pob-bench/ICON-SOURCE.md
+          "$BT/aapt2" compile --dir ../app/android-reader/pob-bench/res -o ../pobres.zip
+          "$BT/aapt2" link -o ../base.apk -I "$PLAT/android.jar" ../pobres.zip --manifest ../AndroidManifest.xml --min-sdk-version 28 --target-sdk-version 34 --version-code ${{ github.run_number }} --version-name 0.4.${{ github.run_number }}-bench
           rm -rf ../tree && mkdir -p ../tree/lib/arm64-v8a ../tree/assets
           mkdir -p ../diagout && javac -source 8 -target 8 -cp "$PLAT/android.jar" -d ../diagout ../app/android-reader/pob-bench/diag/tw/poepocket/pobbench/Diag.java ../app/android-reader/pob-bench/diag/tw/poepocket/pobbench/PobActivity.java
           "$BT/d8" --release --min-api 28 --lib "$PLAT/android.jar" --output ../tree $(find ../diagout -name '*.class')
@@ -254,11 +256,13 @@ jobs:
             echo '### APK checks'; echo '```'
             "$BT/apksigner" verify --verbose --print-certs ../out/PobBench.apk 2>&1 | grep -v '^WARNING' | head -12
             "$BT/zipalign" -c -P 16 -v 4 ../out/PobBench.apk 2>&1 | tail -3
-            "$BT/aapt" dump badging ../out/PobBench.apk 2>&1 | grep -E "^package|sdkVersion|targetSdk|native-code" | head
+            "$BT/aapt" dump badging ../out/PobBench.apk 2>&1 | grep -E "^package|sdkVersion|targetSdk|native-code|application-label:|application-icon-|launchable-activity" | head -20
             unzip -l ../out/PobBench.apk | grep -E "lib/|classes.dex|pob-core|AndroidManifest"
             sha256sum ../out/PobBench.apk
             echo '```'
           } | tee ../verify.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          "$BT/aapt" dump badging ../out/PobBench.apk 2>&1 | grep -q "application-label:'Path of Building'" || { echo "label missing"; exit 1; }
+          "$BT/aapt" dump badging ../out/PobBench.apk 2>&1 | grep -q "application-icon-.*ic_launcher.png" || { echo "launcher icon missing"; exit 1; }
       - name: Every non-weak undefined symbol must be exported by an NDK system library (fails the job)
         run: |
           set -e
