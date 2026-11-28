@@ -133,7 +133,7 @@ public final class PetSettingsActivity extends Activity {
         });
         form.addView(motionSeconds);
 
-        CheckBox enabled=check("使用桌寵（取消＝回到原本的「流」小圓點和金色「查」按鈕）",settings.enabled());
+        CheckBox enabled=check("使用桌寵（取消＝回到「流」小圓點）",settings.enabled());
         form.addView(enabled);
 
         form.addView(label("大小",16,ReaderView.GOLD));

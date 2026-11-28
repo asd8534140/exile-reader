@@ -587,142 +587,6 @@ final class ReaderView extends LinearLayout {
             }
             addRow(content,action("清除紀錄",()->{StashHistory.clear(getContext());self.run();}));
         }
-        addRow(content,action("手動記收益（舊版）",()->incomeManual(back)));
-    }
-
-    private void incomeManual(Runnable back) {
-        endInput();
-        resetRequest();
-        cancelLookup();
-        clear();
-        backBar(back);
-        FarmingSession session=FarmingSession.get();
-        Runnable self=()->incomeManual(back);
-        addRow(content,label("刷圖收益",19,INK,true));
-        addRow(content,label("只算你在查價畫面按「撿到了，記入收益」確認的物品（毛收入，估價未售；不看倉庫、不看畫面）。計時只在「進行中」累計，收起浮窗不會停。",12,MUTED,false));
-        long active=session.activeMs();
-        addRow(content,label((session.running()?"● 進行中":session.started()?"❚❚ 暫停":"○ 尚未開始")+"　第 "+session.mapNumber()+" 張圖　本張 "
-            +clock(session.currentMapMs())+"　累計 "+clock(active),15,session.running()?GOLD:INK,true));
-        LinearLayout buttons=horizontal();
-        Button toggle=action(session.running()?"暫停":"開始",()->{if (session.running()) session.pause(); else session.start();self.run();});
-        toggle.setBackground(shape(GOLD,LINE,7));toggle.setTextColor(BG);
-        buttons.addView(toggle,new LayoutParams(0,dp(44),1));
-        buttons.addView(action("下一張圖",()->{if (session.started()) session.nextMap();self.run();}),new LayoutParams(0,dp(44),1));
-        buttons.addView(action("結束",()->{session.pause();income2(back,self);}),new LayoutParams(0,dp(44),1));
-        addRow(content,buttons);
-        double chaos=session.ledger.totalChaos(active);
-        boolean rate=Double.isFinite(session.chaosPerDivine) && session.chaosPerDivine>0;
-        addRow(content,label(String.format(java.util.Locale.ROOT,"毛收入 %,.1f C",chaos)+(rate?String.format(java.util.Locale.ROOT,"（≈ %.2f D）",chaos/session.chaosPerDivine):"（匯率未知，只顯示 C）")
-            +"　已記 "+session.pickups()+" 件",16,GOLD,true));
-        double perHour=session.ledger.divinePerHour(active,session.chaosPerDivine);
-        String hourly=Double.isNaN(perHour)?(active<60_000?"每小時：未滿 1 分鐘，先不算":"每小時：匯率未知，無法換算 D")
-            :String.format(java.util.Locale.ROOT,"每小時 %.2f D/h",perHour)+(active<3_600_000L?"（暫估：不到 1 小時，按實際時間換算）":"（最近 60 分鐘）");
-        addRow(content,label(hourly,14,INK,false));
-        double[] curve=session.curve();
-        if (curve.length>=2) {
-            {SparkView spark=new SparkView(getContext(),curve);spark.setMinimumHeight(dp(70));addRow(content,spark);}
-            addRow(content,label("D/h 曲線：每分鐘一點、固定 60 分鐘窗口，最多最近 120 分鐘。",11,MUTED,false));
-        }
-        addRow(content,label(rate?"匯率：1 D ＝ "+Appraisal.number(session.chaosPerDivine)+" C（"+session.rateLabel+"，"
-            +java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(new java.util.Date(session.rateAtWall))+"）":"匯率：未知",12,MUTED,false));
-        addRow(content,action("更新匯率",()->fetchDivineRate(ok->{if (!disposed) {if (!ok) Toast.makeText(getContext(),rateFailure(),Toast.LENGTH_LONG).show();self.run();}})));
-        List<Long> maps=session.finishedMaps();
-        if (!maps.isEmpty()) {
-            StringBuilder times=new StringBuilder("每張圖耗時：");
-            for (int i=0;i<maps.size();i++) times.append(i==0?"":"、").append("#").append(i+1).append(" ").append(clock(maps.get(i)));
-            addRow(content,label(times.toString(),12,MUTED,false));
-        }
-        addRow(content,label("明細（最低顯示 C 只過濾清單，不改總額）",14,GOLD,true));
-        double min=Double.longBitsToDouble(preferences.getLong("income_min_c",Double.doubleToLongBits(0)));
-        LinearLayout filter=horizontal();
-        for (double m:MIN_C) {
-            Button b=action(m==0?"全部":"≥ "+(int)m+" C",()->{preferences.edit().putLong("income_min_c",Double.doubleToLongBits(m)).apply();self.run();});
-            b.setBackground(shape(PANEL,m==min?GOLD:LINE,7));
-            b.setPadding(0,0,0,0);
-            LayoutParams p=new LayoutParams(0,dp(36),1);p.setMarginEnd(dp(3));
-            filter.addView(b,p);
-        }
-        addRow(content,filter);
-        List<FarmingLedger.Entry> rows=session.ledger.details(min,active);
-        if (rows.isEmpty()) addRow(content,label("沒有符合的紀錄。",13,MUTED,false));
-        for (int i=rows.size()-1;i>=0 && i>=rows.size()-60;i--) {
-            FarmingLedger.Entry e=rows.get(i);
-            addRow(content,label(clock(e.atMs)+"　"+e.name+"　"+String.format(java.util.Locale.ROOT,"%,.1f C",e.chaos),13,INK,false));
-        }
-    }
-
-    /** 「結束」: show the totals, then clear on request. */
-    private void income2(Runnable back,Runnable resume) {
-        FarmingSession session=FarmingSession.get();
-        clear();
-        backBar(resume);
-        addRow(content,label("本次刷圖結束",19,INK,true));
-        double chaos=session.ledger.totalChaos(session.activeMs());
-        boolean rate=Double.isFinite(session.chaosPerDivine) && session.chaosPerDivine>0;
-        addRow(content,label("共 "+session.mapNumber()+" 張圖、"+clock(session.activeMs())+"、"+session.pickups()+" 件\n毛收入 "
-            +String.format(java.util.Locale.ROOT,"%,.1f C",chaos)+(rate?String.format(java.util.Locale.ROOT,"（≈ %.2f D）",chaos/session.chaosPerDivine):""),16,GOLD,true));
-        addRow(content,label("這是估價（掛單價）毛收入，不是已賣出的現金，也沒扣成本。清除後無法復原；這個版本不保存歷史。",12,MUTED,false));
-        addRow(content,action("清除並開始新的一輪",()->{session.reset();incomeManual(back);}));
-        addRow(content,action("先不清除，回到收益",resume));
-    }
-
-    private static String clock(long ms) {
-        long s=Math.max(0,ms/1000);
-        return s>=3600?String.format(java.util.Locale.ROOT,"%d:%02d:%02d",s/3600,s%3600/60,s%60):String.format(java.util.Locale.ROOT,"%d:%02d",s/60,s%60);
-    }
-
-    private String lastRateFailure="";
-    private String rateFailure() {return lastRateFailure.isEmpty()?"查不到匯率":lastRateFailure;}
-
-    /** Chaos per divine from the player's own realm (poe.ninja is international only: the Taiwan server gets no borrowed rate). */
-    private void fetchDivineRate(java.util.function.Consumer<Boolean> done) {
-        String realm=realm(), league=league().isEmpty()?"Standard":league();
-        org.json.JSONArray list=new org.json.JSONArray();
-        try {list.put(new org.json.JSONObject().put("ns","CURRENCY").put("name","Divine Orb"));} catch (org.json.JSONException impossible) {done.accept(false);return;}
-        appraiser().ninjaMany(realm,league,list,(result,error)->{
-            if (error!=null || !result.optBoolean("ok")) {lastRateFailure="poe.ninja 暫時查不到匯率";done.accept(false);return;}
-            if (result.optBoolean("intl") && realm.equals("tw")) {
-                lastRateFailure="台服沒有同服的 D／C 匯率來源，不借用國際服的數字（只顯示 C）";done.accept(false);return;
-            }
-            double rate=result.optDouble("divineRate",0);
-            if (rate<=1) {lastRateFailure="匯率資料不完整";done.accept(false);return;}
-            FarmingSession.get().setRate(rate,realm+" · "+result.optString("league"));
-            done.accept(true);
-        });
-    }
-
-    /** The price screen's 「撿到了，記入收益」: median of the cheapest listings, in chaos (divine needs a known same-realm rate). */
-    private void recordLoot() {
-        Appraisal item=appraisal;
-        if (item==null || searchResult==null) {Toast.makeText(getContext(),"先查價，有掛單價才能記入",Toast.LENGTH_SHORT).show();return;}
-        org.json.JSONArray rows=searchResult.optJSONArray("results");
-        java.util.Map<String,java.util.List<Double>> byCurrency=new java.util.LinkedHashMap<>();
-        for (int i=0;rows!=null && i<rows.length();i++) {
-            org.json.JSONObject row=rows.optJSONObject(i);
-            if (row!=null && row.has("amount")) byCurrency.computeIfAbsent(row.optString("currency"),k->new java.util.ArrayList<>()).add(row.optDouble("amount"));
-        }
-        String top=null;
-        for (java.util.Map.Entry<String,java.util.List<Double>> e:byCurrency.entrySet()) if (top==null || e.getValue().size()>byCurrency.get(top).size()) top=e.getKey();
-        final String best=top;
-        if (best==null) {Toast.makeText(getContext(),"沒有標價的掛單，無法記入",Toast.LENGTH_SHORT).show();return;}
-        java.util.List<Double> values=byCurrency.get(best);
-        java.util.Collections.sort(values);
-        double amount=values.get(Math.min(5,values.size())/2);
-        String name=item.item.optString("name","物品");
-        String label=realm()+" · "+league();
-        Runnable add=()->{
-            FarmingSession session=FarmingSession.get();
-            double chaos;
-            if (best.equals("chaos")) chaos=amount;
-            else if (best.equals("divine") && session.rateFresh(label)) chaos=amount*session.chaosPerDivine;
-            else {Toast.makeText(getContext(),"這筆是 "+currencyLabel(best)+" 標價，沒有同服匯率可換成 C，不記入（到「刷圖收益」按更新匯率）",Toast.LENGTH_LONG).show();return;}
-            if (session.addLoot(name,chaos)) {
-                Toast.makeText(getContext(),"已記入："+name+String.format(java.util.Locale.ROOT," 約 %,.1f C",chaos),Toast.LENGTH_SHORT).show();
-                PetCompanion.loot(name,chaos,session.rateFresh(label)?session.chaosPerDivine:Double.NaN);
-            } else Toast.makeText(getContext(),"收益紀錄已滿（"+FarmingLedger.MAX_ENTRIES+" 件），請先結束這一輪",Toast.LENGTH_LONG).show();
-        };
-        if (best.equals("divine") && !FarmingSession.get().rateFresh(label)) fetchDivineRate(ok->{if (!disposed) {if (ok) add.run(); else Toast.makeText(getContext(),rateFailure(),Toast.LENGTH_LONG).show();}});
-        else add.run();
     }
 
     /** D/h curve (only the shape and the window label matter). */
@@ -2591,8 +2455,7 @@ final class ReaderView extends LinearLayout {
             return;
         }
         addRow(content,label("裝備查價",18,INK,true));
-        addRow(content,label("推薦：手把選好物品，按金色「查」或上方「截一張」，AI 看圖後自動查價（主畫面「AI 設定」貼金鑰）。",12,MUTED,false));
-        itemTextOptions();
+        addRow(content,label("在桌寵圈圈按「查價」截一張，AI 看圖後自動查價（金鑰在 設定→AI 設定）。",12,MUTED,false));
         addRow(content,label("擷取辨識（備援）",14,INK,true));
         captureOptions();
         addRow(content,label(status,14,MUTED,false));
@@ -2815,13 +2678,12 @@ final class ReaderView extends LinearLayout {
     private Appraisal appraisal;
     /** poe.ninja reference for the current item (null = none / not loaded). */
     private org.json.JSONObject ninjaResult;
-    private boolean listingsOpen;
+    private boolean listingsOpen=true;
     private ItemText.Entry itemEntry;
     private String appraisalStatus="";
     private org.json.JSONObject searchResult;
     private String searchError="";
     private long parseMillis;
-    private EditText pasteBox;
 
     private AppraiserEngine appraiser() {
         if (appraiser==null) appraiser=new AppraiserEngine(this);
@@ -2919,51 +2781,6 @@ final class ReaderView extends LinearLayout {
         });
     }
 
-    private void itemTextOptions() {
-        LinearLayout row=horizontal();
-        row.addView(action("貼上裝備文字",this::pasteItemText),new LayoutParams(0,dp(40),1));
-        ItemText.Entry latest=ItemText.latest();
-        Button again=action("上次收到",()->showItemText(ItemText.latest()));
-        again.setEnabled(latest!=null);
-        row.addView(again,new LayoutParams(0,dp(40),1));
-        addRow(content,row);
-    }
-
-    private void pasteItemText() {
-        closeRangeEditor();
-        if (pasteBox!=null && pasteBox.getParent()!=null) ((LinearLayout)pasteBox.getParent()).removeView(pasteBox);
-        pasteBox=new EditText(getContext());
-        pasteBox.setHint("長按此處貼上完整裝備文字");
-        pasteBox.setHintTextColor(MUTED);
-        pasteBox.setTextColor(INK);
-        pasteBox.setTextSize(12);
-        pasteBox.setMinLines(3);
-        pasteBox.setMaxLines(8);
-        pasteBox.setGravity(Gravity.TOP);
-        pasteBox.setBackground(shape(PANEL,LINE,8));
-        pasteBox.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        pasteBox.setFilters(new InputFilter[]{new InputFilter.LengthFilter(ItemText.MAX_LENGTH)});
-        addRow(content,pasteBox);
-        EditText box=pasteBox;
-        addRow(content,action("解析貼上的文字",()->{
-            String text=box.getText().toString();
-            keyboard.disable(box);
-            if (ItemText.looksLikeItem(text)) showItemText(new ItemText.Entry(ItemText.clean(text),"手動貼上",ItemText.looksComplete(text)));
-            else Toast.makeText(getContext(),"這段文字不像 POE 物品文字（需含「稀有度」與分隔線）。",Toast.LENGTH_LONG).show();
-        }));
-        keyboard.enable(box);
-        box.postDelayed(()->{
-            // The clipboard is readable only while this window has input focus (Android 10+).
-            ClipboardManager clipboard=getContext().getSystemService(ClipboardManager.class);
-            ClipData clip=clipboard==null?null:clipboard.getPrimaryClip();
-            CharSequence copied=clip==null||clip.getItemCount()==0?null:clip.getItemAt(0).coerceToText(getContext());
-            if (copied!=null && ItemText.looksLikeItem(copied.toString()) && box.isAttachedToWindow()) {
-                keyboard.disable(box);
-                showItemText(new ItemText.Entry(ItemText.clean(copied.toString()),"剪貼簿",ItemText.looksComplete(copied.toString())));
-            }
-        },250);
-    }
-
     private ItemText.Entry renderedEntry;
 
     private void renderAppraisal() {
@@ -2995,9 +2812,8 @@ final class ReaderView extends LinearLayout {
             addRow(content,label("來源："+origin+" · "+time+" · "+itemEntry.text.length()+" 字"
                 +(itemEntry.complete?"":"\n⚠ 文字可能不完整"),12,itemEntry.complete?MUTED:GOLD,false));
         }
-        if (appraisal==null) itemTextOptions();
         if (!appraisalStatus.isEmpty()) addRow(content,label(appraisalStatus,14,MUTED,false));
-        if (appraisal!=null) {renderAppraisalBody();itemTextOptions();}
+        if (appraisal!=null) renderAppraisalBody();
         if (itemEntry!=null) {
             LinearLayout debug=new LinearLayout(getContext());
             debug.setOrientation(VERTICAL);
@@ -3121,7 +2937,6 @@ final class ReaderView extends LinearLayout {
         go.addView(action(searchResult==null?"查價":"重新查價",this::runSearch),new LayoutParams(0,dp(42),2));
         go.addView(action("交易網頁",this::openTradeSite),new LayoutParams(0,dp(42),1));
         addRow(content,go);
-        if (searchResult!=null && listingCount(searchResult)>0) addRow(content,action("撿到了，記入收益",this::recordLoot));
         if (!searchError.isEmpty()) {
             addRow(content,label(searchError,13,GOLD,false));
             if (searchError.contains("驗證")) addRow(content,action("開啟交易站驗證頁",()->{
@@ -3276,7 +3091,7 @@ final class ReaderView extends LinearLayout {
         if (item==null) return;
         searchError="";
         searchResult=null;
-        listingsOpen=false;
+        listingsOpen=true;
         appraisalStatus="查價中…（"+(realm().equals("tw")?"台服":"國際服")+" · "+(league().isEmpty()?"Standard":league())+"）";
         renderAppraisal();
         try {
