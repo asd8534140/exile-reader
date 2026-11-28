@@ -8,6 +8,10 @@
 
 查價核心 = ExileAppraiser（流亡鑑價）v0.3.13 原始程式（https://github.com/Hsiung-Shao/exile-appraiser），未修改。
 
+## v1.28.15：設定→版本與更新
+- 顯示 App／核心／資料版本；手動「檢查更新」（只比對版本、顯示說明與 SHA-256，下載交給瀏覽器、安裝交給系統驗簽章）。更新來源 `assets/update/update-source.txt` 目前空白，會明講「尚無更新來源」；不背景輪詢、不自動安裝。
+- PobBench：同樣有「版本與更新」；打包 versionCode 隨 run 遞增、一定要永久金鑰（缺金鑰就失敗，不再用拋棄式簽章）、CI 釘死憑證指紋。
+
 ## v1.28.14：新 App 圖示（GPT＋小克定稿，含 adaptive icon）
 
 ## v1.28.13：機體頁—簡化天賦樹、裝備排列

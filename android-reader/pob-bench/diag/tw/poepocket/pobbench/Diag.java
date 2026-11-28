@@ -102,6 +102,21 @@ public class Diag extends Activity {
         form.addView(sc);
         form.addView(section("資料", GOLD));
         form.addView(dli, rowParams());
+        form.addView(section("版本與更新", GOLD));
+        TextView ver = new TextView(this);
+        ver.setTextColor(INK); ver.setTextSize(13);
+        try {
+            android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            ver.setText("PobBench " + pi.versionName + "（versionCode " + pi.versionCode + "）\nPoB 核心：2.69.0（" + POB_COMMIT.substring(0, 8) + "）\n套件：" + getPackageName());
+        } catch (Throwable t) { ver.setText("版本資訊讀取失敗"); }
+        form.addView(ver);
+        Button upd = pill("檢查更新", PANEL, INK, 14);
+        upd.setOnClickListener(v -> {
+            String src = "";
+            try (InputStream in = getAssets().open("update/update-source.txt")) { byte[] ub = new byte[2048]; int un = in.read(ub); if (un > 0) src = new String(ub, 0, un, "UTF-8").trim(); } catch (Throwable none) { }
+            say(src.isEmpty() ? "尚未設定更新來源，所以還不能檢查更新。（新版請向分享的人取得 APK，直接覆蓋安裝即可，設定與語言包會保留）" : "已設定更新來源，下一版開放檢查。");
+        });
+        form.addView(upd, rowParams());
         form.addView(section("診斷", GOLD));
         form.addView(refresh, rowParams()); form.addView(copy, rowParams());
         out = new TextView(this);

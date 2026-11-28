@@ -202,7 +202,7 @@ jobs:
           ls -la "$SO"
           cat > ../AndroidManifest.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tw.poepocket.pobbench" android:versionCode="2" android:versionName="0.4.0-bench">
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tw.poepocket.pobbench" android:versionCode="${{ github.run_number }}" android:versionName="0.4.${{ github.run_number }}-bench">
             <uses-permission android:name="android.permission.INTERNET"/>
             <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
             <uses-feature android:name="android.hardware.vulkan.level" android:required="false"/>
@@ -219,7 +219,7 @@ jobs:
           </manifest>
           XML
           sed -i 's/^          //' ../AndroidManifest.xml
-          "$BT/aapt2" link -o ../base.apk -I "$PLAT/android.jar" --manifest ../AndroidManifest.xml --min-sdk-version 28 --target-sdk-version 34 --version-code 2 --version-name 0.4.0-bench
+          "$BT/aapt2" link -o ../base.apk -I "$PLAT/android.jar" --manifest ../AndroidManifest.xml --min-sdk-version 28 --target-sdk-version 34 --version-code ${{ github.run_number }} --version-name 0.4.${{ github.run_number }}-bench
           rm -rf ../tree && mkdir -p ../tree/lib/arm64-v8a ../tree/assets
           mkdir -p ../diagout && javac -source 8 -target 8 -cp "$PLAT/android.jar" -d ../diagout ../app/android-reader/pob-bench/diag/tw/poepocket/pobbench/Diag.java ../app/android-reader/pob-bench/diag/tw/poepocket/pobbench/PobActivity.java
           "$BT/d8" --release --min-api 28 --lib "$PLAT/android.jar" --output ../tree $(find ../diagout -name '*.class')
@@ -233,12 +233,14 @@ jobs:
             SIGN_ARGS="--ks ../release.p12 --ks-type PKCS12 --ks-pass file:../keypass.txt"
             echo "signing: permanent key (same fingerprint every build, so updates overwrite)"
           else
-            keytool -genkey -v -keystore ../bench.jks -alias bench -keyalg RSA -keysize 2048 -validity 3650 -storepass benchpass -keypass benchpass -dname "CN=pob-bench" 2>&1 | tail -1
-            SIGN_ARGS="--ks ../bench.jks --ks-pass pass:benchpass --key-pass pass:benchpass"
-            echo "signing: throw-away key (no secrets)"
+            # fail closed: a throw-away key would produce an APK that cannot update an installed copy
+            echo "No permanent signing key (POE_KEYSTORE_*): refusing to publish a throw-away-signed APK"; exit 1
           fi
           "$BT/zipalign" -f -P 16 -v 4 ../base.apk ../aligned.apk | tail -2
           "$BT/apksigner" sign $SIGN_ARGS --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out ../out/PobBench.apk ../aligned.apk
+          want=5cbd4786416aaea5b66177c15558c4e78216edc8874b38d17fe8b9446eadd910
+          got=$("$BT/apksigner" verify --print-certs ../out/PobBench.apk | grep -m1 'SHA-256 digest' | sed 's/.*digest: //')
+          [ "$got" = "$want" ] || { echo "Signing key is NOT the permanent one ($got)"; exit 1; }
           {
             echo '### ELF checks'; echo '```'
             readelf -lW "$SO" | grep -E "LOAD|GNU_RELRO"

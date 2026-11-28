@@ -14,7 +14,8 @@ public final class SettingsHubActivity extends Activity {
         {"🔑","AI 設定／教學聊天室",AiSettingsActivity.class},
         {"🐾","桌寵設定（含提醒、動作預覽）",PetSettingsActivity.class},
         {"🧠","換腦搜尋",BrainActivity.class},
-        {"🩺","診斷中心",DiagnosticsActivity.class}};
+        {"🩺","診斷中心",DiagnosticsActivity.class},
+        {"⬆️","版本與更新",VersionActivity.class}};
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
