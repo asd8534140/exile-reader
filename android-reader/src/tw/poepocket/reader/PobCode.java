@@ -39,6 +39,9 @@ final class PobCode {
         final String title, treeVersion;
         final int classId, ascendClassId;
         final List<Integer> nodes=new ArrayList<>();
+        /** Jewel sockets with a jewel: node id → jewel name (Spec/Sockets × Items). */
+        final java.util.Map<Integer,String> jewels=new java.util.LinkedHashMap<>();
+        final List<int[]> socketRaw=new ArrayList<>();   // {nodeId, itemId}
         Spec(String title,String treeVersion,int classId,int ascendClassId) {
             this.title=title;this.treeVersion=treeVersion;this.classId=classId;this.ascendClassId=ascendClassId;
         }
@@ -148,6 +151,7 @@ final class PobCode {
                 String title=spec.attr("title").trim();
                 Spec parsed=new Spec(title.isEmpty()?"天賦樹 "+i:title,spec.attr("treeVersion"),toInt(spec.attr("classId")),toInt(spec.attr("ascendClassId")));
                 for (String id:spec.attr("nodes").split(",")) if (!id.trim().isEmpty()) parsed.nodes.add(toInt(id));
+                for (Element socket:spec.select("Sockets > Socket")) {int item=toInt(socket.attr("itemId")); if (item>0) parsed.socketRaw.add(new int[]{toInt(socket.attr("nodeId")),item});}
                 build.specs.add(parsed);
             }
             build.activeSpec=Math.max(0,Math.min(build.specs.size()-1,toInt(tree.attr("activeSpec"))-1));
@@ -181,6 +185,14 @@ final class PobCode {
         // item sets: <Slot name itemId> → <Item id>
         java.util.Map<String,Element> byId=new java.util.HashMap<>();
         for (Element item:doc.select("Items Item")) byId.put(item.attr("id"),item);
+        for (Spec spec:build.specs) for (int[] socket:spec.socketRaw) {
+            Element jewel=byId.get(String.valueOf(socket[1]));
+            if (jewel==null) continue;
+            try {
+                Item parsed=item("",jewel.wholeText());
+                if (parsed!=null && parsed.name!=null && !parsed.name.isEmpty()) spec.jewels.put(socket[0],parsed.name);
+            } catch (RuntimeException ignored) {}
+        }
         Element items=doc.selectFirst("Items");
         if (items!=null) {
             List<Element> sets=items.select("ItemSet");

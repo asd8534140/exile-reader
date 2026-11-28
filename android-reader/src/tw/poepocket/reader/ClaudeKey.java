@@ -26,7 +26,7 @@ final class ClaudeKey {
     String model() {return prefs.getString("model",HAIKU);}
     void setModel(String model) {prefs.edit().putString("model",model).apply();}
     /** When true and the cheap model fails to produce item text, retry once with Sonnet. */
-    boolean fallback() {return prefs.getBoolean("fallback",true);}
+    boolean fallback() {return prefs.getBoolean("fallback",false);}
     void setFallback(boolean on) {prefs.edit().putBoolean("fallback",on).apply();}
     String masked() {String tail=prefs.getString("tail","");return tail.isEmpty()?"未設定":"sk-ant-…"+tail;}
 

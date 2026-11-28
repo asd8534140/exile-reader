@@ -81,10 +81,14 @@ final class TreeMapView extends View {
     private int selected=-1;
     private IntConsumer onPick;
 
-    TreeMapView(Context context,Geometry geo,Set<Integer> allocated) {
+    private final boolean[] jewelled;
+
+    TreeMapView(Context context,Geometry geo,Set<Integer> allocated,Set<Integer> jewelNodes) {
         super(context);
         this.geo=geo;
         on=new boolean[geo.ids.length];
+        jewelled=new boolean[geo.ids.length];
+        for (int id:jewelNodes) {Integer i=geo.index.get(id); if (i!=null) jewelled[i]=true;}
         for (int id:allocated) {Integer i=geo.index.get(id); if (i!=null) on[i]=true;}
         scaler=new ScaleGestureDetector(context,new ScaleGestureDetector.SimpleOnScaleGestureListener() {
             @Override public boolean onScale(ScaleGestureDetector d) {
@@ -154,6 +158,8 @@ final class TreeMapView extends View {
             paint.setColor(on[i]?(t=='K'?0xFFFF8A3D:t=='N'?0xFFFFE08A:0xFFE6C36A):(t=='K'||t=='N'?0xFF4A5578:0xFF343E5E));
             canvas.drawCircle(geo.x[i]*scale+tx,geo.y[i]*scale+ty,r,paint);
         }
+        paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(3f);paint.setColor(0xFFE9C779);
+        for (int i=0;i<jewelled.length;i++) if (jewelled[i]) canvas.drawCircle(geo.x[i]*scale+tx,geo.y[i]*scale+ty,Math.max(9f,50f*scale),paint);
         if (selected>=0) {
             paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(3f);paint.setColor(0xFF7FD6FF);
             canvas.drawCircle(geo.x[selected]*scale+tx,geo.y[selected]*scale+ty,Math.max(12f,45f*scale),paint);

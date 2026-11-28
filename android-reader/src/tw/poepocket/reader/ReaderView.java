@@ -1572,12 +1572,14 @@ final class ReaderView extends LinearLayout {
         addRow(content,label(cls+(view.ascendancy.isEmpty()?"":" · "+className(view.ascendancy))+" · 天賦點 約 "+view.points
             +(current.treeVersion.isEmpty()?"":" · 樹版本 "+current.treeVersion.replace('_','.')),14,INK,false));
         try {
-            TreeMapView map=new TreeMapView(getContext(),TreeMapView.geometry(getContext()),new java.util.HashSet<>(current.nodes));
+            TreeMapView map=new TreeMapView(getContext(),TreeMapView.geometry(getContext()),new java.util.HashSet<>(current.nodes),current.jewels.keySet());
             TextView picked=label("拖曳／雙指縮放；點亮著的節點看名稱。",13,MUTED,false);
             PassiveTable names=v.tree;
             map.onPick(id->{
                 PassiveTable.Node n=names.nodes.get(id);
-                if (n==null) picked.setText("小天賦（節點 "+id+"）");
+                String jewel=current.jewels.get(id);
+                if (jewel!=null) picked.setText("珠寶：「"+jewel+"」（作用範圍資料未收錄，不畫圈）");
+                else if (n==null) picked.setText("小天賦（節點 "+id+"）");
                 else picked.setText(n.shown()+(n.zh.isEmpty()||n.english.trim().isEmpty()?"":"　"+n.english.trim()));
             });
             addRow(content,map);
@@ -1681,17 +1683,6 @@ final class ReaderView extends LinearLayout {
         view.setAdjustViewBounds(true);
         if (url!=null) IconLoader.load(getContext(),url,view);
         return view;
-    }
-
-    /** Ctrl+C-style English item text from a PoB item, so every piece (rares included) can be price checked. */
-    private static String pobItemText(PobCode.Item item) {
-        if (item.name==null || item.name.isEmpty()) return null;
-        String rarity=item.rarity==null||item.rarity.isEmpty()?"Rare":item.rarity.substring(0,1).toUpperCase(java.util.Locale.ROOT)+item.rarity.substring(1).toLowerCase(java.util.Locale.ROOT);
-        StringBuilder t=new StringBuilder("Rarity: ").append(rarity).append('\n').append(item.name).append('\n');
-        if (item.base!=null && !item.base.isEmpty() && !item.base.equals(item.name)) t.append(item.base).append('\n');
-        t.append("--------\nItem Level: 84\n--------\n");
-        for (String line:item.lines) t.append(line).append('\n');
-        return t.toString();
     }
 
     /** PoB slot names in Chinese. */

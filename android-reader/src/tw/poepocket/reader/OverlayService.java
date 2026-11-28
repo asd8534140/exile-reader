@@ -354,7 +354,7 @@ public final class OverlayService extends Service {
             }
         },petSettings);
         companion.start();
-        ui.postDelayed(()->petSay("水水，我在這","點一下開功能選單 · 長按進階 · 可拖曳",4500),700);
+        ui.postDelayed(()->petSay("我在這","點一下開功能選單 · 長按進階 · 可拖曳",4500),700);
         lastScreen=fullScreen();
         lastRotation=rotation();
         displays.registerDisplayListener(displayListener,ui);
@@ -1208,28 +1208,6 @@ public final class OverlayService extends Service {
             :new int[]{PetMath.characterWidthDp(size),PetMath.characterDp(size)};
         petView.setLayoutParams(new LinearLayout.LayoutParams(dp(dps[0]),dp(dps[1])));
         updateWindow();
-    }
-
-    private void showPetMenu() {
-        cancelPetInteraction();
-        if (petView==null || petDialogs==null || macroHidden) return;
-        if (petBubble!=null) petBubble.hide();
-        petDialogs.menu(PetMath.menu(),item->{
-            switch (item) {
-                case PetMath.SCREENSHOT: aiQuick(); break;
-                case PetMath.FIND: expand(true); reader.startFinder(); break;
-                case PetMath.STASH: stashQuick(); break;
-                case PetMath.INCOME: expand(true); reader.openIncome(); break;
-                case PetMath.STASH_GRID: stashGridQuick(); break;
-                case PetMath.CHAT: expand(true); reader.startChat(); break;
-                case PetMath.CHARACTER: expand(true); reader.startCharacter(); break;
-                case PetMath.TRADE: expand(true); reader.openTradeHome(); break;
-                case PetMath.CHRONICLE: expand(true); reader.openChronicle(); break;
-                case PetMath.SETTINGS: openPetSettings(""); break;
-                case PetMath.CLOSE: closeEverything(); break;
-                default: break;
-            }
-        });
     }
 
     /** 關閉桌寵 = end the floating service, exactly like the notification's 關閉浮窗. */
