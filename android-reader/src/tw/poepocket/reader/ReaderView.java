@@ -1704,6 +1704,20 @@ final class ReaderView extends LinearLayout {
             addRow(content,label("比「"+build.specs.get(spec-1).title+"」新增："+(added.length()==0?"（沒有新的大天賦）":added)
                 +(view.addedSmall>0?"，另 "+view.addedSmall+" 個小天賦":""),14,GOLD,false));
         }
+        try {
+            TreeMapView map=new TreeMapView(getContext(),TreeMapView.geometry(getContext()),new java.util.HashSet<>(current.nodes));
+            TextView picked=label("拖曳／雙指縮放；點亮著的節點看名稱。",13,MUTED,false);
+            PassiveTable names=v.tree;
+            map.onPick(id->{
+                PassiveTable.Node n=names.nodes.get(id);
+                if (n==null) picked.setText("小天賦（節點 "+id+"）");
+                else picked.setText(n.shown()+(n.zh.isEmpty()||n.english.trim().isEmpty()?"":"　"+n.english.trim()));
+            });
+            addRow(content,map);
+            addRow(content,picked);
+        } catch (java.io.IOException | RuntimeException error) {
+            addRow(content,label("天賦圖載入失敗："+error.getMessage(),13,MUTED,false));
+        }
         nodeList("關鍵天賦",view.keystones);
         nodeList("昇華天賦",view.ascendancyNotables);
         nodeList("大天賦（"+view.notables.size()+"）",view.notables);
