@@ -1570,12 +1570,6 @@ final class ReaderView extends LinearLayout {
         String cls=current.classId>=0 && current.classId<PobCode.CLASSES.length?className(PobCode.CLASSES[current.classId]):"";
         addRow(content,label(cls+(view.ascendancy.isEmpty()?"":" · "+className(view.ascendancy))+" · 天賦點 約 "+view.points
             +(current.treeVersion.isEmpty()?"":" · 樹版本 "+current.treeVersion.replace('_','.')),14,INK,false));
-        if (spec>0) {
-            StringBuilder added=new StringBuilder();
-            for (PassiveTable.Node n:view.added) added.append(added.length()==0?"":"、").append(n.shown());
-            addRow(content,label("比「"+build.specs.get(spec-1).title+"」新增："+(added.length()==0?"（沒有新的大天賦）":added)
-                +(view.addedSmall>0?"，另 "+view.addedSmall+" 個小天賦":""),14,GOLD,false));
-        }
         try {
             TreeMapView map=new TreeMapView(getContext(),TreeMapView.geometry(getContext()),new java.util.HashSet<>(current.nodes));
             TextView picked=label("拖曳／雙指縮放；點亮著的節點看名稱。",13,MUTED,false);
@@ -1590,19 +1584,6 @@ final class ReaderView extends LinearLayout {
         } catch (java.io.IOException | RuntimeException error) {
             addRow(content,label("天賦圖載入失敗："+error.getMessage(),13,MUTED,false));
         }
-        nodeList("關鍵天賦",view.keystones);
-        nodeList("昇華天賦",view.ascendancyNotables);
-        nodeList("大天賦（"+view.notables.size()+"）",view.notables);
-    }
-
-    private void nodeList(String title,List<PassiveTable.Node> nodes) {
-        if (nodes.isEmpty()) return;
-        addRow(content,label(title,14,GOLD,true));
-        StringBuilder text=new StringBuilder();
-        for (PassiveTable.Node n:nodes) text.append(text.length()==0?"":"、").append(n.shown());
-        TextView list=label(text.toString(),14,INK,false);
-        list.setTextIsSelectable(true);
-        addRow(content,list);
     }
 
     /** 點寶石：展開中文名、等級品質、顏色、標籤（頁內展開，浮窗也能用）。官方繁中效果描述沒有收錄，明講而不編造。 */
