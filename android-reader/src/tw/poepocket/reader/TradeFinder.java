@@ -24,6 +24,8 @@ final class TradeFinder {
     static final class Condition {
         final String id, label;
         Integer min, max;
+        /** Decimal bounds for weapon panel values (pDPS, crit chance); when set they replace min/max in the request. */
+        Double dmin, dmax;
         /** 「不要／沒有 X」: the listing must NOT have this stat (trade "not" group). */
         boolean not;
         /** &gt;0: 「火抗或冰抗30」 — conditions sharing a group id are alternatives (trade "count" group, at least one). */
@@ -32,6 +34,10 @@ final class TradeFinder {
         String describe() {
             String label=(orGroup>0?"其中之一：":"")+prettyLabel(this.label);
             if (not) return "排除 "+label;
+            if (dmin!=null || dmax!=null) {
+                if (dmin!=null && dmax!=null) return label+" "+dmin+"～"+dmax;
+                return dmin!=null?label+" ≥ "+dmin:label+" ≤ "+dmax;
+            }
             if (min!=null && max!=null) return label+" "+min+"～"+max;
             if (min!=null) return label+" ≥ "+min;
             if (max!=null) return label+" ≤ "+max;
@@ -59,6 +65,8 @@ final class TradeFinder {
         String rarity, rarityLabel;
         /** 腐化 / 未腐化, or null (don't care). */
         Boolean corrupted;
+        /** Set when the sentence asks for both 已瓦 and 未瓦 (or similar): the search is blocked, never guessed. */
+        String contradiction;
         /** A condition that could mean two things (「三抗30」): the search waits until the player picks. */
         Question question;
         /** A 召喚物／圖騰／敵人／武器… qualifier sat in front of a stat the table does not know: that stat was NOT applied. */
@@ -80,6 +88,7 @@ final class TradeFinder {
 
     /** Why the conditions cannot all hold (「生命70」＋「不要生命」, min above max), or null. Recomputed after every edit. */
     static String conflict(Plan plan) {
+        if (plan.contradiction!=null) return plan.contradiction;
         for (Condition a:plan.conditions) {
             if (!a.not && a.min!=null && a.max!=null && a.min>a.max)
                 return "「"+prettyLabel(a.label)+"」的下限（"+a.min+"）比上限（"+a.max+"）還大，不可能同時成立。請刪掉或改掉其中一個條件。";
@@ -120,7 +129,8 @@ final class TradeFinder {
                             String zh=CLASS_ZH.get(row.getJSONObject("craftable").optString("category"));
                             if (zh!=null && !row.getJSONObject("craftable").optBoolean("uniqueOnly",false)) {
                                 String[] base={row.optString("name"),row.optString("refName"),zh};
-                                if (base[0].length()>=3) out.bases.put(fold(base[0]).toLowerCase(Locale.ROOT),base);
+                                // two-character base names (脊弓) only when the name ends with its own item-class word, so a common word is never taken for a base
+                                if (base[0].length()>=3 || base[0].length()==2 && !zh.equals(base[0]) && !base[0].equals("戒指") && zh.indexOf(base[0].charAt(1))>=0 && base[0].charAt(0)!=zh.charAt(0)) out.bases.put(fold(base[0]).toLowerCase(Locale.ROOT),base);
                                 if (base[1].length()>=5) out.bases.putIfAbsent(base[1].toLowerCase(Locale.ROOT),base);
                             }
                         }
@@ -526,6 +536,8 @@ final class TradeFinder {
             rest=cut.toString();
         }
 
+        rest=readProps(rest,plan);
+
         // 「三抗各30」 = each of fire / cold / lightning; 「三抗30」 alone is ambiguous: ask instead of guessing.
         Matcher each=EACH_ELE.matcher(rest);
         while (each.find()) {
@@ -696,12 +708,92 @@ final class TradeFinder {
         return rest;
     }
 
+    // ---- PROP-style filters (ilvl, weapon panel pDPS / crit, 三抗總和, 「各」): read before the fuzzy stat matcher can mis-assign them
+    private static final String P_LEAD="\\s*(?:至少|最少|要|有|大於等於|大于等于|≥|>=|>|＞|達到|达到|在|=|:|：)?\\s*";
+    private static final String P_BOUND="(以上|以下|以內|以内|起|\\+|up)?";
+    private static final Pattern ILVL=Pattern.compile("(物等|物品等級|物品等级|ilvl|item level)"+P_LEAD+"(\\d{1,3})(?![\\d.])\\s*"+P_BOUND);
+    private static final Pattern PDPS=Pattern.compile("(物理\\s*dps|物理傷害\\s*dps|物理伤害\\s*dps|pdps|每秒物理傷害|每秒物理伤害|physical dps)"+P_LEAD+"(\\d{1,5}(?:\\.\\d+)?)(?![\\d.])\\s*"+P_BOUND);
+    private static final Pattern PANEL_CRIT=Pattern.compile("((?:武器)?面板(?:暴擊|暴击)(?:率|機率|机率)|武器(?:暴擊|暴击)(?:率|機率|机率))"+P_LEAD+"(\\d{1,2}(?:\\.\\d+)?)(?![\\d.])\\s*(?:%|％)?\\s*"+P_BOUND);
+    private static final Pattern ELE_TOTAL=Pattern.compile("(三抗|三元素抗性|元素抗性|元素抗|元抗)\\s*(?:總和|总和|加總|加总|合計|合计|總共|总共|加起來|加起来)"+P_LEAD+"(\\d{1,3})(?![\\d.])\\s*(?:%|％)?\\s*"+P_BOUND);
+    private static final Pattern BARE_CRIT_DEC=Pattern.compile("((?:暴擊|暴击)(?:率|機率|机率))"+P_LEAD+"(\\d{1,2}\\.\\d+)\\s*(?:%|％)?\\s*"+P_BOUND);
+    private static final String RES_WORD="(?:火焰抗性|冰冷抗性|閃電抗性|闪电抗性|混沌抗性|閃電抗|闪电抗|火抗|冰抗|電抗|电抗|雷抗|混抗)";
+    private static final Pattern EACH_RES=Pattern.compile("("+RES_WORD+"(?:\\s*(?:、|,|，|/|和|與|与|及|跟|＋|\\+)?\\s*"+RES_WORD+")+)\\s*(?:各|每個|每个|分別|分别)"+P_LEAD+"(\\d{1,3})(?![\\d.])\\s*(?:%|％)?\\s*"+P_BOUND);
+    private static final String ATTR_WORD="(?:力量|敏捷|智慧|智力)";
+    private static final Pattern EACH_ATTR=Pattern.compile("("+ATTR_WORD+"(?:\\s*(?:、|,|，|/|和|與|与|及|跟|＋|\\+)?\\s*"+ATTR_WORD+")+)\\s*(?:各|每個|每个|分別|分别)"+P_LEAD+"(\\d{1,3})(?![\\d.])\\s*(?:%|％)?\\s*"+P_BOUND);
+
+    private static void addProp(Plan plan,String id,String label,String num,String bound,boolean decimal) {
+        if (plan.conditions.stream().anyMatch(x->x.id.equals(id))) return;
+        Condition c=new Condition(id,label);
+        boolean upper=bound!=null && (bound.equals("以下") || bound.equals("以內") || bound.equals("以内"));
+        if (decimal) {
+            double v=Double.parseDouble(num);
+            if (upper) c.dmax=v; else c.dmin=v;
+        } else {
+            int v=Integer.parseInt(num);
+            if (upper) c.max=v; else c.min=v;
+        }
+        plan.conditions.add(c);
+    }
+
+    static String readProps(String rest,Plan plan) {
+        String t=rest;
+        Matcher m=ILVL.matcher(t);
+        while (m.find()) addProp(plan,"misc.ilvl","物品等級",m.group(2),m.group(3),false);
+        t=ILVL.matcher(t).replaceAll(" ");
+        m=PDPS.matcher(t);
+        while (m.find()) addProp(plan,"weapon.pdps","物理 DPS",m.group(2),m.group(3),true);
+        t=PDPS.matcher(t).replaceAll(" ");
+        m=PANEL_CRIT.matcher(t);
+        while (m.find()) addProp(plan,"weapon.crit","武器暴擊率",m.group(2),m.group(3),true);
+        t=PANEL_CRIT.matcher(t).replaceAll(" ");
+        m=ELE_TOTAL.matcher(t);
+        while (m.find()) addProp(plan,"pseudo.pseudo_total_elemental_resistance","元素抗性總和",m.group(2),m.group(3),false);
+        t=ELE_TOTAL.matcher(t).replaceAll(" ");
+        m=EACH_ATTR.matcher(t);
+        while (m.find()) {
+            String list=m.group(1);
+            if (list.contains("力量")) addProp(plan,"pseudo.pseudo_total_strength","力量",m.group(2),m.group(3),false);
+            if (list.contains("敏捷")) addProp(plan,"pseudo.pseudo_total_dexterity","敏捷",m.group(2),m.group(3),false);
+            if (list.contains("智慧") || list.contains("智力")) addProp(plan,"pseudo.pseudo_total_intelligence","智慧",m.group(2),m.group(3),false);
+        }
+        t=EACH_ATTR.matcher(t).replaceAll(" ");
+        m=EACH_RES.matcher(t);
+        while (m.find()) {
+            String list=m.group(1);
+            if (list.contains("火")) addProp(plan,"pseudo.pseudo_total_fire_resistance","火焰抗性",m.group(2),m.group(3),false);
+            if (list.contains("冰")) addProp(plan,"pseudo.pseudo_total_cold_resistance","冰冷抗性",m.group(2),m.group(3),false);
+            if (list.contains("電") || list.contains("电") || list.contains("雷")) addProp(plan,"pseudo.pseudo_total_lightning_resistance","閃電抗性",m.group(2),m.group(3),false);
+            if (list.contains("混")) addProp(plan,"pseudo.pseudo_total_chaos_resistance","混沌抗性",m.group(2),m.group(3),false);
+        }
+        t=EACH_RES.matcher(t).replaceAll(" ");
+        // 暴擊率 with a decimal and no 「面板」: the stat list only knows whole numbers, so ask (never drop the decimal into leftover)
+        Matcher bare=BARE_CRIT_DEC.matcher(t);
+        if (plan.question==null && bare.find()) {
+            String n=bare.group(2), bound=bare.group(3)==null?"":bare.group(3);
+            Question q=new Question("「暴擊率"+n+bound+"」是指武器面板上的暴擊率嗎？");
+            String src=plan.source;
+            int at=src.indexOf(bare.group(0).trim());
+            String before=at<0?"":src.substring(0,at), after=at<0?"":src.substring(at+bare.group(0).trim().length());
+            q.options.add(new String[]{"是，武器面板暴擊率 "+n+bound,before+"武器面板暴擊率"+n+bound+after});
+            plan.question=q;
+            t=t.substring(0,bare.start())+" "+t.substring(bare.end());
+        }
+        return t;
+    }
+
     /** 腐化／未腐化: set on the plan, blanked out of the text. */
     static String readCorrupted(String text,Plan plan) {
         String t=text;
-        Matcher not=Pattern.compile("(未腐化|沒腐化|没腐化|不要腐化|不腐化|非腐化)").matcher(t);
-        if (not.find()) {plan.corrupted=Boolean.FALSE;t=not.replaceAll(" ");}
-        else if (t.contains("腐化")) {plan.corrupted=Boolean.TRUE;t=t.replace("腐化"," ");}
+        // 瓦／瓦爾 alone is never a state (Vaal orb, Vaal skills); only 已瓦／未瓦 as a whole word counts
+        Matcher not=Pattern.compile("(未腐化|沒腐化|没腐化|不要腐化|不腐化|非腐化|未瓦(?!爾|尔)|沒瓦(?!爾|尔)|没瓦(?!爾|尔)|不要瓦(?!爾|尔)|非瓦(?!爾|尔))").matcher(t);
+        boolean negated=not.find();
+        if (negated) {plan.corrupted=Boolean.FALSE;t=not.replaceAll(" ");}
+        Matcher pos=Pattern.compile("(已腐化|已瓦(?!爾|尔)|腐化)").matcher(t);
+        if (pos.find()) {
+            if (negated) {plan.contradiction="同時要「已腐化」又要「未腐化」，互相矛盾。請只留下其中一個。";plan.corrupted=null;}
+            else plan.corrupted=Boolean.TRUE;
+            t=pos.replaceAll(" ");
+        }
         return t;
     }
 
@@ -1350,8 +1442,16 @@ final class TradeFinder {
             }
             JSONArray filters=new JSONArray();
             JSONObject armour=new JSONObject();
+            JSONObject miscF=new JSONObject(), weaponF=new JSONObject();
             JSONArray notFilters=new JSONArray();
             for (Condition c:plan.conditions) {
+                if (!c.not && (c.id.startsWith("misc.") || c.id.startsWith("weapon."))) {
+                    JSONObject range=new JSONObject();
+                    if (c.dmin!=null) range.put("min",c.dmin); else if (c.min!=null) range.put("min",c.min);
+                    if (c.dmax!=null) range.put("max",c.dmax); else if (c.max!=null) range.put("max",c.max);
+                    (c.id.startsWith("misc.")?miscF:weaponF).put(c.id.substring(c.id.indexOf('.')+1),range);
+                    continue;
+                }
                 if (c.not) {notFilters.put(new JSONObject().put("id",c.id).put("disabled",false));continue;}
                 if (c.orGroup>0 && !c.id.startsWith("armour.")) continue;   // sent in its own "count" group below
                 if (c.id.startsWith("armour.")) {
@@ -1385,8 +1485,9 @@ final class TradeFinder {
             else if (plan.unique==null && plan.category!=null) type.put("rarity",new JSONObject().put("option","nonunique"));
             JSONObject all=new JSONObject();
             if (type.length()>0) all.put("type_filters",new JSONObject().put("filters",type));
-            if (plan.corrupted!=null) all.put("misc_filters",new JSONObject().put("filters",
-                new JSONObject().put("corrupted",new JSONObject().put("option",String.valueOf(plan.corrupted)))));
+            if (plan.corrupted!=null) miscF.put("corrupted",new JSONObject().put("option",String.valueOf(plan.corrupted)));
+            if (miscF.length()>0) all.put("misc_filters",new JSONObject().put("filters",miscF));
+            if (weaponF.length()>0) all.put("weapon_filters",new JSONObject().put("filters",weaponF));
             if (armour.length()>0) all.put("armour_filters",new JSONObject().put("filters",armour));
             if (plan.links!=null) all.put("socket_filters",new JSONObject().put("filters",
                 new JSONObject().put("links",new JSONObject().put("min",plan.links))));

@@ -17,7 +17,7 @@ public final class ExamRunner {
         JSONArray conds = new JSONArray();
         for (TradeFinder.Condition c : p.conditions) {
             JSONObject j = new JSONObject().put("id", c.id).put("label", TradeFinder.scrub(c.label)).put("not", c.not).put("or_group", c.orGroup).put("describe", TradeFinder.scrub(c.describe()));
-            j.put("min", c.min == null ? JSONObject.NULL : c.min).put("max", c.max == null ? JSONObject.NULL : c.max);
+            j.put("min", c.dmin != null ? (Object) c.dmin : c.min == null ? JSONObject.NULL : c.min).put("max", c.dmax != null ? (Object) c.dmax : c.max == null ? JSONObject.NULL : c.max);
             conds.put(j);
         }
         o.put("conditions", conds);

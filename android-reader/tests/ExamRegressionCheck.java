@@ -83,8 +83,8 @@ public final class ExamRegressionCheck {
                 if (e.has("conditions")) {
                     Set<String> want = new HashSet<>(), have = new HashSet<>();
                     JSONArray w = e.getJSONArray("conditions");
-                    for (int i = 0; i < w.length(); i++) {JSONObject x = w.getJSONObject(i); want.add(x.getString("id") + "|" + (x.has("min") ? x.get("min") : "-") + "|" + (x.has("max") ? x.get("max") : "-") + "|" + x.optBoolean("not", false) + "|" + x.optBoolean("or", false));}
-                    for (TradeFinder.Condition x : p.conditions) have.add(x.id + "|" + (x.min == null ? "-" : x.min) + "|" + (x.max == null ? "-" : x.max) + "|" + x.not + "|" + (x.orGroup > 0));
+                    for (int i = 0; i < w.length(); i++) {JSONObject x = w.getJSONObject(i); boolean dec = x.getString("id").startsWith("weapon."); want.add(x.getString("id") + "|" + (x.has("min") ? (dec ? (Object) x.getDouble("min") : x.get("min")) : "-") + "|" + (x.has("max") ? (dec ? (Object) x.getDouble("max") : x.get("max")) : "-") + "|" + x.optBoolean("not", false) + "|" + x.optBoolean("or", false));}
+                    for (TradeFinder.Condition x : p.conditions) have.add(x.id + "|" + (x.dmin != null ? x.dmin : x.min == null ? "-" : x.min) + "|" + (x.dmax != null ? x.dmax : x.max == null ? "-" : x.max) + "|" + x.not + "|" + (x.orGroup > 0));
                     if (!want.equals(have)) why.append(" conditions=").append(have);
                 }
             }
