@@ -114,9 +114,9 @@ final class PetView extends View {
     }
 
     void setMenuOpen(boolean open) {
+        if (menuOpen==open) return;
         menuOpen=open;
-        poke();
-        if (pose==Pose.IDLE && !playingClip()) shown="";
+        poke();   // the running clip finishes by itself; restarting it here made the pet flash
         invalidate();
     }
 
@@ -130,6 +130,7 @@ final class PetView extends View {
 
     /** Capture, quote, drag and other explicit events take priority over scheduled motion. */
     void setPose(Pose next,long millis) {
+        if (next==pose && next!=Pose.IDLE && millis==0 && poseUntil==0 && selectedClip==null && !shown.isEmpty()) {poke();return;}   // same pose again: nothing to restart
         cancelClip();
         pose=next;
         poseUntil=millis>0?SystemClock.elapsedRealtime()+millis:0;

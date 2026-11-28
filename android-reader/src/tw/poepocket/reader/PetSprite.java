@@ -154,7 +154,7 @@ final class PetSprite {
         if (claude()) {
             generation++;
             wanted.clear();loading.clear();pages.clear();
-            lastBitmap=null;
+            // keep the previous frame on screen until the new clip's first frame is decoded (clearing it made the pet blink out on every tap / drag)
             requestRegions(0);
         } else request(next.frames.get(0).page);
     }
