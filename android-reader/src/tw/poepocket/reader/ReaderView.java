@@ -1922,7 +1922,7 @@ final class ReaderView extends LinearLayout {
             row.setOrientation(VERTICAL);
             row.setBackground(shape(PANEL,LINE,9));
             row.setPadding(dp(10),dp(6),dp(10),dp(8));
-            TradeFinder.Item unique=item.rarity.equalsIgnoreCase("UNIQUE")?v.uniques.byRef.get(TradeFinder.norm(item.name)):null;
+            TradeFinder.Item unique=item.rarity.equalsIgnoreCase("UNIQUE")?v.uniques.byRef.get(TradeFinder.norm(item.name.replaceFirst("^(?i)Foulborn\\s+",""))):null;
             String picture=iconUrl(v.names,unique!=null?item.name:item.base);
             if (picture==null) picture=iconUrl(v.names,item.base);
             int rarityColor=item.rarity.equalsIgnoreCase("UNIQUE")?0xFFE8A04C:item.rarity.equalsIgnoreCase("RARE")?0xFFF2DC6B:item.rarity.equalsIgnoreCase("MAGIC")?0xFF9BA8FF:INK;
@@ -1950,20 +1950,13 @@ final class ReaderView extends LinearLayout {
             mods.setPadding(0,dp(4),0,dp(2));
             row.addView(mods);
             header.setOnClickListener(view->mods.setVisibility(mods.getVisibility()==GONE?VISIBLE:GONE));
-            String text;
-            if (unique!=null) {
-                priced.add(unique);
-                TradeFinder.Plan plan=new TradeFinder.Plan();
-                plan.unique=unique;
-                text=TradeFinder.priceText(plan);
-            } else text=pobItemText(item);
-            if (text!=null) {
-                String checked=text;
-                row.addView(action("💰 查價",()->{
-                    priceBack=self;
-                    showItemText(new ItemText.Entry(checked,"流派 · "+item.name,true));
-                }),new LayoutParams(-2,dp(38)));
-            }
+            if (unique!=null) priced.add(unique);
+            row.addView(action("💰 查價／買裝",()->{
+                PobPricing.Result priceResult=PobPricing.plan(item,v.uniques,modTranslator());
+                priceBack=self;
+                String forNote=priceResult.note+(priceResult.unmapped.isEmpty()?"":"\n未對應：\n"+String.join("\n",priceResult.unmapped));
+                showPlan(priceResult.sentence,priceResult.plan,forNote);
+            }),new LayoutParams(-2,dp(38)));
             row.setVisibility(GONE);
             detail.addView(row);
             slotOrder.add(item.slot==null?"":item.slot.trim());
