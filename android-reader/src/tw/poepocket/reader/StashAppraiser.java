@@ -46,7 +46,7 @@ final class StashAppraiser {
                         JSONObject row=new JSONObject(line);
                         String ns=row.optString("namespace");
                         if (!ns.equals("ITEM") && !ns.equals("UNIQUE") && !ns.equals("DIVINATION_CARD") && !ns.equals("GEM")) continue;
-                        String[] value={ns,row.optString("refName"),row.optString("name")};
+                        String[] value={ns,row.optString("refName"),row.optString("name"),row.optString("icon")};
                         out.byEn.putIfAbsent(key(value[1]),value);
                         out.byZh.putIfAbsent(key(value[2]),value);
                     } catch (org.json.JSONException ignored) {}

@@ -1746,10 +1746,50 @@ final class ReaderView extends LinearLayout {
                 line.setSpan(new android.text.style.ForegroundColorSpan(MUTED),from,line.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 TextView t=label("",first?17:14,gem.support?0xFFD9C7B4:INK,first && !gem.support);
                 t.setText(line);
-                card.addView(t);
+                LinearLayout gemRow=horizontal();
+                android.widget.ImageView gemIcon=iconView(iconUrl(v.names,gem.name),32);
+                int size=first?36:28;
+                LayoutParams iconParams=new LayoutParams(dp(size),dp(size));
+                iconParams.setMarginEnd(dp(8));
+                gemRow.addView(gemIcon,iconParams);
+                gemRow.addView(t,new LayoutParams(0,-2,1));
+                card.addView(gemRow);
             }
             addRow(content,card);
         }
+    }
+
+    private static volatile ModTranslator modTranslator;
+
+    private ModTranslator modTranslator() {
+        ModTranslator t=modTranslator;
+        if (t==null) {
+            synchronized (ReaderView.class) {
+                if (modTranslator==null) {
+                    try {loadSearchLexicon(getContext());} catch (RuntimeException ignored) {}
+                    modTranslator=new ModTranslator(SearchKnowledge.catalogZh(),SearchKnowledge.catalogEn());
+                }
+                t=modTranslator;
+            }
+        }
+        return t;
+    }
+
+    private boolean pobZh() {return preferences.getBoolean("pob_zh",true);}
+
+    /** The game's own picture for an item / gem name (the item data carries the image address), or null. */
+    private static String iconUrl(StashAppraiser.Index names,String english) {
+        if (names==null || english==null || english.isEmpty()) return null;
+        String[] hit=names.byEn.get(StashAppraiser.key(english));
+        return hit!=null && hit.length>3 && !hit[3].isEmpty()?hit[3]:null;
+    }
+
+    private android.widget.ImageView iconView(String url,int sizeDp) {
+        android.widget.ImageView view=new android.widget.ImageView(getContext());
+        view.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        view.setAdjustViewBounds(true);
+        if (url!=null) IconLoader.load(getContext(),url,view);
+        return view;
     }
 
     /** Ctrl+C-style English item text from a PoB item, so every piece (rares included) can be price checked. */
@@ -1793,6 +1833,10 @@ final class ReaderView extends LinearLayout {
         for (PobCode.Named<PobCode.Item> s:build.itemSets) titles.add(s.title);
         chooser(titles,itemSet,i->renderPob(v,3,spec,skillSet,i));
         if (build.itemSets.isEmpty()) {addRow(content,label("沒有裝備資料。",14,MUTED,false));return;}
+        boolean zhOn=pobZh();
+        Button zhToggle=action(zhOn?"中文化：開（按一下改看英文原文）":"中文化：關（按一下改看中文）",()->{preferences.edit().putBoolean("pob_zh",!zhOn).apply();self.run();});
+        addRow(content,zhToggle);
+        ModTranslator translator=zhOn?modTranslator():null;
         List<TradeFinder.Item> priced=new ArrayList<>();
         for (PobCode.Item item:build.itemSets.get(itemSet).list) {
             LinearLayout row=new LinearLayout(getContext());
@@ -1800,15 +1844,33 @@ final class ReaderView extends LinearLayout {
             row.setBackground(shape(PANEL,LINE,9));
             row.setPadding(dp(10),dp(6),dp(10),dp(8));
             TradeFinder.Item unique=item.rarity.equalsIgnoreCase("UNIQUE")?v.uniques.byRef.get(TradeFinder.norm(item.name)):null;
+            String picture=iconUrl(v.names,unique!=null?item.name:item.base);
+            if (picture==null) picture=iconUrl(v.names,item.base);
             int rarityColor=item.rarity.equalsIgnoreCase("UNIQUE")?0xFFE8A04C:item.rarity.equalsIgnoreCase("RARE")?0xFFF2DC6B:item.rarity.equalsIgnoreCase("MAGIC")?0xFF9BA8FF:INK;
-            row.addView(label(slotZh(item.slot),12,MUTED,true));
+            LinearLayout header=horizontal();
+            LinearLayout headText=new LinearLayout(getContext());
+            headText.setOrientation(VERTICAL);
+            android.widget.ImageView picView=iconView(picture,52);
+            header.addView(picView,new LayoutParams(dp(52),dp(52)));
+            headText.setPadding(dp(8),0,0,0);
+            headText.addView(label(slotZh(item.slot),12,MUTED,true));
             String title=unique!=null?unique.name+"（"+item.name+"）":item.name;
-            row.addView(label(title,16,rarityColor,true));
-            if (!item.base.isEmpty() && !item.base.equals(item.name)) row.addView(label(item.base,13,MUTED,false));
-            TextView mods=label(String.join("\n",item.lines),13,INK,false);
+            headText.addView(label(title,16,rarityColor,true));
+            if (!item.base.isEmpty() && !item.base.equals(item.name)) {
+                String[] baseHit=zhOn && v.names!=null?v.names.byEn.get(StashAppraiser.key(item.base)):null;
+                headText.addView(label(baseHit!=null?baseHit[2]+"（"+item.base+"）":item.base,13,MUTED,false));
+            }
+            header.addView(headText,new LayoutParams(0,-2,1));
+            row.addView(header);
+            StringBuilder shown=new StringBuilder();
+            for (String raw:item.lines) {
+                String zhLine=translator!=null?translator.translate(raw):null;
+                shown.append(shown.length()==0?"":"\n").append(zhLine!=null?zhLine:raw);
+            }
+            TextView mods=label(shown.toString(),13,INK,false);
             mods.setPadding(0,dp(4),0,dp(2));
             row.addView(mods);
-            row.getChildAt(1).setOnClickListener(view->mods.setVisibility(mods.getVisibility()==GONE?VISIBLE:GONE));
+            header.setOnClickListener(view->mods.setVisibility(mods.getVisibility()==GONE?VISIBLE:GONE));
             String text;
             if (unique!=null) {
                 priced.add(unique);
@@ -1864,6 +1926,25 @@ final class ReaderView extends LinearLayout {
         TextView view=label("",14,INK,false);
         view.setText(text);
         view.setTextIsSelectable(true);
+        int latin=0,han=0;
+        for (int i=0;i<notes.length();i++) {char ch=notes.charAt(i);if ((ch>='a' && ch<='z') || (ch>='A' && ch<='Z')) latin++;else if (ch>=0x4E00 && ch<=0x9FFF) han++;}
+        if (latin>han*2 && latin>40) {   // an English author: offer the phone's translation (free); the original always stays here
+            LinearLayout tools=horizontal();
+            Button translate=action("🌐 翻譯備註",()->{
+                Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,PobCode.plainNotes(notes));
+                Intent chooser=Intent.createChooser(send,"用哪個 App 翻譯？（Google 翻譯等）").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {getContext().startActivity(chooser);} catch (RuntimeException failure) {Toast.makeText(getContext(),"找不到可以翻譯的 App。",Toast.LENGTH_LONG).show();}
+            });
+            tools.addView(translate,new LayoutParams(0,dp(44),1));
+            Button copy=action("複製原文",()->{
+                ClipboardManager clipboard=(ClipboardManager)getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+                if (clipboard!=null) clipboard.setPrimaryClip(android.content.ClipData.newPlainText("PoB 備註",PobCode.plainNotes(notes)));
+                Toast.makeText(getContext(),"已複製備註原文",Toast.LENGTH_SHORT).show();
+            });
+            tools.addView(copy,new LayoutParams(0,dp(44),1));
+            addRow(content,tools);
+            addRow(content,label("英文備註：按「翻譯備註」交給手機上的翻譯 App；這裡保留原文。",12,MUTED,false));
+        }
         addRow(content,view);
     }
 
