@@ -94,6 +94,7 @@ public final class MainActivity extends Activity {
                 getSystemService(InputMethodManager.class).hideSoftInputFromWindow(input.getWindowToken(),0);
             }
         });
+        reader.installCapture(null,this::snapshotFromApp,null);   // 查價頁的「截一張」：收起 App、截後面的遊戲畫面
         screen.addView(reader,new LinearLayout.LayoutParams(-1,0,1));
         screen.setFocusableInTouchMode(true);
         screen.requestFocus();
@@ -101,6 +102,15 @@ public final class MainActivity extends Activity {
         ItemText.listen(itemListener);
         if (getIntent()!=null && getIntent().getBooleanExtra(SHOW_ITEM,false) && ItemText.latest()!=null)
             reader.showItemText(ItemText.latest());
+    }
+
+    private void snapshotFromApp() {
+        if (!OverlayService.running()) {
+            Toast.makeText(this,"先按「啟動浮窗」，再回來按這個鍵。",Toast.LENGTH_LONG).show();
+            return;
+        }
+        startService(new Intent(this,OverlayService.class).setAction(OverlayService.SNAPSHOT));
+        moveTaskToBack(true);
     }
 
     private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}

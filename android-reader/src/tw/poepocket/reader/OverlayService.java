@@ -113,8 +113,15 @@ public final class OverlayService extends Service {
         reader.showItemText(entry);
     }
 
+    /** From the app's 查價 page: leave the app, then take the screenshot of what is behind it (the game). */
+    static final String SNAPSHOT="tw.poepocket.reader.SNAPSHOT";
+
     @SuppressWarnings("deprecation")
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent!=null && SNAPSHOT.equals(intent.getAction())) {
+            if (root!=null) ui.postDelayed(()->{if (root!=null && !destroying) {expand(true);reader.priceByScreenshot();}},1000);
+            return START_NOT_STICKY;
+        }
         if (intent!=null && PetSettings.RELOAD.equals(intent.getAction())) {
             if (root!=null) applyPetSettings(); else stopSelf();
             return START_NOT_STICKY;

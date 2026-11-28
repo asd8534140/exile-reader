@@ -1965,7 +1965,7 @@ final class ReaderView extends LinearLayout {
         searchKeyword="";
         setPriceMode(false);
         // the same six entries as the pet ring, so the app and the floating window match
-        Runnable price=()->{if (snapshotAction!=null) priceByScreenshot(); else enterPrice();};
+        Runnable price=()->{if (compact && snapshotAction!=null) priceByScreenshot(); else enterPrice();};
         Runnable settings=()->getContext().startActivity(new Intent(getContext(),SettingsHubActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         String[][] entries={{"📖","編年史"},{"💰","查價"},{"🛒","買裝"},{"📈","收益"},{"⚔️","機體"},{"⚙️","設定"}};
         Runnable[] runs={this::openChronicle,price,this::startFinder,this::openIncome,this::startCharacter,settings};
@@ -2286,6 +2286,7 @@ final class ReaderView extends LinearLayout {
         priceMode=enabled;
         queryBox.setVisibility(enabled?GONE:VISIBLE);
         screenshot.setVisibility(GONE);   // duplicated by the big button on the price page
+        submitButton.setVisibility(enabled?GONE:VISIBLE);   // price page: only 上一頁／首頁 and the big 截一張
         submitButton.setText(enabled?(compact?"查":"資料"):(compact?"查":"查詢"));
         submitButton.setContentDescription(enabled?"切換至資料搜尋":"查詢資料");
         submitButton.setBackground(shape(enabled?PANEL:GOLD,LINE,7));
@@ -2315,8 +2316,7 @@ final class ReaderView extends LinearLayout {
             setPriceMode(true);
             appraiser().warmUp();
         }
-        showCaptureStatus(snapshotAction==null?"可在首頁設定單張截圖或備用螢幕分享。":
-            "按「截一張」擷取當前畫面，再縮放、框選裝備文字。");
+        showCaptureStatus(snapshotAction==null?"可在首頁設定單張截圖或備用螢幕分享。":"");
     }
 
     /** Desk pet → 查價: take the screenshot immediately; the result goes straight to the price / trade answer. */
@@ -2375,8 +2375,7 @@ final class ReaderView extends LinearLayout {
         clear();
         backBar(this::returnToDatabase);
         if (snapshotAction!=null) {   // screenshot is available (overlay, or in-app with the screen capture set up): status + one retake button
-            addRow(content,label("裝備查價",18,INK,true));
-            addRow(content,label(status,14,MUTED,false));
+            if (!status.isEmpty()) addRow(content,label(status,14,MUTED,false));
             Button shot=action("📸  截一張",this::requestSnapshot);
             shot.setTextSize(20);
             shot.setMinHeight(dp(72));
