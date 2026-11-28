@@ -107,6 +107,65 @@ gtd = gtd.replace(g_anchor, """        #[cfg(target_os = "android")]
         }
 """ + g_anchor, 1)
 open(gp_diag, "w", encoding="utf-8").write(gtd)
+# GPUs without BC texture compression (Mali etc.): do not require the feature, decode BC textures to RGBA8 on the CPU instead
+gp_bc = os.path.join(d, "src", "gfx.rs")
+gbt = open(gp_bc, encoding="utf-8").read()
+b_anchor = "        let required_limits = wgpu::Limits {"
+assert b_anchor in gbt, "gfx required_limits anchor"
+gbt = gbt.replace(b_anchor, """        #[cfg(target_os = "android")]
+        let required_features = if adapter.features().contains(wgpu::Features::TEXTURE_COMPRESSION_BC) {
+            required_features
+        } else {
+            crate::android_input::BC_SUPPORTED.store(false, std::sync::atomic::Ordering::SeqCst);
+            crate::pob_trace("GPU has no BC texture compression: BC textures are decoded to RGBA8 on the CPU");
+            required_features - wgpu::Features::TEXTURE_COMPRESSION_BC
+        };
+""" + b_anchor, 1)
+open(gp_bc, "w", encoding="utf-8").write(gbt)
+ip_bc = os.path.join(d, "src", "renderer", "image.rs")
+ibt = open(ip_bc, encoding="utf-8").read()
+i_anchor = "fn load_compressed_dds<P: AsRef<Path>>(path: P) -> anyhow::Result<ImageData> {\n"
+assert i_anchor in ibt, "image load_compressed_dds anchor"
+ibt = ibt.replace(i_anchor, i_anchor + """    #[cfg(target_os = "android")]
+    if !crate::android_input::BC_SUPPORTED.load(std::sync::atomic::Ordering::SeqCst) {
+        return load_dds_as_rgba8(path.as_ref());
+    }
+""", 1)
+ibt += """
+
+/// Decodes every surface (all array layers and mip levels, in file order) of a .dds.zst to RGBA8 on the CPU.
+#[cfg(target_os = "android")]
+fn load_dds_as_rgba8(path: &Path) -> anyhow::Result<ImageData> {
+    let file = std::fs::File::open(path)?;
+    let file_len = file.metadata().ok().map(|m| m.len());
+    let reader = zstd::Decoder::new(file)?;
+    let options = dds::header::ParseOptions::new_permissive(file_len);
+    let mut decoder = dds::Decoder::new_with_options(reader, &options)?;
+    let (width, height, array_layers, mipmap_count) = {
+        let h = decoder.header();
+        (h.width(), h.height(), h.array_size(), h.mipmap_count())
+    };
+    let mut bytes = Vec::new();
+    while !decoder.is_done() {
+        let size = decoder.surface_info().map(|i| i.size()).ok_or_else(|| anyhow::anyhow!("dds: missing surface"))?;
+        let mut buf = vec![0u8; size.width as usize * size.height as usize * 4];
+        let view = dds::ImageViewMut::new(&mut buf, size, dds::ColorFormat::RGBA_U8)
+            .ok_or_else(|| anyhow::anyhow!("dds: bad surface buffer"))?;
+        decoder.read_surface(view)?;
+        bytes.extend_from_slice(&buf);
+    }
+    Ok(ImageData {
+        format: wgpu::TextureFormat::Rgba8Unorm,
+        width,
+        height,
+        array_layers,
+        mipmap_count,
+        data_order: DataOrder::LayerMajor,
+        bytes,
+    })
+}
+"""
+open(ip_bc, "w", encoding="utf-8").write(ibt)
 # app.rs: share the window with the paste watcher and feed queued characters into PoB on every redraw
 at2 = open(a, encoding="utf-8").read()
 w1 = "        self.stage.set_window(Arc::clone(&window));"
@@ -1266,6 +1325,9 @@ pub mod android_input {
     pub fn tree_preview() -> bool {
         std::fs::read_to_string("/data/data/tw.poepocket.pobbench/files/tree-mode.txt").map(|t| t.trim() != "alloc").unwrap_or(true)
     }
+
+    /// false when the GPU has no BC (DXT/BPTC) texture compression (most Mali / PowerVR / Apple-class mobile GPUs): textures are then decoded on the CPU
+    pub static BC_SUPPORTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
 
     /// set by Lua when the touch landed on a control that needs a real drag (scroll bar knob, slider): then one-finger pan-scroll is off
     pub static NO_PAN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
