@@ -20,6 +20,7 @@ import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -1841,6 +1842,64 @@ final class ReaderView extends LinearLayout {
         }
     }
 
+    /** 裝備欄位排列（仿 Maxroll／pobb.in）：只放圖示，點一下在下方展開那件裝備的中文詞綴與查價。 */
+    private View gearGrid(List<String> slots,List<View> rows,List<String> pictures,List<Integer> colors) {
+        String[][] layout={
+            {"Weapon 1","","Helmet","","Weapon 2"},
+            {"Ring 1","","Body Armour","Amulet","Ring 2"},
+            {"Gloves","","Belt","","Boots"},
+            {"Flask 1","Flask 2","Flask 3","Flask 4","Flask 5"}};
+        LinearLayout grid=new LinearLayout(getContext());
+        grid.setOrientation(VERTICAL);
+        grid.setPadding(0,dp(4),0,dp(4));
+        boolean[] used=new boolean[slots.size()];
+        View[] selectedTile={null};
+        java.util.function.IntConsumer show=index->{
+            for (int i=0;i<rows.size();i++) rows.get(i).setVisibility(i==index && rows.get(i).getVisibility()==GONE?VISIBLE:GONE);
+        };
+        List<Integer> extras=new ArrayList<>();
+        for (String[] line:layout) {
+            LinearLayout rowView=new LinearLayout(getContext());
+            rowView.setOrientation(HORIZONTAL);
+            boolean any=false;
+            for (String slot:line) {
+                int index=slot.isEmpty()?-1:slots.indexOf(slot);
+                if (index>=0) {used[index]=true;any=true;}
+                rowView.addView(gearTile(index,slot,slots,pictures,colors,show),new LayoutParams(0,dp(64),1));
+            }
+            if (any || line!=layout[3]) grid.addView(rowView);
+        }
+        for (int i=0;i<slots.size();i++) if (!used[i]) extras.add(i);
+        for (int start=0;start<extras.size();start+=5) {
+            LinearLayout rowView=new LinearLayout(getContext());
+            rowView.setOrientation(HORIZONTAL);
+            for (int k=0;k<5;k++) {
+                int index=start+k<extras.size()?extras.get(start+k):-1;
+                rowView.addView(gearTile(index,index>=0?slots.get(index):"",slots,pictures,colors,show),new LayoutParams(0,dp(64),1));
+            }
+            grid.addView(rowView);
+        }
+        return grid;
+    }
+
+    private View gearTile(int index,String slot,List<String> slots,List<String> pictures,List<Integer> colors,java.util.function.IntConsumer show) {
+        FrameLayout cell=new FrameLayout(getContext());
+        cell.setPadding(dp(2),dp(2),dp(2),dp(2));
+        if (slot.isEmpty()) return cell;
+        TextView back=label(index>=0?"":slotZh(slot),11,MUTED,false);
+        back.setGravity(android.view.Gravity.CENTER);
+        back.setBackground(shape(PANEL,LINE,8));
+        cell.addView(back,new FrameLayout.LayoutParams(-1,-1));
+        if (index>=0) {
+            back.setBackground(shape(PANEL,colors.get(index),8));
+            android.widget.ImageView icon=iconView(pictures.get(index),52);
+            icon.setPadding(dp(3),dp(3),dp(3),dp(3));
+            cell.addView(icon,new FrameLayout.LayoutParams(-1,-1));
+            cell.setOnClickListener(view->show.accept(index));
+        }
+        return cell;
+    }
+
     private void pobItems(PobView v,int spec,int skillSet,int itemSet,Runnable self) {
         PobCode.Build build=v.build;
         List<String> titles=new ArrayList<>();
@@ -1852,6 +1911,12 @@ final class ReaderView extends LinearLayout {
         addRow(content,zhToggle);
         ModTranslator translator=zhOn?modTranslator():null;
         List<TradeFinder.Item> priced=new ArrayList<>();
+        final LinearLayout detail=new LinearLayout(getContext());
+        detail.setOrientation(VERTICAL);
+        final List<String> slotOrder=new ArrayList<>();
+        final List<View> detailRows=new ArrayList<>();
+        final List<String> tilePictures=new ArrayList<>();
+        final List<Integer> tileColors=new ArrayList<>();
         for (PobCode.Item item:build.itemSets.get(itemSet).list) {
             LinearLayout row=new LinearLayout(getContext());
             row.setOrientation(VERTICAL);
@@ -1899,8 +1964,15 @@ final class ReaderView extends LinearLayout {
                     showItemText(new ItemText.Entry(checked,"流派 · "+item.name,true));
                 }),new LayoutParams(-2,dp(38)));
             }
-            addRow(content,row);
+            row.setVisibility(GONE);
+            detail.addView(row);
+            slotOrder.add(item.slot==null?"":item.slot.trim());
+            detailRows.add(row);
+            tilePictures.add(picture);
+            tileColors.add(rarityColor);
         }
+        addRow(content,gearGrid(slotOrder,detailRows,tilePictures,tileColors));
+        addRow(content,detail);
         if (priced.isEmpty()) return;
         TextView total=label("",15,GOLD,true);
         addRow(content,action("整套傳奇估價（poe.ninja，"+priced.size()+" 件）",()->{
