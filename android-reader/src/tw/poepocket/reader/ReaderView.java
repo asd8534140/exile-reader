@@ -1783,19 +1783,29 @@ final class ReaderView extends LinearLayout {
         clear();
         searchKeyword="";
         setPriceMode(false);
-        // 水水: just four entries, short words (聊天 waits for the pet; 倉庫估價 stays in the pet menu)
-        String[][] entries={{"交易網站"},{"幫我買"},{"PoB"},{"編年史"}};
-        Runnable[] runs={()->openTradeWeb(tradeHome(),this::home),this::startFinder,this::startCharacter,()->open("Items",this::home)};
+        // the same six entries as the pet ring, so the app and the floating window match
+        Runnable price=()->{if (snapshotAction!=null) priceByScreenshot(); else enterPrice();};
+        Runnable settings=()->getContext().startActivity(new Intent(getContext(),SettingsHubActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        String[][] entries={{"📖","編年史"},{"💰","查價"},{"🛒","買裝"},{"📈","收益"},{"⚔️","流派"},{"⚙️","設定"}};
+        Runnable[] runs={this::openChronicle,price,this::startFinder,this::openIncome,this::startCharacter,settings};
         LinearLayout grid=null;
         for (int i=0;i<entries.length;i++) {
-            if (i%2==0) {grid=horizontal();addRow(content,grid);}
-            Button b=action(entries[i][0],runs[i]);
-            b.setTextSize(16);
-            if (i==0) {b.setBackground(shape(GOLD,LINE,7));b.setTextColor(BG);}
-            LayoutParams cell=new LayoutParams(0,dp(48),1);
-            if (i%2==0) cell.setMarginEnd(dp(5));
+            if (i%3==0) {grid=horizontal();addRow(content,grid);}
+            Button b=action(entries[i][0]+"\n"+entries[i][1],runs[i]);
+            b.setTextSize(15);
+            b.setLineSpacing(0,1.05f);
+            android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,new int[]{0xFF5A3A2E,0xFF2A1C19});
+            bg.setCornerRadius(dp(14));
+            bg.setStroke(dp(2),GOLD);
+            b.setBackground(bg);
+            b.setTextColor(0xFFFFE9D4);
+            LayoutParams cell=new LayoutParams(0,dp(compact?64:76),1);
+            if (i%3!=2) cell.setMarginEnd(dp(5));
             grid.addView(b,cell);
         }
+        Button tradeHome=action("🌐  交易網站首頁",()->openTradeWeb(tradeHome(),this::home));
+        addRow(content,tradeHome);
         if (compact) return;
         LinearLayout top = horizontal();
         TextView title = label("最近開過",17,INK,true);
@@ -2093,7 +2103,7 @@ final class ReaderView extends LinearLayout {
     private void setPriceMode(boolean enabled) {
         priceMode=enabled;
         queryBox.setVisibility(enabled?GONE:VISIBLE);
-        screenshot.setVisibility(enabled?VISIBLE:GONE);
+        screenshot.setVisibility(GONE);   // duplicated by the big button on the price page
         submitButton.setText(enabled?(compact?"查":"資料"):(compact?"查":"查詢"));
         submitButton.setContentDescription(enabled?"切換至資料搜尋":"查詢資料");
         submitButton.setBackground(shape(enabled?PANEL:GOLD,LINE,7));
@@ -2185,7 +2195,13 @@ final class ReaderView extends LinearLayout {
         if (snapshotAction!=null) {   // screenshot is available (overlay, or in-app with the screen capture set up): status + one retake button
             addRow(content,label("裝備查價",18,INK,true));
             addRow(content,label(status,14,MUTED,false));
-            addRow(content,action("再截一張",this::requestSnapshot));
+            Button shot=action("📸  截一張",this::requestSnapshot);
+            shot.setTextSize(20);
+            shot.setMinHeight(dp(72));
+            shot.setMinimumHeight(dp(72));
+            shot.setBackground(shape(GOLD,LINE,12));
+            shot.setTextColor(BG);
+            addRow(content,shot);
             return;
         }
         addRow(content,label("裝備查價",18,INK,true));
@@ -3129,7 +3145,6 @@ final class ReaderView extends LinearLayout {
         settings.setDomStorageEnabled(true);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
-        settings.setTextZoom(85);   // start a bit smaller (overlay and in-app); pinch to enlarge
         settings.setBuiltInZoomControls(true);
         settings.setDisplayZoomControls(false);
         settings.setAllowFileAccess(false);
@@ -3147,6 +3162,8 @@ final class ReaderView extends LinearLayout {
             }
             @Override public void onPageFinished(android.webkit.WebView view,String url) {
                 if (PobSources.pageHost(url)) view.evaluateJavascript(COPY_HOOK,null);   // 「Copy PoB」 → app
+                // fit the page to the small window: a narrower layout viewport, so the whole page shows (pinch to enlarge)
+                if (tradeWebHost(url)) view.evaluateJavascript("(function(){var m=document.querySelector('meta[name=viewport]');if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m);}m.content='width=760,initial-scale=0.1';})()",null);
                 if (tradeWebHost(url)) {
                     view.evaluateJavascript(COPY_HOOK,null);
                     view.evaluateJavascript(FOCUS_HOOK,null);

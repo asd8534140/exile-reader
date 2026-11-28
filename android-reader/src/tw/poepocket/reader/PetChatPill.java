@@ -67,6 +67,28 @@ final class PetChatPill {
             if (event.getActionMasked()==MotionEvent.ACTION_UP) startTyping();
             return false;
         });
+        if (finder) {
+            // 台服／國際服 for this search (the same setting the trade search uses); tap to switch
+            TextView realm=new TextView(context);
+            realm.setTextSize(12);
+            realm.setTextColor(Color.rgb(0xFF,0xE9,0xD4));
+            realm.setGravity(Gravity.CENTER);
+            realm.setPadding(dp(7),0,dp(7),0);
+            GradientDrawable chip=new GradientDrawable();
+            chip.setColor(Color.rgb(0x7B,0x3C,0x25));
+            chip.setCornerRadius(dp(10));
+            realm.setBackground(chip);
+            android.content.SharedPreferences prefs=CaptureOptions.prefs(context);
+            realm.setText("tw".equals(prefs.getString("realm","tw"))?"台服":"國際服");
+            realm.setOnClickListener(view->{
+                String next="tw".equals(prefs.getString("realm","tw"))?"intl":"tw";
+                prefs.edit().putString("realm",next).apply();
+                realm.setText("tw".equals(next)?"台服":"國際服");
+            });
+            LinearLayout.LayoutParams chipParams=new LinearLayout.LayoutParams(-2,dp(22));
+            chipParams.setMarginEnd(dp(6));
+            box.addView(realm,chipParams);
+        }
         box.addView(input,new LinearLayout.LayoutParams(0,-1,1f));
         TextView go=new TextView(context);
         go.setText("›");

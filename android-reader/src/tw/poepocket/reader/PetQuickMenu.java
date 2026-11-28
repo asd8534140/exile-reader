@@ -56,7 +56,7 @@ final class PetQuickMenu {
                 String uri=request.getUrl().toString();
                 if (uri.startsWith(ORIGIN)) {
                     String command=uri.substring(ORIGIN.length());
-                    if (command.matches("reader|price|buy|income|reminders|settings|exit|close")) view.post(()->{
+                    if (command.matches("reader|price|buy|income|build|reminders|settings|exit|close")) view.post(()->{
                         if (attached) select.accept(command);
                     });
                 }

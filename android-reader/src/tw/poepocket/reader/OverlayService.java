@@ -343,7 +343,7 @@ public final class OverlayService extends Service {
                     && petBubble!=null && !petBubble.showing() && !busy && !macroHidden && root.getVisibility()==View.VISIBLE;
             }
             @Override public void show(String title,String detail,long millis) {
-                if (petShowing() && petBubble!=null) {petView.setPose(PetView.Pose.HAPPY,1400);petBubble.show(title,detail,millis);}
+                if (petShowing() && petBubble!=null) {petView.setPose(PetView.Pose.HAPPY,1400);updateWindow();petBubble.show(title,detail,millis);}
             }
         },petSettings);
         companion.start();
@@ -1030,11 +1030,16 @@ public final class OverlayService extends Service {
         try { manager.updateViewLayout(root,layout); }
         catch (IllegalArgumentException | SecurityException ignored) { stopSelf(); return; }
         if (petBubble!=null) petBubble.anchor(layout.x,layout.y,layout.width,layout.height,availableWidth,screen.height());
-        if ((petQuickMenu!=null || petChat!=null || petFinder!=null) && petView!=null) petView.post(()->{
-            if (petQuickMenu!=null) petQuickMenu.follow(petView);
-            if (petChat!=null) petChat.follow(petView);
-            if (petFinder!=null) petFinder.follow(petView);
-        });
+        if ((petQuickMenu!=null || petChat!=null || petFinder!=null) && petView!=null && !followPending) {
+            followPending=true;
+            petView.postOnAnimation(()->{
+                followPending=false;
+                if (petView==null) return;
+                if (petQuickMenu!=null) petQuickMenu.follow(petView);
+                if (petChat!=null) petChat.follow(petView);
+                if (petFinder!=null) petFinder.follow(petView);
+            });
+        }
     }
 
     /** Portrait: 325 dp. Landscape (the game): about half the screen, so tables have room. */
@@ -1053,6 +1058,7 @@ public final class OverlayService extends Service {
 
     private void petSay(String title,String detail,long millis) {
         if (!petShowing() || petBubble==null || !petSettings.bubble() || root.getVisibility()!=View.VISIBLE) return;
+        updateWindow();   // the bubble must know where the pet really is (it used to open at the screen's top-left corner)
         petBubble.show(title,detail,millis);
     }
 
@@ -1223,6 +1229,7 @@ public final class OverlayService extends Service {
     private PetQuickMenu petQuickMenu;
 
     private PetChatPill petChat, petFinder;
+    private boolean followPending;
 
     /**
      * Normally only the pet is shown. Tap her: the ring menu and the small chat pill pop in together (~0.2 s) and both stay
@@ -1325,7 +1332,7 @@ public final class OverlayService extends Service {
             case "build": expand(true);reader.startCharacter();break;
             case "reminders": openPetSettings("reminders");break;
             case "motions": openPetSettings("motions");break;
-            case "settings": openPetSettings("");break;
+            case "settings": startActivity(new Intent(this,SettingsHubActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));break;
             case "exit": closeEverything();break;
             default: break;
         }

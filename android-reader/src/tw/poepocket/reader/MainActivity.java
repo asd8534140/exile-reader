@@ -51,19 +51,7 @@ public final class MainActivity extends Activity {
         Button settings=new Button(this);
         settings.setAllCaps(false);
         settings.setText("設定 ▾");
-        settings.setOnClickListener(view->{
-            android.widget.PopupMenu menu=new android.widget.PopupMenu(this,settings);
-            menu.getMenu().add(0,1,1,"AI 設定／教學聊天室");
-            menu.getMenu().add(0,2,2,"桌寵");
-            menu.getMenu().add(0,3,3,"換腦搜尋");
-            menu.getMenu().add(0,4,4,"診斷中心");
-            menu.setOnMenuItemClickListener(item->{
-                Class<?> target=item.getItemId()==1?AiSettingsActivity.class:item.getItemId()==2?PetSettingsActivity.class:item.getItemId()==3?BrainActivity.class:DiagnosticsActivity.class;
-                startActivity(new Intent(this,target));
-                return true;
-            });
-            menu.show();
-        });
+        settings.setOnClickListener(view->startActivity(new Intent(this,SettingsHubActivity.class)));
         heading.addView(settings,new LinearLayout.LayoutParams(-2,dp(44)));
         screen.addView(heading);
         TextView description=label("進遊戲前開啟浮窗。點 Claude 桌寵（或「流」）開功能選單，拖曳可以移動。",15,ReaderView.INK);

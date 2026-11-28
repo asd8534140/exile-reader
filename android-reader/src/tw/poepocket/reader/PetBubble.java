@@ -70,6 +70,7 @@ final class PetBubble {
 
     /** Show for {@code millis} ms (0 = until hidden or replaced). */
     void show(String heading,String detail,long millis) {
+        if (anchorW<=0 || anchorH<=0) return;   // the pet has not been placed yet: never open at the corner
         title.setText(heading==null?"":heading);
         status.setText(detail==null?"":detail);
         status.setVisibility(detail==null||detail.isEmpty()?View.GONE:View.VISIBLE);
