@@ -1,4 +1,3 @@
--- 教學聊天室 D1 schema（在 Cloudflare Dashboard → D1 → Console 貼上執行；可重複執行）
 CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, role TEXT, content TEXT);
 CREATE TABLE IF NOT EXISTS cases(id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, sentence TEXT, term TEXT, status TEXT, data TEXT);
 CREATE INDEX IF NOT EXISTS cases_status ON cases(status);
