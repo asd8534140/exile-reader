@@ -120,6 +120,45 @@ public final class AiSettingsActivity extends Activity {
             android.widget.Toast.makeText(this,"已複製 "+AliasLearner.all().size()+" 條",android.widget.Toast.LENGTH_SHORT).show();
         });
         form.addView(copy);
+
+        form.addView(label("教學聊天室",20,ReaderView.GOLD));
+        form.addView(label("你自己的聊天室（Cloudflare）。App 平常完全離線；只有你按「同步規則包」或「丟到聊天室」時才連線，只傳那句話，不傳其他資料。密碼用手機加密保存。",14,ReaderView.INK));
+        RoomClient room=new RoomClient(this);
+        TextView roomState=label("目前："+room.host()+(room.configured()?" · 已設定":""),14,ReaderView.MUTED);
+        form.addView(roomState);
+        EditText roomUrl=field("聊天室網址，例如 https://名稱.帳號.workers.dev",InputType.TYPE_TEXT_VARIATION_URI,120);
+        roomUrl.setText(room.url());
+        form.addView(roomUrl);
+        EditText roomToken=field("聊天室密碼（ROOM_TOKEN，留空＝不改）",InputType.TYPE_TEXT_VARIATION_PASSWORD,200);
+        roomToken.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO);
+        form.addView(roomToken);
+        TextView roomFeedback=label("",14,ReaderView.GOLD);
+        Button saveRoom=new Button(this);
+        saveRoom.setAllCaps(false);
+        saveRoom.setText("儲存並同步規則包");
+        saveRoom.setOnClickListener(view->{
+            try {
+                room.save(roomUrl.getText().toString(),roomToken.getText().toString());
+                roomToken.setText("");
+                roomState.setText("目前："+room.host()+(room.configured()?" · 已設定":""));
+                if (!room.configured()) {roomFeedback.setText("已存網址，還缺密碼");return;}
+                roomFeedback.setText("同步中…");
+                new Thread(()->{
+                    String result;
+                    try {result=room.sync(this);} catch (Exception error) {result="同步失敗："+(error.getMessage()==null?error.getClass().getSimpleName():error.getMessage());}
+                    String shown=result;
+                    runOnUiThread(()->roomFeedback.setText(shown));
+                }).start();
+            } catch (IllegalArgumentException bad) {roomFeedback.setText(bad.getMessage());}
+            catch (Exception error) {roomFeedback.setText("儲存失敗："+error.getClass().getSimpleName());}
+        });
+        form.addView(saveRoom);
+        Button clearRoom=new Button(this);
+        clearRoom.setAllCaps(false);
+        clearRoom.setText("刪除聊天室設定");
+        clearRoom.setOnClickListener(view->{room.clear();roomUrl.setText("");roomState.setText("目前：未設定");roomFeedback.setText("已刪除（已匯入的規則包不會被刪，到「已教過的詞」可以管理）");});
+        form.addView(clearRoom);
+        form.addView(roomFeedback);
     }
 
     private void showLearned(LinearLayout list) {

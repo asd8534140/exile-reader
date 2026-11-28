@@ -837,6 +837,7 @@ final class ReaderView extends LinearLayout {
             for (String[] fix:TradeFinder.suggestions(plan.leftover,sentence)) addRow(content,action(fix[0],()->finder(fix[1])));
             for (String word:TradeFinder.leftoverWords(sentence,plan.leftover)) addRow(content,action("教我「"+word+"」是什麼",()->teachWord(word,sentence)));
             addRow(content,action("讓 AI 看整句（Haiku，約 NT$0.01）",()->askFinderAi(sentence)));
+            addRow(content,action("丟到聊天室，讓小克驗證",()->roomSubmit(sentence)));
         }
         String text=plan.priceOnly()?TradeFinder.priceText(plan):null;
         if (text!=null) {
@@ -910,12 +911,43 @@ final class ReaderView extends LinearLayout {
         if (LearnedTerms.all().isEmpty()) addRow(content,label("目前沒有。",14,MUTED,false));
         else addRow(content,action("全部清除",()->{LearnedTerms.clear(getContext());learnedTermsPage(back);}));
         addRow(content,label("教學聊天室的規則包：先在聊天室複製規則包文字，再按下面的按鈕。只收驗證過、App 認得的詞；新版規則包會移除已撤銷的詞。",12,MUTED,false));
+        addRow(content,action("同步規則包（從你的聊天室）",()->roomSync(()->learnedTermsPage(back))));
         addRow(content,action("匯入規則包（讀剪貼簿）",()->{
             ClipboardManager cm=(ClipboardManager)getContext().getSystemService(Context.CLIPBOARD_SERVICE);
             CharSequence text=cm!=null && cm.hasPrimaryClip() && cm.getPrimaryClip().getItemCount()>0?cm.getPrimaryClip().getItemAt(0).coerceToText(getContext()):"";
             Toast.makeText(getContext(),LearnedTerms.importPack(getContext(),String.valueOf(text)),Toast.LENGTH_LONG).show();
             learnedTermsPage(back);
         }));
+    }
+
+    /** Network off the main thread; the result goes to a Toast. Not configured → open the settings page. */
+    private void roomSync(Runnable after) {
+        RoomClient room=new RoomClient(getContext());
+        if (!room.configured()) {openRoomSettings();return;}
+        Toast.makeText(getContext(),"同步中…",Toast.LENGTH_SHORT).show();
+        new Thread(()->{
+            String result;
+            try {result=room.sync(getContext());} catch (Exception error) {result="同步失敗："+(error.getMessage()==null?error.getClass().getSimpleName():error.getMessage());}
+            String shown=result;
+            post(()->{if (disposed) return;Toast.makeText(getContext(),shown,Toast.LENGTH_LONG).show();after.run();});
+        }).start();
+    }
+
+    private void roomSubmit(String sentence) {
+        RoomClient room=new RoomClient(getContext());
+        if (!room.configured()) {openRoomSettings();return;}
+        new Thread(()->{
+            String result;
+            try {result=room.submit(sentence);} catch (Exception error) {result="沒送成功："+(error.getMessage()==null?error.getClass().getSimpleName():error.getMessage());}
+            String shown=result;
+            post(()->{if (!disposed) Toast.makeText(getContext(),shown,Toast.LENGTH_LONG).show();});
+        }).start();
+    }
+
+    private void openRoomSettings() {
+        Intent open=new Intent(getContext(),AiSettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(open);
+        Toast.makeText(getContext(),"到最下面的「教學聊天室」填網址和密碼",Toast.LENGTH_LONG).show();
     }
 
     private void switchRealmIfNeeded(String wanted) {
