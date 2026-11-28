@@ -1340,7 +1340,32 @@ public final class OverlayService extends Service {
         if (petView!=null) petView.cancelClip();
     }
 
+    /** 圈圈「動作」：短按＝切到下一個已安裝的動作並在桌寵本體播放；長按＝小選單指定動作。圈圈不關、不開 App。 */
+    private boolean petMotionCommand(String command) {
+        if (!"motions".equals(command) && !"motions-menu".equals(command)) return false;
+        if (petView==null || petDialogs==null) return true;
+        if ("motions".equals(command)) {
+            String name=petView.playNextMotion();
+            if (name==null) {closePetQuickMenu();showPetNotice("動作","還沒有可播放的動作。到 設定→桌寵設定→動作預覽 先下載。",3500);}
+            return true;
+        }
+        java.util.List<String[]> list=petView.manualMotions();
+        if (list.isEmpty()) {closePetQuickMenu();showPetNotice("動作","還沒有可播放的動作。到 設定→桌寵設定→動作預覽 先下載。",3500);return true;}
+        String[] names=new String[list.size()];
+        for (int i=0;i<names.length;i++) names[i]=list.get(i)[1];
+        android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(root.getContext()).setTitle("選擇動作")
+            .setItems(names,(d,which)->{closePetQuickMenu();petView.playMotion(list.get(which)[0]);})
+            .setNegativeButton("取消",null).create();
+        petDialogs.show(dialog,false,null);
+        return true;
+    }
+
+    private void showPetNotice(String title,String detail,long millis) {
+        if (petBubble!=null) {updateWindow();petBubble.show(title,detail,millis);}
+    }
+
     private void selectPetAction(String command) {
+        if (petMotionCommand(command)) return;
         closePetQuickMenu();
         closePetChat();   // the small chat pill goes away with the ring, whatever was pressed (settings, 套用…)
         switch (command) {

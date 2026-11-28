@@ -141,6 +141,32 @@ final class PetView extends View {
 
     boolean playingClip() {return selectedClip!=null;}
 
+    private int manualIndex=-1;
+
+    /** Motions that are installed and can be played by hand: {id, name}. */
+    java.util.List<String[]> manualMotions() {
+        java.util.List<String[]> list=new java.util.ArrayList<>();
+        if (!spriteActive()) return list;
+        for (SpriteManifest.Action clip:sprite.manifest.actions.values()) if (sprite.has(clip.id)) list.add(new String[]{clip.id,clip.name});
+        return list;
+    }
+
+    /** 「動作」短按：切到下一個已安裝的動作並播放。回傳動作名稱，沒有可播的回 null。 */
+    String playNextMotion() {
+        java.util.List<String[]> list=manualMotions();
+        if (list.isEmpty()) return null;
+        manualIndex=(manualIndex+1)%list.size();
+        String[] pick=list.get(manualIndex);
+        return playClip(pick[0],null)?pick[1]:null;
+    }
+
+    /** 「動作」長按選單選中的動作。 */
+    boolean playMotion(String id) {
+        java.util.List<String[]> list=manualMotions();
+        for (int i=0;i<list.size();i++) if (list.get(i)[0].equals(id)) manualIndex=i;
+        return playClip(id,null);
+    }
+
     boolean playTap(Runnable completion) {
         if (!spriteActive() || !playClip(sprite.clickId(),completion)) return false;
         shortTap=true;

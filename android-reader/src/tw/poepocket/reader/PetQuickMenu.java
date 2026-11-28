@@ -47,6 +47,16 @@ final class PetQuickMenu {
             }
             return false;
         });
+        view.setLongClickable(true);
+        view.setOnLongClickListener(v->{
+            android.webkit.WebView.HitTestResult hit=view.getHitTestResult();
+            if (hit.getType()==android.webkit.WebView.HitTestResult.SRC_ANCHOR_TYPE && (ORIGIN+"motions").equals(hit.getExtra())) {
+                longPressAt=android.os.SystemClock.elapsedRealtime();
+                view.post(()->{if (attached) select.accept("motions-menu");});
+                return true;
+            }
+            return false;
+        });
         view.getSettings().setAllowFileAccess(false);
         view.getSettings().setAllowContentAccess(false);
         view.getSettings().setBlockNetworkLoads(true);
@@ -56,7 +66,8 @@ final class PetQuickMenu {
                 String uri=request.getUrl().toString();
                 if (uri.startsWith(ORIGIN)) {
                     String command=uri.substring(ORIGIN.length());
-                    if (command.matches("reader|price|buy|income|motions|build|reminders|settings|exit|close")) view.post(()->{
+                    if ("motions".equals(command) && android.os.SystemClock.elapsedRealtime()-longPressAt<900) return true;   // the release after a long press is not a tap
+                    if (command.matches("reader|price|buy|income|motions|motions-menu|build|reminders|settings|exit|close")) view.post(()->{
                         if (attached) select.accept(command);
                     });
                 }
@@ -73,6 +84,7 @@ final class PetQuickMenu {
     private WindowManager.LayoutParams window;
     private int size,petX,petY,petHalfW,petHalfH;
     private boolean forwarding;
+    private long longPressAt;
     private final View.OnTouchListener petTouch;
     private final Consumer<int[]> nudge;
     private float offCx,offCy;   // centre of the visible character relative to the pet view
