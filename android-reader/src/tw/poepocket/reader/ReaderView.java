@@ -827,8 +827,7 @@ final class ReaderView extends LinearLayout {
             return;
         }
         if (aiNote==null && plan.leftover.isEmpty() && plan.uncertain) {
-            addRow(content,label("有些詞綴是用相似度比對出來的，不是完全吻合；搜尋前可以讓 AI 再看一次。",12,MUTED,false));
-            addRow(content,action("讓 AI 再看一次（Haiku，約 NT$0.01）",()->askFinderAi(sentence)));
+            addRow(content,label("有些詞綴是用相似度比對出來的，不是完全吻合；搜尋前可以按下面的「更多」讓 AI 再看一次，或丟到聊天室讓小克驗證。",12,MUTED,false));
         }
         if (aiNote==null && !plan.leftover.isEmpty()) {
             // Typos / slang the local parser did not use: say so, offer corrections and learning, never drop silently.
@@ -836,8 +835,6 @@ final class ReaderView extends LinearLayout {
             if (plan.unsupportedQualifier) addRow(content,label("你提到召喚物／圖騰／敵人／武器這類限定，但這個詞綴我還不確定是哪一條，所以沒有拿玩家自己的詞綴去搜（那會搜錯）。可以改成完整的詞綴名，或按下方教我。",12,MUTED,false));
             for (String[] fix:TradeFinder.suggestions(plan.leftover,sentence)) addRow(content,action(fix[0],()->finder(fix[1])));
             for (String word:TradeFinder.leftoverWords(sentence,plan.leftover)) addRow(content,action("教我「"+word+"」是什麼",()->teachWord(word,sentence)));
-            addRow(content,action("讓 AI 看整句（Haiku，約 NT$0.01）",()->askFinderAi(sentence)));
-            addRow(content,action("丟到聊天室，讓小克驗證",()->roomSubmit(sentence)));
         }
         String text=plan.priceOnly()?TradeFinder.priceText(plan):null;
         if (text!=null) {
@@ -864,7 +861,24 @@ final class ReaderView extends LinearLayout {
             addRow(content,go);
         }
         addRow(content,label("條件不對？改字再搜一次，或在交易網頁裡直接調整。",12,MUTED,false));
-        learnedLink(self);
+        moreMenu(self,sentence,plan,aiNote);
+    }
+
+    /** One 「更多」 button instead of a stack of secondary buttons: AI second look, send to the chat room, learned words / rule packs. */
+    private void moreMenu(Runnable self,String sentence,TradeFinder.Plan plan,String aiNote) {
+        Button more=action("更多 ▾",()->{});
+        more.setOnClickListener(view->{
+            android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),more);
+            android.view.Menu m=menu.getMenu();
+            List<Runnable> picks=new ArrayList<>();
+            if (aiNote==null) {m.add(0,picks.size(),picks.size(),"讓 AI 看整句（Haiku，約 NT$0.01）");picks.add(()->askFinderAi(sentence));}
+            if (aiNote==null && (!plan.leftover.isEmpty() || plan.uncertain)) {m.add(0,picks.size(),picks.size(),"丟到聊天室，讓小克驗證");picks.add(()->roomSubmit(sentence));}
+            int n=LearnedTerms.all().size();
+            m.add(0,picks.size(),picks.size(),n>0?"已教過的詞（"+n+"）／規則包":"已教過的詞／規則包");picks.add(()->learnedTermsPage(self));
+            menu.setOnMenuItemClickListener(item->{picks.get(item.getItemId()).run();return true;});
+            menu.show();
+        });
+        addRow(content,more);
     }
 
     /** 「已教過的詞」 entry (only when there are any). */

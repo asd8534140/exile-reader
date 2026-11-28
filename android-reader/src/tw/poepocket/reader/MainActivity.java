@@ -48,21 +48,23 @@ public final class MainActivity extends Activity {
         LinearLayout heading=new LinearLayout(this);
         heading.setGravity(android.view.Gravity.CENTER_VERTICAL);
         heading.addView(title,new LinearLayout.LayoutParams(0,-2,1));
-        Button aiSettings=new Button(this);
-        aiSettings.setAllCaps(false);
-        aiSettings.setText("AI 設定");
-        aiSettings.setOnClickListener(view->startActivity(new Intent(this,AiSettingsActivity.class)));
-        heading.addView(aiSettings,new LinearLayout.LayoutParams(-2,dp(44)));
-        Button diagnostics=new Button(this);
-        diagnostics.setAllCaps(false);
-        diagnostics.setText("診斷中心");
-        diagnostics.setOnClickListener(view->startActivity(new Intent(this,DiagnosticsActivity.class)));
-        heading.addView(diagnostics,new LinearLayout.LayoutParams(-2,dp(44)));
-        Button petSettings=new Button(this);
-        petSettings.setAllCaps(false);
-        petSettings.setText("桌寵");
-        petSettings.setOnClickListener(view->startActivity(new Intent(this,PetSettingsActivity.class)));
-        heading.addView(petSettings,new LinearLayout.LayoutParams(-2,dp(44)));
+        Button settings=new Button(this);
+        settings.setAllCaps(false);
+        settings.setText("設定 ▾");
+        settings.setOnClickListener(view->{
+            android.widget.PopupMenu menu=new android.widget.PopupMenu(this,settings);
+            menu.getMenu().add(0,1,1,"AI 設定／教學聊天室");
+            menu.getMenu().add(0,2,2,"桌寵");
+            menu.getMenu().add(0,3,3,"換腦搜尋");
+            menu.getMenu().add(0,4,4,"診斷中心");
+            menu.setOnMenuItemClickListener(item->{
+                Class<?> target=item.getItemId()==1?AiSettingsActivity.class:item.getItemId()==2?PetSettingsActivity.class:item.getItemId()==3?BrainActivity.class:DiagnosticsActivity.class;
+                startActivity(new Intent(this,target));
+                return true;
+            });
+            menu.show();
+        });
+        heading.addView(settings,new LinearLayout.LayoutParams(-2,dp(44)));
         screen.addView(heading);
         TextView description=label("進遊戲前開啟浮窗。點 Claude 桌寵（或「流」）開功能選單，拖曳可以移動。",15,ReaderView.INK);
         description.setPadding(0,dp(2),0,dp(9));
@@ -94,14 +96,7 @@ public final class MainActivity extends Activity {
         captureLaunch.setAllCaps(false);
         captureLaunch.setText("截圖設定");
         captureLaunch.setOnClickListener(view->showCaptureOptions());
-        LinearLayout setupRow=new LinearLayout(this);
-        setupRow.addView(captureLaunch,new LinearLayout.LayoutParams(0,dp(40),1));
-        Button brain=new Button(this);
-        brain.setAllCaps(false);
-        brain.setText("換腦搜尋");
-        brain.setOnClickListener(view->startActivity(new Intent(this,BrainActivity.class)));
-        setupRow.addView(brain,new LinearLayout.LayoutParams(0,dp(40),1));
-        screen.addView(setupRow,new LinearLayout.LayoutParams(-1,-2));
+        screen.addView(captureLaunch,new LinearLayout.LayoutParams(-1,dp(40)));
         reader=new ReaderView(this,new ReaderView.InputMode(){
             public void enable(EditText input) {
                 input.requestFocus();
