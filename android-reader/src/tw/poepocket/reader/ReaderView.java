@@ -870,6 +870,7 @@ final class ReaderView extends LinearLayout {
     private void learnedLink(Runnable back) {
         int n=LearnedTerms.all().size();
         if (n>0) addRow(content,action("已教過的詞（"+n+"）",()->learnedTermsPage(back)));
+        else addRow(content,action("已教過的詞／匯入規則包",()->learnedTermsPage(back)));
     }
 
     /** The player explains a word 幫我找 did not understand: a rarity, an item kind, a stat word or "ignore". */
@@ -908,6 +909,13 @@ final class ReaderView extends LinearLayout {
         }
         if (LearnedTerms.all().isEmpty()) addRow(content,label("目前沒有。",14,MUTED,false));
         else addRow(content,action("全部清除",()->{LearnedTerms.clear(getContext());learnedTermsPage(back);}));
+        addRow(content,label("教學聊天室的規則包：先在聊天室複製規則包文字，再按下面的按鈕。只收驗證過、App 認得的詞；新版規則包會移除已撤銷的詞。",12,MUTED,false));
+        addRow(content,action("匯入規則包（讀剪貼簿）",()->{
+            ClipboardManager cm=(ClipboardManager)getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+            CharSequence text=cm!=null && cm.hasPrimaryClip() && cm.getPrimaryClip().getItemCount()>0?cm.getPrimaryClip().getItemAt(0).coerceToText(getContext()):"";
+            Toast.makeText(getContext(),LearnedTerms.importPack(getContext(),String.valueOf(text)),Toast.LENGTH_LONG).show();
+            learnedTermsPage(back);
+        }));
     }
 
     private void switchRealmIfNeeded(String wanted) {
