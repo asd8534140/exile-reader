@@ -729,7 +729,7 @@ final class ReaderView extends LinearLayout {
     }
 
     private boolean autoSearchReady(TradeFinder.Plan plan) {
-        return plan.understood() && !plan.priceOnly() && plan.leftover.isEmpty() && plan.question==null && !plan.uncertain
+        return plan.understood() && plan.leftover.isEmpty() && plan.question==null && !plan.uncertain
             && TradeFinder.conflict(plan)==null && !plan.unsupportedQualifier;
     }
 
@@ -759,8 +759,15 @@ final class ReaderView extends LinearLayout {
                 TradeFinder.Plan plan=parseWithBrain(sentence,items);
                 post(()->{
                     if (disposed || current!=ticket) return;
-                    if (auto && autoSearchReady(plan)) runFinderSearch(sentence,plan,plan.realm==null?realm():plan.realm,finderBack());
-                    else showPlan(sentence,plan,null);   // not understood: the usual page (teach the word, send to the chat room, AI)
+                    if (auto && autoSearchReady(plan)) {
+                        String forRealm=plan.realm==null?realm():plan.realm;
+                        String priceText=plan.priceOnly()?TradeFinder.priceText(plan):null;
+                        if (priceText!=null) {   // a named item (魔血…): straight to its price (trade site + poe.ninja)
+                            switchRealmIfNeeded(forRealm);
+                            priceBack=this::home;
+                            showItemText(new ItemText.Entry(priceText,"幫我找 · "+sentence,true));
+                        } else runFinderSearch(sentence,plan,forRealm,finderBack());
+                    } else showPlan(sentence,plan,null);   // not understood: ask / remember (teach the word, send to the chat room)
                 });
             } catch (Exception error) {
                 post(()->{if (!disposed && current==ticket) failure("物品資料讀取失敗："+error.getClass().getSimpleName(),()->finder(sentence),this::home);});
@@ -842,9 +849,9 @@ final class ReaderView extends LinearLayout {
         addRow(content,label("幫我找",19,INK,true));
         addRow(content,label("「"+sentence+"」",14,MUTED,false));
         if (!plan.understood()) {
-            addRow(content,label("看不懂這句要找什麼。可以寫成「血量100以上 混抗30 的戒指」「魔血國際服多少」，或讓 AI 試試。",14,INK,false));
-            Button ask=action("問 AI 解析（Haiku，約 NT$0.01）",()->askFinderAi(sentence));
-            addRow(content,ask);
+            addRow(content,label("看不懂這句要找什麼。可以寫成「血量100以上 混抗30 的戒指」「魔血國際服多少」，或丟到聊天室讓小克驗證。",14,INK,false));
+            addRow(content,action("丟到聊天室，讓小克驗證",()->roomSubmit(sentence)));
+            moreMenu(self,sentence,plan,aiNote);
             return;
         }
         String forRealm=plan.realm==null?realm():plan.realm;
@@ -871,14 +878,16 @@ final class ReaderView extends LinearLayout {
             return;
         }
         if (aiNote==null && plan.leftover.isEmpty() && plan.uncertain) {
-            addRow(content,label("有些詞綴是用相似度比對出來的，不是完全吻合；搜尋前可以按下面的「更多」讓 AI 再看一次，或丟到聊天室讓小克驗證。",12,MUTED,false));
+            addRow(content,label("有些詞綴是用相似度比對出來的，不是完全吻合；搜尋前可以丟到聊天室讓小克驗證。",12,MUTED,false));
+            addRow(content,action("丟到聊天室，讓小克驗證",()->roomSubmit(sentence)));
         }
         if (aiNote==null && !plan.leftover.isEmpty()) {
             // Typos / slang the local parser did not use: say so, offer corrections and learning, never drop silently.
             addRow(content,label("沒看懂：「"+plan.leftover+"」（沒放進搜尋）",14,GOLD,false));
             if (plan.unsupportedQualifier) addRow(content,label("你提到召喚物／圖騰／敵人／武器這類限定，但這個詞綴我還不確定是哪一條，所以沒有拿玩家自己的詞綴去搜（那會搜錯）。可以改成完整的詞綴名，或按下方教我。",12,MUTED,false));
             for (String[] fix:TradeFinder.suggestions(plan.leftover,sentence)) addRow(content,action(fix[0],()->finder(fix[1])));
-            for (String word:TradeFinder.leftoverWords(sentence,plan.leftover)) addRow(content,action("教我「"+word+"」是什麼",()->teachWord(word,sentence)));
+            for (String word:TradeFinder.leftoverWords(sentence,plan.leftover)) addRow(content,action("記住「"+word+"」是什麼",()->teachWord(word,sentence)));
+            addRow(content,action("丟到聊天室，讓小克驗證",()->roomSubmit(sentence)));
         }
         String text=plan.priceOnly()?TradeFinder.priceText(plan):null;
         if (text!=null) {
@@ -915,10 +924,10 @@ final class ReaderView extends LinearLayout {
             android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),more);
             android.view.Menu m=menu.getMenu();
             List<Runnable> picks=new ArrayList<>();
-            if (aiNote==null) {m.add(0,picks.size(),picks.size(),"讓 AI 看整句（Haiku，約 NT$0.01）");picks.add(()->askFinderAi(sentence));}
-            if (aiNote==null && (!plan.leftover.isEmpty() || plan.uncertain)) {m.add(0,picks.size(),picks.size(),"丟到聊天室，讓小克驗證");picks.add(()->roomSubmit(sentence));}
+            m.add(0,picks.size(),picks.size(),"丟到聊天室，讓小克驗證");picks.add(()->roomSubmit(sentence));
+            m.add(0,picks.size(),picks.size(),"同步規則包（從聊天室）");picks.add(()->roomSync(self));
             int n=LearnedTerms.all().size();
-            m.add(0,picks.size(),picks.size(),n>0?"已教過的詞（"+n+"）／規則包":"已教過的詞／規則包");picks.add(()->learnedTermsPage(self));
+            m.add(0,picks.size(),picks.size(),n>0?"聊天室學到的詞（"+n+"）":"聊天室學到的詞");picks.add(()->learnedTermsPage(self));
             menu.setOnMenuItemClickListener(item->{picks.get(item.getItemId()).run();return true;});
             menu.show();
         });
@@ -1599,15 +1608,62 @@ final class ReaderView extends LinearLayout {
         for (PobCode.SkillGroup group:build.skillSets.get(skillSet).list) {
             boolean main=false;
             for (PobCode.Gem gem:group.gems) if (!gem.support && gem.name.equals(build.mainSkill)) main=true;
-            StringBuilder line=new StringBuilder(main?"★ ":"");
-            if (!group.slot.isEmpty()) line.append("[").append(group.slot).append("] ");
+            LinearLayout card=new LinearLayout(getContext());
+            card.setOrientation(VERTICAL);
+            card.setBackground(shape(PANEL,main?GOLD:LINE,9));
+            card.setPadding(dp(10),dp(6),dp(10),dp(8));
+            String head=(main?"★ ":"")+(group.slot.isEmpty()?"技能":slotZh(group.slot))+(group.enabled?"":"（未啟用）");
+            card.addView(label(head,12,main?GOLD:MUTED,true));
             for (int i=0;i<group.gems.size();i++) {
                 PobCode.Gem gem=group.gems.get(i);
-                if (i>0) line.append(" + ");
-                line.append(zhName(v.names,gem.name).replaceAll("（.*）$","")).append(" ").append(gem.level).append("/").append(gem.quality);
+                boolean first=i==0, last=i==group.gems.size()-1;
+                String name=zhName(v.names,gem.name).replaceAll("（.*）$","");
+                String prefix=first?"":(last?"└─ ":"├─ ");
+                android.text.SpannableStringBuilder line=new android.text.SpannableStringBuilder(prefix+name);
+                int from=line.length();
+                line.append("   ").append(String.valueOf(gem.level)).append("/").append(String.valueOf(gem.quality));
+                line.setSpan(new android.text.style.RelativeSizeSpan(0.8f),from,line.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                line.setSpan(new android.text.style.ForegroundColorSpan(MUTED),from,line.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                TextView t=label("",first?17:14,gem.support?0xFFD9C7B4:INK,first && !gem.support);
+                t.setText(line);
+                card.addView(t);
             }
-            if (!group.enabled) line.append("（未啟用）");
-            addRow(content,label(line.toString(),14,main?GOLD:group.enabled?INK:MUTED,main));
+            addRow(content,card);
+        }
+    }
+
+    /** Ctrl+C-style English item text from a PoB item, so every piece (rares included) can be price checked. */
+    private static String pobItemText(PobCode.Item item) {
+        if (item.name==null || item.name.isEmpty()) return null;
+        String rarity=item.rarity==null||item.rarity.isEmpty()?"Rare":item.rarity.substring(0,1).toUpperCase(java.util.Locale.ROOT)+item.rarity.substring(1).toLowerCase(java.util.Locale.ROOT);
+        StringBuilder t=new StringBuilder("Rarity: ").append(rarity).append('\n').append(item.name).append('\n');
+        if (item.base!=null && !item.base.isEmpty() && !item.base.equals(item.name)) t.append(item.base).append('\n');
+        t.append("--------\nItem Level: 84\n--------\n");
+        for (String line:item.lines) t.append(line).append('\n');
+        return t.toString();
+    }
+
+    /** PoB slot names in Chinese. */
+    private static String slotZh(String slot) {
+        String s=slot==null?"":slot.trim();
+        switch (s) {
+            case "Weapon 1": return "武器";
+            case "Weapon 2": return "副手／第二武器";
+            case "Weapon 1 Swap": return "切換武器";
+            case "Weapon 2 Swap": return "切換副手";
+            case "Helmet": return "頭盔";
+            case "Body Armour": return "胸甲";
+            case "Gloves": return "手套";
+            case "Boots": return "鞋子";
+            case "Amulet": return "項鍊";
+            case "Ring 1": return "戒指（左）";
+            case "Ring 2": return "戒指（右）";
+            case "Ring 3": return "戒指（三）";
+            case "Belt": return "腰帶";
+            default:
+                if (s.startsWith("Flask")) return "藥劑"+s.substring(5);
+                if (s.startsWith("Jewel")) return "珠寶"+s.substring(5);
+                return s;
         }
     }
 
@@ -1621,28 +1677,35 @@ final class ReaderView extends LinearLayout {
         for (PobCode.Item item:build.itemSets.get(itemSet).list) {
             LinearLayout row=new LinearLayout(getContext());
             row.setOrientation(VERTICAL);
-            row.setBackground(shape(PANEL,LINE,8));
-            row.setPadding(dp(9),dp(5),dp(9),dp(6));
+            row.setBackground(shape(PANEL,LINE,9));
+            row.setPadding(dp(10),dp(6),dp(10),dp(8));
             TradeFinder.Item unique=item.rarity.equalsIgnoreCase("UNIQUE")?v.uniques.byRef.get(TradeFinder.norm(item.name)):null;
-            String title=item.slot+"："+(unique!=null?unique.name+"（"+item.name+"）":item.name+(item.base.equals(item.name)?"":" · "+item.base));
-            row.addView(label(title,14,unique!=null?GOLD:INK,true));
-            TextView mods=label(String.join("\n",item.lines),12,MUTED,false);
-            mods.setVisibility(GONE);
+            int rarityColor=item.rarity.equalsIgnoreCase("UNIQUE")?0xFFE8A04C:item.rarity.equalsIgnoreCase("RARE")?0xFFF2DC6B:item.rarity.equalsIgnoreCase("MAGIC")?0xFF9BA8FF:INK;
+            row.addView(label(slotZh(item.slot),12,MUTED,true));
+            String title=unique!=null?unique.name+"（"+item.name+"）":item.name;
+            row.addView(label(title,16,rarityColor,true));
+            if (!item.base.isEmpty() && !item.base.equals(item.name)) row.addView(label(item.base,13,MUTED,false));
+            TextView mods=label(String.join("\n",item.lines),13,INK,false);
+            mods.setPadding(0,dp(4),0,dp(2));
             row.addView(mods);
-            row.setOnClickListener(view->mods.setVisibility(mods.getVisibility()==GONE?VISIBLE:GONE));
+            row.getChildAt(1).setOnClickListener(view->mods.setVisibility(mods.getVisibility()==GONE?VISIBLE:GONE));
+            String text;
             if (unique!=null) {
                 priced.add(unique);
                 TradeFinder.Plan plan=new TradeFinder.Plan();
                 plan.unique=unique;
-                String text=TradeFinder.priceText(plan);
-                if (text!=null) row.addView(action("查價",()->{
+                text=TradeFinder.priceText(plan);
+            } else text=pobItemText(item);
+            if (text!=null) {
+                String checked=text;
+                row.addView(action("💰 查價",()->{
                     priceBack=self;
-                    showItemText(new ItemText.Entry(text,"幫我找 · PoB "+unique.name,true));
-                }),new LayoutParams(-2,dp(36)));
+                    showItemText(new ItemText.Entry(checked,"流派 · "+item.name,true));
+                }),new LayoutParams(-2,dp(38)));
             }
             addRow(content,row);
         }
-        if (priced.isEmpty()) {addRow(content,label("稀有裝備沒有固定價格，請用截圖查價或幫我找。",12,MUTED,false));return;}
+        if (priced.isEmpty()) return;
         TextView total=label("",15,GOLD,true);
         addRow(content,action("整套傳奇估價（poe.ninja，"+priced.size()+" 件）",()->{
             total.setText("查詢中…");
