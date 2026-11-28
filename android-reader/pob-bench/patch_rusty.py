@@ -337,6 +337,9 @@ mod touch_input {
         start: (f64, f64),
         pan_accum: f64,
         last_py: f64,
+        down_at: Option<std::time::Instant>,
+        rc: bool,
+        rc_id: u64,
     }
     static STATE: Mutex<State> = Mutex::new(State {
         fingers: Vec::new(),
@@ -355,6 +358,9 @@ mod touch_input {
         start: (0.0, 0.0),
         pan_accum: 0.0,
         last_py: 0.0,
+        down_at: None,
+        rc: false,
+        rc_id: 0,
     });
     const PAN_STEP: f64 = 30.0; // one mouse-wheel notch per this many pixels of one-finger drag
     const STEP_PX: f64 = 45.0; // one mouse-wheel notch per this many pixels of pinch
@@ -373,8 +379,13 @@ mod touch_input {
             TouchPhase::Started => {
                 st.fingers.retain(|f| f.0 != t.id);
                 st.fingers.push((t.id, x, y));
+                if st.rc {
+                    return out; // a third finger during a right click: ignore
+                }
                 if st.fingers.len() == 1 {
                     st.pinching = false;
+                    st.rc = false;
+                    st.down_at = Some(std::time::Instant::now());
                     st.pan_ok = !crate::android_input::point_in_tree(x as f32, y as f32);
                     st.panning = false;
                     st.start = (x, y);
@@ -387,6 +398,25 @@ mod touch_input {
                     if !st.deferred_down {
                         out.push(StageEvent::MouseDown { button: MouseButton::Left });
                     }
+                } else if st.fingers.len() == 2
+                    && !st.pinching
+                    && !st.panning
+                    && st.down_at.map(|d| d.elapsed().as_millis() >= 300).unwrap_or(false)
+                    && (st.fingers[0].1 - st.start.0).hypot(st.fingers[0].2 - st.start.1) < 14.0
+                {
+                    // first finger held still, second finger taps = right click at the first finger's position
+                    let (px, py) = (st.fingers[0].1, st.fingers[0].2);
+                    crate::android_input::press_cancel();
+                    if !st.deferred_down {
+                        out.push(mv(-100.0, -100.0)); // release off-target so the held left press does not click
+                        out.push(StageEvent::MouseUp { button: MouseButton::Left });
+                    }
+                    st.deferred_down = false;
+                    out.push(mv(px, py));
+                    out.push(StageEvent::MouseDown { button: MouseButton::Right });
+                    st.rc = true;
+                    st.rc_id = t.id;
+                    crate::pob_trace("two-finger right click");
                 } else if st.fingers.len() == 2 {
                     crate::android_input::press_cancel();
                     if !st.pinching && !st.deferred_down {
@@ -410,6 +440,9 @@ mod touch_input {
                 if let Some(f) = st.fingers.iter_mut().find(|f| f.0 == t.id) {
                     f.1 = x;
                     f.2 = y;
+                }
+                if st.rc {
+                    return out;
                 }
                 if st.pinching && st.fingers.len() >= 2 && st.in_tree {
                     // passive tree: pinch = mouse-wheel zoom around the pinch centre
@@ -492,6 +525,19 @@ mod touch_input {
             }
             TouchPhase::Ended | TouchPhase::Cancelled => {
                 st.fingers.retain(|f| f.0 != t.id);
+                if st.rc {
+                    if t.id == st.rc_id {
+                        st.rc_id = u64::MAX;
+                        out.push(StageEvent::MouseUp { button: MouseButton::Right });
+                    }
+                    if st.fingers.is_empty() {
+                        st.rc = false;
+                        st.pinching = false;
+                        st.panning = false;
+                        crate::android_input::press_cancel();
+                    }
+                    return out;
+                }
                 if st.fingers.is_empty() {
                     if st.panning {
                         st.panning = false; // the press was already released when panning began
