@@ -1,7 +1,7 @@
 // node --test worker.test.mjs   （全部 Mock／假 fetch，零費用、不連網）
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker from "./worker.js";
+const worker = (await import(process.env.WORKER_FILE || "./worker.js")).default;
 import { makeD1 } from "./d1-shim.mjs";
 
 const USER = "user-secret-1234", ADMIN = "admin-secret-5678";
