@@ -3,6 +3,9 @@ name: PoB GPU check (tiny test APK)
 # A <1 MB APK that only reports the phone's GPU / Vulkan level / texture-compression support, small enough for Discord (10 MB).
 on:
   workflow_dispatch:
+  push:                      # a new workflow file can only be dispatched once it is on the default branch, so it also runs on a push of its own files
+    branches: ['claude/**']
+    paths: ['android-reader/pob-bench/gpucheck/**', '.github/workflows/gpucheck.yml']
 
 permissions:
   contents: write
