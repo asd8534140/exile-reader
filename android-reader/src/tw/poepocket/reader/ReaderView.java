@@ -1970,8 +1970,20 @@ final class ReaderView extends LinearLayout {
         grid.setOrientation(VERTICAL);
         grid.setPadding(0,dp(4),0,dp(4));
         boolean[] used=new boolean[slots.size()];
+        // 點格附近開詞綴卡（Work #7241484951）: the card opens right under the part of the grid the tile is in, not below everything
+        java.util.Map<Integer,LinearLayout> near=new java.util.HashMap<>();
+        java.util.function.IntConsumer place=index->{
+            LinearLayout holder=near.get(index);
+            View row=index>=0 && index<rows.size()?rows.get(index):null;
+            if (holder==null || row==null || row.getParent()==holder) return;
+            if (row.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup)row.getParent()).removeView(row);
+            LayoutParams p=new LayoutParams(-1,-2);
+            p.topMargin=dp(4);p.bottomMargin=dp(4);
+            holder.addView(row,p);
+        };
         java.util.function.IntConsumer show=index->{
             boolean open=index>=0 && index<rows.size() && rows.get(index).getVisibility()==GONE;
+            if (open) place.accept(index);
             for (int i=0;i<rows.size();i++) rows.get(i).setVisibility(i==index && open?VISIBLE:GONE);
             if (opened!=null) opened.accept(open?index:-1);
         };
@@ -1994,6 +2006,8 @@ final class ReaderView extends LinearLayout {
             body.addView(column,new LayoutParams(0,-2,weights[c]));
         }
         grid.addView(body);
+        LinearLayout underBody=section(grid);
+        for (int i=0;i<slots.size();i++) if (used[i]) near.put(i,underBody);
         LinearLayout flasks=new LinearLayout(getContext());
         flasks.setOrientation(HORIZONTAL);
         int flaskCount=0;
@@ -2003,7 +2017,11 @@ final class ReaderView extends LinearLayout {
             used[index]=true;flaskCount++;
             flasks.addView(gearTile(index,"Flask "+n,slots,pictures,colors,show),new LayoutParams(0,dp(72),1));
         }
-        if (flaskCount>0) grid.addView(flasks);
+        if (flaskCount>0) {
+            grid.addView(flasks);
+            LinearLayout underFlasks=section(grid);
+            for (int n=1;n<=5;n++) {int index=slots.indexOf("Flask "+n); if (index>=0) near.put(index,underFlasks);}
+        }
         List<Integer> extras=new ArrayList<>();
         for (int i=0;i<slots.size();i++) if (!used[i]) extras.add(i);
         for (int start=0;start<extras.size();start+=5) {
@@ -2014,8 +2032,19 @@ final class ReaderView extends LinearLayout {
                 rowView.addView(index>=0?gearTile(index,slots.get(index),slots,pictures,colors,show):new View(getContext()),new LayoutParams(0,dp(60),1));
             }
             grid.addView(rowView);
+            LinearLayout underRow=section(grid);
+            for (int k=0;k<5 && start+k<extras.size();k++) near.put(extras.get(start+k),underRow);
         }
+        for (int i=0;i<rows.size();i++) if (rows.get(i).getVisibility()==VISIBLE) place.accept(i);   // the card open before 查價, back in place
         return grid;
+    }
+
+    /** An empty slot in the gear grid where the card of a tile above opens. */
+    private LinearLayout section(LinearLayout grid) {
+        LinearLayout holder=new LinearLayout(getContext());
+        holder.setOrientation(VERTICAL);
+        grid.addView(holder,new LayoutParams(-1,-2));
+        return holder;
     }
 
     private View gearTile(int index,String slot,List<String> slots,List<String> pictures,List<Integer> colors,java.util.function.IntConsumer show) {
