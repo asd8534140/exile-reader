@@ -1,0 +1,207 @@
+{
+  "catalog": "handoff.15",
+  "parent": "5caff162277f027f4e2f1e88af37c7b1757a7cbc",
+  "fields": [
+    "pseudo.pseudo_number_of_empty_prefix_mods",
+    "pseudo.pseudo_number_of_empty_suffix_mods"
+  ],
+  "related_regression_cases": 61,
+  "cases": [
+    {
+      "phrase": "紫晶戒指、稀有裝備、空一前、混抗至少20%、未腐化",
+      "realm": "tw",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "rarity": {
+                  "option": "rare"
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_number_of_empty_prefix_mods",
+                  "value": {
+                    "min": 1
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_chaos_resistance",
+                  "value": {
+                    "min": 20
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "Spine Bow; rare item; open suffix; PDPS at least 440",
+      "realm": "en",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "weapon_filters": {
+              "filters": {
+                "pdps": {
+                  "min": 440
+                }
+              }
+            },
+            "type_filters": {
+              "filters": {
+                "rarity": {
+                  "option": "rare"
+                }
+              }
+            }
+          },
+          "type": "Spine Bow",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_number_of_empty_suffix_mods",
+                  "value": {
+                    "min": 1
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "胸甲、稀有物品、空後綴至少2、最大品質閃避900以上",
+      "realm": "tw",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.chest"
+                },
+                "rarity": {
+                  "option": "rare"
+                }
+              }
+            },
+            "armour_filters": {
+              "filters": {
+                "ev": {
+                  "min": 900
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_number_of_empty_suffix_mods",
+                  "value": {
+                    "min": 2
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "紫晶戒指、空一前",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "「空一前」需明示稀有裝備與已核對的武器、防具或飾品範圍",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "紫晶戒指、稀有裝備、空前綴至少4",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "「空前綴」需確認 1–3 格的正整數空位條件，或零空位的市集行為"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "紫晶戒指、稀有裝備、空後綴等於0",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "「空後綴」需確認 1–3 格的正整數空位條件，或零空位的市集行為"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "紫晶戒指、稀有裝備、空一前、能上工藝",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "目前僅支援裝備搜尋意圖"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "翠綠珠寶、稀有物品、空一後",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "「空一後」需明示稀有裝備與已核對的武器、防具或飾品範圍"
+      ],
+      "live_query": false
+    }
+  ]
+}

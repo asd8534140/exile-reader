@@ -1,0 +1,321 @@
+{
+  "coverage": {
+    "tw": {
+      "templates": 6182,
+      "template_id_pairs": 8817
+    },
+    "en": {
+      "templates": 6187,
+      "template_id_pairs": 9005
+    }
+  },
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、+70 最大生命、三抗總和39以上",
+      "result": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "+70 最大生命",
+            "operator": "exact",
+            "unit": null,
+            "domain": "official_numeric",
+            "official_ids": [
+              "crafted.stat_3299347043",
+              "explicit.stat_3299347043",
+              "fractured.stat_3299347043",
+              "implicit.stat_3299347043",
+              "scourge.stat_3299347043"
+            ],
+            "choices": [],
+            "value": 70,
+            "official_template": "+# 最大生命"
+          },
+          {
+            "concept": "elemental_resistance_total",
+            "term": "三抗總和",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "sum_fire_cold_lightning",
+            "official_ids": [
+              "pseudo.pseudo_total_elemental_resistance"
+            ],
+            "choices": [],
+            "value": 39
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "正式用語有多種官方來源，請選擇"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "+12% 壓抑法術傷害率以上",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "+12% 壓抑法術傷害率以上",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "official_numeric",
+            "official_ids": [
+              "crafted.stat_3680664274",
+              "crafted.stat_492027537",
+              "explicit.stat_3680664274",
+              "explicit.stat_492027537",
+              "fractured.stat_3680664274",
+              "fractured.stat_492027537",
+              "implicit.stat_3680664274",
+              "implicit.stat_492027537",
+              "scourge.stat_3680664274"
+            ],
+            "choices": [],
+            "value": 12,
+            "official_template": "+#% 壓抑法術傷害率"
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "正式用語有多種官方來源，請選擇"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "-12% 壓抑法術傷害率",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "-12% 壓抑法術傷害率",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識條件",
+          "未找到可靠的物品或詞綴"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "增加 25% 護甲、閃避與能量護盾 (部分)",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "增加 25% 護甲、閃避與能量護盾 (部分)",
+            "operator": "exact",
+            "unit": "percent",
+            "domain": "official_numeric",
+            "official_ids": [
+              "crafted.stat_3523867985",
+              "explicit.stat_3523867985",
+              "fractured.stat_3523867985",
+              "scourge.stat_3523867985"
+            ],
+            "choices": [],
+            "value": 25,
+            "official_template": "增加 #% 護甲、閃避與能量護盾 (部分)"
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "正式用語有多種官方來源，請選擇"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "20% increased Projectile Speed or less",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "20% increased projectile speed or less",
+            "operator": "max",
+            "unit": "percent",
+            "domain": "official_numeric",
+            "official_ids": [
+              "crafted.stat_3759663284",
+              "enchant.stat_3759663284",
+              "explicit.stat_3759663284",
+              "fractured.stat_3759663284",
+              "implicit.stat_3759663284",
+              "scourge.stat_3759663284"
+            ],
+            "choices": [],
+            "value": 20,
+            "official_template": "#% increased projectile speed"
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "正式用語有多種官方來源，請選擇"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "right ring slot: +300 to Armour",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "right ring slot: +300 to armour",
+            "operator": "exact",
+            "unit": null,
+            "domain": "official_numeric",
+            "official_ids": [
+              "explicit.stat_1223912433"
+            ],
+            "choices": [],
+            "value": 300,
+            "official_template": "right ring slot: +# to armour"
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "20% increased Projectile Speed or +70 to maximum Life",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "加權、排除或選項條件需要確認作用範圍"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": [
+          {
+            "text": "20% increased Projectile Speed or +70 to maximum Life",
+            "reason": "weighted_or_alternative_scope"
+          }
+        ]
+      }
+    }
+  ],
+  "reverse_and_pool": [
+    {
+      "official_id": "explicit.stat_3299347043",
+      "base_en": "Amethyst Ring",
+      "official_wordings": [
+        {
+          "realm": "en",
+          "text": "+# to maximum Life"
+        },
+        {
+          "realm": "tw",
+          "text": "+# 最大生命"
+        }
+      ],
+      "pool_records": 274,
+      "base_tier_source_candidates": 8
+    },
+    {
+      "official_id": "explicit.stat_3759663284",
+      "base_en": null,
+      "official_wordings": [
+        {
+          "realm": "en",
+          "text": "#% increased Projectile Speed"
+        },
+        {
+          "realm": "tw",
+          "text": "增加 #% 投射物速度"
+        }
+      ],
+      "pool_records": 38,
+      "base_tier_source_candidates": 0
+    },
+    {
+      "official_id": "explicit.stat_3680664274",
+      "base_en": null,
+      "official_wordings": [
+        {
+          "realm": "en",
+          "text": "+#% chance to Suppress Spell Damage"
+        },
+        {
+          "realm": "tw",
+          "text": "+#% 壓抑法術傷害率"
+        }
+      ],
+      "pool_records": 31,
+      "base_tier_source_candidates": 0
+    }
+  ],
+  "host_composite_ms": {
+    "two_realms_cold_init": 192.59,
+    "runs": 220,
+    "warm_median": 0.36,
+    "warm_p95": 0.76
+  },
+  "actual_handoff_10_11_update_and_rollback": true,
+  "catalog_sha256": "c11e2ec6874f59232a53ceb3c5b3ba0fba4465171343e9fa45ff5c1ba1a53157",
+  "archive_sha256": "a977460214881d750c16885d427cf1ab28be4265de0b08d90c95d09bfb1ad303"
+}

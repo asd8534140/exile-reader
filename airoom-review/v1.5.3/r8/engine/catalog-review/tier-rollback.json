@@ -1,0 +1,137 @@
+{
+  "actual_update_rollback_pass": true,
+  "base_names": 237,
+  "tier_rows_with_sources": 21674,
+  "samples": {
+    "Woodsplitter": [
+      {
+        "tier": 1,
+        "item_level": 73,
+        "roll_min": 35,
+        "roll_max": 38,
+        "side": "suffix",
+        "source": "ModExplicit",
+        "mod_id": "LocalCriticalStrikeChance6",
+        "affix_group": "LocalCriticalStrikeChance",
+        "raw_tag_weights": [
+          [
+            "weapon",
+            1000
+          ],
+          [
+            "default",
+            0
+          ]
+        ]
+      }
+    ],
+    "Twilight Regalia": [
+      {
+        "tier": 1,
+        "item_level": 86,
+        "roll_min": 175,
+        "roll_max": 189,
+        "side": "prefix",
+        "source": "ModExplicit",
+        "mod_id": "IncreasedLife12",
+        "affix_group": "IncreasedLife",
+        "raw_tag_weights": [
+          [
+            "body_armour",
+            1000
+          ],
+          [
+            "default",
+            0
+          ]
+        ]
+      }
+    ],
+    "Spiked Gloves": [
+      {
+        "tier": 1,
+        "item_level": 54,
+        "roll_min": 115,
+        "roll_max": 129,
+        "side": "prefix",
+        "source": "ModExplicit",
+        "mod_id": "IncreasedLife8",
+        "affix_group": "IncreasedLife",
+        "raw_tag_weights": [
+          [
+            "fishing_rod",
+            0
+          ],
+          [
+            "weapon",
+            0
+          ],
+          [
+            "ring",
+            0
+          ],
+          [
+            "default",
+            1000
+          ]
+        ]
+      }
+    ],
+    "Sorcerer Boots": [
+      {
+        "tier": 1,
+        "item_level": 54,
+        "roll_min": 115,
+        "roll_max": 129,
+        "side": "prefix",
+        "source": "ModExplicit",
+        "mod_id": "IncreasedLife8",
+        "affix_group": "IncreasedLife",
+        "raw_tag_weights": [
+          [
+            "fishing_rod",
+            0
+          ],
+          [
+            "weapon",
+            0
+          ],
+          [
+            "ring",
+            0
+          ],
+          [
+            "default",
+            1000
+          ]
+        ]
+      }
+    ],
+    "Amethyst Ring": [
+      {
+        "tier": 1,
+        "item_level": 44,
+        "roll_min": 100,
+        "roll_max": 114,
+        "side": "prefix",
+        "source": "ModExplicit",
+        "mod_id": "IncreasedLife7",
+        "affix_group": "IncreasedLife",
+        "raw_tag_weights": [
+          [
+            "fishing_rod",
+            0
+          ],
+          [
+            "weapon",
+            0
+          ],
+          [
+            "default",
+            1000
+          ]
+        ]
+      }
+    ]
+  }
+}

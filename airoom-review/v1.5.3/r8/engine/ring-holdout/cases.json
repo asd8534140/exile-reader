@@ -1,0 +1,37 @@
+[
+  {
+    "key":"ring-hold-01",
+    "source":"https://www.reddit.com/r/PathOfExileBuilds/comments/1vwoynp/can_someone_explain_to_me_a_noob_when_it_comes_to/",
+    "query":"Amethyst Ring with maximum life, added chaos resistance beyond the implicit, fire resistance and lightning resistance, with room to bench craft reduced mana cost for non-channeling skills",
+    "base":"Amethyst Ring",
+    "conditions":[["maximum_life","present",null],["explicit_chaos_resistance","present",null],["fire_resistance","present",null],["lightning_resistance","present",null],["open_prefix","min",1],["bench_non_channeling_mana_cost","present",null]]
+  },
+  {
+    "key":"ring-hold-02",
+    "source":"https://www.reddit.com/r/pathofexile/comments/iewveu/is_there_any_guide_on_the_weighted_sum_search/",
+    "query":"Find a ring with a weighted sum of at least 350, counting life three times and total elemental resistance twice",
+    "conditions":[["weighted_life_resistance","min",350]],
+    "other":{"item_class":"Rings","weights":{"maximum_life":3,"elemental_resistance_total":2}}
+  },
+  {
+    "key":"ring-hold-03",
+    "source":"https://www.reddit.com/r/PathOfExileBuilds/comments/1rrlam0/how_to_get_this_type_of_ring_please/",
+    "query":"Find a ring with dexterity, cold resistance and an open prefix to craft reduced mana cost",
+    "conditions":[["dexterity","present",null],["cold_resistance","present",null],["open_prefix","min",1],["bench_mana_cost","present",null]],
+    "other":{"item_class":"Rings"}
+  },
+  {
+    "key":"ring-hold-04",
+    "source":"https://www.reddit.com/r/pathofexile/comments/1vosn8v/questions_thread_august_15_2026/",
+    "query":"Find a ring with -1 minimum endurance charges",
+    "conditions":[["minimum_endurance","exact",-1]],
+    "other":{"item_class":"Rings"}
+  },
+  {
+    "key":"ring-hold-05",
+    "source":"https://www.reddit.com/r/pathofexile/comments/rnjgxh/pseudo_tag_and_any_filter_on_poe_trade/",
+    "query":"Find a ring with total elemental resistance, excluding chaos resistance from the sum",
+    "conditions":[["elemental_resistance_total","present",null]],
+    "other":{"item_class":"Rings"}
+  }
+]

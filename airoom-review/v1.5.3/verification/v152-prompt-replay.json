@@ -1,0 +1,18 @@
+{
+  "mode": "offline_fetch_intercept",
+  "message": "[game:poe1] 研究未解片段。根據已核對的候選與證據，配對每個未解 index。回覆只能是 {\"verdict\":\"matched\",\"matches\":[{\"index\":0,\"id\":\"候選ID\"}]}、{\"verdict\":\"uncertain\"}、{\"verdict\":\"ambiguous\"}。保留本機已確認的條件；候選不足時給 uncertain，有多個合理解讀時給 ambiguous。\n{\"id\":\"1c1f8b40-1845-4bd9-a2b1-4406a0fe443b\",\"realm\":\"tw\",\"known\":{\"stats\":[]},\"unresolved\":[{\"index\":0,\"text\":\"3d以內的100血 40總抗 20混抗的戒指\",\"candidates\":[]}]}",
+  "sent": {
+    "id": "1c1f8b40-1845-4bd9-a2b1-4406a0fe443b",
+    "realm": "tw",
+    "known": {
+      "stats": []
+    },
+    "unresolved": [
+      {
+        "index": 0,
+        "text": "3d以內的100血 40總抗 20混抗的戒指",
+        "candidates": []
+      }
+    ]
+  }
+}

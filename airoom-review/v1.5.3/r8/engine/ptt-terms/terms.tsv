@@ -1,0 +1,13 @@
+# kind	alias	target	sources	note
+unique	鳳凰盾	Rise of the Phoenix	ptt-rf-legacy	舊攻略俗稱，現版效果另查物品詞綴。
+unique	牛頭甲	The Brass Dome	ptt-abbrev-armour|db-brass|db-minotaur	與牛頭人來源相符；普通、穢生及殘存版需依查詢意圖分開。
+unique	百力手	Meginord's Vise	ptt-rf-2018|db-vise	早期玩家俗稱，當前數值以物品為準。
+unique	史瓦林盾	Svalinn	ptt-svalinn	防禦類別別名；不可從俗稱推定法術或攻擊格擋數值。
+unique	蟲水	The Writhing Jar	ptt-spirit-banner|db-jar	因喝藥會放出蠕蟲而得名。
+held-unique	範圍衣	Carcass Jack	ptt-rf-legacy	歷史俗稱，與泛指要有範圍詞綴的稀有胸甲分開。
+stat	毒蛛祝福	explicit.effect_149184016	ptt-spider|db-spider	具詞綴的物品搜尋使用已驗證的顯性效果 ID；不要預填祝福等級。
+stat	召喚物有侵略性	explicit.stat_128585622	ptt-aggressive	攻擊性詞綴；法杖基底和可取得方式需要額外條件。
+context	侵略法杖	aggressive_wand	ptt-aggressive	需要法杖和侵略性詞綴，不是正式基底名。
+context	正火頭	rf_helmet	ptt-rf-helmet	正火流派用頭盔類別，不是一件特定傳奇。
+context	火陷阱	rf_single_target	ptt-rf-2024	火焰陷阱可搭正火打單體；交易搜尋要確認正式寶石與版本。
+context	火大炕	max_fire_resistance_context	ptt-rf-2024	火焰抗性上限，和目前普通火焰抗性分開。

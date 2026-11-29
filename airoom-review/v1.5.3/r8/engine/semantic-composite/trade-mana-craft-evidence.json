@@ -1,0 +1,962 @@
+{
+  "catalog": "handoff.15",
+  "parent": "503e7181e424166fc59277754dd5f8908d3740a4",
+  "new_cases": 11,
+  "related_regressions": 26,
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、工藝詞綴：非引導魔耗減少至少6、生命至少74",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "crafted.stat_677564538",
+                  "value": {
+                    "max": -6
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 74
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "sourced_stats": [
+        {
+          "concept": "mana_cost_bench",
+          "term": "工藝詞綴：非引導魔耗減少至少6",
+          "source": "crafted",
+          "domain": "official_numeric",
+          "operator": "max",
+          "value": -6,
+          "unit": "flat",
+          "official_ids": [
+            "crafted.stat_677564538"
+          ],
+          "official_template": "非引導施放技能 +# 總魔力消耗",
+          "choices": [],
+          "bench_recipes": [
+            {
+              "tier": 1,
+              "min": -4,
+              "max": -4,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "non_channelling",
+                "evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+              }
+            },
+            {
+              "tier": 2,
+              "min": -5,
+              "max": -5,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "non_channelling",
+                "evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+              }
+            },
+            {
+              "tier": 3,
+              "min": -7,
+              "max": -6,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "non_channelling",
+                "evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+              }
+            }
+          ]
+        }
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Amulet; crafted affix reduce channelling mana cost by at most 2; item level at least 76",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "accessory.amulet"
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 76
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "crafted.stat_2421446548",
+                  "value": {
+                    "min": -2
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "sourced_stats": [
+        {
+          "concept": "mana_cost_bench",
+          "term": "crafted affix reduce channelling mana cost by at most 2",
+          "source": "crafted",
+          "domain": "official_numeric",
+          "operator": "min",
+          "value": -2,
+          "unit": "flat",
+          "official_ids": [
+            "crafted.stat_2421446548"
+          ],
+          "official_template": "Channelling Skills have +# to Total Mana Cost",
+          "choices": [],
+          "bench_recipes": [
+            {
+              "tier": 1,
+              "min": -1,
+              "max": -1,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "channelling",
+                "evidence": "https://poedb.tw/cache1/us/Poe_Data_Mods_hover/f0361d95d654db3c19e360d67470955083f00a01668b532c404525fcb9700fdb"
+              }
+            },
+            {
+              "tier": 2,
+              "min": -2,
+              "max": -2,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "channelling",
+                "evidence": "https://poedb.tw/cache1/us/Poe_Data_Mods_hover/f0361d95d654db3c19e360d67470955083f00a01668b532c404525fcb9700fdb"
+              }
+            },
+            {
+              "tier": 3,
+              "min": -3,
+              "max": -3,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "channelling",
+                "evidence": "https://poedb.tw/cache1/us/Poe_Data_Mods_hover/f0361d95d654db3c19e360d67470955083f00a01668b532c404525fcb9700fdb"
+              }
+            }
+          ]
+        }
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "骸骨之戒、工藝詞綴：非引導施放技能 −7 總魔力消耗、未腐化",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "type": "骸骨之戒",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "crafted.stat_677564538",
+                  "value": {
+                    "min": -7,
+                    "max": -7
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "sourced_stats": [
+        {
+          "concept": "mana_cost_bench",
+          "term": "工藝詞綴：非引導施放技能 −7 總魔力消耗",
+          "source": "crafted",
+          "domain": "official_numeric",
+          "operator": "exact",
+          "value": -7,
+          "unit": "flat",
+          "official_ids": [
+            "crafted.stat_677564538"
+          ],
+          "official_template": "非引導施放技能 +# 總魔力消耗",
+          "choices": [],
+          "bench_recipes": [
+            {
+              "tier": 1,
+              "min": -4,
+              "max": -4,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "non_channelling",
+                "evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+              }
+            },
+            {
+              "tier": 2,
+              "min": -5,
+              "max": -5,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "non_channelling",
+                "evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+              }
+            },
+            {
+              "tier": 3,
+              "min": -7,
+              "max": -6,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "non_channelling",
+                "evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+              }
+            }
+          ]
+        }
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Amethyst Ring; crafted affix Non-Channelling Skills have -6 to Total Mana Cost or more; life at least 64",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "Amethyst Ring",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "crafted.stat_677564538",
+                  "value": {
+                    "min": -6
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 64
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "sourced_stats": [
+        {
+          "concept": "mana_cost_bench",
+          "term": "crafted affix Non-Channelling Skills have -6 to Total Mana Cost or more",
+          "source": "crafted",
+          "domain": "official_numeric",
+          "operator": "min",
+          "value": -6,
+          "unit": "flat",
+          "official_ids": [
+            "crafted.stat_677564538"
+          ],
+          "official_template": "Non-Channelling Skills have +# to Total Mana Cost",
+          "choices": [],
+          "bench_recipes": [
+            {
+              "tier": 1,
+              "min": -4,
+              "max": -4,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "non_channelling",
+                "evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+              }
+            },
+            {
+              "tier": 2,
+              "min": -5,
+              "max": -5,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "non_channelling",
+                "evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+              }
+            },
+            {
+              "tier": 3,
+              "min": -7,
+              "max": -6,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "non_channelling",
+                "evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+              }
+            }
+          ]
+        }
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "戒指、工藝詞綴：引導魔耗減少2、工藝詞綴：非引導魔耗減少6",
+      "trade_json": null,
+      "reasons": [
+        "引導及非引導固定魔耗工藝屬同一互斥詞綴群"
+      ],
+      "sourced_stats": [
+        {
+          "concept": "mana_cost_bench",
+          "term": "工藝詞綴：引導魔耗減少2",
+          "source": "crafted",
+          "domain": "official_numeric",
+          "operator": "exact",
+          "value": -2,
+          "unit": "flat",
+          "official_ids": [
+            "crafted.stat_2421446548"
+          ],
+          "official_template": "+# 引導施放技能的總魔力消耗",
+          "choices": [],
+          "bench_recipes": [
+            {
+              "tier": 1,
+              "min": -1,
+              "max": -1,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "channelling",
+                "evidence": "https://poedb.tw/cache1/us/Poe_Data_Mods_hover/f0361d95d654db3c19e360d67470955083f00a01668b532c404525fcb9700fdb"
+              }
+            },
+            {
+              "tier": 2,
+              "min": -2,
+              "max": -2,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "channelling",
+                "evidence": "https://poedb.tw/cache1/us/Poe_Data_Mods_hover/f0361d95d654db3c19e360d67470955083f00a01668b532c404525fcb9700fdb"
+              }
+            },
+            {
+              "tier": 3,
+              "min": -3,
+              "max": -3,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "channelling",
+                "evidence": "https://poedb.tw/cache1/us/Poe_Data_Mods_hover/f0361d95d654db3c19e360d67470955083f00a01668b532c404525fcb9700fdb"
+              }
+            }
+          ]
+        },
+        {
+          "concept": "mana_cost_bench",
+          "term": "工藝詞綴：非引導魔耗減少6",
+          "source": "crafted",
+          "domain": "official_numeric",
+          "operator": "exact",
+          "value": -6,
+          "unit": "flat",
+          "official_ids": [
+            "crafted.stat_677564538"
+          ],
+          "official_template": "非引導施放技能 +# 總魔力消耗",
+          "choices": [],
+          "bench_recipes": [
+            {
+              "tier": 1,
+              "min": -4,
+              "max": -4,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "non_channelling",
+                "evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+              }
+            },
+            {
+              "tier": 2,
+              "min": -5,
+              "max": -5,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "non_channelling",
+                "evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+              }
+            },
+            {
+              "tier": 3,
+              "min": -7,
+              "max": -6,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "non_channelling",
+                "evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+              }
+            }
+          ]
+        }
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "暮光法衣、工藝詞綴：非引導魔耗降低6",
+      "trade_json": null,
+      "reasons": [
+        "「工藝詞綴：非引導魔耗降低6」需要已核對的戒指或項鍊範圍",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "sourced_stats": [
+        {
+          "concept": "mana_cost_bench",
+          "term": "工藝詞綴：非引導魔耗降低6",
+          "source": "crafted",
+          "domain": "official_numeric",
+          "operator": "exact",
+          "value": -6,
+          "unit": "flat",
+          "official_ids": [
+            "crafted.stat_677564538"
+          ],
+          "official_template": "非引導施放技能 +# 總魔力消耗",
+          "choices": [],
+          "bench_recipes": [
+            {
+              "tier": 1,
+              "min": -4,
+              "max": -4,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "non_channelling",
+                "evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+              }
+            },
+            {
+              "tier": 2,
+              "min": -5,
+              "max": -5,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "non_channelling",
+                "evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+              }
+            },
+            {
+              "tier": 3,
+              "min": -7,
+              "max": -6,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "non_channelling",
+                "evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+              }
+            }
+          ]
+        }
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "戒指、工藝詞綴：魔耗減少至少6",
+      "trade_json": null,
+      "reasons": [
+        "「工藝詞綴：魔耗減少至少6」未驗證為可表達的交易條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "sourced_stats": [
+        {
+          "concept": "mana_cost_bench",
+          "term": "工藝詞綴：魔耗減少至少6",
+          "source": "crafted",
+          "domain": "official_numeric",
+          "operator": "max",
+          "value": -6,
+          "unit": "flat",
+          "official_ids": [
+            "crafted.stat_2421446548",
+            "crafted.stat_677564538"
+          ],
+          "choices": [
+            {
+              "id": "crafted.stat_2421446548",
+              "text": "+# 引導施放技能的總魔力消耗"
+            },
+            {
+              "id": "crafted.stat_677564538",
+              "text": "非引導施放技能 +# 總魔力消耗"
+            }
+          ]
+        }
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "戒指、工藝詞綴：非引導魔耗減少至少6以下",
+      "trade_json": null,
+      "reasons": [
+        "「工藝詞綴：非引導魔耗減少至少6以下」的完整詞綴模板待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "sourced_stats": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "戒指、工藝詞綴：非引導魔耗減少2%、未腐化",
+      "trade_json": null,
+      "reasons": [
+        "「工藝詞綴：非引導魔耗減少2%」的完整詞綴模板待核對"
+      ],
+      "sourced_stats": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "戒指、工藝詞綴：非引導施放技能 +7 總魔力消耗",
+      "trade_json": null,
+      "reasons": [
+        "「工藝詞綴：非引導施放技能 +7 總魔力消耗」缺少經核對的單一來源 ID",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "sourced_stats": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Amethyst Ring; uncrafted; crafted affix reduce channelling mana cost by 2",
+      "trade_json": null,
+      "reasons": [
+        "未工藝狀態與指定工藝詞綴互相衝突"
+      ],
+      "sourced_stats": [
+        {
+          "concept": "mana_cost_bench",
+          "term": "crafted affix reduce channelling mana cost by 2",
+          "source": "crafted",
+          "domain": "official_numeric",
+          "operator": "exact",
+          "value": -2,
+          "unit": "flat",
+          "official_ids": [
+            "crafted.stat_2421446548"
+          ],
+          "official_template": "Channelling Skills have +# to Total Mana Cost",
+          "choices": [],
+          "bench_recipes": [
+            {
+              "tier": 1,
+              "min": -1,
+              "max": -1,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "channelling",
+                "evidence": "https://poedb.tw/cache1/us/Poe_Data_Mods_hover/f0361d95d654db3c19e360d67470955083f00a01668b532c404525fcb9700fdb"
+              }
+            },
+            {
+              "tier": 2,
+              "min": -2,
+              "max": -2,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "channelling",
+                "evidence": "https://poedb.tw/cache1/us/Poe_Data_Mods_hover/f0361d95d654db3c19e360d67470955083f00a01668b532c404525fcb9700fdb"
+              }
+            },
+            {
+              "tier": 3,
+              "min": -3,
+              "max": -3,
+              "source": {
+                "game": "POE1",
+                "target_version": "3.30",
+                "method": "bench",
+                "classes": [
+                  "Rings",
+                  "Amulets"
+                ],
+                "side": "Prefix",
+                "family": "IncreaseFlatManaCost",
+                "natural_default_weight": 0,
+                "references": [
+                  "https://poedb.tw/tw/Crafting_Bench",
+                  "https://poedb.tw/Crafting_Bench"
+                ],
+                "scope": "channelling",
+                "evidence": "https://poedb.tw/cache1/us/Poe_Data_Mods_hover/f0361d95d654db3c19e360d67470955083f00a01668b532c404525fcb9700fdb"
+              }
+            }
+          ]
+        }
+      ],
+      "live_query": false
+    }
+  ]
+}

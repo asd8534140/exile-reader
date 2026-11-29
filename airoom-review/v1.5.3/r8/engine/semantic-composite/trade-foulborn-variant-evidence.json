@@ -1,0 +1,941 @@
+{
+  "cases": [
+    {
+      "phrase": "風暴籠罩、穢生、感電效果至少30%、未腐化",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "感電效果至少30%",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "official_numeric",
+            "official_ids": [
+              "explicit.stat_2527686725"
+            ],
+            "choices": [],
+            "value": 30,
+            "player_alias": "感電效果",
+            "trade_stat_id": "explicit.stat_2527686725",
+            "foulborn_variant": true
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [
+        {
+          "name": "風暴籠罩",
+          "base": "翠綠珠寶",
+          "discriminator": ""
+        }
+      ],
+      "unique_build_context": {
+        "en": "Stormshroud",
+        "tw": "風暴籠罩",
+        "mechanism_stat": "explicit.stat_2543019543",
+        "source_mod": "ShockAvoidanceAllElementalAilmentsUnique__1",
+        "input_stat": "explicit.stat_1871765599",
+        "input_concept": "avoid_shocked",
+        "foulborn": [
+          {
+            "replaced": "lightning_resistance",
+            "replacement": "enemy_shock_duration",
+            "retains_conversion": true
+          },
+          {
+            "replaced": "shock_avoidance_conversion",
+            "replacement": "increased_shock_effect",
+            "retains_conversion": false
+          }
+        ],
+        "reference": "https://poedb.tw/tw/Stormshroud",
+        "scale_percent": 100,
+        "wordings": {
+          "explicit.stat_2543019543": {
+            "en": "Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments",
+            "tw": "避免被感電機率的詞綴套用至全部元素異常狀態"
+          },
+          "explicit.stat_1871765599": {
+            "en": "#% chance to Avoid being Shocked",
+            "tw": "#% 機率避免被感電"
+          }
+        },
+        "pool_effect": "Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments",
+        "scope": "character_modifier",
+        "separate_from_item_filters": true
+      },
+      "foulborn_variants": [
+        {
+          "term": "感電效果至少30%",
+          "stat_id": "explicit.stat_2527686725",
+          "minimum": 25,
+          "maximum": 50,
+          "replaces": "shock_avoidance_conversion",
+          "retains_original": false,
+          "reference": "https://poedb.tw/tw/Stormshroud"
+        }
+      ],
+      "corruption": [
+        {
+          "term": "未腐化",
+          "option": "false"
+        }
+      ],
+      "item_options": [
+        {
+          "term": "穢生",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "mutated"
+        },
+        {
+          "term": "未腐化",
+          "option": "false",
+          "section": "misc_filters",
+          "field": "corrupted"
+        }
+      ],
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "mutated": {
+                  "option": "true"
+                },
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "name": "風暴籠罩",
+          "type": "翠綠珠寶",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_2527686725",
+                  "value": {
+                    "min": 30
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "Ancestral Vision; foulborn; spell suppression 8% or more",
+      "realm": "en",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "spell suppression 8% or more",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "official_numeric",
+            "official_ids": [
+              "explicit.stat_3680664274"
+            ],
+            "choices": [],
+            "value": 8,
+            "player_alias": "spell suppression",
+            "trade_stat_id": "explicit.stat_3680664274",
+            "foulborn_variant": true
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [
+        {
+          "name": "Ancestral Vision",
+          "base": "Viridian Jewel",
+          "discriminator": ""
+        }
+      ],
+      "unique_build_context": {
+        "en": "Ancestral Vision",
+        "tw": "先祖預視",
+        "mechanism_stat": "explicit.stat_2401345409",
+        "source_mod": "ModifiersToSuppressionApplyToAilmentAvoidUnique__1",
+        "input_stat": "explicit.stat_3680664274",
+        "input_concept": "spell_suppression",
+        "foulborn": [
+          {
+            "replaced": "dexterity",
+            "replacement": "spell_suppression_chance",
+            "retains_conversion": true
+          },
+          {
+            "replaced": "suppression_avoidance_conversion",
+            "replacement": "suppression_armour_conversion",
+            "retains_conversion": false
+          },
+          {
+            "replaced": "suppression_avoidance_conversion",
+            "replacement": "more_suppressed_damage_prevented",
+            "retains_conversion": false
+          }
+        ],
+        "reference": "https://poedb.tw/tw/Ancestral_Vision",
+        "scale_percent": 50,
+        "wordings": {
+          "explicit.stat_2401345409": {
+            "en": "Modifiers to Chance to Suppress Spell Damage also apply to Chance to Avoid Elemental Ailments at #% of their Value",
+            "tw": "壓抑法術傷害率詞綴同時以 #% 它們的值套用至避免元素異常狀態率"
+          },
+          "explicit.stat_3680664274": {
+            "en": "+#% chance to Suppress Spell Damage",
+            "tw": "+#% 壓抑法術傷害率"
+          }
+        },
+        "pool_effect": "Modifiers to Chance to Suppress Spell Damage also apply to Chance to Avoid Elemental Ailments at 50% of their Value",
+        "scope": "character_modifier",
+        "separate_from_item_filters": true
+      },
+      "foulborn_variants": [
+        {
+          "term": "spell suppression 8% or more",
+          "stat_id": "explicit.stat_3680664274",
+          "minimum": 5,
+          "maximum": 10,
+          "replaces": "dexterity",
+          "retains_original": true,
+          "reference": "https://poedb.tw/tw/Ancestral_Vision"
+        }
+      ],
+      "corruption": [],
+      "item_options": [
+        {
+          "term": "foulborn",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "mutated"
+        }
+      ],
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "mutated": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "name": "Ancestral Vision",
+          "type": "Viridian Jewel",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_3680664274",
+                  "value": {
+                    "min": 8
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "先祖預視、穢生、額外阻止壓抑傷害4%",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "額外阻止壓抑傷害4%",
+            "operator": "exact",
+            "unit": "percent",
+            "domain": "official_numeric",
+            "official_ids": [
+              "explicit.stat_4116705863"
+            ],
+            "choices": [],
+            "value": 4,
+            "player_alias": "額外阻止壓抑傷害",
+            "trade_stat_id": "explicit.stat_4116705863",
+            "foulborn_variant": true
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [
+        {
+          "name": "先祖預視",
+          "base": "翠綠珠寶",
+          "discriminator": ""
+        }
+      ],
+      "unique_build_context": {
+        "en": "Ancestral Vision",
+        "tw": "先祖預視",
+        "mechanism_stat": "explicit.stat_2401345409",
+        "source_mod": "ModifiersToSuppressionApplyToAilmentAvoidUnique__1",
+        "input_stat": "explicit.stat_3680664274",
+        "input_concept": "spell_suppression",
+        "foulborn": [
+          {
+            "replaced": "dexterity",
+            "replacement": "spell_suppression_chance",
+            "retains_conversion": true
+          },
+          {
+            "replaced": "suppression_avoidance_conversion",
+            "replacement": "suppression_armour_conversion",
+            "retains_conversion": false
+          },
+          {
+            "replaced": "suppression_avoidance_conversion",
+            "replacement": "more_suppressed_damage_prevented",
+            "retains_conversion": false
+          }
+        ],
+        "reference": "https://poedb.tw/tw/Ancestral_Vision",
+        "scale_percent": 50,
+        "wordings": {
+          "explicit.stat_2401345409": {
+            "en": "Modifiers to Chance to Suppress Spell Damage also apply to Chance to Avoid Elemental Ailments at #% of their Value",
+            "tw": "壓抑法術傷害率詞綴同時以 #% 它們的值套用至避免元素異常狀態率"
+          },
+          "explicit.stat_3680664274": {
+            "en": "+#% chance to Suppress Spell Damage",
+            "tw": "+#% 壓抑法術傷害率"
+          }
+        },
+        "pool_effect": "Modifiers to Chance to Suppress Spell Damage also apply to Chance to Avoid Elemental Ailments at 50% of their Value",
+        "scope": "character_modifier",
+        "separate_from_item_filters": true
+      },
+      "foulborn_variants": [
+        {
+          "term": "額外阻止壓抑傷害4%",
+          "stat_id": "explicit.stat_4116705863",
+          "minimum": 3,
+          "maximum": 5,
+          "replaces": "suppression_avoidance_conversion",
+          "retains_original": false,
+          "reference": "https://poedb.tw/tw/Ancestral_Vision"
+        }
+      ],
+      "corruption": [],
+      "item_options": [
+        {
+          "term": "穢生",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "mutated"
+        }
+      ],
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "mutated": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "name": "先祖預視",
+          "type": "翠綠珠寶",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_4116705863",
+                  "value": {
+                    "min": 4,
+                    "max": 4
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "Stormshroud; foulborn; 12% increased Shock Duration on Enemies",
+      "realm": "en",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "12% increased shock duration on enemies",
+            "operator": "exact",
+            "unit": "percent",
+            "domain": "official_numeric",
+            "official_ids": [
+              "explicit.stat_3668351662"
+            ],
+            "choices": [],
+            "value": 12,
+            "official_template": "#% increased shock duration on enemies",
+            "trade_stat_id": "explicit.stat_3668351662",
+            "foulborn_variant": true
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [
+        {
+          "name": "Stormshroud",
+          "base": "Viridian Jewel",
+          "discriminator": ""
+        }
+      ],
+      "unique_build_context": {
+        "en": "Stormshroud",
+        "tw": "風暴籠罩",
+        "mechanism_stat": "explicit.stat_2543019543",
+        "source_mod": "ShockAvoidanceAllElementalAilmentsUnique__1",
+        "input_stat": "explicit.stat_1871765599",
+        "input_concept": "avoid_shocked",
+        "foulborn": [
+          {
+            "replaced": "lightning_resistance",
+            "replacement": "enemy_shock_duration",
+            "retains_conversion": true
+          },
+          {
+            "replaced": "shock_avoidance_conversion",
+            "replacement": "increased_shock_effect",
+            "retains_conversion": false
+          }
+        ],
+        "reference": "https://poedb.tw/tw/Stormshroud",
+        "scale_percent": 100,
+        "wordings": {
+          "explicit.stat_2543019543": {
+            "en": "Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments",
+            "tw": "避免被感電機率的詞綴套用至全部元素異常狀態"
+          },
+          "explicit.stat_1871765599": {
+            "en": "#% chance to Avoid being Shocked",
+            "tw": "#% 機率避免被感電"
+          }
+        },
+        "pool_effect": "Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments",
+        "scope": "character_modifier",
+        "separate_from_item_filters": true
+      },
+      "foulborn_variants": [
+        {
+          "term": "12% increased shock duration on enemies",
+          "stat_id": "explicit.stat_3668351662",
+          "minimum": 10,
+          "maximum": 15,
+          "replaces": "lightning_resistance",
+          "retains_original": true,
+          "reference": "https://poedb.tw/tw/Stormshroud"
+        }
+      ],
+      "corruption": [],
+      "item_options": [
+        {
+          "term": "foulborn",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "mutated"
+        }
+      ],
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "mutated": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "name": "Stormshroud",
+          "type": "Viridian Jewel",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_3668351662",
+                  "value": {
+                    "min": 12,
+                    "max": 12
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "先祖預視、穢生、額外阻止壓抑傷害6%",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "額外阻止壓抑傷害6%",
+            "operator": "exact",
+            "unit": "percent",
+            "domain": "official_numeric",
+            "official_ids": [
+              "explicit.stat_4116705863"
+            ],
+            "choices": [],
+            "value": 6,
+            "player_alias": "額外阻止壓抑傷害",
+            "trade_stat_id": "explicit.stat_4116705863",
+            "foulborn_variant": true
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [
+        {
+          "name": "先祖預視",
+          "base": "翠綠珠寶",
+          "discriminator": ""
+        }
+      ],
+      "unique_build_context": {
+        "en": "Ancestral Vision",
+        "tw": "先祖預視",
+        "mechanism_stat": "explicit.stat_2401345409",
+        "source_mod": "ModifiersToSuppressionApplyToAilmentAvoidUnique__1",
+        "input_stat": "explicit.stat_3680664274",
+        "input_concept": "spell_suppression",
+        "foulborn": [
+          {
+            "replaced": "dexterity",
+            "replacement": "spell_suppression_chance",
+            "retains_conversion": true
+          },
+          {
+            "replaced": "suppression_avoidance_conversion",
+            "replacement": "suppression_armour_conversion",
+            "retains_conversion": false
+          },
+          {
+            "replaced": "suppression_avoidance_conversion",
+            "replacement": "more_suppressed_damage_prevented",
+            "retains_conversion": false
+          }
+        ],
+        "reference": "https://poedb.tw/tw/Ancestral_Vision",
+        "scale_percent": 50,
+        "wordings": {
+          "explicit.stat_2401345409": {
+            "en": "Modifiers to Chance to Suppress Spell Damage also apply to Chance to Avoid Elemental Ailments at #% of their Value",
+            "tw": "壓抑法術傷害率詞綴同時以 #% 它們的值套用至避免元素異常狀態率"
+          },
+          "explicit.stat_3680664274": {
+            "en": "+#% chance to Suppress Spell Damage",
+            "tw": "+#% 壓抑法術傷害率"
+          }
+        },
+        "pool_effect": "Modifiers to Chance to Suppress Spell Damage also apply to Chance to Avoid Elemental Ailments at 50% of their Value",
+        "scope": "character_modifier",
+        "separate_from_item_filters": true
+      },
+      "foulborn_variants": [
+        {
+          "term": "額外阻止壓抑傷害6%",
+          "stat_id": "explicit.stat_4116705863",
+          "minimum": 3,
+          "maximum": 5,
+          "replaces": "suppression_avoidance_conversion",
+          "retains_original": false,
+          "reference": "https://poedb.tw/tw/Ancestral_Vision"
+        }
+      ],
+      "corruption": [],
+      "item_options": [
+        {
+          "term": "穢生",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "mutated"
+        }
+      ],
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "「額外阻止壓抑傷害6%」超出該穢生替換版本的 3–5 範圍"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "先祖預視、穢生、法壓8%、額外阻止壓抑傷害4%",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "法壓8%",
+            "operator": "exact",
+            "unit": "percent",
+            "domain": "official_numeric",
+            "official_ids": [
+              "explicit.stat_3680664274"
+            ],
+            "choices": [],
+            "value": 8,
+            "player_alias": "法壓",
+            "trade_stat_id": "explicit.stat_3680664274",
+            "foulborn_variant": true
+          },
+          {
+            "concept": "official_wording",
+            "term": "額外阻止壓抑傷害4%",
+            "operator": "exact",
+            "unit": "percent",
+            "domain": "official_numeric",
+            "official_ids": [
+              "explicit.stat_4116705863"
+            ],
+            "choices": [],
+            "value": 4,
+            "player_alias": "額外阻止壓抑傷害",
+            "trade_stat_id": "explicit.stat_4116705863",
+            "foulborn_variant": true
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [
+        {
+          "name": "先祖預視",
+          "base": "翠綠珠寶",
+          "discriminator": ""
+        }
+      ],
+      "unique_build_context": {
+        "en": "Ancestral Vision",
+        "tw": "先祖預視",
+        "mechanism_stat": "explicit.stat_2401345409",
+        "source_mod": "ModifiersToSuppressionApplyToAilmentAvoidUnique__1",
+        "input_stat": "explicit.stat_3680664274",
+        "input_concept": "spell_suppression",
+        "foulborn": [
+          {
+            "replaced": "dexterity",
+            "replacement": "spell_suppression_chance",
+            "retains_conversion": true
+          },
+          {
+            "replaced": "suppression_avoidance_conversion",
+            "replacement": "suppression_armour_conversion",
+            "retains_conversion": false
+          },
+          {
+            "replaced": "suppression_avoidance_conversion",
+            "replacement": "more_suppressed_damage_prevented",
+            "retains_conversion": false
+          }
+        ],
+        "reference": "https://poedb.tw/tw/Ancestral_Vision",
+        "scale_percent": 50,
+        "wordings": {
+          "explicit.stat_2401345409": {
+            "en": "Modifiers to Chance to Suppress Spell Damage also apply to Chance to Avoid Elemental Ailments at #% of their Value",
+            "tw": "壓抑法術傷害率詞綴同時以 #% 它們的值套用至避免元素異常狀態率"
+          },
+          "explicit.stat_3680664274": {
+            "en": "+#% chance to Suppress Spell Damage",
+            "tw": "+#% 壓抑法術傷害率"
+          }
+        },
+        "pool_effect": "Modifiers to Chance to Suppress Spell Damage also apply to Chance to Avoid Elemental Ailments at 50% of their Value",
+        "scope": "character_modifier",
+        "separate_from_item_filters": true
+      },
+      "foulborn_variants": [
+        {
+          "term": "法壓8%",
+          "stat_id": "explicit.stat_3680664274",
+          "minimum": 5,
+          "maximum": 10,
+          "replaces": "dexterity",
+          "retains_original": true,
+          "reference": "https://poedb.tw/tw/Ancestral_Vision"
+        },
+        {
+          "term": "額外阻止壓抑傷害4%",
+          "stat_id": "explicit.stat_4116705863",
+          "minimum": 3,
+          "maximum": 5,
+          "replaces": "suppression_avoidance_conversion",
+          "retains_original": false,
+          "reference": "https://poedb.tw/tw/Ancestral_Vision"
+        }
+      ],
+      "corruption": [],
+      "item_options": [
+        {
+          "term": "穢生",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "mutated"
+        }
+      ],
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "同一件穢生傳奇指定了互斥的不同替換版本"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "先祖預視、非穢生、額外阻止壓抑傷害4%",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "額外阻止壓抑傷害4%",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識條件",
+          "未找到可靠的物品或詞綴"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [
+        {
+          "name": "先祖預視",
+          "base": "翠綠珠寶",
+          "discriminator": ""
+        }
+      ],
+      "unique_build_context": {
+        "en": "Ancestral Vision",
+        "tw": "先祖預視",
+        "mechanism_stat": "explicit.stat_2401345409",
+        "source_mod": "ModifiersToSuppressionApplyToAilmentAvoidUnique__1",
+        "input_stat": "explicit.stat_3680664274",
+        "input_concept": "spell_suppression",
+        "foulborn": [
+          {
+            "replaced": "dexterity",
+            "replacement": "spell_suppression_chance",
+            "retains_conversion": true
+          },
+          {
+            "replaced": "suppression_avoidance_conversion",
+            "replacement": "suppression_armour_conversion",
+            "retains_conversion": false
+          },
+          {
+            "replaced": "suppression_avoidance_conversion",
+            "replacement": "more_suppressed_damage_prevented",
+            "retains_conversion": false
+          }
+        ],
+        "reference": "https://poedb.tw/tw/Ancestral_Vision",
+        "scale_percent": 50,
+        "wordings": {
+          "explicit.stat_2401345409": {
+            "en": "Modifiers to Chance to Suppress Spell Damage also apply to Chance to Avoid Elemental Ailments at #% of their Value",
+            "tw": "壓抑法術傷害率詞綴同時以 #% 它們的值套用至避免元素異常狀態率"
+          },
+          "explicit.stat_3680664274": {
+            "en": "+#% chance to Suppress Spell Damage",
+            "tw": "+#% 壓抑法術傷害率"
+          }
+        },
+        "pool_effect": "Modifiers to Chance to Suppress Spell Damage also apply to Chance to Avoid Elemental Ailments at 50% of their Value",
+        "scope": "character_modifier",
+        "separate_from_item_filters": true
+      },
+      "foulborn_variants": [],
+      "corruption": [],
+      "item_options": [
+        {
+          "term": "非穢生",
+          "option": "false",
+          "section": "misc_filters",
+          "field": "mutated"
+        }
+      ],
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "翠綠珠寶、感電效果至少30%",
+      "realm": "tw",
+      "parsed": {
+        "base": "翠綠珠寶",
+        "base_candidates": [
+          "翠綠珠寶"
+        ],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "感電效果至少30%",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識條件"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "unique_build_context": null,
+      "foulborn_variants": [],
+      "corruption": [],
+      "item_options": [],
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    }
+  ]
+}

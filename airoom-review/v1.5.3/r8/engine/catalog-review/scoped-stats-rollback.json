@@ -1,0 +1,253 @@
+{
+  "actual_update_rollback_pass": true,
+  "reverse_stat_ids": 9,
+  "examples": [
+    {
+      "realm": "tw",
+      "phrase": "骸骨之戒 召喚物傷害35以上 召喚物攻擊與施放速度14以上 生命70以上",
+      "result": {
+        "base": "骸骨之戒",
+        "base_candidates": [
+          "骸骨之戒"
+        ],
+        "conditions": [
+          {
+            "concept": "minion_damage",
+            "term": "召喚物傷害",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "minion_damage",
+            "official_ids": [
+              "explicit.stat_1589917703"
+            ],
+            "choices": [],
+            "value": 35
+          },
+          {
+            "concept": "minion_attack_cast_speed",
+            "term": "召喚物攻擊與施放速度",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "minion_attack_cast_speed",
+            "official_ids": [
+              "explicit.stat_3091578504"
+            ],
+            "choices": [],
+            "value": 14
+          },
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 70
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "35以上火抗",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "fire_resistance",
+            "term": "火抗",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance"
+            ],
+            "choices": [],
+            "value": 35
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "火焰持續傷害加成-5至-2%",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "fire_dot_multiplier",
+            "term": "火焰持續傷害加成",
+            "operator": "range",
+            "unit": "percent",
+            "domain": "fire_dot_multiplier",
+            "official_ids": [
+              "explicit.stat_3382807662"
+            ],
+            "choices": [],
+            "value": -5,
+            "upper": -2
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "非異常狀態混沌持續傷害加成20%以上",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "non_ailment_chaos_dot_multiplier",
+            "term": "非異常狀態混沌持續傷害加成",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "non_ailment_chaos_dot_multiplier",
+            "official_ids": [
+              "explicit.stat_1653010703"
+            ],
+            "choices": [],
+            "value": 20
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "火焰持續傷害加成12以上 閃電持續傷害加成5以上 召喚物攻擊速度10%",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "fire_dot_multiplier",
+            "term": "火焰持續傷害加成",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "fire_dot_multiplier",
+            "official_ids": [
+              "explicit.stat_3382807662"
+            ],
+            "choices": [],
+            "value": 12
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "閃電持續傷害加成5以上 召喚物攻擊速度10%",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識條件"
+        ]
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "持續傷害加成≥10",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "dot_multiplier",
+            "term": "持續傷害加成",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_untyped_dot_multiplier",
+            "official_ids": [
+              "explicit.stat_3988349707"
+            ],
+            "choices": [],
+            "value": 10
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "Vile Staff cold dot multi at least 12",
+      "result": {
+        "base": "Vile Staff",
+        "base_candidates": [
+          "Vile Staff"
+        ],
+        "conditions": [
+          {
+            "concept": "cold_dot_multiplier",
+            "term": "cold dot multi",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "cold_dot_multiplier",
+            "official_ids": [
+              "explicit.stat_1950806024"
+            ],
+            "choices": [],
+            "value": 12
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "minion movement speed less than 12",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "minion_movement_speed",
+            "term": "minion movement speed",
+            "operator": "lt",
+            "unit": "percent",
+            "domain": "minion_movement_speed",
+            "official_ids": [
+              "explicit.stat_174664100"
+            ],
+            "choices": [],
+            "value": 12
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "catalog": "handoff.15",
+  "before": "89247db436eccaa4931812787e69d55c2d14131a",
+  "cases": [
+    [
+      "tw",
+      "釦釘手套 稀有裝備 空一前 火抗至少38%",
+      true,
+      {
+        "pseudo.pseudo_number_of_empty_prefix_mods": 1,
+        "pseudo.pseudo_total_fire_resistance": 38
+      }
+    ],
+    [
+      "tw",
+      "紫晶戒指 稀有裝備 空一後 生命至少72",
+      true,
+      {
+        "pseudo.pseudo_number_of_empty_suffix_mods": 1,
+        "pseudo.pseudo_total_life": 72
+      }
+    ],
+    [
+      "en",
+      "Glorious Plate rare item open suffix 4 sockets life at least 72",
+      true,
+      {
+        "pseudo.pseudo_number_of_empty_suffix_mods": 1,
+        "pseudo.pseudo_total_life": 72
+      }
+    ],
+    [
+      "en",
+      "Woodsplitter physical DPS at least 365 hp at least 43",
+      true,
+      {
+        "pseudo.pseudo_total_life": 43
+      }
+    ],
+    [
+      "tw",
+      "骸骨之戒 召喚物傷害至少33% 混抗至少19%",
+      false,
+      {
+        "explicit.stat_1589917703": 33,
+        "pseudo.pseudo_total_chaos_resistance": 19
+      }
+    ],
+    [
+      "tw",
+      "項鍊 有狩獵者勢力 生命至少57",
+      false,
+      {
+        "pseudo.pseudo_has_hunter_influence": null,
+        "pseudo.pseudo_total_life": 57
+      }
+    ],
+    [
+      "en",
+      "Bone Ring mysterious bonus +4 fire res at least 28% hp at least 62",
+      false,
+      {
+        "pseudo.pseudo_total_fire_resistance": 28,
+        "pseudo.pseudo_total_life": 62
+      }
+    ],
+    [
+      "tw",
+      "術士長靴 空一後 跑速至少24%",
+      true,
+      {
+        "pseudo.pseudo_number_of_empty_suffix_mods": 1,
+        "explicit.stat_2250533757": 24
+      }
+    ],
+    [
+      "tw",
+      "釦釘手套 不要空一前 或火抗至少39%",
+      false,
+      {
+        "pseudo.pseudo_number_of_empty_prefix_mods": 1,
+        "pseudo.pseudo_total_fire_resistance": 39
+      }
+    ],
+    [
+      "tw",
+      "紫晶戒指 未知效果+2混沌持續傷害加成17以上",
+      false,
+      {
+        "explicit.stat_4055307827": 17
+      }
+    ],
+    [
+      "en",
+      "Bone Ring life at least 77 life at most 63",
+      false,
+      null
+    ],
+    [
+      "tw",
+      "盾 未知秘法強度至少13 生命至少56",
+      false,
+      {
+        "pseudo.pseudo_total_life": 56
+      }
+    ]
+  ]
+}

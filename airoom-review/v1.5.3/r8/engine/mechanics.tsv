@@ -1,0 +1,14 @@
+# type	key	version	source	facts
+league	covens	3.30	patch-330	巫影密會的區域頭目可承受所選命運帶來的難度與獎勵。受命運強化的頭目和臟器獎勵屬本季機制。
+league	tiered_drops	3.30	official-tiers	掉落生成階級與製作時的可骰詞綴池需要分開。只見一件高掉落階級裝備不能推知所有詞綴的自然 T 階。
+league	standard_hardcore_ssf	3.30	patch-330	挑戰聯盟提供一般、專家與自力等模式。自力流派建議不能假設使用市集採買。
+atlas	passive_tree	3.30	atlas-tree	異界天賦與角色天賦是不同的索引。兩者不得沿用相同的節點 ID。
+craft	ilvl	3.30	wiki-ilvl	自然詞綴的最低物等與角色裝備需求等級不同。底材分類與詞綴來源另有限制。
+craft	open_suffix	3.30	baha-craft|craft-wiki	空後綴是後綴欄有剩餘空間。要上指定工藝仍需排除同組詞綴及既有工藝限制。
+craft	lock_prefixes	3.30	craft-wiki	鎖前是保護既有前綴的製作約束。應另查指定製作方法會不會尊重保護。
+craft	lock_suffixes	3.30	craft-wiki	鎖後與後綴空位是不同條件。不可把鎖後意圖轉譯成成品必須包含某個天然後綴。
+craft	recombination	3.30	baha-recomb	重組器根據來源裝備合成。舊季攻略只能用來證實俗稱，機率與特殊詞轉移規則須依現版重驗。
+craft	oil	3.30	oil-reference	油瓶用於塗抹。有來源提到油鞋時先比對正式裝備；泛稱油瓶、塗油鞋和裝備代稱需分辨。
+craft	unique_variant	3.30	mage-ref	同一傳奇名稱可能有不同浮動詞綴、版本或腐化狀態。魔血的魔法功能藥劑數不能從物品名推定。
+build	righteous_fire	3.30	rf-reference	正火配裝要同時考慮火焰傷害承受與生命或能盾回復。需求只有便宜時應詢問預算及所處拓荒階段。
+build	cospri_coc	older	baha-oil1	冰劍 COC 是流派語境，也可能提到作為觸發核心的武器。舊版攻略中的數值與冷卻檔不可直接用於 3.30。

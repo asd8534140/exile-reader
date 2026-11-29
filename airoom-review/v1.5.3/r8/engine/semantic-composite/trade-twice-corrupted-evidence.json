@@ -1,0 +1,176 @@
+{
+  "catalog": "handoff.15",
+  "parent": "2b8e42869bb485022965f92323816f839c8f80be",
+  "related_regressions": 24,
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "胸甲、六洞、六連、雙重腐化",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.chest"
+                }
+              }
+            },
+            "socket_filters": {
+              "filters": {
+                "sockets": {
+                  "min": 6,
+                  "max": 6
+                },
+                "links": {
+                  "min": 6
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "twice_corrupted": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Astral Plate; corrupted; not twice corrupted; 6-link",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "socket_filters": {
+              "filters": {
+                "links": {
+                  "min": 6
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "true"
+                },
+                "twice_corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "type": "Astral Plate",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Tabula Rasa; twice corrupted; 6 sockets",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "socket_filters": {
+              "filters": {
+                "sockets": {
+                  "min": 6,
+                  "max": 6
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "twice_corrupted": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "name": "Tabula Rasa",
+          "type": "Simple Robe",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、雙重腐化、未腐化",
+      "trade_json": null,
+      "reasons": [
+        "雙重腐化與未腐化互相衝突"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、雙重腐化、雙腐兩條固定詞綴",
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、雙重腐化、未雙重腐化",
+      "trade_json": null,
+      "reasons": [
+        "「twice_corrupted」的物品狀態互相衝突"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、總插槽數最多五、六連、雙重腐化",
+      "trade_json": null,
+      "reasons": [
+        "連線下限超過總插槽上限"
+      ],
+      "live_query": false
+    }
+  ]
+}

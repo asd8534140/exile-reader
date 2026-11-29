@@ -1,0 +1,32 @@
+{
+  "freeze": {
+    "parent": {
+      "version": "gpt-pure-3.30-2026.11.26-handoff.7",
+      "catalog_sha256": "8757ad903dd9eca0730b24981c9363ed4b690dc9bacd7c2f2371ddfbdc62ddef"
+    },
+    "version": "gpt-pure-3.30-2026.11.26-handoff.8",
+    "catalog_sha256": "be1d6b5588fd83f63d4b03cbb39b8689ab116dabc19de536e94653ee927d0937",
+    "unique_usage": {
+      "counts": {
+        "profiles": 3,
+        "active": 1,
+        "hold-ambiguous": 2
+      },
+      "references": [
+        "https://poedb.tw/tw/The_Whispering_Ice",
+        "https://forum.gamer.com.tw/Co.php?bsn=18966&sn=377312",
+        "https://poedb.tw/tw/Doryanis_Fist",
+        "https://www.ptt.cc/bbs/PathofExile/M.1594610087.A.293.html",
+        "https://forum.gamer.com.tw/C.php?bsn=18966&snA=133406",
+        "https://poedb.tw/tw/Pillar_of_the_Caged_God"
+      ],
+      "script_sha256": "c7abc67ce602b02f9993b194d61c4cc87f449ca73cf35363c3dac7afdfe0c743",
+      "packager_sha256": "0df471df7673bc595c107595a8d298a443888957eef3b39d84d9b42f77d08965"
+    }
+  },
+  "counts": {
+    "profiles": 3,
+    "active": 1,
+    "hold-ambiguous": 2
+  }
+}

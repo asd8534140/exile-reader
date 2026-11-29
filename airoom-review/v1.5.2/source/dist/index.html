@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101923"><meta name="referrer" content="no-referrer"><title>流亡工作室</title><link rel="stylesheet" href="studio.css">
+<body><header><div class="mark">◇</div><div><b>流亡工作室</b><small>AIROOM × 流亡查閱器</small></div><span class="mode" id="mode">v1.5.2 · 本機解析</span></header>
+<nav aria-label="工作區"><button data-tab="desk">工作台</button><button data-tab="queue">任務紀錄</button><button data-tab="knowledge">專案知識</button></nav>
+<main><section id="desk"><div class="split"><div class="panel"><h1>裝備需求</h1><label for="sentence">想找什麼裝備？</label><textarea id="sentence" rows="4" placeholder="例如：生命至少 80、三抗總和 90 的戒指"></textarea>
+<div class="chips"><button data-example="4水穢生魔血">試用 4水穢生魔血</button></div>
+<div class="cols"><label>伺服器<select id="realm"><option value="tw">台服</option><option value="international">國際服</option></select></label><label>聯盟<input id="league" value="巫影密會" maxlength="60"></label></div>
+<button class="primary" id="submit">解析需求</button>
+<details id="planControls" hidden><summary>本機 AI 連線設定</summary>
+<label><input type="checkbox" id="includedOnly">我已關閉加購或超額付費，只使用既有方案額度</label>
+<div class="chips"><button id="planLogin">Continue with ChatGPT</button><button id="planLogout" hidden>中斷 GPT 連線</button></div>
+<p id="planState" role="status"></p><label id="planModels" hidden>GPT 模型<select id="planModel"></select></label>
+</details>
+<details id="cloudControls" hidden><summary>雲端工作室</summary><p id="cloudState" role="status"></p>
+<form id="cloudLogin" hidden><label>聊天室存取碼<input id="cloudCode" type="password" required autocomplete="current-password"></label><button type="submit">連線</button></form>
+<form id="cloudLink" hidden><label>已部署的 Worker 網址<input id="cloudURL" type="url" placeholder="https://…" required></label><button type="submit">開啟雲端工作室</button></form></details>
+<div class="chips" id="appPair" hidden><button id="pairApp">產生本機 App 配對碼</button><input id="pairCode" readonly aria-label="本機 App 配對碼" hidden></div></div><div class="panel" id="result" aria-live="polite"></div></div>
+<details class="panel" id="agent" hidden><summary>手動交接與進階設定</summary><p>本機處理不了時，把任務交給官方對話。回覆會先停在這裡讓你核對。</p><label>本輪工作<select id="role"><option value="GPT 分析">GPT 分析</option><option value="Claude 分析">Claude 分析</option><option value="GPT 複核">GPT 複核</option><option value="Claude 複核">Claude 複核</option></select></label>
+<div id="localRelay" hidden><div class="chips"><button id="queueAi">交給官方 GPT</button><button id="queueReview">交給原生 Claude Code 複核</button></div><p>Claude 使用你已登入的官方用戶端。需在 Claude Code 主動領取複核任務。</p></div><button id="prepare">產生交接文字</button><textarea id="handoff" rows="3" readonly aria-label="交接文字"></textarea><div class="chips"><button id="copy">複製交接文字</button><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">開啟 ChatGPT</a><a href="https://claude.ai/" target="_blank" rel="noopener noreferrer">開啟 Claude</a></div>
+<label>貼回官方回覆的 JSON<textarea id="incoming" rows="3"></textarea></label><button id="accept">驗證回覆</button></details></section>
+<section id="queue" hidden><h1>任務紀錄</h1><div id="tasks"></div></section><section id="knowledge" hidden><h1>專案知識</h1><div class="panel"><p id="counts"></p><label>教工作室一個別名<input id="term" maxlength="12" placeholder="你習慣怎麼說？"></label><label>正式條件<select id="target"></select></label><button id="teach">確認並記住</button><div id="rules"></div></div>
+<details class="panel"><summary>同步與備份</summary><p>從既有 Worker 匯出的完整規則包會先驗證。本機只接收已認得的裝備種類和詞綴。</p><label>匯入 Worker 規則包<input id="rulefile" type="file" accept=".json"></label><button id="backup">匯出專案備份</button><label>還原本工作室備份<input id="restore" type="file" accept=".json"></label></details></section>
+<div id="notice" role="status"></div></main><script src="catalog.js"></script><script src="poe-catalog.js"></script><script src="poe-named.js"></script><script src="handoff-knowledge.js"></script><script src="handoff.js"></script><script src="core.js"></script><script src="research-data.js"></script><script src="research.js"></script><script src="verified-knowledge.js"></script><script src="studio.js"></script></body></html>

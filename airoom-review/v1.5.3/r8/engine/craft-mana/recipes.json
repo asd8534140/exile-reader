@@ -1,0 +1,27 @@
+{
+  "game": "POE1",
+  "target_version": "3.30",
+  "method": "bench",
+  "classes": ["Rings", "Amulets"],
+  "side": "Prefix",
+  "family": "IncreaseFlatManaCost",
+  "natural_default_weight": 0,
+  "variants": [
+    {
+      "scope": "channelling",
+      "stat_id": "crafted.stat_2421446548",
+      "ranges": [[-1, -1], [-2, -2], [-3, -3]],
+      "family_evidence": "https://poedb.tw/cache1/us/Poe_Data_Mods_hover/f0361d95d654db3c19e360d67470955083f00a01668b532c404525fcb9700fdb"
+    },
+    {
+      "scope": "non_channelling",
+      "stat_id": "crafted.stat_677564538",
+      "ranges": [[-4, -4], [-5, -5], [-7, -6]],
+      "family_evidence": "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/cfcd6afd31671586f4fba005710416ae3df71c398dedeb753913e927d43d79d7"
+    }
+  ],
+  "references": [
+    "https://poedb.tw/tw/Crafting_Bench",
+    "https://poedb.tw/Crafting_Bench"
+  ]
+}

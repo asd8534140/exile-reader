@@ -1,0 +1,58 @@
+{
+  "mode": "offline_fetch_intercept",
+  "sent": {
+    "id": "099db23b-84ab-46fb-8041-3367915d8e45",
+    "realm": "tw",
+    "known": {
+      "category": "accessory.ring",
+      "stats": [
+        {
+          "id": "pseudo.pseudo_total_fire_resistance",
+          "min": 22,
+          "max": null
+        }
+      ],
+      "price": {
+        "currency": "divine",
+        "max": 2
+      }
+    },
+    "unresolved": [
+      {
+        "index": 0,
+        "text": "生命容量90",
+        "candidates": []
+      }
+    ],
+    "dialogue": {
+      "original": "戒指 生命容量90、火抗22，2D以內",
+      "question": "「生命容量90」指哪個裝備、詞綴或數值條件？",
+      "answer": "就是能幫我多扛幾下的那個",
+      "history": [
+        {
+          "question": "「生命容量90」指哪個裝備、詞綴或數值條件？",
+          "answer": "就是能幫我多扛幾下的那個"
+        }
+      ]
+    }
+  },
+  "result": {
+    "category": "accessory.ring",
+    "stats": [
+      {
+        "id": "pseudo.pseudo_total_life",
+        "min": 90,
+        "max": null
+      },
+      {
+        "id": "pseudo.pseudo_total_fire_resistance",
+        "min": 22,
+        "max": null
+      }
+    ],
+    "price": {
+      "currency": "divine",
+      "max": 2
+    }
+  }
+}

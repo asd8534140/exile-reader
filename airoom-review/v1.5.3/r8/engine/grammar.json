@@ -1,0 +1,41 @@
+{
+  "version": "3.30",
+  "profiles": ["tw", "en"],
+  "source": ["official-tiers", "wiki-ilvl", "baha-craft", "baha-recomb", "rf-reference", "mage-ref", "stats-live", "stats-en"],
+  "stats": {
+    "minimum_endurance": {"id":"explicit.stat_3706959521","aliases":["最小耐力球","最少耐力球","最低耐力球","紅球下限","耐力球下限","minimum endurance charges","minimum endurance charge"]},
+    "max_life": {"id":"pseudo.pseudo_total_life","aliases":["最大生命","血量","生命值","maximum life","total life"]},
+    "explicit_life": {"id":"explicit.stat_3299347043","aliases":["生命前綴","基礎生命詞綴","flat life roll"]},
+    "empty_suffix": {"id":"pseudo.pseudo_number_of_empty_suffix_mods","aliases":["空後綴","空一後","空1後","空一個後綴","空個後綴","空一條後綴","留一後","後綴空一條詞","open suffix","free suffix"]},
+    "empty_prefix": {"id":"pseudo.pseudo_number_of_empty_prefix_mods","aliases":["空前綴","空一前","空1前","open prefix","free prefix"]},
+    "mageblood_roll": {"id":"explicit.stat_2388347909","aliases":["四藥魔血","四药魔血","四藥法血","四药法血","4藥魔血","4药法血","four flask mageblood","4 flask mageblood","four-flask mageblood","4-flask mageblood"]},
+    "suppression": {"id":"explicit.stat_3680664274","aliases":["法術傷害壓抑率","法術壓抑","法術壓制","法术压制","法壓","法压","spell suppression","spell suppress"]},
+    "fire_res": {"id":"pseudo.pseudo_total_fire_resistance","aliases":["火焰抗性","火抗","fire resistance","fire res"]},
+    "chaos_res": {"id":"pseudo.pseudo_total_chaos_resistance","aliases":["混沌抗性","混抗","chaos resistance","chaos res"]}
+  },
+  "categories": [
+    {"id":"accessory.ring","aliases":["戒指","ring"]},
+    {"id":"armour.shield","aliases":["盾牌","盾","shield"]},
+    {"id":"armour.chest","aliases":["胸甲","衣服","body armour","body armor"]},
+    {"id":"armour.helmet","aliases":["頭盔","头盔","helmet"]},
+    {"id":"armour.boots","aliases":["鞋子","靴子","boots"]},
+    {"id":"armour.gloves","aliases":["手套","gloves"]},
+    {"id":"accessory.belt","aliases":["腰帶","腰带","belt"]}
+  ],
+  "concepts": {
+    "base": ["底子","底材","基底","base"],
+    "craft": ["能洗出","可以洗出","想洗","洗出","能不能洗","上工藝","上工艺","上大師","上大师","能上工藝","craft","bench craft","can roll"],
+    "tier": ["T"],
+    "rf": ["正火","正義之火","正义之火","righteous fire","rf"],
+    "starter": ["開荒","开荒","過渡","过渡","league start","starter","early"],
+    "cheap": ["便宜","低預算","低预算","cheap","budget"],
+    "ambiguous": ["三抗","全抗","減傷","硬一點","便宜一點"],
+    "foulborn": ["穢生","秽生","foulborn"]
+  },
+  "bounds": {
+    "armour": {"section":"armour_filters","id":"ar","aliases":["護甲","护甲","物防","armour","armor"]},
+    "energy_shield": {"section":"armour_filters","id":"es","aliases":["能量護盾","能盾","能量护盾","energy shield","es"]},
+    "links": {"section":"socket_filters","id":"links"},
+    "item_level": {"section":"misc_filters","id":"ilvl","aliases":["物等","物品等級","装等","ilvl","item level"]}
+  }
+}

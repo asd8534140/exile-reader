@@ -1,0 +1,70 @@
+{
+  "freeze": {
+    "parent": {
+      "version": "gpt-pure-3.30-2026.11.26-handoff.8",
+      "catalog_sha256": "be1d6b5588fd83f63d4b03cbb39b8689ab116dabc19de536e94653ee927d0937"
+    },
+    "version": "gpt-pure-3.30-2026.11.27-handoff.9",
+    "catalog_sha256": "46ba8d06f3777cc4dd5d3db6dc496e7f1080a6e8fce7765989586d8b9736f748",
+    "fixed_wording": {
+      "counts": {
+        "reviewed": 1186,
+        "sources_with_candidate": 85,
+        "candidate_links": 85,
+        "corroborated": 2,
+        "candidate_only": 83
+      },
+      "references": [
+        "https://poedb.tw/Modifiers_list",
+        "https://poedb.tw/us/Onslaught"
+      ],
+      "script_sha256": "77a1db7d84a1f50a8e73ab30935193ffa7380ca58201dc9aa3c233b362aebb56",
+      "packager_sha256": "0df471df7673bc595c107595a8d298a443888957eef3b39d84d9b42f77d08965"
+    }
+  },
+  "counts": {
+    "reviewed": 1186,
+    "sources_with_candidate": 85,
+    "candidate_links": 85,
+    "corroborated": 2,
+    "candidate_only": 83
+  },
+  "corroborated_examples": [
+    {
+      "source": "ModExplicit",
+      "mod_id": "PierceChanceEssence7",
+      "stat_id": "explicit.stat_2067062068",
+      "family": "Quiver2AdditionalPierceOld",
+      "side": "Prefix",
+      "item_level": 1,
+      "raw": "Projectiles Pierce 2 additional Targets",
+      "reference": "https://poedb.tw/us/Onslaught",
+      "tag_weights": [
+        [
+          "default",
+          "0"
+        ]
+      ]
+    },
+    {
+      "source": "ModExplicit",
+      "mod_id": "SpellsAdditionalUnleashSealInfluence1",
+      "stat_id": "explicit.stat_1264919148",
+      "family": "SpellsAdditionalUnleashSeal",
+      "side": "Prefix",
+      "item_level": 80,
+      "raw": "Skills supported by Unleash have +1 to maximum number of Seals",
+      "reference": "https://poedb.tw/Modifiers_list",
+      "tag_weights": [
+        [
+          "helmet_eyrie",
+          "250"
+        ],
+        [
+          "default",
+          "0"
+        ]
+      ]
+    }
+  ]
+}

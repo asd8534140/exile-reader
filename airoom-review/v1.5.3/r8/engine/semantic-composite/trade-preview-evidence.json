@@ -1,0 +1,691 @@
+{
+  "catalog": "handoff.12",
+  "accepted": 4,
+  "held": 6,
+  "cases": [
+    {
+      "phrase": "手套、生命至少83、火抗至少42%、法壓至少12%",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 83
+          },
+          {
+            "concept": "fire_resistance",
+            "term": "火抗",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance"
+            ],
+            "choices": [],
+            "value": 42
+          },
+          {
+            "concept": "spell_suppression",
+            "term": "法壓",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit",
+            "official_ids": [
+              "explicit.stat_3680664274"
+            ],
+            "choices": [],
+            "value": 12
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.gloves",
+            "text": "手套"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.gloves"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_3680664274",
+                  "value": {
+                    "min": 12
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_fire_resistance",
+                  "value": {
+                    "min": 42
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 83
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "Boots; movement speed at least 27%; exactly 84 life",
+      "realm": "en",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "movement_speed",
+            "term": "movement speed",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_increased_movement_speed",
+            "official_ids": [
+              "explicit.stat_2250533757"
+            ],
+            "choices": [],
+            "value": 27
+          },
+          {
+            "concept": "maximum_life",
+            "term": "life",
+            "operator": "exact",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 84
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.boots",
+            "text": "Boots"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.boots"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_2250533757",
+                  "value": {
+                    "min": 27
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 84,
+                    "max": 84
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "脊弓、區域物理傷害至少129%、攻速至少16%",
+      "realm": "tw",
+      "parsed": {
+        "base": "脊弓",
+        "base_candidates": [
+          "脊弓"
+        ],
+        "conditions": [
+          {
+            "concept": "explicit_local_weapon_physical",
+            "term": "區域物理傷害",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_increased_local_weapon_physical",
+            "official_ids": [
+              "explicit.stat_1509134228"
+            ],
+            "choices": [],
+            "value": 129
+          },
+          {
+            "concept": "attack_speed",
+            "term": "攻速",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_increased_attack_speed",
+            "official_ids": [
+              "explicit.stat_681332047"
+            ],
+            "choices": [],
+            "value": 16
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "脊弓",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_1509134228",
+                  "value": {
+                    "min": 129
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "explicit.stat_681332047",
+                  "value": {
+                    "min": 16
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "Gloves; at least 78 life; life at most 95; fire resistance at least 37%",
+      "realm": "en",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "life",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 78
+          },
+          {
+            "concept": "maximum_life",
+            "term": "life",
+            "operator": "max",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 95
+          },
+          {
+            "concept": "fire_resistance",
+            "term": "fire resistance",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance"
+            ],
+            "choices": [],
+            "value": 37
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.gloves",
+            "text": "Gloves"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.gloves"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_fire_resistance",
+                  "value": {
+                    "min": 37
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 78,
+                    "max": 95
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "項鍊、生命至少85、生命70以下",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 85
+          },
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "max",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 70
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "accessory.amulet",
+            "text": "項鍊"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "reasons": [
+        "「生命」的上下限互相衝突"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "鞋子、全抗40%以上",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "all_resistance_ambiguous",
+            "term": "全抗",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "needs_scope",
+            "official_ids": [],
+            "choices": [
+              "explicit_all_elemental_resistance",
+              "implicit_all_elemental_resistance",
+              "elemental_resistance_each",
+              "elemental_resistance_total"
+            ],
+            "value": 40
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "請指定全抗是顯性詞、固定詞、每種至少或三抗合計"
+        ],
+        "item_categories": [
+          {
+            "id": "armour.boots",
+            "text": "鞋子"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "reasons": [
+        "請指定全抗是顯性詞、固定詞、每種至少或三抗合計",
+        "原句含有待確認條件",
+        "「全抗」未驗證為單一交易條件",
+        "原句未提供已驗證的數值詞綴"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "鞋子、移動速度大於30%、生命75以上",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "movement_speed",
+            "term": "移動速度",
+            "operator": "gt",
+            "unit": "percent",
+            "domain": "explicit_increased_movement_speed",
+            "official_ids": [
+              "explicit.stat_2250533757"
+            ],
+            "choices": [],
+            "value": 30
+          },
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 75
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.boots",
+            "text": "鞋子"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "reasons": [
+        "「移動速度」的比較或數值尚無等價轉換"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "脊弓、物傷至少117%、攻速至少13%",
+      "realm": "tw",
+      "parsed": {
+        "base": "脊弓",
+        "base_candidates": [
+          "脊弓"
+        ],
+        "conditions": [
+          {
+            "concept": "physical_damage_ambiguous",
+            "term": "物傷",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "needs_scope",
+            "official_ids": [],
+            "choices": [
+              "explicit_local_weapon_physical",
+              "explicit_global_physical"
+            ],
+            "scope_candidates": [
+              {
+                "concept": "explicit_local_weapon_physical",
+                "official_ids": [
+                  "explicit.stat_1509134228"
+                ]
+              },
+              {
+                "concept": "explicit_global_physical",
+                "official_ids": [
+                  "explicit.stat_1310194496"
+                ]
+              }
+            ],
+            "value": 117
+          },
+          {
+            "concept": "attack_speed",
+            "term": "攻速",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_increased_attack_speed",
+            "official_ids": [
+              "explicit.stat_681332047"
+            ],
+            "choices": [],
+            "value": 13
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "請確認物傷是區域、全域，還是其他計算方式"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "reasons": [
+        "請確認物傷是區域、全域，還是其他計算方式",
+        "原句含有待確認條件",
+        "「物傷」未驗證為單一交易條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "骸骨之戒、生命至少68、未辨識條款",
+      "realm": "tw",
+      "parsed": {
+        "base": "骸骨之戒",
+        "base_candidates": [
+          "骸骨之戒"
+        ],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 68
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "未辨識條款",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識條件"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "生命至少90",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 90
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "reasons": [
+        "請指定裝備基底或類別"
+      ],
+      "trade_json": null,
+      "live_query": false
+    }
+  ]
+}

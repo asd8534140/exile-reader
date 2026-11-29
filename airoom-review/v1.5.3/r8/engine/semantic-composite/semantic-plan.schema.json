@@ -1,0 +1,383 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Offline semantic search plan 0.1",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "raw",
+    "realm",
+    "nodes",
+    "conditionGraph",
+    "status",
+    "coverage",
+    "delegated",
+    "clarifications",
+    "preview"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "semantic-plan/0.1"
+    },
+    "raw": {
+      "type": "string"
+    },
+    "realm": {
+      "enum": [
+        "tw",
+        "en"
+      ]
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "conditionGraph": {
+      "type": "object",
+      "required": [
+        "operator",
+        "connectives",
+        "scopeNodeIndices",
+        "children"
+      ],
+      "properties": {
+        "operator": {
+          "enum": [
+            "AND",
+            "OR",
+            "UNRESOLVED"
+          ]
+        },
+        "connectives": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "AND",
+              "OR",
+              "NEGATE"
+            ]
+          }
+        },
+        "connectiveNodeIndices": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": 0}
+        },
+        "scopeResolution": {
+          "enum": ["none", "shared", "branch_local", "ambiguous"]
+        },
+        "scopeNodeIndices": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/graphNode"
+          }
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "offline_preview",
+        "needs_confirmation"
+      ]
+    },
+    "coverage": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "delegated": {
+      "const": false
+    },
+    "clarifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "raw",
+          "start",
+          "end",
+          "reason",
+          "candidates",
+          "top_gap"
+        ],
+        "properties": {
+          "raw": {
+            "type": "string"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "end": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reason": {
+            "enum": [
+              "scope_ambiguity",
+              "panel_validation",
+              "group_validation",
+              "price_validation",
+              "uncovered_text"
+            ]
+          },
+          "candidates": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "required": [
+                "entity",
+                "score",
+                "evidence",
+                "recall_only"
+              ],
+              "properties": {
+                "entity": {
+                  "$ref": "#/$defs/entity"
+                },
+                "score": {
+                  "type": "number"
+                },
+                "evidence": {
+                  "type": "object"
+                },
+                "recall_only": {
+                  "const": true
+                }
+              }
+            }
+          },
+          "top_gap": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "preview": {
+      "type": "object",
+      "required": [
+        "trade_json",
+        "live_query"
+      ],
+      "properties": {
+        "trade_json": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "live_query": {
+          "const": false
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "status": {
+        "const": "offline_preview"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "preview": {
+        "properties": {
+          "trade_json": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "preview": {
+        "properties": {
+          "trade_json": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": [
+        "type",
+        "raw",
+        "start",
+        "end"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "STAT",
+            "BASE",
+            "UNIQUE",
+            "SLOT",
+            "PANEL",
+            "OPTION",
+            "PRICE",
+            "GROUP",
+            "OPERATOR",
+            "UNKNOWN"
+          ]
+        },
+        "bounds": {
+          "type": "object",
+          "properties": {"min": {"type": "number"}, "max": {"type": "number"}},
+          "additionalProperties": false
+        },
+        "upper": {
+          "type": "number"
+        },
+        "category": {
+          "type": "string"
+        },
+        "categoryCandidate": {
+          "type": "string"
+        },
+        "allWhite": {
+          "const": true
+        },
+        "raw": {
+          "type": "string"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "graphNode": {
+      "type": "object",
+      "required": [
+        "operator"
+      ],
+      "properties": {
+        "operator": {
+          "enum": [
+            "AND",
+            "EACH",
+            "SUM",
+            "ATOM"
+          ]
+        },
+        "nodeIndex": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/graphNode"
+          }
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "names",
+        "slot",
+        "statGroup",
+        "polarity",
+        "valueKind",
+        "exclusiveWith",
+        "expandsTo"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "STAT",
+            "BASE",
+            "UNIQUE",
+            "SLOT",
+            "CURRENCY"
+          ]
+        },
+        "names": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "text",
+              "source",
+              "weight"
+            ],
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "weight": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "slot": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "statGroup": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "polarity": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "valueKind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exclusiveWith": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "expandsTo": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

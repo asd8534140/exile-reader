@@ -1,0 +1,186 @@
+{
+  "catalog": "handoff.15",
+  "base_commit": "6f08750e80fd87fb296f79fa27bcb393df1c9076",
+  "snapshot_fields": [
+    "weapon_filters.pdps",
+    "weapon_filters.edps",
+    "weapon_filters.aps"
+  ],
+  "market_query_submitted": false,
+  "cases": [
+    {
+      "phrase": "脊弓、物理每秒傷害 450 以上、每秒攻擊次數至少 1.67、未腐化",
+      "realm": "tw",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "weapon_filters": {
+              "filters": {
+                "pdps": {
+                  "min": 450
+                },
+                "aps": {
+                  "min": 1.67
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "type": "脊弓",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "Spine Bow; elemental DPS at least 420; attacks per second 1.8 or less",
+      "realm": "en",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "weapon_filters": {
+              "filters": {
+                "edps": {
+                  "min": 420
+                },
+                "aps": {
+                  "max": 1.8
+                }
+              }
+            }
+          },
+          "type": "Spine Bow",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "弓、PDPS 420、攻速17%以上",
+      "realm": "tw",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "weapon.bow"
+                }
+              }
+            },
+            "weapon_filters": {
+              "filters": {
+                "pdps": {
+                  "min": 420
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_681332047",
+                  "value": {
+                    "min": 17
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "紫晶戒指、PDPS 300",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "「PDPS 300」需要可核對的武器基底或類別"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "脊弓、PDPS 300%",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "Spine Bow; aps > 1.7",
+      "realm": "en",
+      "trade_json": null,
+      "reasons": [
+        "「aps > 1.7」的武器面板數值或嚴格比較待確認",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "脊弓、PDPS 至少 500、PDPS 400 以下",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "「PDPS 400 以下」的上下限互相衝突"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "脊弓、物傷至少 118%",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "請確認物傷是區域、全域，還是其他計算方式",
+        "原句含有待確認條件",
+        "「物傷」未驗證為可表達的交易條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    }
+  ]
+}

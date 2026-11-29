@@ -1,0 +1,29 @@
+{
+  "status": "public excerpts, developer-labelled; not third-party blind",
+  "cases": [
+    {
+      "realm": "tw",
+      "raw": "鞋子 30%移速&70hp以上 有敏捷更佳",
+      "source": "https://forum.gamer.com.tw/G2.php?bsn=18966&sn=1575",
+      "span": "30%移速",
+      "min": 30,
+      "full": false
+    },
+    {
+      "realm": "tw",
+      "raw": "鞋子是80血30移速帶好抗甚至有法壓的",
+      "source": "https://forum.gamer.com.tw/C.php?bsn=18966&gothis=569048&page=1&snA=131255",
+      "span": "30移速",
+      "min": 30,
+      "full": false
+    },
+    {
+      "realm": "en",
+      "raw": "Rare boots with T2 movement speed have +30% MS.",
+      "source": "https://www.reddit.com/r/pathofexile/comments/1be1725",
+      "span": "+30% MS",
+      "min": 30,
+      "full": false
+    }
+  ]
+}

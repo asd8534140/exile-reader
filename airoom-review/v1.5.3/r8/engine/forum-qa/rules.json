@@ -1,0 +1,62 @@
+{
+  "game": "POE1",
+  "version": "3.30",
+  "rules": [
+    {
+      "id": "fractured_mod_stays",
+      "when": {"intent": ["craft_check"], "target_mod": ["fractured"], "operation": ["scour", "annul", "chaos"]},
+      "outcome": "preserved",
+      "answer": "目標破裂詞綴會保留。其餘詞綴可能被重鑄、重洗或移除，取決於使用的通貨。",
+      "sources": ["baha-135789", "wiki-fractured"]
+    },
+    {
+      "id": "fractured_value_stays",
+      "when": {"intent": ["craft_check"], "target_mod": ["fractured"], "operation": ["divine"]},
+      "outcome": "value_unchanged",
+      "answer": "神聖石不會改變目標破裂詞綴的數值。其他可變動詞綴仍可能重骰。",
+      "sources": ["wiki-fractured"]
+    },
+    {
+      "id": "full_prefix_lock_scour",
+      "when": {"intent": ["craft_check"], "lock": ["all_prefixes"], "operation": ["scour"]},
+      "outcome": "preserve_prefixes_clear_unprotected_suffixes",
+      "answer": "保留受保護的前綴，移除可被重鑄石清除的後綴，包含位於後綴的鎖前工藝。破裂詞綴需另外判定。",
+      "sources": ["baha-135789", "wiki-metamod", "poedb-metamods"]
+    },
+    {
+      "id": "full_suffix_lock_scour",
+      "when": {"intent": ["craft_check"], "lock": ["all_suffixes"], "operation": ["scour"]},
+      "outcome": "preserve_suffixes_clear_unprotected_prefixes",
+      "answer": "保留受保護的後綴，移除可被重鑄石清除的前綴，包含位於前綴的鎖後工藝。破裂詞綴需另外判定。",
+      "sources": ["baha-135789", "wiki-metamod", "poedb-metamods"]
+    },
+    {
+      "id": "full_lock_second_chaos",
+      "when": {"intent": ["craft_check"], "lock": ["all_prefixes", "all_suffixes"], "operation": ["chaos"], "repeat_without_recraft": [true]},
+      "outcome": "second_chaos_has_no_original_lock",
+      "answer": "第一次混沌石保留受保護的一側並重骰未保護的一側，工藝鎖會隨未保護的一側消失。直接點第二次時已沒有原來的鎖，仍想保留時要先檢查能否重上工藝。",
+      "sources": ["baha-135789", "wiki-bench", "poedb-metamods"]
+    },
+    {
+      "id": "remove_crafted_only",
+      "when": {"intent": ["craft_check"], "operation": ["bench_remove_crafted"], "target_mod": ["natural", "crafted"]},
+      "outcome": "remove_only_crafted",
+      "answer": "工藝台移除工藝會清掉工藝詞綴。透過通貨骰出的天然詞綴可保留；要先確認目標詞的來源，不能用加入的時間判斷。",
+      "sources": ["baha-135789", "wiki-bench"]
+    },
+    {
+      "id": "rf_less_recovery",
+      "when": {"intent": ["build_check"], "skill": ["righteous_fire"], "symptom": ["life_drain"], "map_modifier": ["less_recovery", "no_regeneration"]},
+      "outcome": "check_recovery_under_map_conditions",
+      "answer": "先用該張圖的回復限制重新檢查正火的有效回復。降低回復率與無法再生是不同效果，還要確認機體依賴的回復來源。可用無該詞的地圖對照。",
+      "sources": ["baha-142271", "wiki-rf", "wiki-map-mods"]
+    },
+    {
+      "id": "rf_lower_max_resistance",
+      "when": {"intent": ["build_check"], "skill": ["righteous_fire"], "symptom": ["life_drain"], "map_modifier": ["lower_max_resistance"]},
+      "outcome": "check_effective_fire_resistance",
+      "answer": "先比較藏身處與該圖的實際火抗和上限。降低最大抗性會讓正火自傷變高；若火抗已被較低的上限卡住，堆普通火抗無法把上限補回來。",
+      "sources": ["baha-142271", "wiki-rf", "wiki-map-mods"]
+    }
+  ]
+}

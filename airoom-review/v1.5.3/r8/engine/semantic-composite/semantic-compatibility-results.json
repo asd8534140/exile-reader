@@ -1,0 +1,2216 @@
+{
+  "catalog": "handoff.15",
+  "before": "89247db436eccaa4931812787e69d55c2d14131a",
+  "regressions": [
+    {
+      "file": "semantic-plan-fixtures.json",
+      "versions": {
+        "legacy": {
+          "engine": "legacy",
+          "options": {},
+          "catalog": "handoff.15",
+          "baseline_revision": "6d6771a29d48564ff222853447e4ea7dddf743ae",
+          "segments_exact": 1,
+          "n": 14,
+          "slot_micro_f1": 0.9412,
+          "slot_counts": {
+            "tp": 24,
+            "fp": 0,
+            "fn": 3
+          },
+          "complete_correct": 6,
+          "answerable": 8,
+          "wrong_ready": 0,
+          "ready": 6,
+          "correct_reject": 6,
+          "negative": 6,
+          "warm_p95_ms": 11.16,
+          "by_group": {
+            "unpunctuated": {
+              "n": 3,
+              "segmented": 0,
+              "correct": 1
+            },
+            "shorthand": {
+              "n": 3,
+              "segmented": 0,
+              "correct": 3
+            },
+            "omission": {
+              "n": 2,
+              "segmented": 1,
+              "correct": 2
+            },
+            "adversarial": {
+              "n": 6,
+              "segmented": 0,
+              "correct": 6
+            }
+          }
+        },
+        "before": {
+          "engine": "layered",
+          "options": {},
+          "catalog": "handoff.15",
+          "baseline_revision": "6d6771a29d48564ff222853447e4ea7dddf743ae",
+          "segments_exact": 13,
+          "n": 14,
+          "slot_micro_f1": 1,
+          "slot_counts": {
+            "tp": 27,
+            "fp": 0,
+            "fn": 0
+          },
+          "complete_correct": 8,
+          "answerable": 8,
+          "wrong_ready": 0,
+          "ready": 8,
+          "correct_reject": 6,
+          "negative": 6,
+          "warm_p95_ms": 99.395,
+          "by_group": {
+            "unpunctuated": {
+              "n": 3,
+              "segmented": 3,
+              "correct": 3
+            },
+            "shorthand": {
+              "n": 3,
+              "segmented": 3,
+              "correct": 3
+            },
+            "omission": {
+              "n": 2,
+              "segmented": 2,
+              "correct": 2
+            },
+            "adversarial": {
+              "n": 6,
+              "segmented": 5,
+              "correct": 6
+            }
+          }
+        },
+        "after": {
+          "engine": "layered",
+          "options": {},
+          "catalog": "handoff.15",
+          "baseline_revision": "6d6771a29d48564ff222853447e4ea7dddf743ae",
+          "segments_exact": 13,
+          "n": 14,
+          "slot_micro_f1": 1,
+          "slot_counts": {
+            "tp": 27,
+            "fp": 0,
+            "fn": 0
+          },
+          "complete_correct": 8,
+          "answerable": 8,
+          "wrong_ready": 0,
+          "ready": 8,
+          "correct_reject": 6,
+          "negative": 6,
+          "warm_p95_ms": 109.589,
+          "by_group": {
+            "unpunctuated": {
+              "n": 3,
+              "segmented": 3,
+              "correct": 3
+            },
+            "shorthand": {
+              "n": 3,
+              "segmented": 3,
+              "correct": 3
+            },
+            "omission": {
+              "n": 2,
+              "segmented": 2,
+              "correct": 2
+            },
+            "adversarial": {
+              "n": 6,
+              "segmented": 5,
+              "correct": 6
+            }
+          }
+        }
+      }
+    },
+    {
+      "file": "semantic-plan-held-20261127.json",
+      "versions": {
+        "legacy": {
+          "engine": "legacy",
+          "options": {},
+          "catalog": "handoff.15",
+          "baseline_revision": "6d6771a29d48564ff222853447e4ea7dddf743ae",
+          "segments_exact": 3,
+          "n": 17,
+          "slot_micro_f1": 0.8125,
+          "slot_counts": {
+            "tp": 26,
+            "fp": 2,
+            "fn": 10
+          },
+          "complete_correct": 5,
+          "answerable": 9,
+          "wrong_ready": 0,
+          "ready": 5,
+          "correct_reject": 8,
+          "negative": 8,
+          "warm_p95_ms": 8.122,
+          "by_group": {
+            "unpunctuated": {
+              "n": 3,
+              "segmented": 0,
+              "correct": 0
+            },
+            "shorthand": {
+              "n": 3,
+              "segmented": 0,
+              "correct": 2
+            },
+            "omission": {
+              "n": 3,
+              "segmented": 2,
+              "correct": 3
+            },
+            "adversarial": {
+              "n": 8,
+              "segmented": 1,
+              "correct": 8
+            }
+          }
+        },
+        "before": {
+          "engine": "layered",
+          "options": {},
+          "catalog": "handoff.15",
+          "baseline_revision": "6d6771a29d48564ff222853447e4ea7dddf743ae",
+          "segments_exact": 16,
+          "n": 17,
+          "slot_micro_f1": 1,
+          "slot_counts": {
+            "tp": 36,
+            "fp": 0,
+            "fn": 0
+          },
+          "complete_correct": 9,
+          "answerable": 9,
+          "wrong_ready": 0,
+          "ready": 9,
+          "correct_reject": 8,
+          "negative": 8,
+          "warm_p95_ms": 12.912,
+          "by_group": {
+            "unpunctuated": {
+              "n": 3,
+              "segmented": 3,
+              "correct": 3
+            },
+            "shorthand": {
+              "n": 3,
+              "segmented": 3,
+              "correct": 3
+            },
+            "omission": {
+              "n": 3,
+              "segmented": 3,
+              "correct": 3
+            },
+            "adversarial": {
+              "n": 8,
+              "segmented": 7,
+              "correct": 8
+            }
+          }
+        },
+        "after": {
+          "engine": "layered",
+          "options": {},
+          "catalog": "handoff.15",
+          "baseline_revision": "6d6771a29d48564ff222853447e4ea7dddf743ae",
+          "segments_exact": 16,
+          "n": 17,
+          "slot_micro_f1": 1,
+          "slot_counts": {
+            "tp": 36,
+            "fp": 0,
+            "fn": 0
+          },
+          "complete_correct": 9,
+          "answerable": 9,
+          "wrong_ready": 0,
+          "ready": 9,
+          "correct_reject": 8,
+          "negative": 8,
+          "warm_p95_ms": 12.377,
+          "by_group": {
+            "unpunctuated": {
+              "n": 3,
+              "segmented": 3,
+              "correct": 3
+            },
+            "shorthand": {
+              "n": 3,
+              "segmented": 3,
+              "correct": 3
+            },
+            "omission": {
+              "n": 3,
+              "segmented": 3,
+              "correct": 3
+            },
+            "adversarial": {
+              "n": 8,
+              "segmented": 7,
+              "correct": 8
+            }
+          }
+        }
+      }
+    }
+  ],
+  "cases": [
+    {
+      "realm": "tw",
+      "raw": "釦釘手套 稀有裝備 空一前 火抗至少38%",
+      "expected": {
+        "pseudo.pseudo_number_of_empty_prefix_mods": 1,
+        "pseudo.pseudo_total_fire_resistance": 38
+      },
+      "before": {
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "釦釘手套",
+            "start": 0,
+            "end": 4
+          },
+          {
+            "type": "OPTION",
+            "field": "type_filters.rarity",
+            "value": "rare",
+            "negated": false,
+            "raw": "稀有裝備",
+            "start": 5,
+            "end": 9
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "空一前",
+            "start": 10,
+            "end": 13
+          },
+          {
+            "type": "STAT",
+            "concept": "fire_resistance",
+            "ids": [
+              "pseudo.pseudo_total_fire_resistance"
+            ],
+            "number": 38,
+            "unit": "percent",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "火抗",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "raw": "火抗至少38%",
+            "start": 14,
+            "end": 21
+          }
+        ],
+        "ready": false,
+        "trace": null,
+        "trade_json": null
+      },
+      "after": {
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "釦釘手套",
+            "start": 0,
+            "end": 4
+          },
+          {
+            "type": "OPTION",
+            "field": "type_filters.rarity",
+            "value": "rare",
+            "negated": false,
+            "raw": "稀有裝備",
+            "start": 5,
+            "end": 9
+          },
+          {
+            "type": "STAT",
+            "concept": "open_prefix",
+            "ids": [
+              "pseudo.pseudo_number_of_empty_prefix_mods"
+            ],
+            "number": 1,
+            "unit": "slot",
+            "comparison": "min",
+            "polarity": 1,
+            "scope": "craft_available_slots",
+            "origin": "isolated_legacy_clause",
+            "raw": "空一前",
+            "start": 10,
+            "end": 13
+          },
+          {
+            "type": "STAT",
+            "concept": "fire_resistance",
+            "ids": [
+              "pseudo.pseudo_total_fire_resistance"
+            ],
+            "number": 38,
+            "unit": "percent",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "火抗",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "origin": "legacy_semantic_catalogue",
+            "semanticOnly": false,
+            "raw": "火抗至少38%",
+            "start": 14,
+            "end": 21
+          }
+        ],
+        "ready": true,
+        "trace": [
+          {
+            "start": 0,
+            "end": 4,
+            "origin": "five_layer_grammar",
+            "stage": "typed"
+          },
+          {
+            "start": 5,
+            "end": 9,
+            "origin": "five_layer_grammar",
+            "stage": "typed"
+          },
+          {
+            "start": 10,
+            "end": 13,
+            "origin": "isolated_legacy_clause",
+            "stage": "typed"
+          },
+          {
+            "start": 14,
+            "end": 21,
+            "origin": "legacy_semantic_catalogue",
+            "stage": "typed"
+          }
+        ],
+        "trade_json": {
+          "query": {
+            "status": {
+              "option": "online"
+            },
+            "filters": {
+              "type_filters": {
+                "filters": {
+                  "rarity": {
+                    "option": "rare"
+                  }
+                }
+              }
+            },
+            "type": "釦釘手套",
+            "stats": [
+              {
+                "type": "and",
+                "filters": [
+                  {
+                    "id": "pseudo.pseudo_number_of_empty_prefix_mods",
+                    "value": {
+                      "min": 1
+                    },
+                    "disabled": false
+                  },
+                  {
+                    "id": "pseudo.pseudo_total_fire_resistance",
+                    "value": {
+                      "min": 38
+                    },
+                    "disabled": false
+                  }
+                ]
+              }
+            ]
+          },
+          "sort": {
+            "price": "asc"
+          }
+        }
+      },
+      "backend_candidates": [
+        {
+          "concept": "open_prefix",
+          "term": "空一前",
+          "operator": "min",
+          "unit": "slot",
+          "domain": "craft_available_slots",
+          "official_ids": [
+            "pseudo.pseudo_number_of_empty_prefix_mods"
+          ],
+          "choices": [],
+          "value": 1
+        },
+        {
+          "concept": "fire_resistance",
+          "term": "火抗",
+          "operator": "min",
+          "unit": "percent",
+          "domain": "total_on_item",
+          "official_ids": [
+            "pseudo.pseudo_total_fire_resistance"
+          ],
+          "choices": [],
+          "value": 38
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "raw": "紫晶戒指 稀有裝備 空一後 生命至少72",
+      "expected": {
+        "pseudo.pseudo_number_of_empty_suffix_mods": 1,
+        "pseudo.pseudo_total_life": 72
+      },
+      "before": {
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "紫晶戒指",
+            "start": 0,
+            "end": 4
+          },
+          {
+            "type": "OPTION",
+            "field": "type_filters.rarity",
+            "value": "rare",
+            "negated": false,
+            "raw": "稀有裝備",
+            "start": 5,
+            "end": 9
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "空一後",
+            "start": 10,
+            "end": 13
+          },
+          {
+            "type": "STAT",
+            "concept": "maximum_life",
+            "ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "number": 72,
+            "unit": "flat",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "生命",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "raw": "生命至少72",
+            "start": 14,
+            "end": 20
+          }
+        ],
+        "ready": false,
+        "trace": null,
+        "trade_json": null
+      },
+      "after": {
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "紫晶戒指",
+            "start": 0,
+            "end": 4
+          },
+          {
+            "type": "OPTION",
+            "field": "type_filters.rarity",
+            "value": "rare",
+            "negated": false,
+            "raw": "稀有裝備",
+            "start": 5,
+            "end": 9
+          },
+          {
+            "type": "STAT",
+            "concept": "open_suffix",
+            "ids": [
+              "pseudo.pseudo_number_of_empty_suffix_mods"
+            ],
+            "number": 1,
+            "unit": "slot",
+            "comparison": "min",
+            "polarity": 1,
+            "scope": "craft_available_slots",
+            "origin": "isolated_legacy_clause",
+            "raw": "空一後",
+            "start": 10,
+            "end": 13
+          },
+          {
+            "type": "STAT",
+            "concept": "maximum_life",
+            "ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "number": 72,
+            "unit": "flat",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "生命",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "origin": "legacy_semantic_catalogue",
+            "semanticOnly": false,
+            "raw": "生命至少72",
+            "start": 14,
+            "end": 20
+          }
+        ],
+        "ready": true,
+        "trace": [
+          {
+            "start": 0,
+            "end": 4,
+            "origin": "five_layer_grammar",
+            "stage": "typed"
+          },
+          {
+            "start": 5,
+            "end": 9,
+            "origin": "five_layer_grammar",
+            "stage": "typed"
+          },
+          {
+            "start": 10,
+            "end": 13,
+            "origin": "isolated_legacy_clause",
+            "stage": "typed"
+          },
+          {
+            "start": 14,
+            "end": 20,
+            "origin": "legacy_semantic_catalogue",
+            "stage": "typed"
+          }
+        ],
+        "trade_json": {
+          "query": {
+            "status": {
+              "option": "online"
+            },
+            "filters": {
+              "type_filters": {
+                "filters": {
+                  "rarity": {
+                    "option": "rare"
+                  }
+                }
+              }
+            },
+            "type": "紫晶戒指",
+            "stats": [
+              {
+                "type": "and",
+                "filters": [
+                  {
+                    "id": "pseudo.pseudo_number_of_empty_suffix_mods",
+                    "value": {
+                      "min": 1
+                    },
+                    "disabled": false
+                  },
+                  {
+                    "id": "pseudo.pseudo_total_life",
+                    "value": {
+                      "min": 72
+                    },
+                    "disabled": false
+                  }
+                ]
+              }
+            ]
+          },
+          "sort": {
+            "price": "asc"
+          }
+        }
+      },
+      "backend_candidates": [
+        {
+          "concept": "open_suffix",
+          "term": "空一後",
+          "operator": "min",
+          "unit": "slot",
+          "domain": "craft_available_slots",
+          "official_ids": [
+            "pseudo.pseudo_number_of_empty_suffix_mods"
+          ],
+          "choices": [],
+          "value": 1
+        },
+        {
+          "concept": "maximum_life",
+          "term": "生命",
+          "operator": "min",
+          "unit": "flat",
+          "domain": "total_on_item",
+          "official_ids": [
+            "pseudo.pseudo_total_life"
+          ],
+          "choices": [],
+          "value": 72
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "raw": "Glorious Plate rare item open suffix 4 sockets life at least 72",
+      "expected": {
+        "pseudo.pseudo_number_of_empty_suffix_mods": 1,
+        "pseudo.pseudo_total_life": 72
+      },
+      "before": {
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "Glorious Plate",
+            "start": 0,
+            "end": 14
+          },
+          {
+            "type": "OPTION",
+            "field": "type_filters.rarity",
+            "value": "rare",
+            "negated": false,
+            "raw": "rare item",
+            "start": 15,
+            "end": 24
+          },
+          {
+            "type": "STAT",
+            "concept": "open_suffix",
+            "ids": [
+              "pseudo.pseudo_number_of_empty_suffix_mods"
+            ],
+            "number": 4,
+            "unit": "slot",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "open suffix",
+            "scope": "craft_available_slots",
+            "choice_concepts": [],
+            "raw": "open suffix 4",
+            "start": 25,
+            "end": 38
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "sockets",
+            "start": 39,
+            "end": 46
+          },
+          {
+            "type": "STAT",
+            "concept": "maximum_life",
+            "ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "number": 72,
+            "unit": "flat",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "life",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "raw": "life at least 72",
+            "start": 47,
+            "end": 63
+          }
+        ],
+        "ready": false,
+        "trace": null,
+        "trade_json": null
+      },
+      "after": {
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "Glorious Plate",
+            "start": 0,
+            "end": 14
+          },
+          {
+            "type": "OPTION",
+            "field": "type_filters.rarity",
+            "value": "rare",
+            "negated": false,
+            "raw": "rare item",
+            "start": 15,
+            "end": 24
+          },
+          {
+            "type": "STAT",
+            "concept": "open_suffix",
+            "ids": [
+              "pseudo.pseudo_number_of_empty_suffix_mods"
+            ],
+            "number": 1,
+            "unit": "slot",
+            "comparison": "min",
+            "polarity": 1,
+            "scope": "craft_available_slots",
+            "origin": "isolated_legacy_clause",
+            "raw": "open suffix",
+            "start": 25,
+            "end": 36
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.sockets",
+            "origin": "official_filter_grammar",
+            "raw": "4 sockets",
+            "start": 37,
+            "end": 46
+          },
+          {
+            "type": "STAT",
+            "concept": "maximum_life",
+            "ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "number": 72,
+            "unit": "flat",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "life",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "origin": "legacy_semantic_catalogue",
+            "semanticOnly": false,
+            "raw": "life at least 72",
+            "start": 47,
+            "end": 63
+          }
+        ],
+        "ready": true,
+        "trace": [
+          {
+            "start": 0,
+            "end": 14,
+            "origin": "five_layer_grammar",
+            "stage": "typed"
+          },
+          {
+            "start": 15,
+            "end": 24,
+            "origin": "five_layer_grammar",
+            "stage": "typed"
+          },
+          {
+            "start": 25,
+            "end": 36,
+            "origin": "isolated_legacy_clause",
+            "stage": "typed"
+          },
+          {
+            "start": 37,
+            "end": 46,
+            "origin": "official_filter_grammar",
+            "stage": "typed"
+          },
+          {
+            "start": 47,
+            "end": 63,
+            "origin": "legacy_semantic_catalogue",
+            "stage": "typed"
+          }
+        ],
+        "trade_json": {
+          "query": {
+            "status": {
+              "option": "online"
+            },
+            "filters": {
+              "socket_filters": {
+                "filters": {
+                  "sockets": {
+                    "min": 4,
+                    "max": 4
+                  }
+                }
+              },
+              "type_filters": {
+                "filters": {
+                  "rarity": {
+                    "option": "rare"
+                  }
+                }
+              }
+            },
+            "type": "Glorious Plate",
+            "stats": [
+              {
+                "type": "and",
+                "filters": [
+                  {
+                    "id": "pseudo.pseudo_number_of_empty_suffix_mods",
+                    "value": {
+                      "min": 1
+                    },
+                    "disabled": false
+                  },
+                  {
+                    "id": "pseudo.pseudo_total_life",
+                    "value": {
+                      "min": 72
+                    },
+                    "disabled": false
+                  }
+                ]
+              }
+            ]
+          },
+          "sort": {
+            "price": "asc"
+          }
+        }
+      },
+      "backend_candidates": [
+        {
+          "concept": "open_suffix",
+          "term": "open suffix",
+          "operator": "min",
+          "unit": "slot",
+          "domain": "craft_available_slots",
+          "official_ids": [
+            "pseudo.pseudo_number_of_empty_suffix_mods"
+          ],
+          "choices": [],
+          "value": 4
+        },
+        {
+          "concept": "maximum_life",
+          "term": "life",
+          "operator": "min",
+          "unit": "flat",
+          "domain": "total_on_item",
+          "official_ids": [
+            "pseudo.pseudo_total_life"
+          ],
+          "choices": [],
+          "value": 72
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "raw": "Woodsplitter physical DPS at least 365 hp at least 43",
+      "expected": {
+        "pseudo.pseudo_total_life": 43
+      },
+      "before": {
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "Woodsplitter",
+            "start": 0,
+            "end": 12
+          },
+          {
+            "type": "PANEL",
+            "field": "weapon_filters.pdps",
+            "raw": "physical DPS at least 365",
+            "start": 13,
+            "end": 38
+          },
+          {
+            "type": "STAT",
+            "concept": "maximum_life",
+            "ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "number": 43,
+            "unit": "flat",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "hp",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "raw": "hp at least 43",
+            "start": 39,
+            "end": 53
+          }
+        ],
+        "ready": true,
+        "trace": null,
+        "trade_json": {
+          "query": {
+            "status": {
+              "option": "online"
+            },
+            "filters": {
+              "weapon_filters": {
+                "filters": {
+                  "pdps": {
+                    "min": 365
+                  }
+                }
+              }
+            },
+            "type": "Woodsplitter",
+            "stats": [
+              {
+                "type": "and",
+                "filters": [
+                  {
+                    "id": "pseudo.pseudo_total_life",
+                    "value": {
+                      "min": 43
+                    },
+                    "disabled": false
+                  }
+                ]
+              }
+            ]
+          },
+          "sort": {
+            "price": "asc"
+          }
+        }
+      },
+      "after": {
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "Woodsplitter",
+            "start": 0,
+            "end": 12
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "weapon_filters.pdps",
+            "origin": "official_filter_grammar",
+            "raw": "physical DPS at least 365",
+            "start": 13,
+            "end": 38
+          },
+          {
+            "type": "STAT",
+            "concept": "maximum_life",
+            "ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "number": 43,
+            "unit": "flat",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "hp",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "origin": "legacy_semantic_catalogue",
+            "semanticOnly": false,
+            "raw": "hp at least 43",
+            "start": 39,
+            "end": 53
+          }
+        ],
+        "ready": true,
+        "trace": [
+          {
+            "start": 0,
+            "end": 12,
+            "origin": "five_layer_grammar",
+            "stage": "typed"
+          },
+          {
+            "start": 13,
+            "end": 38,
+            "origin": "official_filter_grammar",
+            "stage": "typed"
+          },
+          {
+            "start": 39,
+            "end": 53,
+            "origin": "legacy_semantic_catalogue",
+            "stage": "typed"
+          }
+        ],
+        "trade_json": {
+          "query": {
+            "status": {
+              "option": "online"
+            },
+            "filters": {
+              "weapon_filters": {
+                "filters": {
+                  "pdps": {
+                    "min": 365
+                  }
+                }
+              }
+            },
+            "type": "Woodsplitter",
+            "stats": [
+              {
+                "type": "and",
+                "filters": [
+                  {
+                    "id": "pseudo.pseudo_total_life",
+                    "value": {
+                      "min": 43
+                    },
+                    "disabled": false
+                  }
+                ]
+              }
+            ]
+          },
+          "sort": {
+            "price": "asc"
+          }
+        }
+      },
+      "backend_candidates": [
+        {
+          "concept": "maximum_life",
+          "term": "hp",
+          "operator": "min",
+          "unit": "flat",
+          "domain": "total_on_item",
+          "official_ids": [
+            "pseudo.pseudo_total_life"
+          ],
+          "choices": [],
+          "value": 365
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "raw": "骸骨之戒 召喚物傷害至少33% 混抗至少19%",
+      "expected": {
+        "explicit.stat_1589917703": 33,
+        "pseudo.pseudo_total_chaos_resistance": 19
+      },
+      "before": {
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "骸骨之戒",
+            "start": 0,
+            "end": 4
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "召喚物傷害",
+            "start": 5,
+            "end": 10
+          },
+          {
+            "type": "STAT",
+            "concept": "chaos_resistance",
+            "ids": [
+              "pseudo.pseudo_total_chaos_resistance"
+            ],
+            "number": 33,
+            "unit": "percent",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "混抗",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "raw": "至少33% 混抗",
+            "start": 10,
+            "end": 18
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "至少19%",
+            "start": 18,
+            "end": 23
+          }
+        ],
+        "ready": false,
+        "trace": null,
+        "trade_json": null
+      },
+      "after": {
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "骸骨之戒",
+            "start": 0,
+            "end": 4
+          },
+          {
+            "type": "STAT",
+            "concept": "minion_damage",
+            "ids": [
+              "explicit.stat_1589917703"
+            ],
+            "number": 33,
+            "unit": "percent",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "召喚物傷害",
+            "scope": "minion_damage",
+            "choice_concepts": [],
+            "origin": "legacy_semantic_catalogue",
+            "semanticOnly": true,
+            "raw": "召喚物傷害至少33%",
+            "start": 5,
+            "end": 15
+          },
+          {
+            "type": "STAT",
+            "concept": "chaos_resistance",
+            "ids": [
+              "pseudo.pseudo_total_chaos_resistance"
+            ],
+            "number": 19,
+            "unit": "percent",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "混抗",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "origin": "legacy_semantic_catalogue",
+            "semanticOnly": false,
+            "raw": "混抗至少19%",
+            "start": 16,
+            "end": 23
+          }
+        ],
+        "ready": false,
+        "trace": [
+          {
+            "start": 0,
+            "end": 4,
+            "origin": "five_layer_grammar",
+            "stage": "typed"
+          },
+          {
+            "start": 5,
+            "end": 15,
+            "origin": "legacy_semantic_catalogue",
+            "stage": "trade_compilation"
+          },
+          {
+            "start": 16,
+            "end": 23,
+            "origin": "legacy_semantic_catalogue",
+            "stage": "typed"
+          }
+        ],
+        "trade_json": null
+      },
+      "backend_candidates": [
+        {
+          "concept": "minion_damage",
+          "term": "召喚物傷害",
+          "operator": "min",
+          "unit": "percent",
+          "domain": "minion_damage",
+          "official_ids": [
+            "explicit.stat_1589917703"
+          ],
+          "choices": [],
+          "value": 33
+        },
+        {
+          "concept": "chaos_resistance",
+          "term": "混抗",
+          "operator": "min",
+          "unit": "percent",
+          "domain": "total_on_item",
+          "official_ids": [
+            "pseudo.pseudo_total_chaos_resistance"
+          ],
+          "choices": [],
+          "value": 19
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "raw": "項鍊 有狩獵者勢力 生命至少57",
+      "expected": {
+        "pseudo.pseudo_has_hunter_influence": null,
+        "pseudo.pseudo_total_life": 57
+      },
+      "before": {
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "項鍊",
+            "start": 0,
+            "end": 2
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "有狩獵者勢力",
+            "start": 3,
+            "end": 9
+          },
+          {
+            "type": "STAT",
+            "concept": "maximum_life",
+            "ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "number": 57,
+            "unit": "flat",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "生命",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "raw": "生命至少57",
+            "start": 10,
+            "end": 16
+          }
+        ],
+        "ready": false,
+        "trace": null,
+        "trade_json": null
+      },
+      "after": {
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "項鍊",
+            "start": 0,
+            "end": 2
+          },
+          {
+            "type": "OPTION",
+            "scope": "item_influence",
+            "ids": [
+              "pseudo.pseudo_has_hunter_influence"
+            ],
+            "comparison": "present",
+            "semanticOnly": true,
+            "origin": "official_snapshot",
+            "raw": "有狩獵者勢力",
+            "start": 3,
+            "end": 9
+          },
+          {
+            "type": "STAT",
+            "concept": "maximum_life",
+            "ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "number": 57,
+            "unit": "flat",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "生命",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "origin": "legacy_semantic_catalogue",
+            "semanticOnly": false,
+            "raw": "生命至少57",
+            "start": 10,
+            "end": 16
+          }
+        ],
+        "ready": false,
+        "trace": [
+          {
+            "start": 0,
+            "end": 2,
+            "origin": "five_layer_grammar",
+            "stage": "typed"
+          },
+          {
+            "start": 3,
+            "end": 9,
+            "origin": "official_snapshot",
+            "stage": "trade_compilation"
+          },
+          {
+            "start": 10,
+            "end": 16,
+            "origin": "legacy_semantic_catalogue",
+            "stage": "typed"
+          }
+        ],
+        "trade_json": null
+      },
+      "backend_candidates": [
+        {
+          "concept": "maximum_life",
+          "term": "生命",
+          "operator": "min",
+          "unit": "flat",
+          "domain": "total_on_item",
+          "official_ids": [
+            "pseudo.pseudo_total_life"
+          ],
+          "choices": [],
+          "value": 57
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "raw": "Bone Ring mysterious bonus +4 fire res at least 28% hp at least 62",
+      "expected": {
+        "pseudo.pseudo_total_fire_resistance": 28,
+        "pseudo.pseudo_total_life": 62
+      },
+      "before": {
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "Bone Ring",
+            "start": 0,
+            "end": 9
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "mysterious bonus +4",
+            "start": 10,
+            "end": 29
+          },
+          {
+            "type": "STAT",
+            "concept": "fire_resistance",
+            "ids": [
+              "pseudo.pseudo_total_fire_resistance"
+            ],
+            "number": 28,
+            "unit": "percent",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "fire res",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "raw": "fire res at least 28%",
+            "start": 30,
+            "end": 51
+          },
+          {
+            "type": "STAT",
+            "concept": "maximum_life",
+            "ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "number": 62,
+            "unit": "flat",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "hp",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "raw": "hp at least 62",
+            "start": 52,
+            "end": 66
+          }
+        ],
+        "ready": false,
+        "trace": null,
+        "trade_json": null
+      },
+      "after": {
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "Bone Ring",
+            "start": 0,
+            "end": 9
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "mysterious bonus +4",
+            "start": 10,
+            "end": 29
+          },
+          {
+            "type": "STAT",
+            "concept": "fire_resistance",
+            "ids": [
+              "pseudo.pseudo_total_fire_resistance"
+            ],
+            "number": 28,
+            "unit": "percent",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "fire res",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "origin": "legacy_semantic_catalogue",
+            "semanticOnly": false,
+            "raw": "fire res at least 28%",
+            "start": 30,
+            "end": 51
+          },
+          {
+            "type": "STAT",
+            "concept": "maximum_life",
+            "ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "number": 62,
+            "unit": "flat",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "hp",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "origin": "legacy_semantic_catalogue",
+            "semanticOnly": false,
+            "raw": "hp at least 62",
+            "start": 52,
+            "end": 66
+          }
+        ],
+        "ready": false,
+        "trace": [
+          {
+            "start": 0,
+            "end": 9,
+            "origin": "five_layer_grammar",
+            "stage": "typed"
+          },
+          {
+            "start": 10,
+            "end": 29,
+            "origin": "five_layer_grammar",
+            "stage": "coverage"
+          },
+          {
+            "start": 30,
+            "end": 51,
+            "origin": "legacy_semantic_catalogue",
+            "stage": "typed"
+          },
+          {
+            "start": 52,
+            "end": 66,
+            "origin": "legacy_semantic_catalogue",
+            "stage": "typed"
+          }
+        ],
+        "trade_json": null
+      },
+      "backend_candidates": [
+        {
+          "concept": "fire_resistance",
+          "term": "fire res",
+          "operator": "min",
+          "unit": "percent",
+          "domain": "total_on_item",
+          "official_ids": [
+            "pseudo.pseudo_total_fire_resistance"
+          ],
+          "choices": [],
+          "value": 4
+        },
+        {
+          "concept": "maximum_life",
+          "term": "hp",
+          "operator": "min",
+          "unit": "flat",
+          "domain": "total_on_item",
+          "official_ids": [
+            "pseudo.pseudo_total_life"
+          ],
+          "choices": [],
+          "value": 62
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "raw": "術士長靴 空一後 跑速至少24%",
+      "expected": {
+        "pseudo.pseudo_number_of_empty_suffix_mods": 1,
+        "explicit.stat_2250533757": 24
+      },
+      "before": {
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "術士長靴",
+            "start": 0,
+            "end": 4
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "空一後",
+            "start": 5,
+            "end": 8
+          },
+          {
+            "type": "STAT",
+            "concept": "movement_speed",
+            "ids": [
+              "explicit.stat_2250533757"
+            ],
+            "number": 24,
+            "unit": "percent",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "跑速",
+            "scope": "explicit_increased_movement_speed",
+            "choice_concepts": [],
+            "raw": "跑速至少24%",
+            "start": 9,
+            "end": 16
+          }
+        ],
+        "ready": false,
+        "trace": null,
+        "trade_json": null
+      },
+      "after": {
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "術士長靴",
+            "start": 0,
+            "end": 4
+          },
+          {
+            "type": "STAT",
+            "concept": "open_suffix",
+            "ids": [
+              "pseudo.pseudo_number_of_empty_suffix_mods"
+            ],
+            "number": 1,
+            "unit": "slot",
+            "comparison": "min",
+            "polarity": 1,
+            "scope": "craft_available_slots",
+            "origin": "isolated_legacy_clause",
+            "raw": "空一後",
+            "start": 5,
+            "end": 8
+          },
+          {
+            "type": "STAT",
+            "concept": "movement_speed",
+            "ids": [
+              "explicit.stat_2250533757"
+            ],
+            "number": 24,
+            "unit": "percent",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "跑速",
+            "scope": "explicit_increased_movement_speed",
+            "choice_concepts": [],
+            "origin": "legacy_semantic_catalogue",
+            "semanticOnly": false,
+            "raw": "跑速至少24%",
+            "start": 9,
+            "end": 16
+          }
+        ],
+        "ready": false,
+        "trace": [
+          {
+            "start": 0,
+            "end": 4,
+            "origin": "five_layer_grammar",
+            "stage": "typed"
+          },
+          {
+            "start": 5,
+            "end": 8,
+            "origin": "isolated_legacy_clause",
+            "stage": "typed"
+          },
+          {
+            "start": 9,
+            "end": 16,
+            "origin": "legacy_semantic_catalogue",
+            "stage": "typed"
+          }
+        ],
+        "trade_json": null
+      },
+      "backend_candidates": [
+        {
+          "concept": "open_suffix",
+          "term": "空一後",
+          "operator": "min",
+          "unit": "slot",
+          "domain": "craft_available_slots",
+          "official_ids": [
+            "pseudo.pseudo_number_of_empty_suffix_mods"
+          ],
+          "choices": [],
+          "value": 1
+        },
+        {
+          "concept": "movement_speed",
+          "term": "跑速",
+          "operator": "min",
+          "unit": "percent",
+          "domain": "explicit_increased_movement_speed",
+          "official_ids": [
+            "explicit.stat_2250533757"
+          ],
+          "choices": [],
+          "value": 24
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "raw": "釦釘手套 不要空一前 或火抗至少39%",
+      "expected": {
+        "pseudo.pseudo_number_of_empty_prefix_mods": 1,
+        "pseudo.pseudo_total_fire_resistance": 39
+      },
+      "before": {
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "釦釘手套",
+            "start": 0,
+            "end": 4
+          },
+          {
+            "type": "OPERATOR",
+            "operator": "NEGATE",
+            "raw": "不要",
+            "start": 5,
+            "end": 7
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "空一前",
+            "start": 7,
+            "end": 10
+          },
+          {
+            "type": "OPERATOR",
+            "operator": "OR",
+            "raw": "或",
+            "start": 11,
+            "end": 12
+          },
+          {
+            "type": "STAT",
+            "concept": "fire_resistance",
+            "ids": [
+              "pseudo.pseudo_total_fire_resistance"
+            ],
+            "number": 39,
+            "unit": "percent",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "火抗",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "raw": "火抗至少39%",
+            "start": 12,
+            "end": 19
+          }
+        ],
+        "ready": false,
+        "trace": null,
+        "trade_json": null
+      },
+      "after": {
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "釦釘手套",
+            "start": 0,
+            "end": 4
+          },
+          {
+            "type": "OPERATOR",
+            "operator": "NEGATE",
+            "raw": "不要",
+            "start": 5,
+            "end": 7
+          },
+          {
+            "type": "STAT",
+            "concept": "open_prefix",
+            "ids": [
+              "pseudo.pseudo_number_of_empty_prefix_mods"
+            ],
+            "number": 1,
+            "unit": "slot",
+            "comparison": "min",
+            "polarity": 1,
+            "scope": "craft_available_slots",
+            "origin": "isolated_legacy_clause",
+            "raw": "空一前",
+            "start": 7,
+            "end": 10
+          },
+          {
+            "type": "OPERATOR",
+            "operator": "OR",
+            "raw": "或",
+            "start": 11,
+            "end": 12
+          },
+          {
+            "type": "STAT",
+            "concept": "fire_resistance",
+            "ids": [
+              "pseudo.pseudo_total_fire_resistance"
+            ],
+            "number": 39,
+            "unit": "percent",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "火抗",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "origin": "legacy_semantic_catalogue",
+            "semanticOnly": false,
+            "raw": "火抗至少39%",
+            "start": 12,
+            "end": 19
+          }
+        ],
+        "ready": false,
+        "trace": [
+          {
+            "start": 0,
+            "end": 4,
+            "origin": "five_layer_grammar",
+            "stage": "typed"
+          },
+          {
+            "start": 5,
+            "end": 7,
+            "origin": "five_layer_grammar",
+            "stage": "typed"
+          },
+          {
+            "start": 7,
+            "end": 10,
+            "origin": "isolated_legacy_clause",
+            "stage": "typed"
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "origin": "five_layer_grammar",
+            "stage": "typed"
+          },
+          {
+            "start": 12,
+            "end": 19,
+            "origin": "legacy_semantic_catalogue",
+            "stage": "typed"
+          }
+        ],
+        "trade_json": null
+      },
+      "backend_candidates": []
+    },
+    {
+      "realm": "tw",
+      "raw": "紫晶戒指 未知效果+2混沌持續傷害加成17以上",
+      "expected": {
+        "explicit.stat_4055307827": 17
+      },
+      "before": {
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "紫晶戒指",
+            "start": 0,
+            "end": 4
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "未知效果+2混沌持續傷害加成17以上",
+            "start": 5,
+            "end": 23
+          }
+        ],
+        "ready": false,
+        "trace": null,
+        "trade_json": null
+      },
+      "after": {
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "紫晶戒指",
+            "start": 0,
+            "end": 4
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "未知效果+2",
+            "start": 5,
+            "end": 11
+          },
+          {
+            "type": "STAT",
+            "concept": "chaos_dot_multiplier",
+            "ids": [
+              "explicit.stat_4055307827"
+            ],
+            "number": 17,
+            "unit": "percent",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "混沌持續傷害加成",
+            "scope": "chaos_dot_multiplier",
+            "choice_concepts": [],
+            "origin": "legacy_semantic_catalogue",
+            "semanticOnly": true,
+            "raw": "混沌持續傷害加成17以上",
+            "start": 11,
+            "end": 23
+          }
+        ],
+        "ready": false,
+        "trace": [
+          {
+            "start": 0,
+            "end": 4,
+            "origin": "five_layer_grammar",
+            "stage": "typed"
+          },
+          {
+            "start": 5,
+            "end": 11,
+            "origin": "five_layer_grammar",
+            "stage": "coverage"
+          },
+          {
+            "start": 11,
+            "end": 23,
+            "origin": "legacy_semantic_catalogue",
+            "stage": "trade_compilation"
+          }
+        ],
+        "trade_json": null
+      },
+      "backend_candidates": [
+        {
+          "concept": "chaos_dot_multiplier",
+          "term": "混沌持續傷害加成",
+          "operator": "min",
+          "unit": "percent",
+          "domain": "chaos_dot_multiplier",
+          "official_ids": [
+            "explicit.stat_4055307827"
+          ],
+          "choices": [],
+          "value": 2
+        }
+      ]
+    },
+    {
+      "realm": "en",
+      "raw": "Bone Ring life at least 77 life at most 63",
+      "expected": null,
+      "before": {
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "Bone Ring",
+            "start": 0,
+            "end": 9
+          },
+          {
+            "type": "STAT",
+            "concept": "maximum_life",
+            "ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "number": 77,
+            "unit": "flat",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "life",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "raw": "life at least 77",
+            "start": 10,
+            "end": 26
+          },
+          {
+            "type": "STAT",
+            "concept": "maximum_life",
+            "ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "number": 63,
+            "unit": "flat",
+            "polarity": 1,
+            "comparison": "max",
+            "anchor": "life",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "raw": "life at most 63",
+            "start": 27,
+            "end": 42
+          }
+        ],
+        "ready": false,
+        "trace": null,
+        "trade_json": null
+      },
+      "after": {
+        "nodes": [
+          {
+            "type": "BASE",
+            "raw": "Bone Ring",
+            "start": 0,
+            "end": 9
+          },
+          {
+            "type": "STAT",
+            "concept": "maximum_life",
+            "ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "number": 77,
+            "unit": "flat",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "life",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "origin": "legacy_semantic_catalogue",
+            "semanticOnly": false,
+            "raw": "life at least 77",
+            "start": 10,
+            "end": 26
+          },
+          {
+            "type": "STAT",
+            "concept": "maximum_life",
+            "ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "number": 63,
+            "unit": "flat",
+            "polarity": 1,
+            "comparison": "max",
+            "anchor": "life",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "origin": "legacy_semantic_catalogue",
+            "semanticOnly": false,
+            "raw": "life at most 63",
+            "start": 27,
+            "end": 42
+          }
+        ],
+        "ready": false,
+        "trace": [
+          {
+            "start": 0,
+            "end": 9,
+            "origin": "five_layer_grammar",
+            "stage": "typed"
+          },
+          {
+            "start": 10,
+            "end": 26,
+            "origin": "legacy_semantic_catalogue",
+            "stage": "typed"
+          },
+          {
+            "start": 27,
+            "end": 42,
+            "origin": "legacy_semantic_catalogue",
+            "stage": "typed"
+          }
+        ],
+        "trade_json": null
+      },
+      "backend_candidates": [
+        {
+          "concept": "maximum_life",
+          "term": "life",
+          "operator": "min",
+          "unit": "flat",
+          "domain": "total_on_item",
+          "official_ids": [
+            "pseudo.pseudo_total_life"
+          ],
+          "choices": [],
+          "value": 77
+        },
+        {
+          "concept": "maximum_life",
+          "term": "life",
+          "operator": "max",
+          "unit": "flat",
+          "domain": "total_on_item",
+          "official_ids": [
+            "pseudo.pseudo_total_life"
+          ],
+          "choices": [],
+          "value": 63
+        }
+      ]
+    },
+    {
+      "realm": "tw",
+      "raw": "盾 未知秘法強度至少13 生命至少56",
+      "expected": {
+        "pseudo.pseudo_total_life": 56
+      },
+      "before": {
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "盾",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "未知秘法強度",
+            "start": 2,
+            "end": 8
+          },
+          {
+            "type": "STAT",
+            "concept": "maximum_life",
+            "ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "number": 13,
+            "unit": "flat",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "生命",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "raw": "至少13 生命",
+            "start": 8,
+            "end": 15
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "至少56",
+            "start": 15,
+            "end": 19
+          }
+        ],
+        "ready": false,
+        "trace": null,
+        "trade_json": null
+      },
+      "after": {
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "盾",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "未知秘法強度至少13",
+            "start": 2,
+            "end": 12
+          },
+          {
+            "type": "STAT",
+            "concept": "maximum_life",
+            "ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "number": 56,
+            "unit": "flat",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "生命",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "origin": "legacy_semantic_catalogue",
+            "semanticOnly": false,
+            "raw": "生命至少56",
+            "start": 13,
+            "end": 19
+          }
+        ],
+        "ready": false,
+        "trace": [
+          {
+            "start": 0,
+            "end": 1,
+            "origin": "five_layer_grammar",
+            "stage": "typed"
+          },
+          {
+            "start": 2,
+            "end": 12,
+            "origin": "five_layer_grammar",
+            "stage": "coverage"
+          },
+          {
+            "start": 13,
+            "end": 19,
+            "origin": "legacy_semantic_catalogue",
+            "stage": "typed"
+          }
+        ],
+        "trade_json": null
+      },
+      "backend_candidates": [
+        {
+          "concept": "maximum_life",
+          "term": "生命",
+          "operator": "min",
+          "unit": "flat",
+          "domain": "total_on_item",
+          "official_ids": [
+            "pseudo.pseudo_total_life"
+          ],
+          "choices": [],
+          "value": 13
+        }
+      ]
+    }
+  ],
+  "metrics": {
+    "before": {
+      "tp": 9,
+      "fp": 3,
+      "fn": 10,
+      "full": 1,
+      "rejects": 8,
+      "wrong_ready": 0,
+      "f1": 0.5806,
+      "recall": 0.4737
+    },
+    "after": {
+      "tp": 19,
+      "fp": 0,
+      "fn": 0,
+      "full": 4,
+      "rejects": 8,
+      "wrong_ready": 0,
+      "f1": 1,
+      "recall": 1
+    }
+  }
+}

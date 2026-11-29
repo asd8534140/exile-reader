@@ -1,0 +1,20 @@
+{
+  "parent": {
+    "version": "gpt-pure-3.30-2026.11.26.5",
+    "catalog_sha256": "13ddc6f0c6dee9fbb89fa4773118e092fb6582d57443409fed64296bd2f1cf9d"
+  },
+  "version": "gpt-pure-3.30-2026.11.26.5-handoff.1",
+  "catalog_sha256": "7ad3af77bc8a0ac5bbd13ef1b143521a0e7bea12621732ea24417d813a69ea8d",
+  "base_affix_research": {
+    "counts": {
+      "natural_tiers_added": 8,
+      "source_profiles_added": 2
+    },
+    "inputs": {
+      "research.json": "091179fde3c11240e2a1e39ebdec9fb2874fe22ffc640f4ff91b5f4373e0b0e4",
+      "package.py": "b09d1722797beb69d54679afdceede783fe6fca4993ae4259763a46f84891a61",
+      "semantic.py": "1081b2f2e586fd5af4032c93ae79ca13331c601a70214cb4e61d5524c5a25639",
+      "verify.py": "9677426cd2eaac1190d5cca3d408a24f13d7ee6340f7c8da080091f39769de93"
+    }
+  }
+}

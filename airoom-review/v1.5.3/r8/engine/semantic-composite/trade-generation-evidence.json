@@ -1,0 +1,713 @@
+{
+  "base": "2fdf504",
+  "catalog": "handoff.14",
+  "cases": [
+    {
+      "phrase": "骸骨之戒、破裂詞綴：+63 最大生命、物等最多25",
+      "realm": "tw",
+      "parsed": {
+        "base": "骸骨之戒",
+        "base_candidates": [
+          "骸骨之戒"
+        ],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [
+        {
+          "term": "物等最多25",
+          "section": "misc_filters",
+          "field": "ilvl",
+          "bounds": {
+            "max": 25
+          }
+        }
+      ],
+      "unique_candidates": [],
+      "unique_build_context": null,
+      "corruption": [],
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "term": "破裂詞綴：+63 最大生命",
+          "operator": "exact",
+          "unit": null,
+          "domain": "official_numeric",
+          "official_ids": [
+            "fractured.stat_3299347043"
+          ],
+          "choices": [],
+          "value": 63,
+          "official_template": "+# 最大生命",
+          "source": "fractured"
+        }
+      ],
+      "generation_evidence": [
+        {
+          "trade_stat_id": "fractured.stat_3299347043",
+          "natural_stat_id": "explicit.stat_3299347043",
+          "base_en": "Bone Ring",
+          "reviewed_natural_candidates": 8,
+          "overlapping_candidates": [
+            {
+              "tier": 4,
+              "item_level": 24,
+              "roll_min": 55,
+              "roll_max": 69,
+              "side": "prefix",
+              "source": "ModExplicit",
+              "mod_id": "IncreasedLife4",
+              "affix_group": "IncreasedLife",
+              "unmodified_base_spawn": {
+                "matched_tag": "default",
+                "raw_weight": 1000
+              },
+              "raw_tag_weights": [
+                [
+                  "fishing_rod",
+                  0
+                ],
+                [
+                  "weapon",
+                  0
+                ],
+                [
+                  "default",
+                  1000
+                ]
+              ]
+            }
+          ],
+          "item_level_cap": 25,
+          "scope": "natural_pool_evidence_only"
+        }
+      ],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "max": 25
+                }
+              }
+            }
+          },
+          "type": "骸骨之戒",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "fractured.stat_3299347043",
+                  "value": {
+                    "min": 63,
+                    "max": 63
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "Bone Ring; fractured affix +62 to maximum Life; ilvl at most 26",
+      "realm": "en",
+      "parsed": {
+        "base": "Bone Ring",
+        "base_candidates": [
+          "Bone Ring"
+        ],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [
+        {
+          "term": "ilvl at most 26",
+          "section": "misc_filters",
+          "field": "ilvl",
+          "bounds": {
+            "max": 26
+          }
+        }
+      ],
+      "unique_candidates": [],
+      "unique_build_context": null,
+      "corruption": [],
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "term": "fractured affix +62 to maximum Life",
+          "operator": "exact",
+          "unit": null,
+          "domain": "official_numeric",
+          "official_ids": [
+            "fractured.stat_3299347043"
+          ],
+          "choices": [],
+          "value": 62,
+          "official_template": "+# to maximum life",
+          "source": "fractured"
+        }
+      ],
+      "generation_evidence": [
+        {
+          "trade_stat_id": "fractured.stat_3299347043",
+          "natural_stat_id": "explicit.stat_3299347043",
+          "base_en": "Bone Ring",
+          "reviewed_natural_candidates": 8,
+          "overlapping_candidates": [
+            {
+              "tier": 4,
+              "item_level": 24,
+              "roll_min": 55,
+              "roll_max": 69,
+              "side": "prefix",
+              "source": "ModExplicit",
+              "mod_id": "IncreasedLife4",
+              "affix_group": "IncreasedLife",
+              "unmodified_base_spawn": {
+                "matched_tag": "default",
+                "raw_weight": 1000
+              },
+              "raw_tag_weights": [
+                [
+                  "fishing_rod",
+                  0
+                ],
+                [
+                  "weapon",
+                  0
+                ],
+                [
+                  "default",
+                  1000
+                ]
+              ]
+            }
+          ],
+          "item_level_cap": 26,
+          "scope": "natural_pool_evidence_only"
+        }
+      ],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "max": 26
+                }
+              }
+            }
+          },
+          "type": "Bone Ring",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "fractured.stat_3299347043",
+                  "value": {
+                    "min": 62,
+                    "max": 62
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "骸骨之戒、破裂詞綴：+63 最大生命、物等最多23",
+      "realm": "tw",
+      "parsed": {
+        "base": "骸骨之戒",
+        "base_candidates": [
+          "骸骨之戒"
+        ],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [
+        {
+          "term": "物等最多23",
+          "section": "misc_filters",
+          "field": "ilvl",
+          "bounds": {
+            "max": 23
+          }
+        }
+      ],
+      "unique_candidates": [],
+      "unique_build_context": null,
+      "corruption": [],
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "term": "破裂詞綴：+63 最大生命",
+          "operator": "exact",
+          "unit": null,
+          "domain": "official_numeric",
+          "official_ids": [
+            "fractured.stat_3299347043"
+          ],
+          "choices": [],
+          "value": 63,
+          "official_template": "+# 最大生命",
+          "source": "fractured"
+        }
+      ],
+      "generation_evidence": [
+        {
+          "trade_stat_id": "fractured.stat_3299347043",
+          "natural_stat_id": "explicit.stat_3299347043",
+          "base_en": "Bone Ring",
+          "reviewed_natural_candidates": 8,
+          "overlapping_candidates": [],
+          "item_level_cap": 23,
+          "scope": "natural_pool_evidence_only"
+        }
+      ],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "max": 23
+                }
+              }
+            }
+          },
+          "type": "骸骨之戒",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "fractured.stat_3299347043",
+                  "value": {
+                    "min": 63,
+                    "max": 63
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "釦釘手套、攻速至少14%、火抗至少29%",
+      "realm": "tw",
+      "parsed": {
+        "base": "釦釘手套",
+        "base_candidates": [
+          "釦釘手套"
+        ],
+        "conditions": [
+          {
+            "concept": "attack_speed",
+            "term": "攻速",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_increased_attack_speed",
+            "official_ids": [
+              "explicit.stat_681332047"
+            ],
+            "choices": [],
+            "value": 14
+          },
+          {
+            "concept": "fire_resistance",
+            "term": "火抗",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance"
+            ],
+            "choices": [],
+            "value": 29
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "unique_build_context": null,
+      "corruption": [],
+      "sourced_stats": [],
+      "generation_evidence": [
+        {
+          "trade_stat_id": "explicit.stat_681332047",
+          "natural_stat_id": "explicit.stat_681332047",
+          "base_en": "Spiked Gloves",
+          "reviewed_natural_candidates": 4,
+          "overlapping_candidates": [
+            {
+              "tier": 1,
+              "item_level": 76,
+              "roll_min": 14,
+              "roll_max": 16,
+              "side": "suffix",
+              "source": "ModExplicit",
+              "mod_id": "IncreasedAttackSpeed4",
+              "affix_group": "IncreasedAttackSpeed",
+              "unmodified_base_spawn": {
+                "matched_tag": "gloves",
+                "raw_weight": 500
+              },
+              "raw_tag_weights": [
+                [
+                  "gloves",
+                  500
+                ],
+                [
+                  "quiver",
+                  500
+                ],
+                [
+                  "dex_shield",
+                  500
+                ],
+                [
+                  "str_dex_shield",
+                  500
+                ],
+                [
+                  "dex_int_shield",
+                  500
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            }
+          ],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only"
+        }
+      ],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "釦釘手套",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_681332047",
+                  "value": {
+                    "min": 14
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_fire_resistance",
+                  "value": {
+                    "min": 29
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "脊弓、區域物理傷害至少139%",
+      "realm": "tw",
+      "parsed": {
+        "base": "脊弓",
+        "base_candidates": [
+          "脊弓"
+        ],
+        "conditions": [
+          {
+            "concept": "explicit_local_weapon_physical",
+            "term": "區域物理傷害",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_increased_local_weapon_physical",
+            "official_ids": [
+              "explicit.stat_1509134228"
+            ],
+            "choices": [],
+            "value": 139
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "unique_build_context": null,
+      "corruption": [],
+      "sourced_stats": [],
+      "generation_evidence": [
+        {
+          "trade_stat_id": "explicit.stat_1509134228",
+          "natural_stat_id": "explicit.stat_1509134228",
+          "base_en": "Spine Bow",
+          "reviewed_natural_candidates": 0,
+          "overlapping_candidates": [],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only"
+        }
+      ],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "脊弓",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_1509134228",
+                  "value": {
+                    "min": 139
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "Bone Ring; life at least 67",
+      "realm": "en",
+      "parsed": {
+        "base": "Bone Ring",
+        "base_candidates": [
+          "Bone Ring"
+        ],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "life",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 67
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "unique_build_context": null,
+      "corruption": [],
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "Bone Ring",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 67
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "Gloves; attack speed at least 15%",
+      "realm": "en",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "attack_speed",
+            "term": "attack speed",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_increased_attack_speed",
+            "official_ids": [
+              "explicit.stat_681332047"
+            ],
+            "choices": [],
+            "value": 15
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.gloves",
+            "text": "Gloves"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "unique_build_context": null,
+      "corruption": [],
+      "sourced_stats": [],
+      "generation_evidence": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.gloves"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_681332047",
+                  "value": {
+                    "min": 15
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    }
+  ]
+}

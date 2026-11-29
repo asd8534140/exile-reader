@@ -1,0 +1,284 @@
+{
+  "catalog": "handoff.15",
+  "parent": "72cfaaf6e98ca0c04ef82cab56a5704e0c90b2fa",
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "胸甲 未腐化",
+      "item_options": [
+        {
+          "term": "未腐化",
+          "option": "false",
+          "section": "misc_filters",
+          "field": "corrupted"
+        }
+      ],
+      "item_bounds": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.chest"
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Jack, the Axe uncorrupted item level at least 73",
+      "item_options": [
+        {
+          "term": "uncorrupted",
+          "option": "false",
+          "section": "misc_filters",
+          "field": "corrupted"
+        }
+      ],
+      "item_bounds": [
+        {
+          "term": "item level at least 73",
+          "section": "misc_filters",
+          "field": "ilvl",
+          "bounds": {
+            "min": 73
+          }
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 73
+                },
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "name": "Jack, the Axe",
+          "type": "Vaal Hatchet",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "禁語 非殘存 已鑑定",
+      "item_options": [
+        {
+          "term": "非殘存",
+          "option": "false",
+          "section": "misc_filters",
+          "field": "vestigial"
+        },
+        {
+          "term": "已鑑定",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "identified"
+        }
+      ],
+      "item_bounds": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "vestigial": {
+                  "option": "false"
+                },
+                "identified": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "name": "禁語",
+          "type": "靈能之籠",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow not mirrored physical DPS at least 535",
+      "item_options": [
+        {
+          "term": "not mirrored",
+          "option": "false",
+          "section": "misc_filters",
+          "field": "mirrored"
+        }
+      ],
+      "item_bounds": [
+        {
+          "term": "physical DPS at least 535",
+          "section": "weapon_filters",
+          "field": "pdps",
+          "bounds": {
+            "min": 535
+          }
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "weapon_filters": {
+              "filters": {
+                "pdps": {
+                  "min": 535
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "mirrored": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "type": "Spine Bow",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲 已腐化 未腐化",
+      "item_options": [
+        {
+          "term": "已腐化",
+          "option": "true",
+          "section": "misc_filters",
+          "field": "corrupted"
+        },
+        {
+          "term": "未腐化",
+          "option": "false",
+          "section": "misc_filters",
+          "field": "corrupted"
+        }
+      ],
+      "item_bounds": [],
+      "trade_json": null,
+      "reasons": [
+        "「corrupted」的物品狀態互相衝突"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow not physical DPS at least 535",
+      "item_options": [],
+      "item_bounds": [],
+      "trade_json": null,
+      "reasons": [
+        "加權、排除或選項條件需要確認作用範圍",
+        "原句含有待確認條件",
+        "複合條件作用範圍待確認",
+        "請指定裝備基底或類別",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Scold's Bridle vestigial or uncorrupted",
+      "item_options": [],
+      "item_bounds": [],
+      "trade_json": null,
+      "reasons": [
+        "加權、排除或選項條件需要確認作用範圍",
+        "原句含有待確認條件",
+        "複合條件作用範圍待確認",
+        "請指定裝備基底或類別",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指 救贖者底材 未腐化",
+      "item_options": [],
+      "item_bounds": [],
+      "trade_json": null,
+      "reasons": [
+        "請確認特殊來源套用在哪一條詞綴",
+        "有未辨識條件",
+        "原句含有待確認條件",
+        "詞綴來源限制尚未驗證",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    }
+  ]
+}

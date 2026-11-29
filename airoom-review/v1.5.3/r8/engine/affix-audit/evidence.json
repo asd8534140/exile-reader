@@ -1,0 +1,612 @@
+{
+  "cases": [
+    {
+      "phrase": "幫我找最小耐力球 70生命以上 39全抗性的紫晶戒指",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "minimum_endurance",
+            "term": "最小耐力球",
+            "operator": "present",
+            "unit": "charge",
+            "domain": "explicit_or_preresolved_source",
+            "official_ids": [
+              "explicit.stat_3706959521"
+            ],
+            "choices": []
+          },
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 70
+          },
+          {
+            "concept": "all_resistance_ambiguous",
+            "term": "全抗性",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "needs_scope",
+            "official_ids": [],
+            "choices": [
+              "explicit_all_elemental_resistance",
+              "implicit_all_elemental_resistance",
+              "elemental_resistance_each",
+              "elemental_resistance_total"
+            ],
+            "value": 39
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "請指定全抗是顯性詞、固定詞、每種至少或三抗合計"
+        ]
+      }
+    },
+    {
+      "phrase": "紫晶戒指 生命不低於83 51三抗總和 紅球下限+1",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 83
+          },
+          {
+            "concept": "elemental_resistance_total",
+            "term": "三抗總和",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "sum_fire_cold_lightning",
+            "official_ids": [
+              "pseudo.pseudo_total_elemental_resistance"
+            ],
+            "choices": [],
+            "value": 51
+          },
+          {
+            "concept": "minimum_endurance",
+            "term": "紅球下限",
+            "operator": "min",
+            "unit": "charge",
+            "domain": "explicit_or_preresolved_source",
+            "official_ids": [
+              "explicit.stat_3706959521"
+            ],
+            "choices": [],
+            "value": 1
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "phrase": "混抗最多30 的紫晶戒指",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "chaos_resistance",
+            "term": "混抗",
+            "operator": "max",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_chaos_resistance"
+            ],
+            "choices": [],
+            "value": 30
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "phrase": "紫晶戒指 >=39火冰電合計 生命70至100",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "elemental_resistance_total",
+            "term": "火冰電合計",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "sum_fire_cold_lightning",
+            "official_ids": [
+              "pseudo.pseudo_total_elemental_resistance"
+            ],
+            "choices": [],
+            "value": 39
+          },
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "range",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 70,
+            "upper": 100
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "phrase": "顯性全元素抗性12至16 三相戒指",
+      "actual": {
+        "base": "三相戒指",
+        "base_candidates": [
+          "三相戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "explicit_all_elemental_resistance",
+            "term": "顯性全元素抗性",
+            "operator": "range",
+            "unit": "percent",
+            "domain": "explicit_each",
+            "official_ids": [
+              "explicit.stat_2901986750"
+            ],
+            "choices": [],
+            "value": 12,
+            "upper": 16
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "phrase": "三相戒指 固定全部元素抗性8至10",
+      "actual": {
+        "base": "三相戒指",
+        "base_candidates": [
+          "三相戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "implicit_all_elemental_resistance",
+            "term": "固定全部元素抗性",
+            "operator": "range",
+            "unit": "percent",
+            "domain": "implicit_each",
+            "official_ids": [
+              "implicit.stat_2901986750"
+            ],
+            "choices": [],
+            "value": 8,
+            "upper": 10
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "phrase": "紫晶戒指 生命>70 每種元素抗性>=13",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "gt",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 70
+          },
+          {
+            "concept": "elemental_resistance_each",
+            "term": "每種元素抗性",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "compare_all_three_totals",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance",
+              "pseudo.pseudo_total_cold_resistance",
+              "pseudo.pseudo_total_lightning_resistance"
+            ],
+            "choices": [],
+            "value": 13
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "phrase": "暮光法衣 15.5法壓",
+      "actual": {
+        "base": "暮光法衣",
+        "base_candidates": [
+          "暮光法衣"
+        ],
+        "conditions": [
+          {
+            "concept": "spell_suppression",
+            "term": "法壓",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit",
+            "official_ids": [
+              "explicit.stat_3680664274"
+            ],
+            "choices": [],
+            "value": 15.5
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "phrase": "紫晶戒指 能洗T1生命",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "explicit_flat_life",
+            "term": "生命",
+            "operator": "present",
+            "unit": "flat",
+            "domain": "explicit",
+            "official_ids": [
+              "explicit.stat_3299347043"
+            ],
+            "choices": [],
+            "tier": 1,
+            "availability": "unverified"
+          }
+        ],
+        "intent": "craft",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "指定基底的詞綴階級或來源待查"
+        ]
+      }
+    },
+    {
+      "phrase": "紫晶戒指 空一後上工藝",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "open_suffix",
+            "term": "空一後",
+            "operator": "min",
+            "unit": "slot",
+            "domain": "craft_available_slots",
+            "official_ids": [
+              "pseudo.pseudo_number_of_empty_suffix_mods"
+            ],
+            "choices": [],
+            "value": 1
+          }
+        ],
+        "intent": "craft",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "phrase": "破裂紫晶戒指 70生命",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 70
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [
+          {
+            "source": "fractured",
+            "text": "破裂",
+            "applies_to": "unresolved"
+          }
+        ],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "請確認特殊來源套用在哪一條詞綴"
+        ]
+      }
+    },
+    {
+      "phrase": "Amethyst Ring with 90 life and 52 total elemental resistance",
+      "actual": {
+        "base": "Amethyst Ring",
+        "base_candidates": [
+          "Amethyst Ring"
+        ],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "life",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 90
+          },
+          {
+            "concept": "elemental_resistance_total",
+            "term": "total elemental resistance",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "sum_fire_cold_lightning",
+            "official_ids": [
+              "pseudo.pseudo_total_elemental_resistance"
+            ],
+            "choices": [],
+            "value": 52
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": []
+      }
+    },
+    {
+      "phrase": "紫晶戒指 神奇音速9",
+      "actual": {
+        "base": "紫晶戒指",
+        "base_candidates": [
+          "紫晶戒指"
+        ],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "神奇音速9",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識條件"
+        ]
+      }
+    }
+  ],
+  "exact_lookup": {
+    "official_ids": [
+      "crafted.stat_2901986750",
+      "explicit.stat_2901986750",
+      "fractured.stat_2901986750",
+      "implicit.stat_2901986750",
+      "scourge.stat_2901986750"
+    ],
+    "needs_confirmation": true
+  },
+  "reverse_endurance": {
+    "stat_id": "explicit.stat_3706959521",
+    "official_wordings": [
+      {
+        "realm": "en",
+        "text": "+# to Minimum Endurance Charges"
+      },
+      {
+        "realm": "tw",
+        "text": "+# 最小耐力球"
+      }
+    ],
+    "concepts": [
+      {
+        "key": "minimum_endurance",
+        "terms": [
+          "最小耐力球",
+          "最少耐力球",
+          "紅球下限",
+          "耐力球下限",
+          "最小紅球",
+          "红球下限",
+          "minimum endurance charges",
+          "minimum endurance charge"
+        ],
+        "measure": "charge",
+        "domain": "explicit_or_preresolved_source",
+        "ids": [
+          "explicit.stat_3706959521"
+        ]
+      }
+    ],
+    "catalog_terms": [
+      {
+        "alias": "minimum endurance charge floor",
+        "locale": "mixed",
+        "status": "hold-usage",
+        "source": "legacy-gpt|stats-live|stats-en"
+      },
+      {
+        "alias": "minumum endurance charges",
+        "locale": "mixed",
+        "status": "hold-usage",
+        "source": "legacy-gpt|stats-live|stats-en"
+      },
+      {
+        "alias": "最小耐立球",
+        "locale": "mixed",
+        "status": "hold-usage",
+        "source": "legacy-gpt|stats-live|stats-en"
+      },
+      {
+        "alias": "最少耐立球",
+        "locale": "mixed",
+        "status": "hold-usage",
+        "source": "legacy-gpt|stats-live|stats-en"
+      },
+      {
+        "alias": "紅球保底",
+        "locale": "mixed",
+        "status": "hold-usage",
+        "source": "legacy-gpt|stats-live|stats-en"
+      },
+      {
+        "alias": "紅球保底數",
+        "locale": "mixed",
+        "status": "hold-usage",
+        "source": "legacy-gpt|stats-live|stats-en"
+      },
+      {
+        "alias": "耐力球固定最低數",
+        "locale": "mixed",
+        "status": "hold-usage",
+        "source": "legacy-gpt|stats-live|stats-en"
+      },
+      {
+        "alias": "耐力球最少保有數",
+        "locale": "mixed",
+        "status": "hold-usage",
+        "source": "legacy-gpt|stats-live|stats-en"
+      }
+    ],
+    "raw_pool_evidence": [
+      {
+        "source": "ModExplicit",
+        "id": "MinimumEnduranceChargeInfluence1",
+        "affix_group": "MinimumEnduranceCharges",
+        "side": "Suffix",
+        "item_level": 68,
+        "ranges": [
+          "+1 to Minimum Endurance Charges"
+        ],
+        "spawn_tags": [
+          "shield_adjudicator",
+          "default"
+        ],
+        "spawn_weights": [
+          "500",
+          "0"
+        ]
+      },
+      {
+        "source": "ModExplicit",
+        "id": "MinimumEnduranceChargeInfluence2",
+        "affix_group": "MinimumEnduranceCharges",
+        "side": "Suffix",
+        "item_level": 80,
+        "ranges": [
+          "+2 to Minimum Endurance Charges"
+        ],
+        "spawn_tags": [
+          "shield_adjudicator",
+          "default"
+        ],
+        "spawn_weights": [
+          "500",
+          "0"
+        ]
+      },
+      {
+        "source": "ModItemExclusive",
+        "id": "DivergentMinimumEnduranceChargesUnique__1",
+        "affix_group": "MinimumEnduranceCharges",
+        "side": "",
+        "item_level": 36,
+        "ranges": [
+          "+3 to Minimum Endurance Charges"
+        ],
+        "spawn_tags": [],
+        "spawn_weights": []
+      }
+    ],
+    "exact_base_tiers": [],
+    "base_tier_status": "unverified"
+  },
+  "timing": {
+    "cold_load_ms": 84.84,
+    "queries": 260,
+    "warm_median_ms": 0.19,
+    "warm_p95_ms": 0.45
+  }
+}

@@ -1,0 +1,4 @@
+{"source":"baha-135789","question":"破裂詞會被重鑄、混沌或無效石清掉嗎？","answer":"這三種通貨不會清掉破裂詞；其他詞綴則看通貨效果。","rules":["fractured_mod_stays"]}
+{"source":"baha-135789","question":"上了鎖前或鎖後再洗，下一顆混沌還能保留同一側嗎？","answer":"第一次重骰會消耗位於另一側的原工藝鎖。第二顆要先確認有無重上。重鑄石與同一工藝鎖結合時，則清理未保護的那側。","rules":["full_prefix_lock_scour","full_suffix_lock_scour","full_lock_second_chaos"]}
+{"source":"baha-135789","question":"骰到需要的詞以後，在工藝台移除原工藝會不會把新詞刪掉？","answer":"看新詞是否也是工藝詞。天然詞與工藝詞分開判定。","rules":["remove_crafted_only"]}
+{"source":"baha-142271","question":"正火酋長進某些地圖特別容易掉血，換裝前要看什麼？","answer":"先核對地圖的回復和最大抗性，以及實際自傷與有效回復。這些條件未明前，無法從掉血直接選定裝備。","rules":["rf_less_recovery","rf_lower_max_resistance"]}

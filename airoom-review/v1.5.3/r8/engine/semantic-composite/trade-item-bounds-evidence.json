@@ -1,0 +1,600 @@
+{
+  "base": "03df620",
+  "catalog": "handoff.12",
+  "cases": [
+    {
+      "phrase": "胸甲、至少5連、物等大於79、生命至少82",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 82
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.chest",
+            "text": "胸甲"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [
+        {
+          "term": "至少5連",
+          "section": "socket_filters",
+          "field": "links",
+          "bounds": {
+            "min": 5
+          }
+        },
+        {
+          "term": "物等大於79",
+          "section": "misc_filters",
+          "field": "ilvl",
+          "bounds": {
+            "min": 80
+          }
+        }
+      ],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.chest"
+                }
+              }
+            },
+            "socket_filters": {
+              "filters": {
+                "links": {
+                  "min": 5
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 80
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 82
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "Spine Bow; exactly 4-linked; ilvl 81 or more; attack speed at least 14%",
+      "realm": "en",
+      "parsed": {
+        "base": "Spine Bow",
+        "base_candidates": [
+          "Spine Bow"
+        ],
+        "conditions": [
+          {
+            "concept": "attack_speed",
+            "term": "attack speed",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_increased_attack_speed",
+            "official_ids": [
+              "explicit.stat_681332047"
+            ],
+            "choices": [],
+            "value": 14
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [
+        {
+          "term": "exactly 4-linked",
+          "section": "socket_filters",
+          "field": "links",
+          "bounds": {
+            "min": 4,
+            "max": 4
+          }
+        },
+        {
+          "term": "ilvl 81 or more",
+          "section": "misc_filters",
+          "field": "ilvl",
+          "bounds": {
+            "min": 81
+          }
+        }
+      ],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "socket_filters": {
+              "filters": {
+                "links": {
+                  "min": 4,
+                  "max": 4
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 81
+                }
+              }
+            }
+          },
+          "type": "Spine Bow",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_681332047",
+                  "value": {
+                    "min": 14
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "胸甲、低於4連、物等不低於72、物等最多84",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.chest",
+            "text": "胸甲"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [
+        {
+          "term": "低於4連",
+          "section": "socket_filters",
+          "field": "links",
+          "bounds": {
+            "max": 3
+          }
+        },
+        {
+          "term": "物等不低於72",
+          "section": "misc_filters",
+          "field": "ilvl",
+          "bounds": {
+            "min": 72
+          }
+        },
+        {
+          "term": "物等最多84",
+          "section": "misc_filters",
+          "field": "ilvl",
+          "bounds": {
+            "max": 84
+          }
+        }
+      ],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.chest"
+                }
+              }
+            },
+            "socket_filters": {
+              "filters": {
+                "links": {
+                  "max": 3
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 72,
+                  "max": 84
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "Boots; fewer than 5 links; item level at least 70",
+      "realm": "en",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.boots",
+            "text": "Boots"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [
+        {
+          "term": "fewer than 5 links",
+          "section": "socket_filters",
+          "field": "links",
+          "bounds": {
+            "max": 4
+          }
+        },
+        {
+          "term": "item level at least 70",
+          "section": "misc_filters",
+          "field": "ilvl",
+          "bounds": {
+            "min": 70
+          }
+        }
+      ],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.boots"
+                }
+              }
+            },
+            "socket_filters": {
+              "filters": {
+                "links": {
+                  "max": 4
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 70
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "胸甲、5連以上、4連以下",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.chest",
+            "text": "胸甲"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [
+        {
+          "term": "5連以上",
+          "section": "socket_filters",
+          "field": "links",
+          "bounds": {
+            "min": 5
+          }
+        },
+        {
+          "term": "4連以下",
+          "section": "socket_filters",
+          "field": "links",
+          "bounds": {
+            "max": 4
+          }
+        }
+      ],
+      "reasons": [
+        "「4連以下」的上下限互相衝突"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "胸甲、物等至少82以下",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.chest",
+            "text": "胸甲"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "reasons": [
+        "「物等至少82以下」的比較方向衝突",
+        "原句未提供已驗證的數值條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "胸甲、物等84.5以上",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.chest",
+            "text": "胸甲"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "reasons": [
+        "「物等84.5以上」超出已驗證的整數條件範圍",
+        "原句未提供已驗證的數值條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "Boots; greater than 6 links",
+      "realm": "en",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.boots",
+            "text": "Boots"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "reasons": [
+        "「greater than 6 links」在此整數範圍內沒有解",
+        "原句未提供已驗證的數值條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "Boots or Gloves; 4-linked",
+      "realm": "en",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "加權、排除或選項條件需要確認作用範圍"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": [
+          {
+            "text": "Boots or Gloves",
+            "reason": "weighted_or_alternative_scope"
+          }
+        ]
+      },
+      "item_bounds": [
+        {
+          "term": "4-linked",
+          "section": "socket_filters",
+          "field": "links",
+          "bounds": {
+            "min": 4
+          }
+        }
+      ],
+      "reasons": [
+        "加權、排除或選項條件需要確認作用範圍",
+        "原句含有待確認條件",
+        "複合條件作用範圍待確認",
+        "請指定裝備基底或類別"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "盾、物等80以上、區域物理傷害至少90%或火抗40%以上",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "加權、排除或選項條件需要確認作用範圍"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": [
+          {
+            "text": "盾、區域物理傷害至少90%或火抗40%以上",
+            "reason": "weighted_or_alternative_scope"
+          }
+        ]
+      },
+      "item_bounds": [
+        {
+          "term": "物等80以上",
+          "section": "misc_filters",
+          "field": "ilvl",
+          "bounds": {
+            "min": 80
+          }
+        }
+      ],
+      "reasons": [
+        "加權、排除或選項條件需要確認作用範圍",
+        "原句含有待確認條件",
+        "複合條件作用範圍待確認",
+        "請指定裝備基底或類別"
+      ],
+      "trade_json": null,
+      "live_query": false
+    }
+  ]
+}

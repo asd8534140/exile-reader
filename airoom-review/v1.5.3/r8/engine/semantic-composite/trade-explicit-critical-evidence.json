@@ -1,0 +1,391 @@
+{
+  "catalog": "handoff.15",
+  "parent": "e83d602801ebeb05e0b45f29781deaedc62e01a5",
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "脊弓、武器暴擊機率至少8.4%、顯性詞綴：武器區域暴擊率至少25%",
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 25,
+          "official_ids": [
+            "explicit.stat_2375316951"
+          ],
+          "official_template": "增加 #% 暴擊率",
+          "choices": [],
+          "term": "顯性詞綴：武器區域暴擊率至少25%",
+          "source": "explicit"
+        }
+      ],
+      "item_bounds": [
+        {
+          "term": "武器暴擊機率至少8.4%",
+          "section": "weapon_filters",
+          "field": "crit",
+          "bounds": {
+            "min": 8.4
+          }
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "weapon_filters": {
+              "filters": {
+                "crit": {
+                  "min": 8.4
+                }
+              }
+            }
+          },
+          "type": "脊弓",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_2375316951",
+                  "value": {
+                    "min": 25
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "generation_evidence": [
+        {
+          "trade_stat_id": "explicit.stat_2375316951",
+          "natural_stat_id": "explicit.stat_2375316951",
+          "base_en": "Spine Bow",
+          "reviewed_natural_candidates": 6,
+          "overlapping_candidates": [
+            {
+              "tier": 1,
+              "item_level": 73,
+              "roll_min": 35,
+              "roll_max": 38,
+              "side": "suffix",
+              "source": "ModExplicit",
+              "mod_id": "LocalCriticalStrikeChance6",
+              "affix_group": "LocalCriticalStrikeChance",
+              "unmodified_base_spawn": {
+                "matched_tag": "weapon",
+                "raw_weight": 1000
+              },
+              "raw_tag_weights": [
+                [
+                  "weapon",
+                  1000
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            },
+            {
+              "tier": 2,
+              "item_level": 59,
+              "roll_min": 30,
+              "roll_max": 34,
+              "side": "suffix",
+              "source": "ModExplicit",
+              "mod_id": "LocalCriticalStrikeChance5",
+              "affix_group": "LocalCriticalStrikeChance",
+              "unmodified_base_spawn": {
+                "matched_tag": "weapon",
+                "raw_weight": 1000
+              },
+              "raw_tag_weights": [
+                [
+                  "weapon",
+                  1000
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            },
+            {
+              "tier": 3,
+              "item_level": 44,
+              "roll_min": 25,
+              "roll_max": 29,
+              "side": "suffix",
+              "source": "ModExplicit",
+              "mod_id": "LocalCriticalStrikeChance4",
+              "affix_group": "LocalCriticalStrikeChance",
+              "unmodified_base_spawn": {
+                "matched_tag": "weapon",
+                "raw_weight": 1000
+              },
+              "raw_tag_weights": [
+                [
+                  "weapon",
+                  1000
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            }
+          ],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only"
+        }
+      ],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Amulet, explicit affix global critical strike chance at least 28%, explicit affix global critical strike multiplier 24% or more",
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 28,
+          "official_ids": [
+            "explicit.stat_587431675"
+          ],
+          "official_template": "#% increased Global Critical Strike Chance",
+          "choices": [],
+          "term": "explicit affix global critical strike chance at least 28%",
+          "source": "explicit"
+        },
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 24,
+          "official_ids": [
+            "explicit.stat_3556824919"
+          ],
+          "official_template": "+#% to Global Critical Strike Multiplier",
+          "choices": [],
+          "term": "explicit affix global critical strike multiplier 24% or more",
+          "source": "explicit"
+        }
+      ],
+      "item_bounds": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "accessory.amulet"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_3556824919",
+                  "value": {
+                    "min": 24
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "explicit.stat_587431675",
+                  "value": {
+                    "min": 28
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "generation_evidence": [],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "盾、顯性詞綴：法術暴擊率至少58%、盾牌格擋至少25%",
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 58,
+          "official_ids": [
+            "explicit.stat_737908626"
+          ],
+          "official_template": "增加 #% 法術暴擊率",
+          "choices": [],
+          "term": "顯性詞綴：法術暴擊率至少58%",
+          "source": "explicit"
+        }
+      ],
+      "item_bounds": [
+        {
+          "term": "盾牌格擋至少25%",
+          "section": "armour_filters",
+          "field": "block",
+          "bounds": {
+            "min": 25
+          }
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.shield"
+                }
+              }
+            },
+            "armour_filters": {
+              "filters": {
+                "block": {
+                  "min": 25
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_737908626",
+                  "value": {
+                    "min": 58
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "generation_evidence": [],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "項鍊、顯性詞綴：武器區域暴擊率至少25%",
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 25,
+          "official_ids": [
+            "explicit.stat_2375316951"
+          ],
+          "official_template": "增加 #% 暴擊率",
+          "choices": [],
+          "term": "顯性詞綴：武器區域暴擊率至少25%",
+          "source": "explicit"
+        }
+      ],
+      "item_bounds": [],
+      "trade_json": null,
+      "generation_evidence": [],
+      "reasons": [
+        "「顯性詞綴：武器區域暴擊率至少25%」需要已核對的武器基底或類別",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "脊弓、暴擊至少8%、物理DPS380以上",
+      "sourced_stats": [],
+      "item_bounds": [
+        {
+          "term": "物理DPS380以上",
+          "section": "weapon_filters",
+          "field": "pdps",
+          "bounds": {
+            "min": 380
+          }
+        }
+      ],
+      "trade_json": null,
+      "generation_evidence": [],
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "盾、顯性詞綴：攻擊暴擊率至少30%",
+      "sourced_stats": [],
+      "item_bounds": [],
+      "trade_json": null,
+      "generation_evidence": [],
+      "reasons": [
+        "「顯性詞綴：攻擊暴擊率至少30%」的完整詞綴模板待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "脊弓、武器暴擊機率至少7.5%、顯性詞綴：武器區域暴擊率至少23.5%",
+      "sourced_stats": [],
+      "item_bounds": [
+        {
+          "term": "武器暴擊機率至少7.5%",
+          "section": "weapon_filters",
+          "field": "crit",
+          "bounds": {
+            "min": 7.5
+          }
+        }
+      ],
+      "trade_json": null,
+      "generation_evidence": [],
+      "reasons": [
+        "「顯性詞綴：武器區域暴擊率至少23.5%」的完整詞綴模板待核對"
+      ],
+      "live_query": false
+    }
+  ]
+}

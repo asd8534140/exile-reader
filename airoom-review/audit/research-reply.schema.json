@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AIROOM study reply (review reference)",
+  "description": "Structural reference for RoomResearch.decision and the v1.5.3 dialogue-only rewrite branch in studioInfer. The Worker validates candidate membership, index completeness and uniqueness, official evidence and current task context at runtime.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": { "verdict": { "enum": ["uncertain", "ambiguous"] } },
+      "required": ["verdict"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "verdict": { "const": "matched" },
+        "matches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "index": { "type": "integer", "minimum": 0 },
+              "id": { "type": "string" }
+            },
+            "required": ["index", "id"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["verdict", "matches"],
+      "additionalProperties": false
+    },
+    {
+      "title": "v1.5.3 dialogue only",
+      "type": "object",
+      "properties": {
+        "verdict": { "const": "rewrite" },
+        "term": { "type": "string", "maxLength": 80 }
+      },
+      "required": ["verdict", "term"],
+      "additionalProperties": false
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "v1.5.2/AIROOM-v1.5.2-offline.html": {
+    "bytes": 1199405,
+    "sha256": "29f5b04ba96f3692afd443d956387c2307aa524963ac8e9d7ddbbf805f2d3a15",
+    "parts": [
+      "packed/29f5b04ba96f3692afd443d956387c2307aa524963ac8e9d7ddbbf805f2d3a15/001.gzpart"
+    ]
+  },
+  "v1.5.2/candidate/worker-v1.5.mjs": {
+    "bytes": 2546758,
+    "sha256": "e572e1413d1f9abad206823b11b732310a223bcd887a746ff404784ce9d2dc17",
+    "parts": [
+      "packed/e572e1413d1f9abad206823b11b732310a223bcd887a746ff404784ce9d2dc17/001.gzpart",
+      "packed/e572e1413d1f9abad206823b11b732310a223bcd887a746ff404784ce9d2dc17/002.gzpart"
+    ]
+  },
+  "v1.5.3/AIROOM-v1.5.3-offline.html": {
+    "bytes": 1206579,
+    "sha256": "a5834dd35666214782f2472cdc9507898034853821791f9df14bfdbe01813c40",
+    "parts": [
+      "packed/a5834dd35666214782f2472cdc9507898034853821791f9df14bfdbe01813c40/001.gzpart"
+    ]
+  },
+  "v1.5.3/candidate/worker-v1.5.mjs": {
+    "bytes": 2568175,
+    "sha256": "69f59afd4ab7b55e84a528b4fa4fc126b27b4a1a22eab9a705625ea8c3f7019f",
+    "parts": [
+      "packed/69f59afd4ab7b55e84a528b4fa4fc126b27b4a1a22eab9a705625ea8c3f7019f/001.gzpart",
+      "packed/69f59afd4ab7b55e84a528b4fa4fc126b27b4a1a22eab9a705625ea8c3f7019f/002.gzpart"
+    ]
+  },
+  "v1.5.3/fixtures/v1.5.2/worker-v1.5.mjs": {
+    "bytes": 2546758,
+    "sha256": "e572e1413d1f9abad206823b11b732310a223bcd887a746ff404784ce9d2dc17",
+    "parts": [
+      "packed/e572e1413d1f9abad206823b11b732310a223bcd887a746ff404784ce9d2dc17/001.gzpart",
+      "packed/e572e1413d1f9abad206823b11b732310a223bcd887a746ff404784ce9d2dc17/002.gzpart"
+    ]
+  },
+  "v1.5.3/r8/knowledge/catalog.sqlite": {
+    "bytes": 34594816,
+    "sha256": "1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda",
+    "parts": [
+      "packed/1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda/001.gzpart",
+      "packed/1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda/002.gzpart",
+      "packed/1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda/003.gzpart",
+      "packed/1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda/004.gzpart",
+      "packed/1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda/005.gzpart",
+      "packed/1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda/006.gzpart",
+      "packed/1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda/007.gzpart",
+      "packed/1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda/008.gzpart",
+      "packed/1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda/009.gzpart",
+      "packed/1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda/010.gzpart",
+      "packed/1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda/011.gzpart",
+      "packed/1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda/012.gzpart",
+      "packed/1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda/013.gzpart",
+      "packed/1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda/014.gzpart",
+      "packed/1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda/015.gzpart",
+      "packed/1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda/016.gzpart",
+      "packed/1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda/017.gzpart",
+      "packed/1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda/018.gzpart",
+      "packed/1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda/019.gzpart"
+    ]
+  },
+  "v1.5.3/r8/knowledge/pure-parser-dual-learning-batch1.zip": {
+    "bytes": 33400,
+    "sha256": "67a880b376259ba41a935e32cbf9279592aff2964813cdaec5d0e6791bc2dfb1",
+    "parts": [
+      "packed/67a880b376259ba41a935e32cbf9279592aff2964813cdaec5d0e6791bc2dfb1/001.gzpart"
+    ]
+  },
+  "v1.5.3/r8/knowledge/repo-gpt-brain.zip": {
+    "bytes": 14988,
+    "sha256": "e24e1af4edf91deac978768836425ffd31fab92aba58498d5841c6a926c1be35",
+    "parts": [
+      "packed/e24e1af4edf91deac978768836425ffd31fab92aba58498d5841c6a926c1be35/001.gzpart"
+    ]
+  }
+}

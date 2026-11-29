@@ -1,0 +1,234 @@
+{
+  "catalog": "handoff.15",
+  "parent": "f4ffa5b83239426fae20994298260f0a515f55a9",
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "脊弓、武器暴擊機率至少8.5%、總DPS850以上、物理DPS520以上",
+      "item_bounds": [
+        {
+          "term": "武器暴擊機率至少8.5%",
+          "section": "weapon_filters",
+          "field": "crit",
+          "bounds": {
+            "min": 8.5
+          }
+        },
+        {
+          "term": "總DPS850以上",
+          "section": "weapon_filters",
+          "field": "dps",
+          "bounds": {
+            "min": 850
+          }
+        },
+        {
+          "term": "物理DPS520以上",
+          "section": "weapon_filters",
+          "field": "pdps",
+          "bounds": {
+            "min": 520
+          }
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "weapon_filters": {
+              "filters": {
+                "crit": {
+                  "min": 8.5
+                },
+                "dps": {
+                  "min": 850
+                },
+                "pdps": {
+                  "min": 520
+                }
+              }
+            }
+          },
+          "type": "脊弓",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow; total dps at least 850; weapon critical strike chance at most 9.25%; elemental dps at least 110",
+      "item_bounds": [
+        {
+          "term": "total dps at least 850",
+          "section": "weapon_filters",
+          "field": "dps",
+          "bounds": {
+            "min": 850
+          }
+        },
+        {
+          "term": "weapon critical strike chance at most 9.25%",
+          "section": "weapon_filters",
+          "field": "crit",
+          "bounds": {
+            "max": 9.25
+          }
+        },
+        {
+          "term": "elemental dps at least 110",
+          "section": "weapon_filters",
+          "field": "edps",
+          "bounds": {
+            "min": 110
+          }
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "weapon_filters": {
+              "filters": {
+                "dps": {
+                  "min": 850
+                },
+                "crit": {
+                  "max": 9.25
+                },
+                "edps": {
+                  "min": 110
+                }
+              }
+            }
+          },
+          "type": "Spine Bow",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、武器暴擊機率9%以上、生命70以上",
+      "item_bounds": [
+        {
+          "term": "武器暴擊機率9%以上",
+          "section": "weapon_filters",
+          "field": "crit",
+          "bounds": {
+            "min": 9
+          }
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "「武器暴擊機率9%以上」需要可核對的武器基底或類別"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "脊弓、總DPS600%以上",
+      "item_bounds": [],
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "脊弓、角色暴擊機率60%以上、物理DPS400以上",
+      "item_bounds": [
+        {
+          "term": "物理DPS400以上",
+          "section": "weapon_filters",
+          "field": "pdps",
+          "bounds": {
+            "min": 400
+          }
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow; weapon crit chance > 9.5%",
+      "item_bounds": [],
+      "trade_json": null,
+      "reasons": [
+        "「weapon crit chance > 9.5%」的武器面板數值或嚴格比較待確認",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "脊弓、武器暴擊機率101%以上",
+      "item_bounds": [],
+      "trade_json": null,
+      "reasons": [
+        "「武器暴擊機率101%以上」的武器面板數值或嚴格比較待確認",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow; total dps at least 700; total dps at most 650",
+      "item_bounds": [
+        {
+          "term": "total dps at least 700",
+          "section": "weapon_filters",
+          "field": "dps",
+          "bounds": {
+            "min": 700
+          }
+        },
+        {
+          "term": "total dps at most 650",
+          "section": "weapon_filters",
+          "field": "dps",
+          "bounds": {
+            "max": 650
+          }
+        }
+      ],
+      "trade_json": null,
+      "reasons": [
+        "「total dps at most 650」的上下限互相衝突"
+      ],
+      "live_query": false
+    }
+  ]
+}

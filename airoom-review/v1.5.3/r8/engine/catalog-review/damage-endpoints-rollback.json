@@ -1,0 +1,774 @@
+{
+  "actual_update_rollback_pass": true,
+  "coverage": {
+    "tw": {
+      "templates": 197,
+      "template_id_pairs": 372
+    },
+    "en": {
+      "templates": 197,
+      "template_id_pairs": 385
+    }
+  },
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "脊弓、附加 35 至 77 物理傷害 (部分)、攻速20%以上",
+      "result": {
+        "base": "脊弓",
+        "base_candidates": [
+          "脊弓"
+        ],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "附加 35 至 77 物理傷害 (部分)",
+            "operator": "exact_pair",
+            "unit": null,
+            "domain": "official_damage_endpoints",
+            "official_ids": [
+              "crafted.stat_1940865751",
+              "explicit.stat_1940865751",
+              "fractured.stat_1940865751",
+              "implicit.stat_1940865751",
+              "scourge.stat_1940865751"
+            ],
+            "choices": [],
+            "values": [
+              35,
+              77
+            ],
+            "official_template": "附加 # 至 # 物理傷害 (部分)"
+          },
+          {
+            "concept": "attack_speed",
+            "term": "攻速",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_increased_attack_speed",
+            "official_ids": [
+              "explicit.stat_681332047"
+            ],
+            "choices": [],
+            "value": 20
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "正式用語有多種官方來源，請選擇"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "弓攻擊附加 20 至 5 閃電傷害",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "弓攻擊附加 20 至 5 閃電傷害",
+            "operator": "unresolved_pair",
+            "unit": null,
+            "domain": "official_damage_endpoints",
+            "official_ids": [
+              "explicit.stat_1040269876",
+              "fractured.stat_1040269876",
+              "implicit.stat_1040269876"
+            ],
+            "choices": [],
+            "values": [
+              20,
+              5
+            ],
+            "official_template": "弓攻擊附加 # 至 # 閃電傷害",
+            "pair_issue": "reversed_endpoints"
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "正式用語有多種官方來源，請選擇",
+          "傷害兩端數值的順序或比較作用範圍需要確認"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "弓攻擊附加 5 至 20 閃電傷害以上",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "弓攻擊附加 5 至 20 閃電傷害以上",
+            "operator": "unresolved_pair",
+            "unit": null,
+            "domain": "official_damage_endpoints",
+            "official_ids": [
+              "explicit.stat_1040269876",
+              "fractured.stat_1040269876",
+              "implicit.stat_1040269876"
+            ],
+            "choices": [],
+            "values": [
+              5,
+              20
+            ],
+            "official_template": "弓攻擊附加 # 至 # 閃電傷害",
+            "pair_issue": "comparison_scope"
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "正式用語有多種官方來源，請選擇",
+          "傷害兩端數值的順序或比較作用範圍需要確認"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "每3玩家等級法術附加8至12物理傷害",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "每3玩家等級法術附加8至12物理傷害",
+            "operator": "exact_pair",
+            "unit": null,
+            "domain": "official_damage_endpoints",
+            "official_ids": [
+              "explicit.stat_1092545959"
+            ],
+            "choices": [],
+            "values": [
+              8,
+              12
+            ],
+            "official_template": "每3玩家等級法術附加#至#物理傷害"
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "Adds 18 to 42 Physical Damage",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "adds 18 to 42 physical damage",
+            "operator": "exact_pair",
+            "unit": null,
+            "domain": "official_damage_endpoints",
+            "official_ids": [
+              "explicit.stat_960081730",
+              "fractured.stat_960081730"
+            ],
+            "choices": [],
+            "values": [
+              18,
+              42
+            ],
+            "official_template": "adds # to # physical damage"
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "正式用語有多種官方來源，請選擇"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "Adds 18 to 42 Physical Damage (Local) or more",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "adds 18 to 42 physical damage (local) or more",
+            "operator": "unresolved_pair",
+            "unit": null,
+            "domain": "official_damage_endpoints",
+            "official_ids": [
+              "crafted.stat_1940865751",
+              "explicit.stat_1940865751",
+              "fractured.stat_1940865751",
+              "implicit.stat_1940865751",
+              "scourge.stat_1940865751"
+            ],
+            "choices": [],
+            "values": [
+              18,
+              42
+            ],
+            "official_template": "adds # to # physical damage (local)",
+            "pair_issue": "comparison_scope"
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "正式用語有多種官方來源，請選擇",
+          "傷害兩端數值的順序或比較作用範圍需要確認"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    }
+  ],
+  "base_pool": {
+    "Spine Bow": {
+      "official_wordings": [
+        {
+          "realm": "en",
+          "text": "Adds # to # Physical Damage (Local)"
+        },
+        {
+          "realm": "tw",
+          "text": "附加 # 至 # 物理傷害 (部分)"
+        }
+      ],
+      "tiers": [
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamageTwoHand9",
+          "tier": 1,
+          "item_level": 77,
+          "side": "Prefix",
+          "lower_min": 34,
+          "lower_max": 47,
+          "upper_min": 72,
+          "upper_max": 84,
+          "matched_tag": "two_hand_weapon",
+          "raw_weight": 200
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamage9",
+          "tier": 1,
+          "item_level": 77,
+          "side": "Prefix",
+          "lower_min": 22,
+          "lower_max": 29,
+          "upper_min": 45,
+          "upper_max": 52,
+          "matched_tag": "default",
+          "raw_weight": 0
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamageTwoHand8",
+          "tier": 2,
+          "item_level": 65,
+          "side": "Prefix",
+          "lower_min": 30,
+          "lower_max": 40,
+          "upper_min": 63,
+          "upper_max": 73,
+          "matched_tag": "two_hand_weapon",
+          "raw_weight": 400
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamage8",
+          "tier": 2,
+          "item_level": 65,
+          "side": "Prefix",
+          "lower_min": 19,
+          "lower_max": 25,
+          "upper_min": 39,
+          "upper_max": 45,
+          "matched_tag": "default",
+          "raw_weight": 0
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamageTwoHand7",
+          "tier": 3,
+          "item_level": 54,
+          "side": "Prefix",
+          "lower_min": 25,
+          "lower_max": 33,
+          "upper_min": 52,
+          "upper_max": 61,
+          "matched_tag": "two_hand_weapon",
+          "raw_weight": 600
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamage7",
+          "tier": 3,
+          "item_level": 54,
+          "side": "Prefix",
+          "lower_min": 16,
+          "lower_max": 21,
+          "upper_min": 32,
+          "upper_max": 38,
+          "matched_tag": "default",
+          "raw_weight": 0
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamageTwoHand6",
+          "tier": 4,
+          "item_level": 46,
+          "side": "Prefix",
+          "lower_min": 20,
+          "lower_max": 28,
+          "upper_min": 43,
+          "upper_max": 51,
+          "matched_tag": "two_hand_weapon",
+          "raw_weight": 800
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamage6",
+          "tier": 4,
+          "item_level": 46,
+          "side": "Prefix",
+          "lower_min": 13,
+          "lower_max": 18,
+          "upper_min": 27,
+          "upper_max": 31,
+          "matched_tag": "default",
+          "raw_weight": 0
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamageTwoHand5",
+          "tier": 5,
+          "item_level": 36,
+          "side": "Prefix",
+          "lower_min": 16,
+          "lower_max": 22,
+          "upper_min": 35,
+          "upper_max": 40,
+          "matched_tag": "two_hand_weapon",
+          "raw_weight": 1000
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamage5",
+          "tier": 5,
+          "item_level": 36,
+          "side": "Prefix",
+          "lower_min": 11,
+          "lower_max": 14,
+          "upper_min": 21,
+          "upper_max": 25,
+          "matched_tag": "default",
+          "raw_weight": 0
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamageTwoHand4",
+          "tier": 6,
+          "item_level": 29,
+          "side": "Prefix",
+          "lower_min": 13,
+          "lower_max": 17,
+          "upper_min": 28,
+          "upper_max": 32,
+          "matched_tag": "two_hand_weapon",
+          "raw_weight": 1000
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamage4",
+          "tier": 6,
+          "item_level": 29,
+          "side": "Prefix",
+          "lower_min": 8,
+          "lower_max": 12,
+          "upper_min": 17,
+          "upper_max": 20,
+          "matched_tag": "default",
+          "raw_weight": 0
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamageTwoHand3",
+          "tier": 7,
+          "item_level": 21,
+          "side": "Prefix",
+          "lower_min": 10,
+          "lower_max": 13,
+          "upper_min": 21,
+          "upper_max": 25,
+          "matched_tag": "two_hand_weapon",
+          "raw_weight": 1000
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamage3",
+          "tier": 7,
+          "item_level": 21,
+          "side": "Prefix",
+          "lower_min": 6,
+          "lower_max": 9,
+          "upper_min": 13,
+          "upper_max": 15,
+          "matched_tag": "default",
+          "raw_weight": 0
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamageTwoHand2",
+          "tier": 8,
+          "item_level": 13,
+          "side": "Prefix",
+          "lower_min": 6,
+          "lower_max": 8,
+          "upper_min": 12,
+          "upper_max": 15,
+          "matched_tag": "two_hand_weapon",
+          "raw_weight": 1000
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamage2",
+          "tier": 8,
+          "item_level": 13,
+          "side": "Prefix",
+          "lower_min": 4,
+          "lower_max": 5,
+          "upper_min": 8,
+          "upper_max": 9,
+          "matched_tag": "default",
+          "raw_weight": 0
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamageTwoHand1",
+          "tier": 9,
+          "item_level": 2,
+          "side": "Prefix",
+          "lower_min": 2,
+          "lower_max": 2,
+          "upper_min": 4,
+          "upper_max": 5,
+          "matched_tag": "two_hand_weapon",
+          "raw_weight": 1000
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamage1",
+          "tier": 9,
+          "item_level": 2,
+          "side": "Prefix",
+          "lower_min": 1,
+          "lower_max": 1,
+          "upper_min": 2,
+          "upper_max": 3,
+          "matched_tag": "default",
+          "raw_weight": 0
+        }
+      ]
+    },
+    "Woodsplitter": {
+      "official_wordings": [
+        {
+          "realm": "en",
+          "text": "Adds # to # Physical Damage (Local)"
+        },
+        {
+          "realm": "tw",
+          "text": "附加 # 至 # 物理傷害 (部分)"
+        }
+      ],
+      "tiers": [
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamageTwoHand9",
+          "tier": 1,
+          "item_level": 77,
+          "side": "Prefix",
+          "lower_min": 34,
+          "lower_max": 47,
+          "upper_min": 72,
+          "upper_max": 84,
+          "matched_tag": "two_hand_weapon",
+          "raw_weight": 200
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamage9",
+          "tier": 1,
+          "item_level": 77,
+          "side": "Prefix",
+          "lower_min": 22,
+          "lower_max": 29,
+          "upper_min": 45,
+          "upper_max": 52,
+          "matched_tag": "default",
+          "raw_weight": 0
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamageTwoHand8",
+          "tier": 2,
+          "item_level": 65,
+          "side": "Prefix",
+          "lower_min": 30,
+          "lower_max": 40,
+          "upper_min": 63,
+          "upper_max": 73,
+          "matched_tag": "two_hand_weapon",
+          "raw_weight": 400
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamage8",
+          "tier": 2,
+          "item_level": 65,
+          "side": "Prefix",
+          "lower_min": 19,
+          "lower_max": 25,
+          "upper_min": 39,
+          "upper_max": 45,
+          "matched_tag": "default",
+          "raw_weight": 0
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamageTwoHand7",
+          "tier": 3,
+          "item_level": 54,
+          "side": "Prefix",
+          "lower_min": 25,
+          "lower_max": 33,
+          "upper_min": 52,
+          "upper_max": 61,
+          "matched_tag": "two_hand_weapon",
+          "raw_weight": 600
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamage7",
+          "tier": 3,
+          "item_level": 54,
+          "side": "Prefix",
+          "lower_min": 16,
+          "lower_max": 21,
+          "upper_min": 32,
+          "upper_max": 38,
+          "matched_tag": "default",
+          "raw_weight": 0
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamageTwoHand6",
+          "tier": 4,
+          "item_level": 46,
+          "side": "Prefix",
+          "lower_min": 20,
+          "lower_max": 28,
+          "upper_min": 43,
+          "upper_max": 51,
+          "matched_tag": "two_hand_weapon",
+          "raw_weight": 800
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamage6",
+          "tier": 4,
+          "item_level": 46,
+          "side": "Prefix",
+          "lower_min": 13,
+          "lower_max": 18,
+          "upper_min": 27,
+          "upper_max": 31,
+          "matched_tag": "default",
+          "raw_weight": 0
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamageTwoHand5",
+          "tier": 5,
+          "item_level": 36,
+          "side": "Prefix",
+          "lower_min": 16,
+          "lower_max": 22,
+          "upper_min": 35,
+          "upper_max": 40,
+          "matched_tag": "two_hand_weapon",
+          "raw_weight": 1000
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamage5",
+          "tier": 5,
+          "item_level": 36,
+          "side": "Prefix",
+          "lower_min": 11,
+          "lower_max": 14,
+          "upper_min": 21,
+          "upper_max": 25,
+          "matched_tag": "default",
+          "raw_weight": 0
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamageTwoHand4",
+          "tier": 6,
+          "item_level": 29,
+          "side": "Prefix",
+          "lower_min": 13,
+          "lower_max": 17,
+          "upper_min": 28,
+          "upper_max": 32,
+          "matched_tag": "two_hand_weapon",
+          "raw_weight": 1000
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamage4",
+          "tier": 6,
+          "item_level": 29,
+          "side": "Prefix",
+          "lower_min": 8,
+          "lower_max": 12,
+          "upper_min": 17,
+          "upper_max": 20,
+          "matched_tag": "default",
+          "raw_weight": 0
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamageTwoHand3",
+          "tier": 7,
+          "item_level": 21,
+          "side": "Prefix",
+          "lower_min": 10,
+          "lower_max": 13,
+          "upper_min": 21,
+          "upper_max": 25,
+          "matched_tag": "two_hand_weapon",
+          "raw_weight": 1000
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamage3",
+          "tier": 7,
+          "item_level": 21,
+          "side": "Prefix",
+          "lower_min": 6,
+          "lower_max": 9,
+          "upper_min": 13,
+          "upper_max": 15,
+          "matched_tag": "default",
+          "raw_weight": 0
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamageTwoHand2",
+          "tier": 8,
+          "item_level": 13,
+          "side": "Prefix",
+          "lower_min": 6,
+          "lower_max": 8,
+          "upper_min": 12,
+          "upper_max": 15,
+          "matched_tag": "two_hand_weapon",
+          "raw_weight": 1000
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamage2",
+          "tier": 8,
+          "item_level": 13,
+          "side": "Prefix",
+          "lower_min": 4,
+          "lower_max": 5,
+          "upper_min": 8,
+          "upper_max": 9,
+          "matched_tag": "default",
+          "raw_weight": 0
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamageTwoHand1",
+          "tier": 9,
+          "item_level": 2,
+          "side": "Prefix",
+          "lower_min": 2,
+          "lower_max": 2,
+          "upper_min": 4,
+          "upper_max": 5,
+          "matched_tag": "two_hand_weapon",
+          "raw_weight": 1000
+        },
+        {
+          "source": "ModExplicit",
+          "mod_id": "LocalAddedPhysicalDamage1",
+          "tier": 9,
+          "item_level": 2,
+          "side": "Prefix",
+          "lower_min": 1,
+          "lower_max": 1,
+          "upper_min": 2,
+          "upper_max": 3,
+          "matched_tag": "default",
+          "raw_weight": 0
+        }
+      ]
+    }
+  },
+  "host_composite_ms": {
+    "two_realms_cold_init": 182.75,
+    "runs": 220,
+    "warm_median": 0.37,
+    "warm_p95": 0.88
+  },
+  "related_regressions": 35,
+  "format_2_archive_sha256": "74f2fad3c87fb65fca9794613e577e3e2e9d4a46355bd63babe6b7fa28dc961f"
+}

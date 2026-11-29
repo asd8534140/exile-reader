@@ -1,0 +1,176 @@
+[
+  {
+    "realm": "tw",
+    "raw": "鞋子 30%移速&70hp以上 有敏捷更佳",
+    "source": "https://forum.gamer.com.tw/G2.php?bsn=18966&sn=1575",
+    "span": "30%移速",
+    "min": 30,
+    "full": false,
+    "baseline": {
+      "span_hit": false,
+      "movement_speed_nodes": [],
+      "full": false
+    },
+    "current": {
+      "span_hit": true,
+      "movement_speed_nodes": [
+        {
+          "type": "STAT",
+          "concept": "movement_speed",
+          "ids": [
+            "explicit.stat_2250533757"
+          ],
+          "number": 30,
+          "unit": "percent",
+          "polarity": 1,
+          "comparison": "min",
+          "anchor": "移速",
+          "scope": "explicit_increased_movement_speed",
+          "choice_concepts": [],
+          "origin": "reviewed_bilingual_stat",
+          "semanticOnly": false,
+          "normalized": "移動速度 30%",
+          "aliasScope": "armour.boots",
+          "candidateAnchor": "移動速度",
+          "evidence": [
+            "https://forum.gamer.com.tw/Co.php?bPage=0&bsn=18966&sn=611661&subbsn=14",
+            "https://forum.gamer.com.tw/G2.php?bsn=18966&sn=1575"
+          ],
+          "raw": "30%移速",
+          "start": 3,
+          "end": 8
+        }
+      ],
+      "full": false
+    }
+  },
+  {
+    "realm": "tw",
+    "raw": "鞋子是80血30移速帶好抗甚至有法壓的",
+    "source": "https://forum.gamer.com.tw/C.php?bsn=18966&gothis=569048&page=1&snA=131255",
+    "span": "30移速",
+    "min": 30,
+    "full": false,
+    "baseline": {
+      "span_hit": false,
+      "movement_speed_nodes": [],
+      "full": false
+    },
+    "current": {
+      "span_hit": true,
+      "movement_speed_nodes": [
+        {
+          "type": "STAT",
+          "concept": "movement_speed",
+          "ids": [
+            "explicit.stat_2250533757"
+          ],
+          "number": 30,
+          "unit": "percent",
+          "polarity": 1,
+          "comparison": "min",
+          "anchor": "移速",
+          "scope": "explicit_increased_movement_speed",
+          "choice_concepts": [],
+          "origin": "reviewed_bilingual_stat",
+          "semanticOnly": false,
+          "normalized": "移動速度 30",
+          "aliasScope": "armour.boots",
+          "candidateAnchor": "移動速度",
+          "evidence": [
+            "https://forum.gamer.com.tw/Co.php?bPage=0&bsn=18966&sn=611661&subbsn=14",
+            "https://forum.gamer.com.tw/G2.php?bsn=18966&sn=1575"
+          ],
+          "raw": "30移速",
+          "start": 6,
+          "end": 10
+        }
+      ],
+      "full": false
+    }
+  },
+  {
+    "realm": "en",
+    "raw": "Rare boots with T2 movement speed have +30% MS.",
+    "source": "https://www.reddit.com/r/pathofexile/comments/1be1725",
+    "span": "+30% MS",
+    "min": 30,
+    "full": false,
+    "baseline": {
+      "span_hit": false,
+      "movement_speed_nodes": [
+        {
+          "type": "STAT",
+          "concept": "movement_speed",
+          "ids": [
+            "explicit.stat_2250533757"
+          ],
+          "number": 2,
+          "unit": "percent",
+          "polarity": 1,
+          "comparison": "min",
+          "anchor": "movement speed",
+          "scope": "explicit_increased_movement_speed",
+          "choice_concepts": [],
+          "origin": "legacy_semantic_catalogue",
+          "semanticOnly": false,
+          "raw": "2 movement speed",
+          "start": 17,
+          "end": 33
+        }
+      ],
+      "full": false
+    },
+    "current": {
+      "span_hit": true,
+      "movement_speed_nodes": [
+        {
+          "type": "STAT",
+          "concept": "movement_speed",
+          "ids": [
+            "explicit.stat_2250533757"
+          ],
+          "number": 2,
+          "unit": "percent",
+          "polarity": 1,
+          "comparison": "min",
+          "anchor": "movement speed",
+          "scope": "explicit_increased_movement_speed",
+          "choice_concepts": [],
+          "origin": "legacy_semantic_catalogue",
+          "semanticOnly": false,
+          "raw": "2 movement speed",
+          "start": 17,
+          "end": 33
+        },
+        {
+          "type": "STAT",
+          "concept": "movement_speed",
+          "ids": [
+            "explicit.stat_2250533757"
+          ],
+          "number": 30,
+          "unit": "percent",
+          "polarity": 1,
+          "comparison": "min",
+          "anchor": "ms",
+          "scope": "explicit_increased_movement_speed",
+          "choice_concepts": [],
+          "origin": "reviewed_bilingual_stat",
+          "semanticOnly": false,
+          "normalized": "移動速度 +30%",
+          "aliasScope": "armour.boots",
+          "candidateAnchor": "移動速度",
+          "evidence": [
+            "https://www.poewiki.net/wiki/Guide:Community_shorthand",
+            "https://www.reddit.com/r/pathofexile/comments/1ol30td"
+          ],
+          "raw": "+30% MS",
+          "start": 39,
+          "end": 46
+        }
+      ],
+      "full": false
+    }
+  }
+]

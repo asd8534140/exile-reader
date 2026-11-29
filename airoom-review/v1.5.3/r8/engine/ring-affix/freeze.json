@@ -1,0 +1,20 @@
+{
+  "version": "gpt-pure-3.30-2026.11.26.6",
+  "parent": {
+    "version": "gpt-pure-3.30-2026.11.26.5",
+    "catalog_sha256": "13ddc6f0c6dee9fbb89fa4773118e092fb6582d57443409fed64296bd2f1cf9d"
+  },
+  "catalog_sha256": "a6b1630ec32156eabc4202600b77e76cb40d4bfcced60649320f1648698e80bf",
+  "ring_affix_batch": {
+    "tables_added": 2,
+    "records": 16,
+    "natural_tiers": 13,
+    "source_links": 13,
+    "catalog_bytes": 29847552,
+    "inputs": {
+      "evidence.json": "19fcf2de084a6226f15910113c517a76bd7ce3478285d6e6ec3d92769fa552d6",
+      "package.py": "50ac353d3ad4d1c9dd2f0cf3f30831079d8407e08613a6fefedb8576a94f5eef",
+      "verify.py": "0fac6164d85e387ba28ed1990e9ddab3107064e785af9e70723bac358b328ea1"
+    }
+  }
+}

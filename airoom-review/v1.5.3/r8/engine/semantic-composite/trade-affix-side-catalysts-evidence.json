@@ -1,0 +1,187 @@
+{
+  "catalog": "handoff.15",
+  "parent": "30211bd6a57b459fc17b5a5bc5317bd0f9b698c2",
+  "related_regressions": 58,
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、左旋催化劑品質至少17%、已腐化、生命至少69",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_prefix_quality",
+                  "value": {
+                    "min": 17
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 69
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Onyx Amulet; dextral catalyst quality at least 19%; uncorrupted; dexterity at least 23",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "type": "Onyx Amulet",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_suffix_quality",
+                  "value": {
+                    "min": 19
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_dexterity",
+                  "value": {
+                    "min": 23
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、稀有裝備、右旋催化劑品質20%以上、空後綴至少1",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "rarity": {
+                  "option": "rare"
+                }
+              }
+            }
+          },
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_jewellery_suffix_quality",
+                  "value": {
+                    "min": 20
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_number_of_empty_suffix_mods",
+                  "value": {
+                    "min": 1
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、前綴催化品質至少17%、後綴催化品質至少13%",
+      "trade_json": null,
+      "reasons": [
+        "同一件飾品的兩種催化品質類型互相衝突"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Onyx Amulet; tainted catalyst quality at least 19%; corrupted",
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、已腐化、由玷汙催化劑取得前綴催化品質至少18%",
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、左旋催化劑品質21%以上",
+      "trade_json": null,
+      "reasons": [
+        "「左旋催化劑品質」需確認催化品質在 1–20% 的正整數範圍及正下限",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    }
+  ]
+}

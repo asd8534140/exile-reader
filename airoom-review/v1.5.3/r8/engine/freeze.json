@@ -1,0 +1,15 @@
+{
+  "frozen_at_utc": "2026-11-26T13:41:07.147502+00:00",
+  "evaluations_first_available_after_freeze": true,
+  "files": {
+    "catalog.sqlite": "34e529e8b9649ec36d4034b70840b56f58951fff1bc52d21083b0377b05740de",
+    "catalog.lock.json": "642f1c71aa19b1a582796d97855aa11013f9d05b0123446d4f0aca13994677ad",
+    "mechanics.tsv": "f63267a6bb8ffa4201a057edf7d2329bf75fe07bb2e65f0cd2d1fcb33a38fc66",
+    "grammar.json": "11871e9603ca3deb47718e11fe8ed1ff22bde598c69b81859947f8e418b2461e",
+    "sources.tsv": "0380eb7511292aaef72c770213376d451710a1d9cba2966463d48a84f57ce5aa",
+    "query.py": "c2fa136b7c45a3911fc776fc9413df4b7ae59de26d4bd33217cc43d0202c203d",
+    "community.tsv": "9f3eadb3a1b91c7e0ec58773ba79752fa7f0cb9ccc6ffcbbf9e74cd36e016cd6",
+    "build_catalog.py": "ad8a1900ccc1e7b1b9d82464f2b9a7b18425bd8acf7a864bfcf26c866de0b8fd",
+    "ExportPob.java": "60aa316c28289fa37e505a7a95208f21441d87557351baac500d39e7921f6649"
+  }
+}

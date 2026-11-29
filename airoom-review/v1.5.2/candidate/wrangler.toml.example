@@ -1,0 +1,37 @@
+# 僅供審查綁定結構使用。
+# From teach-room production; keep dashboard-owned environment variables.
+# ANTHROPIC_MODEL and AIROOM_V15_CLAUDE are set in Cloudflare.
+name = "airoom-review-example"
+main = "worker-v1.5.mjs"
+compatibility_date = "2026-11-28"
+compatibility_flags = []
+workers_dev = true
+preview_urls = false
+keep_vars = true
+no_bundle = true
+find_additional_modules = true
+
+[[rules]]
+type = "ESModule"
+globs = ["**/*.mjs"]
+fallthrough = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "REPLACE_WITH_D1_DATABASE_NAME"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+persist = true
+invocation_logs = true
+
+[observability.traces]
+enabled = false
+head_sampling_rate = 1
+persist = true

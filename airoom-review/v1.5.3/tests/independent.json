@@ -1,0 +1,14 @@
+[
+ {"text":"4.25D以內的74血 53總抗 27混抗的腰帶","actionable":true,"stats":{"pseudo.pseudo_total_life":{"min":74},"pseudo.pseudo_total_resistance":{"min":53},"pseudo.pseudo_total_chaos_resistance":{"min":27}},"filters":{"type_filters":{"category":{"option":"accessory.belt"}},"trade_filters":{"price":{"option":"divine","max":4.25}}}},
+ {"text":"95C以內的鞋子、27跑、38火抗","actionable":true,"stats":{"explicit.stat_2250533757":{"min":27},"pseudo.pseudo_total_fire_resistance":{"min":38}},"filters":{"trade_filters":{"price":{"option":"chaos","max":95}}}},
+ {"text":"戒指，71生命，19混抗，1.25D以內","actionable":true,"stats":{"pseudo.pseudo_total_life":{"min":71},"pseudo.pseudo_total_chaos_resistance":{"min":19}},"filters":{"trade_filters":{"price":{"option":"divine","max":1.25}}}},
+ {"text":"項鍊 生命61～93、混沌抗性14、標價最多42c","actionable":true,"stats":{"pseudo.pseudo_total_life":{"min":61,"max":93},"pseudo.pseudo_total_chaos_resistance":{"min":14}},"filters":{"trade_filters":{"price":{"option":"chaos","max":42}}}},
+ {"text":"胸甲 物等89、已瓦","actionable":true,"filters":{"misc_filters":{"ilvl":{"min":89},"corrupted":{"option":"true"}}}},
+ {"text":"盾牌 力量73以上、敏捷26以下","actionable":true,"stats":{"pseudo.pseudo_total_strength":{"min":73},"pseudo.pseudo_total_dexterity":{"max":26}}},
+ {"text":"手套 火抗32、混抗18、元素抗性總和64","actionable":true,"stats":{"pseudo.pseudo_total_fire_resistance":{"min":32},"pseudo.pseudo_total_chaos_resistance":{"min":18},"pseudo.pseudo_total_elemental_resistance":{"min":64}}},
+ {"text":"戒指 45生命 21混抗 還要蒼霧引航","actionable":false},
+ {"text":"頭盔 生命92以上 生命38以下，1D以內","actionable":false},
+ {"text":"戒指 全抗33","actionable":false},
+ {"text":"鞋子 或 手套、生命84","actionable":false},
+ {"text":"腰帶、已瓦、未瓦、60生命","actionable":false}
+]

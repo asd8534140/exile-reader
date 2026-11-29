@@ -1,0 +1,29 @@
+{
+  "actual_update_rollback_pass": true,
+  "official_and_alias_lookup": {
+    "tw": {
+      "kind": "unique",
+      "name": "冰點低語",
+      "base": "毒牙長杖",
+      "discriminator": ""
+    },
+    "en": {
+      "kind": "unique",
+      "name": "The Whispering Ice",
+      "base": "Vile Staff",
+      "discriminator": ""
+    },
+    "冰雨": [
+      "俗稱「冰雨」多義，請指定正式名稱。",
+      "有未辨識文字。",
+      "還沒有可用的物品或條件。"
+    ],
+    "神主拳": [
+      "俗稱「神主拳」多義，請指定正式名稱。",
+      "有未辨識文字。",
+      "還沒有可用的物品或條件。"
+    ]
+  },
+  "profiles": 3,
+  "legacy_gpt_records": 957
+}

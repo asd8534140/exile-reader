@@ -1,0 +1,70 @@
+✔ TradeFinder 字典與雙條件 (19.67034ms)
+✔ 上界與未知條件不省略 (15.09035ms)
+✔ 裝備原文 (1.076455ms)
+✔ 狀態、超時、身分與白名單 (1.860882ms)
+✔ 上下限與重複詞綴 (1.927837ms)
+✔ 教學與完整 Worker 快照 (6.035649ms)
+✔ 導覽與多輪交接保留前一輪 (1.022989ms)
+✔ 已記錄 Work 回應可編譯 (0.910007ms)
+✔ 真實配裝需求保留生命、三抗各自門檻和 2D 預算 (2.375816ms)
+✔ GPT handoff.15 正式法壓 ID 可與生命及預算組合 (3.92087ms)
+✔ 正式詞包的火冰雙抗各30及三抗總和區間能編成正確條件 (1.356884ms)
+✔ 口語查價可落到具名傳奇，要求具體變體時不放寬 (9.732348ms)
+✔ Published form resolves the verified usage and reuses it after a fresh page load (245.407ms)
+✔ Static Site distinguishes unknown requests and locally rejects out-of-range known values (30.767051ms)
+✔ Separate requests for quiver/bow ask with usable offline choices and preserves the original task (32.119008ms)
+✔ Confirmed 箭袋弓 resolves to the Taiwan unique and compiles offline (30.548726ms)
+✔ Cloud form sends only the short answer and renders the original task with an official trade query (49.382299ms)
+✔ The mobile workbench can close or cancel a running task even when the stop request fails (66.257308ms)
+✔ A task whose cloud reply never arrives leaves the waiting state after the deadline (16.36716ms)
+✔ Cloud page, approved seed, range, and legacy room rules use zero Claude calls (75.402916ms)
+✔ Auth, origin, and nonce protection retain the App path (7.455939ms)
+✔ Deduplicates concurrent general questions and settles usage once (33.359702ms)
+✔ Confirms an explicit alias against the official catalog, then saves and reuses it without Claude (29.708545ms)
+✔ Equipment ambiguity, exact official bases and approved aliases use zero Claude calls (26.090582ms)
+✔ Separates Claude failures: response_truncated (7.190599ms)
+✔ Separates Claude failures: invalid_json (7.232724ms)
+✔ Separates Claude failures: validation_failed (8.1128ms)
+✔ Separates Claude failures: api_error (8.364005ms)
+✔ Existing and campaign budgets stop additional charges prior to fetch (12.245532ms)
+✔ Cancellation keeps billing real but suppresses writeback for a fully cancelled job (8.669081ms)
+✔ User-confirmed Widowhail alias uses no paid API and is saved once with provenance (14.323943ms)
+✔ Retirement drops only the test alias and invalidates its old stream (6.837407ms)
+✔ Native price keeps the original item clipboard, even for a named unique (5.731455ms)
+✔ Unresolved Widowhail is studied with just the saved identity and 250 percent, then replayed locally (25.029034ms)
+✔ Formal wording and changed value can parse locally without a learned pattern (6.360359ms)
+✔ AI uncertainty can be answered in the same task after refresh without another call (20.560017ms)
+✔ GPT only reviews an unresolved Claude decision and stays inside the same two ledger records (11.806167ms)
+✔ An unsupported stat ID triggers validation failure and no learning (7.938993ms)
+✔ Multiple valid item dimensions cannot be chosen by AI certainty alone or stored as implicit (12.155433ms)
+✔ A short answer teaches a reusable existing stat while preserving fire resistance and price (20.433081ms)
+✔ Known true ambiguity and noAI both resume without any provider (17.831629ms)
+✔ Answers missing clauses in order while preserving upper bounds and known stats (19.63598ms)
+✔ Optional GPT is blocked by its existing provider budget after Claude abstains (8.112167ms)
+✔ Number-first composite shopping keeps independent affix amounts and the leading price (7.071521ms)
+✔ Short percent replies resume the same task and teach a scope, across separate uniques (39.557415ms)
+✔ Unresolved conversational answer is inferred with all context and a fixed amount (19.337199ms)
+✔ AI abstention does not repeat the same question or rebill the same follow-up (20.315292ms)
+✔ Close and cancel are terminal and suppress work even if the request arrives later (15.403408ms)
+✔ Full r8 Worker binding returns compiled panel filters and provides partial context to AI (2736.334516ms)
+✔ Original v1.5 discards the stop reason and raw response for this exact input (13.83198ms)
+✔ Frozen v1.5.2 outbound Claude prompt reproduces the reported whole-fragment failure (116.90671ms)
+ℹ tests 51
+ℹ suites 0
+ℹ pass 51
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3589.241267
+{"through": 50, "baseline_compiles": 50, "new_compiles": 50, "retained_identical": 50, "sha256": "f613cd8200cc24823429b2350c71deec7477e5a3366a46f9d637bac9f680298d"}
+{"through": 100, "baseline_compiles": 100, "new_compiles": 100, "retained_identical": 100, "sha256": "89db9c03ba54a2dd28e1f55ee842c3315f0a461f0ef7b18747e56db9578f65d4"}
+{"through": 150, "baseline_compiles": 150, "new_compiles": 150, "retained_identical": 150, "sha256": "782d919020091fbb1ef0fd3eae6673b2ba41ecd85a3aeaa31c3a7d99cbbaa1b2"}
+{"through": 200, "baseline_compiles": 190, "new_compiles": 190, "retained_identical": 190, "sha256": "7d183f236d7dc1b7964dbbed4bd2d672504c118113adae2b33ae90e82dbf4d30"}
+{"through": 250, "baseline_compiles": 240, "new_compiles": 240, "retained_identical": 240, "sha256": "03c6b936ebc5b187364afde7911de797dabc80c2ce84f30803e3e0adca95441c"}
+{"through": 300, "baseline_compiles": 280, "new_compiles": 280, "retained_identical": 280, "sha256": "dc51faeb07c6ae4dfe3f2a9017b3c69e984df02b67639b6536b8ae2bb0fce538"}
+{"through": 350, "baseline_compiles": 328, "new_compiles": 328, "retained_identical": 328, "sha256": "7acb03810b861ea06af199c5e3af93012194cd175e54887d1c5c9a5a533779a4"}
+{"through": 400, "baseline_compiles": 368, "new_compiles": 368, "retained_identical": 368, "sha256": "96f4d61f0569eb8827bc6cdb073ff83b5b2b7282698f43873b78918013ea16b5"}
+{"through": 450, "baseline_compiles": 368, "new_compiles": 368, "retained_identical": 368, "sha256": "cca96cba5dac97847b58829c2730ad201d888b9113914eae739391f3597e7ba0"}
+{"through": 500, "baseline_compiles": 368, "new_compiles": 368, "retained_identical": 368, "sha256": "87b0a07f2ae6408c10db4923e1fdd3bdad835d4383fdd53c29c29bab7850e4a1"}
+{"baseline_sha256": "80d47ff68a508420c1c120b5e02f398a05f89e562efc1f54190861706c55452b", "fixed_total": 500, "baseline_compiles": 368, "compiled": 368, "retained_identical": 368, "additional_compiles": 0, "historical_holdout_total": 16, "historical_holdout_compiled": 9, "independent_passed": 12, "paid_calls": 0}

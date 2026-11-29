@@ -1,0 +1,28 @@
+{
+  "version": "gpt-pure-3.30-2026.11.26.5",
+  "catalog_sha256": "13ddc6f0c6dee9fbb89fa4773118e092fb6582d57443409fed64296bd2f1cf9d",
+  "parent": {
+    "version": "gpt-pure-3.30-2026.11.26.4",
+    "catalog_sha256": "6eb627a37d5d34dd6b0211133b18e749e3aae5dcb774be0900bf371d34b19895"
+  },
+  "affix_semantics": {
+    "counts": {
+      "pool_records": 15001,
+      "pool_records_linked": 13493,
+      "pool_records_without_verified_link": 1508,
+      "affix_concept": 12,
+      "affix_alias": 76,
+      "affix_concept_id": 13,
+      "affix_trade_link": 14233,
+      "distinct_ids_in_pool_links": 3911,
+      "realm_stat_wordings": 36869,
+      "legacy_gpt_terms": 957
+    },
+    "inputs": {
+      "concepts.json": "df0eb53b34967da946e4a64fe754e98ff9ace293e178e48035d3a53873cc0120",
+      "semantic.py": "3c7be17dd644aa258c68ebbc2ae15af3cc30147405c5fb229f1e81a0fe765a9a",
+      "verify.py": "3859afe54323c0a935a37e0ef8fe7408219279c1b0e297ef9a1798b3b7c22816",
+      "package.py": "d7e7b1c13aa6690504c2678b67fc283cb2f7ccf86f8ba68609fe23e9bace4531"
+    }
+  }
+}

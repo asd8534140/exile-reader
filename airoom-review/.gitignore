@@ -1,0 +1,7 @@
+/v1.5.*/AIROOM-*-offline.html
+/v1.5.*/candidate/worker-v1.5.mjs
+/v1.5.3/fixtures/v1.5.2/worker-v1.5.mjs
+/v1.5.3/r8/knowledge/catalog.sqlite
+/v1.5.3/r8/knowledge/*.zip
+/v1.5.*/candidate/wrangler.toml
+__pycache__/

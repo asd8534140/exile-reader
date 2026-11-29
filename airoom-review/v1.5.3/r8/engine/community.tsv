@@ -1,0 +1,56 @@
+# kind	alias	target	source	locale	attested_patch	confidence
+unique	油鞋	The Stampede	baha-oil1|baha-oil2	tw	3.20;older	high
+unique	凋落鞋	The Stampede	baha-dict|oil-reference	tw	older	hold
+unique	女王靴	Atziri's Step	baha-dict	tw	older	high
+unique	陷阱鞋	Deerstalker	baha-dict	tw	older	hold
+unique	綠球鞋	Darkray Vectors	baha-dict	tw	older	medium
+unique	免冰鞋	Wanderlust	baha-dict	tw	older	medium
+unique	岡母靴	Kaom's Roots	baha-dict	tw	older	high
+unique	塑者鞋	Voidwalker	baha-dict	tw	older	medium
+unique	羊蹄	Abberath's Hooves	baha-dict	tw	older	high
+unique	議會鞋	Inya's Epiphany	baha-dict	tw	older	medium
+unique	深淵鞋	Bubonic Trail	baha-dict	tw	older	medium
+unique	螃蟹腳	Craiceann's Tracks	baha-dict	tw	older	hold
+unique	蜘蛛靴	Fenumus' Spinnerets	baha-dict	tw	older	high
+unique	牛甲	The Brass Dome	baha-oil3	tw	3.16-era	high
+unique	爆炸手	Asenath's Gentle Touch	baha-dict	tw	older	medium
+unique	女王手	Atziri's Acuity	baha-dict	tw	older	medium
+unique	打臉手	Facebreaker	baha-dict	tw	older	high
+unique	鹿手	Maligaro's Virtuosity	baha-dict	tw	older	medium
+unique	數量手	Sadima's Touch	baha-dict	tw	older	hold
+unique	自咒手	Shackles of the Wretched	baha-dict	tw	older	high
+unique	神主拳	Doryani's Fist	baha-dict	tw	older	high
+unique	塑者手	Shaper's Touch	baha-dict	tw	older	high
+unique	議會手	Volkuur's Guidance	baha-dict	tw	older	medium
+unique	深淵手	Tombfist	baha-dict	tw	older	medium
+unique	蜘蛛手	Fenumus' Weave	baha-dict	tw	older	high
+unique	貓手	Farrul's Pounce	baha-dict	tw	older	medium
+unique	三弦	Triad Grip	baha-dict	tw	older	high
+unique	殭屍手	Aukuna's Will	baha-dict	tw	older	medium
+unique	格擋鍊	The Anvil	baha-dict	tw	older	medium
+unique	百屬鍊	Astramentis	baha-dict	tw	older	high
+unique	轉球鍊	Voll's Devotion	baha-dict	tw	older	medium
+unique	打寶鍊	Bisco's Collar	baha-dict	tw	older	medium
+unique	法血	Mageblood	cn-s30|mage-ref	cn	3.30	high
+unique	魔血	Mageblood	mage-ref	tw	3.30	high
+unique	四藥魔血	Mageblood	player-brief|mage-ref	tw	3.30	high
+unique	四药法血	Mageblood	player-brief|mage-ref	cn	3.30	high
+unique	four flask mageblood	Mageblood	reddit-flasks|mage-ref	en	3.27-era	high
+unique	鳳凰正火盾	Rise of the Phoenix	rf-reference|item-live	tw	3.30	medium
+craft	保前	lock_prefixes	baha-recomb|wiki-ilvl	tw	3.26;3.30	high
+craft	保後	lock_suffixes	baha-craft|wiki-ilvl	tw	3.28;3.30	high
+craft	锁后	lock_suffixes	bili-spirit	cn	S26	high
+craft	空後綴	open_suffix	baha-recomb|baha-craft	tw	3.26;3.28	high
+craft	空一後	open_suffix	player-brief|baha-craft	tw	3.30	high
+craft	后缀空一条词	open_suffix	bili-wand	cn	older	high
+craft	底子	base_intent	cn-craft|wiki-ilvl	tw-cn	3.29	high
+craft	剝離	remove_affix	cn-craft	cn	3.29	high
+craft	重組器	recombination	baha-recomb	tw	3.26	high
+build	正火	righteous_fire	rf-reference	tw	3.30	high
+build	冰劍COC	cospri_coc	baha-oil1	tw	3.20	high
+build	自殘CWC	self_damage_cwc	baha-oil2	tw	older	medium
+build	力爆	kinetic_blast	bili-wand	cn	older	medium
+build	死靈力爆	necromancer_kinetic_blast	bili-wand	cn	older	high
+mechanic	法術壓制	spell_suppression	cn-defence|stats-live	cn	3.30	high
+mechanic	法壓	spell_suppression	player-brief|stats-live	tw	3.30	medium
+mechanic	紅球	endurance_charge	player-brief|baha-oil2	tw	3.30	high

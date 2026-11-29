@@ -1,0 +1,394 @@
+{
+  "coverage": {
+    "tw": {
+      "by_placeholder_count": {
+        "0": 151,
+        "1": 107,
+        "2": 13
+      },
+      "template_id_pairs": 295
+    },
+    "en": {
+      "by_placeholder_count": {
+        "0": 157,
+        "1": 141,
+        "2": 16
+      },
+      "template_id_pairs": 352
+    }
+  },
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "幽魂有基礎持續時間 20 秒\n幽魂不能在區域間穿梭",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "幽魂有基礎持續時間 20 秒\n幽魂不能在區域間穿梭",
+            "operator": "observed_multiline",
+            "unit": null,
+            "domain": "official_multiline",
+            "choices": [],
+            "official_ids": [
+              "explicit.stat_1210937073"
+            ],
+            "official_template": "幽魂有基礎持續時間 # 秒\n幽魂不能在區域間穿梭",
+            "fields": [
+              {
+                "line": 1,
+                "value": 20,
+                "unit": null
+              }
+            ]
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "多行詞綴的數值關係或交易條件待確認"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "Raised Spectres have a Base Duration of 30 seconds\nSpectres do not travel between Areas",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "Raised Spectres have a Base Duration of 30 seconds\nSpectres do not travel between Areas",
+            "operator": "observed_multiline",
+            "unit": null,
+            "domain": "official_multiline",
+            "choices": [],
+            "official_ids": [
+              "explicit.stat_1210937073"
+            ],
+            "official_template": "raised spectres have a base duration of # seconds\nspectres do not travel between areas",
+            "fields": [
+              {
+                "line": 1,
+                "value": 30,
+                "unit": null
+              }
+            ]
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "多行詞綴的數值關係或交易條件待確認"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "脊弓、+1 聖潔妖精的最大數量\n+1 召喚聖潔妖精數量、攻速20%以上",
+      "result": {
+        "base": "脊弓",
+        "base_candidates": [
+          "脊弓"
+        ],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "+1 聖潔妖精的最大數量\n+1 召喚聖潔妖精數量",
+            "operator": "observed_multiline",
+            "unit": null,
+            "domain": "official_multiline",
+            "choices": [],
+            "official_ids": [
+              "explicit.stat_13590525",
+              "implicit.stat_13590525"
+            ],
+            "official_template": "+# 聖潔妖精的最大數量\n+# 召喚聖潔妖精數量",
+            "fields": [
+              {
+                "line": 1,
+                "value": 1,
+                "unit": null
+              },
+              {
+                "line": 2,
+                "value": 1,
+                "unit": null
+              }
+            ]
+          },
+          {
+            "concept": "attack_speed",
+            "term": "攻速",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_increased_attack_speed",
+            "official_ids": [
+              "explicit.stat_681332047"
+            ],
+            "choices": [],
+            "value": 20
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "正式用語有多種官方來源，請選擇",
+          "多行詞綴的數值關係或交易條件待確認"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "幻靈武器的最大數量加倍\n無法擁有幻靈武器以外的召喚物",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "幻靈武器的最大數量加倍\n無法擁有幻靈武器以外的召喚物",
+            "operator": "present",
+            "unit": null,
+            "domain": "official_exact",
+            "official_ids": [
+              "explicit.stat_56473917|1"
+            ],
+            "choices": []
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "en",
+      "phrase": "Gain Added Spell Damage equal to 90% of Damage of Equipped Wand\nIf two Wands are Equipped, each contributes half as much Added Damage",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "official_wording",
+            "term": "Gain Added Spell Damage equal to 90% of Damage of Equipped Wand\nIf two Wands are Equipped, each contributes half as much Added Damage",
+            "operator": "observed_multiline",
+            "unit": null,
+            "domain": "official_multiline",
+            "choices": [],
+            "official_ids": [
+              "explicit.stat_1274429432",
+              "fractured.stat_1274429432"
+            ],
+            "official_template": "gain added spell damage equal to #% of damage of equipped wand\nif two wands are equipped, each contributes half as much added damage",
+            "fields": [
+              {
+                "line": 1,
+                "value": 90,
+                "unit": "percent"
+              }
+            ]
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "正式用語有多種官方來源，請選擇",
+          "多行詞綴的數值關係或交易條件待確認"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "生命70以上\n火抗12以上",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 70
+          },
+          {
+            "concept": "fire_resistance",
+            "term": "火抗",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance"
+            ],
+            "choices": [],
+            "value": 12
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      }
+    },
+    {
+      "realm": "tw",
+      "phrase": "幽魂有基礎持續時間 20 秒\n幽魂不能在區域間穿梭、或者生命70以上",
+      "result": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "加權、排除或選項條件需要確認作用範圍"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": [
+          {
+            "text": "幽魂有基礎持續時間 20 秒\n幽魂不能在區域間穿梭、或者生命70以上",
+            "reason": "weighted_or_alternative_scope"
+          }
+        ]
+      }
+    }
+  ],
+  "reverse": {
+    "explicit.stat_1210937073": {
+      "wordings": [
+        {
+          "realm": "en",
+          "text": "Raised Spectres have a Base Duration of # seconds\nSpectres do not travel between Areas"
+        },
+        {
+          "realm": "tw",
+          "text": "幽魂有基礎持續時間 # 秒\n幽魂不能在區域間穿梭"
+        }
+      ],
+      "pool_rows": [
+        {
+          "source": "ModItemExclusive",
+          "id": "SpectreHaveBaseDurationUnique__1",
+          "affix_group": "SpectreHaveBaseDuration",
+          "side": "",
+          "item_level": 1,
+          "ranges": [
+            "Raised Spectres have a Base Duration of 20 seconds",
+            "Spectres do not travel between Areas"
+          ],
+          "spawn_tags": [],
+          "spawn_weights": []
+        }
+      ]
+    },
+    "explicit.stat_13590525": {
+      "wordings": [
+        {
+          "realm": "en",
+          "text": "+# to maximum number of Sacred Wisps\n+# to number of Sacred Wisps Summoned"
+        },
+        {
+          "realm": "tw",
+          "text": "+# 聖潔妖精的最大數量\n+# 召喚聖潔妖精數量"
+        }
+      ],
+      "pool_rows": [
+        {
+          "source": "ModItemExclusive",
+          "id": "AdditionalSacredWispUnique__1",
+          "affix_group": "AdditionalSacredWisp",
+          "side": "",
+          "item_level": 1,
+          "ranges": [
+            "+1 to maximum number of Sacred Wisps",
+            "+1 to number of Sacred Wisps Summoned"
+          ],
+          "spawn_tags": [],
+          "spawn_weights": []
+        }
+      ]
+    },
+    "explicit.stat_56473917|1": {
+      "wordings": [
+        {
+          "realm": "en",
+          "text": "Maximum number of Animated Weapons is Doubled\nCannot have Minions other than Animated Weapons"
+        },
+        {
+          "realm": "tw",
+          "text": "幻靈武器的最大數量加倍\n無法擁有幻靈武器以外的召喚物"
+        }
+      ],
+      "pool_rows": [
+        {
+          "source": "ModItemExclusive",
+          "mod_id": "DoubleMinionLimitsUnique_1",
+          "wording_match": "exact",
+          "affix_group": "DoubleMinionLimitsUnique",
+          "side": "",
+          "item_level": 100,
+          "ranges": [
+            "Maximum number of Animated Weapons is Doubled",
+            "Cannot have Minions other than Animated Weapons"
+          ]
+        }
+      ]
+    }
+  },
+  "host_composite_ms": {
+    "two_realms_cold_init": 233.39,
+    "runs": 220,
+    "warm_median": 0.32,
+    "warm_p95": 0.72
+  },
+  "actual_handoff_11_12_update_and_rollback": true,
+  "related_regressions": 35,
+  "format_2_archive_sha256": "74f2fad3c87fb65fca9794613e577e3e2e9d4a46355bd63babe6b7fa28dc961f"
+}

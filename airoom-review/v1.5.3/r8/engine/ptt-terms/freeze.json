@@ -1,0 +1,14 @@
+{
+  "parent": {
+    "version": "gpt-pure-3.30-2026.11.26.1",
+    "catalog_sha256": "34e529e8b9649ec36d4034b70840b56f58951fff1bc52d21083b0377b05740de"
+  },
+  "catalog_sha256": "306079bd478129f5e25d008d9757d5f3ef17ebf98b985705d232bc390a035e37",
+  "input_sha256": {
+    "terms.tsv": "99bc78d8f4740e644edff3eb37fd0328733692a11f8c77b1b7d2f64f94576ea0",
+    "sources.tsv": "70b08f184c44dee716e11add5a0d742a2270f226ddf6ad966ac6220548f0c52b",
+    "mechanics.tsv": "e0f75c271facf0099caed8cbfced4300b6a469d3c71f11e790b8bd86dbd6dd46",
+    "questions.jsonl": "eb6b7b8d0f8a09047682ac4e9136a038a45d7bfeb11fd3ab28450f2e47957f92",
+    "extend.py": "d52f53503f26da9d452f8aa4ea32c87045c065d1200f6a9173484a421f6bf26d"
+  }
+}

@@ -1,0 +1,337 @@
+{
+  "catalog": "handoff.15",
+  "parent": "06268cd1db199d7229dfa7b622b2020216557ae5",
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "鞋子、五洞、物等80以下",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.boots"
+                }
+              }
+            },
+            "socket_filters": {
+              "filters": {
+                "sockets": {
+                  "min": 5,
+                  "max": 5
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "max": 80
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "socket_generation_evidence": {
+        "scope": "ordinary_socket_generation",
+        "required_socket_count": 5,
+        "ordinary_class_limit": 4,
+        "above_class_limit": true,
+        "ordinary_minimum_item_level": null,
+        "requested_item_level_max": 80,
+        "below_ordinary_level": false,
+        "base_reference": null,
+        "reference": "https://poedb.tw/us/Item_socket"
+      },
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "暮光法衣、六連、物等40以下",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "socket_filters": {
+              "filters": {
+                "links": {
+                  "min": 6
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "max": 40
+                }
+              }
+            }
+          },
+          "type": "暮光法衣",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "socket_generation_evidence": {
+        "scope": "ordinary_socket_generation",
+        "required_socket_count": 6,
+        "ordinary_class_limit": 6,
+        "above_class_limit": false,
+        "ordinary_minimum_item_level": 50,
+        "requested_item_level_max": 40,
+        "below_ordinary_level": true,
+        "base_reference": "https://poedb.tw/us/Twilight_Regalia",
+        "reference": "https://poedb.tw/us/Item_socket"
+      },
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow; 5 sockets; item level at most 65",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "socket_filters": {
+              "filters": {
+                "sockets": {
+                  "min": 5,
+                  "max": 5
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "max": 65
+                }
+              }
+            }
+          },
+          "type": "Spine Bow",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "socket_generation_evidence": {
+        "scope": "ordinary_socket_generation",
+        "required_socket_count": 5,
+        "ordinary_class_limit": 6,
+        "above_class_limit": false,
+        "ordinary_minimum_item_level": 35,
+        "requested_item_level_max": 65,
+        "below_ordinary_level": false,
+        "base_reference": "https://poedb.tw/us/Spine_Bow",
+        "reference": "https://poedb.tw/us/Item_socket"
+      },
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Shield; 3 sockets; 3 links; item level at most 4",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.shield"
+                }
+              }
+            },
+            "socket_filters": {
+              "filters": {
+                "sockets": {
+                  "min": 3,
+                  "max": 3
+                },
+                "links": {
+                  "min": 3
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "max": 4
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "socket_generation_evidence": {
+        "scope": "ordinary_socket_generation",
+        "required_socket_count": 3,
+        "ordinary_class_limit": 3,
+        "above_class_limit": false,
+        "ordinary_minimum_item_level": 2,
+        "requested_item_level_max": 4,
+        "below_ordinary_level": false,
+        "base_reference": null,
+        "reference": "https://poedb.tw/us/Item_socket"
+      },
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Tabula Rasa; 6 sockets; 6L",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "socket_filters": {
+              "filters": {
+                "sockets": {
+                  "min": 6,
+                  "max": 6
+                },
+                "links": {
+                  "min": 6
+                }
+              }
+            }
+          },
+          "name": "Tabula Rasa",
+          "type": "Simple Robe",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "socket_generation_evidence": null,
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、兩洞",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "socket_filters": {
+              "filters": {
+                "sockets": {
+                  "min": 2,
+                  "max": 2
+                }
+              }
+            }
+          },
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "socket_generation_evidence": null,
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "暮光法衣、六洞、5連、全白洞",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "socket_filters": {
+              "filters": {
+                "sockets": {
+                  "min": 6,
+                  "max": 6,
+                  "w": 6
+                },
+                "links": {
+                  "min": 5
+                }
+              }
+            }
+          },
+          "type": "暮光法衣",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "socket_generation_evidence": {
+        "scope": "ordinary_socket_generation",
+        "required_socket_count": 6,
+        "ordinary_class_limit": 6,
+        "above_class_limit": false,
+        "ordinary_minimum_item_level": 50,
+        "requested_item_level_max": null,
+        "below_ordinary_level": false,
+        "base_reference": "https://poedb.tw/us/Twilight_Regalia",
+        "reference": "https://poedb.tw/us/Item_socket"
+      },
+      "live_query": false
+    }
+  ]
+}

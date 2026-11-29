@@ -1,0 +1,8118 @@
+[
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "亂世之翼",
+    "type": "艾茲麥巨斧",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "亂世之翼",
+        "base": "艾茲麥巨斧",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "亂世之翼",
+        "base": "裂甲巨斧",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "亂世之翼",
+    "type": "裂甲巨斧",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "亂世之翼",
+        "base": "艾茲麥巨斧",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "亂世之翼",
+        "base": "裂甲巨斧",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "亡者之息",
+    "type": "強化長杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "亡者之息",
+        "base": "鐵鍛長杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "亡者之息",
+        "base": "強化長杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "亡者之息",
+    "type": "鐵鍛長杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "亡者之息",
+        "base": "鐵鍛長杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "亡者之息",
+        "base": "強化長杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "先引之征",
+    "type": "三相戒指",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "黃玉戒指",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "紅玉戒指",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "藍玉戒指",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "雙玉戒指",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "三相戒指",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "先引之征",
+    "type": "紅玉戒指",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "黃玉戒指",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "紅玉戒指",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "藍玉戒指",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "雙玉戒指",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "三相戒指",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "先引之征",
+    "type": "藍玉戒指",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "黃玉戒指",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "紅玉戒指",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "藍玉戒指",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "雙玉戒指",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "三相戒指",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "先引之征",
+    "type": "雙玉戒指",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "黃玉戒指",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "紅玉戒指",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "藍玉戒指",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "雙玉戒指",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "三相戒指",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "先引之征",
+    "type": "黃玉戒指",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "黃玉戒指",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "紅玉戒指",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "藍玉戒指",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "雙玉戒指",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "先引之征",
+        "base": "三相戒指",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "冥約",
+    "type": "呼喚法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "冥約",
+        "base": "呼喚法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "冥約",
+        "base": "符文法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "冥約",
+    "type": "符文法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "冥約",
+        "base": "呼喚法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "冥約",
+        "base": "符文法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "冰靈之吼",
+    "type": "羽翼箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "冰靈之吼",
+        "base": "羽翼箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "冰靈之吼",
+        "base": "雙鋒箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "冰靈之吼",
+    "type": "雙鋒箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "冰靈之吼",
+        "base": "羽翼箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "冰靈之吼",
+        "base": "雙鋒箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "古典冥約",
+    "type": "螺紋法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "古典冥約",
+        "base": "賢者法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "古典冥約",
+        "base": "螺紋法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "古典冥約",
+    "type": "賢者法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "古典冥約",
+        "base": "賢者法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "古典冥約",
+        "base": "螺紋法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "善之血",
+    "type": "香爐聖物",
+    "candidates": [
+      {
+        "kind": "currency",
+        "name": "善之血",
+        "base": "善之血",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "善之血",
+        "base": "香爐聖物",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "囚神杵",
+    "type": "鐵鍛長杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "囚神杵",
+        "base": "鐵鍛長杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "囚神杵",
+        "base": "長杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "囚神杵",
+    "type": "長杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "囚神杵",
+        "base": "鐵鍛長杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "囚神杵",
+        "base": "長杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "多里亞尼的幻想",
+    "type": "巨人脛甲",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "術士長靴",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "海獸脛甲",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "絲絨長靴",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "迷蹤短靴",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "術士長靴",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "巨人脛甲",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "多里亞尼的幻想",
+    "type": "海獸脛甲",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "術士長靴",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "海獸脛甲",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "絲絨長靴",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "迷蹤短靴",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "術士長靴",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "巨人脛甲",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "多里亞尼的幻想",
+    "type": "絲絨長靴",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "術士長靴",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "海獸脛甲",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "絲絨長靴",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "迷蹤短靴",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "術士長靴",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "巨人脛甲",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "多里亞尼的幻想",
+    "type": "術士長靴",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "術士長靴",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "海獸脛甲",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "絲絨長靴",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "迷蹤短靴",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "術士長靴",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "巨人脛甲",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "多里亞尼的幻想",
+    "type": "術士長靴",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "術士長靴",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "海獸脛甲",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "絲絨長靴",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "迷蹤短靴",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "術士長靴",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "巨人脛甲",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "多里亞尼的幻想",
+    "type": "迷蹤短靴",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "術士長靴",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "海獸脛甲",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "絲絨長靴",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "迷蹤短靴",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "術士長靴",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "多里亞尼的幻想",
+        "base": "巨人脛甲",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "夜守",
+    "type": "黑牙魔符",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "夜守",
+        "base": "黯牙魔符",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "夜守",
+        "base": "黑牙魔符",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "夜守",
+    "type": "黯牙魔符",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "夜守",
+        "base": "黯牙魔符",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "夜守",
+        "base": "黑牙魔符",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "奉獻之舞",
+    "type": "禁禮之靴",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "奉獻之舞",
+        "base": "禁禮之靴",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "奉獻之舞",
+        "base": "縛足長靴",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "奉獻之舞",
+    "type": "縛足長靴",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "奉獻之舞",
+        "base": "禁禮之靴",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "奉獻之舞",
+        "base": "縛足長靴",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "奧術之符",
+    "type": "扣鏈腰帶",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "奧術之符",
+        "base": "水晶腰帶",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "奧術之符",
+        "base": "扣鏈腰帶",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "奧術之符",
+    "type": "水晶腰帶",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "奧術之符",
+        "base": "水晶腰帶",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "奧術之符",
+        "base": "扣鏈腰帶",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "孔明的神算",
+    "type": "象牙魔盾",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "孔明的神算",
+        "base": "遠古魔盾",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "孔明的神算",
+        "base": "象牙魔盾",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "孔明的神算",
+    "type": "遠古魔盾",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "孔明的神算",
+        "base": "遠古魔盾",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "孔明的神算",
+        "base": "象牙魔盾",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "學富之筆",
+    "type": "粗紋法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "學富之筆",
+        "base": "軀體魔杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "學富之筆",
+        "base": "粗紋法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "學富之筆",
+    "type": "軀體魔杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "學富之筆",
+        "base": "軀體魔杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "學富之筆",
+        "base": "粗紋法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "宇蝕",
+    "type": "水晶法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "宇蝕",
+        "base": "獸角法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "宇蝕",
+        "base": "符文法杖",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "宇蝕",
+        "base": "水晶法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "宇蝕",
+    "type": "獸角法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "宇蝕",
+        "base": "獸角法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "宇蝕",
+        "base": "符文法杖",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "宇蝕",
+        "base": "水晶法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "宇蝕",
+    "type": "符文法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "宇蝕",
+        "base": "獸角法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "宇蝕",
+        "base": "符文法杖",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "宇蝕",
+        "base": "水晶法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "寒鋒之衛",
+    "type": "寬矢箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "寒鋒之衛",
+        "base": "鈍矢箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "寒鋒之衛",
+        "base": "寬矢箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "寒鋒之衛",
+    "type": "鈍矢箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "寒鋒之衛",
+        "base": "鈍矢箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "寒鋒之衛",
+        "base": "寬矢箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "專精作戰",
+    "type": "翠綠珠寶",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "專精作戰",
+        "base": "翠綠珠寶",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "專精作戰",
+        "base": "鈷藍珠寶",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "專精作戰",
+        "base": "赤紅珠寶",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "專精作戰",
+    "type": "赤紅珠寶",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "專精作戰",
+        "base": "翠綠珠寶",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "專精作戰",
+        "base": "鈷藍珠寶",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "專精作戰",
+        "base": "赤紅珠寶",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "專精作戰",
+    "type": "鈷藍珠寶",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "專精作戰",
+        "base": "翠綠珠寶",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "專精作戰",
+        "base": "鈷藍珠寶",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "專精作戰",
+        "base": "赤紅珠寶",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "岡姆的壯志",
+    "type": "戰爭之鎧",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "岡姆的壯志",
+        "base": "戰爭之鎧",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "岡姆的壯志",
+        "base": "榮耀戰鎧",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "岡姆的壯志",
+    "type": "榮耀戰鎧",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "岡姆的壯志",
+        "base": "戰爭之鎧",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "岡姆的壯志",
+        "base": "榮耀戰鎧",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "岩頭",
+    "type": "鋸齒箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "岩頭",
+        "base": "鋸齒箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "岩頭",
+        "base": "鋸齒箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "岩頭",
+    "type": "鋸齒箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "岩頭",
+        "base": "鋸齒箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "岩頭",
+        "base": "鋸齒箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "峽灣之星",
+    "type": "爆裂魔杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "峽灣之星",
+        "base": "爆裂魔杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "峽灣之星",
+        "base": "賢者法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "峽灣之星",
+    "type": "賢者法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "峽灣之星",
+        "base": "爆裂魔杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "峽灣之星",
+        "base": "賢者法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "巨光譜",
+    "type": "翠綠珠寶",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "巨光譜",
+        "base": "翠綠珠寶",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "巨光譜",
+        "base": "鈷藍珠寶",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "巨光譜",
+        "base": "赤紅珠寶",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "巨光譜",
+    "type": "赤紅珠寶",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "巨光譜",
+        "base": "翠綠珠寶",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "巨光譜",
+        "base": "鈷藍珠寶",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "巨光譜",
+        "base": "赤紅珠寶",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "巨光譜",
+    "type": "鈷藍珠寶",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "巨光譜",
+        "base": "翠綠珠寶",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "巨光譜",
+        "base": "鈷藍珠寶",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "巨光譜",
+        "base": "赤紅珠寶",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "巨狼之眼",
+    "type": "巨狼魔符",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "巨狼之眼",
+        "base": "巨狼魔符",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "巨狼之眼",
+        "base": "狼王魔符",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "巨狼之眼",
+    "type": "狼王魔符",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "巨狼之眼",
+        "base": "巨狼魔符",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "巨狼之眼",
+        "base": "狼王魔符",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "德瑞索的衛衣",
+    "type": "輕鎖甲",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "德瑞索的衛衣",
+        "base": "輕鎖甲",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "德瑞索的衛衣",
+        "base": "連身龍鱗鎧",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "德瑞索的衛衣",
+    "type": "連身龍鱗鎧",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "德瑞索的衛衣",
+        "base": "輕鎖甲",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "德瑞索的衛衣",
+        "base": "連身龍鱗鎧",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "思動之手",
+    "type": "帝國戰爪",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "思動之手",
+        "base": "帝國戰爪",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "思動之手",
+        "base": "襲眼鉤",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "思動之手",
+    "type": "襲眼鉤",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "思動之手",
+        "base": "帝國戰爪",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "思動之手",
+        "base": "襲眼鉤",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "托沃崩",
+    "type": "螺紋法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "托沃崩",
+        "base": "靈石法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "托沃崩",
+        "base": "螺紋法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "托沃崩",
+    "type": "靈石法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "托沃崩",
+        "base": "靈石法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "托沃崩",
+        "base": "螺紋法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "托沃臥",
+    "type": "狂風法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "托沃臥",
+        "base": "靈石法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "托沃臥",
+        "base": "狂風法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "托沃臥",
+    "type": "靈石法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "托沃臥",
+        "base": "靈石法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "托沃臥",
+        "base": "狂風法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "抹滅",
+    "type": "靈兆法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "抹滅",
+        "base": "靈兆法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "抹滅",
+        "base": "魔角法杖",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "抹滅",
+        "base": "魔性法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "抹滅",
+    "type": "魔性法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "抹滅",
+        "base": "靈兆法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "抹滅",
+        "base": "魔角法杖",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "抹滅",
+        "base": "魔性法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "抹滅",
+    "type": "魔角法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "抹滅",
+        "base": "靈兆法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "抹滅",
+        "base": "魔角法杖",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "抹滅",
+        "base": "魔性法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "收割者",
+    "type": "靈玉巨斧",
+    "candidates": [
+      {
+        "kind": "card",
+        "name": "收割者",
+        "base": "收割者",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "收割者",
+        "base": "靈玉巨斧",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "日落破滅",
+    "type": "粗鱗皮靴",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "日落破滅",
+        "base": "鐵影長靴",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "日落破滅",
+        "base": "粗鱗皮靴",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "日落破滅",
+    "type": "鐵影長靴",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "日落破滅",
+        "base": "鐵影長靴",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "日落破滅",
+        "base": "粗鱗皮靴",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "普蘭德斯莊園",
+    "type": "地圖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "普蘭德斯莊園",
+        "base": "地圖",
+        "discriminator": "map"
+      },
+      {
+        "kind": "unique",
+        "name": "普蘭德斯莊園",
+        "base": "瓦爾多的地圖",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "普蘭德斯莊園",
+    "type": "瓦爾多的地圖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "普蘭德斯莊園",
+        "base": "地圖",
+        "discriminator": "map"
+      },
+      {
+        "kind": "unique",
+        "name": "普蘭德斯莊園",
+        "base": "瓦爾多的地圖",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "月嵐",
+    "type": "征戰之斧",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "月嵐",
+        "base": "碎玉斧",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "月嵐",
+        "base": "征戰之斧",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "月嵐",
+    "type": "碎玉斧",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "月嵐",
+        "base": "碎玉斧",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "月嵐",
+        "base": "征戰之斧",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "枯井",
+    "type": "咒箍魔符",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "枯井",
+        "base": "盾螯魔符",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "枯井",
+        "base": "咒箍魔符",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "枯井",
+    "type": "盾螯魔符",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "枯井",
+        "base": "盾螯魔符",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "枯井",
+        "base": "咒箍魔符",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "構築之手",
+    "type": "伏擊護手",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "構築之手",
+        "base": "伏擊護手",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "構築之手",
+        "base": "扣環護手",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "構築之手",
+    "type": "扣環護手",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "構築之手",
+        "base": "伏擊護手",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "構築之手",
+        "base": "扣環護手",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "毒蠍之喚",
+    "type": "寬矢箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "毒蠍之喚",
+        "base": "沉頓箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "毒蠍之喚",
+        "base": "寬矢箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "毒蠍之喚",
+    "type": "沉頓箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "毒蠍之喚",
+        "base": "沉頓箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "毒蠍之喚",
+        "base": "寬矢箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "永恆鬥爭",
+    "type": "次要魔偶",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "永恆鬥爭",
+        "base": "黑曜護身符",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "永恆鬥爭",
+        "base": "次要魔偶",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "永恆鬥爭",
+    "type": "黑曜護身符",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "永恆鬥爭",
+        "base": "黑曜護身符",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "永恆鬥爭",
+        "base": "次要魔偶",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "泣月",
+    "type": "動能魔杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "泣月",
+        "base": "動能魔杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "泣月",
+        "base": "魔性法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "泣月",
+    "type": "魔性法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "泣月",
+        "base": "動能魔杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "泣月",
+        "base": "魔性法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "浪潮之血",
+    "type": "藍玉藥劑",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "浪潮之血",
+        "base": "黃玉藥劑",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "浪潮之血",
+        "base": "藍玉藥劑",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "浪潮之血",
+    "type": "黃玉藥劑",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "浪潮之血",
+        "base": "黃玉藥劑",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "浪潮之血",
+        "base": "藍玉藥劑",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "灰燼行者",
+    "type": "石英法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "灰燼行者",
+        "base": "羊角法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "灰燼行者",
+        "base": "粗紋法杖",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "灰燼行者",
+        "base": "石英法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "灰燼行者",
+    "type": "粗紋法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "灰燼行者",
+        "base": "羊角法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "灰燼行者",
+        "base": "粗紋法杖",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "灰燼行者",
+        "base": "石英法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "灰燼行者",
+    "type": "羊角法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "灰燼行者",
+        "base": "羊角法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "灰燼行者",
+        "base": "粗紋法杖",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "灰燼行者",
+        "base": "石英法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "烏爾尼多之吻",
+    "type": "瓦爾巨斧",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "烏爾尼多之吻",
+        "base": "瓦爾巨斧",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "烏爾尼多之吻",
+        "base": "雙影巨斧",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "烏爾尼多之吻",
+    "type": "雙影巨斧",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "烏爾尼多之吻",
+        "base": "瓦爾巨斧",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "烏爾尼多之吻",
+        "base": "雙影巨斧",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "無形火炬",
+    "type": "皇室堅盔",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "無形火炬",
+        "base": "皇室堅盔",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "無形火炬",
+        "base": "破城之盔",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "無形火炬",
+    "type": "破城之盔",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "無形火炬",
+        "base": "皇室堅盔",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "無形火炬",
+        "base": "破城之盔",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "無盡之距",
+    "type": "巨人脛甲",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "無盡之距",
+        "base": "巨人脛甲",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "無盡之距",
+        "base": "巨靈脛甲",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "無盡之距",
+    "type": "巨靈脛甲",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "無盡之距",
+        "base": "巨人脛甲",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "無盡之距",
+        "base": "巨靈脛甲",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "煉獄之心",
+    "type": "毒蛛絲之袍",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "煉獄之心",
+        "base": "毒蛛絲之袍",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "煉獄之心",
+        "base": "秘術長衣",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "煉獄之心",
+    "type": "秘術長衣",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "煉獄之心",
+        "base": "毒蛛絲之袍",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "煉獄之心",
+        "base": "秘術長衣",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "熾炎之使",
+    "type": "武術長杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "熾炎之使",
+        "base": "武術長杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "熾炎之使",
+        "base": "長杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "熾炎之使",
+    "type": "長杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "熾炎之使",
+        "base": "武術長杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "熾炎之使",
+        "base": "長杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "狼煙",
+    "type": "火靈箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "狼煙",
+        "base": "熾熱箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "狼煙",
+        "base": "火靈箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "狼煙",
+    "type": "熾熱箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "狼煙",
+        "base": "熾熱箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "狼煙",
+        "base": "火靈箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "王者之刃",
+    "type": "霸主巨斧",
+    "candidates": [
+      {
+        "kind": "card",
+        "name": "王者之刃",
+        "base": "王者之刃",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "王者之刃",
+        "base": "霸主巨斧",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "瑞佛之羽",
+    "type": "雙鋒箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "瑞佛之羽",
+        "base": "雙鋒箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "瑞佛之羽",
+        "base": "雙鋒箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "瑞佛之羽",
+    "type": "雙鋒箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "瑞佛之羽",
+        "base": "雙鋒箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "瑞佛之羽",
+        "base": "雙鋒箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "瑞佛詛咒",
+    "type": "亡爪魔符",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "瑞佛詛咒",
+        "base": "狼王魔符",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "瑞佛詛咒",
+        "base": "亡爪魔符",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "瑞佛詛咒",
+    "type": "狼王魔符",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "瑞佛詛咒",
+        "base": "狼王魔符",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "瑞佛詛咒",
+        "base": "亡爪魔符",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "瓦爾之序",
+    "type": "寶石之劍",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "瓦爾之序",
+        "base": "寶石之劍",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "瓦爾之序",
+        "base": "碧銅短劍",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "瓦爾之序",
+    "type": "碧銅短劍",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "瓦爾之序",
+        "base": "寶石之劍",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "瓦爾之序",
+        "base": "碧銅短劍",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "皮斯卡托的慧眼",
+    "type": "動能魔杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "皮斯卡托的慧眼",
+        "base": "動能魔杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "皮斯卡托的慧眼",
+        "base": "魔性法杖",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "皮斯卡托的慧眼",
+        "base": "狂風法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "皮斯卡托的慧眼",
+    "type": "狂風法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "皮斯卡托的慧眼",
+        "base": "動能魔杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "皮斯卡托的慧眼",
+        "base": "魔性法杖",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "皮斯卡托的慧眼",
+        "base": "狂風法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "皮斯卡托的慧眼",
+    "type": "魔性法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "皮斯卡托的慧眼",
+        "base": "動能魔杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "皮斯卡托的慧眼",
+        "base": "魔性法杖",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "皮斯卡托的慧眼",
+        "base": "狂風法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "相星占卜",
+    "type": "虛影權杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "相星占卜",
+        "base": "銅鍛權杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "相星占卜",
+        "base": "虛影權杖",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "相星占卜",
+    "type": "銅鍛權杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "相星占卜",
+        "base": "銅鍛權杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "相星占卜",
+        "base": "虛影權杖",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "相生相剋",
+    "type": "緞布手套",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "相生相剋",
+        "base": "緞布手套",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "相生相剋",
+        "base": "術者手套",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "相生相剋",
+    "type": "術者手套",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "相生相剋",
+        "base": "緞布手套",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "相生相剋",
+        "base": "術者手套",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "碎裂之神力",
+    "type": "鈍矢箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "碎裂之神力",
+        "base": "鈍矢箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "碎裂之神力",
+        "base": "鈍矢箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "碎裂之神力",
+    "type": "鈍矢箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "碎裂之神力",
+        "base": "鈍矢箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "碎裂之神力",
+        "base": "鈍矢箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "禁錮暴風",
+    "type": "粗紋法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "禁錮暴風",
+        "base": "螺紋法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "禁錮暴風",
+        "base": "粗紋法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "禁錮暴風",
+    "type": "螺紋法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "禁錮暴風",
+        "base": "螺紋法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "禁錮暴風",
+        "base": "粗紋法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "穿心",
+    "type": "穿射箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "穿心",
+        "base": "穿射箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "穿心",
+        "base": "穿射箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "穿心",
+    "type": "穿射箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "穿心",
+        "base": "穿射箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "穿心",
+        "base": "穿射箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "精華收割器",
+    "type": "刺眼鉤",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "精華收割器",
+        "base": "瓦爾戰爪",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "精華收割器",
+        "base": "刺眼鉤",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "精華收割器",
+    "type": "瓦爾戰爪",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "精華收割器",
+        "base": "瓦爾戰爪",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "精華收割器",
+        "base": "刺眼鉤",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "索伏的始源",
+    "type": "城塞戰弓",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "索伏的始源",
+        "base": "城塞戰弓",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "索伏的始源",
+        "base": "骨製弓",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "索伏的始源",
+    "type": "骨製弓",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "索伏的始源",
+        "base": "城塞戰弓",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "索伏的始源",
+        "base": "骨製弓",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "自然組織",
+    "type": "死羽魔符",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "自然組織",
+        "base": "雛鳥魔符",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "自然組織",
+        "base": "死羽魔符",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "自然組織",
+    "type": "雛鳥魔符",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "自然組織",
+        "base": "雛鳥魔符",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "自然組織",
+        "base": "死羽魔符",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "艾普之怒",
+    "type": "靈兆法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "艾普之怒",
+        "base": "靈兆法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "艾普之怒",
+        "base": "靈石法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "艾普之怒",
+    "type": "靈石法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "艾普之怒",
+        "base": "靈兆法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "艾普之怒",
+        "base": "靈石法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "艾普之眠",
+    "type": "瓦爾魔盾",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "艾普之眠",
+        "base": "瓦爾魔盾",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "艾普之眠",
+        "base": "遠古魔盾",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "艾普之眠",
+    "type": "遠古魔盾",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "艾普之眠",
+        "base": "瓦爾魔盾",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "艾普之眠",
+        "base": "遠古魔盾",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "艾許之鏡",
+    "type": "暗金魔盾",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "艾許之鏡",
+        "base": "瓦爾魔盾",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "艾許之鏡",
+        "base": "暗金魔盾",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "艾許之鏡",
+    "type": "瓦爾魔盾",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "艾許之鏡",
+        "base": "瓦爾魔盾",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "艾許之鏡",
+        "base": "暗金魔盾",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "荒途",
+    "type": "扣環皮甲",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "荒途",
+        "base": "日光皮甲",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "荒途",
+        "base": "扣環皮甲",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "荒途",
+    "type": "日光皮甲",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "荒途",
+        "base": "日光皮甲",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "荒途",
+        "base": "扣環皮甲",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "虛眼箭矢",
+    "type": "始祖箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "虛眼箭矢",
+        "base": "華麗箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "虛眼箭矢",
+        "base": "穿射箭袋",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "虛眼箭矢",
+        "base": "始祖箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "虛眼箭矢",
+    "type": "穿射箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "虛眼箭矢",
+        "base": "華麗箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "虛眼箭矢",
+        "base": "穿射箭袋",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "虛眼箭矢",
+        "base": "始祖箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "虛眼箭矢",
+    "type": "華麗箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "虛眼箭矢",
+        "base": "華麗箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "虛眼箭矢",
+        "base": "穿射箭袋",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "虛眼箭矢",
+        "base": "始祖箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "虛空",
+    "type": "軍團手套",
+    "candidates": [
+      {
+        "kind": "card",
+        "name": "虛空",
+        "base": "虛空",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "虛空",
+        "base": "軍團手套",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "衛道之袍",
+    "type": "漆彩束衣",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "衛道之袍",
+        "base": "薄襯衣",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "衛道之袍",
+        "base": "漆彩束衣",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "衛道之袍",
+    "type": "薄襯衣",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "衛道之袍",
+        "base": "薄襯衣",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "衛道之袍",
+        "base": "漆彩束衣",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "裂斷蛛絲",
+    "type": "鈍矢箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "裂斷蛛絲",
+        "base": "鈍矢箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "裂斷蛛絲",
+        "base": "鈍矢箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "裂斷蛛絲",
+    "type": "鈍矢箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "裂斷蛛絲",
+        "base": "鈍矢箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "裂斷蛛絲",
+        "base": "鈍矢箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "西里的嗜血之矢",
+    "type": "鯊齒箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "西里的嗜血之矢",
+        "base": "鯊齒箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "西里的嗜血之矢",
+        "base": "鯊齒箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "西里的嗜血之矢",
+    "type": "鯊齒箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "西里的嗜血之矢",
+        "base": "鯊齒箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "西里的嗜血之矢",
+        "base": "鯊齒箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "西里的死亡",
+    "type": "鯊齒箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "西里的死亡",
+        "base": "鯊齒箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "西里的死亡",
+        "base": "鯊齒箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "西里的死亡",
+    "type": "鯊齒箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "西里的死亡",
+        "base": "鯊齒箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "西里的死亡",
+        "base": "鯊齒箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "談判",
+    "type": "屠戮之斧",
+    "candidates": [
+      {
+        "kind": "card",
+        "name": "談判",
+        "base": "談判",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "談判",
+        "base": "屠戮之斧",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "謝默斯的贈禮",
+    "type": "刺鋒箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "謝默斯的贈禮",
+        "base": "羽翼箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "謝默斯的贈禮",
+        "base": "刺鋒箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "謝默斯的贈禮",
+    "type": "羽翼箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "謝默斯的贈禮",
+        "base": "羽翼箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "謝默斯的贈禮",
+        "base": "刺鋒箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "贗品．冥約",
+    "type": "呼喚法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "贗品．冥約",
+        "base": "呼喚法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "贗品．冥約",
+        "base": "符文法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "贗品．冥約",
+    "type": "符文法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "贗品．冥約",
+        "base": "呼喚法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "贗品．冥約",
+        "base": "符文法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "贗品．峽灣之星",
+    "type": "爆裂魔杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "贗品．峽灣之星",
+        "base": "爆裂魔杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "贗品．峽灣之星",
+        "base": "賢者法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "贗品．峽灣之星",
+    "type": "賢者法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "贗品．峽灣之星",
+        "base": "爆裂魔杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "贗品．峽灣之星",
+        "base": "賢者法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "贗品．托沃臥",
+    "type": "狂風法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "贗品．托沃臥",
+        "base": "靈石法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "贗品．托沃臥",
+        "base": "狂風法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "贗品．托沃臥",
+    "type": "靈石法杖",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "贗品．托沃臥",
+        "base": "靈石法杖",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "贗品．托沃臥",
+        "base": "狂風法杖",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "贗品．相生相剋",
+    "type": "緞布手套",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "贗品．相生相剋",
+        "base": "緞布手套",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "贗品．相生相剋",
+        "base": "術者手套",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "贗品．相生相剋",
+    "type": "術者手套",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "贗品．相生相剋",
+        "base": "緞布手套",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "贗品．相生相剋",
+        "base": "術者手套",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "贗品．靈魂打擊",
+    "type": "刺鋒箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "贗品．靈魂打擊",
+        "base": "刺鋒箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "贗品．靈魂打擊",
+        "base": "刺鋒箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "贗品．靈魂打擊",
+    "type": "刺鋒箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "贗品．靈魂打擊",
+        "base": "刺鋒箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "贗品．靈魂打擊",
+        "base": "刺鋒箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "迎暮",
+    "type": "粗鱗皮靴",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "迎暮",
+        "base": "鐵影長靴",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "迎暮",
+        "base": "粗鱗皮靴",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "迎暮",
+    "type": "鐵影長靴",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "迎暮",
+        "base": "鐵影長靴",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "迎暮",
+        "base": "粗鱗皮靴",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "邪眼之冠",
+    "type": "鐵鍛之冠",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "邪眼之冠",
+        "base": "鐵鍛之冠",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "邪眼之冠",
+        "base": "靈主之環",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "邪眼之冠",
+    "type": "靈主之環",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "邪眼之冠",
+        "base": "鐵鍛之冠",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "邪眼之冠",
+        "base": "靈主之環",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "鐵幕蟲",
+    "type": "寬矢箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "鐵幕蟲",
+        "base": "寬矢箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "鐵幕蟲",
+        "base": "寬矢箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "鐵幕蟲",
+    "type": "寬矢箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "鐵幕蟲",
+        "base": "寬矢箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "鐵幕蟲",
+        "base": "寬矢箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "雪盲恩惠",
+    "type": "光耀皮甲",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "雪盲恩惠",
+        "base": "星辰皮甲",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "雪盲恩惠",
+        "base": "光耀皮甲",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "雪盲恩惠",
+    "type": "星辰皮甲",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "雪盲恩惠",
+        "base": "星辰皮甲",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "雪盲恩惠",
+        "base": "光耀皮甲",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "靈魂打擊",
+    "type": "刺鋒箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "靈魂打擊",
+        "base": "刺鋒箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "靈魂打擊",
+        "base": "刺鋒箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "靈魂打擊",
+    "type": "刺鋒箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "靈魂打擊",
+        "base": "刺鋒箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "靈魂打擊",
+        "base": "刺鋒箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "馬洛尼的暮光",
+    "type": "邪惡箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "馬洛尼的暮光",
+        "base": "邪惡箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "馬洛尼的暮光",
+        "base": "鈍矢箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "馬洛尼的暮光",
+    "type": "鈍矢箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "馬洛尼的暮光",
+        "base": "邪惡箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "馬洛尼的暮光",
+        "base": "鈍矢箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "魂飲化面",
+    "type": "聖戰之盔",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "魂飲化面",
+        "base": "行政者戰冠",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "魂飲化面",
+        "base": "聖戰之盔",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "魂飲化面",
+    "type": "行政者戰冠",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "魂飲化面",
+        "base": "行政者戰冠",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "魂飲化面",
+        "base": "聖戰之盔",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "魔能暴風",
+    "type": "石化魔盾",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "魔能暴風",
+        "base": "軟橡魔盾",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "魔能暴風",
+        "base": "石化魔盾",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "魔能暴風",
+    "type": "軟橡魔盾",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "魔能暴風",
+        "base": "軟橡魔盾",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "魔能暴風",
+        "base": "石化魔盾",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "鮮血支配",
+    "type": "珊瑚護身符",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "鮮血支配",
+        "base": "理石護身符",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "鮮血支配",
+        "base": "珊瑚護身符",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "鮮血支配",
+    "type": "理石護身符",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "鮮血支配",
+        "base": "理石護身符",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "鮮血支配",
+        "base": "珊瑚護身符",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "黑炎之芒",
+    "type": "火靈箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "黑炎之芒",
+        "base": "熾熱箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "黑炎之芒",
+        "base": "火靈箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "unique",
+    "name": "黑炎之芒",
+    "type": "熾熱箭袋",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "黑炎之芒",
+        "base": "熾熱箭袋",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "黑炎之芒",
+        "base": "火靈箭袋",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "tw",
+    "kind": "base",
+    "name": "能量之刃",
+    "type": "能量之刃",
+    "candidates": [
+      {
+        "kind": "base",
+        "name": "能量之刃",
+        "base": "能量之刃",
+        "discriminator": ""
+      },
+      {
+        "kind": "gem",
+        "name": "能量之刃",
+        "base": "能量之刃",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Ahuana's Bite",
+    "type": "Ornate Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Ahuana's Bite",
+        "base": "Sharktooth Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Ahuana's Bite",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Ahuana's Bite",
+    "type": "Sharktooth Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Ahuana's Bite",
+        "base": "Sharktooth Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Ahuana's Bite",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Allelopathy",
+    "type": "Satin Gloves",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Allelopathy",
+        "base": "Satin Gloves",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Allelopathy",
+        "base": "Sorcerer Gloves",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Allelopathy",
+    "type": "Sorcerer Gloves",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Allelopathy",
+        "base": "Satin Gloves",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Allelopathy",
+        "base": "Sorcerer Gloves",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Apep's Rage",
+    "type": "Omen Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Apep's Rage",
+        "base": "Omen Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Apep's Rage",
+        "base": "Opal Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Apep's Rage",
+    "type": "Opal Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Apep's Rage",
+        "base": "Omen Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Apep's Rage",
+        "base": "Opal Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Apep's Slumber",
+    "type": "Ancient Spirit Shield",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Apep's Slumber",
+        "base": "Vaal Spirit Shield",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Apep's Slumber",
+        "base": "Ancient Spirit Shield",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Apep's Slumber",
+    "type": "Vaal Spirit Shield",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Apep's Slumber",
+        "base": "Vaal Spirit Shield",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Apep's Slumber",
+        "base": "Ancient Spirit Shield",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Architect's Hand",
+    "type": "Ambush Mitts",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Architect's Hand",
+        "base": "Ambush Mitts",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Architect's Hand",
+        "base": "Strapped Mitts",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Architect's Hand",
+    "type": "Strapped Mitts",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Architect's Hand",
+        "base": "Ambush Mitts",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Architect's Hand",
+        "base": "Strapped Mitts",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Ashcaller",
+    "type": "Carved Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Ashcaller",
+        "base": "Goat's Horn",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Ashcaller",
+        "base": "Carved Wand",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Ashcaller",
+        "base": "Quartz Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Ashcaller",
+    "type": "Goat's Horn",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Ashcaller",
+        "base": "Goat's Horn",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Ashcaller",
+        "base": "Carved Wand",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Ashcaller",
+        "base": "Quartz Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Ashcaller",
+    "type": "Quartz Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Ashcaller",
+        "base": "Goat's Horn",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Ashcaller",
+        "base": "Carved Wand",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Ashcaller",
+        "base": "Quartz Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Asphyxia's Wrath",
+    "type": "Feathered Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Asphyxia's Wrath",
+        "base": "Feathered Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Asphyxia's Wrath",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Asphyxia's Wrath",
+        "base": "Two-Point Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Asphyxia's Wrath",
+    "type": "Ornate Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Asphyxia's Wrath",
+        "base": "Feathered Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Asphyxia's Wrath",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Asphyxia's Wrath",
+        "base": "Two-Point Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Asphyxia's Wrath",
+    "type": "Two-Point Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Asphyxia's Wrath",
+        "base": "Feathered Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Asphyxia's Wrath",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Asphyxia's Wrath",
+        "base": "Two-Point Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Auxium",
+    "type": "Chain Belt",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Auxium",
+        "base": "Crystal Belt",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Auxium",
+        "base": "Chain Belt",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Auxium",
+    "type": "Crystal Belt",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Auxium",
+        "base": "Crystal Belt",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Auxium",
+        "base": "Chain Belt",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Blackgleam",
+    "type": "Blazing Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Blackgleam",
+        "base": "Blazing Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Blackgleam",
+        "base": "Cured Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Blackgleam",
+        "base": "Fire Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Blackgleam",
+    "type": "Cured Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Blackgleam",
+        "base": "Blazing Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Blackgleam",
+        "base": "Cured Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Blackgleam",
+        "base": "Fire Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Blackgleam",
+    "type": "Fire Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Blackgleam",
+        "base": "Blazing Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Blackgleam",
+        "base": "Cured Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Blackgleam",
+        "base": "Fire Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Blightwell",
+    "type": "Clutching Talisman",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Blightwell",
+        "base": "Shield Crab Talisman",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Blightwell",
+        "base": "Clutching Talisman",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Blightwell",
+    "type": "Shield Crab Talisman",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Blightwell",
+        "base": "Shield Crab Talisman",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Blightwell",
+        "base": "Clutching Talisman",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Bloodgrip",
+    "type": "Coral Amulet",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Bloodgrip",
+        "base": "Marble Amulet",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Bloodgrip",
+        "base": "Coral Amulet",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Bloodgrip",
+    "type": "Marble Amulet",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Bloodgrip",
+        "base": "Marble Amulet",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Bloodgrip",
+        "base": "Coral Amulet",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Briskwrap",
+    "type": "Strapped Leather",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Briskwrap",
+        "base": "Sun Leather",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Briskwrap",
+        "base": "Strapped Leather",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Briskwrap",
+    "type": "Sun Leather",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Briskwrap",
+        "base": "Sun Leather",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Briskwrap",
+        "base": "Strapped Leather",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Combat Focus",
+    "type": "Cobalt Jewel",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Combat Focus",
+        "base": "Viridian Jewel",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Combat Focus",
+        "base": "Crimson Jewel",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Combat Focus",
+        "base": "Cobalt Jewel",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Combat Focus",
+    "type": "Crimson Jewel",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Combat Focus",
+        "base": "Viridian Jewel",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Combat Focus",
+        "base": "Crimson Jewel",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Combat Focus",
+        "base": "Cobalt Jewel",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Combat Focus",
+    "type": "Viridian Jewel",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Combat Focus",
+        "base": "Viridian Jewel",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Combat Focus",
+        "base": "Crimson Jewel",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Combat Focus",
+        "base": "Cobalt Jewel",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Cragfall",
+    "type": "Serrated Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Cragfall",
+        "base": "Serrated Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Cragfall",
+        "base": "Serrated Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Cragfall",
+    "type": "Serrated Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Cragfall",
+        "base": "Serrated Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Cragfall",
+        "base": "Serrated Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Craghead",
+    "type": "Serrated Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Craghead",
+        "base": "Serrated Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Craghead",
+        "base": "Serrated Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Craghead",
+    "type": "Serrated Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Craghead",
+        "base": "Serrated Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Craghead",
+        "base": "Serrated Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Dance of the Offered",
+    "type": "Carnal Boots",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Dance of the Offered",
+        "base": "Carnal Boots",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Dance of the Offered",
+        "base": "Shackled Boots",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Dance of the Offered",
+    "type": "Shackled Boots",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Dance of the Offered",
+        "base": "Carnal Boots",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Dance of the Offered",
+        "base": "Shackled Boots",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Doryani's Delusion",
+    "type": "Leviathan Greaves",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Leviathan Greaves",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Warlock Boots",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Velour Boots",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Slink Boots",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Sorcerer Boots",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Titan Greaves",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Doryani's Delusion",
+    "type": "Slink Boots",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Leviathan Greaves",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Warlock Boots",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Velour Boots",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Slink Boots",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Sorcerer Boots",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Titan Greaves",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Doryani's Delusion",
+    "type": "Sorcerer Boots",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Leviathan Greaves",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Warlock Boots",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Velour Boots",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Slink Boots",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Sorcerer Boots",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Titan Greaves",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Doryani's Delusion",
+    "type": "Titan Greaves",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Leviathan Greaves",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Warlock Boots",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Velour Boots",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Slink Boots",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Sorcerer Boots",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Titan Greaves",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Doryani's Delusion",
+    "type": "Velour Boots",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Leviathan Greaves",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Warlock Boots",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Velour Boots",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Slink Boots",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Sorcerer Boots",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Titan Greaves",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Doryani's Delusion",
+    "type": "Warlock Boots",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Leviathan Greaves",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Warlock Boots",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Velour Boots",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Slink Boots",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Sorcerer Boots",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Doryani's Delusion",
+        "base": "Titan Greaves",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Drillneck",
+    "type": "Ornate Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Drillneck",
+        "base": "Penetrating Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Drillneck",
+        "base": "Penetrating Arrow Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Drillneck",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Drillneck",
+    "type": "Penetrating Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Drillneck",
+        "base": "Penetrating Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Drillneck",
+        "base": "Penetrating Arrow Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Drillneck",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Drillneck",
+    "type": "Penetrating Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Drillneck",
+        "base": "Penetrating Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Drillneck",
+        "base": "Penetrating Arrow Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Drillneck",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Duskblight",
+    "type": "Ironscale Boots",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Duskblight",
+        "base": "Ironscale Boots",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Duskblight",
+        "base": "Leatherscale Boots",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Duskblight",
+    "type": "Leatherscale Boots",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Duskblight",
+        "base": "Ironscale Boots",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Duskblight",
+        "base": "Leatherscale Boots",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Dusktoe",
+    "type": "Ironscale Boots",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Dusktoe",
+        "base": "Ironscale Boots",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Dusktoe",
+        "base": "Leatherscale Boots",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Dusktoe",
+    "type": "Leatherscale Boots",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Dusktoe",
+        "base": "Ironscale Boots",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Dusktoe",
+        "base": "Leatherscale Boots",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Dying Breath",
+    "type": "Coiled Staff",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Dying Breath",
+        "base": "Iron Staff",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Dying Breath",
+        "base": "Coiled Staff",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Dying Breath",
+    "type": "Iron Staff",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Dying Breath",
+        "base": "Iron Staff",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Dying Breath",
+        "base": "Coiled Staff",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Eclipse Solaris",
+    "type": "Crystal Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Eclipse Solaris",
+        "base": "Faun's Horn",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Eclipse Solaris",
+        "base": "Engraved Wand",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Eclipse Solaris",
+        "base": "Crystal Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Eclipse Solaris",
+    "type": "Engraved Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Eclipse Solaris",
+        "base": "Faun's Horn",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Eclipse Solaris",
+        "base": "Engraved Wand",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Eclipse Solaris",
+        "base": "Crystal Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Eclipse Solaris",
+    "type": "Faun's Horn",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Eclipse Solaris",
+        "base": "Faun's Horn",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Eclipse Solaris",
+        "base": "Engraved Wand",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Eclipse Solaris",
+        "base": "Crystal Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Esh's Mirror",
+    "type": "Thorium Spirit Shield",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Esh's Mirror",
+        "base": "Vaal Spirit Shield",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Esh's Mirror",
+        "base": "Thorium Spirit Shield",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Esh's Mirror",
+    "type": "Vaal Spirit Shield",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Esh's Mirror",
+        "base": "Vaal Spirit Shield",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Esh's Mirror",
+        "base": "Thorium Spirit Shield",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Essentia Sanguis",
+    "type": "Eye Gouger",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Essentia Sanguis",
+        "base": "Vaal Claw",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Essentia Sanguis",
+        "base": "Eye Gouger",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Essentia Sanguis",
+    "type": "Vaal Claw",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Essentia Sanguis",
+        "base": "Vaal Claw",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Essentia Sanguis",
+        "base": "Eye Gouger",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Eyes of the Greatwolf",
+    "type": "Greatwolf Talisman",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Eyes of the Greatwolf",
+        "base": "Greatwolf Talisman",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Eyes of the Greatwolf",
+        "base": "Greatwolf Talisman",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Eyes of the Greatwolf",
+    "type": "Greatwolf Talisman",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Eyes of the Greatwolf",
+        "base": "Greatwolf Talisman",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Eyes of the Greatwolf",
+        "base": "Greatwolf Talisman",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Grand Spectrum",
+    "type": "Cobalt Jewel",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Grand Spectrum",
+        "base": "Viridian Jewel",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Grand Spectrum",
+        "base": "Cobalt Jewel",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Grand Spectrum",
+        "base": "Crimson Jewel",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Grand Spectrum",
+    "type": "Crimson Jewel",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Grand Spectrum",
+        "base": "Viridian Jewel",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Grand Spectrum",
+        "base": "Cobalt Jewel",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Grand Spectrum",
+        "base": "Crimson Jewel",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Grand Spectrum",
+    "type": "Viridian Jewel",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Grand Spectrum",
+        "base": "Viridian Jewel",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Grand Spectrum",
+        "base": "Cobalt Jewel",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Grand Spectrum",
+        "base": "Crimson Jewel",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Hand of Thought and Motion",
+    "type": "Blinder",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Hand of Thought and Motion",
+        "base": "Imperial Claw",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Hand of Thought and Motion",
+        "base": "Blinder",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Hand of Thought and Motion",
+    "type": "Imperial Claw",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Hand of Thought and Motion",
+        "base": "Imperial Claw",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Hand of Thought and Motion",
+        "base": "Blinder",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Hyrri's Bite",
+    "type": "Ornate Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Hyrri's Bite",
+        "base": "Sharktooth Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Hyrri's Bite",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Hyrri's Bite",
+        "base": "Sharktooth Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Hyrri's Bite",
+    "type": "Sharktooth Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Hyrri's Bite",
+        "base": "Sharktooth Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Hyrri's Bite",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Hyrri's Bite",
+        "base": "Sharktooth Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Hyrri's Bite",
+    "type": "Sharktooth Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Hyrri's Bite",
+        "base": "Sharktooth Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Hyrri's Bite",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Hyrri's Bite",
+        "base": "Sharktooth Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Hyrri's Demise",
+    "type": "Sharktooth Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Hyrri's Demise",
+        "base": "Sharktooth Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Hyrri's Demise",
+        "base": "Sharktooth Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Hyrri's Demise",
+    "type": "Sharktooth Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Hyrri's Demise",
+        "base": "Sharktooth Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Hyrri's Demise",
+        "base": "Sharktooth Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Infernal Mantle",
+    "type": "Occultist's Vestment",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Infernal Mantle",
+        "base": "Widowsilk Robe",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Infernal Mantle",
+        "base": "Occultist's Vestment",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Infernal Mantle",
+    "type": "Widowsilk Robe",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Infernal Mantle",
+        "base": "Widowsilk Robe",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Infernal Mantle",
+        "base": "Occultist's Vestment",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Kongming's Stratagem",
+    "type": "Ancient Spirit Shield",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Kongming's Stratagem",
+        "base": "Ancient Spirit Shield",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Kongming's Stratagem",
+        "base": "Ivory Spirit Shield",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Kongming's Stratagem",
+    "type": "Ivory Spirit Shield",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Kongming's Stratagem",
+        "base": "Ancient Spirit Shield",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Kongming's Stratagem",
+        "base": "Ivory Spirit Shield",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Maloney's Nightfall",
+    "type": "Blunt Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Maloney's Nightfall",
+        "base": "Vile Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Maloney's Nightfall",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Maloney's Nightfall",
+        "base": "Blunt Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Maloney's Nightfall",
+    "type": "Ornate Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Maloney's Nightfall",
+        "base": "Vile Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Maloney's Nightfall",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Maloney's Nightfall",
+        "base": "Blunt Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Maloney's Nightfall",
+    "type": "Vile Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Maloney's Nightfall",
+        "base": "Vile Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Maloney's Nightfall",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Maloney's Nightfall",
+        "base": "Blunt Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Manastorm",
+    "type": "Fossilised Spirit Shield",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Manastorm",
+        "base": "Lacewood Spirit Shield",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Manastorm",
+        "base": "Fossilised Spirit Shield",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Manastorm",
+    "type": "Lacewood Spirit Shield",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Manastorm",
+        "base": "Lacewood Spirit Shield",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Manastorm",
+        "base": "Fossilised Spirit Shield",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Mask of the Spirit Drinker",
+    "type": "Crusader Helmet",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Mask of the Spirit Drinker",
+        "base": "Magistrate Crown",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Mask of the Spirit Drinker",
+        "base": "Crusader Helmet",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Mask of the Spirit Drinker",
+    "type": "Magistrate Crown",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Mask of the Spirit Drinker",
+        "base": "Magistrate Crown",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Mask of the Spirit Drinker",
+        "base": "Crusader Helmet",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Midnight Bargain",
+    "type": "Calling Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Midnight Bargain",
+        "base": "Calling Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Midnight Bargain",
+        "base": "Engraved Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Midnight Bargain",
+    "type": "Engraved Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Midnight Bargain",
+        "base": "Calling Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Midnight Bargain",
+        "base": "Engraved Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Moonsorrow",
+    "type": "Imbued Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Moonsorrow",
+        "base": "Kinetic Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Moonsorrow",
+        "base": "Imbued Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Moonsorrow",
+    "type": "Kinetic Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Moonsorrow",
+        "base": "Kinetic Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Moonsorrow",
+        "base": "Imbued Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Natural Hierarchy",
+    "type": "Rhex Talisman",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Natural Hierarchy",
+        "base": "Rhex Talisman",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Natural Hierarchy",
+        "base": "Rotfeather Talisman",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Natural Hierarchy",
+    "type": "Rotfeather Talisman",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Natural Hierarchy",
+        "base": "Rhex Talisman",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Natural Hierarchy",
+        "base": "Rotfeather Talisman",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Night's Hold",
+    "type": "Black Maw Talisman",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Night's Hold",
+        "base": "Black Maw Talisman",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Night's Hold",
+        "base": "Black Maw Talisman",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Night's Hold",
+    "type": "Black Maw Talisman",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Night's Hold",
+        "base": "Black Maw Talisman",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Night's Hold",
+        "base": "Black Maw Talisman",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Obliteration",
+    "type": "Demon's Horn",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Obliteration",
+        "base": "Omen Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Obliteration",
+        "base": "Demon's Horn",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Obliteration",
+        "base": "Imbued Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Obliteration",
+    "type": "Imbued Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Obliteration",
+        "base": "Omen Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Obliteration",
+        "base": "Demon's Horn",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Obliteration",
+        "base": "Imbued Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Obliteration",
+    "type": "Omen Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Obliteration",
+        "base": "Omen Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Obliteration",
+        "base": "Demon's Horn",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Obliteration",
+        "base": "Imbued Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Pillar of the Caged God",
+    "type": "Iron Staff",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Pillar of the Caged God",
+        "base": "Iron Staff",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Pillar of the Caged God",
+        "base": "Long Staff",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Pillar of the Caged God",
+    "type": "Long Staff",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Pillar of the Caged God",
+        "base": "Iron Staff",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Pillar of the Caged God",
+        "base": "Long Staff",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Piscator's Vigil",
+    "type": "Imbued Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Piscator's Vigil",
+        "base": "Kinetic Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Piscator's Vigil",
+        "base": "Imbued Wand",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Piscator's Vigil",
+        "base": "Tornado Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Piscator's Vigil",
+    "type": "Kinetic Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Piscator's Vigil",
+        "base": "Kinetic Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Piscator's Vigil",
+        "base": "Imbued Wand",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Piscator's Vigil",
+        "base": "Tornado Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Piscator's Vigil",
+    "type": "Tornado Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Piscator's Vigil",
+        "base": "Kinetic Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Piscator's Vigil",
+        "base": "Imbued Wand",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Piscator's Vigil",
+        "base": "Tornado Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Precursor's Emblem",
+    "type": "Prismatic Ring",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Topaz Ring",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Sapphire Ring",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Ruby Ring",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Two-Stone Ring",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Prismatic Ring",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Precursor's Emblem",
+    "type": "Ruby Ring",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Topaz Ring",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Sapphire Ring",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Ruby Ring",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Two-Stone Ring",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Prismatic Ring",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Precursor's Emblem",
+    "type": "Sapphire Ring",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Topaz Ring",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Sapphire Ring",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Ruby Ring",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Two-Stone Ring",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Prismatic Ring",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Precursor's Emblem",
+    "type": "Topaz Ring",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Topaz Ring",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Sapphire Ring",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Ruby Ring",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Two-Stone Ring",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Prismatic Ring",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Precursor's Emblem",
+    "type": "Two-Stone Ring",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Topaz Ring",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Sapphire Ring",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Ruby Ring",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Two-Stone Ring",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Precursor's Emblem",
+        "base": "Prismatic Ring",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Rearguard",
+    "type": "Blunt Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Rearguard",
+        "base": "Blunt Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Rearguard",
+        "base": "Broadhead Arrow Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Rearguard",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Rearguard",
+    "type": "Broadhead Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Rearguard",
+        "base": "Blunt Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Rearguard",
+        "base": "Broadhead Arrow Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Rearguard",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Rearguard",
+    "type": "Ornate Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Rearguard",
+        "base": "Blunt Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Rearguard",
+        "base": "Broadhead Arrow Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Rearguard",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Relic of the Pact",
+    "type": "Sage Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Relic of the Pact",
+        "base": "Sage Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Relic of the Pact",
+        "base": "Spiraled Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Relic of the Pact",
+    "type": "Spiraled Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Relic of the Pact",
+        "base": "Sage Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Relic of the Pact",
+        "base": "Spiraled Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Replica Allelopathy",
+    "type": "Satin Gloves",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Replica Allelopathy",
+        "base": "Satin Gloves",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Replica Allelopathy",
+        "base": "Sorcerer Gloves",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Replica Allelopathy",
+    "type": "Sorcerer Gloves",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Replica Allelopathy",
+        "base": "Satin Gloves",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Replica Allelopathy",
+        "base": "Sorcerer Gloves",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Replica Midnight Bargain",
+    "type": "Calling Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Replica Midnight Bargain",
+        "base": "Calling Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Replica Midnight Bargain",
+        "base": "Engraved Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Replica Midnight Bargain",
+    "type": "Engraved Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Replica Midnight Bargain",
+        "base": "Calling Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Replica Midnight Bargain",
+        "base": "Engraved Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Replica Soul Strike",
+    "type": "Spike-Point Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Replica Soul Strike",
+        "base": "Spike-Point Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Replica Soul Strike",
+        "base": "Spike-Point Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Replica Soul Strike",
+    "type": "Spike-Point Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Replica Soul Strike",
+        "base": "Spike-Point Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Replica Soul Strike",
+        "base": "Spike-Point Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Replica Tulfall",
+    "type": "Opal Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Replica Tulfall",
+        "base": "Opal Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Replica Tulfall",
+        "base": "Tornado Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Replica Tulfall",
+    "type": "Tornado Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Replica Tulfall",
+        "base": "Opal Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Replica Tulfall",
+        "base": "Tornado Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Replica Twyzel",
+    "type": "Blasting Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Replica Twyzel",
+        "base": "Blasting Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Replica Twyzel",
+        "base": "Sage Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Replica Twyzel",
+    "type": "Sage Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Replica Twyzel",
+        "base": "Blasting Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Replica Twyzel",
+        "base": "Sage Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Rigwald's Curse",
+    "type": "Wereclaw Talisman",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Rigwald's Curse",
+        "base": "Wolf Alpha Talisman",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Rigwald's Curse",
+        "base": "Wereclaw Talisman",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Rigwald's Curse",
+    "type": "Wolf Alpha Talisman",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Rigwald's Curse",
+        "base": "Wolf Alpha Talisman",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Rigwald's Curse",
+        "base": "Wereclaw Talisman",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Rigwald's Quills",
+    "type": "Ornate Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Rigwald's Quills",
+        "base": "Two-Point Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Rigwald's Quills",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Rigwald's Quills",
+        "base": "Two-Point Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Rigwald's Quills",
+    "type": "Two-Point Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Rigwald's Quills",
+        "base": "Two-Point Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Rigwald's Quills",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Rigwald's Quills",
+        "base": "Two-Point Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Rigwald's Quills",
+    "type": "Two-Point Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Rigwald's Quills",
+        "base": "Two-Point Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Rigwald's Quills",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Rigwald's Quills",
+        "base": "Two-Point Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Saemus' Gift",
+    "type": "Feathered Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Saemus' Gift",
+        "base": "Feathered Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Saemus' Gift",
+        "base": "Spike-Point Arrow Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Saemus' Gift",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Saemus' Gift",
+    "type": "Ornate Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Saemus' Gift",
+        "base": "Feathered Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Saemus' Gift",
+        "base": "Spike-Point Arrow Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Saemus' Gift",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Saemus' Gift",
+    "type": "Spike-Point Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Saemus' Gift",
+        "base": "Feathered Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Saemus' Gift",
+        "base": "Spike-Point Arrow Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Saemus' Gift",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Scorpion's Call",
+    "type": "Broadhead Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Scorpion's Call",
+        "base": "Heavy Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Scorpion's Call",
+        "base": "Broadhead Arrow Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Scorpion's Call",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Scorpion's Call",
+    "type": "Heavy Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Scorpion's Call",
+        "base": "Heavy Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Scorpion's Call",
+        "base": "Broadhead Arrow Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Scorpion's Call",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Scorpion's Call",
+    "type": "Ornate Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Scorpion's Call",
+        "base": "Heavy Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Scorpion's Call",
+        "base": "Broadhead Arrow Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Scorpion's Call",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Skirmish",
+    "type": "Ornate Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Skirmish",
+        "base": "Two-Point Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Skirmish",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Skirmish",
+    "type": "Two-Point Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Skirmish",
+        "base": "Two-Point Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Skirmish",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Soul Strike",
+    "type": "Ornate Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Soul Strike",
+        "base": "Spike-Point Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Soul Strike",
+        "base": "Spike-Point Arrow Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Soul Strike",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Soul Strike",
+    "type": "Spike-Point Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Soul Strike",
+        "base": "Spike-Point Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Soul Strike",
+        "base": "Spike-Point Arrow Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Soul Strike",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Soul Strike",
+    "type": "Spike-Point Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Soul Strike",
+        "base": "Spike-Point Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Soul Strike",
+        "base": "Spike-Point Arrow Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Soul Strike",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Steelworm",
+    "type": "Broadhead Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Steelworm",
+        "base": "Broadhead Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Steelworm",
+        "base": "Broadhead Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Steelworm",
+    "type": "Broadhead Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Steelworm",
+        "base": "Broadhead Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Steelworm",
+        "base": "Broadhead Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Storm Prison",
+    "type": "Carved Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Storm Prison",
+        "base": "Spiraled Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Storm Prison",
+        "base": "Carved Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Storm Prison",
+    "type": "Spiraled Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Storm Prison",
+        "base": "Spiraled Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Storm Prison",
+        "base": "Carved Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Stormblood",
+    "type": "Sapphire Flask",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Stormblood",
+        "base": "Sapphire Flask",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Stormblood",
+        "base": "Topaz Flask",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Stormblood",
+    "type": "Topaz Flask",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Stormblood",
+        "base": "Sapphire Flask",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Stormblood",
+        "base": "Topaz Flask",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Story of the Vaal",
+    "type": "Gemstone Sword",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Story of the Vaal",
+        "base": "Gemstone Sword",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Story of the Vaal",
+        "base": "Variscite Blade",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Story of the Vaal",
+    "type": "Variscite Blade",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Story of the Vaal",
+        "base": "Gemstone Sword",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Story of the Vaal",
+        "base": "Variscite Blade",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Formless Flame",
+    "type": "Royal Burgonet",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Formless Flame",
+        "base": "Royal Burgonet",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "The Formless Flame",
+        "base": "Siege Helmet",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Formless Flame",
+    "type": "Siege Helmet",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Formless Flame",
+        "base": "Royal Burgonet",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "The Formless Flame",
+        "base": "Siege Helmet",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Fracturing Spinner",
+    "type": "Blunt Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Fracturing Spinner",
+        "base": "Blunt Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "The Fracturing Spinner",
+        "base": "Blunt Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Fracturing Spinner",
+    "type": "Blunt Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Fracturing Spinner",
+        "base": "Blunt Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "The Fracturing Spinner",
+        "base": "Blunt Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Infinite Pursuit",
+    "type": "Goliath Greaves",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Infinite Pursuit",
+        "base": "Titan Greaves",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "The Infinite Pursuit",
+        "base": "Goliath Greaves",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Infinite Pursuit",
+    "type": "Titan Greaves",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Infinite Pursuit",
+        "base": "Titan Greaves",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "The Infinite Pursuit",
+        "base": "Goliath Greaves",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Perandus Manor",
+    "type": "Map",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Perandus Manor",
+        "base": "Map",
+        "discriminator": "map"
+      },
+      {
+        "kind": "unique",
+        "name": "The Perandus Manor",
+        "base": "Valdo Map",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Perandus Manor",
+    "type": "Valdo Map",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Perandus Manor",
+        "base": "Map",
+        "discriminator": "map"
+      },
+      {
+        "kind": "unique",
+        "name": "The Perandus Manor",
+        "base": "Valdo Map",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Poet's Pen",
+    "type": "Carved Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Poet's Pen",
+        "base": "Somatic Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "The Poet's Pen",
+        "base": "Carved Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Poet's Pen",
+    "type": "Somatic Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Poet's Pen",
+        "base": "Somatic Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "The Poet's Pen",
+        "base": "Carved Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Poised Prism",
+    "type": "Ornate Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Poised Prism",
+        "base": "Primal Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "The Poised Prism",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Poised Prism",
+    "type": "Primal Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Poised Prism",
+        "base": "Primal Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "The Poised Prism",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Searing Touch",
+    "type": "Lathi",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Searing Touch",
+        "base": "Lathi",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "The Searing Touch",
+        "base": "Long Staff",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Searing Touch",
+    "type": "Long Staff",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Searing Touch",
+        "base": "Lathi",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "The Searing Touch",
+        "base": "Long Staff",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Shattered Divinity",
+    "type": "Blunt Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Shattered Divinity",
+        "base": "Blunt Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "The Shattered Divinity",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "The Shattered Divinity",
+        "base": "Blunt Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Shattered Divinity",
+    "type": "Blunt Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Shattered Divinity",
+        "base": "Blunt Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "The Shattered Divinity",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "The Shattered Divinity",
+        "base": "Blunt Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Shattered Divinity",
+    "type": "Ornate Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Shattered Divinity",
+        "base": "Blunt Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "The Shattered Divinity",
+        "base": "Ornate Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "The Shattered Divinity",
+        "base": "Blunt Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Signal Fire",
+    "type": "Blazing Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Signal Fire",
+        "base": "Blazing Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "The Signal Fire",
+        "base": "Cured Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "The Signal Fire",
+        "base": "Fire Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Signal Fire",
+    "type": "Cured Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Signal Fire",
+        "base": "Blazing Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "The Signal Fire",
+        "base": "Cured Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "The Signal Fire",
+        "base": "Fire Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Signal Fire",
+    "type": "Fire Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Signal Fire",
+        "base": "Blazing Arrow Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "The Signal Fire",
+        "base": "Cured Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "The Signal Fire",
+        "base": "Fire Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Snowblind Grace",
+    "type": "Coronal Leather",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Snowblind Grace",
+        "base": "Zodiac Leather",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "The Snowblind Grace",
+        "base": "Coronal Leather",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "The Snowblind Grace",
+    "type": "Zodiac Leather",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "The Snowblind Grace",
+        "base": "Zodiac Leather",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "The Snowblind Grace",
+        "base": "Coronal Leather",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "To Dust",
+    "type": "Cobalt Jewel",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "To Dust",
+        "base": "Cobalt Jewel",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "To Dust",
+        "base": "Cobalt Jewel",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "To Dust",
+    "type": "Cobalt Jewel",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "To Dust",
+        "base": "Cobalt Jewel",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "To Dust",
+        "base": "Cobalt Jewel",
+        "discriminator": ""
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Tulborn",
+    "type": "Opal Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Tulborn",
+        "base": "Opal Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Tulborn",
+        "base": "Spiraled Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Tulborn",
+    "type": "Spiraled Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Tulborn",
+        "base": "Opal Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Tulborn",
+        "base": "Spiraled Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Tulfall",
+    "type": "Opal Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Tulfall",
+        "base": "Opal Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Tulfall",
+        "base": "Tornado Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Tulfall",
+    "type": "Tornado Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Tulfall",
+        "base": "Opal Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Tulfall",
+        "base": "Tornado Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Twyzel",
+    "type": "Blasting Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Twyzel",
+        "base": "Blasting Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Twyzel",
+        "base": "Sage Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Twyzel",
+    "type": "Sage Wand",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Twyzel",
+        "base": "Blasting Wand",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Twyzel",
+        "base": "Sage Wand",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Uul-Netol's Kiss",
+    "type": "Labrys",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Uul-Netol's Kiss",
+        "base": "Vaal Axe",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Uul-Netol's Kiss",
+        "base": "Labrys",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Uul-Netol's Kiss",
+    "type": "Vaal Axe",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Uul-Netol's Kiss",
+        "base": "Vaal Axe",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Uul-Netol's Kiss",
+        "base": "Labrys",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Voidfletcher",
+    "type": "Ornate Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Voidfletcher",
+        "base": "Ornate Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Voidfletcher",
+        "base": "Penetrating Arrow Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Voidfletcher",
+        "base": "Primal Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Voidfletcher",
+    "type": "Penetrating Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Voidfletcher",
+        "base": "Ornate Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Voidfletcher",
+        "base": "Penetrating Arrow Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Voidfletcher",
+        "base": "Primal Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Voidfletcher",
+    "type": "Primal Arrow Quiver",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Voidfletcher",
+        "base": "Ornate Quiver",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Voidfletcher",
+        "base": "Penetrating Arrow Quiver",
+        "discriminator": "legacy"
+      },
+      {
+        "kind": "unique",
+        "name": "Voidfletcher",
+        "base": "Primal Arrow Quiver",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Wings of Entropy",
+    "type": "Ezomyte Axe",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Wings of Entropy",
+        "base": "Ezomyte Axe",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Wings of Entropy",
+        "base": "Sundering Axe",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Wings of Entropy",
+    "type": "Sundering Axe",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Wings of Entropy",
+        "base": "Ezomyte Axe",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Wings of Entropy",
+        "base": "Sundering Axe",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Xoph's Inception",
+    "type": "Bone Bow",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Xoph's Inception",
+        "base": "Citadel Bow",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Xoph's Inception",
+        "base": "Bone Bow",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "unique",
+    "name": "Xoph's Inception",
+    "type": "Citadel Bow",
+    "candidates": [
+      {
+        "kind": "unique",
+        "name": "Xoph's Inception",
+        "base": "Citadel Bow",
+        "discriminator": ""
+      },
+      {
+        "kind": "unique",
+        "name": "Xoph's Inception",
+        "base": "Bone Bow",
+        "discriminator": "legacy"
+      }
+    ]
+  },
+  {
+    "realm": "en",
+    "kind": "base",
+    "name": "Energy Blade",
+    "type": "Energy Blade",
+    "candidates": [
+      {
+        "kind": "base",
+        "name": "Energy Blade",
+        "base": "Energy Blade",
+        "discriminator": ""
+      },
+      {
+        "kind": "gem",
+        "name": "Energy Blade",
+        "base": "Energy Blade",
+        "discriminator": ""
+      }
+    ]
+  }
+]

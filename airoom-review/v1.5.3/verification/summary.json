@@ -1,0 +1,461 @@
+{
+  "baseline_sha256": "80d47ff68a508420c1c120b5e02f398a05f89e562efc1f54190861706c55452b",
+  "fixed_total": 500,
+  "baseline_compiles": 368,
+  "compiled": 368,
+  "retained_identical": 368,
+  "additional_compiles": 0,
+  "historical_holdout_total": 16,
+  "historical_holdout_compiled": 9,
+  "independent_passed": 12,
+  "independent": [
+    {
+      "text": "4.25D以內的74血 53總抗 27混抗的腰帶",
+      "passed": true,
+      "trade": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "trade_filters": {
+              "filters": {
+                "price": {
+                  "option": "divine",
+                  "max": 4.25
+                }
+              }
+            },
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "accessory.belt"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_chaos_resistance",
+                  "value": {
+                    "min": 27
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 74
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_resistance",
+                  "value": {
+                    "min": 53
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      }
+    },
+    {
+      "text": "95C以內的鞋子、27跑、38火抗",
+      "passed": true,
+      "trade": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "trade_filters": {
+              "filters": {
+                "price": {
+                  "option": "chaos",
+                  "max": 95
+                }
+              }
+            },
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.boots"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_2250533757",
+                  "value": {
+                    "min": 27
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_fire_resistance",
+                  "value": {
+                    "min": 38
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      }
+    },
+    {
+      "text": "戒指，71生命，19混抗，1.25D以內",
+      "passed": true,
+      "trade": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "trade_filters": {
+              "filters": {
+                "price": {
+                  "option": "divine",
+                  "max": 1.25
+                }
+              }
+            },
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "accessory.ring"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_chaos_resistance",
+                  "value": {
+                    "min": 19
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 71
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      }
+    },
+    {
+      "text": "項鍊 生命61～93、混沌抗性14、標價最多42c",
+      "passed": true,
+      "trade": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "trade_filters": {
+              "filters": {
+                "price": {
+                  "option": "chaos",
+                  "max": 42
+                }
+              }
+            },
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "accessory.amulet"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_chaos_resistance",
+                  "value": {
+                    "min": 14
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 61,
+                    "max": 93
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      }
+    },
+    {
+      "text": "胸甲 物等89、已瓦",
+      "passed": true,
+      "trade": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.chest"
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 89
+                },
+                "corrupted": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      }
+    },
+    {
+      "text": "盾牌 力量73以上、敏捷26以下",
+      "passed": true,
+      "trade": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.shield"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_dexterity",
+                  "value": {
+                    "max": 26
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_strength",
+                  "value": {
+                    "min": 73
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      }
+    },
+    {
+      "text": "手套 火抗32、混抗18、元素抗性總和64",
+      "passed": true,
+      "trade": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.gloves"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_chaos_resistance",
+                  "value": {
+                    "min": 18
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_elemental_resistance",
+                  "value": {
+                    "min": 64
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_fire_resistance",
+                  "value": {
+                    "min": 32
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      }
+    },
+    {
+      "text": "戒指 45生命 21混抗 還要蒼霧引航",
+      "passed": true,
+      "trade": null
+    },
+    {
+      "text": "頭盔 生命92以上 生命38以下，1D以內",
+      "passed": true,
+      "trade": null
+    },
+    {
+      "text": "戒指 全抗33",
+      "passed": true,
+      "trade": null
+    },
+    {
+      "text": "鞋子 或 手套、生命84",
+      "passed": true,
+      "trade": null
+    },
+    {
+      "text": "腰帶、已瓦、未瓦、60生命",
+      "passed": true,
+      "trade": null
+    }
+  ],
+  "batches": [
+    {
+      "through": 50,
+      "baseline_compiles": 50,
+      "new_compiles": 50,
+      "retained_identical": 50,
+      "sha256": "f613cd8200cc24823429b2350c71deec7477e5a3366a46f9d637bac9f680298d"
+    },
+    {
+      "through": 100,
+      "baseline_compiles": 100,
+      "new_compiles": 100,
+      "retained_identical": 100,
+      "sha256": "89db9c03ba54a2dd28e1f55ee842c3315f0a461f0ef7b18747e56db9578f65d4"
+    },
+    {
+      "through": 150,
+      "baseline_compiles": 150,
+      "new_compiles": 150,
+      "retained_identical": 150,
+      "sha256": "782d919020091fbb1ef0fd3eae6673b2ba41ecd85a3aeaa31c3a7d99cbbaa1b2"
+    },
+    {
+      "through": 200,
+      "baseline_compiles": 190,
+      "new_compiles": 190,
+      "retained_identical": 190,
+      "sha256": "7d183f236d7dc1b7964dbbed4bd2d672504c118113adae2b33ae90e82dbf4d30"
+    },
+    {
+      "through": 250,
+      "baseline_compiles": 240,
+      "new_compiles": 240,
+      "retained_identical": 240,
+      "sha256": "03c6b936ebc5b187364afde7911de797dabc80c2ce84f30803e3e0adca95441c"
+    },
+    {
+      "through": 300,
+      "baseline_compiles": 280,
+      "new_compiles": 280,
+      "retained_identical": 280,
+      "sha256": "dc51faeb07c6ae4dfe3f2a9017b3c69e984df02b67639b6536b8ae2bb0fce538"
+    },
+    {
+      "through": 350,
+      "baseline_compiles": 328,
+      "new_compiles": 328,
+      "retained_identical": 328,
+      "sha256": "7acb03810b861ea06af199c5e3af93012194cd175e54887d1c5c9a5a533779a4"
+    },
+    {
+      "through": 400,
+      "baseline_compiles": 368,
+      "new_compiles": 368,
+      "retained_identical": 368,
+      "sha256": "96f4d61f0569eb8827bc6cdb073ff83b5b2b7282698f43873b78918013ea16b5"
+    },
+    {
+      "through": 450,
+      "baseline_compiles": 368,
+      "new_compiles": 368,
+      "retained_identical": 368,
+      "sha256": "cca96cba5dac97847b58829c2730ad201d888b9113914eae739391f3597e7ba0"
+    },
+    {
+      "through": 500,
+      "baseline_compiles": 368,
+      "new_compiles": 368,
+      "retained_identical": 368,
+      "sha256": "87b0a07f2ae6408c10db4923e1fdd3bdad835d4383fdd53c29c29bab7850e4a1"
+    }
+  ],
+  "paid_calls": 0
+}

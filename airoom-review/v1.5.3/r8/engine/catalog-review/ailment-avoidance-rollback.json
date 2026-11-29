@@ -1,0 +1,590 @@
+{
+  "actual_update_rollback_pass": true,
+  "cases": [
+    {
+      "phrase": "盾、避免元素異常至少32%、生命至少76",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "avoid_elemental_ailments",
+            "term": "避免元素異常",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_unconditional_ailment_avoidance",
+            "official_ids": [
+              "explicit.stat_3005472710"
+            ],
+            "choices": [],
+            "value": 32
+          },
+          {
+            "concept": "maximum_life",
+            "term": "生命",
+            "operator": "min",
+            "unit": "flat",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "choices": [],
+            "value": 76
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.shield",
+            "text": "盾"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "sourced_stats": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.shield"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_3005472710",
+                  "value": {
+                    "min": 32
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 76
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "鞋子、避免流血至少13%、跑速至少27%",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "avoid_bleeding",
+            "term": "避免流血",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_unconditional_ailment_avoidance",
+            "official_ids": [
+              "explicit.stat_1618589784"
+            ],
+            "choices": [],
+            "value": 13
+          },
+          {
+            "concept": "movement_speed",
+            "term": "跑速",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_increased_movement_speed",
+            "official_ids": [
+              "explicit.stat_2250533757"
+            ],
+            "choices": [],
+            "value": 27
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.boots",
+            "text": "鞋子"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "sourced_stats": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.boots"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_1618589784",
+                  "value": {
+                    "min": 13
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "explicit.stat_2250533757",
+                  "value": {
+                    "min": 27
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "Boots; avoid being poisoned at least 13%; fire resistance at least 26%",
+      "realm": "en",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "avoid_poisoned",
+            "term": "avoid being poisoned",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_unconditional_ailment_avoidance",
+            "official_ids": [
+              "explicit.stat_4053951709"
+            ],
+            "choices": [],
+            "value": 13
+          },
+          {
+            "concept": "fire_resistance",
+            "term": "fire resistance",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "total_on_item",
+            "official_ids": [
+              "pseudo.pseudo_total_fire_resistance"
+            ],
+            "choices": [],
+            "value": 26
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.boots",
+            "text": "Boots"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "sourced_stats": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.boots"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_4053951709",
+                  "value": {
+                    "min": 13
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_fire_resistance",
+                  "value": {
+                    "min": 26
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "手套、避免感電至少18%、避免點燃至少14%",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [
+          {
+            "concept": "avoid_shocked",
+            "term": "避免感電",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_unconditional_ailment_avoidance",
+            "official_ids": [
+              "explicit.stat_1871765599"
+            ],
+            "choices": [],
+            "value": 18
+          },
+          {
+            "concept": "avoid_ignited",
+            "term": "避免點燃",
+            "operator": "min",
+            "unit": "percent",
+            "domain": "explicit_unconditional_ailment_avoidance",
+            "official_ids": [
+              "explicit.stat_1783006896"
+            ],
+            "choices": [],
+            "value": 14
+          }
+        ],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [
+          {
+            "id": "armour.gloves",
+            "text": "手套"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "sourced_stats": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "armour.gloves"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_1783006896",
+                  "value": {
+                    "min": 14
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "explicit.stat_1871765599",
+                  "value": {
+                    "min": 18
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "鞋子、迷蹤時避免元素異常至少25%",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "迷蹤時避免元素異常至少25%",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識條件",
+          "未找到可靠的物品或詞綴"
+        ],
+        "item_categories": [
+          {
+            "id": "armour.boots",
+            "text": "鞋子"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "sourced_stats": [],
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "Boots; avoid being shocked at least 18% while chilled",
+      "realm": "en",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "avoid being shocked at least 18% while chilled",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識條件",
+          "未找到可靠的物品或詞綴"
+        ],
+        "item_categories": [
+          {
+            "id": "armour.boots",
+            "text": "Boots"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "sourced_stats": [],
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "鞋子、免疫感電",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "免疫感電",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識條件",
+          "未找到可靠的物品或詞綴"
+        ],
+        "item_categories": [
+          {
+            "id": "armour.boots",
+            "text": "鞋子"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "sourced_stats": [],
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "鞋子、減少感電效果至少20%",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "減少感電效果至少20%",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識條件",
+          "未找到可靠的物品或詞綴"
+        ],
+        "item_categories": [
+          {
+            "id": "armour.boots",
+            "text": "鞋子"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "sourced_stats": [],
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "鞋子、避免流血至少15",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "避免流血至少15",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識條件",
+          "未找到可靠的物品或詞綴"
+        ],
+        "item_categories": [
+          {
+            "id": "armour.boots",
+            "text": "鞋子"
+          }
+        ],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "corruption": [],
+      "sourced_stats": [],
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    }
+  ],
+  "reverse_stat_ids": 5,
+  "natural_shield_source_example": {
+    "source": "ModExplicit",
+    "id": "ChanceToAvoidElementalStatusAilments4",
+    "affix_group": "AvoidElementalStatusAilments",
+    "side": "Suffix",
+    "item_level": 73,
+    "ranges": [
+      "(31-35)% chance to Avoid Elemental Ailments"
+    ],
+    "spawn_tags": [
+      "shield",
+      "default"
+    ],
+    "spawn_weights": [
+      "1000",
+      "0"
+    ]
+  }
+}

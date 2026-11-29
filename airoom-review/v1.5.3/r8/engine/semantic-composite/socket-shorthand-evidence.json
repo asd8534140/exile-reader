@@ -1,0 +1,908 @@
+{
+  "before": {
+    "correct": 5,
+    "complete": 0,
+    "wrong_ready": 0,
+    "warm_p95_ms": 165.273,
+    "cases": [
+      {
+        "realm": "tw",
+        "raw": "胸甲6S5L生命至少81",
+        "group": "synthetic",
+        "exact": false,
+        "complete": false,
+        "fields": null,
+        "expected": {
+          "sockets": {
+            "min": 6,
+            "max": 6
+          },
+          "links": {
+            "min": 5
+          }
+        },
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "胸甲",
+            "start": 0,
+            "end": 2
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "6S",
+            "start": 2,
+            "end": 4
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.links",
+            "normalized": "5l",
+            "origin": "official_filter_grammar",
+            "raw": "5L",
+            "start": 4,
+            "end": 6,
+            "bounds": {
+              "min": 5
+            }
+          },
+          {
+            "type": "STAT",
+            "concept": "maximum_life",
+            "ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "number": 81,
+            "unit": "flat",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "生命",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "origin": "legacy_semantic_catalogue",
+            "semanticOnly": false,
+            "raw": "生命至少81",
+            "start": 6,
+            "end": 12
+          }
+        ],
+        "reasons": [
+          "缺少唯一且完整的已核對條件切分"
+        ],
+        "live_query": false
+      },
+      {
+        "realm": "tw",
+        "raw": "手套4S全白洞物等至少78",
+        "group": "synthetic",
+        "exact": false,
+        "complete": false,
+        "fields": null,
+        "expected": {
+          "sockets": {
+            "min": 4,
+            "max": 4,
+            "w": 4
+          }
+        },
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "手套",
+            "start": 0,
+            "end": 2
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "4S",
+            "start": 2,
+            "end": 4
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.sockets",
+            "normalized": "全白洞",
+            "origin": "official_filter_grammar",
+            "raw": "全白洞",
+            "start": 4,
+            "end": 7,
+            "bounds": {},
+            "allWhite": true
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "misc_filters.ilvl",
+            "normalized": "物等至少78",
+            "origin": "official_filter_grammar",
+            "raw": "物等至少78",
+            "start": 7,
+            "end": 13,
+            "bounds": {
+              "min": 78
+            }
+          }
+        ],
+        "reasons": [
+          "缺少唯一且完整的已核對條件切分"
+        ],
+        "live_query": false
+      },
+      {
+        "realm": "tw",
+        "raw": "胸甲四洞五連",
+        "group": "synthetic",
+        "exact": true,
+        "complete": false,
+        "fields": null,
+        "expected": null,
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "胸甲",
+            "start": 0,
+            "end": 2
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.sockets",
+            "normalized": "四洞",
+            "origin": "official_filter_grammar",
+            "raw": "四洞",
+            "start": 2,
+            "end": 4,
+            "bounds": {
+              "min": 4,
+              "max": 4
+            }
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.links",
+            "normalized": "五連",
+            "origin": "official_filter_grammar",
+            "raw": "五連",
+            "start": 4,
+            "end": 6,
+            "bounds": {
+              "min": 5
+            }
+          }
+        ],
+        "reasons": [
+          "連線下限超過總插槽上限"
+        ],
+        "live_query": false
+      },
+      {
+        "realm": "tw",
+        "raw": "胸甲4S5L",
+        "group": "synthetic",
+        "exact": true,
+        "complete": false,
+        "fields": null,
+        "expected": null,
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "胸甲",
+            "start": 0,
+            "end": 2
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "4S",
+            "start": 2,
+            "end": 4
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.links",
+            "normalized": "5l",
+            "origin": "official_filter_grammar",
+            "raw": "5L",
+            "start": 4,
+            "end": 6,
+            "bounds": {
+              "min": 5
+            }
+          }
+        ],
+        "reasons": [
+          "缺少唯一且完整的已核對條件切分"
+        ],
+        "live_query": false
+      },
+      {
+        "realm": "tw",
+        "raw": "5L~6L之間，並且一定要是6S",
+        "group": "public_excerpt",
+        "exact": true,
+        "complete": false,
+        "fields": null,
+        "expected": null,
+        "nodes": [
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.links",
+            "normalized": "5l",
+            "origin": "official_filter_grammar",
+            "raw": "5L",
+            "start": 0,
+            "end": 2,
+            "bounds": {
+              "min": 5
+            }
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "~",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.links",
+            "normalized": "6l",
+            "origin": "official_filter_grammar",
+            "raw": "6L",
+            "start": 3,
+            "end": 5,
+            "bounds": {
+              "min": 6
+            }
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "之間",
+            "start": 5,
+            "end": 7
+          },
+          {
+            "type": "OPERATOR",
+            "operator": "AND",
+            "raw": "並且",
+            "start": 8,
+            "end": 10
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "一定要是6S",
+            "start": 10,
+            "end": 16
+          }
+        ],
+        "reasons": [
+          "缺少唯一且完整的已核對條件切分"
+        ],
+        "live_query": false
+      },
+      {
+        "realm": "en",
+        "raw": "bow at least 5S 4L",
+        "group": "synthetic",
+        "exact": false,
+        "complete": false,
+        "fields": null,
+        "expected": {
+          "sockets": {
+            "min": 5
+          },
+          "links": {
+            "min": 4
+          }
+        },
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "bow",
+            "start": 0,
+            "end": 3
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "at least 5S",
+            "start": 4,
+            "end": 15
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.links",
+            "normalized": "4l",
+            "origin": "official_filter_grammar",
+            "raw": "4L",
+            "start": 16,
+            "end": 18,
+            "bounds": {
+              "min": 4
+            }
+          }
+        ],
+        "reasons": [
+          "缺少唯一且完整的已核對條件切分"
+        ],
+        "live_query": false
+      },
+      {
+        "realm": "en",
+        "raw": "boots at most 3s",
+        "group": "synthetic",
+        "exact": false,
+        "complete": false,
+        "fields": null,
+        "expected": {
+          "sockets": {
+            "max": 3
+          }
+        },
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "boots",
+            "start": 0,
+            "end": 5
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "at most 3s",
+            "start": 6,
+            "end": 16
+          }
+        ],
+        "reasons": [
+          "缺少唯一且完整的已核對條件切分"
+        ],
+        "live_query": false
+      },
+      {
+        "realm": "en",
+        "raw": "helmet 4 seconds",
+        "group": "synthetic",
+        "exact": true,
+        "complete": false,
+        "fields": null,
+        "expected": null,
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "helmet",
+            "start": 0,
+            "end": 6
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "4 seconds",
+            "start": 7,
+            "end": 16
+          }
+        ],
+        "reasons": [
+          "缺少唯一且完整的已核對條件切分"
+        ],
+        "live_query": false
+      },
+      {
+        "realm": "en",
+        "raw": "5S",
+        "group": "synthetic",
+        "exact": true,
+        "complete": false,
+        "fields": null,
+        "expected": null,
+        "nodes": [
+          {
+            "type": "UNKNOWN",
+            "raw": "5S",
+            "start": 0,
+            "end": 2
+          }
+        ],
+        "reasons": [
+          "缺少唯一且完整的已核對條件切分"
+        ],
+        "live_query": false
+      }
+    ]
+  },
+  "after": {
+    "correct": 9,
+    "complete": 4,
+    "wrong_ready": 0,
+    "warm_p95_ms": 99.014,
+    "cases": [
+      {
+        "realm": "tw",
+        "raw": "胸甲6S5L生命至少81",
+        "group": "synthetic",
+        "exact": true,
+        "complete": true,
+        "fields": {
+          "sockets": {
+            "min": 6,
+            "max": 6
+          },
+          "links": {
+            "min": 5
+          }
+        },
+        "expected": {
+          "sockets": {
+            "min": 6,
+            "max": 6
+          },
+          "links": {
+            "min": 5
+          }
+        },
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "胸甲",
+            "start": 0,
+            "end": 2
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.sockets",
+            "normalized": "6s",
+            "origin": "official_filter_grammar",
+            "raw": "6S",
+            "start": 2,
+            "end": 4,
+            "bounds": {
+              "min": 6,
+              "max": 6
+            }
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.links",
+            "normalized": "5l",
+            "origin": "official_filter_grammar",
+            "raw": "5L",
+            "start": 4,
+            "end": 6,
+            "bounds": {
+              "min": 5
+            }
+          },
+          {
+            "type": "STAT",
+            "concept": "maximum_life",
+            "ids": [
+              "pseudo.pseudo_total_life"
+            ],
+            "number": 81,
+            "unit": "flat",
+            "polarity": 1,
+            "comparison": "min",
+            "anchor": "生命",
+            "scope": "total_on_item",
+            "choice_concepts": [],
+            "origin": "legacy_semantic_catalogue",
+            "semanticOnly": false,
+            "raw": "生命至少81",
+            "start": 6,
+            "end": 12
+          }
+        ],
+        "reasons": [],
+        "live_query": false
+      },
+      {
+        "realm": "tw",
+        "raw": "手套4S全白洞物等至少78",
+        "group": "synthetic",
+        "exact": true,
+        "complete": true,
+        "fields": {
+          "sockets": {
+            "min": 4,
+            "max": 4,
+            "w": 4
+          }
+        },
+        "expected": {
+          "sockets": {
+            "min": 4,
+            "max": 4,
+            "w": 4
+          }
+        },
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "手套",
+            "start": 0,
+            "end": 2
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.sockets",
+            "normalized": "4s",
+            "origin": "official_filter_grammar",
+            "raw": "4S",
+            "start": 2,
+            "end": 4,
+            "bounds": {
+              "min": 4,
+              "max": 4
+            }
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.sockets",
+            "normalized": "全白洞",
+            "origin": "official_filter_grammar",
+            "raw": "全白洞",
+            "start": 4,
+            "end": 7,
+            "bounds": {},
+            "allWhite": true
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "misc_filters.ilvl",
+            "normalized": "物等至少78",
+            "origin": "official_filter_grammar",
+            "raw": "物等至少78",
+            "start": 7,
+            "end": 13,
+            "bounds": {
+              "min": 78
+            }
+          }
+        ],
+        "reasons": [],
+        "live_query": false
+      },
+      {
+        "realm": "tw",
+        "raw": "胸甲四洞五連",
+        "group": "synthetic",
+        "exact": true,
+        "complete": false,
+        "fields": null,
+        "expected": null,
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "胸甲",
+            "start": 0,
+            "end": 2
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.sockets",
+            "normalized": "四洞",
+            "origin": "official_filter_grammar",
+            "raw": "四洞",
+            "start": 2,
+            "end": 4,
+            "bounds": {
+              "min": 4,
+              "max": 4
+            }
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.links",
+            "normalized": "五連",
+            "origin": "official_filter_grammar",
+            "raw": "五連",
+            "start": 4,
+            "end": 6,
+            "bounds": {
+              "min": 5
+            }
+          }
+        ],
+        "reasons": [
+          "連線下限超過總插槽上限"
+        ],
+        "live_query": false
+      },
+      {
+        "realm": "tw",
+        "raw": "胸甲4S5L",
+        "group": "synthetic",
+        "exact": true,
+        "complete": false,
+        "fields": null,
+        "expected": null,
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "胸甲",
+            "start": 0,
+            "end": 2
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.sockets",
+            "normalized": "4s",
+            "origin": "official_filter_grammar",
+            "raw": "4S",
+            "start": 2,
+            "end": 4,
+            "bounds": {
+              "min": 4,
+              "max": 4
+            }
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.links",
+            "normalized": "5l",
+            "origin": "official_filter_grammar",
+            "raw": "5L",
+            "start": 4,
+            "end": 6,
+            "bounds": {
+              "min": 5
+            }
+          }
+        ],
+        "reasons": [
+          "連線下限超過總插槽上限"
+        ],
+        "live_query": false
+      },
+      {
+        "realm": "tw",
+        "raw": "5L~6L之間，並且一定要是6S",
+        "group": "public_excerpt",
+        "exact": true,
+        "complete": false,
+        "fields": null,
+        "expected": null,
+        "nodes": [
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.links",
+            "normalized": "5l",
+            "origin": "official_filter_grammar",
+            "raw": "5L",
+            "start": 0,
+            "end": 2,
+            "bounds": {
+              "min": 5
+            }
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "~",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.links",
+            "normalized": "6l",
+            "origin": "official_filter_grammar",
+            "raw": "6L",
+            "start": 3,
+            "end": 5,
+            "bounds": {
+              "min": 6
+            }
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "之間",
+            "start": 5,
+            "end": 7
+          },
+          {
+            "type": "OPERATOR",
+            "operator": "AND",
+            "raw": "並且",
+            "start": 8,
+            "end": 10
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "一定要是",
+            "start": 10,
+            "end": 14
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.sockets",
+            "normalized": "6s",
+            "origin": "official_filter_grammar",
+            "raw": "6S",
+            "start": 14,
+            "end": 16,
+            "bounds": {
+              "min": 6,
+              "max": 6
+            }
+          }
+        ],
+        "reasons": [
+          "缺少唯一且完整的已核對條件切分"
+        ],
+        "live_query": false
+      },
+      {
+        "realm": "en",
+        "raw": "bow at least 5S 4L",
+        "group": "synthetic",
+        "exact": true,
+        "complete": true,
+        "fields": {
+          "sockets": {
+            "min": 5
+          },
+          "links": {
+            "min": 4
+          }
+        },
+        "expected": {
+          "sockets": {
+            "min": 5
+          },
+          "links": {
+            "min": 4
+          }
+        },
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "bow",
+            "start": 0,
+            "end": 3
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.sockets",
+            "normalized": "at least 5s",
+            "origin": "official_filter_grammar",
+            "raw": "at least 5S",
+            "start": 4,
+            "end": 15,
+            "bounds": {
+              "min": 5
+            }
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.links",
+            "normalized": "4l",
+            "origin": "official_filter_grammar",
+            "raw": "4L",
+            "start": 16,
+            "end": 18,
+            "bounds": {
+              "min": 4
+            }
+          }
+        ],
+        "reasons": [],
+        "live_query": false
+      },
+      {
+        "realm": "en",
+        "raw": "boots at most 3s",
+        "group": "synthetic",
+        "exact": true,
+        "complete": true,
+        "fields": {
+          "sockets": {
+            "max": 3
+          }
+        },
+        "expected": {
+          "sockets": {
+            "max": 3
+          }
+        },
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "boots",
+            "start": 0,
+            "end": 5
+          },
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.sockets",
+            "normalized": "at most 3s",
+            "origin": "official_filter_grammar",
+            "raw": "at most 3s",
+            "start": 6,
+            "end": 16,
+            "bounds": {
+              "max": 3
+            }
+          }
+        ],
+        "reasons": [],
+        "live_query": false
+      },
+      {
+        "realm": "en",
+        "raw": "helmet 4 seconds",
+        "group": "synthetic",
+        "exact": true,
+        "complete": false,
+        "fields": null,
+        "expected": null,
+        "nodes": [
+          {
+            "type": "SLOT",
+            "raw": "helmet",
+            "start": 0,
+            "end": 6
+          },
+          {
+            "type": "UNKNOWN",
+            "raw": "4 seconds",
+            "start": 7,
+            "end": 16
+          }
+        ],
+        "reasons": [
+          "缺少唯一且完整的已核對條件切分"
+        ],
+        "live_query": false
+      },
+      {
+        "realm": "en",
+        "raw": "5S",
+        "group": "synthetic",
+        "exact": true,
+        "complete": false,
+        "fields": null,
+        "expected": null,
+        "nodes": [
+          {
+            "type": "PANEL",
+            "role": "PROP",
+            "field": "socket_filters.sockets",
+            "normalized": "5s",
+            "origin": "official_filter_grammar",
+            "raw": "5S",
+            "start": 0,
+            "end": 2,
+            "bounds": {
+              "min": 5,
+              "max": 5
+            }
+          }
+        ],
+        "reasons": [
+          "未找到可靠的物品或詞綴",
+          "原句含有待確認條件",
+          "請指定裝備基底或類別",
+          "「5s」需要可核對的武器、防具或飾品基底或類別"
+        ],
+        "live_query": false
+      }
+    ]
+  }
+}

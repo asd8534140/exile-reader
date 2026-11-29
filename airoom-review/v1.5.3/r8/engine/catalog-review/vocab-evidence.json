@@ -1,0 +1,35 @@
+{
+  "freeze": {
+    "parent": {
+      "version": "gpt-pure-3.30-2026.11.26-handoff.6",
+      "catalog_sha256": "0ba5c882c4d43af806b0af777c0c3d8e8e66aa35094c971fed321ee96147f53d"
+    },
+    "version": "gpt-pure-3.30-2026.11.26-handoff.7",
+    "catalog_sha256": "8757ad903dd9eca0730b24981c9363ed4b690dc9bacd7c2f2371ddfbdc62ddef",
+    "equipment_vocabulary": {
+      "counts": {
+        "concepts": 17,
+        "aliases": 46,
+        "bench_recipe_variants": 6
+      },
+      "references": [
+        "https://poedb.tw/tw/Modifiers_list",
+        "https://poedb.tw/tw/Dexterity",
+        "https://poedb.tw/tw/Intelligence",
+        "https://poedb.tw/tw/Attack_speed",
+        "https://poedb.tw/tw/Cast_speed",
+        "https://forum.gamer.com.tw/G2.php?bsn=18966&sn=1432",
+        "https://forum.gamer.com.tw/C.php?bsn=18966&snA=19302",
+        "https://poedb.tw/tw/Crafting_Bench",
+        "https://poedb.tw/Crafting_Bench"
+      ],
+      "script_sha256": "7ab8e9cd9a057edcac0cf92eed799b3b53b5639c77742d06549d6183288c0e3a",
+      "packager_sha256": "0df471df7673bc595c107595a8d298a443888957eef3b39d84d9b42f77d08965"
+    }
+  },
+  "counts": {
+    "concepts": 17,
+    "aliases": 46,
+    "bench_recipe_variants": 6
+  }
+}

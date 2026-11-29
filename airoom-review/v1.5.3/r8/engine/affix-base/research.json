@@ -1,0 +1,36 @@
+{
+  "game_version": "3.30",
+  "base_en": "Amethyst Ring",
+  "base_tw": "紫晶戒指",
+  "base_tags": ["ring", "default"],
+  "base_source": "https://poedb.tw/tw/Amethyst_Ring",
+  "life": {
+    "stat_id": "explicit.stat_3299347043",
+    "pool_source": "ModExplicit",
+    "family": "IncreasedLife",
+    "mod_ids": ["IncreasedLife0", "IncreasedLife1", "IncreasedLife2", "IncreasedLife3", "IncreasedLife4", "IncreasedLife5", "IncreasedLife6", "IncreasedLife7", "IncreasedLife8", "IncreasedLife9", "IncreasedLife10", "IncreasedLife11", "IncreasedLife12"],
+    "references": ["https://poedb.tw/tw/Modifiers_list", "https://www.poewiki.net/wiki/List_of_modifiers_for_rings"]
+  },
+  "minimum_endurance": {
+    "family": "MinimumEnduranceCharges",
+    "profiles": [
+      {
+        "method": "bench",
+        "side": "Suffix",
+        "effects": [{"stat_id": "crafted.stat_3706959521", "min": 1, "max": 1}],
+        "references": ["https://poedb.tw/tw/Endurance_charge", "https://poedb.tw/cache1/tw/Poe_Data_Mods_hover/fadfacb5fa0a62679f9f4ab2433daa15f0bd82b7f52ee5c3205c354c33d2d710"]
+      },
+      {
+        "method": "unveil",
+        "side": "Suffix",
+        "mod_item_level": 60,
+        "spawn_weight": 1500,
+        "effects": [
+          {"stat_id": "explicit.stat_3706959521", "min": 1, "max": 1},
+          {"stat_id": "explicit.stat_1054322244", "min": 3, "max": 4}
+        ],
+        "references": ["https://poedb.tw/tw/Endurance_charge", "https://poedb.tw/cache1/us/Poe_Data_Mods_hover/da9461d0d2e70868cd0a708e730f0bf8e9960ce20adc378f3e71e1416e97da50"]
+      }
+    ]
+  }
+}

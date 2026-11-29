@@ -1,0 +1,26 @@
+{
+  "freeze": {
+    "parent": {
+      "version": "gpt-pure-3.30-2026.11.27-handoff.13",
+      "catalog_sha256": "fd509177036b21145973ce9c23692a3d29486d775821e98dc733d99af79bc217"
+    },
+    "version": "gpt-pure-3.30-2026.11.27-handoff.14",
+    "catalog_sha256": "638d015a11dce6e8389a1dc62eecf6011b16a5e7c50c5cdae2b6ad1b2e764cb0",
+    "unique_avoidance": {
+      "counts": {
+        "unique_profiles": 2,
+        "foulborn_replacements": 5
+      },
+      "references": [
+        "https://poedb.tw/tw/Stormshroud",
+        "https://poedb.tw/tw/Ancestral_Vision"
+      ],
+      "script_sha256": "4251fa45c4f811d76f67a60fe1bfe24cbbef903f575f8e5e6463edbd4e87fc2a",
+      "packager_sha256": "0df471df7673bc595c107595a8d298a443888957eef3b39d84d9b42f77d08965"
+    }
+  },
+  "counts": {
+    "unique_profiles": 2,
+    "foulborn_replacements": 5
+  }
+}

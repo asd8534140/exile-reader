@@ -1,0 +1,112 @@
+{
+  "patch": "3.30",
+  "observed_taipei": "2026-11-26",
+  "scope": "Amethyst Ring; natural tiers from the ordinary base pool, unmodified roll values",
+  "base": {
+    "en": "Amethyst Ring",
+    "tw": "紫晶戒指",
+    "class": "Rings",
+    "tags": ["default", "ring"],
+    "required_character_level": 38,
+    "sources": ["base_en", "base_tw"]
+  },
+  "sources": {
+    "base_en": "https://poedb.tw/us/Amethyst_Ring",
+    "base_tw": "https://poedb.tw/tw/Amethyst_Ring",
+    "life_en": "https://poedb.tw/us/Modifiers_list",
+    "life_tw": "https://poedb.tw/tw/Modifiers_list",
+    "life_top": "https://poedb.tw/cache1/us/Poe_Data_Mods_hover/a523e85071dc77b655a697c605c8fc7a69710823201c2c02e4a855432b0dd152",
+    "life_excluded": "https://poedb.tw/cache1/us/Poe_Data_Mods_hover/9aa7692bc9c93a8d4b7d22c61482d68861fadc831f84361ee59092f32169fff3",
+    "resistance_tw": "https://poedb.tw/tw/Prismatic_Catalyst",
+    "ring_en": "https://poedb.tw/us/Rings",
+    "ring_tw": "https://poedb.tw/tw/Rings",
+    "bench": "https://poedb.tw/cache1/us/Poe_Data_Mods_hover/1fea67f1305bc8573a4e66499af1e2c91daf1c3b753bc61d8a3aa928b1991846",
+    "veil_en": "https://poedb.tw/us/Veiled_modifier",
+    "veil_tw": "https://poedb.tw/tw/Veiled_modifier",
+    "veil_jun": "https://poedb.tw/cache1/us/Poe_Data_Mods_hover/da9461d0d2e70868cd0a708e730f0bf8e9960ce20adc378f3e71e1416e97da50",
+    "official_en": "https://www.pathofexile.com/api/trade/data/stats",
+    "official_tw": "https://pathofexile.tw/api/trade/data/stats"
+  },
+  "natural": [
+    {
+      "effect": "explicit_flat_life",
+      "group": "IncreasedLife",
+      "trade_id": "explicit.stat_3299347043",
+      "unit": "flat",
+      "side": "Prefix",
+      "examined": ["IncreasedLife0", "IncreasedLife1", "IncreasedLife2", "IncreasedLife3", "IncreasedLife4", "IncreasedLife5", "IncreasedLife6", "IncreasedLife7", "IncreasedLife8", "IncreasedLife9", "IncreasedLife10", "IncreasedLife11", "IncreasedLife12"],
+      "sources": ["life_en", "life_tw", "life_top", "life_excluded"]
+    },
+    {
+      "effect": "explicit_all_elemental_resistance",
+      "group": "AllResistances",
+      "trade_id": "explicit.stat_2901986750",
+      "unit": "percent_points_each",
+      "side": "Suffix",
+      "examined": ["AllResistances1", "AllResistances2", "AllResistances3", "AllResistances4", "AllResistances5", "AllResistances6"],
+      "sources": ["resistance_tw"]
+    }
+  ],
+  "other": [
+    {
+      "key": "amethyst_ring_base_implicit",
+      "effect": "chaos_resistance",
+      "generation": "base_implicit",
+      "group": "ChaosResistance",
+      "side": null,
+      "tier": null,
+      "item_level_min": null,
+      "unit": "percent_points",
+      "values": [13, 19],
+      "ordinary_weight": null,
+      "trade_id": "implicit.stat_2923486259",
+      "trade_id_status": "official_bilingual",
+      "sources": ["base_en", "base_tw"]
+    },
+    {
+      "key": "minimum_endurance_bench",
+      "effect": "minimum_endurance",
+      "generation": "bench_craft",
+      "group": "MinimumEnduranceCharges",
+      "side": "Suffix",
+      "applicable_classes": ["Rings", "Amulets"],
+      "tier": null,
+      "item_level_min": null,
+      "unit": "charge",
+      "values": [1, 1],
+      "ordinary_weight": 0,
+      "trade_id": "crafted.stat_3706959521",
+      "trade_id_status": "official_bilingual",
+      "requires_open_suffix": true,
+      "unlock": null,
+      "cost": null,
+      "sources": ["ring_en", "ring_tw", "bench"]
+    },
+    {
+      "key": "minimum_endurance_jun_veiled",
+      "effect": "minimum_endurance",
+      "generation": "jun_unveil",
+      "group": "MinimumEnduranceCharges",
+      "side": "Suffix",
+      "applicable_classes": ["Rings", "Amulets"],
+      "tier": null,
+      "item_level_min": 60,
+      "unit": "charge",
+      "values": [1, 1],
+      "additional_effects": [{"effect": "endurance_charge_on_kill_chance", "unit": "percent_points", "values": [3, 4]}],
+      "ordinary_weight": 0,
+      "unveil_weights": {"ring": 1500, "amulet": 1500, "default": 0},
+      "trade_id": null,
+      "trade_id_status": "composite_id_unverified",
+      "sources": ["veil_en", "veil_tw", "veil_jun"]
+    }
+  ],
+  "aggregation": {
+    "distinct_slots": ["one_modifier", "sum_of_element_contributions", "minimum_each_element"],
+    "element_set": ["fire", "cold", "lightning"],
+    "all_elements_roll_multiplier_in_sum": 3,
+    "unqualified_all_resistance_requires_confirmation": true,
+    "no_source_inference_from_official_id_alone": true,
+    "natural_cap_does_not_reject_trade_request": true
+  }
+}

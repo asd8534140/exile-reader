@@ -1,0 +1,38 @@
+{
+  "glossaries": {
+    "poedb": {
+      "entries": 97,
+      "staging_only": 37,
+      "existing": 6
+    },
+    "wiki_defined_labels": 194,
+    "wiki_exact_existing_terms": 8
+  },
+  "translation": {
+    "shared_metadata_paths": 5177,
+    "distinct_name_pairs": 4454,
+    "existing_exact_pairs": 3352,
+    "pairs_without_exact_catalog_match": 1102
+  },
+  "repoe": {
+    "base_metadata_paths": 5670,
+    "translation_metadata_path_overlap": 5177
+  },
+  "market": {
+    "patch": "3.30.0.1",
+    "distinct_stat_wording_pairs": 34486,
+    "existing_same_official_id_pair_wording": 7752,
+    "wording_without_exact_official_id_pair": 26734
+  },
+  "pricecheck": {
+    "version": "20261127.407",
+    "patch": "3.30.0.4.3",
+    "trade_ids": 18451,
+    "existing_en_ids": 18450,
+    "existing_both_realms": 17947,
+    "ids_absent_in_frozen_en": 1,
+    "item_rows": 6257,
+    "pool_rows": 393,
+    "unique_rows": 1420
+  }
+}

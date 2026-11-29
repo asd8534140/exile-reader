@@ -1,0 +1,66 @@
+{
+  "parser_revision": "596b579f273efedabe0beab05e3383e2e17563e6",
+  "catalog": "handoff.15",
+  "catalog_sha256": "1c10ff6439fa655edc476aa68f75b7e4be00123cc0dc0ad23520658220417eda",
+  "zip_sha256": "ba2697947c0fd9a0bd467ccd8e503f6ef82aaad6677280b555de78842d76f300",
+  "sqlite_integrity_check": "ok",
+  "platform": "Linux",
+  "architecture": "x86_64",
+  "python": "3.12.14",
+  "android": false,
+  "live_query": false,
+  "per_realm": {
+    "tw": {
+      "cases": [
+        [
+          "暮光法衣，六洞，全白洞，最大品質能盾至少900",
+          true
+        ],
+        [
+          "骸骨之戒，顯性詞綴：召喚物傷害至少23%，顯性詞綴：召喚物最大生命至少17%，生命63以上",
+          true
+        ],
+        [
+          "盾、顯性詞綴：法術暴擊率65%以上、盾牌格擋至少26%、未複製",
+          true
+        ],
+        [
+          "鞋子，有塑者勢力，最大品質閃避至少150",
+          false
+        ]
+      ],
+      "samples": 80,
+      "init_ms": 151.835,
+      "first_ms": 10.75,
+      "warm_p50_ms": 5.852,
+      "warm_p95_ms": 12.294,
+      "max_ms": 13.233
+    },
+    "en": {
+      "cases": [
+        [
+          "Spine Bow, weapon crit chance at least 8.15%, explicit affix local weapon critical strike chance at least 22%, total DPS at least 725",
+          true
+        ],
+        [
+          "Shavronne's Wrappings, Vestigial, 5L, maximum quality energy shield at least 493",
+          true
+        ],
+        [
+          "Amulet, explicit affix fire dot multiplier at least 16%, explicit affix global critical strike chance at least 25%",
+          true
+        ],
+        [
+          "Runic Gauntlets, Has Elder Influence, maximum quality ward at least 145",
+          false
+        ]
+      ],
+      "samples": 80,
+      "init_ms": 125.905,
+      "first_ms": 8.717,
+      "warm_p50_ms": 7.005,
+      "warm_p95_ms": 10.088,
+      "max_ms": 11.789
+    }
+  }
+}

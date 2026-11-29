@@ -1,0 +1,177 @@
+{
+  "catalog": "handoff.15",
+  "parent": "fd02c552780367e73538448229c189ccb43c6b70",
+  "related_regressions": 16,
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、力敏智各至少25、敏捷至少45、生命至少73",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {},
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_dexterity",
+                  "value": {
+                    "min": 45
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_intelligence",
+                  "value": {
+                    "min": 25
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 73
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_strength",
+                  "value": {
+                    "min": 25
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Astral Plate; each of the three attributes at least 17; required strength 200 or less",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "req_filters": {
+              "filters": {
+                "str": {
+                  "max": 200
+                }
+              }
+            }
+          },
+          "type": "Astral Plate",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_dexterity",
+                  "value": {
+                    "min": 17
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_intelligence",
+                  "value": {
+                    "min": 17
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_strength",
+                  "value": {
+                    "min": 17
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "胸甲、三項屬性各至少25、力量20以下",
+      "trade_json": null,
+      "reasons": [
+        "「力量」的上下限互相衝突"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、每項能力0以上",
+      "trade_json": null,
+      "reasons": [
+        "每項能力的條件未排除缺少該項數值的物品，待核對市集行為",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "骸骨之戒、力敏智合計至少90",
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、力敏智各至少25%",
+      "trade_json": null,
+      "reasons": [
+        "數字單位需要確認",
+        "原句含有待確認條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Amethyst Ring; each attribute at least 12.5",
+      "trade_json": null,
+      "reasons": [
+        "各項能力的點數須為整數",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Amethyst Ring; each attribute at least 12 or strength at least 30",
+      "trade_json": null,
+      "reasons": [
+        "加權、排除或選項條件需要確認作用範圍",
+        "原句含有待確認條件",
+        "複合條件作用範圍待確認",
+        "請指定裝備基底或類別",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "catalog": "handoff.15",
+  "parent": "fe1083a94fd7f260c219f25ba3a3678ee126df98",
+  "related_regressions": 32,
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、稀有裝備、未工藝、空後綴至少1、混抗20%以上",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "rarity": {
+                  "option": "rare"
+                }
+              }
+            },
+            "misc_filters": {
+              "filters": {
+                "crafted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_number_of_empty_suffix_mods",
+                  "value": {
+                    "min": 1
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_chaos_resistance",
+                  "value": {
+                    "min": 20
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow; crafted; crafted affix: 12% increased attack speed; item level at least 82",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 82
+                },
+                "crafted": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "type": "Spine Bow",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "crafted.stat_681332047",
+                  "value": {
+                    "min": 12,
+                    "max": 12
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、已工藝、未工藝",
+      "trade_json": null,
+      "reasons": [
+        "「crafted」的物品狀態互相衝突"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、未工藝、工藝詞綴：+55 最大生命以上",
+      "trade_json": null,
+      "reasons": [
+        "未工藝狀態與指定工藝詞綴互相衝突"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、未鑑定、未工藝",
+      "trade_json": null,
+      "reasons": [
+        "未鑑定與工藝狀態併用的市場行為待確認"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "紫晶戒指、未工藝、能上工藝",
+      "trade_json": null,
+      "reasons": [
+        "目前僅支援裝備搜尋意圖"
+      ],
+      "live_query": false
+    }
+  ]
+}

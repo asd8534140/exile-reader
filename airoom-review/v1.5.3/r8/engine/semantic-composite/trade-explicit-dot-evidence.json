@@ -1,0 +1,476 @@
+{
+  "catalog": "handoff.15",
+  "parent": "58664d5f88e2ba594d19eafca1cfdb0113934506",
+  "cases": [
+    {
+      "realm": "tw",
+      "phrase": "柴斧、顯性詞綴：物理持續傷害加成至少18%、顯性詞綴：通用持續傷害加成12%以上、物等80以上",
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 18,
+          "official_ids": [
+            "explicit.stat_1314617696"
+          ],
+          "official_template": "+#% 物理持續傷害加成",
+          "choices": [],
+          "term": "顯性詞綴：物理持續傷害加成至少18%",
+          "source": "explicit"
+        },
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 12,
+          "official_ids": [
+            "explicit.stat_3988349707"
+          ],
+          "official_template": "+#% 持續傷害加成",
+          "choices": [],
+          "term": "顯性詞綴：通用持續傷害加成12%以上",
+          "source": "explicit"
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 80
+                }
+              }
+            }
+          },
+          "type": "柴斧",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_1314617696",
+                  "value": {
+                    "min": 18
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "explicit.stat_3988349707",
+                  "value": {
+                    "min": 12
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "generation_evidence": [
+        {
+          "trade_stat_id": "explicit.stat_1314617696",
+          "natural_stat_id": "explicit.stat_1314617696",
+          "base_en": "Woodsplitter",
+          "reviewed_natural_candidates": 0,
+          "overlapping_candidates": [],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only"
+        },
+        {
+          "trade_stat_id": "explicit.stat_3988349707",
+          "natural_stat_id": "explicit.stat_3988349707",
+          "base_en": "Woodsplitter",
+          "reviewed_natural_candidates": 5,
+          "overlapping_candidates": [
+            {
+              "tier": 1,
+              "item_level": 82,
+              "roll_min": 41,
+              "roll_max": 45,
+              "side": "suffix",
+              "source": "ModExplicit",
+              "mod_id": "GlobalDamageOverTimeMultiplier2h5____",
+              "affix_group": "GlobalDamageOverTimeMultiplier",
+              "unmodified_base_spawn": {
+                "matched_tag": "two_hand_weapon",
+                "raw_weight": 300
+              },
+              "raw_tag_weights": [
+                [
+                  "bow",
+                  0
+                ],
+                [
+                  "two_hand_weapon",
+                  300
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            },
+            {
+              "tier": 2,
+              "item_level": 76,
+              "roll_min": 36,
+              "roll_max": 40,
+              "side": "suffix",
+              "source": "ModExplicit",
+              "mod_id": "GlobalDamageOverTimeMultiplier2h4_",
+              "affix_group": "GlobalDamageOverTimeMultiplier",
+              "unmodified_base_spawn": {
+                "matched_tag": "two_hand_weapon",
+                "raw_weight": 300
+              },
+              "raw_tag_weights": [
+                [
+                  "bow",
+                  0
+                ],
+                [
+                  "two_hand_weapon",
+                  300
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            },
+            {
+              "tier": 3,
+              "item_level": 68,
+              "roll_min": 31,
+              "roll_max": 35,
+              "side": "suffix",
+              "source": "ModExplicit",
+              "mod_id": "GlobalDamageOverTimeMultiplier2h3___",
+              "affix_group": "GlobalDamageOverTimeMultiplier",
+              "unmodified_base_spawn": {
+                "matched_tag": "two_hand_weapon",
+                "raw_weight": 300
+              },
+              "raw_tag_weights": [
+                [
+                  "bow",
+                  0
+                ],
+                [
+                  "two_hand_weapon",
+                  300
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            },
+            {
+              "tier": 4,
+              "item_level": 55,
+              "roll_min": 24,
+              "roll_max": 29,
+              "side": "suffix",
+              "source": "ModExplicit",
+              "mod_id": "GlobalDamageOverTimeMultiplier2h2",
+              "affix_group": "GlobalDamageOverTimeMultiplier",
+              "unmodified_base_spawn": {
+                "matched_tag": "two_hand_weapon",
+                "raw_weight": 300
+              },
+              "raw_tag_weights": [
+                [
+                  "bow",
+                  0
+                ],
+                [
+                  "two_hand_weapon",
+                  300
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            },
+            {
+              "tier": 5,
+              "item_level": 44,
+              "roll_min": 16,
+              "roll_max": 21,
+              "side": "suffix",
+              "source": "ModExplicit",
+              "mod_id": "GlobalDamageOverTimeMultiplier2h1__",
+              "affix_group": "GlobalDamageOverTimeMultiplier",
+              "unmodified_base_spawn": {
+                "matched_tag": "two_hand_weapon",
+                "raw_weight": 300
+              },
+              "raw_tag_weights": [
+                [
+                  "bow",
+                  0
+                ],
+                [
+                  "two_hand_weapon",
+                  300
+                ],
+                [
+                  "default",
+                  0
+                ]
+              ]
+            }
+          ],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only"
+        }
+      ],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow; explicit affix chaos dot multiplier at least 20%; explicit affix +12% to Cold Damage over Time Multiplier or more; pdps at least 340",
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "domain": "official_numeric",
+          "unit": "percent",
+          "operator": "min",
+          "value": 20,
+          "official_ids": [
+            "explicit.stat_4055307827"
+          ],
+          "official_template": "+#% to Chaos Damage over Time Multiplier",
+          "choices": [],
+          "term": "explicit affix chaos dot multiplier at least 20%",
+          "source": "explicit"
+        },
+        {
+          "concept": "official_wording",
+          "term": "explicit affix +12% to Cold Damage over Time Multiplier or more",
+          "operator": "min",
+          "unit": "percent",
+          "domain": "official_numeric",
+          "official_ids": [
+            "explicit.stat_1950806024"
+          ],
+          "choices": [],
+          "value": 12,
+          "official_template": "+#% to cold damage over time multiplier",
+          "source": "explicit"
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "weapon_filters": {
+              "filters": {
+                "pdps": {
+                  "min": 340
+                }
+              }
+            }
+          },
+          "type": "Spine Bow",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_1950806024",
+                  "value": {
+                    "min": 12
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "explicit.stat_4055307827",
+                  "value": {
+                    "min": 20
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "generation_evidence": [
+        {
+          "trade_stat_id": "explicit.stat_1950806024",
+          "natural_stat_id": "explicit.stat_1950806024",
+          "base_en": "Spine Bow",
+          "reviewed_natural_candidates": 0,
+          "overlapping_candidates": [],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only"
+        },
+        {
+          "trade_stat_id": "explicit.stat_4055307827",
+          "natural_stat_id": "explicit.stat_4055307827",
+          "base_en": "Spine Bow",
+          "reviewed_natural_candidates": 0,
+          "overlapping_candidates": [],
+          "item_level_cap": null,
+          "scope": "natural_pool_evidence_only"
+        }
+      ],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "項鍊、顯性詞綴：+19% 火焰持續傷害加成以上、生命55以上",
+      "sourced_stats": [
+        {
+          "concept": "official_wording",
+          "term": "顯性詞綴：+19% 火焰持續傷害加成以上",
+          "operator": "min",
+          "unit": "percent",
+          "domain": "official_numeric",
+          "official_ids": [
+            "explicit.stat_3382807662"
+          ],
+          "choices": [],
+          "value": 19,
+          "official_template": "+#% 火焰持續傷害加成",
+          "source": "explicit"
+        }
+      ],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "accessory.amulet"
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "explicit.stat_3382807662",
+                  "value": {
+                    "min": 19
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_life",
+                  "value": {
+                    "min": 55
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "generation_evidence": [],
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "戒指、顯性詞綴：火焰持續傷害加成至多20%",
+      "sourced_stats": [],
+      "trade_json": null,
+      "generation_evidence": [],
+      "reasons": [
+        "「顯性詞綴：火焰持續傷害加成至多20%」僅設上限時是否排除缺少該詞綴的物品待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "項鍊、顯性詞綴：非異常狀態的混沌持續傷害加成至少18%",
+      "sourced_stats": [],
+      "trade_json": null,
+      "generation_evidence": [],
+      "reasons": [
+        "「顯性詞綴：非異常狀態的混沌持續傷害加成至少18%」的完整詞綴模板待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "項鍊、顯性詞綴：混沌持續傷害加成至少1.5%",
+      "sourced_stats": [],
+      "trade_json": null,
+      "generation_evidence": [],
+      "reasons": [
+        "「顯性詞綴：混沌持續傷害加成至少1.5%」的完整詞綴模板待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow; fractured affix +15% to Cold Damage over Time Multiplier",
+      "sourced_stats": [],
+      "trade_json": null,
+      "generation_evidence": [],
+      "reasons": [
+        "「fractured affix +15% to Cold Damage over Time Multiplier」缺少經核對的單一來源 ID",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "tw",
+      "phrase": "項鍊、顯性詞綴：火焰持續傷害加成至少18%以下",
+      "sourced_stats": [],
+      "trade_json": null,
+      "generation_evidence": [],
+      "reasons": [
+        "「顯性詞綴：火焰持續傷害加成至少18%以下」的完整詞綴模板待核對",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "realm": "en",
+      "phrase": "Spine Bow; explicit affix 18% increased Damage over Time",
+      "sourced_stats": [],
+      "trade_json": null,
+      "generation_evidence": [],
+      "reasons": [
+        "「explicit affix 18% increased Damage over Time」缺少經核對的單一來源 ID",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    }
+  ]
+}

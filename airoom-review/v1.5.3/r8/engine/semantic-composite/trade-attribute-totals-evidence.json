@@ -1,0 +1,242 @@
+{
+  "catalog": "handoff.15",
+  "parent": "7073a03276c11efcef69f4ef8330a76f5c03d7fe",
+  "fields": [
+    "pseudo.pseudo_total_strength",
+    "pseudo.pseudo_total_dexterity",
+    "pseudo.pseudo_total_intelligence"
+  ],
+  "pool": {
+    "Strength1": "explicit.stat_4080418644",
+    "Dexterity1": "explicit.stat_3261801346",
+    "Intelligence1": "explicit.stat_328541901",
+    "AllAttributes1": "explicit.stat_1379411836"
+  },
+  "related_regressions": {
+    "requirements": 9
+  },
+  "cases": [
+    {
+      "phrase": "弓、需求敏捷200以下、敏捷至少25、PDPS至少360",
+      "realm": "tw",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "type_filters": {
+              "filters": {
+                "category": {
+                  "option": "weapon.bow"
+                }
+              }
+            },
+            "req_filters": {
+              "filters": {
+                "dex": {
+                  "max": 200
+                }
+              }
+            },
+            "weapon_filters": {
+              "filters": {
+                "pdps": {
+                  "min": 360
+                }
+              }
+            }
+          },
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_dexterity",
+                  "value": {
+                    "min": 25
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "紫晶戒指、力量至少45、智慧至少20、未腐化",
+      "realm": "tw",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "type": "紫晶戒指",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_intelligence",
+                  "value": {
+                    "min": 20
+                  },
+                  "disabled": false
+                },
+                {
+                  "id": "pseudo.pseudo_total_strength",
+                  "value": {
+                    "min": 45
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "Astral Plate; required strength 200 or less; strength at least 30",
+      "realm": "en",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "req_filters": {
+              "filters": {
+                "str": {
+                  "max": 200
+                }
+              }
+            }
+          },
+          "type": "Astral Plate",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_strength",
+                  "value": {
+                    "min": 30
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "Vaal Regalia; intelligence 40 or more; maximum-quality energy shield at least 500",
+      "realm": "en",
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "armour_filters": {
+              "filters": {
+                "es": {
+                  "min": 500
+                }
+              }
+            }
+          },
+          "type": "Vaal Regalia",
+          "stats": [
+            {
+              "type": "and",
+              "filters": [
+                {
+                  "id": "pseudo.pseudo_total_intelligence",
+                  "value": {
+                    "min": 40
+                  },
+                  "disabled": false
+                }
+              ]
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "reasons": [],
+      "live_query": false
+    },
+    {
+      "phrase": "紫晶戒指、力量40%以上",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "數字單位需要確認",
+        "原句含有待確認條件"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "紫晶戒指、全能力至少30",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "「全能力」未驗證為可表達的交易條件",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "Amethyst Ring; strength at least 45; strength 30 or less",
+      "realm": "en",
+      "trade_json": null,
+      "reasons": [
+        "「strength」的上下限互相衝突"
+      ],
+      "live_query": false
+    },
+    {
+      "phrase": "紫晶戒指、力量與敏捷合計100以上",
+      "realm": "tw",
+      "trade_json": null,
+      "reasons": [
+        "有未辨識條件",
+        "原句含有待確認條件",
+        "「力量」的比較或數值尚無等價轉換",
+        "「敏捷」的比較或數值尚無等價轉換",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "live_query": false
+    }
+  ]
+}

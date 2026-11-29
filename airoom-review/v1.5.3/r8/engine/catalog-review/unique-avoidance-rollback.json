@@ -1,0 +1,520 @@
+{
+  "actual_update_rollback_pass": true,
+  "cases": [
+    {
+      "phrase": "風暴籠罩、未腐化",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [
+        {
+          "name": "風暴籠罩",
+          "base": "翠綠珠寶",
+          "discriminator": ""
+        }
+      ],
+      "unique_build_context": {
+        "en": "Stormshroud",
+        "tw": "風暴籠罩",
+        "mechanism_stat": "explicit.stat_2543019543",
+        "source_mod": "ShockAvoidanceAllElementalAilmentsUnique__1",
+        "input_stat": "explicit.stat_1871765599",
+        "input_concept": "avoid_shocked",
+        "foulborn": [
+          {
+            "replaced": "lightning_resistance",
+            "replacement": "enemy_shock_duration",
+            "retains_conversion": true
+          },
+          {
+            "replaced": "shock_avoidance_conversion",
+            "replacement": "increased_shock_effect",
+            "retains_conversion": false
+          }
+        ],
+        "reference": "https://poedb.tw/tw/Stormshroud",
+        "scale_percent": 100,
+        "wordings": {
+          "explicit.stat_2543019543": {
+            "en": "Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments",
+            "tw": "避免被感電機率的詞綴套用至全部元素異常狀態"
+          },
+          "explicit.stat_1871765599": {
+            "en": "#% chance to Avoid being Shocked",
+            "tw": "#% 機率避免被感電"
+          }
+        },
+        "pool_effect": "Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments",
+        "scope": "character_modifier",
+        "separate_from_item_filters": true
+      },
+      "corruption": [
+        {
+          "term": "未腐化",
+          "option": "false"
+        }
+      ],
+      "sourced_stats": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "name": "風暴籠罩",
+          "type": "翠綠珠寶",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "Stormshroud; corrupted",
+      "realm": "en",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [
+        {
+          "name": "Stormshroud",
+          "base": "Viridian Jewel",
+          "discriminator": ""
+        }
+      ],
+      "unique_build_context": {
+        "en": "Stormshroud",
+        "tw": "風暴籠罩",
+        "mechanism_stat": "explicit.stat_2543019543",
+        "source_mod": "ShockAvoidanceAllElementalAilmentsUnique__1",
+        "input_stat": "explicit.stat_1871765599",
+        "input_concept": "avoid_shocked",
+        "foulborn": [
+          {
+            "replaced": "lightning_resistance",
+            "replacement": "enemy_shock_duration",
+            "retains_conversion": true
+          },
+          {
+            "replaced": "shock_avoidance_conversion",
+            "replacement": "increased_shock_effect",
+            "retains_conversion": false
+          }
+        ],
+        "reference": "https://poedb.tw/tw/Stormshroud",
+        "scale_percent": 100,
+        "wordings": {
+          "explicit.stat_2543019543": {
+            "en": "Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments",
+            "tw": "避免被感電機率的詞綴套用至全部元素異常狀態"
+          },
+          "explicit.stat_1871765599": {
+            "en": "#% chance to Avoid being Shocked",
+            "tw": "#% 機率避免被感電"
+          }
+        },
+        "pool_effect": "Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments",
+        "scope": "character_modifier",
+        "separate_from_item_filters": true
+      },
+      "corruption": [
+        {
+          "term": "corrupted",
+          "option": "true"
+        }
+      ],
+      "sourced_stats": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "true"
+                }
+              }
+            }
+          },
+          "name": "Stormshroud",
+          "type": "Viridian Jewel",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "先祖預視、物等至少80",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [
+        {
+          "term": "物等至少80",
+          "section": "misc_filters",
+          "field": "ilvl",
+          "bounds": {
+            "min": 80
+          }
+        }
+      ],
+      "unique_candidates": [
+        {
+          "name": "先祖預視",
+          "base": "翠綠珠寶",
+          "discriminator": ""
+        }
+      ],
+      "unique_build_context": {
+        "en": "Ancestral Vision",
+        "tw": "先祖預視",
+        "mechanism_stat": "explicit.stat_2401345409",
+        "source_mod": "ModifiersToSuppressionApplyToAilmentAvoidUnique__1",
+        "input_stat": "explicit.stat_3680664274",
+        "input_concept": "spell_suppression",
+        "foulborn": [
+          {
+            "replaced": "dexterity",
+            "replacement": "spell_suppression_chance",
+            "retains_conversion": true
+          },
+          {
+            "replaced": "suppression_avoidance_conversion",
+            "replacement": "suppression_armour_conversion",
+            "retains_conversion": false
+          },
+          {
+            "replaced": "suppression_avoidance_conversion",
+            "replacement": "more_suppressed_damage_prevented",
+            "retains_conversion": false
+          }
+        ],
+        "reference": "https://poedb.tw/tw/Ancestral_Vision",
+        "scale_percent": 50,
+        "wordings": {
+          "explicit.stat_2401345409": {
+            "en": "Modifiers to Chance to Suppress Spell Damage also apply to Chance to Avoid Elemental Ailments at #% of their Value",
+            "tw": "壓抑法術傷害率詞綴同時以 #% 它們的值套用至避免元素異常狀態率"
+          },
+          "explicit.stat_3680664274": {
+            "en": "+#% chance to Suppress Spell Damage",
+            "tw": "+#% 壓抑法術傷害率"
+          }
+        },
+        "pool_effect": "Modifiers to Chance to Suppress Spell Damage also apply to Chance to Avoid Elemental Ailments at 50% of their Value",
+        "scope": "character_modifier",
+        "separate_from_item_filters": true
+      },
+      "corruption": [],
+      "sourced_stats": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "ilvl": {
+                  "min": 80
+                }
+              }
+            }
+          },
+          "name": "先祖預視",
+          "type": "翠綠珠寶",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "Ancestral Vision; uncorrupted",
+      "realm": "en",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": false,
+        "reasons": [],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [
+        {
+          "name": "Ancestral Vision",
+          "base": "Viridian Jewel",
+          "discriminator": ""
+        }
+      ],
+      "unique_build_context": {
+        "en": "Ancestral Vision",
+        "tw": "先祖預視",
+        "mechanism_stat": "explicit.stat_2401345409",
+        "source_mod": "ModifiersToSuppressionApplyToAilmentAvoidUnique__1",
+        "input_stat": "explicit.stat_3680664274",
+        "input_concept": "spell_suppression",
+        "foulborn": [
+          {
+            "replaced": "dexterity",
+            "replacement": "spell_suppression_chance",
+            "retains_conversion": true
+          },
+          {
+            "replaced": "suppression_avoidance_conversion",
+            "replacement": "suppression_armour_conversion",
+            "retains_conversion": false
+          },
+          {
+            "replaced": "suppression_avoidance_conversion",
+            "replacement": "more_suppressed_damage_prevented",
+            "retains_conversion": false
+          }
+        ],
+        "reference": "https://poedb.tw/tw/Ancestral_Vision",
+        "scale_percent": 50,
+        "wordings": {
+          "explicit.stat_2401345409": {
+            "en": "Modifiers to Chance to Suppress Spell Damage also apply to Chance to Avoid Elemental Ailments at #% of their Value",
+            "tw": "壓抑法術傷害率詞綴同時以 #% 它們的值套用至避免元素異常狀態率"
+          },
+          "explicit.stat_3680664274": {
+            "en": "+#% chance to Suppress Spell Damage",
+            "tw": "+#% 壓抑法術傷害率"
+          }
+        },
+        "pool_effect": "Modifiers to Chance to Suppress Spell Damage also apply to Chance to Avoid Elemental Ailments at 50% of their Value",
+        "scope": "character_modifier",
+        "separate_from_item_filters": true
+      },
+      "corruption": [
+        {
+          "term": "uncorrupted",
+          "option": "false"
+        }
+      ],
+      "sourced_stats": [],
+      "reasons": [],
+      "trade_json": {
+        "query": {
+          "status": {
+            "option": "online"
+          },
+          "filters": {
+            "misc_filters": {
+              "filters": {
+                "corrupted": {
+                  "option": "false"
+                }
+              }
+            }
+          },
+          "name": "Ancestral Vision",
+          "type": "Viridian Jewel",
+          "stats": [
+            {
+              "type": "and",
+              "filters": []
+            }
+          ]
+        },
+        "sort": {
+          "price": "asc"
+        }
+      },
+      "live_query": false
+    },
+    {
+      "phrase": "風暴籠罩、穢生、免疫感電",
+      "realm": "tw",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "穢生 免疫感電",
+        "needs_confirmation": true,
+        "reasons": [
+          "有未辨識條件",
+          "未找到可靠的物品或詞綴"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": []
+      },
+      "item_bounds": [],
+      "unique_candidates": [
+        {
+          "name": "風暴籠罩",
+          "base": "翠綠珠寶",
+          "discriminator": ""
+        }
+      ],
+      "unique_build_context": {
+        "en": "Stormshroud",
+        "tw": "風暴籠罩",
+        "mechanism_stat": "explicit.stat_2543019543",
+        "source_mod": "ShockAvoidanceAllElementalAilmentsUnique__1",
+        "input_stat": "explicit.stat_1871765599",
+        "input_concept": "avoid_shocked",
+        "foulborn": [
+          {
+            "replaced": "lightning_resistance",
+            "replacement": "enemy_shock_duration",
+            "retains_conversion": true
+          },
+          {
+            "replaced": "shock_avoidance_conversion",
+            "replacement": "increased_shock_effect",
+            "retains_conversion": false
+          }
+        ],
+        "reference": "https://poedb.tw/tw/Stormshroud",
+        "scale_percent": 100,
+        "wordings": {
+          "explicit.stat_2543019543": {
+            "en": "Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments",
+            "tw": "避免被感電機率的詞綴套用至全部元素異常狀態"
+          },
+          "explicit.stat_1871765599": {
+            "en": "#% chance to Avoid being Shocked",
+            "tw": "#% 機率避免被感電"
+          }
+        },
+        "pool_effect": "Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments",
+        "scope": "character_modifier",
+        "separate_from_item_filters": true
+      },
+      "corruption": [],
+      "sourced_stats": [],
+      "reasons": [
+        "有未辨識條件",
+        "未找到可靠的物品或詞綴",
+        "原句含有待確認條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    },
+    {
+      "phrase": "Ancestral Vision or Stormshroud",
+      "realm": "en",
+      "parsed": {
+        "base": null,
+        "base_candidates": [],
+        "conditions": [],
+        "intent": "search",
+        "source_conditions": [],
+        "leftover": "",
+        "needs_confirmation": true,
+        "reasons": [
+          "加權、排除或選項條件需要確認作用範圍"
+        ],
+        "item_categories": [],
+        "granted_skills": [],
+        "socketed_supports": [],
+        "unresolved_groups": [
+          {
+            "text": "Ancestral Vision or Stormshroud",
+            "reason": "weighted_or_alternative_scope"
+          }
+        ]
+      },
+      "item_bounds": [],
+      "unique_candidates": [],
+      "unique_build_context": null,
+      "corruption": [],
+      "sourced_stats": [],
+      "reasons": [
+        "加權、排除或選項條件需要確認作用範圍",
+        "原句含有待確認條件",
+        "複合條件作用範圍待確認",
+        "請指定裝備基底或類別",
+        "原句未提供已驗證的詞綴或物品條件"
+      ],
+      "trade_json": null,
+      "live_query": false
+    }
+  ],
+  "original_avoidance_trade_still_available": true
+}
