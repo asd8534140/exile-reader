@@ -15,7 +15,8 @@ import java.util.List;
 final class DiagnosticLog {
     enum Category {OCR, TRADE, POB, SEMANTIC, AI, ASSET}
     enum Status {OK, FAILED, UNAVAILABLE, CANCELLED}
-    enum Code {NONE, TIMEOUT, NETWORK, INVALID_DATA, MISSING_DATA, UNSUPPORTED, IO, UNKNOWN}
+    /** Added at the end only (older files stay readable; an older app skips names it does not know). */
+    enum Code {NONE, TIMEOUT, NETWORK, INVALID_DATA, MISSING_DATA, UNSUPPORTED, IO, UNKNOWN, RATE_LIMITED, REFUSED, QUERY_REJECTED}
 
     static final int CAPACITY=128;
     private static final long MAX_DURATION_MS=24*60*60*1000L;

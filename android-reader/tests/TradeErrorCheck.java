@@ -52,6 +52,11 @@ public final class TradeErrorCheck {
             check(shown.startsWith(c[1]),c[0]+" → "+shown);
         }
         check(Appraisal.friendlyTradeError("Retry after 12 seconds").contains("12 秒"),"限流秒數照實顯示");
+        // the same stages go to the diagnostics log as codes (never the message)
+        check(Appraisal.tradeErrorCode("交易站連線逾時")==DiagnosticLog.Code.TIMEOUT && Appraisal.tradeErrorCode("無法連線交易站（請確認網路）")==DiagnosticLog.Code.NETWORK
+            && Appraisal.tradeErrorCode("HTTP 429")==DiagnosticLog.Code.RATE_LIMITED && Appraisal.tradeErrorCode("HTTP 403")==DiagnosticLog.Code.REFUSED
+            && Appraisal.tradeErrorCode("Query is too complex")==DiagnosticLog.Code.QUERY_REJECTED && Appraisal.tradeErrorCode("odd")==DiagnosticLog.Code.UNKNOWN,
+            "診斷碼照關卡分（逾時／連線／限流／被拒／查詢／其他）");
         check(Appraisal.friendlyTradeError(null).contains("沒有錯誤訊息"),"沒有訊息也不當機");
         System.out.println(fail==0?"PASS: trade errors by stage + conditions the realm left out (real core tw request)":"FAILED: "+fail);
         if (fail>0) System.exit(1);

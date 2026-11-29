@@ -334,6 +334,18 @@ final class Appraisal {
         return "【其他】查價失敗："+error;
     }
 
+    /** The diagnostics code for a trade error, by the same stages as {@link #friendlyTradeError} (the message itself is never logged). */
+    static DiagnosticLog.Code tradeErrorCode(String error) {
+        String shown=friendlyTradeError(error);
+        if (shown.contains("逾時")) return DiagnosticLog.Code.TIMEOUT;
+        if (shown.startsWith("【連線】")) return DiagnosticLog.Code.NETWORK;
+        if (shown.startsWith("【限流】")) return DiagnosticLog.Code.RATE_LIMITED;
+        if (shown.startsWith("【被拒】")) return DiagnosticLog.Code.REFUSED;
+        if (shown.startsWith("【查詢】")) return DiagnosticLog.Code.QUERY_REJECTED;
+        if (shown.startsWith("【解析】")) return DiagnosticLog.Code.INVALID_DATA;
+        return DiagnosticLog.Code.UNKNOWN;
+    }
+
     /** One line for ids the realm did not know and the trade client left out (the search was wider than asked). */
     static String droppedNote(java.util.List<String> dropped) {
         if (dropped==null || dropped.isEmpty()) return "";

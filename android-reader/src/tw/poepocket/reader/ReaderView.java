@@ -1160,7 +1160,7 @@ final class ReaderView extends LinearLayout {
         appraiser().tradeSearch(forRealm,league,body,(result,error)->{
             boolean found=error==null && result.optBoolean("ok") && !result.optString("id").isEmpty();
             Diagnostics.record(getContext(),DiagnosticLog.Category.TRADE,found,android.os.SystemClock.elapsedRealtime()-tradeStart,
-                DiagnosticLog.Code.NETWORK,found?result.optInt("total"):0);
+                found?DiagnosticLog.Code.NONE:Appraisal.tradeErrorCode(error!=null?error:result.optString("error")),found?result.optInt("total"):0);
             if (disposed) return;
             if (error==null && result.optBoolean("ok") && !result.optString("id").isEmpty()) {
                 int total=result.optInt("total");
@@ -3455,8 +3455,12 @@ final class ReaderView extends LinearLayout {
         listingsOpen=true;
         appraisalStatus="查價中…（"+(realm().equals("tw")?"台服":"國際服")+" · "+(league().isEmpty()?"Standard":league())+"）";
         renderAppraisal();
+        long searchStart=android.os.SystemClock.elapsedRealtime();
         try {
             appraiser().search(item.presetId,item.statEdits(),item.filterEdits(),true,(result,error)->{
+                boolean ok=error==null && result.optBoolean("ok");
+                Diagnostics.record(getContext(),DiagnosticLog.Category.TRADE,ok,android.os.SystemClock.elapsedRealtime()-searchStart,
+                    ok?DiagnosticLog.Code.NONE:Appraisal.tradeErrorCode(error!=null?error:result.optString("error")),ok?result.optInt("total"):0);
                 if (disposed || appraisal!=item) return;
                 appraisalStatus="";
                 if (error!=null) searchError=Appraisal.friendlyTradeError(error);
