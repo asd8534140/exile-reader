@@ -148,13 +148,9 @@ final class LearnedTerms {
         SharedPreferences p=prefs(context);
         String state=p.getString("state","");
         if (!state.isEmpty()) {
-            try {
-                JSONObject root=new JSONObject(state);
-                personal=parse(new JSONObject().put("terms",root.optJSONArray("personal")).toString(),MAX+MAX_PACK,true);
-                pack=snapshotOf(root.optJSONObject("pack"));
-                if (pack==null) pack=Snapshot.EMPTY;
-                previous=snapshotOf(root.optJSONObject("previous"));
-            } catch (Exception unreadable) {personal=new LinkedHashMap<>();pack=Snapshot.EMPTY;previous=null;}
+            Object[] layers=readState(state);
+            @SuppressWarnings("unchecked") Map<String,Term> own=(Map<String,Term>)layers[0];
+            personal=own;pack=(Snapshot)layers[1];previous=(Snapshot)layers[2];
         } else {
             // v1: one merged list + the keys the last pack brought
             Map<String,Term> merged=parse(p.getString("json",""),MAX_PACK,false);
@@ -169,6 +165,20 @@ final class LearnedTerms {
         }
         terms=merge(pack,personal);
     }
+
+    /** Pure: the stored state → {personal, pack, previous}; unreadable → empty layers (never a crash at start). */
+    static Object[] readState(String state) {
+        try {
+            JSONObject root=new JSONObject(state);
+            Map<String,Term> own=parse(new JSONObject().put("terms",root.optJSONArray("personal")).toString(),MAX+MAX_PACK,true);
+            Snapshot current=snapshotOf(root.optJSONObject("pack"));
+            return new Object[]{own,current==null?Snapshot.EMPTY:current,snapshotOf(root.optJSONObject("previous"))};
+        } catch (Exception unreadable) {return new Object[]{new LinkedHashMap<String,Term>(),Snapshot.EMPTY,null};}
+    }
+
+    /** Pure (tests): the words in effect after a restart with this stored state. */
+    @SuppressWarnings("unchecked")
+    static Map<String,Term> effective(String state) {Object[] l=readState(state);return merge((Snapshot)l[1],(Map<String,Term>)l[0]);}
 
     private static boolean persist(Context context,Map<String,Term> own,Snapshot current,Snapshot before) {
         return prefs(context).edit().putString("state",stateJson(own,current,before)).commit();

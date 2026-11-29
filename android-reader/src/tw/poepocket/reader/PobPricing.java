@@ -46,7 +46,7 @@ final class PobPricing {
         result.sentence=rarityWord+" "+(base!=null?base[0]:item.base);
         int taken=0;
         for (String raw:item.lines) {
-            String zh=translator==null?null:translator.translate(raw);
+            String zh=raw.matches("(?s).*[\\u3400-\\u9fff].*")?raw.trim():translator==null?null:translator.translate(raw);
             if (zh==null) {
                 if (looksLikeMod(raw)) result.unmapped.add(raw.replaceAll("\\{[^}]*\\}",""));
                 continue;
@@ -63,6 +63,39 @@ final class PobPricing {
         result.plan=plan;
         result.note="機體裝備："+(base!=null?base[0]:item.base)+"．"+taken+" 條詞綴對應"
             +(result.unmapped.isEmpty()?"":"，"+result.unmapped.size()+" 條未對應")+"．下限已降一成，可自行調整";
+        return result;
+    }
+
+    /**
+     * 截圖查價的結構化備援（GPT #7248227732-1）：查價核心解析失敗，或有它認不出的詞綴時，用「機體裝備」同一套詞綴比對
+     * （TradeFinder 的官方詞綴目錄＋SearchKnowledge＋已驗證／自己教的詞）把 Ctrl+C 文字逐行轉成買裝條件。
+     * 只讀標題（稀有度／名稱／基底）與詞綴行，每行要剛好對到一個條件才收，不把整段當句子解析；對不上的列在「未對應」。
+     */
+    static Result fromText(String text,TradeFinder.Items items,ModTranslator translator) {
+        String[] lines=text.split("\n",-1);
+        int rarityAt=-1;
+        for (int i=0;i<lines.length;i++) if (lines[i].matches("\\s*(稀有度|Rarity)\\s*[:：].*")) {rarityAt=i;break;}
+        String kind=rarityAt<0?"":lines[rarityAt].replaceFirst("^.*?[:：]\\s*","").trim();
+        String rarity=kind.equals("傳奇")||kind.equalsIgnoreCase("Unique")?"UNIQUE":kind.equals("魔法")||kind.equalsIgnoreCase("Magic")?"MAGIC"
+            :kind.equals("普通")||kind.equalsIgnoreCase("Normal")?"NORMAL":"RARE";
+        String name="", base="";
+        if (rarityAt>=0 && rarityAt+1<lines.length && !lines[rarityAt+1].trim().startsWith("--")) {
+            name=lines[rarityAt+1].trim();
+            base=rarityAt+2<lines.length && !lines[rarityAt+2].trim().startsWith("--")?lines[rarityAt+2].trim():name;
+        }
+        name=name.replaceFirst("^穢生\\s+","Foulborn ");
+        if (rarity.equals("UNIQUE")) {   // the unique by its Chinese or English name
+            String bare=name.replaceFirst("^(?i)Foulborn\\s+","");
+            TradeFinder.Item unique=items.byName.get(bare);
+            if (unique==null) unique=items.byRef.get(TradeFinder.norm(bare));
+            if (unique!=null) name=(name.regionMatches(true,0,"Foulborn ",0,9)?"Foulborn ":"")+unique.ref;
+        }
+        String[] known=items.bases.get(base.toLowerCase(Locale.ROOT));
+        if (known==null) known=items.bases.get(TradeFinder.fold(base).toLowerCase(Locale.ROOT));
+        PobCode.Item item=new PobCode.Item("",rarity,name,known!=null?known[1]:base);
+        for (String mod:UniqueFingerprints.mods(text)) item.lines.add(mod);
+        Result result=plan(item,items,translator);
+        result.note=result.note.replaceFirst("^機體裝備","截圖文字");
         return result;
     }
 

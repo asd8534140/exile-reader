@@ -2889,6 +2889,29 @@ final class ReaderView extends LinearLayout {
     /** 核心解析失敗時的「改名稱／稀有度重查」選項（PriceFix）；null＝沒有失敗或還在算。 */
     private java.util.List<PriceFix.Choice> fixChoices;
 
+    /**
+     * 截圖查價的結構化備援（GPT #7248227732-1）：用機體裝備同一套詞綴比對（官方目錄＋SearchKnowledge＋已驗證／自己教的詞）
+     * 把這段物品文字逐行轉成買裝條件，開買裝條件頁讓玩家確認後查；上一頁回到這個查價畫面。
+     */
+    private void openStructured(ItemText.Entry entry) {
+        io.execute(()->{
+            PobPricing.Result result;
+            try {result=PobPricing.fromText(entry.text,finderItems(),modTranslator());}
+            catch (java.io.IOException | RuntimeException failed) {result=null;}
+            PobPricing.Result done=result;
+            post(()->{
+                if (disposed) return;
+                if (done==null || done.plan==null || done.plan.unique==null && done.plan.conditions.isEmpty() && done.plan.baseName==null) {
+                    Toast.makeText(getContext(),"這段文字對不到任何買裝條件（名稱、基底、詞綴都沒認出）",Toast.LENGTH_LONG).show();
+                    return;
+                }
+                finderBack=()->{finderBack=null;showItemText(entry);};
+                String forNote=done.note+(done.unmapped.isEmpty()?"":"\n未對應：\n"+String.join("\n",done.unmapped));
+                showPlan(done.sentence,done.plan,forNote);
+            });
+        });
+    }
+
     private void renderAppraisal() {
         if (disposed || !priceMode) return;
         long renderStart=android.os.SystemClock.elapsedRealtime();
@@ -2920,6 +2943,8 @@ final class ReaderView extends LinearLayout {
         }
         if (!appraisalStatus.isEmpty()) addRow(content,label(appraisalStatus,14,MUTED,false));
         if (appraisal==null && fixChoices!=null && itemEntry!=null) {
+            ItemText.Entry failedEntry=itemEntry;
+            addRow(content,action("改用買裝條件查（同一套詞綴資料，查前可改）",()->openStructured(failedEntry)));
             if (fixChoices.isEmpty()) addRow(content,label("看不出是哪件物品。可以按「查看原始物品文字」核對，或重新截圖。",13,GOLD,false));
             else {
                 addRow(content,label("核心認不出名稱或稀有度。選一個重查（只改名稱／稀有度，其餘照原文）：",13,GOLD,false));
@@ -2990,6 +3015,12 @@ final class ReaderView extends LinearLayout {
         }
         if (info.has("linked")) identity+=" · "+info.optInt("linked")+" 連";
         addRow(content,label(identity,14,INK,false));
+        org.json.JSONArray notRead=info.optJSONArray("unknown");
+        if (notRead!=null && notRead.length()>0 && itemEntry!=null) {
+            ItemText.Entry shown=itemEntry;
+            addRow(content,label("查價核心有 "+notRead.length()+" 條詞綴沒認出，下面的條件不包含它們。",13,GOLD,false));
+            addRow(content,action("改用買裝條件查（同一套詞綴資料，含教過的詞）",()->openStructured(shown)));
+        }
         if (item.foulbornHeld>0) addRow(content,label("穢生：先只用「名稱＋基底＋只看穢生」查。下面 "+item.foulbornHeld
             +" 條詞綴條件預設沒有套用（穢生詞綴在交易站的編號還沒核實，勾錯會查到 0 筆），要的話自己勾再重新查價。",13,GOLD,false));
 
