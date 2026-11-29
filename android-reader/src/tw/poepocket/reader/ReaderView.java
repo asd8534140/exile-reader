@@ -969,6 +969,9 @@ final class ReaderView extends LinearLayout {
         backBar(back);
         addRow(content,label("已教過的詞",19,INK,true));
         addRow(content,label("只記你自己選的；刪掉就不再套用。內建的詞不會被蓋掉。",12,MUTED,false));
+        addRow(content,label("自己教的 "+LearnedTerms.personalCount()+"／"+LearnedTerms.MAX+" 個 · 規則包 "
+            +(LearnedTerms.packVersion()>0?"v"+LearnedTerms.packVersion()+"（"+LearnedTerms.packCount()+" 條）":"未匯入")
+            +" · 同一個詞以你自己教的為準",12,GOLD,false));
         for (LearnedTerms.Term t:LearnedTerms.list()) {
             LinearLayout row=horizontal();
             row.setGravity(Gravity.CENTER_VERTICAL);
@@ -981,6 +984,10 @@ final class ReaderView extends LinearLayout {
         else addRow(content,action("全部清除",()->{LearnedTerms.clear(getContext());learnedTermsPage(back);}));
         addRow(content,label("教學聊天室的規則包：先在聊天室複製規則包文字，再按下面的按鈕。只收驗證過、App 認得的詞；新版規則包會移除已撤銷的詞。",12,MUTED,false));
         addRow(content,action("同步規則包（從你的聊天室）",()->roomSync(()->learnedTermsPage(back))));
+        if (LearnedTerms.canRollBack()) addRow(content,action("回復上一版規則包",()->{
+            Toast.makeText(getContext(),LearnedTerms.rollBack(getContext()),Toast.LENGTH_LONG).show();
+            learnedTermsPage(back);
+        }));
         addRow(content,action("匯入規則包（讀剪貼簿）",()->readClipboard(text->{
             Toast.makeText(getContext(),LearnedTerms.importPack(getContext(),text),Toast.LENGTH_LONG).show();
             learnedTermsPage(back);

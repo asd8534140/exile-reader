@@ -62,6 +62,9 @@ test("full loop: ask → core attach → propose/review (mock) → confirm → v
   const v = await adm(env, "/api/admin/verified", { method: "POST", body: { case: id, ok: true, rule: { t: "爆傷", k: "stat", v: STATS[0].id, l: "全域暴擊加成" }, evidence: { regression: 62 } } });
   assert.ok(v.body.verified);
   const pack = (await call(env, "/api/rulepack")).body;
+  assert.equal(pack.meta.count, pack.terms.length, "pack says how many terms it carries");
+  assert.equal(pack.meta.total, pack.terms.length, "and how many verified rules exist");
+  assert.equal(pack.meta.complete, true, "a complete snapshot");
   assert.deepEqual(pack.terms, [{ t: "爆傷", k: "stat", v: STATS[0].id, l: "全域暴擊加成" }]);
   assert.equal(pack.v, 1); assert.equal(pack.meta.pack_version, 1);
   assert.ok((await call(env, "/api/revoke", { method: "POST", body: { revoke_key: v.body.revoke_key } })).body.revoked);

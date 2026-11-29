@@ -265,10 +265,14 @@ async function handle(req, env, url) {
   return json({ error: "not found" }, 404);
 }
 
+// 規則包是完整快照：附上 count／total／complete，App 收到不完整的包會整包拒絕（不再無聲截在 200 條）。
+const PACK_LIMIT = 5000;
 async function rulepack(env) {
-  const rows = (await env.DB.prepare("SELECT term,kind,value,label,revoke_key,ts FROM rules WHERE status='verified' ORDER BY id LIMIT 200").all()).results;
+  const total = (await env.DB.prepare("SELECT COUNT(*) AS n FROM rules WHERE status='verified'").first()).n;
+  const rows = (await env.DB.prepare("SELECT term,kind,value,label,revoke_key,ts FROM rules WHERE status='verified' ORDER BY id LIMIT ?").bind(PACK_LIMIT).all()).results;
   return { v: 1, terms: rows.map(r => ({ t: r.term, k: r.kind, v: r.value, l: r.label })),
-    meta: { pack_version: await packVersion(env), generated: Date.now() / 1000, rules: rows.map(r => ({ term: r.term, revoke_key: r.revoke_key, verified_at: r.ts })) } };
+    meta: { pack_version: await packVersion(env), generated: Date.now() / 1000, schema: 1, count: rows.length, total, complete: rows.length === total,
+      rules: rows.map(r => ({ term: r.term, revoke_key: r.revoke_key, verified_at: r.ts })) } };
 }
 
 export default {
