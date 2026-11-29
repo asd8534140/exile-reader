@@ -118,6 +118,21 @@ public class Diag extends Activity {
             say(src.isEmpty() ? "尚未設定更新來源，所以還不能檢查更新。（新版請向分享的人取得 APK，直接覆蓋安裝即可，設定與語言包會保留）" : "已設定更新來源，下一版開放檢查。");
         });
         form.addView(upd, rowParams());
+        form.addView(section("授權與致謝", GOLD));
+        TextView credits = new TextView(this);
+        credits.setTextColor(INK); credits.setTextSize(12);
+        credits.setText("本 App 是非官方的 Android 移植，與 Path of Building Community、Grinding Gear Games 沒有官方關係。\n"
+            + "・Path of Building Community（PoB 2.69.0，" + POB_COMMIT.substring(0, 8) + "）：MIT\n"
+            + "・rusty-path-of-building（67cc995f，執行環境）：MIT\n"
+            + "・圖示：PathOfBuilding-Launcher 的 PathOfBuilding.ico（未改圖形）：MIT\n"
+            + "・Noto Sans TC（字型子集）：SIL Open Font License 1.1\n"
+            + "・繁中語言包 v0.1：GPT／Work 製作，以 PoB（MIT）的英文為原文\n"
+            + "・憑證清單 cacert.pem（certifi）：MPL-2.0\n"
+            + "遊戲名稱與物品資料 © Grinding Gear Games。你自己匯入的語言包只存在這支手機。");
+        form.addView(credits);
+        Button licenses = pill("授權全文", PANEL, INK, 14);
+        licenses.setOnClickListener(v -> showLicenses());
+        form.addView(licenses, rowParams());
         form.addView(section("診斷與問題回報", GOLD));
         form.addView(refresh, rowParams()); form.addView(copy, rowParams()); form.addView(reportIssue, rowParams());
         out = new TextView(this);
@@ -368,6 +383,32 @@ public class Diag extends Activity {
             Toast.makeText(this, "複製失敗：" + t.getClass().getSimpleName(), Toast.LENGTH_LONG).show();
             return false;
         }
+    }
+
+    /** Full license texts that ship in the APK: PoB's (inside pob-core.zip) and the font's OFL; never fetched from the network. */
+    private void showLicenses() {
+        StringBuilder text = new StringBuilder();
+        try (java.util.zip.ZipInputStream z = new java.util.zip.ZipInputStream(getAssets().open("pob-core.zip"))) {
+            for (java.util.zip.ZipEntry e; (e = z.getNextEntry()) != null; ) {
+                if (!e.getName().endsWith("LICENSE-PathOfBuilding.md")) continue;
+                text.append("== Path of Building Community ==\n").append(readSmall(z)).append("\n\n");
+                break;
+            }
+        } catch (Throwable none) { }
+        try (InputStream in = getAssets().open("lang/OFL.txt")) { text.append("== Noto Sans TC（SIL OFL 1.1）==\n").append(readSmall(in)); } catch (Throwable none) { }
+        if (text.length() == 0) text.append("這個版本的 APK 裡找不到授權全文（請回報）。");
+        TextView body = new TextView(this);
+        body.setText(text); body.setTextSize(11); body.setTextIsSelectable(true); body.setPadding(dp(16), dp(8), dp(16), dp(8));
+        android.widget.ScrollView box = new android.widget.ScrollView(this);
+        box.addView(body);
+        new android.app.AlertDialog.Builder(this).setTitle("授權全文").setView(box).setPositiveButton("關閉", null).show();
+    }
+
+    private static String readSmall(InputStream in) throws java.io.IOException {
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        for (int n; (n = in.read(buf)) > 0; ) { out.write(buf, 0, n); if (out.size() > 200_000) break; }
+        return out.toString("UTF-8");
     }
 
     private boolean inSettings;
