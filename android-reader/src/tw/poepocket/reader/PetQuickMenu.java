@@ -94,10 +94,11 @@ final class PetQuickMenu {
         android.graphics.RectF body=anchor instanceof PetView?((PetView)anchor).characterBounds():new android.graphics.RectF(0,0,anchor.getWidth(),anchor.getHeight());
         offCx=body.centerX();offCy=body.centerY();
         int cx=Math.round(location[0]+offCx), cy=Math.round(location[1]+offCy);
-        int btn=dp(38), gap=dp(3), margin=dp(8);
+        // the ring is laid out by the 48dp touch target (Work #7241484951); the round button drawn inside stays 38dp
+        int btn=dp(48), look=dp(38), gap=dp(0), margin=dp(4);
         int hw=Math.max(Math.round(body.width()/2),dp(20)), hh=Math.max(Math.round(body.height()/2),dp(20));
         // near an edge or corner the ring fans out toward the screen instead of pushing the pet inward (the pet stays where it was put)
-        PetRingLayout ring=PetRingLayout.compute(cx,cy,hw,hh,btn,gap,margin,dp(60),dp(22),ITEMS.length,area.left,area.top,area.right,area.bottom);
+        PetRingLayout ring=PetRingLayout.compute(cx,cy,hw,hh,btn,gap,margin,dp(64),dp(40),ITEMS.length,area.left,area.top,area.right,area.bottom);
         if (ring.windowW<btn || ring.windowH<btn) return false;
         double rx=ring.rx, ry=ring.ry;
         size=Math.max(ring.windowW,ring.windowH);
@@ -109,14 +110,14 @@ final class PetQuickMenu {
         for (int i=0;i<ITEMS.length;i++) {
             float x=ring.buttons[i][0]/d, y=ring.buttons[i][1]/d;
             items.append("<a class=\"b\" href=\"/").append(ITEMS[i][0]).append("\" style=\"left:").append(Math.round(x))
-                .append("px;top:").append(Math.round(y)).append("px;--i:").append(i).append("\"><i>").append(ITEMS[i][1])
-                .append("</i><b>").append(ITEMS[i][2]).append("</b></a>\n");
+                .append("px;top:").append(Math.round(y)).append("px;--i:").append(i).append("\"><span><i>").append(ITEMS[i][1])
+                .append("</i><b>").append(ITEMS[i][2]).append("</b></span></a>\n");
         }
         StringBuilder sparks=new StringBuilder();
         int[][] spots={{-150,10},{-95,8},{-40,10},{-195,5},{10,5}};   // relative to the arc's centre direction (-90 = straight along it)
         for (int i=0;i<spots.length;i++) {
             double ang=Math.toRadians(ring.direction+spots[i][0]+90);
-            double rr=Math.max(rx,ry)+btn/2.0+dp(spots[i][1]);
+            double rr=Math.max(rx,ry)+look/2.0+dp(spots[i][1]);
             float x=(petX+(float)(rr*Math.cos(ang)))/d, y=(petY+(float)(rr*Math.sin(ang)))/d;
             sparks.append("<span class=\"spark\" style=\"left:").append(Math.round(x)).append("px;top:").append(Math.round(y))
                 .append("px;animation-delay:").append(i*0.3f).append("s\">✦</span>");
@@ -131,7 +132,7 @@ final class PetQuickMenu {
                 source=bytes.toString("UTF-8");
             }
             double ringR=Math.max(rx,ry);
-            String html=source.replace("{{BTN}}",String.valueOf(Math.round(btn/d)))
+            String html=source.replace("{{BTN}}",String.valueOf(Math.round(look/d))).replace("{{HIT}}",String.valueOf(Math.round(btn/d)))
                 .replace("{{RING_L}}",String.valueOf(Math.round((petX-rx)/d))).replace("{{RING_T}}",String.valueOf(Math.round((petY-ry)/d)))
                 .replace("{{RING_W}}",String.valueOf(Math.round(2*rx/d))).replace("{{RING_H}}",String.valueOf(Math.round(2*ry/d)))
                 .replace("{{ITEMS}}",items.toString()).replace("{{SPARKS}}",sparks.toString())

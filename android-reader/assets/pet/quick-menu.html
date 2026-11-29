@@ -11,31 +11,35 @@
   @keyframes spin{to{transform:rotate(360deg)}}
   .spark{position:absolute;color:#ffd9b0;font-size:9px;line-height:1;pointer-events:none;opacity:.8;animation:tw 2.4s ease-in-out infinite}
   @keyframes tw{50%{opacity:.25;transform:scale(.7)}}
-  a.b{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
-    width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);border-radius:50%;
+  /* a.b is the 48dp touch target (Work #7241484951), the round button inside it keeps its look */
+  a.b{position:absolute;display:flex;align-items:center;justify-content:center;
+    width:var(--hit);height:var(--hit);margin:calc(var(--hit) / -2) 0 0 calc(var(--hit) / -2);border-radius:50%;
     text-decoration:none;color:inherit;touch-action:manipulation;
+    transform:scale(0);animation:pop .16s cubic-bezier(.2,1.4,.4,1) forwards;animation-delay:calc(var(--i) * 16ms)}
+  a.b>span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:var(--d);height:var(--d);border-radius:50%;
     background:radial-gradient(circle at 32% 26%,#7a4a36 0%,#4a2f26 46%,#2a1c19 100%);
     border:2px solid #e89d60;
-    box-shadow:0 0 0 3px rgba(217,119,87,.22),0 0 14px rgba(232,157,96,.45),0 4px 9px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,225,195,.35);
-    transform:scale(0);animation:pop .16s cubic-bezier(.2,1.4,.4,1) forwards;animation-delay:calc(var(--i) * 16ms)}
+    box-shadow:0 0 0 3px rgba(217,119,87,.22),0 0 14px rgba(232,157,96,.45),0 4px 9px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,225,195,.35)}
   @keyframes pop{to{transform:scale(1)}}
   a.b i{font-style:normal;font-size:14px;line-height:16px;height:16px;margin-top:-2px}
   a.b b{font-weight:700;font-size:9px;line-height:10px;height:10px;margin-top:1px;color:#ffe9d4}
-  a.b:active{background:radial-gradient(circle at 32% 26%,#c8693f,#7b3c25 60%,#3a211a);transform:scale(.93)}
-  a.x{position:absolute;display:flex;align-items:center;justify-content:center;gap:3px;height:22px;padding:0 10px;margin:0 0 0 -30px;width:60px;
-    border-radius:11px;text-decoration:none;color:#fff7ee;font-weight:700;font-size:11px;
+  a.b:active>span{background:radial-gradient(circle at 32% 26%,#c8693f,#7b3c25 60%,#3a211a);transform:scale(.93)}
+  /* 離開: a 64×40dp touch target around the small pill */
+  a.x{position:absolute;display:flex;align-items:center;justify-content:center;height:40px;width:64px;margin:0 0 0 -32px;
+    text-decoration:none;color:#fff7ee;opacity:0;animation:fade .12s .1s forwards}
+  a.x>span{display:flex;align-items:center;justify-content:center;gap:3px;height:22px;width:60px;border-radius:11px;font-weight:700;font-size:11px;
     background:linear-gradient(180deg,#e58b62,#c4623c);border:1.5px solid #ffd2ae;
-    box-shadow:0 0 10px rgba(232,157,96,.5),0 3px 6px rgba(0,0,0,.5);opacity:0;animation:fade .12s .1s forwards}
+    box-shadow:0 0 10px rgba(232,157,96,.5),0 3px 6px rgba(0,0,0,.5)}
   @keyframes fade{to{opacity:1}}
-  a.x:active{background:linear-gradient(180deg,#b9552f,#8f3f20)}
+  a.x:active>span{background:linear-gradient(180deg,#b9552f,#8f3f20)}
 </style>
 </head>
 <body>
 <div class="ring" style="left:{{RING_L}}px;top:{{RING_T}}px;width:{{RING_W}}px;height:{{RING_H}}px"></div>
 {{SPARKS}}
-<nav aria-label="桌寵功能" style="--d:{{BTN}}px">
+<nav aria-label="桌寵功能" style="--d:{{BTN}}px;--hit:{{HIT}}px">
 {{ITEMS}}
 </nav>
-<a class="x" href="/exit" style="left:{{EXIT_X}}px;top:{{EXIT_Y}}px">離開</a>
+<a class="x" href="/exit" style="left:{{EXIT_X}}px;top:{{EXIT_Y}}px"><span>離開</span></a>
 </body>
 </html>
