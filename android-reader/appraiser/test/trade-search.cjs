@@ -1,6 +1,19 @@
 // 「幫我找」 facade: tradeSearch posts the Java-built body through the upstream trade client and returns the id.
-// usage: node trade-search.cjs <exile-core.cjs>
-const core = require(require('path').resolve(process.argv[2]))
+// usage: node trade-search.cjs <exile-core.cjs | assets/appraiser/exile-core.js> [out dir]
+// With an out dir it also writes asked.json / sent-tw.json for tests/TradeErrorCheck (what the app tells the player was left out).
+const path = require('path')
+const fs = require('fs')
+function load (file) {
+  if (file.endsWith('.cjs')) return require(path.resolve(file))
+  const vm = require('vm') // the IIFE the APK ships, loaded like the WebView page loads it
+  const ctx = { console, setTimeout, clearTimeout, TextDecoder, TextEncoder, URL, URLSearchParams, AbortController, structuredClone }
+  ctx.window = ctx; ctx.globalThis = ctx
+  vm.createContext(ctx)
+  vm.runInContext(fs.readFileSync(file, 'utf8') + '\n;globalThis.ExileCore = ExileCore;', ctx)
+  return ctx.ExileCore
+}
+const core = load(process.argv[2])
+const outDir = process.argv[3]
 const calls = []
 const reply = (status, obj) => ({ ok: status === 200, status, headers: { get: () => null, has: () => false, forEach () {} }, json: async () => obj, text: async () => JSON.stringify(obj) })
 core.configure({}, async (url, init) => {
@@ -20,6 +33,11 @@ const body = { query: { status: { option: 'online' }, stats: [{ type: 'and', fil
   const sent = JSON.parse(post.body)
   const ok1 = tw.ok && tw.id === 'Ab12Cd' && tw.total === 37 && post.url === 'https://pathofexile.tw/api/trade/search/%E6%A8%99%E6%BA%96%E6%A8%A1%E5%BC%8F'
   const ok2 = sent.query.stats[0].filters.length === 2 // 台服 list does not know the third id → dropped by upstream
+  if (outDir) {
+    fs.mkdirSync(outDir, { recursive: true })
+    fs.writeFileSync(path.join(outDir, 'asked.json'), JSON.stringify(body))
+    fs.writeFileSync(path.join(outDir, 'sent-tw.json'), post.body)
+  }
   calls.length = 0
   const intl = await core.tradeSearch('intl', 'Keepers', body)
   const post2 = calls.find(c => c.method === 'POST')

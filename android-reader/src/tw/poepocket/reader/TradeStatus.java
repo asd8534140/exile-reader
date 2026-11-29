@@ -88,4 +88,37 @@ final class TradeStatus {
         if (miscFilters==null) {miscFilters=new JSONObject();misc.put("filters",miscFilters);}
         miscFilters.put("mutated",new JSONObject().put("option","true"));
     }
+
+    /**
+     * The stat filters the app asked for (enabled) that are missing from what was really sent: the upstream trade client drops
+     * ids the realm does not know (dropIdsUnknownToRealm), which silently widens the search (GPT #7248708811-5). Pure.
+     */
+    static java.util.List<String> droppedStatIds(String asked,String sent) {
+        java.util.List<String> out=new java.util.ArrayList<>();
+        if (asked==null || sent==null) return out;
+        java.util.Set<String> kept=statIds(sent), wanted=statIds(asked);
+        if (kept==null || wanted==null) return out;   // unreadable: unknown, never a false alarm
+        for (String id:wanted) if (!kept.contains(id)) out.add(id);
+        return out;
+    }
+
+    /** Enabled stat filter ids of a trade body, or null when it is not a readable body. */
+    private static java.util.Set<String> statIds(String body) {
+        java.util.Set<String> ids=new java.util.LinkedHashSet<>();
+        try {
+            JSONObject root=new JSONObject(body);
+            JSONObject query=root.has("query")?root.getJSONObject("query"):root;
+            org.json.JSONArray groups=query.optJSONArray("stats");
+            if (groups==null) return ids;
+            for (int g=0;g<groups.length();g++) {
+                org.json.JSONArray filters=groups.getJSONObject(g).optJSONArray("filters");
+                if (filters==null) continue;
+                for (int f=0;f<filters.length();f++) {
+                    JSONObject one=filters.getJSONObject(f);
+                    if (!one.optBoolean("disabled",false)) ids.add(one.optString("id"));
+                }
+            }
+        } catch (org.json.JSONException unreadable) {return null;}
+        return ids;
+    }
 }

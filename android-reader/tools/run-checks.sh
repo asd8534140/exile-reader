@@ -27,7 +27,7 @@ git -C android-reader diff --quiet -- assets/appraiser/exile-core.js && echo "bu
 step "4. Golden queries: Android bundle vs upstream snapshots"
 run node android-reader/appraiser/test/golden.cjs "$UPSTREAM" android-reader/appraiser/build/exile-core.cjs
 run node android-reader/appraiser/test/ninja.cjs "$UPSTREAM" android-reader/appraiser/build/exile-core.cjs
-run node android-reader/appraiser/test/trade-search.cjs android-reader/appraiser/build/exile-core.cjs
+run node android-reader/appraiser/test/trade-search.cjs android-reader/appraiser/build/exile-core.cjs "$work/trade-search"
 run node android-reader/appraiser/test/ninja-many.cjs "$UPSTREAM" android-reader/appraiser/build/exile-core.cjs
 
 step "5. Tier ladders vs advanced-copy fixtures"
@@ -54,7 +54,7 @@ sed 's/ \&\& item.name.contains("原文待確認")//' android-reader/tests/ItemE
 grep -v '"OCR roll rejected"' android-reader/tests/EquipmentHintsCheck.java > "$work/EquipmentHintsCheck.java"
 javac -nowarn -encoding UTF-8 -proc:none -cp "$cp_:$TOOLS/ort.jar" -d "$work/classes" \
   $(find android-reader/src -name '*.java') "$work/ItemEvidenceCheck.java" "$work/EquipmentHintsCheck.java" \
-  android-reader/tests/{PobPricingCheck,TreeGeometryCheck,ModTranslatorCheck,StashHistoryCheck,RoomClientCheck,LearnedPackCheck,AffixFilterCheck,OverlayBoundsCheck,AppraisalCheck,AiHeadingCheck,ClusterTermsCheck,PoedbTableCheck,TradeZhCheck,PetMathCheck,ScreenshotPriceReplay,TooltipLocatorCheck,TeachLoopCheck,AffixCatalogCheck,AliasLearnerCheck,TradeFinderCheck,StashAppraiserCheck,ChatSessionCheck,PobCodeCheck,PoedbDirectoryCheck,PobSourcesCheck,PobLuaCheck,PoedbGridCheck,SpriteManifestCheck,PobTimelessCheck,TopicCatalogCheck,ChronicleCheck,FarmingLedgerCheck,PetCompanionRulesCheck,PobDump,DiagnosticLogCheck,GuideDocumentCheck,StashGridCheck,StashFlowRulesCheck,MapRegexCatalogCheck,TimelessLutCheck,GuideAutoReaderCheck,PetRemindersCheck,KnowledgeEval,SearchRegressionCheck,SearchEval,CandidateDump,TradeBodies,KnowledgeMine,BuildShoppingCheck,BrainComparison,BrainIsolationCheck,ExamRunner,ExamRegressionCheck,StashCurrencyLayoutCheck,TimelessLocaleCheck}.java 2>&1 | grep -v '^Note' || true
+  android-reader/tests/{PobPricingCheck,TreeGeometryCheck,ModTranslatorCheck,StashHistoryCheck,RoomClientCheck,LearnedPackCheck,AffixFilterCheck,OverlayBoundsCheck,AppraisalCheck,AiHeadingCheck,ClusterTermsCheck,PoedbTableCheck,TradeZhCheck,PetMathCheck,ScreenshotPriceReplay,TooltipLocatorCheck,TeachLoopCheck,TradeErrorCheck,AffixCatalogCheck,AliasLearnerCheck,TradeFinderCheck,StashAppraiserCheck,ChatSessionCheck,PobCodeCheck,PoedbDirectoryCheck,PobSourcesCheck,PobLuaCheck,PoedbGridCheck,SpriteManifestCheck,PobTimelessCheck,TopicCatalogCheck,ChronicleCheck,FarmingLedgerCheck,PetCompanionRulesCheck,PobDump,DiagnosticLogCheck,GuideDocumentCheck,StashGridCheck,StashFlowRulesCheck,MapRegexCatalogCheck,TimelessLutCheck,GuideAutoReaderCheck,PetRemindersCheck,KnowledgeEval,SearchRegressionCheck,SearchEval,CandidateDump,TradeBodies,KnowledgeMine,BuildShoppingCheck,BrainComparison,BrainIsolationCheck,ExamRunner,ExamRegressionCheck,StashCurrencyLayoutCheck,TimelessLocaleCheck}.java 2>&1 | grep -v '^Note' || true
 node android-reader/appraiser/test/dump.cjs "$UPSTREAM" android-reader/appraiser/build/exile-core.cjs "$work/dump" \
   "$F/quality/body-armour-q20-rare.txt" "$F/cmn-Hant/boots-unique-vestigial-01.txt" "$F/cmn-Hant/gem-support-01.txt" \
   android-reader/tests/fixtures/body-armour-plain.txt android-reader/tests/fixtures/body-armour-misread.txt \
@@ -66,6 +66,8 @@ echo "-- AffixCatalogCheck"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.AffixCatalogCheck android-reader/tests/fixtures/poedb-body-armours-int.html
 echo "-- AliasLearnerCheck"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.AliasLearnerCheck android-reader/assets/itemdb/aliases.tsv
+echo "-- TradeErrorCheck"
+run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.TradeErrorCheck "$work/trade-search"
 echo "-- TradeFinderCheck"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.TradeFinderCheck android-reader/assets/appraiser/data/poe1/cmn-Hant/items.ndjson android-reader/assets/itemdb/aliases.tsv
 echo "-- ScreenshotPriceReplay (截圖 AI 原文 → App 校正 → APK 內同一份核心解析／交易 query → 送出前改寫；離線，不含 HTTP)"

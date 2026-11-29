@@ -81,6 +81,10 @@ final class AppraiserEngine {
     /** Start loading early (first parse of the 2×~5 MB data set happens on the first call). */
     void warmUp() {if (web==null && !closed) create();}
 
+    /** The last trade search body really sent (after the core dropped ids its realm does not know, and our rewrite). */
+    private volatile String lastSearchBody;
+    String lastSearchBody() {return lastSearchBody;}
+
     /** 這次查價的物品是穢生（Foulborn）傳奇（核心解析結果）：之後的交易搜尋補上穢生篩選，見 {@link TradeStatus#foulborn}. */
     private volatile boolean sessionFoulborn;
 
@@ -103,6 +107,7 @@ final class AppraiserEngine {
     }
 
     void search(String preset,JSONArray stats,JSONObject filters,boolean send,Done done) {
+        if (send) lastSearchBody=null;   // a cached answer sends nothing: then what was dropped stays unknown, never a stale guess
         JSONArray args=new JSONArray();
         args.put(preset);args.put(stats);args.put(filters);args.put(send);
         call("search",args,done);
@@ -120,6 +125,7 @@ final class AppraiserEngine {
 
     /** 幫我找: send a prepared trade search body; result {ok, id, total}. */
     void tradeSearch(String realm,String league,JSONObject body,Done done) {
+        lastSearchBody=null;
         JSONArray args=new JSONArray();
         args.put(realm);args.put(league);args.put(body);
         call("tradeSearch",args,done);
@@ -242,6 +248,7 @@ final class AppraiserEngine {
                 return;
             }
             final String sent=address.contains("/api/trade/search/") && "POST".equalsIgnoreCase(method)?TradeStatus.rewrite(body,sessionFoulborn):body;
+            if (address.contains("/api/trade/search/") && "POST".equalsIgnoreCase(method)) lastSearchBody=sent;
             network.execute(()->{
                 String script;
                 try {script=fetch(id,address,method,headers,sent,timeout);}

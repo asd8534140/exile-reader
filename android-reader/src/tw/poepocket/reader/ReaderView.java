@@ -1057,11 +1057,13 @@ final class ReaderView extends LinearLayout {
                 DiagnosticLog.Code.NETWORK,found?result.optInt("total"):0);
             if (disposed) return;
             if (error==null && result.optBoolean("ok") && !result.optString("id").isEmpty()) {
-                Toast.makeText(getContext(),"找到 "+result.optInt("total")+" 筆",Toast.LENGTH_SHORT).show();
-                openTradeWeb(site+"/"+result.optString("id"),parent);
+                int total=result.optInt("total");
+                Toast.makeText(getContext(),total==0?"零筆：沒有符合的掛單（條件沒有自動放寬）":"找到 "+total+" 筆",Toast.LENGTH_SHORT).show();
+                openTradeWeb(site+"/"+result.optString("id"),parent,
+                    Appraisal.droppedNote(TradeStatus.droppedStatIds(body.toString(),appraiser().lastSearchBody())));
             } else {
                 // The site also takes the query in the address (?q=); it shows its own error if any.
-                Toast.makeText(getContext(),"交易站回應："+(error!=null?error:result.optString("error","失敗"))+"，改用網址帶條件開啟",Toast.LENGTH_LONG).show();
+                Toast.makeText(getContext(),Appraisal.friendlyTradeError(error!=null?error:result.optString("error","失敗"))+"；改用網址帶條件開啟",Toast.LENGTH_LONG).show();
                 openTradeWeb(site+"?q="+android.net.Uri.encode(body.optJSONObject("query").toString()),parent);
             }
         });
@@ -2774,6 +2776,8 @@ final class ReaderView extends LinearLayout {
     private String appraisalStatus="";
     private org.json.JSONObject searchResult;
     private String searchError="";
+    /** Conditions the realm's trade site did not know and the client left out of the last search ("" = none known). */
+    private String searchDropped="";
     private long parseMillis;
 
     private AppraiserEngine appraiser() {
@@ -2820,6 +2824,7 @@ final class ReaderView extends LinearLayout {
         ninjaResult=null;
         searchResult=null;
         searchError="";
+        searchDropped="";
         appraisalStatus="解析中…（首次載入物品資料庫約需數秒）";
         renderAppraisal();
         long started=android.os.SystemClock.elapsedRealtime();
@@ -3268,6 +3273,7 @@ final class ReaderView extends LinearLayout {
         Appraisal item=appraisal;
         if (item==null) return;
         searchError="";
+        searchDropped="";
         searchResult=null;
         listingsOpen=true;
         appraisalStatus="查價中…（"+(realm().equals("tw")?"台服":"國際服")+" · "+(league().isEmpty()?"Standard":league())+"）";
@@ -3278,7 +3284,11 @@ final class ReaderView extends LinearLayout {
                 appraisalStatus="";
                 if (error!=null) searchError=Appraisal.friendlyTradeError(error);
                 else if (!result.optBoolean("ok")) searchError=Appraisal.friendlyTradeError(result.optString("error"));
-                else searchResult=result;
+                else {
+                    searchResult=result;
+                    org.json.JSONObject asked=result.optJSONObject("request");
+                    searchDropped=asked==null?"":Appraisal.droppedNote(TradeStatus.droppedStatIds(asked.toString(),appraiser().lastSearchBody()));
+                }
                 renderAppraisal();
             });
         } catch (org.json.JSONException impossible) {searchError="查詢條件格式錯誤";renderAppraisal();}
@@ -3292,8 +3302,9 @@ final class ReaderView extends LinearLayout {
         int total=result.optInt("total");
         org.json.JSONArray rows=result.optJSONArray("results");
         int shown=rows==null?0:rows.length();
+        if (!searchDropped.isEmpty()) addRow(content,label(searchDropped,12,GOLD,false));
         if (rows==null || shown==0) {
-            addRow(content,label("沒有符合條件的掛單。可放寬區間或取消部分詞綴後重新查價。",13,MUTED,false));
+            addRow(content,label("【零筆】交易站有回應，但沒有符合條件的掛單（不是錯誤，也沒有自動放寬）。可自己放寬區間或取消部分詞綴後重新查價。",13,MUTED,false));
             return;
         }
         String summary=Appraisal.suggestion(rows);
@@ -3556,7 +3567,10 @@ final class ReaderView extends LinearLayout {
     }
 
     /** Shows the trade site in the panel; 上一頁 returns to {@code parent}. */
-    private void openTradeWeb(String url,Runnable parent) {
+    private void openTradeWeb(String url,Runnable parent) {openTradeWeb(url,parent,"");}
+
+    /** {@code note}: one warning line above the page (e.g. conditions the realm did not know), "" for none. */
+    private void openTradeWeb(String url,Runnable parent,String note) {
         boolean buildPage=PobSources.pageHost(url);
         if (!tradeWebHost(url) && !buildPage) {openUrl(url);return;}
         endInput();
@@ -3592,6 +3606,7 @@ final class ReaderView extends LinearLayout {
         if (buildPage) tradeBox.addView(label("按頁面上的「Copy PoB」或複製分享碼／連結，會自動在 PoB 頁打開",11,GOLD,false));
         else tradeBox.addView(label(intl?"國際服 · 網頁搜尋框可直接打中文，從下面跳出的選項點一下 · Whisper 自動複製"
             :"台服交易站（中文）· 按「密語」會自動複製，到遊戲聊天貼上 · 一直轉圈：按 ↻ 或「外部」",11,MUTED,false));
+        if (note!=null && !note.isEmpty()) tradeBox.addView(label(note,12,GOLD,false));
         tradeHints=new LinearLayout(getContext());
         tradeHints.setOrientation(VERTICAL);
         tradeBox.addView(tradeHints,new LayoutParams(-1,-2));

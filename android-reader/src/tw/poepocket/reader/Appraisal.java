@@ -311,14 +311,39 @@ final class Appraisal {
         }
     }
 
+    /**
+     * 掛單錯誤分列（#7241484951）：哪一關出事就說哪一關，零筆不是錯誤、也不會自動放寬。
+     * 連線（斷網／逾時）→ 限流（429／retry after）→ 被拒（403 驗證）→ 查詢不被接受（條件、聯盟、太複雜）→ 其他。
+     */
     static String friendlyTradeError(String error) {
-        if (error==null) return "查價失敗";
+        if (error==null) return "查價失敗（沒有錯誤訊息）";
+        String lower=error.toLowerCase(java.util.Locale.ROOT);
+        if (error.contains("查價核心")) return "【核心】"+error;
+        if (error.contains("尚未解析")) return "【解析】這件物品還沒解析成功，請重新複製物品文字。";
+        if (error.contains("無法連線") || error.contains("連線失敗") || lower.contains("unknownhost") || lower.contains("network") || lower.contains("failed to fetch"))
+            return "【連線】連不到交易站：請確認手機網路，GFN 開著時也要有網路。";
+        if (error.contains("逾時") || lower.contains("timeout") || lower.contains("timed out"))
+            return "【連線】交易站回應逾時，請稍後再查（條件沒有被放寬）。";
         java.util.regex.Matcher wait=java.util.regex.Pattern.compile("(?i)retry after (\\d+)").matcher(error);
-        if (wait.find()) return "交易站限流中，請 "+wait.group(1)+" 秒後再查。";
-        if (error.contains("403")) return "交易站拒絕連線（HTTP 403），可能需要 Cloudflare 驗證。可按下方按鈕開啟驗證頁後再查。";
-        if (error.contains("429")) return "交易站限流（HTTP 429），請稍後再查。";
-        if (error.contains("complex")) return "查詢條件太多，請取消部分詞綴後再查。";
-        return "查價失敗："+error;
+        if (wait.find()) return "【限流】交易站限流中，請 "+wait.group(1)+" 秒後再查。";
+        if (error.contains("429")) return "【限流】交易站限流（HTTP 429），請稍後再查。";
+        if (error.contains("403")) return "【被拒】交易站拒絕連線（HTTP 403），可能需要 Cloudflare 驗證。可按下方按鈕開啟驗證頁後再查。";
+        if (lower.contains("complex")) return "【查詢】條件太多，交易站不接受；請取消部分詞綴後再查。";
+        if (lower.contains("league") || error.contains("聯盟")) return "【查詢】交易站不認得這個聯盟，請按上方聯盟改選。";
+        if (error.contains("400") || lower.contains("invalid") || lower.contains("unknown")) return "【查詢】交易站不接受這個查詢："+error;
+        return "【其他】查價失敗："+error;
+    }
+
+    /** One line for ids the realm did not know and the trade client left out (the search was wider than asked). */
+    static String droppedNote(java.util.List<String> dropped) {
+        if (dropped==null || dropped.isEmpty()) return "";
+        StringBuilder names=new StringBuilder();
+        for (String id:dropped) {
+            String[] known=SearchKnowledge.stat(id);
+            names.append(names.length()==0?"":"、").append(known!=null && known.length>1 && !known[1].isEmpty()?known[1]:id);
+            if (names.length()>80) {names.append("…");break;}
+        }
+        return "⚠ 這個伺服器的交易站不認得 "+dropped.size()+" 個條件，已略過（結果比你要求的寬）："+names;
     }
 
 
