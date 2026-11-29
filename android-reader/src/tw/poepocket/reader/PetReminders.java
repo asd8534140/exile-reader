@@ -66,6 +66,13 @@ final class PetReminders {
         return out;
     }
 
+    /** The earliest due time of an enabled reminder, or Long.MAX_VALUE when none is on. */
+    static long nextDue(List<Reminder> all) {
+        long next=Long.MAX_VALUE;
+        for (Reminder r:all) if (r.enabled) next=Math.min(next,r.dueWall);
+        return next;
+    }
+
     /** Switching a reminder on starts a fresh countdown. */
     static Reminder toggled(Reminder r,boolean on,long nowWall) {
         return r.with(on,on?nowWall+r.intervalMs():r.dueWall);

@@ -207,7 +207,28 @@ final class PetView extends View {
 
     Pose pose() {return pose;}
 
-    @Override protected void onAttachedToWindow() {super.onAttachedToWindow();animating=isShown();invalidate();}
+    /**
+     * 暫停：桌寵用透明度藏起來（連點模式）或螢幕關掉時，View 仍算「看得到」，不會收到 visibility 變化，動畫會一直解碼、重畫
+     * （GPT #7248265048 耗電）。暫停就停止重畫並放掉解碼快取；恢復時從目前動作接著播。
+     */
+    private boolean paused;
+
+    void setPaused(boolean pause) {
+        if (paused==pause) return;
+        paused=pause;
+        animating=!paused && isAttachedToWindow() && isShown();
+        if (animating) invalidate();
+        else {
+            removeCallbacks(redraw);
+            cancelClip();
+            if (sprite!=null) {sprite.release();shown="";}
+        }
+    }
+
+    /** System memory is low: keep only what the current motion needs. */
+    void trimCaches() {if (sprite!=null) sprite.trim();}
+
+    @Override protected void onAttachedToWindow() {super.onAttachedToWindow();animating=!paused && isShown();invalidate();}
     @Override protected void onDetachedFromWindow() {
         animating=false;
         removeCallbacks(redraw);
@@ -217,7 +238,7 @@ final class PetView extends View {
     }
     @Override protected void onVisibilityChanged(View changed,int visibility) {
         super.onVisibilityChanged(changed,visibility);
-        animating=isAttachedToWindow() && isShown();
+        animating=!paused && isAttachedToWindow() && isShown();
         if (animating) invalidate();
         else {
             removeCallbacks(redraw);

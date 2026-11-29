@@ -339,6 +339,7 @@ public final class OverlayService extends Service {
         macro=new TapMacro(windowContext,manager,this::aiQuick,hidden->{
             if (root==null) return;
             macroHidden=hidden;
+            if (petView!=null) petView.setPaused(hidden || screenOff);   // alpha 0 is still "shown": stop decoding / redrawing
             if (hidden) {
                 cancelPetInteraction();
                 releaseOverlayInput();
@@ -347,6 +348,7 @@ public final class OverlayService extends Service {
         });
         if (!petMode) try {macro.show();} catch (RuntimeException error) {Log.w(TAG,"Macro button unavailable",error);}
         applyPetSettings();
+        watchScreen();
         companion=new PetCompanion(this,new PetCompanion.Host() {
             @Override public boolean canSpeak() {
                 return petShowing() && petQuickMenu==null && !petView.playingClip() && (petDialogs==null || !petDialogs.showing())
@@ -1310,6 +1312,7 @@ public final class OverlayService extends Service {
 
     /** Settings changed (or first start): size, opacity, toolbar, look, pet on/off. */
     private void applyPetSettings() {
+        PetCompanion.wake();   // chat / reminder settings may have changed while it was idle
         if (root==null || petView==null) return;
         boolean next=petSettings.enabled();
         if (!expanded && next!=petMode) {
@@ -1663,8 +1666,35 @@ public final class OverlayService extends Service {
 
     private PetCompanion companion;
 
+    /** Screen off: the pet stops animating (nothing to see), back on: it continues. */
+    private boolean screenOff;
+    private final android.content.BroadcastReceiver screenReceiver=new android.content.BroadcastReceiver() {
+        @Override public void onReceive(Context context,Intent intent) {
+            screenOff=Intent.ACTION_SCREEN_OFF.equals(intent.getAction());
+            if (petView!=null) petView.setPaused(screenOff || macroHidden);
+        }
+    };
+    private boolean screenWatched;
+
+    private void watchScreen() {
+        if (screenWatched) return;
+        android.content.IntentFilter filter=new android.content.IntentFilter(Intent.ACTION_SCREEN_OFF);
+        filter.addAction(Intent.ACTION_SCREEN_ON);
+        try {
+            if (Build.VERSION.SDK_INT>=33) registerReceiver(screenReceiver,filter,Context.RECEIVER_NOT_EXPORTED);
+            else registerReceiver(screenReceiver,filter);
+            screenWatched=true;
+        } catch (RuntimeException ignored) {}
+    }
+
+    @Override public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level>=TRIM_MEMORY_RUNNING_LOW && petView!=null) petView.trimCaches();
+    }
+
     @Override public void onDestroy() {
         destroying=true;
+        if (screenWatched) {try {unregisterReceiver(screenReceiver);} catch (RuntimeException ignored) {} screenWatched=false;}
         closePetChat();
         closePetFinder();
         cancelPetInteraction();

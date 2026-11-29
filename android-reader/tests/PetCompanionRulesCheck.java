@@ -12,6 +12,18 @@ final class PetCompanionRulesCheck {
         check(PetCompanionRules.loot("物品",50,0).contains("50.0 C"));
         check(PetCompanionRules.chatter(-1).length()>0);
         check(PetCompanionRules.priority(PetCompanionRules.Kind.REMINDER)>PetCompanionRules.priority(PetCompanionRules.Kind.CHAT));
+        // 耗電（GPT #7248265048）：沒有聊天、沒有開著的提醒、沒有待說的話 → 不再輪詢；其他情況等到最近的那件事（5～60 秒）
+        check(PetCompanionRules.nextTickDelay(false,0,Long.MAX_VALUE,false)==-1);
+        check(PetCompanionRules.nextTickDelay(true,30*60_000L,Long.MAX_VALUE,false)==60_000);
+        check(PetCompanionRules.nextTickDelay(false,0,12_000,false)==12_000);
+        check(PetCompanionRules.nextTickDelay(false,0,-5_000,false)==5_000);
+        check(PetCompanionRules.nextTickDelay(false,0,Long.MAX_VALUE,true)==20_000);
+        check(PetCompanionRules.nextTickDelay(true,1_000,90_000,false)==5_000);
+        java.util.List<PetReminders.Reminder> rs=new java.util.ArrayList<>();
+        check(PetReminders.nextDue(rs)==Long.MAX_VALUE);
+        rs.add(new PetReminders.Reminder("a","x",5,false,false,false,1000));
+        rs.add(new PetReminders.Reminder("b","y",5,false,true,true,5000));
+        check(PetReminders.nextDue(rs)==5000);
         System.out.println("PetCompanionRulesCheck OK");
     }
 }

@@ -171,6 +171,7 @@ final class PetReminderManager {
 
     private void save(List<PetReminders.Reminder> reminders) {
         settings.saveReminders(PetReminders.toJson(reminders));
+        PetCompanion.wake();   // it may be idle (no reminder was on)
         render();
     }
 }

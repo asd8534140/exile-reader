@@ -44,9 +44,26 @@ final class PetCompanion {
                 enqueue(PetCompanionRules.Kind.CHAT,"",PetCompanionRules.chatter(chatSequence++));
             }
             pump();
-            ui.postDelayed(this,20_000);
+            schedule(now);
         }
     };
+
+    /** Next look only when something can happen (a reminder, a chat moment, a queued bubble); otherwise idle until wake(). */
+    private void schedule(long now) {
+        ui.removeCallbacks(tick);
+        if (!started) return;
+        long untilChat=settings.chat()?lastChat+settings.chatMinutes()*60_000L-now:Long.MAX_VALUE;
+        long due=settings.reminderBubble()?PetReminders.nextDue(PetReminders.parse(settings.remindersJson())):Long.MAX_VALUE;
+        long untilReminder=due==Long.MAX_VALUE?Long.MAX_VALUE:due-System.currentTimeMillis();
+        long delay=PetCompanionRules.nextTickDelay(settings.chat(),untilChat,untilReminder,!queue.isEmpty());
+        if (delay>=0) ui.postDelayed(tick,delay);
+    }
+
+    /** Settings or reminders changed: look again soon (the companion may have been idle). */
+    static void wake() {
+        PetCompanion c=current;
+        if (c!=null) c.ui.post(()->{if (c.started) {c.ui.removeCallbacks(c.tick);c.ui.postDelayed(c.tick,1_000);}});
+    }
 
     void start() {
         if (started) return;

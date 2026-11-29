@@ -413,6 +413,19 @@ final class PetSprite {
         if (audio!=null) {audio.release();audio=null;}
     }
 
+    /** Low memory: drop every cached sheet except the one playing now (the next motion decodes again). */
+    void trim() {
+        if (!claude()) return;
+        String keep=currentSheet+"|";
+        for (java.util.Iterator<Map.Entry<String,Bitmap>> it=pages.entrySet().iterator();it.hasNext();) {
+            Map.Entry<String,Bitmap> e=it.next();
+            if (e.getKey().startsWith(keep)) continue;
+            cachedBytes-=e.getValue().getAllocationByteCount();
+            ready.remove(e.getKey());
+            it.remove();
+        }
+    }
+
     /** Frees decoded pages and invalidates queued work when the pet is hidden. */
     void release() {
         generation++;

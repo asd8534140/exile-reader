@@ -45,8 +45,7 @@ public class PobActivity extends NativeActivity {
         getWindow().setAttributes(lp);
         super.onCreate(b);
         cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-        buildOverlay();
-        pollClipOut();
+        buildOverlay();   // clipboard polling starts in onResume
     }
 
     private File f(String n) { return new File(getFilesDir(), n); }
@@ -219,13 +218,30 @@ public class PobActivity extends NativeActivity {
     }
 
     @Override protected void onDestroy() {
+        handler.removeCallbacks(clipPoll);
         try { if (popup != null) popup.dismiss(); } catch (Throwable t) { }
         super.onDestroy();
     }
 
-    /** PoB's "Copy" buttons write clip-out.txt; mirror it into the Android clipboard. */
+    // Polling only while PoB is in front (GPT #7248265048 耗電): one runnable, started in onResume, stopped in onPause /
+    // onDestroy. Files PoB writes meanwhile (clip-out.txt, input-req.txt) wait on disk and are handled on return.
+    @Override protected void onResume() {
+        super.onResume();
+        pollClipOut();
+    }
+
+    @Override protected void onPause() {
+        handler.removeCallbacks(clipPoll);
+        super.onPause();
+    }
+
+    /** PoB's "Copy" buttons write clip-out.txt; mirror it into the Android clipboard. Idempotent: never two loops. */
     private void pollClipOut() {
-        handler.postDelayed(new Runnable() {
+        handler.removeCallbacks(clipPoll);
+        handler.postDelayed(clipPoll, 400);
+    }
+
+    private final Runnable clipPoll = new Runnable() {
             @Override public void run() {
                 if (hasWindowFocus() && !dialogShowing && System.currentTimeMillis() > holdClipUntil) {
                     String c = clipboardText();
@@ -254,8 +270,7 @@ public class PobActivity extends NativeActivity {
                 }
                 handler.postDelayed(this, 250);
             }
-        }, 400);
-    }
+        };
 
     @Override public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
