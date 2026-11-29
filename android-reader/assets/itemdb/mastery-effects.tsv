@@ -1,0 +1,354 @@
+# PoB TreeData 3_30 (MIT, Path of Building Community) pinned 5606cc64; effect	mastery	stat lines…
+37	Fire Mastery	Burning Enemies you kill have a 3% chance to Explode, dealing a tenth of their maximum Life as Fire Damage
+233	Axe Mastery	Gain 2 Rage on Hit with Axes
+533	Mine Mastery	Mines cannot be Damaged
+571	Energy Shield Mastery	50% of your Energy Shield is added to your Stun Threshold
+763	Trap Mastery	Recover 30 Life when your Trap is triggered by an Enemy
+1167	Projectile Mastery	15% more Projectile Speed
+1251	Damage Over Time Mastery	+10% to Damage over Time Multiplier if you've Killed Recently
+1626	Two Hand Mastery	Attacks with Two Handed Weapons deal 60% increased Damage with Hits and Ailments	10% reduced Attack Speed
+1727	Chaos Mastery	+1% to maximum Chaos Resistance
+1915	Retaliation Mastery	80% increased Duration of Ailments inflicted by Retaliation Skills
+2198	Projectile Mastery	Projectiles deal 20% increased Damage with Hits and Ailments for each time they have Chained
+2249	Leech Mastery	40% increased Armour and Evasion Rating while Leeching
+2459	Damage Over Time Mastery	30% increased Effect of Cruelty
+2474	Spell Suppression Mastery	Suppressed Spell Damage cannot inflict Elemental Ailments on you
+2498	Rage Mastery	Every Rage also grants 1% increased Stun Threshold
+2800	Mark Mastery	Marked Enemy cannot Regenerate Life
+2823	Claw Mastery	50% increased Stealth if you've Hit With a Claw Recently
+2902	Mana Mastery	Regenerate 5 Mana per second
+2987	Critical Mastery	+25% to Critical Strike Multiplier against Unique Enemies
+3449	Bleeding Mastery	Attack Hits Aggravate any Bleeding on targets which is older than 4 seconds
+4116	Cold Mastery	40% of Physical Damage Converted to Cold Damage
+4119	Elemental Mastery	Prevent +60% of Reflected Elemental Damage
+4319	Protection Mastery	Your Elemental Resistances cannot be lowered by Curses
+4500	Block Mastery	+1% Chance to Block Spell Damage per 5% Chance to Block Attack Damage
+4516	Claw Mastery	10% of Life Leech is Instant per Equipped Claw
+4606	Evasion and Energy Shield Mastery	1% increased Evasion Rating per 10 Intelligence	Dexterity provides no inherent bonus to Evasion Rating
+4710	Fortify Mastery	4% increased Stun and Block Recovery per Fortification
+4842	Stun Mastery	Gain Adrenaline when Stunned, for 2 seconds per 100ms of Stun Duration
+5108	Armour and Evasion Mastery	80% increased Stun and Block Recovery
+5356	Attributes Mastery	5% increased Attributes
+5907	Brand Mastery	Brands have 30% increased Area of Effect if 50% of Attached Duration expired
+5944	Retaliation Mastery	10% chance when you use a Retaliation Skill for a different Retaliation Skill to become Usable
+5995	Leech Mastery	25% more Damage with Hits against Enemies that cannot have Life Leeched from them
+6090	Dual Wielding Mastery	+1% to Off Hand Critical Strike Chance while Dual Wielding
+6216	Fire Mastery	Critical Strikes do not inherently Ignite	100% increased Damage with Hits against Ignited Enemies
+6462	Evasion Mastery	10% increased Movement Speed if you haven't taken Damage Recently
+6510	Mine Mastery	Regenerate 2.5% of Life per Second if you've Detonated a Mine Recently
+6630	Recovery Mastery	Every 3 seconds, Consume a Corpse within 5 metres to Recover 10% of Life
+6906	Stun Mastery	+50% to Critical Strike Multiplier against Stunned Enemies
+7137	Armour Mastery	+1% to all maximum Elemental Resistances if Equipped Helmet, Body Armour, Gloves, and Boots all have Armour
+7389	Claw Mastery	Inherent Attack Speed bonus from Dual Wielding is doubled while wielding two Claws
+7677	Spell Suppression Mastery	Inflict Fire, Cold and Lightning Exposure on Enemies when you Suppress their Spell Damage
+7831	Blind Mastery	100% increased Blind duration
+7972	Dual Wielding Mastery	20% chance to gain Elusive when you Block while Dual Wielding
+8018	Sword Mastery	8% chance to gain a Frenzy Charge when you Hit a Unique Enemy
+8298	Trap Mastery	8% Chance for Traps to Trigger an additional time
+8653	Armour and Energy Shield Mastery	100% increased Armour and Energy Shield from Equipped Body Armour if Equipped Helmet, Gloves and Boots all have Armour and Energy Shield
+8875	Tincture Mastery	1% increased Flask Charges gained per Mana Burn on you
+9074	Protection Mastery	Corrupted Blood cannot be inflicted on you
+9088	Axe Mastery	40% increased Effect of Onslaught on you
+9143	Staff Mastery	Gain Unholy Might on Block for 3 seconds
+9755	Accuracy Mastery	+500 to Accuracy Rating	-2 to Accuracy Rating per Level
+9876	Minion Offence Mastery	Minions Penetrate 8% of Cursed Enemies' Elemental Resistances
+9986	Critical Mastery	50% increased Effect of non-Damaging Ailments you inflict with Critical Strikes
+10059	Shield Mastery	Intimidate Enemies for 4 seconds on Block while holding a Shield
+10268	Banner Mastery	Recover 3% of Life per 5 Valour consumed to place a Banner
+10497	Rage Mastery	25% increased Maximum total Life Recovery per second from Leech while at maximum Rage
+10546	Bleeding Mastery	50% chance to Aggravate Bleeding on targets you Stun with Attacks Hits
+10680	Armour Mastery	100% increased Armour from Equipped Boots and Gloves
+10815	Flask Mastery	Recover 4% of Life when you use a Flask
+11049	Axe Mastery	Bleeding you inflict deals Damage 15% Faster
+11521	Damage Over Time Mastery	10% less Damage Taken from Damage over Time
+11541	Evasion and Energy Shield Mastery	30% increased Evasion Rating while you have Energy Shield
+11723	Minion Offence Mastery	Minions have 20% increased Cooldown Recovery Rate
+11869	Flask Mastery	Remove a random Non-Elemental Ailment when you use a Life Flask
+11938	Attack Mastery	5% increased Attack Speed per Enemy in Close Range
+12046	Reservation Mastery	Non-Curse Aura Skills have 50% increased Duration
+12100	Blind Mastery	100% chance to Avoid Blind
+12119	Mana Mastery	15% increased Mana Cost Efficiency
+12139	Mace Mastery	Crush Enemies on hit with Maces and Sceptres
+12747	Totem Mastery	5% of Damage from Hits is taken from your nearest Totem's Life before you
+12916	Warcry Mastery	Warcries Debilitate Enemies for 1 second
+13257	Trap Mastery	5% chance to throw up to 4 additional Traps
+13267	Cold Mastery	10% Chance to Inflict Cold Exposure on Hit with Cold Damage
+13382	Curse Mastery	+20% chance to Ignite, Freeze, Shock, and Poison Cursed Enemies
+13757	Spell Suppression Mastery	You have Phasing if you have Suppressed Spell Damage Recently	+8% chance to Suppress Spell Damage while Phasing
+14032	Warcry Mastery	Warcries have 10% chance to Exert 3 additional Attacks
+14100	Charge Mastery	Cannot be Shocked while at maximum Power Charges
+14206	Warcry Mastery	Warcries cannot Exert Travel Skills
+14796	Dual Wielding Mastery	+20% Chance to Block Spell Damage while Dual Wielding	Dual Wielding does not inherently grant chance to Block Attack Damage
+14813	Projectile Mastery	Knock Back Enemies if you get a Critical Strike with Projectile Damage
+14881	Duration Mastery	20% reduced Elemental Ailment Duration on you
+15133	Wand Mastery	0.5% of Attack Damage Leeched as Life	0.5% of Attack Damage Leeched as Mana
+15574	Minion Defence Mastery	Minions Leech 1% of Damage as Life
+15826	Attributes Mastery	+5 to Dexterity per Allocated Mastery Passive Skill
+16013	Recovery Mastery	Life Recovery from Regeneration is not applied	Every 4 seconds, Recover 1 Life for every 0.1 Life Recovery per second from Regeneration
+16215	Armour and Energy Shield Mastery	You take 20% reduced Extra Damage from Critical Strikes
+16264	Poison Mastery	Recover 3% of Life on Killing a Poisoned Enemy
+16425	Mace Mastery	Hits that Stun Enemies have Culling Strike
+16545	Wand Mastery	10% chance to gain a Power Charge on Critical Strike with Wands
+16644	Projectile Mastery	Projectiles deal 20% increased Damage with Hits and Ailments for each Enemy Pierced
+16950	Totem Mastery	Totems Taunt Enemies around them for 1 second when Summoned
+16991	Banner Mastery	Gain 5 Valour when you Warcry, if able
+17267	Tincture Mastery	30% increased Evasion Rating while you have an active Tincture
+17821	Mace Mastery	20% increased Area of Effect if you've dealt a Critical Strike Recently
+17852	Duration Mastery	10% more Skill Effect Duration
+17942	Elemental Mastery	Hits have 15% chance to treat Enemy Monster Elemental Resistance values as inverted
+18130	Curse Mastery	Recover 1% of Life when you Curse a Non-Cursed Enemy	Recover 1% of Mana when you Curse a Non-Cursed Enemy
+18301	Armour and Energy Shield Mastery	Increases and Reductions to Armour also apply to Energy Shield Recharge Rate at 20% of their value
+18365	Link Mastery	Links take twice as long to break
+18391	Mine Mastery	30% increased Effect of Auras from Mines
+18435	Link Mastery	Your Movement Speed is equal to the highest Movement Speed among Linked Players
+18859	Physical Mastery	40% increased Physical Damage with Skills that Cost Life
+18881	Stun Mastery	25% chance to deal a Stunning Hit to Enemy Monsters within 6 metres when you're Stunned
+19002	Recovery Mastery	3% chance to Recover all Life when you Kill an Enemy
+19142	Charge Mastery	Enemies within 6 metres cannot gain Power, Frenzy or Endurance Charges
+19422	Protection Mastery	Prevent +50% of Reflected Damage
+19495	Cold Mastery	Chills from your Hits always reduce Action Speed by at least 10%
+19500	Attack Mastery	Attack Skills Cost Life instead of 20% of Mana Cost
+19628	Rage Mastery	Enemies within 6 metres are Intimidated while you have Rage
+20111	Tincture Mastery	Flasks adjacent to applied Tincture have 10% increased Effect when used if you've Hit an enemy with a Weapon Recently
+20153	Minion Defence Mastery	Link Skills can target Damageable Minions
+20173	Physical Mastery	Cannot be Stunned by Hits that deal only Physical Damage
+20273	Impale Mastery	20% increased Effect of Impales you inflict on non-Impaled Enemies
+20364	Lightning Mastery	Lightning Damage of Enemies Hitting you while you're Shocked is Unlucky
+20464	Flask Mastery	Enemies you Kill that are affected by Elemental Ailments grant 100% increased Flask Charges
+20515	Dagger Mastery	+10% chance to Suppress Spell Damage for each Dagger you're Wielding
+20630	Brand Mastery	Brands Attach to a new Enemy each time they Activate, no more than once every 0.3 seconds
+20694	Trap Mastery	60% increased Trap Trigger Area of Effect
+21313	Mine Mastery	Grants Level 1 Detonate Mines	Detonate Mines is Triggered while you are moving
+21468	Life Mastery	You count as on Full Life while at 90% of maximum Life or above
+21652	Chaos Mastery	40% of Physical Damage Converted to Chaos Damage
+21730	Duration Mastery	10% less Skill Effect Duration
+22056	Claw Mastery	Skills Supported by Nightblade have 40% increased Effect of Elusive
+22149	Staff Mastery	12% increased maximum Life and Mana if your equipped Staff has a Red and Blue Socket
+22300	Rage Mastery	1% increased Movement Speed per 5 Rage
+22542	Mace Mastery	12% chance to deal Double Damage with Attacks if Attack Time is longer than 1 second
+23021	Warcry Mastery	Recover 15% of Life when you use a Warcry
+23152	Mark Mastery	50% more Accuracy Rating against Marked Enemy
+23247	Sword Mastery	Off Hand Accuracy is equal to Main Hand Accuracy while wielding a Sword
+23442	Block Mastery	20 Life gained when you Block	20 Mana gained when you Block
+23471	Caster Mastery	25% chance to open Chests within 6 metres when you Cast a Spell
+23472	Fortify Mastery	10% reduced Damage over Time Taken while you have at least 20 Fortification
+23557	Retaliation Mastery	100% increased Cost Efficiency of Retaliation Skills
+23621	Reservation Mastery	20% increased Life Reservation Efficiency of Skills
+23936	Bleeding Mastery	80% increased Critical Strike Chance against Bleeding Enemies
+23955	Armour and Evasion Mastery	Every 4 seconds, Regenerate Life equal to 1% of Armour and Evasion Rating over 1 second
+24180	Fire Mastery	Fire Exposure you inflict applies an extra -5% to Fire Resistance
+24305	Recovery Mastery	Life Recoup Effects instead occur over 3 seconds
+24352	Duration Mastery	Debuffs on you expire 15% faster
+25487	Evasion Mastery	Cannot be Stunned if you haven't been Hit Recently
+25681	Elemental Mastery	3% chance for Hits to deal 300% of Physical Damage as Extra Damage of a random Element
+26621	Attributes Mastery	+5 to Strength per Allocated Mastery Passive Skill
+26782	Cold Mastery	Enemies permanently take 5% increased Damage for each second they've ever been Frozen by you, up to a maximum of 50%
+26785	Wand Mastery	25% increased Mana Reservation Efficiency of Skills Supported by Spellslinger
+26894	Bow Mastery	100% increased Mirage Archer Duration
+26985	Link Mastery	Enemies near your Linked targets have Fire, Cold and Lightning Exposure
+26997	Tincture Mastery	Tinctures deactivate when you have 12 or more Mana Burn
+27095	Two Hand Mastery	40% increased Damage with Hits against Rare and Unique Enemies
+27103	Evasion and Energy Shield Mastery	Every 4 seconds, Regenerate Energy Shield equal to 1% of Evasion Rating over 1 second
+27173	Fortify Mastery	2% reduced Duration of Ailments inflicted on you per Fortification
+27401	Caster Mastery	Skills supported by Unleash have +1 to maximum number of Seals
+27718	Totem Mastery	Skills that Summon a Totem have 30% chance to Summon two Totems instead of one
+28354	Axe Mastery	Enemies Killed by your Hits are destroyed
+28469	Fortify Mastery	Melee Hits Fortify	-3 to maximum Fortification
+28524	Attack Mastery	+0.3 metres to Melee Strike Range
+28569	Lightning Mastery	Shocks you inflict spread to other Enemies within 1 metre
+28589	Staff Mastery	30% increased Defences while wielding a Staff
+28638	Reservation Mastery	8% increased Damage for each of your Aura or Herald Skills affecting you
+28676	Evasion Mastery	100% increased Evasion Rating from Equipped Body Armour
+28678	Chaos Mastery	Deal 10% more Chaos Damage to enemies which have Energy Shield
+28720	Charge Mastery	Cannot be Ignited while at maximum Endurance Charges
+29161	Mine Mastery	Each Mine applies 2% increased Damage taken to Enemies within 6 metres, up to 10%
+29209	Impale Mastery	Call of Steel deals Reflected Damage with 40% increased Area of Effect	Call of Steel has 40% increased Use Speed
+29214	Flask Mastery	Life Flasks gain 1 Charge every 3 seconds	Mana Flasks gain 1 Charge every 3 seconds
+29586	Energy Shield Mastery	30% of Chaos Damage taken does not bypass Energy Shield
+29652	Charge Mastery	100% increased Charge Duration
+30502	Elemental Mastery	Critical Strikes against you do not inherently inflict Elemental Ailments
+30520	Energy Shield Mastery	10% less Physical Damage Taken while on Full Energy Shield
+30612	Shield Mastery	+1% Chance to Block Attack Damage per 5% Chance to Block on Equipped Shield
+31038	Two Hand Mastery	15% more Stun Duration with Two Handed Weapons
+31331	Protection Mastery	Damaging Ailments Cannot Be inflicted on you while you already have one	Non-Damaging Ailments Cannot Be inflicted on you while you already have one
+31556	Energy Shield Mastery	100% increased Energy Shield from Equipped Helmet
+31564	Two Hand Mastery	30% increased Armour and Evasion Rating if your Main Hand Weapon has a Red and Green Socket
+31822	Life Mastery	You count as on Low Life while at 55% of maximum Life or below
+32255	Physical Mastery	10% more Maximum Physical Attack Damage
+32279	Totem Mastery	40% increased Critical Strike Chance if you've Summoned a Totem Recently
+32877	Brand Mastery	You can Cast 2 additional Brands
+33089	Caster Mastery	Gain a Power Charge each second while Channelling a Spell
+33129	Cold Mastery	+1% to Cold Damage over Time Multiplier for each 4% Overcapped Cold Resistance
+33315	Dagger Mastery	Critical Strikes have Culling Strike
+33959	Dual Wielding Mastery	20% chance to Maim Enemies with Main Hand Hits	20% chance to Blind Enemies with Off Hand Hits
+34031	Mark Mastery	Enemies near your Marked Enemy are Blinded
+34242	Life Mastery	15% increased maximum Life if there are no Life Modifiers on Equipped Body Armour
+34383	Reservation Mastery	+1% to all maximum Elemental Resistances if you have Reserved Life and Mana
+34420	Damage Over Time Mastery	15% increased Duration of Ailments on Enemies	15% increased Skill Effect Duration
+34563	Poison Mastery	Poisons you inflict on non-Poisoned Enemies deal 300% increased Damage
+34663	Curse Mastery	Enemies you Curse are Hindered, with 15% reduced Movement Speed
+35302	Shield Mastery	2% increased Attack Damage per 75 Armour or Evasion Rating on Shield
+35426	Curse Mastery	Your Curses have 20% increased Effect if 50% of Curse Duration expired
+35582	Two Hand Mastery	3% chance to deal Triple Damage
+35810	Energy Shield Mastery	Regenerate 2% of Energy Shield per second
+36081	Recovery Mastery	Nearby Enemies have 50% reduced Life Regeneration Rate
+36313	Fire Mastery	+12% to Fire Damage over Time Multiplier	50% increased Ignite Duration on you
+36475	Claw Mastery	60% increased Damage with Claws against Enemies that are on Low Life
+36787	Impale Mastery	20% chance on Hit to remove all Impales from Enemy Impales removed this way multiply their Reflected Damage for this Hit by the number of Hits they have left
+36934	Banner Mastery	Remove a random Ailment on you when you consume at least 10 Valour to place a Banner
+36967	Bow Mastery	20% increased bonuses gained from Equipped Quiver
+37132	Mace Mastery	All Damage with Maces and Sceptres inflicts Chill
+37186	Brand Mastery	Recover 10% of Mana when a Brand expires while Attached
+37190	Evasion Mastery	40% increased Evasion Rating if you have been Hit Recently
+37307	Retaliation Mastery	Retaliation Skills Debilitate Enemies for 3 seconds on Hit
+37614	Armour and Energy Shield Mastery	Recover 5% of Energy Shield over 1 second when you take Physical Damage from an Enemy Hit
+37925	Fortify Mastery	Recover 100 Life for each Fortification lost
+38070	Critical Mastery	+3 to Level of all Critical Support Gems
+38114	Banner Mastery	Enemies near your Banner take 8% increased Damage
+38401	Attack Mastery	Remove Damaging Ailments when you Change Stance	Stance Skills have +6 seconds to Cooldown
+38423	Evasion and Energy Shield Mastery	100% increased Evasion Rating if Energy Shield Recharge has started in the past 2 seconds
+38454	Life Mastery	Skills Cost Life instead of 15% of Mana Cost
+38703	Bleeding Mastery	+3% to Damage over Time Multiplier for Bleeding per Endurance Charge
+38814	Cold Mastery	-30% to Fire Resistance	+1 to Level of all Cold Skill Gems
+39010	Physical Mastery	Hits have 50% chance to ignore Enemy Physical Damage Reduction
+39154	Attack Mastery	Non-Vaal Strike Skills target 1 additional nearby Enemy
+39178	Accuracy Mastery	50% more Accuracy Rating at Close Range
+39863	Brand Mastery	Brand Recall has 50% increased Cooldown Recovery Rate
+40037	Banner Mastery	Enemies near your Banner are Maimed
+40041	Claw Mastery	Gain 25 Life per Enemy Hit with Main Hand Claw Attacks	Gain 25 Mana per Enemy Hit with Off Hand Claw Attacks
+40073	Minion Offence Mastery	Minions have 25% chance to gain Unholy Might for 4 seconds on Kill
+40307	Charge Mastery	3% increased Damage per Endurance, Frenzy or Power Charge
+40578	Armour and Energy Shield Mastery	2% chance to Defend with 150% of Armour per 5% missing Energy Shield
+40906	Flask Mastery	25% chance to gain a Flask Charge when you deal a Critical Strike
+40991	Mace Mastery	50% increased Stun Duration on Enemies
+41483	Attributes Mastery	1% increased Damage per 5 of your lowest Attribute
+41544	Minion Offence Mastery	Minions have 30% increased Area of Effect
+42014	Spell Suppression Mastery	Prevent +1% of Suppressed Spell Damage per Hit Suppressed Recently	-2% chance to Suppress Spell Damage per Hit Suppressed Recently
+42540	Wand Mastery	Wand Attacks fire an additional Projectile
+42559	Dagger Mastery	8% more Damage with Hits and Ailments against Enemies affected by at least 5 Poisons
+42952	Bow Mastery	Arrows gain Critical Strike Chance as they travel farther, up to 100% increased Critical Strike Chance
+43061	Trap Mastery	Traps cannot be Damaged
+43250	Curse Mastery	You take 40% reduced Extra Damage from Critical Strikes by Cursed Enemies
+43258	Armour and Evasion Mastery	Immune to Bleeding if Equipped Helmet has higher Armour than Evasion Rating	Immune to Poison if Equipped Helmet has higher Evasion Rating than Armour
+43295	Impale Mastery	10% chance on Hitting an Enemy for all Impales on that Enemy to last for an additional Hit
+43308	Impale Mastery	Call of Steel has +4 to maximum Steel Shards	Call of Steel causes 10% increased Reflected Damage
+43400	Minion Defence Mastery	Minions have 15% reduced Life Recovery rate	Minions have 30% increased maximum Life
+43524	Blind Mastery	40% increased Blind Effect
+44240	Projectile Mastery	15% less Projectile Speed
+44252	Tincture Mastery	The first 6 Mana Burn applied to you have no effect
+44840	Block Mastery	+2% to maximum Chance to Block Spell Damage
+44869	Dagger Mastery	Elusive also grants +40% to Critical Strike Multiplier for Skills Supported by Nightblade
+45263	Shield Mastery	30% chance to Avoid being Stunned while holding a Shield
+45300	Poison Mastery	+12% to Damage over Time Multiplier for Poison you inflict on Bleeding Enemies
+45307	Shield Mastery	+1% to Critical Strike Multiplier per 10 Maximum Energy Shield on Shield
+45317	Spell Suppression Mastery	Chance to Suppress Spell Damage is Lucky
+45512	Bow Mastery	20% increased Area of Effect while wielding a Bow
+45652	Stun Mastery	20% chance to gain an Endurance Charge when you Stun an Enemy with a Melee Hit
+45653	Recovery Mastery	Regenerate 50 Life per second
+45691	Curse Mastery	Non-Cursed Enemies you inflict Non-Aura Curses on are Blinded for 4 seconds
+46059	Link Mastery	Link Skills Link to 1 additional random target
+46099	Evasion and Energy Shield Mastery	20% increased Energy Shield Recovery Rate if you haven't been Hit Recently
+46180	Armour Mastery	+1 Armour per 2 Strength
+46493	Dual Wielding Mastery	60% increased Damage while wielding two different Weapon Types
+46636	Minion Defence Mastery	Minions Recover 5% of Life on Minion Death
+46672	Brand Mastery	40% increased Brand Attachment range
+46807	Protection Mastery	You cannot be Maimed	You cannot be Hindered
+47151	Evasion and Energy Shield Mastery	20% increased Maximum Energy Shield if both Equipped Left and Right Rings have an Explicit Evasion Modifier	40% increased Energy Shield Recharge Rate if Equipped Amulet has an Explicit Evasion Modifier
+47249	Staff Mastery	+8% Chance to Block Attack Damage if you've Stunned an Enemy Recently
+47299	Sword Mastery	20% chance to Impale Enemies on Hit with Attacks
+47429	Minion Offence Mastery	Minions Hits have 50% chance to ignore Enemy Physical Damage Reduction
+47595	Sword Mastery	+0.3 metres to Melee Strike Range with Swords
+47642	Life Mastery	+30 to maximum Life
+47823	Mine Mastery	Each Mine applies 2% reduced Damage dealt to Enemies within 6 metres, up to 10%
+47958	Retaliation Mastery	20% increased Armour for each different Retaliation Skill you've used in the past 10 seconds
+48358	Caster Mastery	Final Repeat of Spells has 40% increased Area of Effect
+48385	Elemental Mastery	Exposure you inflict applies at least -18% to the affected Resistance
+48661	Charge Mastery	Cannot be Chilled while at maximum Frenzy Charges
+48718	Rage Mastery	+7 to Maximum Rage	Inherent loss of Rage is 20% faster
+48720	Armour Mastery	You take 30% reduced Extra Damage from Critical Strikes
+48980	Mark Mastery	10% chance to gain a Frenzy Charge when you Hit your Marked Enemy
+49522	Armour and Evasion Mastery	Defend with 120% of Armour against Projectile Attacks	5% more chance to Evade Melee Attacks
+50175	Axe Mastery	30% increased Damage while in Blood Stance	15% increased Area of Effect while in Sand Stance
+50228	Shield Mastery	20% chance to Avoid Elemental Ailments while holding a Shield
+50265	Trap Mastery	Can have up to 5 additional Traps placed at a time
+50841	Mark Mastery	Marked Enemy cannot deal Critical Strikes
+50863	Staff Mastery	Recover 2% of Energy Shield when you Block Spell Damage while wielding a Staff	Recover 2% of Life when you Block Attack Damage while wielding a Staff
+50906	Caster Mastery	Spells which can gain Intensity have +1 to maximum Intensity
+50922	Sword Mastery	120% increased Critical Strike Chance with Swords	-20% to Critical Strike Multiplier with Swords
+50933	Chaos Mastery	Recover 1% of Life per Withered Debuff on each Enemy you Kill
+50993	Lightning Mastery	+15% to Maximum Effect of Shock
+51147	Accuracy Mastery	Gain Accuracy Rating equal to your Intelligence
+51153	Fortify Mastery	Gain 20 Fortification on Melee Kill against a Rare or Unique Enemy
+51424	Energy Shield Mastery	Light Radius is based on Energy Shield instead of Life	30% increased Light Radius
+52120	Poison Mastery	Plague Bearer has 20% increased Maximum Plague Value
+52153	Mark Mastery	Your Mark Transfers to another Enemy within 3 metres when Marked Enemy dies
+52274	Stun Mastery	100% increased Enemy Stun Threshold	200% increased Stun Duration on Enemies
+52404	Projectile Mastery	1% increased Projectile Damage per 16 Dexterity
+52557	Stun Mastery	Hits against you Cannot be Critical Strikes if you've been Stunned Recently
+52604	Attributes Mastery	+5 to Intelligence per Allocated Mastery Passive Skill
+52684	Critical Mastery	150% increased Critical Strike Chance against Enemies that are on Full Life
+52876	Leech Mastery	25% increased Maximum total Life, Mana and Energy Shield Recovery per second from Leech
+53005	Totem Mastery	1% of Physical Attack Damage dealt by your Totems is Leeched to you as Life
+53046	Lightning Mastery	40% of Physical Damage Converted to Lightning Damage
+53627	Leech Mastery	25% of Damage taken Recouped as Life if Leech was removed by Filling Unreserved Life Recently
+53837	Protection Mastery	You cannot be Impaled
+54067	Sword Mastery	50% reduced Enemy Chance to Block Sword Attacks
+55013	Block Mastery	+2% to maximum Chance to Block Attack Damage
+55308	Fire Mastery	Regenerate 1 Life per second for each 1% Uncapped Fire Resistance
+55886	Mana Mastery	Recover 10% of Mana over 1 second when you use a Guard Skill
+56133	Impale Mastery	Impale Damage dealt to Enemies Impaled by you ignores Enemy Physical Damage Reduction
+56471	Reservation Mastery	30% increased Area of Effect of Aura Skills
+56848	Rage Mastery	Warcries grant 1 Rage per 5 Enemy Power, up to 5
+56951	Bow Mastery	Increases and Reductions to Projectile Speed also apply to Damage with Bows
+57074	Evasion Mastery	+15% chance to Suppress Spell Damage if Equipped Helmet, Body Armour, Gloves, and Boots all have Evasion Rating
+57179	Minion Offence Mastery	20% increased effect of Offerings
+57298	Leech Mastery	100% increased total Recovery per second from Life, Mana, or Energy Shield Leech
+57463	Blind Mastery	60% increased Critical Strike Chance against Blinded Enemies
+57597	Accuracy Mastery	40% more Accuracy Rating against Unique Enemies
+58106	Minion Defence Mastery	Convocation has 40% increased Cooldown Recovery Rate
+58309	Dagger Mastery	50% increased Projectile Speed while wielding a Dagger
+58447	Spell Suppression Mastery	Prevent +3% of Suppressed Spell Damage
+58876	Armour and Evasion Mastery	40% increased Evasion Rating if you have been Hit Recently	40% increased Armour if you haven't been Hit Recently
+59010	Physical Mastery	+6% to Damage over Time Multiplier for Bleeding per Impale on Enemy
+59064	Mana Mastery	10% of Damage taken Recouped as Mana
+59281	Bleeding Mastery	25% chance to Aggravate Bleeding on targets you Hit with Exerted Attacks
+59343	Elemental Mastery	50% reduced Effect of Exposure on you
+59574	Chaos Mastery	+1 to Level of all Chaos Skill Gems	Lose 10% of Life and Energy Shield when you use a Chaos Skill
+59626	Bleeding Mastery	Moving while Bleeding doesn't cause you to take extra Damage
+59634	Bow Mastery	Blink Arrow and Mirror Arrow have 100% increased Cooldown Recovery Rate
+59734	Critical Mastery	Stuns from Critical Strikes have 100% increased Duration
+59754	Armour Mastery	20% chance to Defend with 200% of Armour
+59815	Link Mastery	Enemies in your Link Beams cannot apply Elemental Ailments
+59906	Flask Mastery	Remove a random Elemental Ailment when you use a Mana Flask
+59936	Armour Mastery	20% increased Armour per second you've been stationary, up to a maximum of 100%
+60034	Warcry Mastery	Warcries have a minimum of 10 Power
+60050	Totem Mastery	Totems' Action Speed cannot be modified to below Base Value
+60246	Two Hand Mastery	Ruthless Hits Intimidate Enemies for 4 seconds
+60440	Dual Wielding Mastery	+15% Chance to Block Attack Damage if you have not Blocked Recently
+61071	Caster Mastery	6% increased Cast Speed for each different Non-Instant Spell you've Cast Recently
+61097	Reservation Mastery	Auras from your Skills have 10% increased Effect on you
+61283	Minion Defence Mastery	Minions have +8% to all maximum Elemental Resistances
+61352	Wand Mastery	Attacks have 100% Arcane Might while wielding a Wand
+61534	Critical Mastery	You take 30% reduced Extra Damage from Critical Strikes
+61741	Evasion Mastery	30% chance to Avoid being Poisoned	30% chance to Avoid Bleeding	30% chance to Avoid being Impaled
+62252	Leech Mastery	5% of Leech is Instant
+62285	Armour and Evasion Mastery	8% increased Evasion Rating per Frenzy Charge	8% increased Armour per Endurance Charge
+62782	Physical Mastery	Prevent +60% of Reflected Physical Damage
+62897	Poison Mastery	Poisons you inflict deal Damage 20% Faster
+63223	Dagger Mastery	+100% to Critical Strike Multiplier against Enemies that are on Full Life
+63280	Wand Mastery	Intelligence is added to Accuracy Rating with Wands
+63994	Warcry Mastery	Remove all Damaging Ailments when you Warcry
+64063	Lightning Mastery	Increases and reductions to Maximum Mana also apply to Shock Effect at 30% of their value
+64228	Axe Mastery	10% more Damage with Hits and Ailments against Enemies that are on Low Life
+64241	Lightning Mastery	60% increased Critical Strike Chance against enemies with Lightning Exposure
+64264	Poison Mastery	Enemies Poisoned by you cannot deal Critical Strikes
+64381	Life Mastery	10% more Maximum Life if you have at least 6 Life Masteries allocated
+64511	Attack Mastery	Monsters cannot Block your Attacks
+64642	Mana Mastery	10% chance to Recover 10% of Mana when you use a Skill
+64655	Link Mastery	Linked targets share Endurance, Frenzy and Power Charges with you
+64775	Accuracy Mastery	Dexterity's Accuracy Bonus instead grants +3 to Accuracy Rating per Dexterity
+64875	Mana Mastery	12% increased Mana Reservation Efficiency of Skills
+65015	Chaos Mastery	5% chance when you inflict Withered to inflict up to 15 Withered Debuffs instead
+65020	Fire Mastery	40% of Physical Damage Converted to Fire Damage
+65233	Staff Mastery	+60% to Critical Strike Multiplier if you haven't dealt a Critical Strike Recently
+65504	Armour and Energy Shield Mastery	20% reduced Effect of Curses on you

@@ -158,10 +158,10 @@ final class TreeMapView extends View {
         if (!fitted) fitToBuild();
         canvas.drawColor(0xFF0B1020);
         paint.setStyle(Paint.Style.STROKE);
-        // links: dim everywhere, bright where both ends are taken
+        // links (Work 配色): the whole tree pale gray, taken links cyan
         paint.setStrokeWidth(Math.max(1f,scale*14f));
         for (int pass=0;pass<2;pass++) {
-            paint.setColor(pass==0?0xFF2A3350:0xFFE6C36A);
+            paint.setColor(pass==0?0x669AA3B5:0xFF3FD0E6);
             for (int i=0;i<geo.ids.length;i++) for (int j:geo.links[i]) {
                 if ((on[i] && on[j])!=(pass==1)) continue;
                 if (geo.group[i]>=0 && geo.group[i]==geo.group[j] && geo.orbit[i]==geo.orbit[j] && geo.orbit[i]>0) {
@@ -192,16 +192,17 @@ final class TreeMapView extends View {
         paint.setStyle(Paint.Style.FILL);
         for (int i=0;i<geo.ids.length;i++) {
             char t=geo.type[i];
-            if (t=='M' || t=='J' && !on[i]) continue;
-            float r=(t=='K'?60f:t=='N'?38f:t=='J'?34f:18f)*scale;
+            if (t=='M' && !on[i] || t=='J' && !on[i]) continue;   // a mastery shows once a effect is chosen (allocated)
+            float r=(t=='K'?60f:t=='N'?38f:t=='J'?34f:t=='M'?30f:18f)*scale;
             r=Math.max(on[i]?2.2f:1.2f,r);
-            paint.setColor(on[i]?(t=='K'?0xFFFF8A3D:t=='N'?0xFFFFE08A:0xFFE6C36A):(t=='K'||t=='N'?0xFF4A5578:0xFF343E5E));
+            // Work 配色: untaken pale gray (notables / keystones a little brighter), taken cyan (keystones / notables lighter)
+            paint.setColor(on[i]?(t=='K'?0xFFB8F5FF:t=='N'?0xFF7FE6F5:t=='M'?0xFF2BB5CC:0xFF3FD0E6):(t=='K'||t=='N'?0xFF8D96A8:0xFF5D6577));
             canvas.drawCircle(geo.x[i]*scale+tx,geo.y[i]*scale+ty,r,paint);
         }
         paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(3f);paint.setColor(0xFFE9C779);
         for (int i=0;i<jewelled.length;i++) if (jewelled[i]) canvas.drawCircle(geo.x[i]*scale+tx,geo.y[i]*scale+ty,Math.max(9f,50f*scale),paint);
-        if (selected>=0) {
-            paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(3f);paint.setColor(0xFF7FD6FF);
+        if (selected>=0) {   // the picked node: white ring (a picked jewel keeps its gold ring and gets the white one too)
+            paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(3f);paint.setColor(0xFFFFFFFF);
             canvas.drawCircle(geo.x[selected]*scale+tx,geo.y[selected]*scale+ty,Math.max(12f,45f*scale),paint);
         }
     }
@@ -236,7 +237,7 @@ final class TreeMapView extends View {
         float best=dpToPx(26);best*=best;int hit=-1;
         for (int i=0;i<geo.ids.length;i++) {
             char t=geo.type[i];
-            if (t=='M') continue;
+            if (t=='M' && !on[i]) continue;   // a chosen mastery can be tapped (its effect is listed under the tree)
             if (!on[i] && t=='s') continue;
             float dx=geo.x[i]*scale+tx-px,dy=geo.y[i]*scale+ty-py,d=dx*dx+dy*dy;
             if (d<best) {best=d;hit=i;}

@@ -44,9 +44,23 @@ final class PobCode {
         /** Same sockets → the jewel's whole PoB item text (radius, Thread of Hope ring, Impossible Escape keystone…). */
         final java.util.Map<Integer,String> jewelText=new java.util.LinkedHashMap<>();
         final List<int[]> socketRaw=new ArrayList<>();   // {nodeId, itemId}
+        /** Chosen mastery effects: mastery node id → effect id (PoB masteryEffects="{node,effect},…"). */
+        final java.util.Map<Integer,Integer> masteries=new java.util.LinkedHashMap<>();
+        /** Tattoos and runegrafts on nodes (PoB &lt;Overrides&gt;): their English name and mod lines, as PoB saved them. */
+        final List<NodeOverride> overrides=new ArrayList<>();
         Spec(String title,String treeVersion,int classId,int ascendClassId) {
             this.title=title;this.treeVersion=treeVersion;this.classId=classId;this.ascendClassId=ascendClassId;
         }
+    }
+
+    /** A tattoo or runegraft that replaces a node (PoB PassiveSpec &lt;Override dn nodeId&gt; with its mod lines). */
+    static final class NodeOverride {
+        final int nodeId;
+        final String name;
+        final List<String> lines;
+        NodeOverride(int nodeId,String name,List<String> lines) {this.nodeId=nodeId;this.name=name;this.lines=lines;}
+        /** Runegrafts sit on mastery nodes and are named 「Runegraft of …」; every other override is a tattoo. */
+        boolean runegraft() {return name.startsWith("Runegraft of");}
     }
 
     /** A named list (skill set / item set) of things. */
@@ -154,6 +168,15 @@ final class PobCode {
                 Spec parsed=new Spec(title.isEmpty()?"天賦樹 "+i:title,spec.attr("treeVersion"),toInt(spec.attr("classId")),toInt(spec.attr("ascendClassId")));
                 for (String id:spec.attr("nodes").split(",")) if (!id.trim().isEmpty()) parsed.nodes.add(toInt(id));
                 for (Element socket:spec.select("Sockets > Socket")) {int item=toInt(socket.attr("itemId")); if (item>0) parsed.socketRaw.add(new int[]{toInt(socket.attr("nodeId")),item});}
+                java.util.regex.Matcher pick=java.util.regex.Pattern.compile("\\{(\\d+),(\\d+)\\}").matcher(spec.attr("masteryEffects"));
+                while (pick.find()) parsed.masteries.put(toInt(pick.group(1)),toInt(pick.group(2)));
+                for (Element override:spec.select("Overrides > Override")) {
+                    String name=override.attr("dn").trim();
+                    if (name.isEmpty() || override.attr("nodeId").isEmpty()) continue;   // PoB drops these too
+                    List<String> lines=new ArrayList<>();
+                    for (String line:override.wholeText().split("\\r?\\n")) if (!line.trim().isEmpty()) lines.add(line.trim());
+                    parsed.overrides.add(new NodeOverride(toInt(override.attr("nodeId")),name,lines));
+                }
                 build.specs.add(parsed);
             }
             build.activeSpec=Math.max(0,Math.min(build.specs.size()-1,toInt(tree.attr("activeSpec"))-1));

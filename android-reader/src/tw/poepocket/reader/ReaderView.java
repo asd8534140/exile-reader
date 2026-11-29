@@ -1764,19 +1764,55 @@ final class ReaderView extends LinearLayout {
             }
             TreeMapView map=new TreeMapView(getContext(),TreeMapView.geometry(getContext()),new java.util.HashSet<>(current.nodes),current.jewels.keySet(),radii);
             TextView picked=label("拖曳／雙指縮放；點亮著的節點看名稱。"+(radii.isEmpty()?"":"金色圈＝珠寶作用範圍（同 PoB）。"),13,MUTED,false);
+            List<TreeExtras.Row> extras=TreeExtras.rows(current,masteryEffects(),PobZhPack.tree(getContext())::get);
+            java.util.Map<Integer,TreeExtras.Row> extraAt=new java.util.HashMap<>();
+            for (TreeExtras.Row r:extras) extraAt.put(r.nodeId,r);
             map.onPick(id->{
                 PassiveTable.Node n=names.nodes.get(id);
                 String jewel=current.jewels.get(id);
                 JewelRadius range=radiusOf.get(id);
+                TreeExtras.Row extra=extraAt.get(id);
                 if (jewel!=null) picked.setText("珠寶：「"+jewel+"」"+(range!=null?"\n"+range.describe():"（這顆沒有作用範圍）"));
+                else if (extra!=null) picked.setText(extraText(extra));
                 else if (n==null) picked.setText("小天賦（節點 "+id+"）");
                 else picked.setText(n.shown()+(n.zh.isEmpty()||n.english.trim().isEmpty()?"":"　"+n.english.trim()));
             });
             addRow(content,map);
             addRow(content,picked);
+            if (!extras.isEmpty()) {
+                addRow(content,label(TreeExtras.summary(extras),15,GOLD,true));
+                for (TreeExtras.Row r:extras) addRow(content,label(extraText(r),12,INK,false));
+                boolean packed=!PobZhPack.tree(getContext()).isEmpty();
+                addRow(content,action(packed?"重新匯入 PoB 繁中語言包":"匯入 PoB 繁中語言包（私人，只存在這支手機）",()->{
+                    Intent open=new Intent(getContext(),PobZhImportActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    getContext().startActivity(open);
+                    Toast.makeText(getContext(),"選 tree.json 或整個語言包 ZIP；匯入後重新打開這個機體",Toast.LENGTH_LONG).show();
+                }));
+            }
         } catch (java.io.IOException | RuntimeException error) {
             addRow(content,label("天賦圖載入失敗："+error.getMessage(),13,MUTED,false));
         }
+    }
+
+    private static java.util.Map<Integer,TreeExtras.Effect> masteryEffectTable;
+
+    /** Mastery effects of the pinned PoB tree (assets/itemdb/mastery-effects.tsv, ~30 KB), loaded once. */
+    private java.util.Map<Integer,TreeExtras.Effect> masteryEffects() throws java.io.IOException {
+        if (masteryEffectTable==null) {
+            try (java.io.InputStream in=getContext().getAssets().open("itemdb/mastery-effects.tsv")) {masteryEffectTable=TreeExtras.loadEffects(in);}
+        }
+        return masteryEffectTable;
+    }
+
+    /** 「專精｜Recovery Mastery」 + lines: Chinese (with the English under it) where the imported pack has it, else English marked 未收錄. */
+    private static String extraText(TreeExtras.Row r) {
+        StringBuilder b=new StringBuilder(r.kind).append("｜").append(r.titleZh!=null?r.titleZh+"（"+r.title+"）":r.title);
+        for (int i=0;i<r.lines.size();i++) {
+            String zh=r.linesZh.get(i);
+            b.append("\n・").append(zh!=null?zh+"\n　"+r.lines.get(i):r.lines.get(i));
+        }
+        if (!r.translated()) b.append("\n（繁中未收錄，顯示 PoB 英文原文）");
+        return b.toString();
     }
 
     /** 點寶石：展開中文名、等級品質、顏色、標籤（頁內展開，浮窗也能用）。官方繁中效果描述沒有收錄，明講而不編造。 */
