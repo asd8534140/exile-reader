@@ -18,6 +18,12 @@ public final class RoomClientCheck {
         Map<String, String> h = RoomClient.headers("tok", "abcdef0123456789", 1700000000L);
         check("Bearer tok".equals(h.get("Authorization")) && "abcdef0123456789".equals(h.get("X-Nonce")) && "1700000000".equals(h.get("X-Time")), "標頭：Bearer、nonce、秒級時間");
         check(h.get("User-Agent").startsWith("PoeReader-room/"), "帶明確的 User-Agent（Cloudflare 會擋 Java 預設）");
+        // 密碼綁定網址：換網址不重填密碼 → 不能存（舊密碼不送新主機）
+        check(RoomClient.needsNewToken("https://a.workers.dev", true, "https://b.workers.dev", ""), "換網址沒重填密碼 → 要求重填");
+        check(RoomClient.needsNewToken("https://a.workers.dev", true, "https://b.workers.dev", null), "換網址密碼是 null → 要求重填");
+        check(!RoomClient.needsNewToken("https://a.workers.dev", true, "https://b.workers.dev", "new"), "換網址有新密碼 → 可存");
+        check(!RoomClient.needsNewToken("https://a.workers.dev", true, "https://a.workers.dev", ""), "同網址不重填 → 沿用");
+        check(!RoomClient.needsNewToken("", false, "https://b.workers.dev", ""), "第一次設定 → 沒有舊密碼可外洩");
         System.out.println(fail == 0 ? "PASS: room client check" : "FAILED: " + fail);
         if (fail > 0) System.exit(1);
     }

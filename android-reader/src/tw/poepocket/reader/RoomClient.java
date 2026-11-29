@@ -56,10 +56,22 @@ final class RoomClient {
         return h;
     }
 
+    /**
+     * 密碼只屬於當初輸入它時的那個網址：換了網址卻沒重填密碼，舊密碼可能被送到新主機（GPT #7248227732-4）。
+     * Pure: true when saving {@code newOrigin} must come with a newly typed password.
+     */
+    static boolean needsNewToken(String savedOrigin,boolean hasToken,String newOrigin,String typedToken) {
+        boolean typed=typedToken!=null && !typedToken.trim().isEmpty();
+        return !typed && hasToken && savedOrigin!=null && !savedOrigin.isEmpty() && !savedOrigin.equals(newOrigin);
+    }
+
     void save(String url,String token) throws Exception {
         String origin=normalizeUrl(url);
+        if (needsNewToken(prefs.getString("token_origin",prefs.getString("url","")),!prefs.getString("token","").isEmpty(),origin,token))
+            throw new IllegalArgumentException("換了聊天室網址，請重新輸入這個網址的密碼（舊密碼不會送到新網址）");
         SharedPreferences.Editor edit=prefs.edit().putString("url",origin);
         if (token!=null && !token.trim().isEmpty()) {
+            edit.putString("token_origin",origin);
             Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
             cipher.init(Cipher.ENCRYPT_MODE,secret(true));
             byte[] encrypted=cipher.doFinal(token.trim().getBytes(StandardCharsets.UTF_8));
@@ -92,8 +104,12 @@ final class RoomClient {
     /** Blocking (call off the main thread). Returns the response body; throws IOException with a readable message. */
     private String call(String method,String path,String body) throws Exception {
         if (!configured()) throw new IOException("還沒設定聊天室（網址＋密碼）");
+        String bound=prefs.getString("token_origin","");
+        if (bound.isEmpty()) prefs.edit().putString("token_origin",url()).apply();   // older installs: bind to the address in use
+        else if (!bound.equals(url())) throw new IOException("密碼屬於另一個聊天室網址，請到設定重新輸入密碼");
         HttpURLConnection c=(HttpURLConnection)new URL(url()+path).openConnection();
         try {
+            c.setInstanceFollowRedirects(false);   // never carry the password to wherever a redirect points
             c.setRequestMethod(method);
             c.setConnectTimeout(15000);
             c.setReadTimeout(20000);
@@ -106,6 +122,7 @@ final class RoomClient {
             int code=c.getResponseCode();
             InputStream in=code>=400?c.getErrorStream():c.getInputStream();
             String text=in==null?"":read(in);
+            if (code>=300 && code<400) throw new IOException("聊天室要求轉到別的網址（"+code+"），為了保護密碼已停止；請確認設定裡的網址");
             if (code==401) throw new IOException("密碼不對或已過期（請到設定重新輸入）");
             if (code>=400) throw new IOException("聊天室回應 "+code+(text.length()<120?"："+text:""));
             return text;
