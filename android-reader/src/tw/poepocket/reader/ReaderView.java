@@ -943,17 +943,64 @@ final class ReaderView extends LinearLayout {
         else addRow(content,action("已教過的詞／匯入規則包",()->learnedTermsPage(back)));
     }
 
-    /** The player explains a word 幫我找 did not understand: a rarity, an item kind, a stat word or "ignore". */
-    private void teachWord(String word,String sentence) {
-        android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),content);
-        android.view.Menu m=menu.getMenu();
-        List<Runnable> picks=new ArrayList<>();
-        for (String[] r:TradeFinder.RARITIES) {m.add(0,picks.size(),picks.size(),"稀有度："+r[1]);picks.add(()->learn(word,"rarity",r[0],r[1],sentence));}
-        for (String[] k:TradeFinder.CATEGORIES) {m.add(0,picks.size(),picks.size(),"種類："+k[1]);picks.add(()->learn(word,"category",k[0],k[1],sentence));}
-        for (String[] st:TradeFinder.STATS) {m.add(0,picks.size(),picks.size(),"詞綴："+st[1]);picks.add(()->learn(word,"stat",st[0],st[1],sentence));}
-        m.add(0,picks.size(),picks.size(),"沒有意義，忽略");picks.add(()->learn(word,"ignore","","忽略",sentence));
-        menu.setOnMenuItemClickListener(item->{picks.get(item.getItemId()).run();return true;});
-        menu.show();
+    /** The player explains a word 幫我找 did not understand: a rarity, an item kind, any official stat, or "ignore". */
+    private void teachWord(String word,String sentence) {teachWord(word,sentence,"");}
+
+    /**
+     * 教詞頁：稀有度／種類用選單，詞綴從完整官方詞綴目錄挑（TeachPicker；上方搜尋框可打字找），也可以「忽略」。
+     * 只列官方目錄裡的正式 stat id，挑哪個由玩家決定。
+     */
+    private void teachWord(String word,String sentence,String typed) {
+        endInput();
+        resetRequest();
+        clear();
+        Runnable back=()->finder(sentence,false);
+        backBar(back);
+        addRow(content,label("「"+word+"」是什麼意思？",19,INK,true));
+        addRow(content,label("「"+sentence+"」 · 只記在這支手機，之後同一個詞都照這個意思",12,MUTED,false));
+        LinearLayout kinds=horizontal();
+        Button rarity=action("稀有度 ▾",()->{});
+        rarity.setOnClickListener(view->{
+            android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),rarity);
+            List<Runnable> picks=new ArrayList<>();
+            for (String[] r:TradeFinder.RARITIES) {menu.getMenu().add(0,picks.size(),picks.size(),r[1]);picks.add(()->learn(word,"rarity",r[0],r[1],sentence));}
+            menu.setOnMenuItemClickListener(item->{picks.get(item.getItemId()).run();return true;});
+            menu.show();
+        });
+        Button category=action("物品種類 ▾",()->{});
+        category.setOnClickListener(view->{
+            android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),category);
+            List<Runnable> picks=new ArrayList<>();
+            for (String[] k:TradeFinder.CATEGORIES) {menu.getMenu().add(0,picks.size(),picks.size(),k[1]);picks.add(()->learn(word,"category",k[0],k[1],sentence));}
+            menu.setOnMenuItemClickListener(item->{picks.get(item.getItemId()).run();return true;});
+            menu.show();
+        });
+        kinds.addView(rarity,new LayoutParams(0,dp(40),1));
+        kinds.addView(category,new LayoutParams(0,dp(40),1));
+        kinds.addView(action("忽略這個詞",()->learn(word,"ignore","","忽略",sentence)),new LayoutParams(0,dp(40),1));
+        addRow(content,kinds);
+        addRow(content,action(typed.isEmpty()?"搜尋詞綴（完整官方目錄 "+SearchKnowledge.catalogZh().size()+" 條）":"換個字搜尋（目前：「"+typed+"」）",()->{
+            craftTargetSearch=term->teachWord(word,sentence,term);
+            query.setHint("打詞綴的意思，例如 暴擊加成、移動速度");
+            query.setText(typed);
+            beginInput();
+        }));
+        addRow(content,label(typed.isEmpty()?"可能的詞綴（依「"+word+"」與整句找；不對就上面搜尋）：":"「"+typed+"」找到的詞綴：",12,MUTED,false));
+        int current=ticket;
+        lookupIo.execute(()->{
+            loadSearchLexicon(getContext());
+            List<TeachPicker.Choice> list=TeachPicker.candidates(word,sentence,typed,24);
+            post(()->{
+                if (disposed || current!=ticket) return;
+                if (list.isEmpty()) {addRow(content,label("找不到相符的詞綴，換個說法搜尋，或丟到聊天室讓小克查。",13,MUTED,false));return;}
+                for (TeachPicker.Choice c:list) {
+                    Button pick=action(c.label+(c.kind.isEmpty()?"":"　· "+c.kind),()->learn(word,"stat",c.id,c.label,sentence));
+                    pick.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+                    pick.setAllCaps(false);
+                    addRow(content,pick);
+                }
+            });
+        });
     }
 
     private void learn(String word,String kind,String value,String label,String sentence) {
@@ -965,6 +1012,7 @@ final class ReaderView extends LinearLayout {
 
     /** Learned words: each can be removed, or all cleared. */
     private void learnedTermsPage(Runnable back) {
+        resetRequest();   // a progress page still loading must not draw over this one
         clear();
         backBar(back);
         addRow(content,label("已教過的詞",19,INK,true));
@@ -1002,6 +1050,7 @@ final class ReaderView extends LinearLayout {
     private void teachProgressPage(Runnable back) {
         RoomClient room=new RoomClient(getContext());
         if (!room.configured()) {openRoomSettings();return;}
+        resetRequest();
         clear();
         backBar(back);
         addRow(content,label("教學進度",19,INK,true));
