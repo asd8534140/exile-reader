@@ -22,9 +22,9 @@ import javax.crypto.spec.GCMParameterSpec;
 import org.json.JSONObject;
 
 /**
- * 教學聊天室（水水自己的 Cloudflare Worker）的用戶端：網址＋密碼存在這支手機（密碼用 Android Keystore 加密），
- * 只連到水水設定的那一個 https 網址。做兩件事：同步已驗證的規則包、把查不懂的句子丟進聊天室。
- * 不會自動送任何資料：每次都由水水按按鈕。
+ * 教學聊天室（使用者自己的 Cloudflare Worker）的用戶端：網址＋密碼存在這支手機（密碼用 Android Keystore 加密），
+ * 只連到使用者設定的那一個 https 網址。做兩件事：同步已驗證的規則包、把查不懂的句子丟進聊天室。
+ * 不會自動送任何資料：每次都由使用者按按鈕。
  */
 final class RoomClient {
     private static final String ALIAS="poepocket.room.token";

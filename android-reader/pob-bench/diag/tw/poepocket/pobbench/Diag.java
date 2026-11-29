@@ -37,6 +37,7 @@ public class Diag extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        recoverPackDirs();
         final int BG = 0xFF0F1426, PANEL = 0xFF1A2140, GOLD = 0xFFE6C36A, INK = 0xFFE9E3D4, MUTED = 0xFF9AA3BD;
         // ---- widgets (same ones as before; they now live on two screens: main = 啟動 + 設定, settings = everything else) ----
         Button start = pill("▶  啟動 PoB", 0xFFD9822B, 0xFFFFFFFF, 22);
@@ -194,8 +195,7 @@ public class Diag extends Activity {
         });
         delLang.setOnClickListener(v -> {
             // the removed pack becomes the "previous" one, so 回復上一版 can bring it back
-            File cur = dir("lang-user"), prev = dir("lang-user.prev");
-            if (cur.isDirectory()) { deleteDir(prev); if (!cur.renameTo(prev)) deleteDir(cur); }
+            synchronized (PACK_LOCK) { PackDirs.removeCurrent(getFilesDir()); }
             appendTrace("private language pack removed");
             say("已移除自備語言包，回到內建繁中（下次啟動 PoB 生效）；要找回來按「回復上一版語言包」");
         });
@@ -266,15 +266,15 @@ public class Diag extends Activity {
 
     /** Swaps the current private pack with the previous one (both directions, so it can be undone); never leaves neither. */
     private String restorePreviousPack() {
-        File cur = dir("lang-user"), prev = dir("lang-user.prev"), swap = dir("lang-user.swap");
-        if (!prev.isDirectory()) return "沒有上一版語言包";
-        deleteDir(swap);
-        if (cur.exists() && !cur.renameTo(swap)) return "回復失敗：無法移開目前的語言包（沒有改動）";
-        if (!prev.renameTo(cur)) { if (swap.exists()) swap.renameTo(cur); return "回復失敗（沒有改動）"; }
-        if (swap.exists() && !swap.renameTo(prev)) deleteDir(swap);
+        synchronized (PACK_LOCK) { return restorePreviousPackLocked(); }
+    }
+
+    private String restorePreviousPackLocked() {
+        String problem = PackDirs.swapWithPrevious(getFilesDir());
+        if (problem != null) return problem;
         appendTrace("private language pack restored to previous");
         String v = "";
-        try { v = " v" + new org.json.JSONObject(read(new File(cur, "MANIFEST.json"), 100000)).optString("version"); } catch (Throwable t) { }
+        try { v = " v" + new org.json.JSONObject(read(new File(dir(PackDirs.CUR), "MANIFEST.json"), 100000)).optString("version"); } catch (Throwable t) { }
         return "已回復上一版語言包" + v + "，重新啟動 PoB 生效";
     }
 
@@ -283,7 +283,23 @@ public class Diag extends Activity {
         try (InputStream raw = getContentResolver().openInputStream(uri)) { return importPack(raw); }
     }
 
+    /** One pack change at a time (the bundled pack is imported on a background thread while the player may import one). */
+    private static final Object PACK_LOCK = new Object();
+
+    /**
+     * A pack change stopped between its two renames (the app was killed) leaves no lang-user: put back a complete one.
+     * Import: lang-user → .old, .new → lang-user  ⇒ use .new when it is complete (it was fully checked and written first), else .old.
+     * Restore: lang-user → .swap, .prev → lang-user ⇒ undo with .swap. Leftovers are tidied; nothing is guessed from partial files.
+     */
+    private void recoverPackDirs() {
+        synchronized (PACK_LOCK) { PackDirs.recover(getFilesDir(), this::appendTrace); }
+    }
+
     private String importPack(InputStream raw) throws Exception {
+        synchronized (PACK_LOCK) { return importPackLocked(raw); }
+    }
+
+    private String importPackLocked(InputStream raw) throws Exception {
         java.util.HashMap<String, byte[]> got = new java.util.HashMap<>();
         long total = 0;
         try (java.util.zip.ZipInputStream z = new java.util.zip.ZipInputStream(raw)) {
@@ -295,6 +311,7 @@ public class Diag extends Activity {
                 boolean ok = name.equals("MANIFEST.json");
                 for (String n : PACK_FILES) if (n.equals(name)) ok = true;
                 if (!ok) throw new Exception("ZIP 內有不認得的檔案：" + name);
+                if (got.containsKey(name)) throw new Exception("ZIP 內有重複的檔案：" + name);
                 java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
                 byte[] buf = new byte[1 << 16]; int n;
                 while ((n = z.read(buf)) > 0) { bo.write(buf, 0, n); total += n; if (total > 30L * 1048576) throw new Exception("ZIP 內容超過 30 MB"); }
@@ -324,16 +341,16 @@ public class Diag extends Activity {
             }
         }
         for (String n : got.keySet()) if (!n.equals("MANIFEST.json") && !files.has(n)) throw new Exception("MANIFEST 沒有列出 " + n);
-        File nw = dir("lang-user.new"), cur = dir("lang-user"), old = dir("lang-user.old");
-        deleteDir(nw); deleteDir(old);
+        if (keys == 0) throw new Exception("語言包沒有任何詞條（不會用空包蓋掉現在的）");
+        File nw = dir(PackDirs.NEW);
+        deleteDir(nw);
         if (!nw.mkdirs()) throw new Exception("無法建立暫存資料夾");
         for (java.util.Map.Entry<String, byte[]> en : got.entrySet()) {
-            try (FileOutputStream o = new FileOutputStream(new File(nw, en.getKey()))) { o.write(en.getValue()); }
+            if (en.getKey().equals("MANIFEST.json")) continue;   // written last: a .new with MANIFEST.json is complete
+            try (FileOutputStream o = new FileOutputStream(new File(nw, en.getKey()))) { o.write(en.getValue()); o.getFD().sync(); }
         }
-        if (cur.exists() && !cur.renameTo(old)) throw new Exception("無法替換舊語言包");
-        if (!nw.renameTo(cur)) { if (old.exists()) old.renameTo(cur); throw new Exception("無法啟用新語言包"); }
-        // keep the replaced pack as the last usable one (回復上一版語言包)
-        if (old.exists()) { File prev = dir("lang-user.prev"); deleteDir(prev); if (!old.renameTo(prev)) deleteDir(old); }
+        try (FileOutputStream o = new FileOutputStream(new File(nw, "MANIFEST.json"))) { o.write(got.get("MANIFEST.json")); o.getFD().sync(); }
+        PackDirs.activate(getFilesDir());   // the replaced pack is kept as the last usable one (回復上一版語言包)
         return "已匯入語言包 v" + m.optString("version") + (m.optBoolean("importTestOnly", false) ? "（匯入測試包）" : "") + "：" + keys + " 個詞條。重新啟動 PoB 生效（按「離開」再「啟動 PoB」）。";
     }
 
@@ -530,5 +547,79 @@ public class Diag extends Activity {
             }
             return sb.length() == 0 ? "(沒有相關紀錄)\n" : (sb.length() > 14000 ? sb.substring(sb.length() - 14000) : sb.toString());
         } catch (Throwable t) { return "logcat failed " + t + "\n"; }
+    }
+
+    /**
+     * 私人語言包資料夾的切換與復原（Work #7241484951 P2：staging、上次可用版本、兩次 rename 之間中止也能復原）。
+     * 只用 File，JVM 可測（tests/PobPackDirsCheck）。目前生效的永遠是 lang-user；lang-user.prev 是上一個可用版本。
+     */
+    static final class PackDirs {
+        static final String CUR = "lang-user", NEW = "lang-user.new", OLD = "lang-user.old", SWAP = "lang-user.swap", PREV = "lang-user.prev";
+
+        private PackDirs() {}
+
+        /**
+         * Swap in a checked, fully written {@code lang-user.new}: lang-user → .old, .new → lang-user, then the replaced pack becomes
+         * .prev. Throws (nothing changed) when a rename fails.
+         */
+        static void activate(File files) throws Exception {
+            File nw = new File(files, NEW), cur = new File(files, CUR), old = new File(files, OLD);
+            if (!new File(nw, "MANIFEST.json").isFile()) throw new Exception("暫存的語言包不完整");
+            deleteDir(old);
+            if (cur.exists() && !cur.renameTo(old)) throw new Exception("無法替換舊語言包");
+            if (!nw.renameTo(cur)) { if (old.exists()) old.renameTo(cur); throw new Exception("無法啟用新語言包"); }
+            keepAsPrevious(files, old);
+        }
+
+        /** The current pack and the previous one change places (so it can be undone); null = done, else why nothing changed. */
+        static String swapWithPrevious(File files) {
+            File cur = new File(files, CUR), prev = new File(files, PREV), swap = new File(files, SWAP);
+            if (!prev.isDirectory()) return "沒有上一版語言包";
+            deleteDir(swap);
+            if (cur.exists() && !cur.renameTo(swap)) return "回復失敗：無法移開目前的語言包（沒有改動）";
+            if (!prev.renameTo(cur)) { if (swap.exists()) swap.renameTo(cur); return "回復失敗（沒有改動）"; }
+            if (swap.exists() && !swap.renameTo(prev)) deleteDir(swap);
+            return null;
+        }
+
+        /** Remove the current pack; it becomes the previous one (回復上一版 brings it back). */
+        static void removeCurrent(File files) {
+            File cur = new File(files, CUR), prev = new File(files, PREV);
+            if (!cur.isDirectory()) return;
+            deleteDir(prev);
+            if (!cur.renameTo(prev)) deleteDir(cur);
+        }
+
+        /**
+         * After a stop between two renames there is no lang-user: put back a complete one. Import interrupted ⇒ the checked .new
+         * (complete = has MANIFEST.json), else .old; restore interrupted ⇒ undo with .swap. Then tidy leftovers. Never guesses
+         * from partial files.
+         */
+        static void recover(File files, java.util.function.Consumer<String> trace) {
+            File cur = new File(files, CUR), nw = new File(files, NEW), old = new File(files, OLD), swap = new File(files, SWAP), prev = new File(files, PREV);
+            if (!cur.isDirectory()) {
+                if (swap.isDirectory() && swap.renameTo(cur)) trace.accept("language pack recovered (restore interrupted)");
+                else if (new File(nw, "MANIFEST.json").isFile() && nw.renameTo(cur)) trace.accept("language pack recovered (import interrupted, new pack kept)");
+                else if (old.isDirectory() && old.renameTo(cur)) trace.accept("language pack recovered (import interrupted, old pack kept)");
+            }
+            if (cur.isDirectory()) {
+                deleteDir(nw);
+                if (old.isDirectory()) keepAsPrevious(files, old);
+                if (swap.isDirectory()) { if (!prev.isDirectory()) swap.renameTo(prev); else deleteDir(swap); }
+            } else deleteDir(nw);   // an incomplete .new is never used
+        }
+
+        private static void keepAsPrevious(File files, File replaced) {
+            if (!replaced.exists()) return;
+            File prev = new File(files, PREV);
+            deleteDir(prev);
+            if (!replaced.renameTo(prev)) deleteDir(replaced);
+        }
+
+        static void deleteDir(File d) {
+            File[] kids = d.listFiles();
+            if (kids != null) for (File k : kids) { if (k.isDirectory()) deleteDir(k); else k.delete(); }
+            d.delete();
+        }
     }
 }

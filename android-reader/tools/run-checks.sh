@@ -48,6 +48,14 @@ android_out=$(javac -nowarn -encoding UTF-8 -proc:none -cp "$TOOLS/android-compi
   $(find android-reader/src -name '*.java') 2>&1 || true)
 if echo "$android_out" | grep -q 'error:'; then echo "$android_out" | grep 'error:'; echo "FAILED: Android API compile"; status=1; else echo "Android API compile OK"; fi
 
+step "6c. PobBench sources (same javac call as pob-android-bench.yml: -source 8, Diag + PobActivity) + language pack folders"
+mkdir -p "$work/pobbench"
+pb_out=$(javac -nowarn -source 8 -target 8 -encoding UTF-8 -proc:none -cp "$TOOLS/android-compile.jar:$TOOLS/json.jar" -d "$work/pobbench" \
+  android-reader/pob-bench/diag/tw/poepocket/pobbench/Diag.java android-reader/pob-bench/diag/tw/poepocket/pobbench/PobActivity.java \
+  android-reader/tests/PobPackDirsCheck.java 2>&1 || true)
+if echo "$pb_out" | grep -q 'error:'; then echo "$pb_out" | grep 'error:'; echo "FAILED: PobBench compile"; status=1;
+else run java -Dstdout.encoding=UTF-8 -cp "$work/pobbench:$TOOLS/json.jar" tw.poepocket.pobbench.PobPackDirsCheck; fi
+
 step "7. JVM checks"
 mkdir -p "$work/classes" "$work/dump"
 sed 's/ \&\& item.name.contains("原文待確認")//' android-reader/tests/ItemEvidenceCheck.java > "$work/ItemEvidenceCheck.java"

@@ -16,7 +16,9 @@ final class ChatSessionCheck {
         for (int i = 0; i < 20; i++) session.turns.add(new ChatSession.Turn(i % 2 == 0 ? "user" : "assistant", "m" + i));
         org.json.JSONArray messages = session.messages();
         expect(messages.length() <= ChatSession.KEEP && messages.optJSONObject(0).optString("role").equals("user"), "window starts with user");
-        expect(ChatSession.DEFAULT_PERSONA.contains("Claude") && ChatSession.DEFAULT_PERSONA.contains("水水"), "persona");
+        expect(ChatSession.DEFAULT_PERSONA.contains("Claude") && !ChatSession.DEFAULT_PERSONA.contains("水水") && !ChatSession.ACTIONS.contains("水水"),
+            "default persona is neutral (no personal nickname in a shared build)");
+        expect(ChatSession.OLD_DEFAULT_PERSONA.contains("水水"), "the old built-in card is kept for installs that used it");
         System.out.println("PASS: chat action lines (find / price only; others ignored), history window, persona card");
     }
 

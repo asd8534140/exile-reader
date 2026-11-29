@@ -161,7 +161,7 @@ final class TreeMapView extends View {
         // links (Work 配色): the whole tree pale gray, taken links cyan
         paint.setStrokeWidth(Math.max(1f,scale*14f));
         for (int pass=0;pass<2;pass++) {
-            paint.setColor(pass==0?0x669AA3B5:0xFF3FD0E6);
+            paint.setColor(pass==0?0x669AA3B5:0xFF92DCD2);
             for (int i=0;i<geo.ids.length;i++) for (int j:geo.links[i]) {
                 if ((on[i] && on[j])!=(pass==1)) continue;
                 if (geo.group[i]>=0 && geo.group[i]==geo.group[j] && geo.orbit[i]==geo.orbit[j] && geo.orbit[i]>0) {
@@ -195,14 +195,14 @@ final class TreeMapView extends View {
             if (t=='M' && !on[i] || t=='J' && !on[i]) continue;   // a mastery shows once a effect is chosen (allocated)
             float r=(t=='K'?60f:t=='N'?38f:t=='J'?34f:t=='M'?30f:18f)*scale;
             r=Math.max(on[i]?2.2f:1.2f,r);
-            // Work 配色: untaken pale gray (notables / keystones a little brighter), taken cyan (keystones / notables lighter)
-            paint.setColor(on[i]?(t=='K'?0xFFB8F5FF:t=='N'?0xFF7FE6F5:t=='M'?0xFF2BB5CC:0xFF3FD0E6):(t=='K'||t=='N'?0xFF8D96A8:0xFF5D6577));
+            // Work 配色（#7241484951）: untaken pale gray (notables / keystones a little brighter), taken cyan #92DCD2 (keystones / notables lighter)
+            paint.setColor(on[i]?(t=='K'?0xFFD8F6F1:t=='N'?0xFFB5EAE3:t=='M'?0xFF6FBFB5:0xFF92DCD2):(t=='K'||t=='N'?0xFF8D96A8:0xFF5D6577));
             canvas.drawCircle(geo.x[i]*scale+tx,geo.y[i]*scale+ty,r,paint);
         }
-        paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(3f);paint.setColor(0xFFE9C779);
+        paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(3f);paint.setColor(0xFF92DCD2);   // sockets with a jewel
         for (int i=0;i<jewelled.length;i++) if (jewelled[i]) canvas.drawCircle(geo.x[i]*scale+tx,geo.y[i]*scale+ty,Math.max(9f,50f*scale),paint);
-        if (selected>=0) {   // the picked node: white ring (a picked jewel keeps its gold ring and gets the white one too)
-            paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(3f);paint.setColor(0xFFFFFFFF);
+        if (selected>=0) {   // the picked node (a picked jewel: 選中珠寶金圈): selection gold #E9C779
+            paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(3f);paint.setColor(0xFFE9C779);
             canvas.drawCircle(geo.x[selected]*scale+tx,geo.y[selected]*scale+ty,Math.max(12f,45f*scale),paint);
         }
     }

@@ -2190,7 +2190,7 @@ final class ReaderView extends LinearLayout {
         chatList=new LinearLayout(getContext());
         chatList.setOrientation(VERTICAL);
         addRow(content,chatList);
-        if (session.turns.isEmpty()) chatBubble("assistant","水水，有什麼想問的？查價、找東西、遊戲機制都可以問我。",null,null,null);
+        if (session.turns.isEmpty()) chatBubble("assistant","有什麼想問的？查價、找東西、遊戲機制都可以問我。",null,null,null);
         for (ChatSession.Turn turn:session.turns) {
             ChatSession.Reply shown=turn.role.equals("assistant")?ChatSession.parse(turn.text,null):null;
             chatBubble(turn.role,shown==null?turn.text:shown.text,shown==null?null:shown.action,shown==null?null:shown.actionText,null);
