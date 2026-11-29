@@ -48,6 +48,7 @@ public class Diag extends Activity {
         Button dli = pill("圖片包", PANEL, INK, 14);
         Button impLang = pill("匯入語言包", PANEL, INK, 14);
         Button delLang = pill("移除語言包", PANEL, INK, 14);
+        Button restoreLang = pill("回復上一版語言包", PANEL, INK, 14);
         Button back = pill("← 返回", PANEL, INK, 14);
 
         // main screen
@@ -86,7 +87,7 @@ public class Diag extends Activity {
         st.setPadding(0, dp(12), 0, dp(8));
         form.addView(st);
         form.addView(section("語言包", GOLD));
-        form.addView(impLang, rowParams()); form.addView(delLang, rowParams());
+        form.addView(impLang, rowParams()); form.addView(delLang, rowParams()); form.addView(restoreLang, rowParams());
         form.addView(miss, rowParams());
         form.addView(section("畫面縮放（預設 1.4，數字越小畫面越多）", GOLD));
         LinearLayout sc = new LinearLayout(this);
@@ -192,10 +193,13 @@ public class Diag extends Activity {
             try { startActivityForResult(i, 7001); } catch (Throwable t) { say("開啟檔案選擇器失敗：" + t); }
         });
         delLang.setOnClickListener(v -> {
-            deleteDir(dir("lang-user"));
+            // the removed pack becomes the "previous" one, so 回復上一版 can bring it back
+            File cur = dir("lang-user"), prev = dir("lang-user.prev");
+            if (cur.isDirectory()) { deleteDir(prev); if (!cur.renameTo(prev)) deleteDir(cur); }
             appendTrace("private language pack removed");
-            say("已移除自備語言包，回到內建繁中（下次啟動 PoB 生效）");
+            say("已移除自備語言包，回到內建繁中（下次啟動 PoB 生效）；要找回來按「回復上一版語言包」");
         });
+        restoreLang.setOnClickListener(v -> say(restorePreviousPack()));
         miss.setOnClickListener(v -> {
             String t = read(new File(getFilesDir(), "untranslated.txt"), 200000);
             ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
@@ -260,6 +264,20 @@ public class Diag extends Activity {
         d.delete();
     }
 
+    /** Swaps the current private pack with the previous one (both directions, so it can be undone); never leaves neither. */
+    private String restorePreviousPack() {
+        File cur = dir("lang-user"), prev = dir("lang-user.prev"), swap = dir("lang-user.swap");
+        if (!prev.isDirectory()) return "沒有上一版語言包";
+        deleteDir(swap);
+        if (cur.exists() && !cur.renameTo(swap)) return "回復失敗：無法移開目前的語言包（沒有改動）";
+        if (!prev.renameTo(cur)) { if (swap.exists()) swap.renameTo(cur); return "回復失敗（沒有改動）"; }
+        if (swap.exists() && !swap.renameTo(prev)) deleteDir(swap);
+        appendTrace("private language pack restored to previous");
+        String v = "";
+        try { v = " v" + new org.json.JSONObject(read(new File(cur, "MANIFEST.json"), 100000)).optString("version"); } catch (Throwable t) { }
+        return "已回復上一版語言包" + v + "，重新啟動 PoB 生效";
+    }
+
     /** Validates a private language-pack ZIP (flat files + MANIFEST.json with sizes and SHA-256), then atomically replaces <files>/lang-user. */
     private String importPack(android.net.Uri uri) throws Exception {
         try (InputStream raw = getContentResolver().openInputStream(uri)) { return importPack(raw); }
@@ -314,7 +332,8 @@ public class Diag extends Activity {
         }
         if (cur.exists() && !cur.renameTo(old)) throw new Exception("無法替換舊語言包");
         if (!nw.renameTo(cur)) { if (old.exists()) old.renameTo(cur); throw new Exception("無法啟用新語言包"); }
-        deleteDir(old);
+        // keep the replaced pack as the last usable one (回復上一版語言包)
+        if (old.exists()) { File prev = dir("lang-user.prev"); deleteDir(prev); if (!old.renameTo(prev)) deleteDir(old); }
         return "已匯入語言包 v" + m.optString("version") + (m.optBoolean("importTestOnly", false) ? "（匯入測試包）" : "") + "：" + keys + " 個詞條。重新啟動 PoB 生效（按「離開」再「啟動 PoB」）。";
     }
 
