@@ -559,8 +559,6 @@ final class ReaderView extends LinearLayout {
 
     // ---------------------------------------------------------------- 刷圖收益（FarmingSession）
 
-    private static final double[] MIN_C={0,1,5,10,50};
-
     void openIncome() {income(this::home);}
 
     private static final java.text.DateFormat STAMP=java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT,java.text.DateFormat.SHORT);
@@ -614,7 +612,6 @@ final class ReaderView extends LinearLayout {
         }
     }
 
-    /** D/h curve (only the shape and the window label matter). */
     /** Heart-rate style line of the stash snapshots: grid, glow line, green when rising and red when falling. */
     private static final class EcgView extends View {
         private final List<StashHistory.Snap> snaps;
