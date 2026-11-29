@@ -6,7 +6,7 @@ import java.util.Random;
 
 /** TooltipLocator on synthetic screenshots: the boxes stand in for PaddleOcr.detect (ONNX does not run on the JVM here). */
 public final class TooltipLocatorCheck {
-    static final int W=1200, H=540;
+    static int W=1200, H=540;
 
     public static void main(String[] args) {
         // 1. one tooltip (centred lines on a black panel) + left-aligned chat lines on a dark strip + busy scene
@@ -49,32 +49,95 @@ public final class TooltipLocatorCheck {
 
         // 6. nothing at all
         expect(TooltipLocator.locate(new ArrayList<>(),scene(11),W,H).crop==null,"no text → manual framing");
-        System.out.println("PASS: tooltip locator (single, Alt compare, light page, too few lines, split line, empty)");
+
+        // 7. other screen sizes (GFN stream scaled up / down): the same tooltip is found at each
+        for (float scale:new float[]{0.6f,2f}) {
+            W=Math.round(1200*scale);H=Math.round(540*scale);
+            px=scene(12);boxes.clear();
+            int[] scaled=tooltip(px,boxes,W/2,Math.round(60*scale),8,false,scale,WIDTHS_ZH);
+            TooltipLocator.Result r=TooltipLocator.locate(boxes,px,W,H);
+            expect(r.crop!=null && covers(r.crop,scaled) && inside(r.crop),"scale "+scale+" ("+W+"×"+H+") found ("+r.reason+")");
+        }
+        W=1200;H=540;
+
+        // 8. English tooltip: longer lines, wider panel
+        px=scene(13);boxes.clear();
+        int[] en=tooltip(px,boxes,600,50,9,false,1f,WIDTHS_EN);
+        TooltipLocator.Result english=TooltipLocator.locate(boxes,px,W,H);
+        expect(english.crop!=null && covers(english.crop,en),"English (wider lines) found ("+english.reason+")");
+
+        // 9. currency: one name line + stack size + two description lines = 4 lines → still a tooltip
+        px=scene(14);boxes.clear();
+        int[] currency=tooltip(px,boxes,600,120,3,false,1f,WIDTHS_ZH,1);
+        TooltipLocator.Result few=TooltipLocator.locate(boxes,px,W,H);
+        expect(few.crop!=null && covers(few.crop,currency),"currency with 4 lines found ("+few.reason+")");
+        // … and with only 3 lines it falls back to framing, without claiming there is no item
+        px=scene(15);boxes.clear();
+        tooltip(px,boxes,600,120,2,false,1f,WIDTHS_ZH,1);
+        TooltipLocator.Result three=TooltipLocator.locate(boxes,px,W,H);
+        expect(three.crop==null && !three.reason.contains("沒有物品"),"3 lines → framing, not \"no item\" ("+three.reason+")");
+
+        // 10. bright scene (snow, a lit town) behind a dark tooltip panel
+        px=fill(215);boxes.clear();
+        int[] bright=tooltip(px,boxes,700,70,8,false,1f,WIDTHS_ZH);
+        TooltipLocator.Result lit=TooltipLocator.locate(boxes,px,W,H);
+        expect(lit.crop!=null && covers(lit.crop,bright),"dark tooltip on a bright scene found ("+lit.reason+")");
+
+        // 11. a tooltip near the right edge: the crop stays inside the screen
+        px=scene(16);boxes.clear();
+        int[] edge=tooltip(px,boxes,W-205,40,8,false,1f,WIDTHS_ZH);
+        TooltipLocator.Result side=TooltipLocator.locate(boxes,px,W,H);
+        expect(side.crop!=null && covers(side.crop,edge) && inside(side.crop),"tooltip at the edge, crop inside the screen ("+side.reason+")");
+        // a stream cut off at the edge (lines cut by the frame): either a crop inside the screen or framing, never a crash
+        px=scene(17);boxes.clear();
+        tooltip(px,boxes,W-60,40,8,false,1f,WIDTHS_ZH);
+        List<int[]> clipped=new ArrayList<>();
+        for (int[] b:boxes) if (b[0]<W) clipped.add(new int[]{b[0],b[1],Math.min(W,b[2]),b[3]});
+        TooltipLocator.Result truncated=TooltipLocator.locate(clipped,px,W,H);
+        expect(truncated.crop==null || inside(truncated.crop),"tooltip cut by the screen edge → safe ("+(truncated.crop==null?truncated.reason:"crop inside")+")");
+
+        // 12. no item: HUD numbers, chat and skill labels scattered, nothing stacked and centred
+        px=scene(18);boxes.clear();
+        Random r=new Random(5);
+        for (int i=0;i<30;i++) {int x=r.nextInt(W-200), y=r.nextInt(H-30); box(px,boxes,x,y,x+40+r.nextInt(150),y+14+r.nextInt(6),true);}
+        expect(TooltipLocator.locate(boxes,px,W,H).crop==null,"scattered HUD text, no item → framing");
+        System.out.println("PASS: tooltip locator (single, Alt compare, light page, too few lines, split line, empty, scale, English, currency, bright scene, edge, no item)");
     }
 
-    /** Header (2 larger lines) + {@code mods} centred lines on a black panel centred at cx; returns the bounding box of all lines. */
-    private static int[] tooltip(int[] px,List<int[]> boxes,int cx,int top,int mods,boolean split) {
-        int[] widths={260,200,170,320,240,280,190,300,220,250};
-        int rows=2+mods, bottom=top+2*30+mods*24+20;
-        int panelHalf=200;
-        panel(px,cx-panelHalf,top-30,cx+panelHalf,bottom,12);
+    static final int[] WIDTHS_ZH={260,200,170,320,240,280,190,300,220,250}, WIDTHS_EN={340,260,300,380,350,330,290,370,310,360};
+
+    private static boolean covers(int[] crop,int[] lines) {return crop[0]<=lines[0] && crop[1]<=lines[1] && crop[2]>=lines[2] && crop[3]>=lines[3];}
+    private static boolean inside(int[] crop) {return crop[0]>=0 && crop[1]>=0 && crop[2]<=W && crop[3]<=H && crop[0]<crop[2] && crop[1]<crop[3];}
+
+    private static int[] tooltip(int[] px,List<int[]> boxes,int cx,int top,int mods,boolean split) {return tooltip(px,boxes,cx,top,mods,split,1f,WIDTHS_ZH);}
+    private static int[] tooltip(int[] px,List<int[]> boxes,int cx,int top,int mods,boolean split,float scale,int[] widths) {
+        return tooltip(px,boxes,cx,top,mods,split,scale,widths,2);
+    }
+
+    /** {@code headers} larger lines + {@code mods} centred lines on a black panel centred at cx; returns the bounding box of all lines. */
+    private static int[] tooltip(int[] px,List<int[]> boxes,int cx,int top,int mods,boolean split,float scale,int[] widths,int headers) {
+        int rows=headers+mods, gap=Math.round(8*scale);
+        int bottom=top+Math.round((headers*30+mods*24+20)*scale);
+        int panelHalf=0;
+        for (int i=0;i<rows;i++) panelHalf=Math.max(panelHalf,Math.round(widths[i%widths.length]*scale/2)+Math.round(20*scale));
+        panel(px,cx-panelHalf,top-Math.round(30*scale),cx+panelHalf,bottom,12);
         int y=top, minX=Integer.MAX_VALUE, maxX=0;
         for (int i=0;i<rows;i++) {
-            boolean header=i<2;
-            int h=header?22:16, half=widths[i%widths.length]/2;
+            boolean header=i<headers;
+            int h=Math.round((header?22:16)*scale), half=Math.round(widths[i%widths.length]*scale/2);
             if (split && i==4) {   // two pieces with a gap in the middle
                 box(px,boxes,cx-half,y,cx-12,y+h,true);
                 box(px,boxes,cx+12,y,cx+half,y+h,true);
             } else box(px,boxes,cx-half,y,cx+half,y+h,true);
             minX=Math.min(minX,cx-half);maxX=Math.max(maxX,cx+half);
-            y+=h+(header?8:8);
+            y+=h+gap;
         }
-        return new int[]{minX,top,maxX,y-8};
+        return new int[]{minX,top,maxX,y-gap};
     }
 
     private static void box(int[] px,List<int[]> boxes,int x0,int y0,int x1,int y1,boolean brightText) {
         boxes.add(new int[]{x0,y0,x1,y1});
-        for (int y=y0;y<y1;y++) for (int x=x0;x<x1;x++) if ((x+y)%3==0) px[y*W+x]=brightText?gray(225):gray(30);
+        for (int y=Math.max(0,y0);y<Math.min(H,y1);y++) for (int x=Math.max(0,x0);x<Math.min(W,x1);x++) if ((x+y)%3==0) px[y*W+x]=brightText?gray(225):gray(30);
     }
 
     private static void panel(int[] px,int x0,int y0,int x1,int y1,int lum) {
