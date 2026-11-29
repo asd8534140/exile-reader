@@ -631,28 +631,91 @@ public final class OverlayService extends Service {
         return true;
     }
 
-    /** Whole screenshot → Claude reads the hovered tooltip → item text → normal price check. */
+    /**
+     * 單鍵查價：乾淨截圖 → 本機找出唯一可信的物品說明框（PaddleOcr.detect＋TooltipLocator）→ 只把那塊送 Claude。
+     * 找不到、或有兩個以上的說明框：不送任何東西，開這張截圖讓玩家框選後按「AI 精準辨識」確認（GPT #7246914655 Q3）。
+     * 不傳整張畫面、不多叫一次 AI；原圖只留在手機（「回看截圖」）。
+     */
     private void aiSnapshot(Bitmap frame) {
         if (lastSnapshot!=null) lastSnapshot.recycle();
         lastSnapshot=frame;
         snapshotRegion=null;
         reader.snapshotAvailable(frame.getWidth(),frame.getHeight());
         if (!expanded && !petMode) expand(true);
+        reader.showAiStatus("在手機上找物品說明框…");
+        if (petShowing()) {
+            petView.setPose(PetView.Pose.THINK,0);
+            petSay("我看看…","先在手機上找說明框",0);
+        }
+        if (ocr==null) ocr=new FrameOcr(root);
+        FrameOcr engine=ocr;
+        int width=frame.getWidth(), height=frame.getHeight();
+        busy=true;
+        busySince=android.os.SystemClock.elapsedRealtime();
+        new Thread(()->{
+            long started=android.os.SystemClock.elapsedRealtime();
+            TooltipLocator.Result found;
+            try {
+                int[] pixels=new int[width*height];
+                if (frame.isRecycled()) throw new IllegalStateException("screenshot gone");
+                frame.getPixels(pixels,0,width,0,0,width,height);
+                found=TooltipLocator.locate(engine.paddleSession().detect(pixels,width,height,240),pixels,width,height);
+            } catch (Exception | LinkageError | OutOfMemoryError error) {
+                found=new TooltipLocator.Result(null,0,"手機上的文字偵測無法使用（"+error.getClass().getSimpleName()+"）");
+            }
+            TooltipLocator.Result result=found;
+            long millis=android.os.SystemClock.elapsedRealtime()-started;
+            ui.post(()->{
+                busy=false;
+                if (destroying || lastSnapshot!=frame) return;
+                Diagnostics.technical("說明框定位："+(result.crop==null?"沒有定位（"+result.reason+"）"
+                    :"裁切 "+(result.crop[2]-result.crop[0])+"×"+(result.crop[3]-result.crop[1])+" / 整張 "+width+"×"+height)
+                    +" · "+result.lines+" 行 · "+millis+" ms");
+                if (result.crop!=null) {
+                    snapshotRegion=new Rect(result.crop[0],result.crop[1],result.crop[2],result.crop[3]);
+                    aiCrop(new Rect(snapshotRegion),"本機定位");
+                } else askToFrame(result.reason);
+            });
+        },"poe-tooltip-locate").start();
+    }
+
+    /** No single trustworthy tooltip: nothing is sent; the player frames it on this screenshot (or goes back). */
+    private void askToFrame(String reason) {
+        String why=reason==null||reason.isEmpty()?"找不到唯一的物品說明框":reason;
+        reader.showAiStatus("還沒送出：「"+why+"」。請在截圖上框出物品說明框，按「AI 精準辨識」確認才會送出；按返回就不送。");
+        if (petShowing()) petSay("幫我框一下","「"+why+"」：框出說明框再送",6000);
+        showSnapshot("「"+why+"」：框出要查的那個說明框，按「AI 精準辨識」確認才送出（只送框選範圍）。");
+    }
+
+    /** Only the framed / located tooltip goes to Claude (the user's own key), never the whole screen. */
+    private void aiCrop(Rect region,String how) {
+        Bitmap frame=lastSnapshot;
+        if (frame==null || busy) return;
+        Rect bounds=new Rect(region);
+        if (!bounds.intersect(0,0,frame.getWidth(),frame.getHeight()) || bounds.width()<8 || bounds.height()<8) {askToFrame("框選範圍太小");return;}
+        Bitmap crop=Bitmap.createBitmap(frame,bounds.left,bounds.top,bounds.width(),bounds.height());
+        sendToVision(crop,how+" "+bounds.width()+"×"+bounds.height());
+    }
+
+    /** The located or framed tooltip (not the whole screenshot) → Claude reads it → item text → normal price check. */
+    private void sendToVision(Bitmap picture,String how) {
         ClaudeKey key=new ClaudeKey(this);
         String first=key.model();
-        reader.showAiStatus("AI 讀圖中（"+(first.equals(ClaudeKey.SONNET)?"Sonnet":"Haiku")+"）…");
+        reader.showAiStatus("AI 讀圖中（"+(first.equals(ClaudeKey.SONNET)?"Sonnet":"Haiku")+" · "+how+"）…");
         if (petShowing()) {
             petView.setPose(PetView.Pose.THINK,0);
             petSay("我看看…","AI 讀圖中（"+(first.equals(ClaudeKey.SONNET)?"Sonnet":"Haiku")+"）",0);
         }
         // 1568 px is the long edge the API keeps anyway: smaller only loses detail on small tooltip text.
-        float scale=Math.min(1f,1568f/Math.max(frame.getWidth(),frame.getHeight()));
-        Bitmap small=Bitmap.createScaledBitmap(frame,Math.max(8,Math.round(frame.getWidth()*scale)),
-            Math.max(8,Math.round(frame.getHeight()*scale)),true);
+        float scale=Math.min(1f,1568f/Math.max(picture.getWidth(),picture.getHeight()));
+        Bitmap small=Bitmap.createScaledBitmap(picture,Math.max(8,Math.round(picture.getWidth()*scale)),
+            Math.max(8,Math.round(picture.getHeight()*scale)),true);
         java.io.ByteArrayOutputStream jpeg=new java.io.ByteArrayOutputStream();
         small.compress(Bitmap.CompressFormat.JPEG,92,jpeg);
-        if (small!=frame) small.recycle();
+        if (small!=picture) small.recycle();
+        if (picture!=lastSnapshot) picture.recycle();
         byte[] image=jpeg.toByteArray();
+        String sentHow=how;
         busy=true;
         busySince=android.os.SystemClock.elapsedRealtime();
         new Thread(()->{
@@ -691,13 +754,16 @@ public final class OverlayService extends Service {
             Diagnostics.record(this,DiagnosticLog.Category.AI,message==null,done==null?0:done.millis,
                 DiagnosticLog.Code.NETWORK,done==null?0:done.outputTokens>0?1:0);
             String notes=fixNotes;
+            boolean nothingThere=done!=null && done.text.startsWith(ClaudeVision.NO_ITEM);
             ui.post(()->{
                 busy=false;
                 if (destroying) return;
+                // a wrong crop (or a framed area without a tooltip): let the player frame it on the same screenshot
+                if (nothingThere && lastSnapshot!=null) {askToFrame("AI 在送出的範圍裡沒看到說明框");return;}
                 if (message!=null) {captureFailed(message);return;}
                 String model=done.model.equals(ClaudeKey.SONNET)?"Sonnet":"Haiku";
-                ItemText.offer(done.text,String.format(java.util.Locale.ROOT,"AI 看圖（%s · %.1f 秒 · 約 NT$%.3f）%s",
-                    model,done.millis/1000.0,ClaudeVision.costTwd(done),notes.isEmpty()?"":" · "+notes));
+                ItemText.offer(done.text,String.format(java.util.Locale.ROOT,"AI 看圖（%s · %s · %.1f 秒 · 約 NT$%.3f）%s",
+                    model,sentHow,done.millis/1000.0,ClaudeVision.costTwd(done),notes.isEmpty()?"":" · "+notes));
             });
         },"poe-claude-vision").start();
     }
@@ -833,10 +899,19 @@ public final class OverlayService extends Service {
         showSnapshot();
     }
 
-    private void showSnapshot() {
+    private void showSnapshot() {showSnapshot(null);}
+
+    private void showSnapshot(String hint) {
         if (lastSnapshot==null || preview!=null || busy) return;
+        ClaudeKey key=new ClaudeKey(this);
+        java.util.function.Consumer<Rect> vision=key.configured() && key.enabled()?region->{
+            hideSnapshot();
+            snapshotRegion=new Rect(region);
+            aiCrop(region,"手動框選");
+        }:null;
         SnapshotOverlay viewer=new SnapshotOverlay(root.getContext(),lastSnapshot,snapshotRegion,
-            this::hideSnapshot,this::stopSharing,this::readSnapshot,null);
+            this::hideSnapshot,this::stopSharing,this::readSnapshot,vision);
+        if (hint!=null) viewer.hint(hint);
         try {
             root.setVisibility(View.INVISIBLE);
             manager.addView(viewer,fullscreenWindow("擷取畫面預覽"));

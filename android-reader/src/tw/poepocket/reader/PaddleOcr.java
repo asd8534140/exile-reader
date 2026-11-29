@@ -74,6 +74,27 @@ final class PaddleOcr implements AutoCloseable {
         return new int[]{Math.max(32,32*Math.round(width*ratio/32)),Math.max(32,32*Math.round(height*ratio/32))};
     }
 
+    /**
+     * Text boxes only (no recognition), unpadded, in the source pixel space: {x0,y0,x1,y1}. For locating the item
+     * tooltip on a whole screenshot (TooltipLocator), so up to {@code maxBoxes} boxes, not the 48 a crop needs.
+     */
+    List<int[]> detect(int[] pixels,int width,int height,int maxBoxes) throws Exception {
+        if (width<12 || height<12 || (long)width*height>16_000_000) return Collections.emptyList();
+        int[] dimensions=detectorSize(width,height);
+        int dw=dimensions[0],dh=dimensions[1];
+        float[] detInput=new float[3*dw*dh];
+        sample(pixels,width,new Box(0,0,width,height),dw,dh,dw,detInput,0);
+        List<Box> found;
+        try (OnnxTensor input=OnnxTensor.createTensor(env,FloatBuffer.wrap(detInput),new long[]{1,3,dh,dw});
+             OrtSession.Result output=detector.run(Collections.singletonMap(detectorInput,input))) {
+            float[][] map=((float[][][][])output.get(0).getValue())[0][0];
+            found=boxes(map,width,height,maxBoxes,0f);
+        }
+        List<int[]> out=new ArrayList<>();
+        for (Box b:found) out.add(new int[]{b.x0,b.y0,b.x1,b.y1});
+        return out;
+    }
+
     List<Line> read(int[] pixels,int width,int height,boolean useAlternate) throws Exception {
         if (width<12 || height<12 || (long)width*height>4_000_000) return Collections.emptyList();
         OrtSession network=useAlternate&&alternate!=null?alternate:recognizer;
@@ -87,7 +108,7 @@ final class PaddleOcr implements AutoCloseable {
         try (OnnxTensor input=OnnxTensor.createTensor(env,FloatBuffer.wrap(detInput),new long[]{1,3,dh,dw});
              OrtSession.Result output=detector.run(Collections.singletonMap(detectorInput,input))) {
             float[][] map=((float[][][][])output.get(0).getValue())[0][0];
-            boxes=boxes(map,width,height);
+            boxes=boxes(map,width,height,MAX_BOXES,0.70f);
         }
         List<Line> lines=new ArrayList<>();
         for (int offset=0;offset<boxes.size();offset+=6) {
@@ -119,12 +140,12 @@ final class PaddleOcr implements AutoCloseable {
         return Math.max(16,Math.min(768,(int)Math.ceil(HEADING_HEIGHT*box.width()/(double)box.height())));
     }
 
-    private static List<Box> boxes(float[][] map,int width,int height) {
+    private static List<Box> boxes(float[][] map,int width,int height,int maxBoxes,float padding) {
         int w=map[0].length,h=map.length;
         boolean[] visited=new boolean[w*h];
         int[] queue=new int[w*h];
         List<Box> result=new ArrayList<>();
-        for (int y=0;y<h && result.size()<MAX_BOXES;y++) for(int x=0;x<w && result.size()<MAX_BOXES;x++) {
+        for (int y=0;y<h && result.size()<maxBoxes;y++) for(int x=0;x<w && result.size()<maxBoxes;x++) {
             int start=y*w+x;
             if (visited[start]||map[y][x]<0.30f) continue;
             visited[start]=true;
@@ -145,7 +166,7 @@ final class PaddleOcr implements AutoCloseable {
             }
             int span=bottom-top+1;
             if (tail<12||confidence/tail<0.50f||span<3||right-left<5||(right-left)<span*1.2) continue;
-            int pad=Math.max(2,Math.round(span*0.70f));
+            int pad=padding<=0?0:Math.max(2,Math.round(span*padding));
             Box box=new Box(Math.max(0,(left-pad)*width/w),Math.max(0,(top-pad)*height/h),
                 Math.min(width,((right+pad+1)*width+w-1)/w),Math.min(height,((bottom+pad+1)*height+h-1)/h));
             if (box.width()>=6&&box.height()>=5) result.add(box);

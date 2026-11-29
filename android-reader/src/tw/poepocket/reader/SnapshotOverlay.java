@@ -21,6 +21,7 @@ final class SnapshotOverlay extends LinearLayout {
     private final Button mode;
     private final Button stop;
     private Rect approvedRegion;
+    private TextView help;
     private boolean select=true;
 
     SnapshotOverlay(Context context,Bitmap frame,Rect previous,Runnable back,Runnable stopShare,Consumer<Rect> confirmed,Consumer<Rect> vision) {
@@ -41,7 +42,7 @@ final class SnapshotOverlay extends LinearLayout {
         top.addView(stop);
         addView(top,new LinearLayout.LayoutParams(-1,dp(42)));
         addView(image,new LinearLayout.LayoutParams(-1,0,1));
-        TextView help=new TextView(context);
+        help=new TextView(context);
         help.setText("雙指縮放，拖框中央移動，拖邊調整。");
         help.setTextColor(ReaderView.MUTED);
         help.setTextSize(12);
@@ -80,7 +81,7 @@ final class SnapshotOverlay extends LinearLayout {
             if (!region.equals(approvedRegion)) {
                 approvedRegion=new Rect(region);
                 ai.setText("確認付費送出");
-                aiNotice.setText("只傳目前框選的 "+region.width()+" × "+region.height()+" 圖片至 AI 伺服器與 OpenAI。");
+                aiNotice.setText("只傳目前框選的 "+region.width()+" × "+region.height()+" 圖片給 Anthropic（Claude，用你的金鑰）。");
                 return;
             }
             approvedRegion=null;
@@ -92,6 +93,9 @@ final class SnapshotOverlay extends LinearLayout {
     }
 
     void hideShareControl() {stop.setVisibility(GONE);}
+
+    /** Replaces the gesture help line (e.g. why the screenshot needs framing). */
+    void hint(String text) {help.setText(text);help.setTextColor(ReaderView.GOLD);}
 
     void sharingEnded() {stop.setText("分享已結束");stop.setEnabled(false);}
 
