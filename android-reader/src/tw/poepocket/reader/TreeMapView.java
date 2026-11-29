@@ -25,17 +25,25 @@ final class TreeMapView extends View {
     /** Node positions; shared (loaded once). */
     static final class Geometry {
         final int[] ids; final float[] x, y; final char[] type; final int[][] links;
+        /** Group id (−1 unknown), orbit and group centre: same group and orbit = PoB draws the link as an arc around the centre. */
+        final int[] group, orbit; final float[] gx, gy;
         final Map<Integer,Integer> index=new HashMap<>();
         float minX=Float.MAX_VALUE, maxX=-Float.MAX_VALUE, minY=Float.MAX_VALUE, maxY=-Float.MAX_VALUE;
 
         private Geometry(java.util.List<String[]> rows) {
             int n=rows.size();
             ids=new int[n];x=new float[n];y=new float[n];type=new char[n];links=new int[n][];
+            group=new int[n];orbit=new int[n];gx=new float[n];gy=new float[n];
             for (int i=0;i<n;i++) {
                 String[] c=rows.get(i);
                 ids[i]=Integer.parseInt(c[0]);
                 x[i]=Float.parseFloat(c[1]);y[i]=Float.parseFloat(c[2]);
                 type[i]=c[3].charAt(0);
+                group[i]=-1;
+                if (c.length>=9) {
+                    try {group[i]=Integer.parseInt(c[5]);orbit[i]=Integer.parseInt(c[6]);gx[i]=Float.parseFloat(c[7]);gy[i]=Float.parseFloat(c[8]);}
+                    catch (NumberFormatException old) {group[i]=-1;}
+                }
                 index.put(ids[i],i);
                 minX=Math.min(minX,x[i]);maxX=Math.max(maxX,x[i]);minY=Math.min(minY,y[i]);maxY=Math.max(maxY,y[i]);
             }
@@ -82,10 +90,20 @@ final class TreeMapView extends View {
     private IntConsumer onPick;
 
     private final boolean[] jewelled;
+    /** Jewel radius rings to draw: {centre node index, inner, outer} in tree units (JewelRadius). */
+    private final java.util.List<float[]> rings=new java.util.ArrayList<>();
+    private final android.graphics.RectF oval=new android.graphics.RectF();
 
-    TreeMapView(Context context,Geometry geo,Set<Integer> allocated,Set<Integer> jewelNodes) {
+    TreeMapView(Context context,Geometry geo,Set<Integer> allocated,Set<Integer> jewelNodes) {this(context,geo,allocated,jewelNodes,null);}
+
+    /** {@code radii}: centre node id → {inner, outer} (the socket, or Impossible Escape's keystone). */
+    TreeMapView(Context context,Geometry geo,Set<Integer> allocated,Set<Integer> jewelNodes,Map<Integer,int[]> radii) {
         super(context);
         this.geo=geo;
+        if (radii!=null) for (Map.Entry<Integer,int[]> r:radii.entrySet()) {
+            Integer i=geo.index.get(r.getKey());
+            if (i!=null) rings.add(new float[]{i,r.getValue()[0],r.getValue()[1]});
+        }
         on=new boolean[geo.ids.length];
         jewelled=new boolean[geo.ids.length];
         for (int id:jewelNodes) {Integer i=geo.index.get(id); if (i!=null) jewelled[i]=true;}
@@ -146,8 +164,30 @@ final class TreeMapView extends View {
             paint.setColor(pass==0?0xFF2A3350:0xFFE6C36A);
             for (int i=0;i<geo.ids.length;i++) for (int j:geo.links[i]) {
                 if ((on[i] && on[j])!=(pass==1)) continue;
-                canvas.drawLine(geo.x[i]*scale+tx,geo.y[i]*scale+ty,geo.x[j]*scale+tx,geo.y[j]*scale+ty,paint);
+                if (geo.group[i]>=0 && geo.group[i]==geo.group[j] && geo.orbit[i]==geo.orbit[j] && geo.orbit[i]>0) {
+                    // PoB PassiveTree.lua BuildConnector: same group and orbit → the short arc of that orbit
+                    float cx=geo.gx[i]*scale+tx, cy=geo.gy[i]*scale+ty;
+                    double r=Math.hypot(geo.x[i]-geo.gx[i],geo.y[i]-geo.gy[i])*scale;
+                    double a=Math.toDegrees(Math.atan2(geo.y[i]-geo.gy[i],geo.x[i]-geo.gx[i]));
+                    double b=Math.toDegrees(Math.atan2(geo.y[j]-geo.gy[j],geo.x[j]-geo.gx[j]));
+                    double sweep=((b-a)%360+540)%360-180;
+                    oval.set((float)(cx-r),(float)(cy-r),(float)(cx+r),(float)(cy+r));
+                    canvas.drawArc(oval,(float)a,(float)sweep,false,paint);
+                } else canvas.drawLine(geo.x[i]*scale+tx,geo.y[i]*scale+ty,geo.x[j]*scale+tx,geo.y[j]*scale+ty,paint);
             }
+        }
+        // jewel radius (PoB tree units, same matrix as the nodes); normal jewels have none
+        paint.setStrokeWidth(Math.max(1.5f,scale*10f));
+        for (float[] ring:rings) {
+            int c=(int)ring[0];
+            float cx=geo.x[c]*scale+tx, cy=geo.y[c]*scale+ty;
+            paint.setColor(0x55E9C779);
+            paint.setStyle(Paint.Style.FILL);
+            if (ring[1]<=0) canvas.drawCircle(cx,cy,ring[2]*scale,paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setColor(0xCCE9C779);
+            canvas.drawCircle(cx,cy,ring[2]*scale,paint);
+            if (ring[1]>0) canvas.drawCircle(cx,cy,ring[1]*scale,paint);
         }
         paint.setStyle(Paint.Style.FILL);
         for (int i=0;i<geo.ids.length;i++) {

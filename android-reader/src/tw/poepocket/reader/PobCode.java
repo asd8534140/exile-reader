@@ -41,6 +41,8 @@ final class PobCode {
         final List<Integer> nodes=new ArrayList<>();
         /** Jewel sockets with a jewel: node id → jewel name (Spec/Sockets × Items). */
         final java.util.Map<Integer,String> jewels=new java.util.LinkedHashMap<>();
+        /** Same sockets → the jewel's whole PoB item text (radius, Thread of Hope ring, Impossible Escape keystone…). */
+        final java.util.Map<Integer,String> jewelText=new java.util.LinkedHashMap<>();
         final List<int[]> socketRaw=new ArrayList<>();   // {nodeId, itemId}
         Spec(String title,String treeVersion,int classId,int ascendClassId) {
             this.title=title;this.treeVersion=treeVersion;this.classId=classId;this.ascendClassId=ascendClassId;
@@ -190,7 +192,7 @@ final class PobCode {
             if (jewel==null) continue;
             try {
                 Item parsed=item("",jewel.wholeText());
-                if (parsed!=null && parsed.name!=null && !parsed.name.isEmpty()) spec.jewels.put(socket[0],parsed.name);
+                if (parsed!=null && parsed.name!=null && !parsed.name.isEmpty()) {spec.jewels.put(socket[0],parsed.name);spec.jewelText.put(socket[0],jewel.wholeText());}
             } catch (RuntimeException ignored) {}
         }
         Element items=doc.selectFirst("Items");

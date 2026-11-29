@@ -1368,7 +1368,8 @@ final class ReaderView extends LinearLayout {
 
     private String className(String english) {
         if (english==null || english.isEmpty()) return "";
-        String zh=Poedb.aliasName(english);
+        String zh=ChronicleDirectory.ascendancyZh(english);
+        if (zh==null) zh=Poedb.aliasName(english);
         return zh==null?english:zh;
     }
 
@@ -1622,16 +1623,37 @@ final class ReaderView extends LinearLayout {
         PobCode.Spec current=build.specs.get(spec);
         PassiveTable.View view=v.tree.view(current,spec>0?build.specs.get(spec-1):null);
         String cls=current.classId>=0 && current.classId<PobCode.CLASSES.length?className(PobCode.CLASSES[current.classId]):"";
-        addRow(content,label(cls+(view.ascendancy.isEmpty()?"":" · "+className(view.ascendancy))+" · 天賦點 約 "+view.points
+        // the ascendancy the build file names (PoB's own) wins over the one guessed from node ids: older passive data still files some
+        // of 3.25's Warden nodes under the old Raider, so the title said Warden while this line said Raider
+        String ascendancy=view.ascendancy.isEmpty()?"":!build.ascendancy.isEmpty()?build.ascendancy:view.ascendancy;
+        addRow(content,label(cls+(ascendancy.isEmpty()?"":" · "+className(ascendancy))+" · 天賦點 約 "+view.points
             +(current.treeVersion.isEmpty()?"":" · 樹版本 "+current.treeVersion.replace('_','.')),14,INK,false));
         try {
-            TreeMapView map=new TreeMapView(getContext(),TreeMapView.geometry(getContext()),new java.util.HashSet<>(current.nodes),current.jewels.keySet());
-            TextView picked=label("拖曳／雙指縮放；點亮著的節點看名稱。",13,MUTED,false);
             PassiveTable names=v.tree;
+            // jewel radius rings as PoB draws them: the socket (or Impossible Escape's keystone) is the centre; no Radius line = no ring
+            java.util.Map<Integer,int[]> radii=new java.util.LinkedHashMap<>();
+            java.util.Map<Integer,JewelRadius> radiusOf=new java.util.HashMap<>();
+            for (java.util.Map.Entry<Integer,String> socket:current.jewelText.entrySet()) {
+                JewelRadius r=JewelRadius.of(socket.getValue(),current.treeVersion);
+                if (r==null) continue;
+                radiusOf.put(socket.getKey(),r);
+                int centre=socket.getKey();
+                if (r.keystone!=null) {
+                    Integer key=null;
+                    for (java.util.Map.Entry<Integer,PassiveTable.Node> n:names.nodes.entrySet())
+                        if (n.getValue().english.trim().equalsIgnoreCase(r.keystone)) {key=n.getKey();break;}
+                    if (key==null) continue;   // keystone not found: do not guess a centre
+                    centre=key;
+                }
+                radii.put(centre,new int[]{r.inner,r.outer});
+            }
+            TreeMapView map=new TreeMapView(getContext(),TreeMapView.geometry(getContext()),new java.util.HashSet<>(current.nodes),current.jewels.keySet(),radii);
+            TextView picked=label("拖曳／雙指縮放；點亮著的節點看名稱。"+(radii.isEmpty()?"":"金色圈＝珠寶作用範圍（同 PoB）。"),13,MUTED,false);
             map.onPick(id->{
                 PassiveTable.Node n=names.nodes.get(id);
                 String jewel=current.jewels.get(id);
-                if (jewel!=null) picked.setText("珠寶：「"+jewel+"」（作用範圍資料未收錄，不畫圈）");
+                JewelRadius range=radiusOf.get(id);
+                if (jewel!=null) picked.setText("珠寶：「"+jewel+"」"+(range!=null?"\n"+range.describe():"（這顆沒有作用範圍）"));
                 else if (n==null) picked.setText("小天賦（節點 "+id+"）");
                 else picked.setText(n.shown()+(n.zh.isEmpty()||n.english.trim().isEmpty()?"":"　"+n.english.trim()));
             });

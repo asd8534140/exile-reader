@@ -91,6 +91,14 @@ final class ChronicleDirectory {
         "bestiary","betrayal","essence","harvest","abyss","delirium","heist","expedition","delve"
     };
 
+    /** 昇華名稱（英文，例 Warden）→ 官方繁中（守林人），沒有收錄回 null。機體標題與天賦頁共用，兩邊才會一致。 */
+    static String ascendancyZh(String english) {
+        if (english==null || english.isEmpty()) return null;
+        for (List<Group> list:Arrays.asList(ASCENDANCIES,SCION)) for (Group g:list) for (Link l:g.links)
+            if (l.slug.equalsIgnoreCase(english.trim()) && !l.title.contains("·")) return l.title;
+        return null;
+    }
+
     static List<Group> groups(String id) {
         switch (id) {
             case "items": return ITEMS;
