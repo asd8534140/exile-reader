@@ -28,6 +28,8 @@ final class PobZhPack {
         final Map<String,String> exact;
         final String problem;     // null = usable
         final int packVersion;
+        /** The version as the pack writes it (「0.9」), for display. */
+        String label="";
         final String source;      // the file name inside the ZIP, or "tree.json"
         Result(Map<String,String> exact,String problem,int packVersion,String source) {this.exact=exact;this.problem=problem;this.packVersion=packVersion;this.source=source;}
     }
@@ -37,11 +39,19 @@ final class PobZhPack {
     private PobZhPack() {}
 
     /** Pure: check one tree JSON. */
-    static Result read(String json,String source) {
+    static Result read(String json,String source) {return read(json,source,null);}
+
+    /**
+     * @param manifest the ZIP's MANIFEST.json (PobBench private pack format: schemaVersion 1, locale, pobCommit, version,
+     *                 files{name:{bytes, sha256}}), used when tree.json carries no meta of its own; null for a plain file
+     */
+    static Result read(String json,String source,JSONObject manifest) {
         Map<String,String> exact=new HashMap<>();
         try {
             JSONObject root=new JSONObject(json);
             JSONObject meta=root.optJSONObject("meta");
+            if (meta==null && manifest!=null) meta=new JSONObject().put("game","poe1").put("locale",manifest.optString("locale"))
+                .put("pobCommit",manifest.optString("pobCommit")).put("packVersion",manifest.optInt("packVersion",parseVersion(manifest.optString("version")))).put("version",manifest.optString("version"));
             if (meta==null) return new Result(exact,"缺少 meta（不是 PoB 語言包格式）",0,source);
             String game=meta.optString("game","poe1"), locale=meta.optString("locale",""), commit=meta.optString("pobCommit","");
             if (!game.equals("poe1")) return new Result(exact,"不是 PoE1 的語言包（"+game+"）",0,source);
@@ -56,24 +66,60 @@ final class PobZhPack {
                 if (!((String)zh).trim().isEmpty()) exact.put(en,(String)zh);
             }
             if (exact.isEmpty()) return new Result(exact,"exact 對照都是空的",0,source);
-            return new Result(exact,null,meta.optInt("packVersion",0),source);
+            Result ok=new Result(exact,null,meta.optInt("packVersion",0),source);
+            ok.label=meta.optString("version",String.valueOf(ok.packVersion));
+            return ok;
         } catch (org.json.JSONException bad) {return new Result(exact,"不是 JSON",0,source);}
     }
 
-    /** Pure: a ZIP language pack → its tree.json; a plain JSON file as it is. */
+    /**
+     * Pure: a ZIP language pack → its tree.json (with MANIFEST.json: size and SHA-256 must match what it lists);
+     * a plain JSON file as it is.
+     */
     static Result readFile(byte[] data) {
         if (data.length>=2 && data[0]=='P' && data[1]=='K') {
             try (ZipInputStream zip=new ZipInputStream(new java.io.ByteArrayInputStream(data))) {
                 StringBuilder seen=new StringBuilder();
+                byte[] tree=null, manifest=null;
+                String treeName="";
                 for (ZipEntry e;(e=zip.getNextEntry())!=null;) {
                     String name=e.getName();
-                    if (name.toLowerCase(java.util.Locale.ROOT).matches("(.*/)?tree\\.json")) return read(new String(readAll(zip),StandardCharsets.UTF_8),name);
-                    if (name.endsWith(".json")) seen.append(seen.length()==0?"":"、").append(name.substring(name.lastIndexOf('/')+1));
+                    if (e.isDirectory()) continue;
+                    if (name.contains("..")) return new Result(new HashMap<>(),"ZIP 裡有不安全的檔名",0,"");
+                    String base=name.substring(name.lastIndexOf('/')+1);
+                    if (base.equalsIgnoreCase("tree.json")) {tree=readAll(zip);treeName=name;}
+                    else if (base.equals("MANIFEST.json")) manifest=readAll(zip);
+                    else if (name.endsWith(".json")) seen.append(seen.length()==0?"":"、").append(base);
                 }
-                return new Result(new HashMap<>(),"ZIP 裡沒有 tree.json"+(seen.length()==0?"":"（只有 "+seen+"）"),0,"");
+                if (tree==null) return new Result(new HashMap<>(),"ZIP 裡沒有 tree.json"+(seen.length()==0?"":"（只有 "+seen+"）"),0,"");
+                JSONObject m=null;
+                if (manifest!=null) {
+                    try {
+                        m=new JSONObject(new String(manifest,StandardCharsets.UTF_8));
+                        JSONObject listed=m.optJSONObject("files")==null?null:m.getJSONObject("files").optJSONObject("tree.json");
+                        if (listed==null) return new Result(new HashMap<>(),"MANIFEST 沒有列出 tree.json",0,treeName);
+                        if (listed.optLong("bytes",-1)!=tree.length) return new Result(new HashMap<>(),"tree.json 大小和 MANIFEST 不符",0,treeName);
+                        if (!listed.optString("sha256").equalsIgnoreCase(sha256(tree))) return new Result(new HashMap<>(),"tree.json 的 SHA-256 和 MANIFEST 不符",0,treeName);
+                    } catch (org.json.JSONException bad) {return new Result(new HashMap<>(),"MANIFEST.json 讀不出來",0,treeName);}
+                }
+                return read(new String(tree,StandardCharsets.UTF_8),treeName,m);
             } catch (IOException bad) {return new Result(new HashMap<>(),"ZIP 讀不出來",0,"");}
         }
         return read(new String(data,StandardCharsets.UTF_8),"tree.json");
+    }
+
+    static String sha256(byte[] data) {
+        try {
+            StringBuilder hex=new StringBuilder();
+            for (byte b:java.security.MessageDigest.getInstance("SHA-256").digest(data)) hex.append(String.format("%02x",b));
+            return hex.toString();
+        } catch (java.security.NoSuchAlgorithmException impossible) {throw new IllegalStateException(impossible);}
+    }
+
+    /** "0.9" → 9, "1.2" → 12, "3" → 3; unreadable → 0 (shown only). */
+    private static int parseVersion(String v) {
+        String digits=v==null?"":v.replaceAll("[^0-9]","");
+        try {return digits.isEmpty()?0:Integer.parseInt(digits.length()>6?digits.substring(0,6):digits);} catch (NumberFormatException bad) {return 0;}
     }
 
     private static byte[] readAll(InputStream in) throws IOException {
@@ -100,14 +146,14 @@ final class PobZhPack {
             if (!dir.isDirectory() && !dir.mkdirs()) return "沒有匯入：無法建立資料夾";
             File temp=new File(dir,"tree.json.tmp");
             JSONObject root=new JSONObject().put("meta",new JSONObject().put("game","poe1").put("locale","zh-Hant-TW")
-                .put("pobCommit",PINNED_COMMIT).put("packVersion",r.packVersion).put("source",r.source)).put("exact",new JSONObject(r.exact));
+                .put("pobCommit",PINNED_COMMIT).put("packVersion",r.packVersion).put("version",r.label).put("source",r.source)).put("exact",new JSONObject(r.exact));
             try (FileOutputStream out=new FileOutputStream(temp)) {
                 out.write(root.toString().getBytes(StandardCharsets.UTF_8));
                 out.getFD().sync();
             }
             if (!temp.renameTo(target)) {temp.delete();return "沒有匯入：寫入失敗";}
             tree=r.exact;
-            return "已匯入天賦繁中對照 "+r.exact.size()+" 條（語言包 v"+r.packVersion+"，只存在這支手機）";
+            return "已匯入天賦繁中對照 "+r.exact.size()+" 條（語言包 v"+r.label+"，只存在這支手機）";
         } catch (IOException | org.json.JSONException bad) {return "沒有匯入：寫入失敗";}
     }
 

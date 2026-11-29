@@ -59,7 +59,27 @@ public final class TreeExtrasCheck {
         java.io.ByteArrayOutputStream noTree=new java.io.ByteArrayOutputStream();
         try (java.util.zip.ZipOutputStream z=new java.util.zip.ZipOutputStream(noTree)) {z.putNextEntry(new java.util.zip.ZipEntry("gems.json"));z.write("{}".getBytes(StandardCharsets.UTF_8));z.closeEntry();}
         check(PobZhPack.readFile(noTree.toByteArray()).problem.contains("沒有 tree.json"),"ZIP 裡沒有 tree.json → 說清楚，不亂用別的檔");
+        // the PobBench private pack shape: flat files + MANIFEST.json (sizes, SHA-256); tree.json may carry only "exact"
+        String bare="{\"exact\":{\"Recovery Mastery\":\"恢復專精\"}}";
+        byte[] bareBytes=bare.getBytes(StandardCharsets.UTF_8);
+        String manifest="{\"schemaVersion\":1,\"locale\":\"zh-Hant-TW\",\"pobCommit\":\"5606cc64fa9f15694e69001a52b90aa968d01a86\",\"version\":\"0.9\","
+            +"\"files\":{\"tree.json\":{\"bytes\":"+bareBytes.length+",\"sha256\":\""+PobZhPack.sha256(bareBytes)+"\"}}}";
+        PobZhPack.Result flat=PobZhPack.readFile(zip("MANIFEST.json",manifest.getBytes(StandardCharsets.UTF_8),"tree.json",bareBytes));
+        check(flat.problem==null && flat.exact.size()==1 && flat.label.equals("0.9"),"私人包格式（MANIFEST＋平放 tree.json）可匯入："+(flat.problem==null?"v"+flat.label:flat.problem));
+        PobZhPack.Result tampered=PobZhPack.readFile(zip("MANIFEST.json",manifest.getBytes(StandardCharsets.UTF_8),"tree.json",bare.replace("恢復","回復").getBytes(StandardCharsets.UTF_8)));
+        check(tampered.problem!=null && (tampered.problem.contains("SHA-256") || tampered.problem.contains("大小")),"tree.json 和 MANIFEST 對不上 → 整包拒絕（"+tampered.problem+"）");
+        PobZhPack.Result otherCommit=PobZhPack.readFile(zip("MANIFEST.json",manifest.replace("5606cc64fa9f","1234567890ab").getBytes(StandardCharsets.UTF_8),"tree.json",bareBytes));
+        check(otherCommit.problem!=null && otherCommit.problem.contains("PoB 版本不同"),"MANIFEST 的 PoB commit 不同 → 拒絕");
         System.out.println(fail==0?"PASS: tree extras (masteries / tattoos / runegrafts from the build, English originals, exact-only language pack)":"FAILED: "+fail);
         if (fail>0) System.exit(1);
+    }
+
+    private static byte[] zip(String n1,byte[] d1,String n2,byte[] d2) throws java.io.IOException {
+        java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();
+        try (java.util.zip.ZipOutputStream z=new java.util.zip.ZipOutputStream(out)) {
+            z.putNextEntry(new java.util.zip.ZipEntry(n1));z.write(d1);z.closeEntry();
+            z.putNextEntry(new java.util.zip.ZipEntry(n2));z.write(d2);z.closeEntry();
+        }
+        return out.toByteArray();
     }
 }
