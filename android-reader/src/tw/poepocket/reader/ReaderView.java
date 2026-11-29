@@ -3171,7 +3171,12 @@ final class ReaderView extends LinearLayout {
         if (item.foulbornHeld>0) addRow(content,label("穢生：先只用「名稱＋基底＋只看穢生」查。下面 "+item.foulbornHeld
             +" 條詞綴條件預設沒有套用（穢生詞綴在交易站的編號還沒核實，勾錯會查到 0 筆），要的話自己勾再重新查價。",13,GOLD,false));
 
+        // 改版（Work #7241484951）：摘要（身分＋價格）→ 詞綴條件 → 掛單；寬的橫向畫面把條件與掛單左右並排
+        addRow(content,label("價格",16,GOLD,true));
+        renderPriceHeader();
 
+        int conditionsStart=content.getChildCount();
+        addRow(content,label("查價條件",16,GOLD,true));
         if (item.presetIds.size()>1) {
             LinearLayout presets=horizontal();
             for (String id:item.presetIds) {
@@ -3223,16 +3228,46 @@ final class ReaderView extends LinearLayout {
             }
             renderStatRow(row);
         }
+        addRow(content,action(searchResult==null?"用這些條件查價":"改好條件，重新查價",this::runSearch));
 
-        addRow(content,label("價格",16,GOLD,true));
-        renderPriceHeader();
+        int listingsStart=content.getChildCount();
         if (searchResult!=null) {
             int count=listingCount(searchResult);
             if (count>0) {
+                addRow(content,label("掛單（"+count+" 筆，便宜的在前）",16,GOLD,true));
                 addRow(content,action((listingsOpen?"收起":"展開 "+count+" 筆")+"掛單",()->{listingsOpen=!listingsOpen;renderAppraisal();}));
                 if (listingsOpen) renderListings(searchResult);
             }
         }
+        int listingsEnd=content.getChildCount();
+        if (wideLayout() && listingsEnd>listingsStart) sideBySide(conditionsStart,listingsStart,listingsEnd);
+    }
+
+    /** A landscape panel wide enough for two columns (GFN in landscape, a tablet): ≥ 560 dp and wider than tall. */
+    private boolean wideLayout() {
+        int w=getWidth()>0?getWidth():getResources().getDisplayMetrics().widthPixels;
+        int h=getHeight()>0?getHeight():getResources().getDisplayMetrics().heightPixels;
+        return w>=dp(560) && w>h;
+    }
+
+    /** Moves content rows [left, right) and [right, end) into two columns side by side, at the place of the first. */
+    private void sideBySide(int left,int right,int end) {
+        LinearLayout row=horizontal();
+        row.setGravity(Gravity.TOP);
+        LinearLayout a=new LinearLayout(getContext()), b=new LinearLayout(getContext());
+        a.setOrientation(VERTICAL);b.setOrientation(VERTICAL);
+        List<View> first=new ArrayList<>(), second=new ArrayList<>();
+        for (int i=left;i<right;i++) first.add(content.getChildAt(i));
+        for (int i=right;i<end;i++) second.add(content.getChildAt(i));
+        for (View v:first) {android.view.ViewGroup.LayoutParams p=v.getLayoutParams();content.removeView(v);a.addView(v,p);}
+        for (View v:second) {android.view.ViewGroup.LayoutParams p=v.getLayoutParams();content.removeView(v);b.addView(v,p);}
+        LayoutParams pa=new LayoutParams(0,-2,1), pb=new LayoutParams(0,-2,1);
+        pb.setMarginStart(dp(10));
+        row.addView(a,pa);
+        row.addView(b,pb);
+        LayoutParams rp=new LayoutParams(-1,-2);
+        rp.topMargin=dp(5);
+        content.addView(row,left,rp);
     }
 
     private static int listingCount(org.json.JSONObject result) {
