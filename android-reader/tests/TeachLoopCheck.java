@@ -33,6 +33,13 @@ public final class TeachLoopCheck {
         check(!uses(TradeFinder.parse(sentence,items),id),"教之前：買裝不懂「大爆倍率」");
         check(!uses(PobPricing.fromText(screenshot,items,null).plan,id),"教之前：截圖備援也不懂");
 
+        // 0b. 教學進度 in the app follows the room (Worker /api/cases at each stage)
+        check(stage(a[3],"queued",items)==0,"教學進度：送出後 → 待提案");
+        check(stage(a[3],"awaiting",items)==1,"教學進度：核心附候選、AI 提案後 → 待玩家確認");
+        check(stage(a[3],"confirmed",items)==2,"教學進度：玩家按「對」→ 待驗證");
+        TeachStatus.View published=view(a[3],"verified",items);
+        check(published.stage==3 && published.detail.contains("同步規則包"),"教學進度：驗證通過、App 還沒同步 → 已發布（"+published.detail+"）");
+
         // 1. Worker pack v1 → checked as a whole → applied → stored → restart
         LearnedTerms.PackResult p1=LearnedTerms.readPack(v1);
         check(LearnedTerms.decide(p1,LearnedTerms.Snapshot.EMPTY)==null && p1.accepted.size()==1,"Worker 規則包 v1 通過整包檢查");
@@ -46,6 +53,22 @@ public final class TeachLoopCheck {
         PobPricing.Result shot=PobPricing.fromText(screenshot,items,null);
         check(uses(shot.plan,id),"重啟後：截圖備援用到同一條規則（"+shot.note+"）");
         check(uses(TradeFinder.parse("找 我的血量90 的戒指",items),"pseudo.pseudo_total_life"),"玩家自己教的詞也在");
+        // the app's real layers (personal + pack), as after a restart
+        LearnedTerms.loadState(stored);
+        TeachStatus.View passed=view(a[3],"verified",items);
+        check(passed.stage==5,"教學進度：匯入後解析這句真的用到 → 實際解析通過（"+passed.detail+"）");
+        Map<String,LearnedTerms.Term> mine=new LinkedHashMap<>(own);
+        mine.put(LearnedTerms.key("大爆倍率"),new LearnedTerms.Term("大爆倍率","stat","pseudo.pseudo_total_life","最大生命"));
+        LearnedTerms.loadState(LearnedTerms.stateJson(mine,s1,null));
+        TeachStatus.View mineWins=view(a[3],"verified",items);
+        check(mineWins.stage==4 && mineWins.detail.contains("你自己教的"),"教學進度：玩家自己教的同一個詞優先 → 已同步，說明沒用規則包（"+mineWins.detail+"）");
+        LearnedTerms.loadState(stored);
+        TeachStatus.Case quarantined=find(a[3],"side","怪怪詞"), easy=find(a[3],"side","最大生命90");
+        check(TeachStatus.view(quarantined,1,null,null,false).stage==-1 && TeachStatus.view(quarantined,1,null,null,false).detail.contains("官方清單"),"教學進度：驗證不過 → 已隔離＋原因");
+        check(TeachStatus.view(easy,1,null,null,false).title.equals("核心本來就懂"),"教學進度：核心本來就懂 → 不用教");
+        TeachStatus.View revokedNotSynced=view(a[3],"revoked",items);
+        check(revokedNotSynced.stage==-1 && revokedNotSynced.detail.contains("同步"),"教學進度：撤銷了、App 還有 → 提示同步移除");
+        check(TeachStatus.read("<html>").isEmpty(),"教學進度：壞回應 → 空清單，不當機");
 
         // 2. bad / old packs never overwrite what works
         check(LearnedTerms.decide(LearnedTerms.readPack("not json"),s1)!=null,"壞包不覆寫");
@@ -60,6 +83,9 @@ public final class TeachLoopCheck {
         check(!uses(PobPricing.fromText(screenshot,items,null).plan,id),"撤銷後：截圖備援也不再用");
         check(uses(TradeFinder.parse("找 我的血量90 的戒指",items),"pseudo.pseudo_total_life"),"撤銷規則包不動玩家自己教的詞");
         check(LearnedTerms.decide(p1,s2)!=null,"舊的 v1 不能再蓋回來");
+        LearnedTerms.loadState(LearnedTerms.stateJson(own,s2,s1));
+        TeachStatus.View revokedSynced=view(a[3],"revoked",items);
+        check(revokedSynced.stage==-1 && revokedSynced.detail.contains("不再使用"),"教學進度：撤銷並同步後 → App 已不再使用");
 
         // 4. unknown words stay unknown (no guessing)
         check(!uses(TradeFinder.parse("找 完全沒教過的怪詞40 的項鍊",items),id),"沒教過的怪詞不會被猜成任何詞綴");
@@ -67,6 +93,21 @@ public final class TeachLoopCheck {
         System.out.println(fail==0?"PASS: teach loop (Worker mock pack → import → restart → buy + screenshot → revoke)":"FAILED: "+fail);
         if (fail>0) System.exit(1);
     }
+
+    private static TeachStatus.Case find(String dir,String stage,String inSentence) throws Exception {
+        for (TeachStatus.Case c:TeachStatus.read(Files.readString(Path.of(dir,"cases-"+stage+".json"),StandardCharsets.UTF_8)))
+            if (c.sentence.contains(inSentence)) return c;
+        throw new AssertionError("no case "+inSentence+" in "+stage);
+    }
+
+    /** The app's view of the taught case at a stage, from the app's current layers (as ReaderView.teachProgressPage does). */
+    private static TeachStatus.View view(String dir,String stage,TradeFinder.Items items) throws Exception {
+        TeachStatus.Case c=find(dir,stage,"大爆倍率");
+        boolean parses=!c.ruleTerm.isEmpty() && TeachStatus.used(TradeFinder.parse(c.sentence,items),c);
+        return TeachStatus.view(c,LearnedTerms.packVersion(),LearnedTerms.packTerm(c.ruleTerm),LearnedTerms.effectiveTerm(c.ruleTerm),parses);
+    }
+
+    private static int stage(String dir,String stage,TradeFinder.Items items) throws Exception {return view(dir,stage,items).stage;}
 
     private static boolean uses(TradeFinder.Plan plan,String id) {
         if (plan==null) return false;

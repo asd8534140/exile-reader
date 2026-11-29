@@ -67,8 +67,14 @@ test("full loop: ask → core attach → propose/review (mock) → confirm → v
   assert.equal(pack.meta.complete, true, "a complete snapshot");
   assert.deepEqual(pack.terms, [{ t: "爆傷", k: "stat", v: STATS[0].id, l: "全域暴擊加成" }]);
   assert.equal(pack.v, 1); assert.equal(pack.meta.pack_version, 1);
+  const mine = (await call(env, "/api/cases")).body;
+  assert.equal(mine.cases[0].id, id); assert.equal(mine.cases[0].status, "verified");
+  assert.deepEqual(mine.cases[0].rule, { t: "爆傷", k: "stat", v: STATS[0].id, l: "全域暴擊加成", status: "verified", pack_version: 1 });
+  assert.ok(!JSON.stringify(mine).includes(v.body.revoke_key), "the progress list never carries the revoke key");
+  assert.ok(!JSON.stringify(mine).includes("regression"), "nor the evidence");
   assert.ok((await call(env, "/api/revoke", { method: "POST", body: { revoke_key: v.body.revoke_key } })).body.revoked);
   const after = (await call(env, "/api/rulepack")).body; assert.equal(after.terms.length, 0); assert.equal(after.meta.pack_version, 2);
+  assert.equal((await call(env, "/api/cases")).body.cases[0].rule.status, "revoked");
 });
 
 test("core resolved sentence costs nothing and never calls a model", async () => {

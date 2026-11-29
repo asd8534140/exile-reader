@@ -26,6 +26,12 @@
 ## 匯入 App
 聊天室「規則包」→ 複製文字 → App：幫我找 → 已教過的詞／匯入規則包 → 匯入規則包（讀剪貼簿）。只收驗證過且 App 認得的詞；內建詞不被覆蓋；你自己教的詞優先；新版規則包會移除已撤銷的詞。
 
+## 更新 Worker（新版功能要重新貼一次程式）
+- 2026-11-29 版新增：規則包上限 5000＋count／total（App 收到不完整的包會整包拒絕）、`GET /api/cases`（App「教學進度」用：最近 30 個案件與規則狀態，**只讀、不含撤銷碼與證據**）。
+- 步驟：Worker → Edit code → 全選刪除 → 依序貼上 `worker.min.part1.txt`、`worker.min.part2.txt`（或整份 `worker.js`）→ Deploy。D1 不用動（沒有改資料表）。
+- **回復**：Worker → Deployments → 選上一個版本 → Rollback（或重新貼上一版的檔案）。資料庫內容不受影響。
+- 舊版 Worker 也能用：App 的「教學進度」會顯示「聊天室回應 404」，其餘功能照常。
+
 ## 真實 API（目前關閉）
 需要：`ROOM_REAL_API=1` 與 `OPENAI_API_KEY`、`OPENAI_MODEL`、`ANTHROPIC_API_KEY`、`ANTHROPIC_MODEL`（金鑰用 Secret），並用管理介面填入官方價格（`POST /api/admin/price`，需核實日期＋網址）。缺任一項會**明確報錯，不會假裝**。首輪總預算 US$5（兩家各 2、預留 1）；先預留再結算、失敗也計帳、不自動續費。**啟用前我會先請你確認實際試跑。**
 

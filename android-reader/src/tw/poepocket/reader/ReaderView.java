@@ -984,6 +984,7 @@ final class ReaderView extends LinearLayout {
         else addRow(content,action("全部清除",()->{LearnedTerms.clear(getContext());learnedTermsPage(back);}));
         addRow(content,label("教學聊天室的規則包：先在聊天室複製規則包文字，再按下面的按鈕。只收驗證過、App 認得的詞；新版規則包會移除已撤銷的詞。",12,MUTED,false));
         addRow(content,action("同步規則包（從你的聊天室）",()->roomSync(()->learnedTermsPage(back))));
+        addRow(content,action("教學進度（我的聊天室）",()->teachProgressPage(()->learnedTermsPage(back))));
         if (LearnedTerms.canRollBack()) addRow(content,action("回復上一版規則包",()->{
             Toast.makeText(getContext(),LearnedTerms.rollBack(getContext()),Toast.LENGTH_LONG).show();
             learnedTermsPage(back);
@@ -992,6 +993,62 @@ final class ReaderView extends LinearLayout {
             Toast.makeText(getContext(),LearnedTerms.importPack(getContext(),text),Toast.LENGTH_LONG).show();
             learnedTermsPage(back);
         })));
+    }
+
+    /**
+     * 教學進度：聊天室最近的案件走到哪一步（待提案 → 待玩家確認 → 待驗證 → 已發布 → 已同步 → 實際解析通過）。
+     * 只在按下時連線、只讀；後兩步在手機上用 App 自己的規則包與解析核心判斷（TeachStatus）。
+     */
+    private void teachProgressPage(Runnable back) {
+        RoomClient room=new RoomClient(getContext());
+        if (!room.configured()) {openRoomSettings();return;}
+        clear();
+        backBar(back);
+        addRow(content,label("教學進度",19,INK,true));
+        addRow(content,label("讀取聊天室中…",13,MUTED,false));
+        int current=ticket;
+        Context context=getContext();
+        lookupIo.execute(()->{
+            String problem=null;
+            List<TeachStatus.Case> cases=new ArrayList<>();
+            List<TeachStatus.View> views=new ArrayList<>();
+            try {
+                cases=TeachStatus.read(room.cases());
+                loadSearchLexicon(context);
+                TradeFinder.Items items=finderItems();
+                for (TeachStatus.Case c:cases) {
+                    boolean parses=false;
+                    if (!c.ruleTerm.isEmpty()) {
+                        try {parses=TeachStatus.used(TradeFinder.parse(c.sentence,items),c);} catch (RuntimeException odd) {parses=false;}
+                    }
+                    views.add(TeachStatus.view(c,LearnedTerms.packVersion(),LearnedTerms.packTerm(c.ruleTerm),LearnedTerms.effectiveTerm(c.ruleTerm),parses));
+                }
+            } catch (Exception error) {problem=error.getMessage()==null?error.getClass().getSimpleName():error.getMessage();}
+            String failed=problem;
+            List<TeachStatus.Case> shownCases=cases;
+            post(()->{
+                if (disposed || ticket!=current) return;
+                clear();
+                backBar(back);
+                addRow(content,label("教學進度",19,INK,true));
+                addRow(content,label("待提案 → 待玩家確認 → 待驗證 → 已發布 → 已同步 → 實際解析通過 · App 規則包 "
+                    +(LearnedTerms.packVersion()>0?"v"+LearnedTerms.packVersion():"未匯入"),12,MUTED,false));
+                LinearLayout buttons=horizontal();
+                buttons.addView(action("重新整理",()->teachProgressPage(back)),new LayoutParams(0,dp(40),1));
+                buttons.addView(action("同步規則包",()->roomSync(()->teachProgressPage(back))),new LayoutParams(0,dp(40),1));
+                addRow(content,buttons);
+                if (failed!=null) {addRow(content,label("讀不到聊天室："+failed,13,GOLD,false));return;}
+                if (shownCases.isEmpty()) {addRow(content,label("聊天室還沒有案件。查不到的句子可以按「丟到聊天室」。",13,MUTED,false));return;}
+                for (int i=0;i<shownCases.size();i++) {
+                    TeachStatus.Case c=shownCases.get(i);
+                    TeachStatus.View v=views.get(i);
+                    String head=(v.stage>=0?TeachStatus.dots(v.stage)+" ":"")+v.title;
+                    addRow(content,label("#"+c.id+" "+head,14,v.stage==5?GOLD:INK,true));
+                    addRow(content,label("「"+c.sentence+"」"+(c.term.isEmpty()?"":" · 詞：「"+c.term+"」"),13,INK,false));
+                    addRow(content,label(v.detail,12,MUTED,false));
+                }
+            });
+        });
     }
 
     /** Network off the main thread; the result goes to a Toast. Not configured → open the settings page. */

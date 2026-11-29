@@ -169,6 +169,7 @@ async function handle(req, env, url) {
     return json({ messages: msgs, budget: await budgetSummary(env), real_api: real });
   }
   if (m === "GET" && p === "/api/rulepack") return json(await rulepack(env));
+  if (m === "GET" && p === "/api/cases") return json(await myCases(env));   // App 的「教學進度」：最近的案件＋對應規則（不含撤銷碼）
   if (m === "GET" && p === "/api/open") {   // 最新一個需要水水回應的案件
     const r = await env.DB.prepare("SELECT id FROM cases WHERE status IN ('awaiting_user','abstained') ORDER BY id DESC LIMIT 1").first();
     return json({ case: r ? await getCase(env, r.id) : null });
@@ -251,8 +252,9 @@ async function handle(req, env, url) {
     const key = Array.from(await sha(`${rule.t}|${rule.k}|${rule.v}|${Date.now()}|${Math.random()}`)).slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join("");
     await env.DB.prepare("INSERT INTO rules(ts,case_id,term,kind,value,label,status,revoke_key,evidence) VALUES(?,?,?,?,?,?, 'verified', ?, ?)")
       .bind(Date.now() / 1000, c.id, rule.t, rule.k, rule.v, rule.l || rule.t, key, JSON.stringify(b.evidence || {}).slice(0, 4000)).run();
-    await saveCase(env, c.id, "verified", c.data); await bumpPack(env);
-    await say(env, "system", `驗證通過，已加入規則包 v${await packVersion(env)}。撤銷碼：${key}`);
+    await bumpPack(env); const pv = await packVersion(env);
+    await saveCase(env, c.id, "verified", { ...c.data, pack_version: pv });
+    await say(env, "system", `驗證通過，已加入規則包 v${pv}。撤銷碼：${key}`);
     return json({ verified: true, revoke_key: key });
   }
   if (m === "POST" && p === "/api/admin/price") {   // 填官方價格（核實日期＋網址必填）
@@ -263,6 +265,22 @@ async function handle(req, env, url) {
     return json({ ok: true });
   }
   return json({ error: "not found" }, 404);
+}
+
+// 教學進度：最近 30 個案件；有規則的附上規則（詞、種類、值、狀態、加入的規則包版本）。只讀、有 LIMIT、不回傳撤銷碼與證據。
+async function myCases(env) {
+  const rows = (await env.DB.prepare(
+    `SELECT c.id, c.ts, c.sentence, c.term, c.status, c.data, r.term AS rt, r.kind AS rk, r.value AS rv, r.label AS rl, r.status AS rs
+     FROM cases c LEFT JOIN rules r ON r.id = (SELECT MAX(id) FROM rules WHERE case_id = c.id)
+     ORDER BY c.id DESC LIMIT 30`).all()).results;
+  return { pack_version: await packVersion(env), cases: rows.map(r => {
+    let d = {}; try { d = JSON.parse(r.data); } catch { /* 舊資料 */ }
+    const out = { id: r.id, ts: r.ts, sentence: r.sentence, term: r.term, status: r.status };
+    if (d.candidate && !d.candidate.abstain) out.proposal = { kind: d.candidate.kind, value: d.candidate.value };
+    if (d.quarantine_reason) out.reasons = d.quarantine_reason.slice(0, 3);
+    if (r.rt) out.rule = { t: r.rt, k: r.rk, v: r.rv, l: r.rl, status: r.rs, pack_version: d.pack_version || 0 };
+    return out;
+  }) };
 }
 
 // 規則包是完整快照：附上 count／total／complete，App 收到不完整的包會整包拒絕（不再無聲截在 200 條）。

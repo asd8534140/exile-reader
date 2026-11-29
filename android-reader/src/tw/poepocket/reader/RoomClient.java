@@ -144,6 +144,9 @@ final class RoomClient {
         return LearnedTerms.importPack(context,call("GET","/api/rulepack",null));
     }
 
+    /** 教學進度: the room's latest cases with their rules (read only); the raw JSON for {@link TeachStatus#read}. */
+    String cases() throws Exception {return call("GET","/api/cases",null);}
+
     /** Sends one sentence the app could not read into the chat room; returns a short confirmation. */
     String submit(String sentence) throws Exception {
         String text=call("POST","/api/ask",new JSONObject().put("sentence",sentence).toString());

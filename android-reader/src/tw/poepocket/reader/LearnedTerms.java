@@ -57,6 +57,10 @@ final class LearnedTerms {
     static int personalCount() {int n=0; for (Term t:personal.values()) if (!OFF.equals(t.kind)) n++; return n;}
     static int packCount() {return pack.terms.size();}
     static boolean canRollBack() {return previous!=null;}
+    /** The installed rule pack's entry for a word, or null (教學進度: 已同步?). */
+    static Term packTerm(String text) {return pack.terms.get(key(text));}
+    /** The entry the app really uses for a word (the player's own words win; removed = null). */
+    static Term effectiveTerm(String text) {return terms.get(key(text));}
 
     /** Pure (tests): the pack, then the player's own words on top; a tombstone hides the pack word. */
     static Map<String,Term> merge(Snapshot p,Map<String,Term> own) {
@@ -147,22 +151,25 @@ final class LearnedTerms {
     static synchronized void load(Context context) {
         SharedPreferences p=prefs(context);
         String state=p.getString("state","");
-        if (!state.isEmpty()) {
-            Object[] layers=readState(state);
-            @SuppressWarnings("unchecked") Map<String,Term> own=(Map<String,Term>)layers[0];
-            personal=own;pack=(Snapshot)layers[1];previous=(Snapshot)layers[2];
-        } else {
-            // v1: one merged list + the keys the last pack brought
-            Map<String,Term> merged=parse(p.getString("json",""),MAX_PACK,false);
-            java.util.Set<String> fromPack=new java.util.HashSet<>();
-            try {JSONArray keys=new JSONArray(p.getString("pack_terms","[]")); for (int i=0;i<keys.length();i++) fromPack.add(keys.getString(i));} catch (Exception ignored) {}
-            Map<String,Term> own=new LinkedHashMap<>(), packed=new LinkedHashMap<>();
-            for (Map.Entry<String,Term> e:merged.entrySet()) (fromPack.contains(e.getKey())?packed:own).put(e.getKey(),e.getValue());
-            personal=own;
-            pack=packed.isEmpty()?Snapshot.EMPTY:new Snapshot(p.getInt("pack_version",0),sha(packed),System.currentTimeMillis(),packed);
-            previous=null;
-            if (!merged.isEmpty()) p.edit().putString("state",stateJson(personal,pack,previous)).remove("json").remove("pack_terms").remove("pack_version").commit();
-        }
+        if (!state.isEmpty()) {loadState(state);return;}
+        // v1: one merged list + the keys the last pack brought
+        Map<String,Term> merged=parse(p.getString("json",""),MAX_PACK,false);
+        java.util.Set<String> fromPack=new java.util.HashSet<>();
+        try {JSONArray keys=new JSONArray(p.getString("pack_terms","[]")); for (int i=0;i<keys.length();i++) fromPack.add(keys.getString(i));} catch (Exception ignored) {}
+        Map<String,Term> own=new LinkedHashMap<>(), packed=new LinkedHashMap<>();
+        for (Map.Entry<String,Term> e:merged.entrySet()) (fromPack.contains(e.getKey())?packed:own).put(e.getKey(),e.getValue());
+        personal=own;
+        pack=packed.isEmpty()?Snapshot.EMPTY:new Snapshot(p.getInt("pack_version",0),sha(packed),System.currentTimeMillis(),packed);
+        previous=null;
+        if (!merged.isEmpty()) p.edit().putString("state",stateJson(personal,pack,previous)).remove("json").remove("pack_terms").remove("pack_version").commit();
+        terms=merge(pack,personal);
+    }
+
+    /** All layers from a stored state, in memory (what {@link #load} does; tests use it without SharedPreferences). */
+    static synchronized void loadState(String state) {
+        Object[] layers=readState(state);
+        @SuppressWarnings("unchecked") Map<String,Term> own=(Map<String,Term>)layers[0];
+        personal=own;pack=(Snapshot)layers[1];previous=(Snapshot)layers[2];
         terms=merge(pack,personal);
     }
 
