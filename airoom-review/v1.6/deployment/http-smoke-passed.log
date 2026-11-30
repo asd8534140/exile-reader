@@ -1,0 +1,18 @@
+Miniflare 4.20260730.0
+Python HTTP /plan and /lookup: 401 without bearer, 400 invalid body, 200 valid; official ID and BrainPack alias verified.
+bridge binding airoom-r8.internal /plan POST
+bridge binding airoom-r8.internal /plan POST
+bridge binding airoom-r8.internal /plan POST
+bridge binding airoom-r8.internal /lookup POST
+bridge binding airoom-r8.internal /plan POST
+bridge binding airoom-r8.internal /lookup POST
+bridge binding airoom-r8.internal /plan POST
+{"mode":"binding","compatibilityDate":"2026-08-06","localTrade":true,"initialMs":845,"followUpMs":121,"r8Http":[{"path":"/plan","ms":9},{"path":"/plan","ms":737},{"path":"/lookup","ms":3},{"path":"/plan","ms":23},{"path":"/lookup","ms":11},{"path":"/plan","ms":19}],"substitutedClaudeRequests":4,"ledgerSettlements":4,"campaignCapBlocked":true,"redirectRejected":true,"paidCalls":0}
+bridge https r8-origin.example.test /plan POST
+bridge https r8-origin.example.test /plan POST
+bridge https r8-origin.example.test /plan POST
+bridge https r8-origin.example.test /lookup POST
+bridge https r8-origin.example.test /plan POST
+bridge https r8-origin.example.test /lookup POST
+bridge https r8-origin.example.test /plan POST
+{"mode":"https","compatibilityDate":"2026-08-06","localTrade":true,"initialMs":154,"followUpMs":135,"r8Http":[{"path":"/plan","ms":7},{"path":"/plan","ms":18},{"path":"/lookup","ms":3},{"path":"/plan","ms":20},{"path":"/lookup","ms":10},{"path":"/plan","ms":18}],"substitutedClaudeRequests":4,"ledgerSettlements":4,"campaignCapBlocked":true,"redirectRejected":true,"paidCalls":0}

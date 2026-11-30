@@ -1,0 +1,25 @@
+Miniflare 4.20260730.0
+Python HTTP /plan and /lookup: 401 without bearer, 400 invalid body, 200 valid; official ID and BrainPack alias verified.
+service core:user:: This Worker requires compatibility date "2026-11-28", but the newest date supported by this server binary is "2026-08-06".
+/workspace/scratch/airoom-v16-cf-runtime/node_modules/miniflare/dist/src/index.js:83638
+      throw new MiniflareCoreError(
+            ^
+
+MiniflareCoreError [ERR_RUNTIME_FAILURE]: The Workers runtime failed to start. There was likely a problem with the workerd binary or your configuration.
+Runtime stderr:
+service core:user:: This Worker requires compatibility date "2026-11-28", but the newest date supported by this server binary is "2026-08-06".
+    at StartupLogBuffer.handleStartupFailure (/workspace/scratch/airoom-v16-cf-runtime/node_modules/miniflare/dist/src/index.js:83638:13)
+    at Runtime.updateConfig (/workspace/scratch/airoom-v16-cf-runtime/node_modules/miniflare/dist/src/index.js:83728:24)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async #assembleAndUpdateConfig (/workspace/scratch/airoom-v16-cf-runtime/node_modules/miniflare/dist/src/index.js:104322:30)
+    at async Mutex.runWith (/workspace/scratch/airoom-v16-cf-runtime/node_modules/miniflare/dist/src/index.js:72013:48)
+    at async #waitForReady (/workspace/scratch/airoom-v16-cf-runtime/node_modules/miniflare/dist/src/index.js:104442:5)
+    at async _Miniflare._getProxyClient (/workspace/scratch/airoom-v16-cf-runtime/node_modules/miniflare/dist/src/index.js:104629:5)
+    at async #getProxy (/workspace/scratch/airoom-v16-cf-runtime/node_modules/miniflare/dist/src/index.js:104691:25)
+    at async smoke (file:///workspace/scratch/airoom-v16-cf-runtime/cf-http-smoke.mjs:95:14)
+    at async file:///workspace/scratch/airoom-v16-cf-runtime/cf-http-smoke.mjs:154:1 {
+  code: 'ERR_RUNTIME_FAILURE',
+  cause: undefined
+}
+
+Node.js v24.22.3

@@ -1,0 +1,24 @@
+Miniflare 4.20260730.0
+Python HTTP /plan and /lookup: 401 without bearer, 400 invalid body, 200 valid; official ID and BrainPack alias verified.
+R8 bridge error TypeError Invalid redirect value, must be one of "follow" or "manual" ("error" won't be implemented since it does not make sense at the edge; use "manual" and check the response status code).
+probe mismatch binding running []
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'running' !== 'local'
+
+    at smoke (file:///workspace/scratch/airoom-v16-cf-runtime/cf-http-smoke.mjs:123:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///workspace/scratch/airoom-v16-cf-runtime/cf-http-smoke.mjs:157:1 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'running',
+  expected: 'local',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

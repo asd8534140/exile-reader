@@ -167,7 +167,7 @@ def assemble(source):
     const headers={"Content-Type":"application/json"};
     if(!service)headers.Authorization="Bearer "+env.AIROOM_R8_TOKEN;
     const request=new Request(url,{method:"POST",body:JSON.stringify(body),headers,
-      redirect:"error",signal:AbortSignal.timeout(timeout)});
+      redirect:"manual",signal:AbortSignal.timeout(timeout)});
     const response=await (service?service.fetch(request):fetch(request));
     return response.ok?await response.json():null;
   }catch{return null;}
