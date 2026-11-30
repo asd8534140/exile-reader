@@ -63,15 +63,18 @@ function studioCatalogRows(realm, kind) {
 const studioCatalogCache = new Map();
 function studioCatalogSearch(realm, kind, raw, exact = false) {
   const term = studioResearchKey(raw);
-  const key = realm+":"+kind;
-  if (!studioCatalogCache.has(key)) studioCatalogCache.set(key,studioCatalogRows(realm,kind));
+  const catalogs = kind==="stat"||kind==="equipment" ? [kind] : ["equipment","stat"];
   const hits = new Map();
-  for (const entry of studioCatalogCache.get(key)) {
-    const rank = entry.words.includes(term) ? 0 : exact ? 3 :
-      entry.words.some(word=>word.startsWith(term)) ? 1 : entry.words.some(word=>word.includes(term)) ? 2 : 3;
-    if (rank === 3) continue;
-    const id = JSON.stringify([entry.kind,entry.id,entry.scope]);
-    if (!hits.has(id)||hits.get(id).rank>rank) hits.set(id,{entry,rank});
+  for (const catalog of catalogs) {
+    const key = realm+":"+catalog;
+    if (!studioCatalogCache.has(key)) studioCatalogCache.set(key,studioCatalogRows(realm,catalog));
+    for (const entry of studioCatalogCache.get(key)) {
+      const rank = entry.words.includes(term) ? 0 : exact ? 3 :
+        entry.words.some(word=>word.startsWith(term)) ? 1 : entry.words.some(word=>word.includes(term)) ? 2 : 3;
+      if (rank === 3) continue;
+      const id = JSON.stringify([entry.kind,entry.id,entry.scope]);
+      if (!hits.has(id)||hits.get(id).rank>rank) hits.set(id,{entry,rank});
+    }
   }
   return [...hits.values()].sort((a,b)=>a.rank-b.rank).map(({entry})=>entry);
 }
@@ -83,17 +86,20 @@ async function studioReadResearch(env, task, kind, query, deadline) {
   if (kind === "knowledge" || kind === "any") {
     const [local, legacy] = await Promise.all([
       env.DB.prepare(`SELECT rule_json,sources_json FROM airoom_v15_knowledge
-         WHERE catalog_version=? AND instr(lower(rule_key),?)>0 ORDER BY revision DESC LIMIT 4`)
-        .bind(STUDIO_CATALOG,term).all(),
+         WHERE catalog_version=? AND (instr(lower(rule_key),?)>0 OR json_extract(rule_json,'$.v')=?
+           OR json_extract(rule_json,'$.stat')=?) ORDER BY revision DESC LIMIT 4`)
+        .bind(STUDIO_CATALOG,term,term,term).all(),
       env.DB.prepare(`SELECT term,kind,value FROM rules
          WHERE status='verified' AND (instr(lower(term),?)>0 OR lower(value)=?)
          ORDER BY id LIMIT 4`).bind(term,term).all(),
     ]);
-    evidence.unshift(...local.results.map(row=>({rule:JSON.parse(row.rule_json),source:JSON.parse(row.sources_json)})),
-      ...legacy.results.map(row=>({rule:{t:row.term,k:row.kind,v:row.value},source:"聊天室已核對規則"})));
+    evidence.unshift(...local.results.map(row=>({rule:JSON.parse(row.rule_json),source:JSON.parse(row.sources_json)}))
+      .filter(row=>!RoomCore.isRetired(row.rule.t)),
+      ...legacy.results.filter(row=>!RoomCore.isRetired(row.term))
+        .map(row=>({rule:{t:row.term,k:row.kind,v:row.value},source:"聊天室已核對規則"})));
   }
   let related;
-  if (deadline-Date.now()>9000 && (kind==="stat" || !evidence.length || kind==="knowledge")) {
+  if (studioR8Configured(env) && deadline-Date.now()>9000 && (kind==="stat" || !evidence.length || kind==="knowledge")) {
     const found = await studioR8Request(env,"lookup",{query,kind,realm:task.realm==="tw"?"tw":"en"},6500);
     if (found?.engine==="r8-dual-handoff.15" && Array.isArray(found.rows)) {
       related=found.rows.slice(0,3).flatMap(row=>
@@ -282,6 +288,27 @@ function studioConfirmResearch(task,analysis,knowledge,pending,answer) {
   return {result:matched.result,...(rule?{rule}:{})};
 }
 
+function studioClarificationQueries(analysis,draft) {
+  const fragments = analysis.study?.parts.filter(part=>!part.fixed).map(part=>part.raw) ?? [];
+  if (analysis.research?.unknown) fragments.push(analysis.research.unknown);
+  const queries = [
+    ...draft.mappings.map(({kind,term})=>({kind,query:term})),
+    ...fragments.map(raw=>({kind:"any",query:raw
+      .replace(/\s*(?:最多|至少|不超過|不低於|剛好|恰好)?\s*[+-]?\d+(?:\.\d+)?%?\s*(?:以上|以下)?$/u,"").trim()})),
+  ];
+  return queries.filter(({query})=>query.trim().length>=2&&query.length<=80).slice(0,3);
+}
+
+async function studioGatherResearch(env,task,requests,searched,deadline) {
+  const unique = requests.filter(({kind,query})=>{
+    const key=kind+":"+studioResearchKey(query);
+    if (searched.has(key)) return false;
+    searched.add(key);
+    return true;
+  });
+  return Promise.all(unique.map(({kind,query})=>studioReadResearch(env,task,kind,query,deadline)));
+}
+
 async function studioResearchActive(env,fingerprint) {
   return env.DB.prepare(`SELECT 1 FROM airoom_v15_tasks
     WHERE fingerprint=? AND cancelled=0 AND expires>? LIMIT 1`).bind(fingerprint,Date.now()).first();
@@ -309,14 +336,7 @@ async function studioInferResearch(env,task,analysis,providers,fingerprint,start
         if (requests && remaining>0) {
           remaining--;
           if (studioIntentValid(model.answer.intent)) previous={intent:model.answer.intent,question:null};
-          const unique = requests.filter(({kind,query})=>{
-            const key=kind+":"+studioResearchKey(query);
-            if (searched.has(key)) return false;
-            searched.add(key);
-            return true;
-          });
-          const results = await Promise.all(unique.map(({kind,query})=>studioReadResearch(env,task,kind,query,deadline)));
-          evidence.push(...results);
+          evidence.push(...await studioGatherResearch(env,task,requests,searched,deadline));
           continue;
         }
         const draft = studioReadIntent(model.answer);
@@ -324,7 +344,20 @@ async function studioInferResearch(env,task,analysis,providers,fingerprint,start
           {rawReply:model.rawReply,validation:"意圖或唯讀工具格式不符，或已到工具查詢上限"});
         previous = draft;
         const matched = studioPrepareResearchSearch(task,analysis,analysis.knowledge,draft);
-        if (!matched) break;
+        if (!matched) {
+          if (!searched.size && remaining>0) {
+            const fallback = studioClarificationQueries(analysis,draft);
+            if (fallback.length) {
+              remaining--;
+              const rows = await studioGatherResearch(env,task,fallback,searched,deadline);
+              if (rows.some(row=>row.rows.length||row.related?.length||row.related?.known?.length)) {
+                evidence.push(...rows);
+                continue;
+              }
+            }
+          }
+          break;
+        }
         const unverified = matched.changes.filter(change=>!change.trusted);
         if (!unverified.length) {
           const {changes,...verified}=matched;

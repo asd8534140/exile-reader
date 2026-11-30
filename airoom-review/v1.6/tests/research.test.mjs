@@ -263,7 +263,8 @@ test('supports two bounded research rounds and independently validates the origi
   assert.equal(ledger(h).length,3);
 });
 
-test('uses the original r8 for free trade plans and the full catalog for read-only model evidence',async t=>{
+test('uses the original r8 for free trade plans and the full catalog for read-only model evidence',
+  {skip:!process.env.AIROOM_R8_FIXTURE},async t=>{
   const fixture=JSON.parse(readFileSync(process.env.AIROOM_R8_FIXTURE,'utf8'));
   const routes=[];
   const h=await harness(t,(payload,round)=>{
@@ -329,3 +330,52 @@ test('a stale confirmation cannot retarget an alias after verified knowledge cha
   assert.ok(response.reply.action==='clarify' ||
     response.reply.args.stats.every(filter=>filter.id!=='pseudo.pseudo_total_mana'));
 });
+
+test('free candidate researches a premature question and ignores old r8 configuration',
+  {skip:!!process.env.AIROOM_R8_FIXTURE},async t=>{
+    let r8Calls=0;
+    const parsed=intent('鞋子',['氣力容量至少82']);
+    const h=await harness(t,(payload,round)=>{
+      if(round===1) {
+        assert.deepEqual(payload.unresolved[0].candidates,[]);
+        return draft(parsed,[map('氣力容量82','最大生命')],'你說的是生命嗎？');
+      }
+      assert.ok(payload.evidence.some(e=>e.rows.some(row=>row.id===life)));
+      return draft(parsed,[map('氣力容量',life)]);
+    },(_db,env)=>Object.assign(env,{
+      AIROOM_R8:{fetch:async()=>{r8Calls++;return Response.json({unexpected:true});}},
+      AIROOM_R8_URL:'https://r8-fixture.example.test/plan',AIROOM_R8_TOKEN:'offline-fixture',
+    }));
+    const request=task('鞋子、氣力容量82');
+    const outcome=await submit(h,request);
+    assert.equal(h.calls.length,2);
+    assert.equal(r8Calls,0);
+    assert.equal(outcome.status,'needs_input');
+    assert.match(outcome.reply.args.text,/氣力容量.+最大生命/);
+    assert.deepEqual(saved(h),[]);
+    const confirmed=await reply(h,request,outcome,'確認並記住');
+    assert.equal(confirmed.status,'done');
+    const reused=await h.api('resolve',task('手套、氣力容量97'));
+    assert.equal(reused.status,'local');
+    assert.deepEqual(reused.reply.args.stats,[{id:life,min:97,max:null}]);
+    assert.equal(h.calls.length,2);
+    assert.equal(r8Calls,0);
+  });
+
+test('keeps the retired D1 record while excluding it from research results',
+  {skip:!!process.env.AIROOM_R8_FIXTURE},async t=>{
+    const h=await harness(t,(payload,round)=>{
+      if(round===1)return {tool:'lookup',queries:[{kind:'knowledge',query:life}]};
+      assert.ok(payload.evidence[0].rows.some(row=>row.rule?.t==='大生命池'));
+      assert.ok(!payload.evidence[0].rows.some(row=>row.rule?.t==='澄曜生機'));
+      return draft(intent('戒指',['耐性餘裕82']),[],'你想篩選哪項耐性？');
+    },db=>{
+      db.prepare(`INSERT INTO airoom_v15_knowledge(collection,rule_key,rule_json,sources_json,source,catalog_version)
+        VALUES('alias',?,?,?,'claude-verified','poe1-3.30')`)
+        .run('澄曜生機',JSON.stringify({t:'澄曜生機',k:'stat',v:life}),'[]');
+    });
+    const before=h.db.prepare("SELECT * FROM airoom_v15_knowledge WHERE rule_key='澄曜生機'").get();
+    const outcome=await submit(h,task('戒指、耐性餘裕82'));
+    assert.equal(outcome.status,'needs_input');
+    assert.deepEqual(h.db.prepare("SELECT * FROM airoom_v15_knowledge WHERE rule_key='澄曜生機'").get(),before);
+  });

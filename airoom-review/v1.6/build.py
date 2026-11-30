@@ -20,7 +20,7 @@ def splice(source, before, after):
     return source.replace(before, after, 1)
 
 
-def assemble(source):
+def assemble(source, enable_r8=False):
     source = splice(source, 'const STUDIO_BUILD = "1.5.3";', 'const STUDIO_BUILD = "1.6";')
     source = splice(
         source,
@@ -154,12 +154,19 @@ def assemble(source):
     if(analysis.researchTooLong)outcome.reply=studioReply(task,"已保留先前對話。內容超過本輪研究上限，請新開任務，只帶入仍需整理的條件。");
     if(staleConfirmation)outcome.reply=studioReply(task,"原本的詞義目前無法重新核對。請補充正式詞綴名稱。");""",
     )
+    # Retire the invalid test alias from clients' derived caches while retaining its D1 record.
+    source = splice(source, "      env.DB.prepare(`DELETE FROM airoom_v15_knowledge WHERE ${predicate}`),\n", "")
     # Both r8 operations use the same service binding and connection verification.
     r8_start = source.index("async function studioSemanticPlan(")
     r8_end = source.index("function studioCompactPlan(", r8_start)
-    source = source[:r8_start] + """async function studioR8Request(env,operation,body,timeout) {
+    r8_enabled = json.dumps(enable_r8)
+    source = source[:r8_start] + f"const STUDIO_ENABLE_R8 = {r8_enabled};\n" + """function studioR8Configured(env){
+  return STUDIO_ENABLE_R8&&Boolean(env.AIROOM_R8||(env.AIROOM_R8_URL&&env.AIROOM_R8_TOKEN));
+}
+
+async function studioR8Request(env,operation,body,timeout) {
   const service=env.AIROOM_R8;
-  if(!service&&!(env.AIROOM_R8_URL&&env.AIROOM_R8_TOKEN))return null;
+  if(!studioR8Configured(env))return null;
   try{
     const url=service?new URL("https://airoom-r8.internal/"+operation):new URL(env.AIROOM_R8_URL);
     if(url.protocol!=="https:"||url.username||url.password||url.search||url.hash)return null;
@@ -174,7 +181,7 @@ def assemble(source):
 }
 
 async function studioSemanticPlan(env,task,knowledge){
-  if(task.text.length>1000)return null;
+  if(!studioR8Configured(env)||task.text.length>1000)return null;
   const plan=await studioR8Request(env,"plan",{text:task.text,realm:task.realm==="tw"?"tw":"en",
     aliases:knowledge.semanticRules.slice(0,128)},8500);
   if(plan?.engine!=="r8-dual-handoff.15"||!Array.isArray(plan.known)||!Array.isArray(plan.unresolved)||
@@ -212,6 +219,7 @@ async function studioSemanticPlan(env,task,knowledge){
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="new local build directory")
+    parser.add_argument("--enable-r8", action="store_true", help="include the optional r8 connection at runtime")
     args = parser.parse_args()
     entry = (BASE / "worker-v1.5.mjs").read_bytes()
     if hashlib.sha256(entry).hexdigest() != ENTRY_HASH:
@@ -219,7 +227,7 @@ def main():
     for name, digest in DEPENDENCIES.items():
         if digest and hashlib.sha256((BASE / name).read_bytes()).hexdigest() != digest:
             raise SystemExit(f"Base dependency differs: {name}")
-    bundle = assemble(entry.decode("utf-8"))
+    bundle = assemble(entry.decode("utf-8"), args.enable_r8)
     args.output.mkdir(parents=True)
     (args.output / "worker-v1.5.mjs").write_text(bundle, encoding="utf-8")
     for name in DEPENDENCIES:

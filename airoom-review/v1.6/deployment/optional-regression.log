@@ -1,0 +1,67 @@
+Built local AIROOM v1.6 Worker in /tmp/tmp.cy0uKwvlZS/worker
+r8 offline: SHA-256, direct official lookup, verified BrainPack aliases and input shape passed
+✔ free local compound parsing, approved aliases and the validated trade format remain available (73.041758ms)
+✔ empty candidate scope can express intent, research official data, and validate only after confirmation (102.016994ms)
+✔ explicitly confirmed and replay-verified aliases generalize to other items and values (52.228714ms)
+✔ several meanings can be proposed together even with no preceding item match (15.362409ms)
+✔ keeps full ordered task history and previously understood conditions through freeform replies (101.727906ms)
+▶ cannot manufacture IDs, replace numeric clauses, overwrite known conditions or directly send trade JSON
+  ✔ [{"source":"耐性餘裕","kind":"stat","term":"explicit.stat_0000000000"}] (10.407345ms)
+  ✔ [{"source":"耐性餘裕82","kind":"stat","term":"最大生命"}] (16.020181ms)
+  ✔ [{"source":"火抗","kind":"stat","term":"最大生命"},{"source":"耐性餘裕","kind":"stat","term":"最大生命"}] (17.243181ms)
+  ✔ outbound shape injection (26.696246ms)
+✔ cannot manufacture IDs, replace numeric clauses, overwrite known conditions or directly send trade JSON (73.639306ms)
+✔ respects campaign budget between tool rounds and keeps the first intent (10.455896ms)
+✔ cancellation during research prevents the next model round and writeback (10.907457ms)
+✔ supports two bounded research rounds and independently validates the original roll (13.115096ms)
+✔ uses the original r8 for free trade plans and the full catalog for read-only model evidence (14.981075ms)
+✔ GPT can independently continue research with the same evidence and budget accounting (15.798075ms)
+✔ a stale confirmation cannot retarget an alias after verified knowledge changes (15.24024ms)
+﹣ free candidate researches a premature question and ignores old r8 configuration (0.085946ms) # SKIP
+﹣ keeps the retired D1 record while excluding it from research results (0.078322ms) # SKIP
+ℹ tests 18
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 585.559612
+✔ Cloud page, approved seed, range, and legacy room rules use zero Claude calls (164.618966ms)
+✔ Auth, origin, and nonce protection retain the App path (95.609445ms)
+✔ Deduplicates concurrent general questions and settles usage once (68.88005ms)
+✔ Confirms an explicit alias against the official catalog, then saves and reuses it without Claude (72.125136ms)
+✔ Equipment ambiguity, exact official bases and approved aliases use zero Claude calls (87.746494ms)
+✔ Separates Claude failures: response_truncated (48.62854ms)
+✔ Separates Claude failures: invalid_json (49.301682ms)
+✔ Separates Claude failures: validation_failed (43.885763ms)
+✔ Separates Claude failures: api_error (43.783909ms)
+✔ Existing and campaign budgets stop additional charges prior to fetch (60.051864ms)
+✔ Cancellation keeps billing real but suppresses writeback for a fully cancelled job (57.773321ms)
+✔ User-confirmed Widowhail alias uses no paid API and is saved once with provenance (58.274374ms)
+✔ Native price keeps the original item clipboard, even for a named unique (47.132427ms)
+✔ Formal wording and changed value can parse locally without a learned pattern (36.777791ms)
+✔ Known true ambiguity and noAI both resume without any provider (54.115459ms)
+✔ Answers missing clauses in order while preserving upper bounds and known stats (56.737299ms)
+✔ Number-first composite shopping keeps independent affix amounts and the leading price (33.784911ms)
+✔ Short percent replies resume the same task and teach a scope, across separate uniques (63.176183ms)
+✔ Close and cancel are terminal and suppress work even if the request arrives later (45.200413ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1282.731484
+{"through": 50, "baseline_compiles": 50, "new_compiles": 50, "retained_identical": 50, "sha256": "f613cd8200cc24823429b2350c71deec7477e5a3366a46f9d637bac9f680298d"}
+{"through": 100, "baseline_compiles": 100, "new_compiles": 100, "retained_identical": 100, "sha256": "89db9c03ba54a2dd28e1f55ee842c3315f0a461f0ef7b18747e56db9578f65d4"}
+{"through": 150, "baseline_compiles": 150, "new_compiles": 150, "retained_identical": 150, "sha256": "782d919020091fbb1ef0fd3eae6673b2ba41ecd85a3aeaa31c3a7d99cbbaa1b2"}
+{"through": 200, "baseline_compiles": 190, "new_compiles": 190, "retained_identical": 190, "sha256": "7d183f236d7dc1b7964dbbed4bd2d672504c118113adae2b33ae90e82dbf4d30"}
+{"through": 250, "baseline_compiles": 240, "new_compiles": 240, "retained_identical": 240, "sha256": "03c6b936ebc5b187364afde7911de797dabc80c2ce84f30803e3e0adca95441c"}
+{"through": 300, "baseline_compiles": 280, "new_compiles": 280, "retained_identical": 280, "sha256": "dc51faeb07c6ae4dfe3f2a9017b3c69e984df02b67639b6536b8ae2bb0fce538"}
+{"through": 350, "baseline_compiles": 328, "new_compiles": 328, "retained_identical": 328, "sha256": "7acb03810b861ea06af199c5e3af93012194cd175e54887d1c5c9a5a533779a4"}
+{"through": 400, "baseline_compiles": 368, "new_compiles": 368, "retained_identical": 368, "sha256": "96f4d61f0569eb8827bc6cdb073ff83b5b2b7282698f43873b78918013ea16b5"}
+{"through": 450, "baseline_compiles": 368, "new_compiles": 368, "retained_identical": 368, "sha256": "cca96cba5dac97847b58829c2730ad201d888b9113914eae739391f3597e7ba0"}
+{"through": 500, "baseline_compiles": 368, "new_compiles": 368, "retained_identical": 368, "sha256": "87b0a07f2ae6408c10db4923e1fdd3bdad835d4383fdd53c29c29bab7850e4a1"}
+{"baseline_sha256": "80d47ff68a508420c1c120b5e02f398a05f89e562efc1f54190861706c55452b", "fixed_total": 500, "baseline_compiles": 368, "compiled": 368, "retained_identical": 368, "additional_compiles": 0, "historical_holdout_total": 16, "historical_holdout_compiled": 9, "independent_passed": 12, "paid_calls": 0}

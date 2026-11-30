@@ -11,7 +11,20 @@
 
 模型每個研究回合最多提出兩輪查詢，每輪最多三個查詢詞。各次推論延用原預留、價格核對、提供者上限、工作室共用上限與結算。取消或結案會停止後續推論和寫回。原始回覆、停止原因與驗證錯誤延用既有診斷規格。
 
-## 在本機驗收
+## Cloudflare 免費候選
+
+預設建置停用 r8 出站，既有 r8 綁定或環境變數也不會觸發連線。Worker 可用內嵌正式資料與 D1 查詢並核對交易。本機無法確定、模型又未查詢就提出澄清時，Worker 會在原查詢限額內先查現有資料。有相關證據才再送模型判斷。已停用的測試別名仍會排除於推理及可用知識之外，D1 原紀錄會保留。
+
+```sh
+cd airoom-review
+python3 restore-review.py
+python3 v1.6/build.py /tmp/airoom-v16-free-worker
+sh v1.6/verify-free.sh
+```
+
+驗收使用模型替身、測試 D1 與內嵌遊戲快照。本機 Worker 驗收不能取代 Cloudflare Free 的實際 CPU 與請求配額檢查。既有 Claude 帳本及預算仍適用。
+
+## 驗收完整 r8 選配
 
 在儲存庫根目錄執行下列命令。需要 Python 3.10+ 與支援 `node:sqlite` 的 Node.js 22.13+。
 
@@ -21,7 +34,7 @@ python3 restore-review.py
 sh v1.6/verify-offline.sh
 ```
 
-驗收以模擬 Claude 和 GPT 呼叫、SQLite 測試資料及實際 Python r8 函式執行。r8 輸出以記憶體傳輸交給 Worker 測試，流程無須模型金鑰或本機監聽埠。獨立建置可執行 `python3 v1.6/build.py /tmp/airoom-v16`。
+驗收以模擬 Claude 和 GPT 呼叫、SQLite 測試資料及實際 Python r8 函式執行。r8 輸出以記憶體傳輸交給 Worker 測試，流程無須模型金鑰或本機監聽埠。選配建置使用 `python3 v1.6/build.py --enable-r8 /tmp/airoom-v16`。
 
 若本機需要 HTTP 整合，`python3 v1.6/r8_service.py` 會沿用 `/plan` 並提供同服務的 `/lookup`。兩者沿用既有 `AIROOM_R8` 綁定或 HTTPS 與權杖模式。完整 r8 服務未連線時仍可使用內嵌資料與 D1 查詢。
 

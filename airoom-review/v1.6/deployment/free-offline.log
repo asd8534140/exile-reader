@@ -1,0 +1,55 @@
+Built local AIROOM v1.6 Worker in /tmp/tmp.WSuznnT0Gl/worker
+✔ free local compound parsing, approved aliases and the validated trade format remain available (87.353376ms)
+✔ empty candidate scope can express intent, research official data, and validate only after confirmation (103.691472ms)
+✔ explicitly confirmed and replay-verified aliases generalize to other items and values (17.872869ms)
+✔ several meanings can be proposed together even with no preceding item match (14.546918ms)
+✔ keeps full ordered task history and previously understood conditions through freeform replies (64.893739ms)
+▶ cannot manufacture IDs, replace numeric clauses, overwrite known conditions or directly send trade JSON
+  ✔ [{"source":"耐性餘裕","kind":"stat","term":"explicit.stat_0000000000"}] (8.256356ms)
+  ✔ [{"source":"耐性餘裕82","kind":"stat","term":"最大生命"}] (8.834045ms)
+  ✔ [{"source":"火抗","kind":"stat","term":"最大生命"},{"source":"耐性餘裕","kind":"stat","term":"最大生命"}] (7.551445ms)
+  ✔ outbound shape injection (7.162114ms)
+✔ cannot manufacture IDs, replace numeric clauses, overwrite known conditions or directly send trade JSON (33.963125ms)
+✔ respects campaign budget between tool rounds and keeps the first intent (7.767104ms)
+✔ cancellation during research prevents the next model round and writeback (6.840117ms)
+✔ supports two bounded research rounds and independently validates the original roll (9.246047ms)
+﹣ uses the original r8 for free trade plans and the full catalog for read-only model evidence (0.050733ms) # SKIP
+✔ GPT can independently continue research with the same evidence and budget accounting (12.00534ms)
+✔ a stale confirmation cannot retarget an alias after verified knowledge changes (9.266727ms)
+✔ free candidate researches a premature question and ignores old r8 configuration (18.119575ms)
+✔ keeps the retired D1 record while excluding it from research results (8.542052ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 508.808265
+✔ Cloud page, approved seed, range, and legacy room rules use zero Claude calls (108.530572ms)
+✔ Auth, origin, and nonce protection retain the App path (27.993737ms)
+✔ Deduplicates concurrent general questions and settles usage once (51.085442ms)
+✔ Confirms an explicit alias against the official catalog, then saves and reuses it without Claude (45.350165ms)
+✔ Equipment ambiguity, exact official bases and approved aliases use zero Claude calls (59.541755ms)
+✔ Separates Claude failures: response_truncated (30.294217ms)
+✔ Separates Claude failures: invalid_json (30.04745ms)
+✔ Separates Claude failures: validation_failed (32.306177ms)
+✔ Separates Claude failures: api_error (28.823153ms)
+✔ Existing and campaign budgets stop additional charges prior to fetch (54.798394ms)
+✔ Cancellation keeps billing real but suppresses writeback for a fully cancelled job (46.414125ms)
+✔ User-confirmed Widowhail alias uses no paid API and is saved once with provenance (46.7076ms)
+✔ Native price keeps the original item clipboard, even for a named unique (24.603766ms)
+✔ Formal wording and changed value can parse locally without a learned pattern (28.139754ms)
+✔ Known true ambiguity and noAI both resume without any provider (40.220632ms)
+✔ Answers missing clauses in order while preserving upper bounds and known stats (45.963882ms)
+✔ Number-first composite shopping keeps independent affix amounts and the leading price (26.891909ms)
+✔ Short percent replies resume the same task and teach a scope, across separate uniques (44.605929ms)
+✔ Close and cancel are terminal and suppress work even if the request arrives later (34.628301ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 895.990134
