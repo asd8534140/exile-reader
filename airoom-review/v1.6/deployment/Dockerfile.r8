@@ -1,0 +1,8 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY --chown=65532:65532 v1.5.3/r8/ /app/v1.5.3/r8/
+COPY --chown=65532:65532 v1.6/r8_service.py /app/v1.6/r8_service.py
+ENV PYTHONDONTWRITEBYTECODE=1 AIROOM_R8_HOST=0.0.0.0 PORT=8766
+USER 65532:65532
+EXPOSE 8766
+CMD ["python", "/app/v1.6/r8_service.py"]

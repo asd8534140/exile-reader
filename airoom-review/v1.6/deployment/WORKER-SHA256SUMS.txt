@@ -1,0 +1,3 @@
+0489817a1b9746dceaa0d1921152f5425165bf47d390169930bbdefe6821f7ae  worker/d1-v1.5.sql
+26bd0d85328cf1444e53baec363c29cbc32f61dae6ee7cdde3aa0fe1c7419546  worker/teach-room-legacy.mjs
+9dc429d9dd62b3b9ee3f99dfe59e52951bda6d582148fda3cd5bbed6f5b4ab30  worker/worker-v1.5.mjs
