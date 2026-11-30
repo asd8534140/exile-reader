@@ -1,0 +1,231 @@
+"""Assemble the v1.6 Worker overlay from the restored, verified v1.5.3 entry."""
+import argparse
+import hashlib
+import json
+import shutil
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+BASE = HERE.parent / "v1.5.3" / "candidate"
+ENTRY_HASH = "69f59afd4ab7b55e84a528b4fa4fc126b27b4a1a22eab9a705625ea8c3f7019f"
+DEPENDENCIES = {
+    "teach-room-legacy.mjs": "26bd0d85328cf1444e53baec363c29cbc32f61dae6ee7cdde3aa0fe1c7419546",
+    "d1-v1.5.sql": "0489817a1b9746dceaa0d1921152f5425165bf47d390169930bbdefe6821f7ae",
+}
+
+
+def splice(source, before, after):
+    if source.count(before) != 1:
+        raise SystemExit(f"Unexpected v1.5.3 source anchor: {before[:95]}")
+    return source.replace(before, after, 1)
+
+
+def assemble(source):
+    source = splice(source, 'const STUDIO_BUILD = "1.5.3";', 'const STUDIO_BUILD = "1.6";')
+    source = splice(
+        source,
+        "function studioRange(task,range) {",
+        (HERE / "research.js").read_text() + "\nfunction studioRange(task,range) {",
+    )
+    # Preserve the existing named/local shortcuts and general-game inference.
+    source = splice(
+        source,
+        "const prompt=analysis.study?studioStudyPrompt(task,analysis.study,analysis.semantic):"
+        "analysis.prompt&&analysis.research?analysis.prompt:analysis.workerPrompt;",
+        "const prompt=poe?studioResearchPrompt(task,analysis):analysis.workerPrompt;",
+    )
+    source = splice(source, "enc.encode(prompt).length>2400",
+                    "enc.encode(prompt).length>(poe?STUDIO_RESEARCH_LIMIT:2400)")
+    source = splice(
+        source,
+        "const inferred=await studioInfer(env,task,{...analysis,knowledge},prompt,providers,fingerprint);",
+        """const input={...analysis,knowledge};
+    const inferred=RoomCore.moduleFor(task.text)==="poe1"?
+      await studioInferResearch(env,task,input,providers,fingerprint,started):
+      await studioInfer(env,task,input,prompt,providers,fingerprint);""",
+    )
+    source = splice(
+        source,
+        "const {verified,which}=inferred;",
+        """const {verified,which}=inferred;
+    if(verified.intent)analysis.trace={...analysis.trace,intent:verified.intent};
+    analysis.researchReply=verified;""",
+    )
+    source = splice(
+        source,
+        '  return {status:"needs_input",reply:studioReply(task,questionText),trace:analysis.trace,',
+        '''  const research=analysis.researchReply;
+  return {status:"needs_input",reply:studioReply(task,research?.question??questionText),trace:analysis.trace,''',
+    )
+    source = splice(
+        source,
+        "question:{id,options},\n    continuation:",
+        "question:{id,options:research?.options??options},\n    continuation:",
+    )
+    source = splice(
+        source,
+        "initialText:followUp?.original??task.text,history:followUp?.history??[],noAI:analysis.noAI===true},",
+        """initialText:followUp?.original??task.text,history:followUp?.history??[],noAI:analysis.noAI===true,
+      researchPending:research?.pending,intent:analysis.trace?.intent},""",
+    )
+    source = splice(
+        source,
+        "let verified=analysis.result?{result:analysis.result}:null;",
+        """const pending=original.continuation.researchPending;
+  let verified=studioConfirmResearch(task,analysis,knowledge,pending,spoken)??
+    (!pending&&analysis.result?{result:analysis.result}:null);
+  const staleConfirmation=pending&&!verified&&studioResearchConfirmation(spoken);""",
+    )
+    source = splice(source, "if(!verified&&analysis.clarification&&selected){",
+                    "if(!pending&&!verified&&analysis.clarification&&selected){")
+    source = splice(source, "if(!verified&&analysis.study){", "if(!pending&&!verified&&analysis.study){")
+    source = splice(
+        source,
+        "const dialogue={original:original.continuation.initialText??text,question:original.reply.args.text,\n"
+        "    answer,history:[...history,{question:original.reply.args.text,answer}].slice(-3)};",
+        """const dialogue={original:original.continuation.initialText??text,question:original.reply.args.text,
+    answer,history:[...history,{question:original.reply.args.text,answer}],
+    previousIntent:original.continuation.intent};""",
+    )
+    source = splice(
+        source,
+        "if(!verified?.range&&!repeated&&!analysis.noAI&&analysis.study){",
+        'if(!verified?.range&&!repeated&&!staleConfirmation&&!analysis.noAI&&RoomCore.moduleFor(task.text)==="poe1"){',
+    )
+    source = splice(
+        source,
+        "const prompt=studioStudyPrompt(task,analysis.study,semantic,dialogue);\n"
+        "        if(enc.encode(prompt).length<=2400){",
+        """if(semantic)analysis.semantic=semantic;
+        const prompt=studioResearchPrompt(task,analysis,dialogue);
+        if(enc.encode(prompt).length<=STUDIO_RESEARCH_LIMIT){""",
+    )
+    source = splice(
+        source,
+        """    const response=studioOutcome(row,input.id,original.owner!==input.id);
+    response.reply.args.text=verified?.range?studioRange(task,verified.range).args.text:
+      repeated?response.reply.args.text:
+        "我已收到你的補充。請選擇列出的效果，或描述這個百分比影響哪一項。";
+    return json(response);
+  }
+  const lesson=studioStatEvidence(analysis,verified);
+  let outcome;
+  if(verified.nextTask){""",
+        """    if(repeated)return json(studioOutcome(row,input.id,original.owner!==input.id));
+    verified={ask:true,range:verified?.range};
+  }
+  const lesson=studioStatEvidence(analysis,verified);
+  let outcome;
+  if(verified.ask){
+    analysis.trace={...analysis.trace,intent:original.continuation.intent};
+    outcome=studioQuestion(task,analysis,"parse_failed");
+    if(verified.range)outcome.reply=studioRange(task,verified.range);
+  }else if(verified.nextTask){""",
+    )
+    source = splice(source, "delete outcome.continuation;", "delete outcome.continuation;\n  delete outcome.taskContext;")
+    source = splice(
+        source,
+        "const finishAt = Date.now();",
+        """if(RoomCore.moduleFor(task.text)==="poe1")
+    outcome.taskContext={original:analysis.dialogue?.original??task.text,dialogue:analysis.dialogue};
+  const finishAt = Date.now();""",
+    )
+    source = splice(
+        source,
+        "outcome={...outcome,owner:task.id,requestFingerprint,\n    inference:",
+        "outcome={...outcome,owner:task.id,requestFingerprint,taskContext:{original:dialogue.original,dialogue},\n    inference:",
+    )
+    source = splice(
+        source,
+        "const repeated=history.length>0&&RoomResearch.answerText(history.at(-1).answer)===spoken;",
+        """const previous=history.at(-1);
+  const repeated=previous?.question===original.reply.args.text&&RoomResearch.answerText(previous.answer)===spoken;""",
+    )
+    source = splice(
+        source,
+        'if(enc.encode(prompt).length<=STUDIO_RESEARCH_LIMIT){',
+        """if(enc.encode(prompt).length>STUDIO_RESEARCH_LIMIT)analysis.researchTooLong=true;
+        else{""",
+    )
+    source = splice(
+        source,
+        'outcome=studioQuestion(task,analysis,"parse_failed");',
+        """outcome=studioQuestion(task,analysis,analysis.researchTooLong?"request_too_long":"parse_failed");
+    if(analysis.researchTooLong)outcome.reply=studioReply(task,"已保留先前對話。內容超過本輪研究上限，請新開任務，只帶入仍需整理的條件。");
+    if(staleConfirmation)outcome.reply=studioReply(task,"原本的詞義目前無法重新核對。請補充正式詞綴名稱。");""",
+    )
+    # Both r8 operations use the same service binding and connection verification.
+    r8_start = source.index("async function studioSemanticPlan(")
+    r8_end = source.index("function studioCompactPlan(", r8_start)
+    source = source[:r8_start] + """async function studioR8Request(env,operation,body,timeout) {
+  const service=env.AIROOM_R8;
+  if(!service&&!(env.AIROOM_R8_URL&&env.AIROOM_R8_TOKEN))return null;
+  try{
+    const url=service?new URL("https://airoom-r8.internal/"+operation):new URL(env.AIROOM_R8_URL);
+    if(url.protocol!=="https:"||url.username||url.password||url.search||url.hash)return null;
+    if(!service&&operation==="lookup")url.pathname=url.pathname.replace(/[^/]*$/, "lookup");
+    const headers={"Content-Type":"application/json"};
+    if(!service)headers.Authorization="Bearer "+env.AIROOM_R8_TOKEN;
+    const request=new Request(url,{method:"POST",body:JSON.stringify(body),headers,
+      redirect:"error",signal:AbortSignal.timeout(timeout)});
+    const response=await (service?service.fetch(request):fetch(request));
+    return response.ok?await response.json():null;
+  }catch{return null;}
+}
+
+async function studioSemanticPlan(env,task,knowledge){
+  if(task.text.length>1000)return null;
+  const plan=await studioR8Request(env,"plan",{text:task.text,realm:task.realm==="tw"?"tw":"en",
+    aliases:knowledge.semanticRules.slice(0,128)},8500);
+  if(plan?.engine!=="r8-dual-handoff.15"||!Array.isArray(plan.known)||!Array.isArray(plan.unresolved)||
+    (plan.trade!==null&&!RoomPlan.valid(plan.trade)))return null;
+  return plan;
+}
+
+""" + source[r8_end:]
+    # A saved intent survives brief gateway errors or a later model abstention.
+    source = splice(
+        source,
+        "analysis.dialogue=dialogue;",
+        "analysis.dialogue=dialogue;\n  if(dialogue.previousIntent)analysis.trace={...analysis.trace,intent:dialogue.previousIntent};",
+    )
+    # These are generated assets from the verified snapshot. Keep browser behavior otherwise identical.
+    body, packed = source.split("const STUDIO_ASSETS = ", 1)
+    assets = json.loads(packed.strip().removesuffix(";"))
+    assets["index.html"] = assets["index.html"].replace("v1.5.3 ·", "v1.6 ·")
+    assets["studio.js"] = assets["studio.js"].replace("v1.5.3 ·", "v1.6 ·")
+    assets["studio.js"] = splice(
+        assets["studio.js"],
+        " const out=t.result;\n if(out?.action==='unique_trade'){",
+        """ const out=t.result;
+ const intent=t.trace?.intent;
+ if(out?.action==='clarify'&&typeof intent?.request==='string'&&Array.isArray(intent.conditions)){
+  addRow(r,'已理解需求',intent.request);
+  if(typeof intent.equipment==='string')addRow(r,'可能的裝備',intent.equipment);
+  for(const condition of intent.conditions)if(typeof condition==='string')addRow(r,'理解的條件',condition);
+ }
+ if(out?.action==='unique_trade'){""",
+    )
+    return body + "const STUDIO_ASSETS = " + json.dumps(assets, ensure_ascii=False) + ";\n"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, help="new local build directory")
+    args = parser.parse_args()
+    entry = (BASE / "worker-v1.5.mjs").read_bytes()
+    if hashlib.sha256(entry).hexdigest() != ENTRY_HASH:
+        raise SystemExit("Expected the restored AIROOM v1.5.3 Worker from the handoff.")
+    for name, digest in DEPENDENCIES.items():
+        if digest and hashlib.sha256((BASE / name).read_bytes()).hexdigest() != digest:
+            raise SystemExit(f"Base dependency differs: {name}")
+    bundle = assemble(entry.decode("utf-8"))
+    args.output.mkdir(parents=True)
+    (args.output / "worker-v1.5.mjs").write_text(bundle, encoding="utf-8")
+    for name in DEPENDENCIES:
+        shutil.copyfile(BASE / name, args.output / name)
+    print(f"Built local AIROOM v1.6 Worker in {args.output}")
+
+
+if __name__ == "__main__":
+    main()

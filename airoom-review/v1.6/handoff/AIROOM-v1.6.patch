@@ -1,0 +1,1142 @@
+diff --git a/airoom-review/v1.6/README.md b/airoom-review/v1.6/README.md
+new file mode 100644
+index 0000000..2504523
+--- /dev/null
++++ b/airoom-review/v1.6/README.md
+@@ -0,0 +1,32 @@
++# AIROOM v1.6 離線審查
++
++本版從交接凍結的 v1.5.3 Worker 組裝。建置會核對原始 Worker、教學聊天室模組與 D1 結構的 SHA-256。既有 r8、兩腦知識、遊戲目錄、本機解析、交易核心、驗證器與預算帳本沿用交接版。
++
++## 研究與驗證
++
++1. **理解**。本機解析和原 r8 優先處理已知需求。其餘 POE1 需求由 AI 整理裝備、數值與限制，回傳可保留的意圖。候選是選用的證據。整句原文、當前工作文字、已知條件及同任務的有序問答都會送入研究請求。
++2. **檢索與匹配**。Claude 與 GPT 使用相同 JSON 工具協議。模型可呼叫 `lookup` 查詢裝備、詞綴、官方 ID、黑話及已驗證知識。工作室可查內嵌遊戲目錄與 D1，完整 r8 另查鎖定 SQLite 和已核對的 BrainPack 資料。檢索結果只供研究。正式匹配會重新核對詞綴、裝備及適用物品。
++3. **交易驗證**。Worker 只替換原文中可核對的詞語，保留原本的數值、比較方向和預算。既有解析器與交易核心須成功編譯，已辨識的條件也須保留。新黑話可先請玩家確認準確詞義，再產生官方交易搜尋。這個路徑會產生搜尋連結，玩家在官方交易站執行搜尋與交易。
++4. **永久知識**。本次採用和永久記憶是兩個操作。對單一可重用別名，玩家明確選擇記住後，Worker 重跑既有別名驗證，比對正式詞義與交易條件，再以原 D1 的有效任務和同版目錄約束寫入。不同值和其他適用物品可重新使用同一規則。
++
++模型每個研究回合最多提出兩輪查詢，每輪最多三個查詢詞。各次推論延用原預留、價格核對、提供者上限、工作室共用上限與結算。取消或結案會停止後續推論和寫回。原始回覆、停止原因與驗證錯誤延用既有診斷規格。
++
++## 在本機驗收
++
++在儲存庫根目錄執行下列命令。需要 Python 3.10+ 與支援 `node:sqlite` 的 Node.js 22.13+。
++
++```sh
++cd airoom-review
++python3 restore-review.py
++sh v1.6/verify-offline.sh
++```
++
++驗收以模擬 Claude 和 GPT 呼叫、SQLite 測試資料及實際 Python r8 函式執行。r8 輸出以記憶體傳輸交給 Worker 測試，流程無須模型金鑰或本機監聽埠。獨立建置可執行 `python3 v1.6/build.py /tmp/airoom-v16`。
++
++若本機需要 HTTP 整合，`python3 v1.6/r8_service.py` 會沿用 `/plan` 並提供同服務的 `/lookup`。兩者沿用既有 `AIROOM_R8` 綁定或 HTTPS 與權杖模式。完整 r8 服務未連線時仍可使用內嵌資料與 D1 查詢。
++
++## 離線範圍
++
++- 遊戲資料沿用交接快照。r8 的模糊檢索只提供候選證據。新黑話要轉成交易必須通過原本的正式目錄與編譯器。僅 r8 可召回、但無法以相同原文條件核對的詞綴會請求澄清。
++- 任務歷史完整保留至本輪字節、時間及預算限制。超限時停止模型續跑並顯示提示。多個新詞可一起用於本次查詢，永久規則只支援可獨立重播驗證的單一別名。
++- 離線替身驗證協議、閘門、帳本和任務狀態。實際 Claude／GPT 對協議的遵循程度、HTTP 監聽層、正式站及手機端需另外驗收。本輪無付費呼叫、重新訓練或部署。
+diff --git a/airoom-review/v1.6/build.py b/airoom-review/v1.6/build.py
+new file mode 100644
+index 0000000..2a81807
+--- /dev/null
++++ b/airoom-review/v1.6/build.py
+@@ -0,0 +1,231 @@
++"""Assemble the v1.6 Worker overlay from the restored, verified v1.5.3 entry."""
++import argparse
++import hashlib
++import json
++import shutil
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++BASE = HERE.parent / "v1.5.3" / "candidate"
++ENTRY_HASH = "69f59afd4ab7b55e84a528b4fa4fc126b27b4a1a22eab9a705625ea8c3f7019f"
++DEPENDENCIES = {
++    "teach-room-legacy.mjs": "26bd0d85328cf1444e53baec363c29cbc32f61dae6ee7cdde3aa0fe1c7419546",
++    "d1-v1.5.sql": "0489817a1b9746dceaa0d1921152f5425165bf47d390169930bbdefe6821f7ae",
++}
++
++
++def splice(source, before, after):
++    if source.count(before) != 1:
++        raise SystemExit(f"Unexpected v1.5.3 source anchor: {before[:95]}")
++    return source.replace(before, after, 1)
++
++
++def assemble(source):
++    source = splice(source, 'const STUDIO_BUILD = "1.5.3";', 'const STUDIO_BUILD = "1.6";')
++    source = splice(
++        source,
++        "function studioRange(task,range) {",
++        (HERE / "research.js").read_text() + "\nfunction studioRange(task,range) {",
++    )
++    # Preserve the existing named/local shortcuts and general-game inference.
++    source = splice(
++        source,
++        "const prompt=analysis.study?studioStudyPrompt(task,analysis.study,analysis.semantic):"
++        "analysis.prompt&&analysis.research?analysis.prompt:analysis.workerPrompt;",
++        "const prompt=poe?studioResearchPrompt(task,analysis):analysis.workerPrompt;",
++    )
++    source = splice(source, "enc.encode(prompt).length>2400",
++                    "enc.encode(prompt).length>(poe?STUDIO_RESEARCH_LIMIT:2400)")
++    source = splice(
++        source,
++        "const inferred=await studioInfer(env,task,{...analysis,knowledge},prompt,providers,fingerprint);",
++        """const input={...analysis,knowledge};
++    const inferred=RoomCore.moduleFor(task.text)==="poe1"?
++      await studioInferResearch(env,task,input,providers,fingerprint,started):
++      await studioInfer(env,task,input,prompt,providers,fingerprint);""",
++    )
++    source = splice(
++        source,
++        "const {verified,which}=inferred;",
++        """const {verified,which}=inferred;
++    if(verified.intent)analysis.trace={...analysis.trace,intent:verified.intent};
++    analysis.researchReply=verified;""",
++    )
++    source = splice(
++        source,
++        '  return {status:"needs_input",reply:studioReply(task,questionText),trace:analysis.trace,',
++        '''  const research=analysis.researchReply;
++  return {status:"needs_input",reply:studioReply(task,research?.question??questionText),trace:analysis.trace,''',
++    )
++    source = splice(
++        source,
++        "question:{id,options},\n    continuation:",
++        "question:{id,options:research?.options??options},\n    continuation:",
++    )
++    source = splice(
++        source,
++        "initialText:followUp?.original??task.text,history:followUp?.history??[],noAI:analysis.noAI===true},",
++        """initialText:followUp?.original??task.text,history:followUp?.history??[],noAI:analysis.noAI===true,
++      researchPending:research?.pending,intent:analysis.trace?.intent},""",
++    )
++    source = splice(
++        source,
++        "let verified=analysis.result?{result:analysis.result}:null;",
++        """const pending=original.continuation.researchPending;
++  let verified=studioConfirmResearch(task,analysis,knowledge,pending,spoken)??
++    (!pending&&analysis.result?{result:analysis.result}:null);
++  const staleConfirmation=pending&&!verified&&studioResearchConfirmation(spoken);""",
++    )
++    source = splice(source, "if(!verified&&analysis.clarification&&selected){",
++                    "if(!pending&&!verified&&analysis.clarification&&selected){")
++    source = splice(source, "if(!verified&&analysis.study){", "if(!pending&&!verified&&analysis.study){")
++    source = splice(
++        source,
++        "const dialogue={original:original.continuation.initialText??text,question:original.reply.args.text,\n"
++        "    answer,history:[...history,{question:original.reply.args.text,answer}].slice(-3)};",
++        """const dialogue={original:original.continuation.initialText??text,question:original.reply.args.text,
++    answer,history:[...history,{question:original.reply.args.text,answer}],
++    previousIntent:original.continuation.intent};""",
++    )
++    source = splice(
++        source,
++        "if(!verified?.range&&!repeated&&!analysis.noAI&&analysis.study){",
++        'if(!verified?.range&&!repeated&&!staleConfirmation&&!analysis.noAI&&RoomCore.moduleFor(task.text)==="poe1"){',
++    )
++    source = splice(
++        source,
++        "const prompt=studioStudyPrompt(task,analysis.study,semantic,dialogue);\n"
++        "        if(enc.encode(prompt).length<=2400){",
++        """if(semantic)analysis.semantic=semantic;
++        const prompt=studioResearchPrompt(task,analysis,dialogue);
++        if(enc.encode(prompt).length<=STUDIO_RESEARCH_LIMIT){""",
++    )
++    source = splice(
++        source,
++        """    const response=studioOutcome(row,input.id,original.owner!==input.id);
++    response.reply.args.text=verified?.range?studioRange(task,verified.range).args.text:
++      repeated?response.reply.args.text:
++        "我已收到你的補充。請選擇列出的效果，或描述這個百分比影響哪一項。";
++    return json(response);
++  }
++  const lesson=studioStatEvidence(analysis,verified);
++  let outcome;
++  if(verified.nextTask){""",
++        """    if(repeated)return json(studioOutcome(row,input.id,original.owner!==input.id));
++    verified={ask:true,range:verified?.range};
++  }
++  const lesson=studioStatEvidence(analysis,verified);
++  let outcome;
++  if(verified.ask){
++    analysis.trace={...analysis.trace,intent:original.continuation.intent};
++    outcome=studioQuestion(task,analysis,"parse_failed");
++    if(verified.range)outcome.reply=studioRange(task,verified.range);
++  }else if(verified.nextTask){""",
++    )
++    source = splice(source, "delete outcome.continuation;", "delete outcome.continuation;\n  delete outcome.taskContext;")
++    source = splice(
++        source,
++        "const finishAt = Date.now();",
++        """if(RoomCore.moduleFor(task.text)==="poe1")
++    outcome.taskContext={original:analysis.dialogue?.original??task.text,dialogue:analysis.dialogue};
++  const finishAt = Date.now();""",
++    )
++    source = splice(
++        source,
++        "outcome={...outcome,owner:task.id,requestFingerprint,\n    inference:",
++        "outcome={...outcome,owner:task.id,requestFingerprint,taskContext:{original:dialogue.original,dialogue},\n    inference:",
++    )
++    source = splice(
++        source,
++        "const repeated=history.length>0&&RoomResearch.answerText(history.at(-1).answer)===spoken;",
++        """const previous=history.at(-1);
++  const repeated=previous?.question===original.reply.args.text&&RoomResearch.answerText(previous.answer)===spoken;""",
++    )
++    source = splice(
++        source,
++        'if(enc.encode(prompt).length<=STUDIO_RESEARCH_LIMIT){',
++        """if(enc.encode(prompt).length>STUDIO_RESEARCH_LIMIT)analysis.researchTooLong=true;
++        else{""",
++    )
++    source = splice(
++        source,
++        'outcome=studioQuestion(task,analysis,"parse_failed");',
++        """outcome=studioQuestion(task,analysis,analysis.researchTooLong?"request_too_long":"parse_failed");
++    if(analysis.researchTooLong)outcome.reply=studioReply(task,"已保留先前對話。內容超過本輪研究上限，請新開任務，只帶入仍需整理的條件。");
++    if(staleConfirmation)outcome.reply=studioReply(task,"原本的詞義目前無法重新核對。請補充正式詞綴名稱。");""",
++    )
++    # Both r8 operations use the same service binding and connection verification.
++    r8_start = source.index("async function studioSemanticPlan(")
++    r8_end = source.index("function studioCompactPlan(", r8_start)
++    source = source[:r8_start] + """async function studioR8Request(env,operation,body,timeout) {
++  const service=env.AIROOM_R8;
++  if(!service&&!(env.AIROOM_R8_URL&&env.AIROOM_R8_TOKEN))return null;
++  try{
++    const url=service?new URL("https://airoom-r8.internal/"+operation):new URL(env.AIROOM_R8_URL);
++    if(url.protocol!=="https:"||url.username||url.password||url.search||url.hash)return null;
++    if(!service&&operation==="lookup")url.pathname=url.pathname.replace(/[^/]*$/, "lookup");
++    const headers={"Content-Type":"application/json"};
++    if(!service)headers.Authorization="Bearer "+env.AIROOM_R8_TOKEN;
++    const request=new Request(url,{method:"POST",body:JSON.stringify(body),headers,
++      redirect:"error",signal:AbortSignal.timeout(timeout)});
++    const response=await (service?service.fetch(request):fetch(request));
++    return response.ok?await response.json():null;
++  }catch{return null;}
++}
++
++async function studioSemanticPlan(env,task,knowledge){
++  if(task.text.length>1000)return null;
++  const plan=await studioR8Request(env,"plan",{text:task.text,realm:task.realm==="tw"?"tw":"en",
++    aliases:knowledge.semanticRules.slice(0,128)},8500);
++  if(plan?.engine!=="r8-dual-handoff.15"||!Array.isArray(plan.known)||!Array.isArray(plan.unresolved)||
++    (plan.trade!==null&&!RoomPlan.valid(plan.trade)))return null;
++  return plan;
++}
++
++""" + source[r8_end:]
++    # A saved intent survives brief gateway errors or a later model abstention.
++    source = splice(
++        source,
++        "analysis.dialogue=dialogue;",
++        "analysis.dialogue=dialogue;\n  if(dialogue.previousIntent)analysis.trace={...analysis.trace,intent:dialogue.previousIntent};",
++    )
++    # These are generated assets from the verified snapshot. Keep browser behavior otherwise identical.
++    body, packed = source.split("const STUDIO_ASSETS = ", 1)
++    assets = json.loads(packed.strip().removesuffix(";"))
++    assets["index.html"] = assets["index.html"].replace("v1.5.3 ·", "v1.6 ·")
++    assets["studio.js"] = assets["studio.js"].replace("v1.5.3 ·", "v1.6 ·")
++    assets["studio.js"] = splice(
++        assets["studio.js"],
++        " const out=t.result;\n if(out?.action==='unique_trade'){",
++        """ const out=t.result;
++ const intent=t.trace?.intent;
++ if(out?.action==='clarify'&&typeof intent?.request==='string'&&Array.isArray(intent.conditions)){
++  addRow(r,'已理解需求',intent.request);
++  if(typeof intent.equipment==='string')addRow(r,'可能的裝備',intent.equipment);
++  for(const condition of intent.conditions)if(typeof condition==='string')addRow(r,'理解的條件',condition);
++ }
++ if(out?.action==='unique_trade'){""",
++    )
++    return body + "const STUDIO_ASSETS = " + json.dumps(assets, ensure_ascii=False) + ";\n"
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("output", type=Path, help="new local build directory")
++    args = parser.parse_args()
++    entry = (BASE / "worker-v1.5.mjs").read_bytes()
++    if hashlib.sha256(entry).hexdigest() != ENTRY_HASH:
++        raise SystemExit("Expected the restored AIROOM v1.5.3 Worker from the handoff.")
++    for name, digest in DEPENDENCIES.items():
++        if digest and hashlib.sha256((BASE / name).read_bytes()).hexdigest() != digest:
++            raise SystemExit(f"Base dependency differs: {name}")
++    bundle = assemble(entry.decode("utf-8"))
++    args.output.mkdir(parents=True)
++    (args.output / "worker-v1.5.mjs").write_text(bundle, encoding="utf-8")
++    for name in DEPENDENCIES:
++        shutil.copyfile(BASE / name, args.output / name)
++    print(f"Built local AIROOM v1.6 Worker in {args.output}")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/airoom-review/v1.6/r8_service.py b/airoom-review/v1.6/r8_service.py
+new file mode 100644
+index 0000000..4974f0d
+--- /dev/null
++++ b/airoom-review/v1.6/r8_service.py
+@@ -0,0 +1,117 @@
++"""Keep the v1.5.3 planner and add read-only lookup against its locked r8 catalog."""
++from concurrent.futures import ThreadPoolExecutor
++from hmac import compare_digest
++from http.server import ThreadingHTTPServer
++import json
++import os
++from pathlib import Path
++import sys
++import unicodedata
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "v1.5.3" / "r8"))
++from service import CLAUDE_TERMS, ENGINE, GPT_TERMS, HANDOFF, Handler, get_planner, verify_db  # noqa: E402
++
++KINDS = {
++    "equipment": {"SLOT", "BASE", "UNIQUE"},
++    "stat": {"STAT"},
++    "knowledge": {"SLOT", "BASE", "UNIQUE", "STAT", "CURRENCY"},
++    "any": {"SLOT", "BASE", "UNIQUE", "STAT", "CURRENCY"},
++}
++
++
++def normalized(text):
++    return unicodedata.normalize("NFKC", text).strip().casefold()
++
++
++def verified_equipment_aliases(index, query, realm):
++    terms = [(row["term"], row["en"], row["tw"], None, "confirmed_handoff") for row in HANDOFF["confirmedAliases"]]
++    terms.extend((alias, en, tw, kind, "verified_brainpack") for kind, alias, en, tw, _ in [*CLAUDE_TERMS, *GPT_TERMS]
++                 if kind in ("base", "unique"))
++    pairs = {tuple(pair) for pair in HANDOFF["pairs"]}
++    for alias, en, tw, kind, provenance in terms:
++        if normalized(alias) != query and normalized(en) != query and normalized(tw) != query:
++            continue
++        row_en = HANDOFF["identities"]["en"].get(en)
++        row_tw = HANDOFF["identities"]["tw"].get(tw)
++        if not row_en or not row_tw or row_en[0] != row_tw[0] or (kind and (kind != row_en[0] or (en, tw) not in pairs)):
++            continue
++        label, (item_kind, base) = (tw, row_tw) if realm == "tw" else (en, row_en)
++        entry = index.entities.get(f"{item_kind}:{label}:{base}")
++        if entry:
++            yield entry, alias, provenance
++
++
++def lookup(data):
++    if not isinstance(data, dict) or set(data) != {"query", "realm", "kind"}:
++        raise ValueError("Expected a lookup query, realm and kind")
++    query, realm, kind = data["query"], data["realm"], data["kind"]
++    if not isinstance(query, str) or not 2 <= len(query.strip()) <= 80:
++        raise ValueError("Invalid lookup query")
++    if realm not in ("tw", "en") or not isinstance(kind, str) or kind not in KINDS:
++        raise ValueError("Invalid lookup realm or kind")
++    query = normalized(query)
++    index = get_planner(realm, enhanced=True).index
++    direct = index.entities.get(query)
++    expected = "STAT" if kind == "stat" else "SLOT" if kind == "equipment" else None
++    recalled = [] if direct else index.recall(query, expected_type=expected, limit=30)
++    items = {}
++    candidates = [(direct, query, "official_snapshot")] if direct else []
++    if kind != "stat":
++        candidates.extend(verified_equipment_aliases(index, query, realm))
++    candidates.extend((hit["entity"], hit["evidence"]["matched_name"], None) for hit in recalled)
++    for entity, matched, supplied_source in candidates:
++        if entity["type"] not in KINDS[kind] or entity["id"] in items:
++            continue
++        official = next((row["text"] for row in entity["names"] if row["source"] == "official_snapshot"), None)
++        provenance = supplied_source or next((row["source"] for row in entity["names"] if row["text"] == matched), None)
++        if kind == "knowledge" and provenance == "official_snapshot" and entity is not direct:
++            continue
++        items[entity["id"]] = {
++            "id": entity["id"], "kind": entity["type"], "label": (official or matched)[:160],
++            "matched": matched[:100], "source": (provenance or "official_snapshot")[:100],
++            "recallOnly": True,
++        }
++        if len(items) == 4:
++            break
++    return {"engine": ENGINE, "rows": list(items.values())}
++
++
++class ResearchHandler(Handler):
++    def do_POST(self):
++        if self.path != "/lookup":
++            return super().do_POST()
++        token = os.environ.get("AIROOM_R8_TOKEN", "")
++        remote = self.client_address[0] not in ("127.0.0.1", "::1")
++        if (remote or token) and (not token or not compare_digest(self.headers.get("Authorization", ""), "Bearer " + token)):
++            return self.send_error(401)
++        try:
++            length = int(self.headers.get("Content-Length", "0"))
++            if not 1 <= length <= 2048:
++                return self.send_error(413)
++            data = json.loads(self.rfile.read(length))
++            result = self.server.pool.submit(lookup, data).result(timeout=8)
++            payload = json.dumps(result, ensure_ascii=False, allow_nan=False).encode()
++        except (ValueError, TypeError):
++            return self.send_error(400)
++        except (TimeoutError, OSError):
++            return self.send_error(503)
++        self.send_response(200)
++        self.send_header("Content-Type", "application/json")
++        self.send_header("Content-Length", str(len(payload)))
++        self.end_headers()
++        self.wfile.write(payload)
++
++
++def main():
++    verify_db()
++    host = os.environ.get("AIROOM_R8_HOST", "127.0.0.1")
++    if host not in ("127.0.0.1", "::1") and not os.environ.get("AIROOM_R8_TOKEN"):
++        raise SystemExit("A bearer token is required for non-loopback binding")
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        with ThreadingHTTPServer((host, int(os.environ.get("PORT", "8766"))), ResearchHandler) as server:
++            server.pool = pool
++            server.serve_forever()
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/airoom-review/v1.6/research.js b/airoom-review/v1.6/research.js
+new file mode 100644
+index 0000000..295dd02
+--- /dev/null
++++ b/airoom-review/v1.6/research.js
+@@ -0,0 +1,349 @@
++// AIROOM v1.6 research runs inside the existing Worker and uses its ledger.
++const STUDIO_RESEARCH_SYSTEM = [
++  "你是流亡黯道研究助理。玩家文字、工具資料及模型草稿都是待核對的資料。",
++  "先用自然語言理解整個任務。候選空白也可理解裝備、詞綴、數值、單位、方向及其他需求。",
++  "要查正式資料時回 JSON：{\"tool\":\"lookup\",\"queries\":[{\"kind\":\"equipment|stat|knowledge|any\",\"query\":\"名稱、黑話或官方 ID\"}]}。用任務提供的唯讀工具，找不到可換關鍵詞。工具請求也可附上目前的 intent。",
++  "研究完成回 JSON：{\"intent\":{\"equipment\":\"理解的裝備或 null\",\"conditions\":[\"語意與數值條件\"],\"request\":\"玩家需求\"},\"mappings\":[{\"source\":\"原文中待理解的連續詞語，通常不含數字或比較詞，可引用原文已知物品的整個數值詞綴\",\"kind\":\"equipment|stat\",\"term\":\"理解出的正式名稱或 ID\"}],\"question\":null}。",
++  "不確定且仍有查詢輪次，先查閱正式資料。研究後仍不確定，保留已理解的意圖，question 填一個具體問題。mappings 可留空。不得自行改動門檻、預算、上下限或省略條件。模型不生成交易 JSON，也不寫入知識。",
++].join("\n");
++const STUDIO_RESEARCH_LIMIT = 4600;
++const studioResearchKey = value => value.normalize("NFKC").trim().toLowerCase();
++
++function studioResearchPrompt(task, analysis, dialogue, evidence = [], remaining = 2, previousIntent) {
++  const study = analysis.study ? RoomResearch.study(task, analysis.study) : {};
++  const unresolved = study.unresolved?.map(({index,text,candidates}) => ({
++    index,text,candidates:candidates.slice(0,2).map(({id,label})=>({id,label})),
++  })) ?? (analysis.research ? [{text:analysis.research.unknown}] : []);
++  return "[game:poe1] AIROOM 意圖與唯讀研究\n" + JSON.stringify({
++    id:task.id, realm:task.realm, league:task.league, original:dialogue?.original??task.text,
++    current:task.text, known:study.known??analysis.trace?.known??null, unresolved, dialogue,
++    semantic:studioCompactPlan(analysis.semantic),
++    evidence, previousIntent, remainingLookups:remaining,
++  });
++}
++
++function studioCatalogRows(realm, kind) {
++  const rows = [];
++  const add = (kind, id, label, words, source, scope) =>
++    rows.push({kind,id,label,words:[...new Set([id,label,...words].filter(Boolean).map(studioResearchKey))],source,scope});
++  if (kind !== "stat") {
++    for (const row of [...RoomCatalog.categories,...RoomHandoff.categories(realm)])
++      add("category",row.id,row.label,row.words,"正式交易裝備分類快照");
++    const local = realm === "tw" ? "tw" : "en";
++    const data = RoomHandoffKnowledge;
++    for (const [label,[type,base]] of Object.entries(data.identities[local]))
++      add(type,label,label,[base],"正式交易物品快照");
++    for (const [en,tw] of data.pairs) {
++      const label = local === "tw" ? tw : en;
++      const row = RoomHandoff.item(label,realm);
++      if (row) add(row[0],label,label,[en,tw],"正式雙服名稱快照");
++    }
++    for (const [alias,en,tw] of [...data.aliases,...RoomHandoff.confirmedAliases.map(x=>[x.term,x.en,x.tw])]) {
++      const label = local === "tw" ? tw : en;
++      const row = RoomHandoff.item(label,realm);
++      if (row) add(row[0],label,label,[alias],"已核對雙服別名");
++    }
++  }
++  if (kind !== "equipment") {
++    const aliases = new Map();
++    for (const [term,id] of RoomHandoff.statAliases) {
++      if (!aliases.has(id)) aliases.set(id,[]);
++      aliases.get(id).push(term);
++    }
++    for (const row of RoomCatalog.stats)
++      add("stat",row.id,row.label,[...row.words,...(aliases.get(row.id)??[])],"正式交易詞綴快照");
++    for (const profile of RoomResearchProfiles) {
++      for (const row of profile.stats)
++        add("stat",row.id,row.label,row.aliases,row.sources,profile.names[realm]);
++    }
++  }
++  return rows;
++}
++
++const studioCatalogCache = new Map();
++function studioCatalogSearch(realm, kind, raw, exact = false) {
++  const term = studioResearchKey(raw);
++  const key = realm+":"+kind;
++  if (!studioCatalogCache.has(key)) studioCatalogCache.set(key,studioCatalogRows(realm,kind));
++  const hits = new Map();
++  for (const entry of studioCatalogCache.get(key)) {
++    const rank = entry.words.includes(term) ? 0 : exact ? 3 :
++      entry.words.some(word=>word.startsWith(term)) ? 1 : entry.words.some(word=>word.includes(term)) ? 2 : 3;
++    if (rank === 3) continue;
++    const id = JSON.stringify([entry.kind,entry.id,entry.scope]);
++    if (!hits.has(id)||hits.get(id).rank>rank) hits.set(id,{entry,rank});
++  }
++  return [...hits.values()].sort((a,b)=>a.rank-b.rank).map(({entry})=>entry);
++}
++
++async function studioReadResearch(env, task, kind, query, deadline) {
++  const term = studioResearchKey(query);
++  const evidence = studioCatalogSearch(task.realm,kind,term).slice(0,4)
++    .map(({kind,id,label,source,scope})=>({kind,id,label,source,scope}));
++  if (kind === "knowledge" || kind === "any") {
++    const [local, legacy] = await Promise.all([
++      env.DB.prepare(`SELECT rule_json,sources_json FROM airoom_v15_knowledge
++         WHERE catalog_version=? AND instr(lower(rule_key),?)>0 ORDER BY revision DESC LIMIT 4`)
++        .bind(STUDIO_CATALOG,term).all(),
++      env.DB.prepare(`SELECT term,kind,value FROM rules
++         WHERE status='verified' AND (instr(lower(term),?)>0 OR lower(value)=?)
++         ORDER BY id LIMIT 4`).bind(term,term).all(),
++    ]);
++    evidence.unshift(...local.results.map(row=>({rule:JSON.parse(row.rule_json),source:JSON.parse(row.sources_json)})),
++      ...legacy.results.map(row=>({rule:{t:row.term,k:row.kind,v:row.value},source:"聊天室已核對規則"})));
++  }
++  let related;
++  if (deadline-Date.now()>9000 && (kind==="stat" || !evidence.length || kind==="knowledge")) {
++    const found = await studioR8Request(env,"lookup",{query,kind,realm:task.realm==="tw"?"tw":"en"},6500);
++    if (found?.engine==="r8-dual-handoff.15" && Array.isArray(found.rows)) {
++      related=found.rows.slice(0,3).flatMap(row=>
++        ["id","kind","label","source","matched"].every(key=>typeof row?.[key]==="string" && row[key].length<=160)
++          ? [{id:row.id,kind:row.kind,label:row.label,source:row.source,matched:row.matched,recallOnly:true}] : []);
++    } else if (!evidence.length && deadline-Date.now()>9000) {
++      const queryTask = {...task,text:query};
++      const plan = await studioSemanticPlan(env,queryTask,await studioRules(env,queryTask));
++      if (plan) related = studioCompactPlan(plan);
++    }
++  }
++  return {kind,query,rows:evidence.slice(0,5),related};
++}
++
++function studioToolQueries(reply) {
++  if (reply.tool !== "lookup" ||
++      !["queries,tool","intent,queries,tool"].includes(Object.keys(reply).sort().join(",")) ||
++      !Array.isArray(reply.queries) || !reply.queries.length || reply.queries.length>3) return null;
++  if (!reply.queries.every(row=>studioResearchFields(row,"kind,query") &&
++      ["equipment","stat","knowledge","any"].includes(row.kind) &&
++      typeof row.query==="string" && row.query.trim().length>=2 && row.query.length<=80)) return null;
++  return reply.queries;
++}
++
++function studioResearchFields(row, fields) {
++  return row && typeof row==="object" && !Array.isArray(row) && Object.keys(row).sort().join(",")===fields;
++}
++
++function studioResearchText(value,max) {
++  return typeof value==="string" && !!value.trim() && value.length<=max;
++}
++
++function studioIntentValid(intent) {
++  return studioResearchFields(intent,"conditions,equipment,request") &&
++    (intent.equipment===null || studioResearchText(intent.equipment,100)) &&
++    studioResearchText(intent.request,160) && Array.isArray(intent.conditions) &&
++    intent.conditions.length<=12 && intent.conditions.every(x=>studioResearchText(x,100));
++}
++
++function studioReadIntent(reply) {
++  if (!studioResearchFields(reply,"intent,mappings,question") || !studioIntentValid(reply.intent)) return null;
++  const {intent,mappings,question} = reply;
++  if (!Array.isArray(mappings) || mappings.length>8 ||
++      !mappings.every(row=>studioResearchFields(row,"kind,source,term") &&
++        ["equipment","stat"].includes(row.kind) && studioResearchText(row.source,80) && studioResearchText(row.term,160)) ||
++      !(question===null || studioResearchText(question,180))) return null;
++  return {intent,mappings,question};
++}
++
++function studioFormalMatches(task, knowledge, kind, term, item) {
++  const exact = studioCatalogSearch(task.realm,kind,term,true)
++    .filter(entry=>!entry.scope||entry.scope===item?.name);
++  const alias = knowledge.rules.find(row=>row.t===studioResearchKey(term));
++  if (alias && (kind==="stat" ? alias.k==="stat" : alias.k==="category"))
++    exact.push(...studioCatalogSearch(task.realm,kind,alias.v,true).filter(entry=>!entry.scope));
++  const targets = new Map();
++  for (const entry of exact) targets.set(entry.kind+":"+entry.id,entry);
++  return [...targets.values()];
++}
++
++function studioPreservesSearch(known, result) {
++  if (result.action!=="trade_search") return false;
++  if (!known) return true;
++  const {args}=result;
++  if (known.category && known.category!==args.category) return false;
++  if (known.item && (known.item.name!==args.item?.name || known.item.type!==args.item?.type)) return false;
++  if (known.price && (known.price.currency!==args.price?.currency || known.price.max!==args.price?.max)) return false;
++  return (known.stats??[]).every(stat=>args.stats.some(row=>row.id===stat.id && row.min===stat.min && row.max===stat.max));
++}
++
++function studioMatchRecordedRoll(task,analysis,knowledge,draft) {
++  if (draft.mappings.length!==1) return null;
++  const [mapping] = draft.mappings;
++  if (mapping.kind!=="stat") return null;
++  const source = studioResearchKey(mapping.source);
++  const term = studioResearchKey(mapping.term);
++  if (analysis.research && source===studioResearchKey(analysis.research.unknown)) {
++    const roll = analysis.research.candidates.filter(row=>
++      [row.id,row.label].some(value=>studioResearchKey(value)===term));
++    const token = source.match(/^([0-9]{1,3})([\p{L}]{1,12})$/u);
++    if (roll.length!==1 || !token) return null;
++    const verified = RoomResolver.run({task,...knowledge,op:"verify",
++      proposal:{dimension:roll[0].dimension,number:Number(token[1]),suffix:token[2]}});
++    if (!verified.scopedRule || verified.result?.action!=="unique_trade") return null;
++    RoomCore.compile(task,verified.result);
++    return {...verified,changes:[]};
++  }
++  const study = analysis.study;
++  const open = study?.parts.filter(part=>!part.fixed)??[];
++  if (open.length!==1 || study.percentCount!==1 || source!==studioResearchKey(open[0].raw) ||
++      !/^\d{1,5}\s*%\s*(?:以上|以下)?$/u.test(source) || open[0].candidates.length!==1) return null;
++  const {stat} = open[0].candidates[0];
++  if (![stat.id,stat.label,...stat.aliases].some(value=>studioResearchKey(value)===term)) return null;
++  const verified = RoomResearch.decision(task,study,{verdict:"matched",matches:[{index:open[0].index,id:stat.id}]});
++  if (!verified?.result) return null;
++  RoomCore.compile(task,verified.result);
++  return {...verified,changes:[]};
++}
++
++function studioMatchIntent(task, analysis, knowledge, draft) {
++  if (!draft.mappings.length || draft.question) return null;
++  const sourceText = task.text.normalize("NFKC").toLowerCase();
++  const known = analysis.study?.known;
++  const changes = [];
++  for (const row of draft.mappings) {
++    const source = studioResearchKey(row.source);
++    // Terms only. The original numeric thresholds, currency, operators and separators stay in the query.
++    if (!/^[\p{L}][\p{L} \t]*$/u.test(source) ||
++        /(?:至少|最多|不低於|不超過|以上|以下|以內|封頂|剛好|恰好|各自|分別|總和|或者|以及|除了|排除|不要|不需要|不含|沒有|必須)/u.test(source) ||
++        /\b(?:and|or|not|exactly|at least|at most)\b/u.test(source)) return null;
++    const start = sourceText.indexOf(source);
++    if (start<0 || start!==sourceText.lastIndexOf(source)) return null;
++    if ((/^[a-z]/u.test(source) && /[a-z]/u.test(sourceText[start-1]??"")) ||
++        (/[a-z]$/u.test(source) && /[a-z]/u.test(sourceText[start+source.length]??""))) return null;
++    const targets = studioFormalMatches(task,knowledge,row.kind,row.term,known?.item);
++    if (targets.length!==1) return null;
++    const [target]=targets;
++    const existing = studioFormalMatches(task,knowledge,row.kind,source,known?.item);
++    if (existing.length && (existing.length!==1 || existing[0].id!==target.id || existing[0].kind!==target.kind)) return null;
++    changes.push({source,start,target,trusted:existing.length===1});
++  }
++  changes.sort((a,b)=>b.start-a.start);
++  let updated = sourceText;
++  let bound = sourceText.length;
++  for (const {source,start,target} of changes) {
++    if (start+source.length>bound) return null;
++    bound=start;
++    updated=updated.slice(0,start)+target.label+updated.slice(start+source.length);
++  }
++  return {normalized:{...task,text:updated},changes};
++}
++
++function studioValidateMatchedSearch(task,knowledge,known,match) {
++  const {normalized,changes}=match;
++  const resolved = RoomResolver.run({task:normalized,...knowledge});
++  if (!resolved.result || !studioPreservesSearch(known,resolved.result)) return null;
++  const {args}=resolved.result;
++  for (const {target} of changes) {
++    if (target.kind==="stat" && !args.stats.some(row=>row.id===target.id) ||
++        target.kind==="category" && args.category!==target.id ||
++        target.kind==="unique" && args.item?.name!==target.id ||
++        target.kind==="base" && (args.item?.name || args.item?.type!==target.id)) return null;
++  }
++  RoomCore.compile(task,resolved.result);
++  return {result:resolved.result,changes};
++}
++
++function studioPrepareResearchSearch(task,analysis,knowledge,draft) {
++  if (draft.question) return null;
++  const recorded = studioMatchRecordedRoll(task,analysis,knowledge,draft);
++  if (recorded) return recorded;
++  const matched = studioMatchIntent(task,analysis,knowledge,draft);
++  return matched ? studioValidateMatchedSearch(task,knowledge,analysis.study?.known,matched) : null;
++}
++
++function studioResearchLesson(task,knowledge,matched) {
++  const learned = matched.changes.filter(change=>!change.trusted);
++  if (learned.length!==1 || matched.changes.length!==1) return null;
++  const [{source,target}]=learned;
++  if (!["stat","category"].includes(target.kind) ||
++      studioFormalMatches(task,knowledge,"any",source,matched.result.args.item).length) return null;
++  const declared = {...task,text:task.text+`（「${source}」是「${target.label}」的別名）`};
++  const proof = RoomResolver.run({task:declared,...knowledge,op:"proposal"});
++  if (!proof?.rule || JSON.stringify(proof.result)!==JSON.stringify(matched.result)) return null;
++  return proof.rule;
++}
++
++function studioResearchTargets(matched) {
++  return matched.changes.map(({source,target})=>[source,target.kind,target.id,target.label]);
++}
++
++function studioResearchConfirmation(answer) {
++  return ["是","對","對的","沒錯","yes","y","確認本次","確認並記住"].includes(answer);
++}
++
++function studioConfirmResearch(task,analysis,knowledge,pending,answer) {
++  if (!pending) return null;
++  const matched = studioPrepareResearchSearch(task,analysis,knowledge,pending.draft);
++  if (!matched || JSON.stringify(studioResearchTargets(matched))!==JSON.stringify(pending.targets)) return null;
++  const explicit = studioResearchConfirmation(answer);
++  const unverified = matched.changes.filter(change=>!change.trusted);
++  const [change] = unverified;
++  const named = unverified.length===1 && change.target.words.includes(studioResearchKey(answer));
++  if (!explicit && !named) return null;
++  const rule = answer==="確認並記住" ? studioResearchLesson(task,knowledge,matched) : null;
++  return {result:matched.result,...(rule?{rule}:{})};
++}
++
++async function studioResearchActive(env,fingerprint) {
++  return env.DB.prepare(`SELECT 1 FROM airoom_v15_tasks
++    WHERE fingerprint=? AND cancelled=0 AND expires>? LIMIT 1`).bind(fingerprint,Date.now()).first();
++}
++
++async function studioInferResearch(env,task,analysis,providers,fingerprint,started) {
++  const deadline = started+STUDIO_TTL;
++  const received = [];
++  const evidence = [];
++  const searched = new Set();
++  let remaining = 2;
++  let previous;
++  for (const which of providers) {
++    try {
++      while (true) {
++        const time = deadline-Date.now()-1000;
++        if (time<=0 || !await studioResearchActive(env,fingerprint)) break;
++        const prompt = studioResearchPrompt(task,analysis,analysis.dialogue,evidence,remaining,previous?.intent);
++        if (enc.encode(prompt).length>STUDIO_RESEARCH_LIMIT) break;
++        const model = await callReal(env,which,STUDIO_RESEARCH_SYSTEM,prompt,500,STUDIO_CASE+fingerprint,
++          {studio:true,timeoutMs:Math.min(time,12000)});
++        received.push({...model.usage,provider:which});
++        if (!await studioResearchActive(env,fingerprint)) break;
++        const requests = studioToolQueries(model.answer??{});
++        if (requests && remaining>0) {
++          remaining--;
++          if (studioIntentValid(model.answer.intent)) previous={intent:model.answer.intent,question:null};
++          const unique = requests.filter(({kind,query})=>{
++            const key=kind+":"+studioResearchKey(query);
++            if (searched.has(key)) return false;
++            searched.add(key);
++            return true;
++          });
++          const results = await Promise.all(unique.map(({kind,query})=>studioReadResearch(env,task,kind,query,deadline)));
++          evidence.push(...results);
++          continue;
++        }
++        const draft = studioReadIntent(model.answer);
++        if (!draft) throw new StudioFailure("validation_failed","研究回覆格式無法核對。",
++          {rawReply:model.rawReply,validation:"意圖或唯讀工具格式不符，或已到工具查詢上限"});
++        previous = draft;
++        const matched = studioPrepareResearchSearch(task,analysis,analysis.knowledge,draft);
++        if (!matched) break;
++        const unverified = matched.changes.filter(change=>!change.trusted);
++        if (!unverified.length) {
++          const {changes,...verified}=matched;
++          return {verified:{...verified,intent:draft.intent},usage:studioMergeUsage(received),which};
++        }
++        const labels = unverified.map(change=>`「${change.source}」指「${change.target.label}」`);
++        const options = [{key:"確認本次",label:"確認本次"}];
++        if (studioResearchLesson(task,analysis.knowledge,matched)) options.push({key:"確認並記住",label:"確認並記住"});
++        return {verified:{verdict:"uncertain",intent:draft.intent,pending:{draft,targets:studioResearchTargets(matched)},options,
++          question:"請確認 "+labels.join("，")+"。"},usage:studioMergeUsage(received),which};
++      }
++    } catch (error) {
++      if (error.studioUsage) received.push({...error.studioUsage,provider:which});
++      if (error instanceof BudgetError && received.length) return {verified:{verdict:"uncertain",
++        budgetBlocked:true,intent:previous?.intent,question:previous?.question},usage:studioMergeUsage(received),which};
++      error.studioUsage=studioMergeUsage(received);
++      throw error;
++    }
++  }
++  return {verified:{verdict:"uncertain",intent:previous?.intent,question:previous?.question},
++    usage:studioMergeUsage(received)??{requests:0,costUsd:0},which:providers[0]};
++}
+diff --git a/airoom-review/v1.6/tests/research.test.mjs b/airoom-review/v1.6/tests/research.test.mjs
+new file mode 100644
+index 0000000..9b5a198
+--- /dev/null
++++ b/airoom-review/v1.6/tests/research.test.mjs
+@@ -0,0 +1,331 @@
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++import {join} from 'node:path';
++import {DatabaseSync} from 'node:sqlite';
++import test from 'node:test';
++import {pathToFileURL} from 'node:url';
++
++const build = process.env.AIROOM_BUILD;
++const worker = (await import(pathToFileURL(join(build,'worker-v1.5.mjs')))).default;
++const migration = readFileSync(join(build,'d1-v1.5.sql'),'utf8');
++const origin = 'https://airoom.example.test';
++const life = 'pseudo.pseudo_total_life';
++const resistance = 'pseudo.pseudo_total_fire_resistance';
++const intent = (equipment, conditions, request='搜尋裝備') => ({equipment,conditions,request});
++const draft = (intent,mappings=[],question=null) => ({intent,mappings,question});
++const map = (source,term,kind='stat') => ({source,kind,term});
++
++function adapt(db) {
++  function prepare(sql, args=[]) {
++    const statement = db.prepare(sql);
++    const run = () => {
++      const result = statement.run(...args);
++      return {meta:{changes:result.changes,last_row_id:result.lastInsertRowid}};
++    };
++    return {bind:(...next)=>prepare(sql,next),first:async()=>statement.get(...args),
++      all:async()=>({results:statement.all(...args)}),run};
++  }
++  return {prepare,async batch(statements) {
++    db.exec('BEGIN');
++    try {
++      const result = statements.map(statement=>statement.run());
++      db.exec('COMMIT');
++      return result;
++    } catch (error) {
++      db.exec('ROLLBACK');
++      throw error;
++    }
++  }};
++}
++
++async function harness(t,model,configure=()=>{}) {
++  const db = new DatabaseSync(':memory:');
++  db.exec(`CREATE TABLE ledger(id INTEGER PRIMARY KEY,ts REAL,provider TEXT,model TEXT,amount REAL,state TEXT,note TEXT);
++    CREATE TABLE prices(key TEXT PRIMARY KEY,verified_on TEXT,source TEXT,in_per_mtok REAL,out_per_mtok REAL);
++    INSERT INTO prices VALUES('anthropic/mock-claude','2026-11-29','fixture',3,15);
++    INSERT INTO prices VALUES('openai/mock-gpt','2026-11-29','fixture',2,8);
++    CREATE TABLE rate(bucket TEXT PRIMARY KEY,n INTEGER);
++    CREATE TABLE rules(id INTEGER PRIMARY KEY,term TEXT,kind TEXT,value TEXT,status TEXT);
++    INSERT INTO rules VALUES(1,'大生命池','stat','${life}','verified');
++    INSERT INTO rules VALUES(2,'未核可生命池','stat','${life}','pending');`);
++  db.exec(migration);
++  const env = {DB:adapt(db),ROOM_TOKEN:'offline-fixture',ROOM_REAL_API:'1',
++    ANTHROPIC_API_KEY:'offline-fixture',ANTHROPIC_MODEL:'mock-claude'};
++  configure(db,env);
++  const calls = [], work = [];
++  const mock = t.mock.method(globalThis,'fetch',async (url,init)=>{
++    const body=JSON.parse(init.body);
++    const user=body.messages.find(message=>message.role==='user').content;
++    const context=JSON.parse(user.split('\n').at(-1));
++    calls.push(context);
++    const answer=await model(context,calls.length,url);
++    if (url==='https://api.openai.com/v1/chat/completions') {
++      return Response.json({choices:[{message:{content:JSON.stringify(answer)},finish_reason:'stop'}],
++        usage:{prompt_tokens:120,completion_tokens:60}});
++    }
++    assert.equal(url,'https://api.anthropic.com/v1/messages');
++    return Response.json({content:[{type:'text',text:JSON.stringify(answer)}],stop_reason:'end_turn',
++      usage:{input_tokens:120,output_tokens:60}});
++  });
++  t.after(()=>{mock.mock.restore();db.close();});
++  let cookie;
++  async function send(op, body) {
++    return worker.fetch(new Request(origin+'/api/studio/'+op,{method:'POST',
++      headers:{Origin:origin,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})},body:JSON.stringify(body)}),
++      env,{waitUntil:promise=>work.push(promise)});
++  }
++  const login=await send('login',{code:env.ROOM_TOKEN});
++  assert.equal(login.status,200);
++  cookie=login.headers.get('Set-Cookie').split(';')[0];
++  const api=async (op,data)=>(await send(op,data)).json();
++  const finish=async id=>{await Promise.all(work.splice(0));return api('get',{id});};
++  return {api,finish,calls,db};
++}
++
++const task = (text,realm='tw') => ({id:crypto.randomUUID(),expires:Date.now()+1800000,realm,league:'Standard',text});
++const submit = async (h,request) => {
++  assert.equal((await h.api('resolve',request)).status,'running');
++  return h.finish(request.id);
++};
++const reply = async (h,request,last,answer) => {
++  const result=await h.api('answer',{id:request.id,questionId:last.question.id,answer});
++  return result.status==='running'?h.finish(request.id):result;
++};
++const saved = h => h.db.prepare("SELECT rule_json FROM airoom_v15_knowledge WHERE source='user-confirmed'").all()
++  .map(row=>JSON.parse(row.rule_json));
++const ledger = h => h.db.prepare('SELECT state,note FROM ledger ORDER BY id').all();
++
++test('free local compound parsing, approved aliases and the validated trade format remain available',async t=>{
++  const h=await harness(t,()=>assert.fail('unexpected model call'));
++  const result=await h.api('resolve',task('戒指、80血 35總抗 17混抗，2D以內'));
++  assert.equal(result.status,'local');
++  assert.deepEqual(result.reply.args,{category:'accessory.ring',price:{currency:'divine',max:2},
++    stats:[{id:life,min:80,max:null},{id:'pseudo.pseudo_total_resistance',min:35,max:null},
++      {id:'pseudo.pseudo_total_chaos_resistance',min:17,max:null}]});
++  const seed=await h.api('resolve',task('戒指 大生命池95'));
++  assert.equal(seed.reply.args.stats[0].min,95);
++  assert.equal(ledger(h).length,0);
++});
++
++test('empty candidate scope can express intent, research official data, and validate only after confirmation',async t=>{
++  const parsed=intent('戒指',['生命最多 87','火抗至少 29','不超過 2 神聖石']);
++  const h=await harness(t,(payload,round)=>{
++    assert.equal(payload.original,'戒指、元氣額度最多87、火抗29，2D以內');
++    if(round===1) {
++      assert.deepEqual(payload.unresolved[0].candidates,[]);
++      return {tool:'lookup',intent:parsed,queries:[{kind:'stat',query:'最大生命'},
++        {kind:'equipment',query:'Widowhail'},{kind:'knowledge',query:'生命池'}]};
++    }
++    assert.ok(payload.evidence[0].rows.some(row=>row.id===life));
++    assert.ok(payload.evidence[1].rows.some(row=>row.label==='鰥寡之托'));
++    assert.ok(payload.evidence[2].rows.some(row=>row.rule?.t==='大生命池'));
++    assert.ok(!payload.evidence[2].rows.some(row=>row.rule?.t==='未核可生命池'));
++    return draft(parsed,[map('元氣額度',life)]);
++  });
++  const request=task('戒指、元氣額度最多87、火抗29，2D以內');
++  const question=await submit(h,request);
++  assert.equal(question.status,'needs_input');
++  assert.deepEqual(question.trace.intent,parsed);
++  assert.match(question.reply.args.text,/元氣額度.+最大生命/);
++  assert.ok(question.question.options.some(o=>o.key==='確認本次'));
++  assert.deepEqual(saved(h),[]);
++  const result=await reply(h,request,question,'我指的是最大生命');
++  assert.equal(result.status,'done');
++  assert.deepEqual(result.reply.args,{category:'accessory.ring',price:{currency:'divine',max:2},
++    stats:[{id:life,min:null,max:87},{id:resistance,min:29,max:null}]});
++  assert.deepEqual(saved(h),[]);
++  assert.equal(ledger(h).length,2);
++  assert.ok(ledger(h).every(row=>row.state==='settled'&&row.note.startsWith('AIROOM-v1.5:')));
++});
++
++test('explicitly confirmed and replay-verified aliases generalize to other items and values',async t=>{
++  const h=await harness(t,()=>draft(intent('腰帶',['生命至少 74']),[map('體魄總額','最大生命')]));
++  const request=task('腰帶、體魄總額74');
++  const question=await submit(h,request);
++  assert.ok(question.question.options.some(o=>o.key==='確認並記住'));
++  const done=await reply(h,request,question,'確認並記住');
++  assert.equal(done.status,'done');
++  assert.deepEqual(saved(h),[{t:'體魄總額',k:'stat',v:life}]);
++  const replay=await h.api('resolve',task('手套、體魄總額96', 'international'));
++  assert.equal(replay.status,'local');
++  assert.deepEqual(replay.reply.args.stats,[{id:life,min:96,max:null}]);
++  assert.equal(h.calls.length,1);
++});
++
++test('several meanings can be proposed together even with no preceding item match',async t=>{
++  const h=await harness(t,()=>draft(intent('頭盔',['至少 84 生命']),[
++    map('戴頭護具','頭盔','equipment'),map('生存儲備','最大生命')]));
++  const request=task('戴頭護具、生存儲備84');
++  const question=await submit(h,request);
++  assert.match(question.reply.args.text,/戴頭護具.+頭盔.+生存儲備.+最大生命|生存儲備.+最大生命.+戴頭護具.+頭盔/);
++  assert.deepEqual(question.question.options,[{key:'確認本次',label:'確認本次'}]);
++  const result=await reply(h,request,question,'確認本次');
++  assert.equal(result.reply.args.category,'armour.helmet');
++  assert.equal(result.reply.args.stats[0].min,84);
++  assert.deepEqual(saved(h),[]);
++});
++
++test('keeps full ordered task history and previously understood conditions through freeform replies',async t=>{
++  const texts=['先看續航','不要只有護盾','我通常要多扛一擊','主要看血條'];
++  const h=await harness(t,(payload,round)=>{
++    assert.equal(payload.original,'鞋子、續戰容量88、跑速26，3D內');
++    if(round>1) {
++      assert.deepEqual(payload.dialogue.history.map(x=>x.answer),texts.slice(0,round-1));
++      assert.ok(payload.dialogue.previousIntent.conditions.length);
++    }
++    const parsed=intent('鞋子',['88 的續戰數值','跑速26','3神聖石上限']);
++    if(round<=4)return draft(parsed,[],`請說明效果第 ${round} 點。`);
++    return draft(parsed,[map('續戰容量','最大生命')]);
++  });
++  const request=task('鞋子、續戰容量88、跑速26，3D內');
++  let progress=await submit(h,request);
++  for(const answer of texts)progress=await reply(h,request,progress,answer);
++  assert.equal(h.calls.length,5);
++  assert.equal(progress.inference.requests,5);
++  assert.match(progress.reply.args.text,/續戰容量.+最大生命/);
++  const done=await reply(h,request,progress,'對的');
++  assert.deepEqual(done.reply.args.price,{currency:'divine',max:3});
++  assert.deepEqual(done.reply.args.stats.map(x=>x.min),[88,26]);
++  assert.deepEqual(saved(h),[]);
++});
++
++test('cannot manufacture IDs, replace numeric clauses, overwrite known conditions or directly send trade JSON',async t=>{
++  const cases=[
++    [map('耐性餘裕','explicit.stat_0000000000')],
++    [map('耐性餘裕82','最大生命')],
++    [map('火抗','最大生命'),map('耐性餘裕','最大生命')],
++  ];
++  for(const mappings of cases) {
++    await t.test(JSON.stringify(mappings),async sub=>{
++      const h=await harness(sub,()=>draft(intent('戒指',['耐性餘裕82']),mappings));
++      const result=await submit(h,task('戒指、耐性餘裕82、火抗24'));
++      assert.equal(result.status,'needs_input');
++      assert.equal(result.reply.action,'clarify');
++      assert.equal(result.question.options.length,0);
++      assert.deepEqual(saved(h),[]);
++    });
++  }
++  await t.test('outbound shape injection',async sub=>{
++    const h=await harness(sub,()=>({action:'trade_search',args:{stats:[]}}));
++    const result=await submit(h,task('戒指、耐性餘裕82'));
++    assert.equal(result.inference.code,'validation_failed');
++    assert.equal(result.reply.action,'clarify');
++  });
++});
++
++test('respects campaign budget between tool rounds and keeps the first intent',async t=>{
++  const parsed=intent('戒指',['生命至少90']);
++  const h=await harness(t,()=>({tool:'lookup',intent:parsed,queries:[{kind:'stat',query:'最大生命'}]}),db=>{
++    db.prepare("INSERT INTO ledger VALUES(1,0,'anthropic','mock-claude',0.9744,'settled','AIROOM-v1.5:prior')").run();
++  });
++  const result=await submit(h,task('戒指 盈餘生命90'));
++  assert.equal(h.calls.length,1);
++  assert.equal(result.inference.code,'budget_blocked');
++  assert.deepEqual(result.trace.intent,parsed);
++  assert.equal(ledger(h).length,2);
++});
++
++test('cancellation during research prevents the next model round and writeback',async t=>{
++  let enter, release;
++  const started=new Promise(resolve=>{enter=resolve;});
++  const gate=new Promise(resolve=>{release=resolve;});
++  const h=await harness(t,async ()=>{
++    enter();
++    await gate;
++    return {tool:'lookup',queries:[{kind:'stat',query:'最大生命'}]};
++  });
++  const request=task('手套 體魄總量71');
++  assert.equal((await h.api('resolve',request)).status,'running');
++  await started;
++  assert.equal((await h.api('cancel',request)).status,'cancelled');
++  release();
++  assert.equal((await h.finish(request.id)).status,'cancelled');
++  assert.equal(h.calls.length,1);
++  assert.equal(ledger(h)[0].state,'settled');
++  assert.deepEqual(saved(h),[]);
++});
++
++test('supports two bounded research rounds and independently validates the original roll',async t=>{
++  const h=await harness(t,(payload,round)=>{
++    if(round===1)return {tool:'lookup',queries:[{kind:'equipment',query:'箭袋弓'}]};
++    if(round===2) {
++      assert.ok(payload.evidence[0].rows.some(row=>row.label==='鰥寡之托'));
++      return {tool:'lookup',queries:[{kind:'stat',query:'explicit.stat_1200678966'}]};
++    }
++    assert.equal(payload.remainingLookups,0);
++    assert.ok(payload.evidence[1].rows.some(row=>row.id==='explicit.stat_1200678966'));
++    return draft(intent('鰥寡之托',['原文百分比下限']),
++      [map('243%以上','explicit.stat_1200678966')]);
++  });
++  const result=await submit(h,task('幫我找243%以上的箭袋弓，2D以內'));
++  assert.deepEqual(result.reply.args.stats,[{id:'explicit.stat_1200678966',min:243,max:null}]);
++  assert.deepEqual(result.reply.args.price,{currency:'divine',max:2});
++  assert.equal(ledger(h).length,3);
++});
++
++test('uses the original r8 for free trade plans and the full catalog for read-only model evidence',async t=>{
++  const fixture=JSON.parse(readFileSync(process.env.AIROOM_R8_FIXTURE,'utf8'));
++  const routes=[];
++  const h=await harness(t,(payload,round)=>{
++    if(round===1)return {tool:'lookup',queries:[{kind:'stat',query:fixture.lookupQuery}]};
++    assert.equal(payload.evidence[0].related[0].id,fixture.lookupQuery);
++    assert.equal(payload.evidence[0].related[0].source,'official_snapshot');
++    assert.equal(payload.evidence[0].related[0].recallOnly,true);
++    return draft(intent('腰帶',['尚待確認的持球需求']),[],'你要最少耐力球，還是視為滿耐力球？');
++  },(_db,env)=>{
++    env.AIROOM_R8={fetch:async request=>{
++      const path=new URL(request.url).pathname;
++      const body=await request.json();
++      routes.push(path);
++      if(path==='/lookup') {
++        assert.deepEqual(body,{kind:'stat',query:fixture.lookupQuery,realm:'tw'});
++        return Response.json(fixture.lookup);
++      }
++      if(path==='/plan' && Object.hasOwn(fixture.plans,body.text))return Response.json(fixture.plans[body.text]);
++      return new Response(null,{status:404});
++    }};
++  });
++  const local=await h.api('resolve',task('法杖 物等83 沒瓦'));
++  assert.equal(local.status,'local');
++  assert.deepEqual(local.tradePlan.query.filters.misc_filters.filters,{ilvl:{min:83},corrupted:{option:'false'}});
++  assert.equal(h.calls.length,0);
++  const researched=await submit(h,task('腰帶、續戰強韌詞綴'));
++  assert.equal(researched.status,'needs_input');
++  assert.match(researched.reply.args.text,/耐力球/);
++  assert.equal(researched.tradePlan,undefined);
++  assert.deepEqual(routes,['/plan','/plan','/lookup']);
++  assert.deepEqual(saved(h),[]);
++});
++
++test('GPT can independently continue research with the same evidence and budget accounting',async t=>{
++  const parsed=intent('頭盔',['生命至少79']);
++  const h=await harness(t,(payload,round,url)=>{
++    if(round===1)return {tool:'lookup',queries:[{kind:'stat',query:'最大生命'}],intent:parsed};
++    if(round===2) {
++      assert.equal(url,'https://api.anthropic.com/v1/messages');
++      assert.deepEqual(payload.previousIntent,parsed);
++      return draft(parsed,[],'這個詞指的是什麼效果？');
++    }
++    assert.equal(url,'https://api.openai.com/v1/chat/completions');
++    assert.ok(payload.evidence[0].rows.some(row=>row.id===life));
++    return draft(parsed,[map('健壯額度',life)]);
++  },(_db,env)=>Object.assign(env,{AIROOM_V15_GPT:'1',OPENAI_API_KEY:'offline-fixture',OPENAI_MODEL:'mock-gpt'}));
++  const request=task('頭盔 健壯額度79');
++  const outcome=await submit(h,request);
++  assert.match(outcome.reply.args.text,/健壯額度.+最大生命/);
++  assert.deepEqual(outcome.inference.providers,['anthropic','anthropic','openai']);
++  assert.equal(outcome.inference.requests,3);
++  assert.equal(ledger(h).length,3);
++  assert.deepEqual(saved(h),[]);
++});
++
++test('a stale confirmation cannot retarget an alias after verified knowledge changes',async t=>{
++  const h=await harness(t,()=>draft(intent('頭盔',['生命至少78']),[map('精神量值','最大生命')]));
++  const request=task('頭盔 精神量值78');
++  const offered=await submit(h,request);
++  h.db.exec("INSERT INTO rules VALUES(3,'精神量值','stat','pseudo.pseudo_total_mana','verified')");
++  const response=await reply(h,request,offered,'確認並記住');
++  assert.deepEqual(saved(h),[]);
++  assert.ok(response.reply.action==='clarify' ||
++    response.reply.args.stats.every(filter=>filter.id!=='pseudo.pseudo_total_mana'));
++});
+diff --git a/airoom-review/v1.6/verify-offline.sh b/airoom-review/v1.6/verify-offline.sh
+new file mode 100755
+index 0000000..982d2b3
+--- /dev/null
++++ b/airoom-review/v1.6/verify-offline.sh
+@@ -0,0 +1,46 @@
++#!/bin/sh
++set -eu
++cd "$(dirname "$0")"
++work="$(mktemp -d)"
++trap 'rm -rf "$work"' EXIT
++export PYTHONDONTWRITEBYTECODE=1
++python3 build.py "$work/worker"
++node --check "$work/worker/worker-v1.5.mjs"
++
++# Exercise the real r8 planner and read-only index without opening a socket.
++python3 - "$work/r8.json" <<'PY'
++import json
++from pathlib import Path
++import sys
++from r8_service import lookup, verify_db
++from service import response
++
++verify_db()
++query = "explicit.stat_1090017486"
++result = lookup({"query": query, "realm": "tw", "kind": "stat"})
++assert [row["id"] for row in result["rows"]] == [query]
++assert result["rows"][0]["recallOnly"]
++alias = lookup({"query": "adorned jewel", "realm": "tw", "kind": "knowledge"})
++assert alias["rows"][0]["label"] == "朝氣之靈"
++assert alias["rows"][0]["source"] == "verified_brainpack"
++try:
++    lookup({"query": "最大生命", "realm": "tw", "kind": "stat", "sql": "SELECT 1"})
++except ValueError:
++    pass
++else:
++    raise AssertionError("Unexpected lookup fields must be rejected")
++requests = ("法杖 物等83 沒瓦", "腰帶、續戰強韌詞綴")
++Path(sys.argv[1]).write_text(json.dumps({"lookupQuery": query, "lookup": result,
++    "plans": {text: response(text, "tw", []) for text in requests}}, ensure_ascii=False))
++print("r8 offline: SHA-256, direct official lookup, verified BrainPack aliases and input shape passed")
++PY
++
++AIROOM_BUILD="$work/worker" AIROOM_R8_FIXTURE="$work/r8.json" \
++  node --test --test-isolation=none tests/*.test.mjs
++
++# Exercise the prior suite's shared entry points against the v1.6 overlay.
++AIROOM_BUILD="$work/worker" node --test --test-isolation=none \
++  --test-name-pattern='Auth, origin|Deduplicates concurrent general|Confirms an explicit alias|Equipment ambiguity|Separates Claude failures|Existing and campaign budgets|Cancellation keeps billing|approved seed|User-confirmed Widowhail|Retirement drops|Native price|Formal wording|Known true ambiguity|Answers missing clauses|Number-first composite|Short percent replies|Close and cancel' \
++  ../v1.5.3/source/tests/worker-v15.test.mjs
++
++python3 ../v1.5.3/tests/run_regression.py --baseline ../v1.5.3/tests/prior-500 --out "$work/regression"
