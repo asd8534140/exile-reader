@@ -12,9 +12,9 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parent
-CANDIDATE = "73b5147ccc9858bb09f4850ac3697525037ef61b"
+CANDIDATE = "62f5bed7e38ac582fd51f476241dfc9963b83edc"
 BUILD = "1.6.8"
-LIVE_BASELINE = "a7cfc993-4196-4eff-876a-d80ea0129152"
+LIVE_BASELINE = "787d1e44-b52a-4380-9e61-223fe2baeab6"
 PRODUCTION = "teach-room"
 MODULE_HASHES = {
     "worker-v1.5.mjs": os.environ.get("AIROOM_WORKER_SHA256", ""),
@@ -344,6 +344,8 @@ def smoke(origin, room_token):
             {"id": "explicit.stat_2651470813", "min": 4, "max": 4}]}),
         ("護甲底子鞋 30跑", {"category": "armour.boots", "stats": [floor(speed, 30)],
             "defences": {"ar": {"min": 1}}}),
+        ("護甲鞋 30跑", {"category": "armour.boots", "stats": [floor(speed, 30)],
+            "defences": {"ar": {"min": 1}}}),
         ("血100全抗90混沌抗25紫晶戒指", {"item": {"type": "紫晶戒指"},
             "stats": [floor(life, 100), floor(ele, 90), floor(chaos, 25)]}),
         ("三項 憎恨基礎暴率 紀律擊回", {"item": {"name": "看守之眼", "type": "三相珠寶"},
@@ -353,6 +355,8 @@ def smoke(origin, room_token):
         ("紅王對碰 屍骨盟約", {"item": {"name": "禁忌烈焰", "type": "赤紅珠寶"},
             "stats": [option("explicit.stat_1190333629|23572")]}),
         ("對碰 屍骨盟約", {"category": "jewel", "stats": [], "pair": 23572}),
+        ("三球鞋", {"item": {"name": "芮勒蓋許的急躁", "type": "儀式短靴"}, "stats": []}),
+        ("大CI", {"item": {"name": "薛朗的護身長袍", "type": "秘術長衣"}, "stats": []}),
     ):
         outcome = search(text)
         require(outcome.get("status") == "local" and outcome["reply"]["args"] == expected,

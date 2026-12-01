@@ -126,7 +126,7 @@ def main():
     code, old_root = public("/")
     release.require(code == 200 and b"<html" in old_root.lower(), "Existing classroom page is unavailable; no cutover")
     previous = status()
-    release.require(previous["studioBuild"] == "1.6.7", "Public production does not report the verified baseline")
+    release.require(previous["studioBuild"] == "1.6.8", "Public production does not report the verified baseline")
     prior_auth = auth_checks()
     print(f"Baseline verified: {baseline['version']} (build {previous['studioBuild']}).")
     try:

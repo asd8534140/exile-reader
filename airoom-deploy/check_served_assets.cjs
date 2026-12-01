@@ -108,12 +108,14 @@ for (const [text, identity, expected] of [
     [{id:'explicit.stat_2753985507'},{id:'explicit.stat_3765507527'}]],
   ['藍王對碰 屍骨盟約', {name:'禁忌血肉'}, [notable('explicit.stat_2460506030',23572)]],
   ['紅王對碰 屍骨盟約', {name:'禁忌烈焰'}, [notable('explicit.stat_1190333629',23572)]],
+  ['三球鞋', {name:'芮勒蓋許的急躁',type:'儀式短靴'}, []],
+  ['大CI', {name:'薛朗的護身長袍',type:'秘術長衣'}, []],
 ]) {
   const query = lockedQuery(text);
   for (const [field, value] of Object.entries(identity)) assert.equal(query[field], value, text);
   assert.deepEqual(query.stats[0].filters, expected, text);
 }
-const boots = lockedQuery('護甲底子鞋 30跑');
+const boots = lockedQuery('護甲鞋 30跑');
 assert.deepEqual(boots.filters.armour_filters.filters, {ar:{min:1}});
 assert.equal(boots.filters.type_filters.filters.category.option, 'armour.boots');
 assert.deepEqual(boots.stats[0].filters,[stat(speed,30)]);
