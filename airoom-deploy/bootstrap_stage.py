@@ -1,0 +1,132 @@
+"""Initialize the owner-created isolated D1 and run the unmodified v1.6 stage gate."""
+import json
+import os
+import re
+import secrets
+import sys
+import time
+
+import release
+
+ACCOUNT = "845dbd356a34eede95ab8e63992fd186"
+DATABASE = "c423bfa0-eab0-4bfb-b698-8fc6129b3200"
+WORKER_NAME = "teach-room-stage"
+ORIGIN = "https://teach-room-stage.asd8534140.workers.dev"
+INIT_PATH = "/__airoom_stage_initialize"
+EXPECTED_TABLES = {
+    "nonces", "rate", "rules", "prices", "ledger",
+    "airoom_v15_meta", "airoom_v15_knowledge", "airoom_v15_jobs", "airoom_v15_tasks",
+}
+BOOTSTRAP = """export default {
+  async fetch(request, env) {
+    const send = (value, status = 200) => Response.json(value, {
+      status, headers: {"Cache-Control": "no-store"}
+    });
+    const url = new URL(request.url);
+    if (url.origin !== ORIGIN || url.pathname !== INIT_PATH || request.method !== "POST")
+      return send({error: "missing"}, 404);
+    const encode = new TextEncoder();
+    const hash = async value => new Uint8Array(await crypto.subtle.digest("SHA-256", encode.encode(value)));
+    const expected = await hash("Bearer " + env.ROOM_TOKEN);
+    const actual = await hash(request.headers.get("Authorization") || "");
+    let diff = 0;
+    for (let i = 0; i < expected.length; i++) diff |= expected[i] ^ actual[i];
+    if (diff) return send({error: "unauthorized"}, 401);
+    const schema = await env.DB.prepare(
+      "SELECT name FROM sqlite_schema WHERE type='table' AND name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*' AND name NOT GLOB 'd1_*'"
+    ).all();
+    if (schema.results.some(row => !TABLES.includes(row.name))) return send({error: "unexpected tables"}, 409);
+    await env.DB.batch(SQL.map(statement => env.DB.prepare(statement)));
+    const ledger = await env.DB.prepare("SELECT COUNT(*) AS count FROM ledger").first();
+    return send({ready: true, ledgerRows: ledger.count});
+  }
+};
+"""
+
+
+def bootstrap_module():
+    sql = (release.ROOT / "isolated-schema.sql").read_text()
+    statements = [x.strip() for x in sql.split(";") if x.strip()]
+    constants = {"ORIGIN": ORIGIN, "INIT_PATH": INIT_PATH, "TABLES": sorted(EXPECTED_TABLES), "SQL": statements}
+    return ("".join(f"const {key} = {json.dumps(value)};\n" for key, value in constants.items()) + BOOTSTRAP).encode()
+
+
+def stage_setup(prod, stage, room_token):
+    release.require(prod.name == "teach-room" and stage.name == WORKER_NAME and stage.name != prod.name,
+                    "Stage target is not the dedicated isolated Worker")
+    start = prod.active()
+    release.require(prod.latest() == start["version"], "Production has another draft; stopped before stage setup")
+    release.require(prod.routing_settings()["subdomain"].get("previews_enabled") is False,
+                    "Production version previews must stay disabled")
+    production = prod.config(start["version"])
+    databases = {release.d1_id(row) for row in production["bindings"] if row["type"] == "d1"}
+    release.require(databases and DATABASE not in databases, "Test D1 is missing or belongs to production")
+
+    previous = stage.active()
+    latest = stage.config(stage.latest())
+    current = stage.config(previous["version"])
+    for config in (current, latest):
+        allowed = all(
+            (row["name"] == "DB" and row["type"] == "d1" and release.d1_id(row) == DATABASE)
+            or (row["name"] == "ROOM_TOKEN" and row["type"] == "secret_text")
+            for row in config["bindings"]
+        )
+        release.require(allowed, "Stage has other bindings; no resources changed")
+    release.require(stage.call("/subdomain").get("enabled") is True, "Stage needs its existing workers.dev route")
+    release.require(not stage.call("/settings").get("assets"), "Stage static assets need separate setup")
+
+    date, flags = release.compat(production)
+    metadata = {"main_module": "stage-bootstrap.mjs", "compatibility_date": date, "compatibility_flags": flags,
+                "annotations": {"workers/message": "AIROOM isolated test database initialization"},
+                "bindings": [{"type": "d1", "name": "DB", "id": DATABASE},
+                             {"type": "secret_text", "name": "ROOM_TOKEN", "text": room_token}]}
+    payload, mime = release.multipart(metadata, {"stage-bootstrap.mjs": bootstrap_module()})
+    initialized = release.identifier(stage.call("/versions", payload, mime)["id"])
+    settings = stage.config(initialized)
+    bindings = {row["name"]: row for row in settings["bindings"]}
+    release.require(set(bindings) == {"DB", "ROOM_TOKEN"} and release.d1_id(bindings["DB"]) == DATABASE
+                    and bindings["ROOM_TOKEN"]["type"] == "secret_text"
+                    and release.compat(settings) == (date, flags), "Cloudflare did not apply the planned isolated bindings")
+    stage.deploy(initialized, previous, "AIROOM isolated database setup")
+
+    for attempt in range(3):
+        try:
+            state = release.api_json(ORIGIN + INIT_PATH, "Initialize isolated D1",
+                                     {"Authorization": "Bearer " + room_token, "Content-Type": "application/json"},
+                                     b"{}")
+            break
+        except release.ReleaseError as error:
+            if attempt == 2 or "HTTP 404" not in str(error):
+                raise
+            time.sleep(2)
+    release.require(state == {"ready": True, "ledgerRows": 0}, "Isolated D1 failed the empty-ledger check")
+    print("Dedicated isolated database initialized; production D1 was not queried or modified.")
+
+
+def main():
+    configured = os.getenv("CLOUDFLARE_ACCOUNT_ID") or ACCOUNT
+    token = os.getenv("CLOUDFLARE_API_TOKEN", "")
+    release.require(configured == ACCOUNT and re.fullmatch(r"[A-Za-z0-9_-]{30,150}", token),
+                    "Cloudflare account or existing deployment secret did not match the stage setup")
+    modules = release.frozen_modules()
+    room_token = secrets.token_urlsafe(40)
+    print("::add-mask::" + room_token)
+    prod = release.Worker(release.PRODUCTION, ACCOUNT, token)
+    stage = release.Worker(WORKER_NAME, ACCOUNT, token)
+    stage_setup(prod, stage, room_token)
+    os.environ.update(
+        FREE_CONFIRMED="true", AIROOM_ISOLATION_WORKER=WORKER_NAME, AIROOM_ISOLATION_URL=ORIGIN,
+        AIROOM_ISOLATION_ROOM_TOKEN=room_token,
+    )
+    summary = release.stage(prod, ACCOUNT, token, modules)
+    print(summary)
+    with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as output:
+        output.write(summary + "\n")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (release.ReleaseError, KeyError, IndexError, TypeError, OSError, ValueError) as error:
+        print(str(error) if isinstance(error, release.ReleaseError) else "Invalid response or setup input.", file=sys.stderr)
+        raise SystemExit(1)
