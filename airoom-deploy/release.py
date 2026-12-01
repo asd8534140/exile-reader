@@ -12,10 +12,13 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parent
-CANDIDATE = "8540bde52818d45e4df11399c859dcf340affbf8"
+CANDIDATE = "26a95cfe0a271a32f9e36d455d3a0c30f52560f0"
+BUILD = "1.6.2"
+LIVE_BASELINE = "fb67fde5-3c69-4c67-91e2-6f1685a8dfcf"
+OLD_DRAFT = "b2128d25-7931-4898-b7a0-660cee60fdb9"
 PRODUCTION = "teach-room"
 MODULE_HASHES = {
-    "worker-v1.5.mjs": "42341ae9e85a9296dda36c66a6fe1ed614d9d3ed8b3a288053b1fed4f8990720",
+    "worker-v1.5.mjs": os.environ.get("AIROOM_WORKER_SHA256", ""),
     "teach-room-legacy.mjs": "26bd0d85328cf1444e53baec363c29cbc32f61dae6ee7cdde3aa0fe1c7419546",
 }
 UUID = re.compile(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")
@@ -124,7 +127,7 @@ class Worker:
 
 
 def frozen_modules():
-    with tarfile.open(ROOT / "v161-workers.tar.gz", "r:gz") as archive:
+    with tarfile.open(os.environ["AIROOM_BUNDLE"], "r:gz") as archive:
         require(archive.getnames() == list(MODULE_HASHES), "Frozen archive modules changed")
         modules = {}
         for name, expected in MODULE_HASHES.items():
@@ -164,9 +167,26 @@ def config_hash(config):
     return sha256(canonical(config))
 
 
+def expected_latest(worker, base):
+    if worker.name != PRODUCTION:
+        return base["version"]
+    require(base["version"] == LIVE_BASELINE, "Unexpected active production version")
+    receipt = json.loads((Path(os.environ["RUNNER_TEMP"]) / "previous-airoom" / "stage.json").read_text())
+    require(receipt["candidate"] == "8540bde52818d45e4df11399c859dcf340affbf8"
+            and receipt["run_id"] == "46561352683" and receipt["production"] == PRODUCTION
+            and receipt["production_baseline"] == base and receipt["production_candidate"] == OLD_DRAFT
+            and receipt["free_checks_passed"] is True and receipt["paid_requests"] == 0,
+            "Previous isolated receipt does not match the current production state")
+    require(all(config_hash(worker.config(v)) == receipt["config_hash"] for v in (LIVE_BASELINE, OLD_DRAFT))
+            and config_hash(worker.routing_settings()) == receipt["routing_hash"],
+            "Production runtime, bindings or routing diverged from the previous accepted upload")
+    return OLD_DRAFT
+
+
 def upload(worker, base, config, modules, job):
-    require(worker.active() == base and worker.latest() == base["version"],
-            "Active version and latest upload differ; cannot safely inherit bindings")
+    latest = expected_latest(worker, base)
+    require(worker.active() == base and worker.latest() == latest,
+            "Unexpected production draft or new activity; stopped before binding inheritance")
     settings = worker.call("/settings")
     runtime = config["runtime"]
     require(not settings.get("assets") and not any(b["type"] == "assets" for b in config["bindings"]),
@@ -176,7 +196,7 @@ def upload(worker, base, config, modules, job):
     date, flags = compat(config)
     metadata = {
         "main_module": "worker-v1.5.mjs",
-        "annotations": {"workers/commit_sha": CANDIDATE, "workers/message": f"AIROOM 1.6 {job}"},
+        "annotations": {"workers/commit_sha": CANDIDATE, "workers/message": f"AIROOM 1.6.2 {job}"},
         "bindings": [{"type": "inherit", "name": row["name"]} for row in config["bindings"]],
         "compatibility_date": date,
         "compatibility_flags": flags,
@@ -188,7 +208,7 @@ def upload(worker, base, config, modules, job):
         if settings.get(key) is not None:
             metadata[key] = settings[key]
     data, media = multipart(metadata, modules)
-    require(worker.active() == base and worker.latest() == base["version"],
+    require(worker.active() == base and worker.latest() == latest,
             "Worker changed while preparing upload")
     version = identifier(worker.call("/versions?bindings_inherit=strict", data, media)["id"])
     require(config_hash(worker.config(version)) == config_hash(config),
@@ -234,8 +254,8 @@ def isolation_setup(prod_config, test_config, worker, account, token):
 
 def smoke(origin, room_token):
     state = api_json(origin + "/api/studio/status", "Isolated AIROOM status")
-    require(state.get("studioBuild") == "1.6.1" and state.get("claudeConfigured") is False
-            and state.get("gptConfigured") is False, "Isolated v1.6.1 must report both paid providers disabled")
+    require(state.get("studioBuild") == "1.6.2" and state.get("claudeConfigured") is False
+            and state.get("gptConfigured") is False, "Isolated v1.6.2 must report both paid providers disabled")
 
     def search(text):
         headers = {"Authorization": "Bearer " + room_token, "Content-Type": "application/json",
@@ -265,7 +285,7 @@ def smoke(origin, room_token):
     unknown = search("戒指 盈餘生命90")
     require(unknown.get("reply", {}).get("action") == "clarify",
             "Isolated unknown condition did not request clarification")
-    print("Workers acceptance: v1.6.1, compound search, spectre talisman, clarification, 0 paid requests.")
+    print("Workers acceptance: v1.6.2, compound search, spectre talisman, clarification, 0 paid requests.")
 
 
 def stage(prod, account, token, modules):
@@ -274,7 +294,7 @@ def stage(prod, account, token, modules):
     require(prod_routing["subdomain"].get("previews_enabled") is False,
             "Production version previews are enabled or unconfirmed; this workflow does not change them")
     base = prod.active()
-    require(prod.latest() == base["version"], "Existing production draft could change inherited bindings")
+    require(prod.latest() == expected_latest(prod, base), "Unexpected existing production draft")
     prod_config = prod.config(base["version"])
     stage_worker = Worker(os.getenv("AIROOM_ISOLATION_WORKER", ""), account, token)
     stage_base = stage_worker.active()
@@ -282,12 +302,12 @@ def stage(prod, account, token, modules):
     origin, room_token = isolation_setup(prod_config, stage_config, stage_worker, account, token)
     stage_version = upload(stage_worker, stage_base, stage_config, modules, "isolated acceptance")
     try:
-        stage_worker.deploy(stage_version, stage_base, "AIROOM 1.6 isolated acceptance")
+        stage_worker.deploy(stage_version, stage_base, "AIROOM 1.6.2 isolated acceptance")
         smoke(origin, room_token)
     except (ReleaseError, KeyError, TypeError, ValueError):
         active = stage_worker.active()
         if active["version"] == stage_version:
-            stage_worker.deploy(stage_base["version"], active, "AIROOM 1.6 restore isolated baseline after failure")
+            stage_worker.deploy(stage_base["version"], active, "AIROOM 1.6.2 restore isolated baseline after failure")
         raise
     require(prod.routing_settings() == prod_routing, "Production routing or Worker settings changed during acceptance")
     version = upload(prod, base, prod_config, modules, "candidate after isolated acceptance")
@@ -320,10 +340,10 @@ def apply_production(prod, account, operation):
     current = prod.active()
     if operation == "promote":
         require(current == baseline and prod.latest() == version, "Active or latest production version changed after stage")
-        prod.deploy(version, current, "AIROOM 1.6 promote accepted 096319a")
+        prod.deploy(version, current, "AIROOM 1.6.2 promote accepted 26a95cf")
         return f"Promoted {version}. Rollback stage Run ID: {receipt['run_id']}."
     require(current["version"] == version, "Different version already serves production; rollback stopped")
-    prod.deploy(baseline["version"], current, "AIROOM 1.6 rollback to prior version")
+    prod.deploy(baseline["version"], current, "AIROOM 1.6.2 rollback to prior version")
     return f"Rolled back to {baseline['version']}. D1 and resource bindings preserved."
 
 

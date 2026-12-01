@@ -58,7 +58,7 @@ def stage_setup(prod, stage, room_token):
     release.require(prod.name == "teach-room" and stage.name == WORKER_NAME and stage.name != prod.name,
                     "Stage target is not the dedicated isolated Worker")
     start = prod.active()
-    release.require(prod.latest() == start["version"], "Production has another draft; stopped before stage setup")
+    release.require(prod.latest() == release.expected_latest(prod, start), "Unexpected production draft; no stage setup")
     release.require(prod.routing_settings()["subdomain"].get("previews_enabled") is False,
                     "Production version previews must stay disabled")
     production = prod.config(start["version"])
@@ -123,7 +123,7 @@ def wait_for_edge(path, label, key, expected):
 
 
 def main():
-    release.HTTP.addheaders = [("User-Agent", "AIROOM-Stage-Acceptance/1.6")]
+    release.HTTP.addheaders = [("User-Agent", "AIROOM-Stage-Acceptance/1.6.2")]
     configured = os.getenv("CLOUDFLARE_ACCOUNT_ID") or ACCOUNT
     token = os.getenv("CLOUDFLARE_API_TOKEN", "")
     release.require(configured == ACCOUNT and re.fullmatch(r"[A-Za-z0-9_-]{30,150}", token),
@@ -142,7 +142,7 @@ def main():
 
     def smoke_after_propagation(origin, secret):
         for attempt in range(5):
-            wait_for_edge("/api/studio/status", "Isolated v1.6.1", "studioBuild", "1.6.1")
+            wait_for_edge("/api/studio/status", "Isolated v1.6.2", "studioBuild", "1.6.2")
             try:
                 return smoke(origin, secret)
             except release.ReleaseError as error:
