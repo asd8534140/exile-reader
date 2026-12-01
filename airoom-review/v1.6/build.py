@@ -20,8 +20,21 @@ def splice(source, before, after):
     return source.replace(before, after, 1)
 
 
+def spectre_talisman_alias(source):
+    # The trade snapshot contains both base names. This base's fixed +1
+    # maximum Spectres enchant is verified against the item catalogue.
+    return splice(
+        source,
+        "    const itemName=input.replace(",
+        r"""    input=input.replace(/(^|[\s、,，])(?:\+\s*)?(\d{1,5})\s*(?:隻\s*)?(?:最大\s*)?幽魂(?:數量)?\s*(?:的\s*)?魔符(?=$|[\s、,，。])/u,
+      (term, boundary, count)=>Number(count)===1?
+        boundary+(t.realm==='tw'?'食腐蟲后魔符':'carrion queen talisman'):term);
+    const itemName=input.replace(""",
+    )
+
+
 def assemble(source, enable_r8=False):
-    source = splice(source, 'const STUDIO_BUILD = "1.5.3";', 'const STUDIO_BUILD = "1.6";')
+    source = splice(source, 'const STUDIO_BUILD = "1.5.3";', 'const STUDIO_BUILD = "1.6.1";')
     source = splice(
         source,
         "function studioRange(task,range) {",
@@ -199,8 +212,10 @@ async function studioSemanticPlan(env,task,knowledge){
     # These are generated assets from the verified snapshot. Keep browser behavior otherwise identical.
     body, packed = source.split("const STUDIO_ASSETS = ", 1)
     assets = json.loads(packed.strip().removesuffix(";"))
-    assets["index.html"] = assets["index.html"].replace("v1.5.3 ·", "v1.6 ·")
-    assets["studio.js"] = assets["studio.js"].replace("v1.5.3 ·", "v1.6 ·")
+    body = spectre_talisman_alias(body)
+    assets["core.js"] = spectre_talisman_alias(assets["core.js"])
+    assets["index.html"] = assets["index.html"].replace("v1.5.3 ·", "v1.6.1 ·")
+    assets["studio.js"] = assets["studio.js"].replace("v1.5.3 ·", "v1.6.1 ·")
     # Instant Buyout is a link-only preference. Keep the compiled query and
     # original link unchanged for the fallback and non-browser callers.
     assets["core.js"] = splice(
@@ -235,9 +250,30 @@ async function studioSemanticPlan(env,task,knowledge){
     )
     assets["studio.js"] = splice(
         assets["studio.js"],
-        " const out=t.result;\n if(out?.action==='unique_trade'){",
+        """ const status=t.state==='cancelled'?'已取消':t.state==='done'?'已結案':closed?'已逾時':
+  t.relay&&!t.received?'等候回覆':t.relayError?'處理失敗':t.result?.action==='clarify'?'等候你的回答':
+    t.result||t.tradePlan?'待你確認':'待釐清';
+ addRow(r,t.realm==='tw'?'台服':'國際服',t.league);el('p',t.text,r);addRow(r,'狀態',status);
+ const out=t.result;""",
         """ const out=t.result;
- const intent=t.trace?.intent;
+ const tradeReady=Boolean(t.tradePlan||['trade_search','unique_trade'].includes(out?.action));
+ const status=t.state==='cancelled'?'已取消':t.state==='done'?'已結案':closed?'已逾時':
+  t.relay&&!t.received&&!t.relayError?'等候回覆':tradeReady?'有找到':
+  C.moduleFor(t.text)==='poe1'&&(!out||out.action==='clarify')?'沒找到':
+  t.relayError?'處理失敗':out?.action==='clarify'?'等候你的回答':out?'待你確認':'待釐清';
+ addRow(r,t.realm==='tw'?'台服':'國際服',t.league);el('p',t.text,r);addRow(r,'狀態',status);
+ if(status==='有找到')el('small','已找到可查的條件。掛單結果請看官方交易站。',r);
+ if(status==='沒找到')el('small','目前沒有可核對的搜尋條件。',r);""",
+    )
+    assets["studio.js"] = splice(
+        assets["studio.js"],
+        "if(t.trace.unknown)addRow(log,'待核對片段',t.trace.unknown);",
+        "if(t.trace.unknown)addRow(log,tradeReady?'原先待核對':'待核對片段',t.trace.unknown);",
+    )
+    assets["studio.js"] = splice(
+        assets["studio.js"],
+        " if(out?.action==='unique_trade'){",
+        """ const intent=t.trace?.intent;
  if(out?.action==='clarify'&&typeof intent?.request==='string'&&Array.isArray(intent.conditions)){
   addRow(r,'已理解需求',intent.request);
   if(typeof intent.equipment==='string')addRow(r,'可能的裝備',intent.equipment);
