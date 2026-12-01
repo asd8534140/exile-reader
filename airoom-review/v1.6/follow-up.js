@@ -32,6 +32,34 @@ function researchCloud(task){
  return submitCloud(task,false,undefined,false,Boolean(task.question||task.received&&task.relayError));
 }
 
+const geminiStorageKey='airoom.gemini.apiKey';
+function savedGeminiKey(){
+ try{return localStorage.getItem(geminiStorageKey)||'';}catch{return '';}
+}
+function geminiHeaders(op,data){
+ if(op!=='research'&&(op!=='resolve'||data.autoResearch!==true))return {};
+ const key=savedGeminiKey();
+ return key?{'X-AIROOM-Gemini-Key':key}:{};
+}
+function showGeminiSetting(){
+ $('geminiStatus').textContent=savedGeminiKey()?'已儲存自訂金鑰。':'使用 Worker 環境金鑰。';
+}
+$('geminiSettings').onsubmit=guard(event=>{
+ event.preventDefault();
+ const input=$('geminiKey'),key=input.value.trim();
+ if(key&&!/^[A-Za-z0-9_-]{20,200}$/u.test(key))throw Error('Gemini API Key 格式不符');
+ if(key)localStorage.setItem(geminiStorageKey,key);
+ else localStorage.removeItem(geminiStorageKey);
+ input.value='';
+ showGeminiSetting();
+});
+$('geminiRemove').onclick=guard(()=>{
+ localStorage.removeItem(geminiStorageKey);
+ $('geminiKey').value='';
+ showGeminiSetting();
+});
+showGeminiSetting();
+
 function renderFollowUp(parent,task,draft){
  const form=el('form','',parent);
  const label=el('label','補充回答',form);

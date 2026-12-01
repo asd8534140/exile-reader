@@ -379,27 +379,44 @@ async function studioResearchActive(env,fingerprint) {
     WHERE fingerprint=? AND cancelled=0 AND expires>? LIMIT 1`).bind(fingerprint,Date.now()).first();
 }
 
-async function studioHaiku(env) {
-  if (!studioProvider(env,"anthropic")) return null;
-  // Active first-party models and standard global token rates verified on 2026-12-02.
-  // These Studio prompts stay well below Haiku 5.5's 100k long-context tier.
-  const models=["claude-haiku-5-5","claude-haiku-4-5-20251001","claude-haiku-4-5"];
-  const keys=models.map(model=>"anthropic/"+model);
-  const price=await env.DB.prepare("SELECT key FROM prices WHERE key IN (?,?)").bind(...keys.slice(0,2)).all();
-  if(price.results.length<2){
-    const source="https://platform.claude.com/docs/en/about-claude/pricing#model-pricing";
-    await env.DB.prepare(`INSERT OR IGNORE INTO prices(key,verified_on,source,in_per_mtok,out_per_mtok)
-        VALUES(?,'2026-12-02',?,0.10,0.50),(?,'2026-12-02',?,1,5)`)
-      .bind(keys[0],source,keys[1],source).run();
-  }
-  const row=await env.DB.prepare(`SELECT substr(key,11) AS model FROM prices WHERE key IN (?,?,?)
-      AND length(trim(verified_on))>0 AND length(trim(source))>0 AND in_per_mtok>0 AND out_per_mtok>0
-    ORDER BY 6000*in_per_mtok+?*out_per_mtok, key=? DESC, key DESC LIMIT 1`)
-    .bind(...keys,STUDIO_RESEARCH_OUTPUT_LIMIT,"anthropic/"+env.ANTHROPIC_MODEL).first();
-  return row?.model??null;
+// Google's replacement for gemini-2.5-flash, with a standard free tier.
+const STUDIO_GEMINI_MODEL = "gemini-3.5-flash-lite";
+
+function studioGeminiKey(env,req) {
+  const key=req.headers.get("X-AIROOM-Gemini-Key")?.trim()||env.GEMINI_API_KEY?.trim();
+  return key&&/^[A-Za-z0-9_-]{20,200}$/u.test(key)?key:null;
 }
 
-async function studioRetryResearch(env,ctx,row,input) {
+async function studioGeminiReserve(env,model,note) {
+  const row=await env.DB.prepare(
+    "INSERT INTO ledger(ts,provider,model,amount,state,note) VALUES(?,'gemini',?,0,'reserved',?)"
+  ).bind(Date.now()/1000,model,note).run();
+  return {id:row.meta.last_row_id,p:{in_per_mtok:0,out_per_mtok:0},cost:0,studio:true};
+}
+
+async function studioGeminiRequest(key,system,user,maxOut,timeoutMs) {
+  const response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+STUDIO_GEMINI_MODEL+":generateContent",{
+    method:"POST",headers:{"x-goog-api-key":key,"Content-Type":"application/json"},
+    redirect:"manual",signal:AbortSignal.timeout(timeoutMs??18000),
+    body:JSON.stringify({
+      systemInstruction:{parts:[{text:system}]},
+      contents:[{role:"user",parts:[{text:user}]}],
+      generationConfig:{responseMimeType:"application/json",maxOutputTokens:maxOut,
+        thinkingConfig:{thinkingLevel:"minimal"}},
+    }),
+  });
+  if(!response.ok)throw new StudioFailure("api_error",response.status===429?
+    "Gemini 免費額度暫時用完，請稍後再試。":"Gemini API 錯誤（HTTP "+response.status+"）。");
+  const data=await response.json(),candidate=data.candidates?.[0],usage=data.usageMetadata;
+  const text=(candidate?.content?.parts??[]).filter(part=>!part.thought && typeof part.text==="string")
+    .map(part=>part.text).join("");
+  const stopReason=candidate?.finishReason;
+  return {text,tin:usage?.promptTokenCount,tout:usage?
+    (usage.candidatesTokenCount??0)+(usage.thoughtsTokenCount??0):null,
+    stopReason:stopReason==="MAX_TOKENS"?"max_tokens":stopReason?.toLowerCase()??null};
+}
+
+async function studioRetryResearch(env,ctx,row,input,geminiKey) {
   const original=JSON.parse(row.outcome??"null");
   if(row.cancelled||row.expires<=Date.now()||row.status==="running"&&row.deadline>Date.now())
     return json(studioOutcome(row,input.id,false));
@@ -409,8 +426,7 @@ async function studioRetryResearch(env,ctx,row,input) {
   if(!saved || (original.question?.id??null)!==(input.questionId??null) ||
     !["needs_input","failed"].includes(original.status))
     return json(studioOutcome(row,input.id,false));
-  const model=await studioHaiku(env);
-  if(!model)return json(studioOutcome(row,input.id,false));
+  if(!geminiKey)return json(studioOutcome(row,input.id,false));
   const task=RoomCore.create(saved.text,saved.realm,saved.league,input.id,row.expires-1_800_000);
   const knowledge=await studioRules(env,task);
   const analysis=RoomResolver.run({task,...knowledge});
@@ -420,12 +436,12 @@ async function studioRetryResearch(env,ctx,row,input) {
   analysis.dialogue={...context?.dialogue,original:continuation?.initialText??context?.original??task.text,
     question:original.reply?.args?.text,history,previousIntent:continuation?.intent??context?.dialogue?.previousIntent};
   analysis.autoResearch=true;
-  analysis.haiku=model;
+  analysis.geminiKey=geminiKey;
   const prompt=studioResearchPrompt(task,analysis,analysis.dialogue);
   if(enc.encode(prompt).length>STUDIO_RESEARCH_LIMIT)return json(studioOutcome(row,input.id,false));
   const fingerprint=hex(await sha(JSON.stringify([STUDIO_BUILD,"research",task.id,row.fingerprint])));
   return studioQueueAnswer(env,ctx,row,task,{...analysis,priorInference:original.inference,
-    requestFingerprint:original.requestFingerprint??row.fingerprint},knowledge,prompt,["anthropic"],fingerprint);
+    requestFingerprint:original.requestFingerprint??row.fingerprint},knowledge,prompt,["gemini"],fingerprint);
 }
 
 async function studioInferResearch(env,task,analysis,providers,fingerprint,started) {
@@ -443,7 +459,7 @@ async function studioInferResearch(env,task,analysis,providers,fingerprint,start
         const prompt = studioResearchPrompt(task,analysis,analysis.dialogue,evidence,remaining,previous?.intent);
         if (enc.encode(prompt).length>STUDIO_RESEARCH_LIMIT) break;
         const model = await callReal(env,which,STUDIO_RESEARCH_SYSTEM,prompt,STUDIO_RESEARCH_OUTPUT_LIMIT,STUDIO_CASE+fingerprint,
-          {studio:true,timeoutMs:Math.min(time,12000),model:analysis.haiku});
+          {studio:true,timeoutMs:Math.min(time,12000),geminiKey:analysis.geminiKey});
         received.push({...model.usage,provider:which});
         if (!await studioResearchActive(env,fingerprint)) break;
         const requests = studioToolQueries(model.answer??{});

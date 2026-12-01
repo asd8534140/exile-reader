@@ -7,7 +7,9 @@ const build = process.env.AIROOM_BUILD;
 const origin = process.env.AIROOM_TEST_ORIGIN || 'https://airoom.test';
 const code = build ? 'offline-fixture' : process.env.AIROOM_TEST_CODE;
 const version = '1.6.8';
-const mockHaiku = !!build && process.env.AIROOM_MOCK_HAIKU === '1';
+const mockGemini = !!build && process.env.AIROOM_MOCK_GEMINI === '1';
+const workerKey = 'worker-offline-gemini-key';
+const browserKey = 'browser-offline-gemini-key';
 assert.ok(code, 'The isolated browser test requires its own room code');
 
 async function localWorker() {
@@ -16,17 +18,18 @@ async function localWorker() {
   let modelCalls=0;
   const worker = new Miniflare({
     modules: true, scriptPath: join(build, 'worker-v1.5.mjs'), compatibilityDate: '2026-08-06',
-    bindings: {ROOM_TOKEN: code,...(mockHaiku?{
-      AIROOM_V15_CLAUDE:'1',ANTHROPIC_MODEL:'existing-claude-config',ANTHROPIC_API_KEY:'offline-fixture',
+    bindings: {ROOM_TOKEN: code,...(mockGemini?{
+      GEMINI_API_KEY:workerKey,
     }:{})}, d1Databases: ['DB'],
     async outboundService(request) {
       const url=new URL(request.url);
-      if(mockHaiku&&url.host==='api.anthropic.com'){
-        assert.equal((await request.json()).model,'claude-haiku-5-5');
+      if(mockGemini&&url.host==='generativelanguage.googleapis.com'){
+        assert.equal(url.pathname,'/v1beta/models/gemini-3.5-flash-lite:generateContent');
+        assert.equal(request.headers.get('x-goog-api-key'),modelCalls===0?browserKey:workerKey);
         const answer=++modelCalls===1?{q:'元氣額度是最大生命嗎？'}:
           {m:[['s','元氣額度','pseudo.pseudo_total_life']]};
-        return Response.json({content:[{type:'text',text:JSON.stringify(answer)}],
-          stop_reason:'end_turn',usage:{input_tokens:120,output_tokens:60}});
+        return Response.json({candidates:[{content:{parts:[{text:JSON.stringify(answer)}]},finishReason:'STOP'}],
+          usageMetadata:{promptTokenCount:120,candidatesTokenCount:60}});
       }
       assert.ok(['pathofexile.tw','www.pathofexile.com'].includes(url.host));
       if(url.pathname.includes('/search/')) {
@@ -74,27 +77,38 @@ async function test() {
     const developer = page.locator('#developerPanel');
     const settings = page.locator('#searchSettings');
     const result = page.locator('#result');
-    if(mockHaiku){
+    if(mockGemini){
       await developer.locator(':scope > summary').click();
       await page.getByText('雲端工作室',{exact:true}).click();
       await page.locator('#cloudCode').fill(code);
       await page.getByRole('button',{name:'連線',exact:true}).click();
       await page.getByText(version+' · 雲端已連線').waitFor();
+      await page.getByLabel('自訂 Gemini API Key').fill(browserKey);
+      await page.getByRole('button',{name:'儲存在此瀏覽器'}).click();
+      await page.getByText('已儲存自訂金鑰。',{exact:true}).waitFor();
+      assert.equal(await page.locator('#geminiKey').inputValue(),'');
+      await page.reload();
+      await developer.locator(':scope > summary').click();
+      await page.getByText('雲端工作室',{exact:true}).click();
+      await page.getByText(version+' · 雲端已連線').waitFor();
+      await page.getByText('已儲存自訂金鑰。',{exact:true}).waitFor();
       await page.locator('#sentence').fill('戒指 元氣額度80');
       await page.getByRole('button',{name:'解析需求'}).click();
       await result.getByText('元氣額度是最大生命嗎？').waitFor();
       const diagnostic = (key,value)=>developer.getByText(key,{exact:true}).locator('..').getByText(value,{exact:true});
       await diagnostic('AI API 次數','1 次').waitFor();
-      await diagnostic('D1 帳本','US$0.000042').waitFor();
+      await diagnostic('D1 帳本','US$0.000000').waitFor();
+      await page.getByRole('button',{name:'移除自訂金鑰'}).click();
+      await page.getByText('使用 Worker 環境金鑰。',{exact:true}).waitFor();
       await result.getByRole('button',{name:'交給 AI 解析'}).click();
       await result.getByRole('link',{name:'前往官方市集'}).waitFor();
       await diagnostic('AI API 次數','2 次').waitFor();
-      await diagnostic('D1 帳本','US$0.000084').waitFor();
+      await diagnostic('D1 帳本','US$0.000000').waitFor();
       const {query}=JSON.parse(await page.locator('#buyoutQuery').textContent());
       assert.deepEqual(query.stats[0].filters,[{id:'pseudo.pseudo_total_life',value:{min:80}}]);
       assert.equal(resolve.length,1);
       assert.equal(answers.length,0);
-      console.log('Mobile simulated Haiku: automatic call, manual retry, validated JSON and live diagnostics passed.');
+      console.log('Mobile simulated Gemini: local key precedence, removal fallback, automatic call, manual retry, JSON and usage passed.');
       return;
     }
     assert.equal(await developer.evaluate(node => node.open), false);
