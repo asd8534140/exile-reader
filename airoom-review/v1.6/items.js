@@ -236,6 +236,13 @@ globalThis.RoomItems=(()=>{
  }));
  const applies=(id,size)=>clusterRows.some(([stat,scope])=>stat===id&&(!scope||scope===size));
 
+ function clusterMatches(term,item,realm){
+  if(!item||!verifies(item,realm,'cluster'))return null;
+  return clusterRows.filter(([id,,words])=>clusterStat(id,item,realm)&&
+    [id,...words].some(word=>normalize(word)===term))
+    .map(([id,,words])=>({id,label:words[0]??id}));
+ }
+
  function special(match,rules=[]){
   const kind=match.itemCategory;
   let raw=match.rest;
@@ -343,6 +350,6 @@ globalThis.RoomItems=(()=>{
   return implicitWords.match(word,id=>vaalStat(id,item,category))??{unsupported:true};
  }
  return {prepare,find,lockEquipment,verifies,special,answer,defence,barePair,pairedStats,validPair:option=>option===0||pairedIds.has(option),
-   exclusive,exclusiveStat,scopedOnly,tradeStat,clusterStat,isClusterStat:id=>options.has(id),option:id=>options.get(id)===true,vaal,
+   exclusive,exclusiveStat,scopedOnly,tradeStat,clusterStat,clusterMatches,isClusterStat:id=>options.has(id),option:id=>options.get(id)===true,vaal,
    vaalStat};
 })();

@@ -28,6 +28,10 @@ function readFollowUp(){
   start:field.selectionStart,end:field.selectionEnd};
 }
 
+function researchCloud(task){
+ return submitCloud(task,false,undefined,false,Boolean(task.question||task.received&&task.relayError));
+}
+
 function renderFollowUp(parent,task,draft){
  const form=el('form','',parent);
  const label=el('label','補充回答',form);
@@ -41,6 +45,8 @@ function renderFollowUp(parent,task,draft){
  if(sameQuestion)field.value=draft.value;
  const send=el('button','送出補答',form);send.type='submit';send.disabled=field.disabled;
  form.onsubmit=guard(event=>{event.preventDefault();return answerCloud(task,field.value);});
+ const research=action(form,'交給 AI 解析',()=>researchCloud(task));
+ research.type='button';research.disabled=field.disabled;
  action(form,'取消',()=>finishTask(task,'cancelled')).type='button';
  if(sameQuestion&&draft.focused&&!field.disabled){
   field.focus({preventScroll:true});field.setSelectionRange(draft.start,draft.end);

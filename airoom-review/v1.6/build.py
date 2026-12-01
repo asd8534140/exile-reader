@@ -350,8 +350,8 @@ def mount_follow_up(source):
                     "!diagnosis.categories&&!diagnosis.identity&&!diagnosis.itemSearch")
     source = splice(source, "r.replaceChildren();el('h2'", "const draft=readFollowUp();r.replaceChildren();el('h2'")
     source = splice(source, "  t.relay&&!t.received&&!t.relayError?'等候回覆':tradeReady?'有找到':",
-                    "  t.question?(t.received?'等候回覆':'正在送出補答'):\n"
-                    "  t.relay&&!t.received&&!t.relayError?'處理中':tradeReady?'有找到':")
+                    "  t.question?(t.received?'等候回覆':t.researching?'AI 正在解析':'正在送出補答'):\n"
+                    "  t.relay&&!t.received&&!t.relayError?(t.researching?'AI 正在解析':'處理中'):tradeReady?'有找到':")
     source = splice(source, " if(!closed){\n const a=", " if(!closed){\n if(t.question)renderFollowUp(r,t,draft);\n const a=")
     source = splice(source, "x.expires>Date.now()?'處理中':'逾時'", "x.expires>Date.now()?(x.question&&x.received?'等候回覆':'處理中'):'逾時'")
     source = splice(source, "  x.choices=outcome.choices;x.confirmation=outcome.confirmation;x.question=outcome.question;",
@@ -462,20 +462,47 @@ for(const button of document.querySelectorAll('[data-realm]'))
     script = splice(script, "else if(t&&!t.result&&!t.tradePlan)await submitCloud(t);",
                     "else if(t&&!t.result&&!t.tradePlan)await submitCloud(t,false,undefined,noAI);")
     script = splice(script, "async function submitCloud(t,confirmAlias=false,answer){",
-                    "async function submitCloud(t,confirmAlias=false,answer,noAI=false){")
+                    "async function submitCloud(t,confirmAlias=false,answer,noAI=false,research=false){")
     script = splice(script, "function resolveCenter(t,confirmAlias=false){",
                     "function resolveCenter(t,confirmAlias=false,noAI=false){")
     script = splice(script, "expires:t.expires,...(confirmAlias?",
-                    "expires:t.expires,...(cloudMode||noAI?{noAI:true}:{}),...(confirmAlias?")
+                    "expires:t.expires,...(cloudMode?{noAI,autoResearch:!noAI}:noAI?{noAI:true}:{}),...(confirmAlias?")
     script = splice(script, "已知條件優先用既有知識。未解片段由已啟用的 AI 核對。",
-                    "未辨識的條件可用正式詞綴補答，核對後會保存別名。")
+                    "先用本機資料核對。未辨識的條件會由已啟用的 AI 接手。")
     script = splice(script, "await resolveCenter(t,confirmAlias):",
                     "await resolveCenter(t,confirmAlias,noAI):")
+    script = splice(script, "   started=true;\n   x.relay=true;",
+                    "   started=true;\n   x.researching=research||answer===undefined&&!noAI&&C.moduleFor(t.text)==='poe1';\n   x.relay=true;")
+    script = splice(script, "  const outcome=answer===undefined?await resolveCenter",
+                    "  const outcome=research?await cloud('research',{id:t.id,questionId:t.question?.id}):\n"
+                    "    answer===undefined?await resolveCenter")
+    script = splice(script, "   if(answer!==undefined)x.received=true;",
+                    "   if(answer!==undefined||research)x.received=true;")
+    script = splice(script, "  addRow(log,providerNames.join(' → ')||'AI API',String(i.requests??0)+' 次');",
+                    """  addRow(log,'AI API 次數',String(i.requests??0)+' 次');
+  if(i.model)addRow(log,'AI 模型',i.model);
+  if(i.error)addRow(log,'AI 狀態',i.error);""")
+    script = splice(script, "  const providerNames=(i.providers??(i.provider?[i.provider]:[])).map(model=>model==='openai'?'GPT':'Claude');\n","")
+    script = splice(script, " if(t.relay&&!t.received)action(a,'取消',()=>finishTask(t,'cancelled'));",
+                    """ if(t.relay&&!t.received)action(a,'取消',()=>finishTask(t,'cancelled'));
+ if(cloudMode&&(!cloudConnected&&!t.result||t.received&&t.relayError))
+   action(a,'交給 AI 解析',()=>researchCloud(t));""")
     assets["studio.js"] = script
 
 
 def assemble(source, enable_r8=False):
     source = splice(source, 'const STUDIO_BUILD = "1.5.3";', f'const STUDIO_BUILD = "{BUILD}";')
+    source = splice(source, 'const cfg = studio ? studioProvider(env, which) : realConfig(env)[which];',
+                    '''const configured = studio ? studioProvider(env, which) : realConfig(env)[which];
+  const cfg = configured && studio && which==="anthropic" && options.model ?
+    {...configured,model:options.model}:configured;''')
+    source = splice(source, 'const usage = { requests: 1, tokens:',
+                    'const usage = { requests: 1, model:cfg.model, tokens:')
+    source = splice(source, 'error.studioUsage = { requests: 1, tokens:',
+                    'error.studioUsage = { requests: 1, model:cfg.model, tokens:')
+    source = splice(source, '      costUsd:(prior.costUsd??0)+(current.costUsd??0),',
+                    '''      costUsd:(prior.costUsd??0)+(current.costUsd??0),
+      reservedUsd:(prior.reservedUsd??0)+(current.reservedUsd??0)||undefined,''')
     source = splice(
         source,
         "function studioRange(task,range) {",
@@ -511,6 +538,7 @@ def assemble(source, enable_r8=False):
         '''  const research=analysis.researchReply;
   return {status:"needs_input",reply:studioReply(task,research?.question??questionText),trace:analysis.trace,''',
     )
+    source = splice(source, 'const questionText=followUp?', 'const questionText=followUp?.answer?')
     source = splice(
         source,
         "question:{id,options},\n    continuation:",
@@ -572,7 +600,8 @@ def assemble(source, enable_r8=False):
         source,
         "const finishAt = Date.now();",
         """if(RoomCore.moduleFor(task.text)==="poe1")
-    outcome.taskContext={original:analysis.dialogue?.original??task.text,dialogue:analysis.dialogue};
+    outcome.taskContext={original:analysis.dialogue?.original??task.text,dialogue:analysis.dialogue,
+      task:{text:task.text,realm:task.realm,league:task.league}};
   const finishAt = Date.now();""",
     )
     source = splice(
@@ -656,7 +685,8 @@ async function studioSemanticPlan(env,task,knowledge){
                     """  const local=RoomResolver.run({task,rules:[],scoped:[]});
   const knowledge=local.result?null:await studioRules(env,task);
   const analysis=knowledge?RoomResolver.run({task,...knowledge}):local;
-  analysis.noAI=RoomCore.moduleFor(task.text)==="poe1"?input.noAI!==false:input.noAI===true;""")
+  analysis.noAI=RoomCore.moduleFor(task.text)==="poe1"?input.noAI!==false:input.noAI===true;
+  analysis.autoResearch=web&&input.autoResearch===true&&!analysis.noAI;""")
     source = splice(source, "  if(!pending&&!verified&&analysis.study){",
                     """  if(!pending&&!verified&&analysis.itemSearch)
     verified=RoomItems.answer(task,analysis.itemSearch,spoken,knowledge.rules);
@@ -668,7 +698,7 @@ async function studioSemanticPlan(env,task,knowledge){
  const clarification""")
     source = splice(source, '  const poe=RoomCore.moduleFor(task.text)==="poe1";\n  if(analysis.range)',
                     """  const poe=RoomCore.moduleFor(task.text)==="poe1";
-  if(analysis.itemSearch){
+  if(analysis.itemSearch&&!analysis.autoResearch){
     analysis.noAI=true;
     return studioWaitForAnswer(env,task,studioQuestion(task,analysis,"parse_failed"));
   }
@@ -676,7 +706,32 @@ async function studioSemanticPlan(env,task,knowledge){
     source = splice(source, '  if(poe&&(input.noAI===true||knownAmbiguity||!providers.length))',
                     r'''  const unitPending=analysis.study?.currentRollBounds&&analysis.study?.percentCount===1&&
     analysis.study.parts.some(part=>!part.fixed&&/^[+-]?\d{1,5}$/u.test(part.raw));
-  if(poe&&(analysis.noAI||knownAmbiguity||unitPending||!providers.length))''')
+  if(poe&&(analysis.noAI||!analysis.autoResearch&&(knownAmbiguity||unitPending)||!providers.length))''')
+    source = splice(source, '  if(analysis.clarification)return studioWaitForAnswer',
+                    '  if(analysis.clarification&&!analysis.autoResearch)return studioWaitForAnswer')
+    source = splice(source, '  const providers=["anthropic","openai"].filter(which=>studioProvider(env,which));\n  const unitPending=',
+                    '''  if(analysis.autoResearch&&poe)analysis.haiku=await studioHaiku(env);
+  const providers=analysis.autoResearch&&poe?(analysis.haiku?["anthropic"]:[]):
+    ["anthropic","openai"].filter(which=>studioProvider(env,which));
+  const unitPending=''')
+    source = splice(source, '  if(poe&&(analysis.noAI||!analysis.autoResearch&&(knownAmbiguity||unitPending)||!providers.length))',
+                    '''  if(analysis.autoResearch&&poe&&!providers.length){
+    const outcome=studioQuestion(task,analysis,"api_config");
+    outcome.inference.error="Claude Haiku 尚未啟用或沒有已核驗費率。";
+    outcome.reply.args.text=outcome.inference.error+" "+outcome.reply.args.text;
+    return studioWaitForAnswer(env,task,outcome);
+  }
+  if(poe&&(analysis.noAI||!analysis.autoResearch&&(knownAmbiguity||unitPending)||!providers.length))''')
+    source = splice(source, '...(poe?[STUDIO_BUILD]:[]),task.realm,task.league,task.text.normalize("NFKC")',
+                    '...(poe?[STUDIO_BUILD]:[]),...(analysis.haiku?["haiku",analysis.haiku]:[]),task.realm,task.league,task.text.normalize("NFKC")')
+    source = splice(source, 'async function studioResolve(env, ctx, input) {',
+                    'async function studioResolve(env, ctx, input, web) {')
+    source = splice(source, 'if (op === "resolve") return studioResolve(env, ctx, data);',
+                    'if (op === "resolve") return studioResolve(env, ctx, data,!native);')
+    source = splice(source, '["cancel", "close", "get", "answer"].includes(op)',
+                    '["cancel", "close", "get", "answer","research"].includes(op)')
+    source = splice(source, '  if(op==="answer")return studioAnswer',
+                    '  if(op==="research")return studioRetryResearch(env,ctx,row,data);\n  if(op==="answer")return studioAnswer')
     source = splice(source, ' if(clarification)return {clarification,diagnosis};',
                     ' if(clarification)return {clarification,diagnosis,trace:{trade:diagnosis.known,unknown:diagnosis.unknown}};')
     resolved = """function studioResolvedTrace(trace, reply) {

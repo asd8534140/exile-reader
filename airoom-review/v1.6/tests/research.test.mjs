@@ -97,6 +97,100 @@ const saved = h => h.db.prepare("SELECT rule_json FROM airoom_v15_knowledge WHER
   .map(row=>JSON.parse(row.rule_json));
 const ledger = h => h.db.prepare('SELECT state,note FROM ledger ORDER BY id').all();
 
+function haikuPricing(db,env) {
+  db.exec(`INSERT INTO prices VALUES
+    ('anthropic/claude-haiku-4-5-20251001','2026-11-29','fixture',1,5),
+    ('anthropic/claude-3-5-haiku-latest','2026-11-29','fixture',0.01,0.01),
+    ('anthropic/claude-haiku-unverified','','',0.01,0.01);`);
+  Object.assign(env,{AIROOM_V15_GPT:'1',OPENAI_API_KEY:'offline-fixture',OPENAI_MODEL:'mock-gpt'});
+}
+
+test('workbench only escalates unresolved clauses to verified low-cost Haiku and settles D1',async t=>{
+  const h=await harness(t,(payload,round,url,request)=>{
+    assert.equal(url,'https://api.anthropic.com/v1/messages');
+    assert.equal(request.model,'claude-haiku-5-5');
+    assert.equal(payload.text,query.text);
+    assert.equal(payload.known.category,'accessory.ring');
+    assert.deepEqual(payload.known.price,{currency:'divine',max:2});
+    assert.deepEqual(payload.known.stats,[{id:resistance,min:29,max:null}]);
+    assert.deepEqual(payload.unresolved.map(part=>part.text),['元氣額度最多87']);
+    return round===1?{l:[['s','最大生命']]}:{m:[['s','元氣額度',life]]};
+  },haikuPricing);
+  const opts={autoResearch:true,noAI:false};
+  const local=await h.api('resolve',{...task('100血 紫晶戒指'),...opts});
+  assert.equal(local.status,'local');
+  assert.equal(local.inference.requests,0);
+  const query=task('戒指、元氣額度最多87、火抗29，2D以內');
+  assert.equal((await h.api('resolve',{...query,...opts})).status,'running');
+  const result=await h.finish(query.id);
+  assert.equal(result.status,'done');
+  assert.equal(result.reply.id,query.id);
+  assert.equal(result.question,undefined);
+  const {query:compiled}=RoomCore.compile(RoomCore.create(query.text,query.realm,query.league,query.id),result.reply);
+  assert.deepEqual(compiled.stats[0].filters,[{id:life,value:{max:87}},{id:resistance,value:{min:29}}]);
+  const rows=h.db.prepare('SELECT provider,model,amount,state FROM ledger').all();
+  assert.equal(rows.length,2);
+  assert.ok(rows.every(row=>row.provider==='anthropic'&&row.model==='claude-haiku-5-5'&&row.state==='settled'));
+  assert.equal(result.inference.requests,2);
+  assert.equal(result.inference.costUsd,0.000084);
+  assert.equal(result.inference.costUsd,rows.reduce((total,row)=>total+row.amount,0));
+  assert.deepEqual(saved(h),[]);
+});
+
+test('an unresolved cluster condition uses Haiku without unlocking the known base or passive count',async t=>{
+  const h=await harness(t,(payload)=>{
+    assert.equal(payload.known.item.type,'巨型星團珠寶');
+    assert.deepEqual(payload.unresolved,[{text:'弓道強化'}]);
+    return {m:[['s','弓道強化','enchant.stat_3948993189|4']]};
+  },haikuPricing);
+  const query=task('8天賦 大型星團珠寶 弓道強化');
+  assert.equal((await h.api('resolve',{...query,autoResearch:true,noAI:false})).status,'running');
+  const result=await h.finish(query.id);
+  assert.equal(result.status,'done');
+  assert.deepEqual(result.reply.args.stats,[
+    {id:'enchant.stat_3086156145',min:8,max:8},{id:'enchant.stat_3948993189|4',min:null,max:null},
+  ]);
+});
+
+test('Claude abstention opens a question and the manual retry uses the same task and cumulative ledger',async t=>{
+  const h=await harness(t,(_context,round,url)=>{
+    assert.equal(url,'https://api.anthropic.com/v1/messages');
+    return round===1?{q:'元氣額度是最大生命嗎？'}:{m:[['s','元氣額度',life]]};
+  },haikuPricing);
+  const query=task('戒指 元氣額度80');
+  const opts={...query,autoResearch:true,noAI:false};
+  assert.equal((await h.api('resolve',opts)).status,'running');
+  const pending=await h.finish(query.id);
+  assert.equal(pending.reply.args.text,'元氣額度是最大生命嗎？');
+  assert.equal(pending.inference.requests,1);
+  const click={id:query.id,questionId:pending.question.id};
+  assert.ok((await Promise.all([h.api('research',click),h.api('research',click)])).every(x=>['running','done'].includes(x.status)));
+  const result=await h.finish(query.id);
+  assert.equal(result.reply.id,query.id);
+  assert.equal(result.status,'done');
+  assert.equal(result.inference.requests,2);
+  assert.ok(result.inference.costUsd>pending.inference.costUsd);
+  assert.equal(h.calls.length,2);
+});
+
+test('unverified active rates and an exhausted budget send zero requests',async t=>{
+  const h=await harness(t,()=>assert.fail('no provider may be called here'),db=>db.exec(`INSERT INTO prices VALUES
+    ('anthropic/claude-haiku-5-5','','',0.01,0.01),
+    ('anthropic/claude-haiku-4-5-20251001','','',0.01,0.01);`));
+  const opts={autoResearch:true,noAI:false};
+  const pending=await h.api('resolve',{...task('戒指 元氣額度80'),...opts});
+  assert.equal(pending.inference.code,'api_config');
+  assert.equal(pending.inference.requests,0);
+  assert.deepEqual(ledger(h),[]);
+  h.db.exec("DELETE FROM prices WHERE verified_on=''");
+  h.db.exec("INSERT INTO ledger(ts,provider,model,amount,state,note) VALUES(0,'anthropic','fixture',1,'settled','AIROOM-v1.5:spent')");
+  const query={...task('鞋 元氣額度80'),...opts};
+  assert.equal((await h.api('resolve',query)).status,'running');
+  const blocked=await h.finish(query.id);
+  assert.equal(blocked.inference.code,'budget_blocked');
+  assert.equal(blocked.inference.requests,0);
+});
+
 test('free local compound parsing, approved aliases and the validated trade format remain available',async t=>{
   const h=await harness(t,()=>assert.fail('unexpected model call'));
   const result=await h.api('resolve',task('戒指、80血 35總抗 17混抗，2D以內'));
