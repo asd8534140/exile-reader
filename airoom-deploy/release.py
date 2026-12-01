@@ -12,7 +12,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parent
-CANDIDATE = "99eb5f85c8f2c3fbc4c95c731f03d8a94480a8e8"
+CANDIDATE = "bf2474c0d926165749f395f9ab3244f324eaf378"
 BUILD = "1.6.6"
 LIVE_BASELINE = "05917a41-0ab1-4772-87be-978e891bc0dc"
 PRODUCTION = "teach-room"
@@ -369,7 +369,7 @@ def apply_production(prod, account, operation):
     current = prod.active()
     if operation == "promote":
         require(current == baseline and prod.latest() == version, "Active or latest production version changed after stage")
-        prod.deploy(version, current, "AIROOM 1.6.6 promote accepted 99eb5f8")
+        prod.deploy(version, current, "AIROOM 1.6.6 promote accepted bf2474c")
         return f"Promoted {version}. Rollback stage Run ID: {receipt['run_id']}."
     require(current["version"] == version, "Different version already serves production; rollback stopped")
     prod.deploy(baseline["version"], current, "AIROOM 1.6.6 rollback to prior version")

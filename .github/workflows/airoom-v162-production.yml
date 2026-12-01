@@ -22,7 +22,7 @@ jobs:
           path: release
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: 99eb5f85c8f2c3fbc4c95c731f03d8a94480a8e8
+          ref: bf2474c0d926165749f395f9ab3244f324eaf378
           persist-credentials: false
           path: candidate
           sparse-checkout: airoom-review
@@ -33,7 +33,7 @@ jobs:
         working-directory: candidate
         run: |
           set -euo pipefail
-          git rev-parse HEAD | grep -Fx '99eb5f85c8f2c3fbc4c95c731f03d8a94480a8e8'
+          git rev-parse HEAD | grep -Fx 'bf2474c0d926165749f395f9ab3244f324eaf378'
           restored=airoom-review/v1.5.3/candidate/worker-v1.5.mjs
           digest=69f59afd4ab7b55e84a528b4fa4fc126b27b4a1a22eab9a705625ea8c3f7019f
           cat airoom-review/packed/"$digest"/00[12].gzpart | gzip -dc > "$restored"
@@ -44,7 +44,7 @@ jobs:
           AIROOM_BUNDLE="$RUNNER_TEMP/airoom-v166-workers.tar.gz"
           printf 'AIROOM_BUNDLE=%s\n' "$AIROOM_BUNDLE" >> "$GITHUB_ENV"
           hash="$(sha256sum worker-v1.5.mjs | cut -d' ' -f1)"
-          test "$hash" = "23c2addb44fdb814ff0a01f418be525c2fd9433c2bed4903a99a9c8db6487a41"
+          test "$hash" = "490bb26616839281b77905dcd34c0bdc386117daf76f9f02038ea3bb5806f271"
           printf 'AIROOM_WORKER_SHA256=%s\n' "$hash" >> "$GITHUB_ENV"
           tar -czf "$AIROOM_BUNDLE" worker-v1.5.mjs teach-room-legacy.mjs
       - name: Prepare the mobile browser for the isolated follow-up test
