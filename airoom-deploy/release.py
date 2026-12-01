@@ -12,9 +12,9 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parent
-CANDIDATE = "62f5bed7e38ac582fd51f476241dfc9963b83edc"
+CANDIDATE = "057b38a426370c0b0503f8819c13280b11ff6f7f"
 BUILD = "1.6.8"
-LIVE_BASELINE = "787d1e44-b52a-4380-9e61-223fe2baeab6"
+LIVE_BASELINE = "96d9e530-dba2-414a-be7c-e8d02de08a35"
 PRODUCTION = "teach-room"
 MODULE_HASHES = {
     "worker-v1.5.mjs": os.environ.get("AIROOM_WORKER_SHA256", ""),
@@ -166,6 +166,11 @@ def config_hash(config):
     return sha256(canonical(config))
 
 
+def gemini_bound(config):
+    return any(binding["name"] == "GEMINI_API_KEY" and binding["type"] in ("secret_text", "plain_text")
+               for binding in config["bindings"])
+
+
 def expected_latest(worker, base):
     if worker.name != PRODUCTION:
         return base["version"]
@@ -245,7 +250,8 @@ def isolation_setup(prod_config, test_config, worker, account, token):
 def smoke(origin, room_token):
     state = api_json(origin + "/api/studio/status", "Isolated AIROOM status")
     require(state.get("studioBuild") == "1.6.8" and state.get("claudeConfigured") is False
-            and state.get("gptConfigured") is False, "Isolated v1.6.8 must report both paid providers disabled")
+            and state.get("gptConfigured") is False and state.get("geminiConfigured") is False,
+            "Isolated v1.6.8 must report all external providers disabled")
 
     def request(operation, task):
         headers = {"Authorization": "Bearer " + room_token, "Content-Type": "application/json",
@@ -395,6 +401,7 @@ def stage(prod, account, token, modules):
                "run_id": os.environ["GITHUB_RUN_ID"], "target_hash": sha256(account.encode()),
                "production": prod.name, "production_baseline": base, "production_candidate": version,
                "config_hash": config_hash(prod_config), "routing_hash": config_hash(prod_routing),
+               "gemini_bound": gemini_bound(prod_config),
                "isolated_version": stage_version,
                "free_confirmed": True, "free_checks_passed": True, "paid_requests": 0}
     RECEIPT_DIR.mkdir(parents=True, exist_ok=True)
@@ -419,7 +426,7 @@ def apply_production(prod, account, operation):
     current = prod.active()
     if operation == "promote":
         require(current == baseline and prod.latest() == version, "Active or latest production version changed after stage")
-        prod.deploy(version, current, "AIROOM 1.6.8 promote accepted 73b5147")
+        prod.deploy(version, current, "AIROOM 1.6.8 promote accepted " + CANDIDATE[:7])
         return f"Promoted {version}. Rollback stage Run ID: {receipt['run_id']}."
     require(current["version"] == version, "Different version already serves production; rollback stopped")
     prod.deploy(baseline["version"], current, "AIROOM 1.6.8 rollback to prior version")

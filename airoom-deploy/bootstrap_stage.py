@@ -135,6 +135,20 @@ def main():
     print("::add-mask::" + room_token)
     prod = release.Worker(release.PRODUCTION, ACCOUNT, token)
     stage = release.Worker(WORKER_NAME, ACCOUNT, token)
+    baseline = prod.active()
+    if baseline["version"] != release.LIVE_BASELINE:
+        # A dashboard binding change can create a new version of the same code.
+        for asset, digest in (
+            ("core.js", "a00be865d0d41453a3f2e7e1cfab9ff8f7e0d3ee342922820c8b10e9de2ddbca"),
+            ("studio.js", "13c553f2e2a4e6b7b24f81afaaace251a7a4de32d1d7564cbc1e28e17b8a188a"),
+        ):
+            code, content = public("/studio/" + asset)
+            release.require(code == 200 and release.sha256(content) == digest,
+                            "The active production code is not the expected prior release")
+        release.require(prod.active() == baseline, "Production changed during baseline verification")
+        release.LIVE_BASELINE = baseline["version"]
+    present = release.gemini_bound(prod.config(baseline["version"]))
+    print("Production GEMINI_API_KEY binding: " + ("present" if present else "absent"), flush=True)
     stage_setup(prod, stage, room_token)
     os.environ.update(
         FREE_CONFIRMED="true", AIROOM_ISOLATION_WORKER=WORKER_NAME, AIROOM_ISOLATION_URL=ORIGIN,

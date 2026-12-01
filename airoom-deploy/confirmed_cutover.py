@@ -112,12 +112,13 @@ def main():
     CANDIDATE_VERSION = release.identifier(receipt["production_candidate"])
     release.require(receipt["run_id"] == STAGE_RUN and receipt["candidate"] == release.CANDIDATE,
                     "The isolated receipt does not match the approved Cloudflare candidate")
-    release.require(receipt["production_baseline"]["version"] == release.LIVE_BASELINE
-                    and receipt["free_checks_passed"] is True and receipt["paid_requests"] == 0,
+    release.identifier(receipt["production_baseline"]["version"])
+    release.require(receipt["free_checks_passed"] is True and receipt["paid_requests"] == 0
+                    and isinstance(receipt["gemini_bound"], bool),
                     "The receipt did not verify the pinned candidate in isolation")
     prod = release.Worker(release.PRODUCTION, account, token)
     baseline = prod.active()
-    release.require(baseline["version"] == release.LIVE_BASELINE and prod.latest() == CANDIDATE_VERSION,
+    release.require(baseline == receipt["production_baseline"] and prod.latest() == CANDIDATE_VERSION,
                     "Production version changed since the verified rollback; no cutover")
     stage = release.Worker("teach-room-stage", account, token)
     release.require(stage.active()["version"] == receipt["isolated_version"],
@@ -147,6 +148,10 @@ def main():
         release.require(code == 200 and new_root == old_root, "Original classroom page changed")
         release.require(auth_checks() == prior_auth, "Production authentication changed")
         checked = check_served_ui(modules["worker-v1.5.mjs"])
+        current = status()
+        gemini_loaded = current.get("geminiConfigured")
+        release.require(type(gemini_loaded) is bool and gemini_loaded == receipt["gemini_bound"],
+                        "The public runtime Gemini setting disagrees with the inherited binding")
         release.require(prod.active() == cutover, "Production changed during verification")
         release.require(release.config_hash(prod.config(CANDIDATE_VERSION)) == receipt["config_hash"]
                         and release.config_hash(prod.routing_settings()) == receipt["routing_hash"],
@@ -166,6 +171,7 @@ def main():
         f"Production AIROOM v1.6.8: {CANDIDATE_VERSION} (100%)",
         f"Cloudflare deployment: {cutover['deployment']}",
         f"Rollback version: {baseline['version']}",
+        "Production GEMINI_API_KEY: " + ("runtime confirmed" if gemini_loaded else "not configured"),
         f"Stage acceptance: {STAGE_RUN}",
         f"Production checks: version, original classroom, access controls, {checked} exact UI files, trade and Chronicle.",
         "Verified unchanged production binding and routing fingerprints. This run made zero model requests.",
