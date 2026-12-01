@@ -111,6 +111,15 @@ async function test() {
         {id:'pseudo.pseudo_total_chaos_resistance',value:{min:25}},{id:'pseudo.pseudo_increased_movement_speed',value:{min:30}}]],
       ['中型星團 召喚物生命','中型星團珠寶',undefined,[{id:'enchant.stat_3948993189',value:{option:30}}]],
       ['小型星團 火焰抗性','小型星團珠寶',undefined,[{id:'enchant.stat_3948993189',value:{option:46}}]],
+      ['護甲底子鞋 30跑',undefined,undefined,[{id:'pseudo.pseudo_increased_movement_speed',value:{min:30}}]],
+      ['血100全抗90混沌抗25紫晶戒指','紫晶戒指',undefined,[
+        {id:'pseudo.pseudo_total_life',value:{min:100}},{id:'pseudo.pseudo_total_elemental_resistance',value:{min:90}},
+        {id:'pseudo.pseudo_total_chaos_resistance',value:{min:25}}]],
+      ['三項 憎恨基礎暴率 紀律擊回','三相珠寶',undefined,[{id:'explicit.stat_2753985507'},{id:'explicit.stat_3765507527'}]],
+      ['藍王對碰 屍骨盟約','鈷藍珠寶',undefined,[{id:'explicit.stat_2460506030',value:{option:23572}}]],
+      ['紅王對碰 屍骨盟約','赤紅珠寶',undefined,[{id:'explicit.stat_1190333629',value:{option:23572}}]],
+      ['對碰 屍骨盟約',undefined,undefined,[{id:'explicit.stat_2460506030',value:{option:23572}},
+        {id:'explicit.stat_1190333629',value:{option:23572}}]],
       ['法血 4水',undefined,{mutated:{option:'false'}},[{id:'explicit.stat_2651470813',value:{min:4,max:4}}]],
       ['21等 20品 啟蒙','啟蒙輔助',{gem_level:{min:21,max:21},quality:{min:20,max:20}},[]],
       ['8天賦 大型星團珠寶 弓類傷害','巨型星團珠寶',undefined,[
@@ -122,6 +131,12 @@ async function test() {
       const {query}=JSON.parse(await page.locator('#buyoutQuery').textContent());
       assert.equal(query.type,type);
       if(text==='法血 4水')assert.equal(query.name,'魔血');
+      if(text==='護甲底子鞋 30跑'){
+        assert.deepEqual(query.filters.armour_filters.filters,{ar:{min:1}});
+        assert.equal(query.filters.type_filters.filters.category.option,'armour.boots');
+      }
+      if(text==='三項 憎恨基礎暴率 紀律擊回')assert.equal(query.name,'看守之眼');
+      if(text==='對碰 屍骨盟約')assert.equal(query.stats[0].type,'count');
       assert.deepEqual(query.filters.misc_filters?.filters,filters);
       assert.deepEqual(query.stats[0].filters,stats);
       assert.equal(await result.getByRole('textbox',{name:'補充回答'}).count(),0);

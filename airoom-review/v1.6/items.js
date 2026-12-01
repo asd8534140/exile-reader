@@ -3,16 +3,25 @@ globalThis.RoomItems=(()=>{
  const rows=__ITEM_IDENTITIES__;
  const clusterRows=__CLUSTER_STATS__;
  const normalize=text=>text.normalize('NFKC').trim().toLowerCase();
- function prepare(source){
+ function prepare(source,wordAt){
   const text=normalize(source).replace(/(\d)\s*趴/gu,'$1%');
   const breaks=new Set([0,text.length]);
   for(const token of text.matchAll(/\p{Script=Han}+|\d+(?:\.\d+)?|[a-z]+|[^\s]/gu)){
    breaks.add(token.index);breaks.add(token.index+token[0].length);
+   if(wordAt&&/^\d/u.test(token[0])){
+    const end=token.index+token[0].length;
+    const separator=text.slice(end).match(/^\s*%?\s*/u)[0];
+    const start=end+separator.length;
+    const affix=wordAt(text.slice(start),true);
+    if(affix?.k==='stat')breaks.add(start+affix.t.length);
+   }
   }
   return {text,breaks};
  }
  const official={tw:new Map(),international:new Map()};
  const indexes=Object.fromEntries(['unique','cluster','base','gem'].map(kind=>[kind,{names:new Map(),aliases:new Map()}]));
+ const uniqueSlang={"Watcher's Eye":['三項','三项'],'Forbidden Flesh':['藍王對碰','蓝王对碰'],
+   'Forbidden Flame':['紅王對碰','红王对碰']};
  const shortCluster={'Large Cluster Jewel':['大型星團','巨型星團'],
    'Medium Cluster Jewel':['中型星團'],'Small Cluster Jewel':['小型星團']};
  function add(map,word,row){
@@ -27,6 +36,7 @@ globalThis.RoomItems=(()=>{
   add(official.tw,tw,row);add(official.international,en,row);
   add(names,en,row);add(names,tw,row);
   for(const alias of row[5])add(aliases,alias,row);
+  if(kind==='unique')for(const alias of uniqueSlang[en]??[])add(aliases,alias,row);
   for(const alias of shortCluster[en]??[])add(aliases,alias,row);
  }
  const lookup=(text,kind)=>{
@@ -68,6 +78,73 @@ globalThis.RoomItems=(()=>{
   if(!row||(kind&&row[0]!==kind))return false;
   const expected=identity(row,realm);
   return item.type===expected.type&&item.name===expected.name;
+ }
+ function defence(text){
+  const match=text.match(/(護甲(?:閃避|es|能量護盾)?|閃避(?:es|能量護盾)?|能量護盾|es)\s*(?:底子|基底|裝)\s*(頭盔|胸甲|手套|鞋子|盾牌|頭|胸|手|鞋|盾)/u);
+  if(!match)return null;
+  const part={頭:'helmet',頭盔:'helmet',胸:'chest',胸甲:'chest',手:'gloves',手套:'gloves',
+    鞋:'boots',鞋子:'boots',盾:'shield',盾牌:'shield'}[match[2]];
+  const fields={護甲:'ar',閃避:'ev',能量護盾:'es',es:'es'};
+  const filters=Object.fromEntries(match[1].match(/護甲|閃避|能量護盾|es/gu).map(label=>[fields[label],{min:1}]));
+  return {category:'armour.'+part,filters,
+    rest:[text.slice(0,match.index).trim(),text.slice(match.index+match[0].length).trim()].filter(Boolean).join('、')};
+ }
+ const wearer=item=>item?.name;
+ const forbiddenByItem={'禁忌血肉':'2460506030','Forbidden Flesh':'2460506030',
+   '禁忌烈焰':'1190333629','Forbidden Flame':'1190333629'};
+ const pairedOptions=new Map();
+ const passiveIds=new Map();
+ for(const [stat,option,tw,en] of __FORBIDDEN_OPTIONS__){
+  for(const word of [tw,en]){
+   const key=normalize(word);
+   if(!pairedOptions.has(key))pairedOptions.set(key,option);
+   else if(pairedOptions.get(key)!==option)pairedOptions.set(key,null);
+   passiveIds.set('explicit.stat_'+stat+'|'+option,stat);
+  }
+ }
+ const pairedIds=new Set([...pairedOptions.values()].filter(option=>option&&
+   Object.values(forbiddenByItem).every(id=>passiveIds.has('explicit.stat_'+id+'|'+option))));
+ const passive=text=>pairedOptions.get(normalize(text).replace(/^(?:配置|allocates)\s*/u,''));
+ function barePair(text){
+  const match=text.match(/^(?:對碰|对碰)(?:[\s、，,]+(.+))?$/u)??text.match(/^(.+?)[\s、，,]+(?:對碰|对碰)$/u);
+  return match?{option:match[1]?passive(match[1]):0}:null;
+ }
+ const watcherWords=[
+  {id:'explicit.stat_2753985507',term:/^(?:憎恨\s*基礎暴(?:擊率|率)|被憎恨影響時\s*(?:基礎)?暴擊率)/u},
+  {id:'explicit.stat_3765507527',term:/^(?:紀律擊回|(?:被|受)紀律影響時(?:，)?(?:每)?擊中(?:一個敵人)?(?:獲得|回復)能量護盾)/u},
+ ];
+ const watcher=item=>['看守之眼',"Watcher's Eye"].includes(wearer(item));
+ function exclusive(raw,item){
+  const option=passive(raw),stat=forbiddenByItem[wearer(item)];
+  const id='explicit.stat_'+stat+'|'+option;
+  if(stat&&passiveIds.has(id))return {id,min:null,rest:''};
+  if(!watcher(item))return null;
+  for(const row of watcherWords){
+   const match=raw.match(row.term);
+   if(!match)continue;
+   const tail=raw.slice(match[0].length);
+   const amount=tail.match(/^\s*(\d{1,4})(?:\s*%)?/u);
+   if(!amount&&tail&&!boundary.test(tail[0]))continue;
+   return {id:row.id,min:amount?Number(amount[1]):null,rest:tail.slice(amount?.[0].length??0)};
+  }
+  return null;
+ }
+ function exclusiveStat(id,item){
+  return passiveIds.has(id)&&passiveIds.get(id)===forbiddenByItem[wearer(item)]||
+    watcher(item)&&watcherWords.some(row=>row.id===id);
+ }
+ const scopedOnly=id=>passiveIds.has(id)||watcherWords.some(row=>row.id===id);
+ function tradeStat({id,min,max}){
+  if(id.includes('|')){
+   const [base,option]=id.split('|');
+   return {id:base,value:{option:Number(option)}};
+  }
+  const value={...(min!==null?{min}:{}),...(max!==null?{max}:{})};
+  return min===null&&max===null?{id}:{id,value};
+ }
+ function pairedStats(option){
+  return {type:'count',value:{min:1},filters:['2460506030','1190333629'].map(id=>({
+    id:'explicit.stat_'+id,...(option?{value:{option}}:{})}))};
  }
  const options=new Map(clusterRows.map(([id])=>[id,id.startsWith('enchant.')]));
  options.set('enchant.stat_3086156145',false);
@@ -179,6 +256,7 @@ globalThis.RoomItems=(()=>{
   if(!id||number&&!percent)return {unsupported:true};
   return {id,min:Number(number??1),rest:raw.slice(match[0].length)};
  }
- return {prepare,find,lockEquipment,verifies,special,answer,clusterStat,isClusterStat:id=>options.has(id),option:id=>options.get(id)===true,vaal,
+ return {prepare,find,lockEquipment,verifies,special,answer,defence,barePair,pairedStats,validPair:option=>option===0||pairedIds.has(option),
+   exclusive,exclusiveStat,scopedOnly,tradeStat,clusterStat,isClusterStat:id=>options.has(id),option:id=>options.get(id)===true,vaal,
    vaalStat:(id,item,category)=>vaalIds.has(id)&&beltItem(item,category)};
 })();
