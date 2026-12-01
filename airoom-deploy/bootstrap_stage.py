@@ -114,7 +114,8 @@ def wait_for_edge(path, label, key, expected):
             if release.api_json(ORIGIN + path, label).get(key) == expected:
                 return
         except release.ReleaseError as error:
-            if "HTTP 404" not in str(error):
+            if not any(f"HTTP {code}" in str(error) for code in (401, 404)):
+                # The previous Worker can require authentication on an unknown path.
                 raise
         if attempt < 9:
             time.sleep(3)
