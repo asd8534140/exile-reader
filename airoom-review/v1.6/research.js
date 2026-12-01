@@ -338,7 +338,7 @@ function studioConfirmResearch(task,analysis,knowledge,pending,answer) {
   const [change] = unverified;
   const named = unverified.length===1 && change.target.words.includes(studioResearchKey(answer));
   if (!explicit && !named) return null;
-  const rule = answer==="確認並記住" ? studioResearchLesson(task,knowledge,matched) : null;
+  const rule = answer==="確認並記住"||named ? studioResearchLesson(task,knowledge,matched) : null;
   return {result:matched.result,...(rule?{rule}:{})};
 }
 

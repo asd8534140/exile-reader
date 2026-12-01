@@ -1,8 +1,3 @@
-function updateSearchLocation(){
- const realm=$('realm'), league=$('league').value.trim();
- $('searchLocation').textContent=realm.selectedOptions[0].textContent+' ／ '+(league||'未選聯盟');
-}
-
 function searchComplete(task){
  return task&&(task.state!=='pending'||task.expires<=Date.now()||task.tradePlan||
   task.result&&task.result.action!=='clarify'||task.received&&!task.question);

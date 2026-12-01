@@ -12,6 +12,11 @@ DIGESTS = {
     "stat-catalog.tsv.gz": "143fce51a9077700cb3a4d4e649441e52793ad6fc488745c6ae47008d87499e7",
     "search-knowledge.tsv.gz": "f8f633d3ad980222ddbbd8585e32f1fb04f760a0bc34876f4d5527133327e363",
 }
+CHARGES = {
+    "227523295": ("暴擊", "爆", "藍", "蓝"),
+    "1515657623": ("耐力", "紅", "红"),
+    "4078695": ("狂怒", "綠", "绿"),
+}
 
 
 def lines(name):
@@ -76,6 +81,15 @@ def runtime_catalog():
             if stat_id in stats:
                 stats[stat_id][2].update(k for word in concept["terms"] if (k := alias(word)))
 
+    # The 3.30 official trade catalogue exports both namespaces for these IDs.
+    for suffix, names in CHARGES.items():
+        tw, en, terms = stats["explicit.stat_" + suffix]
+        terms.update(prefix + name + "球" for prefix in ("", "最大") for name in names)
+        stats["implicit.stat_" + suffix] = [tw, en, {"隱性最大" + name + "球" for name in names}]
     packed = [[key, tw, en, sorted(words)] for key, (tw, en, words) in sorted(stats.items())]
     source = (HERE / "catalog.js").read_text()
-    return source.replace("__ITEMDB_ROWS__", json.dumps(packed, ensure_ascii=False, separators=(",", ":")))
+    rings = json.loads((CATALOG / "ring-charge-sources.json").read_text())
+    compact = lambda data: json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    return (source.replace("__ITEMDB_ROWS__", compact(packed))
+            .replace("__RING_CHARGE_SOURCES__", compact(rings))
+            .replace("__CHARGE_IDS__", compact(list(CHARGES))))

@@ -8,7 +8,7 @@ from pathlib import Path
 from catalog import runtime_catalog
 
 HERE = Path(__file__).resolve().parent
-BUILD = "1.6.5"
+BUILD = "1.6.6"
 BASE = HERE.parent / "v1.5.3" / "candidate"
 ENTRY_HASH = "69f59afd4ab7b55e84a528b4fa4fc126b27b4a1a22eab9a705625ea8c3f7019f"
 DEPENDENCIES = {
@@ -70,6 +70,16 @@ def mount_itemdb(source, catalogue):
           '、'+rest.slice(direction?.[0].length??0);""",
     )
     source = splice(source, "      const w=words.find(w=>input.startsWith(w.t));", "      const w=wordAt(input);")
+    source = splice(source, "      const w=wordAt(input);",
+                    """      const identified=wordAt(input);
+      const w=identified?.k==='stat'?{...identified,v:RoomAffix.forItem(identified.v,named?.item,t.realm)}:identified;""")
+    source = splice(source, "      const range=input.match(",
+                    r"""      if(RoomAffix.charge(w.v)){
+        input=input.replace(/^(?=(?:[。.,，、；;]|$))/u,'1').replace(/^\+(?=\d)/u,'');
+      }
+      const range=input.match(""")
+    source = splice(source, r'\s*(\d{1,5})(?![\d.])\s*(%?)\s*/u);',
+                    r'\s*\+?(\d{1,5})(?![\d.])\s*(%?)\s*/u);')
     source = splice(source,
                     "&&['pseudo.pseudo_total_life','pseudo.pseudo_total_mana'].includes(w.v)",
                     "&&(w.percent===false||['pseudo.pseudo_total_life','pseudo.pseudo_total_mana'].includes(w.v))")
@@ -114,13 +124,6 @@ def restore_roll_resolution(source):
       else if(accepted?.range)compiled=accepted;
     }
     return compiled?{research:replaced,compiled}:null;""")
-    source = splice(source, """    const unknown=open[0].raw;
-    const raw=task.text.normalize('NFKC').toLowerCase();
-    const position=raw.indexOf(unknown);
-    if(position<0||position!==raw.lastIndexOf(unknown))return null;
-    let replacement=answer;""",
-                  """    const unknown=open[0].raw;
-    let replacement=answer;""")
     source = splice(source, "  function incorporate(task,research,answer,rules) {",
               """  function replacePart(task,unknown,replacement) {
     const raw=task.text.normalize('NFKC').toLowerCase();
@@ -130,32 +133,15 @@ def restore_roll_resolution(source):
   }
 
   function incorporate(task,research,answer,rules,scoped=[]) {""")
-    return splice(source, """    const updated={...task,text:raw.slice(0,position)+replacement+raw.slice(position+unknown.length)};
-    const diagnosis={};
-    const result=RoomCore.parse(updated,rules,diagnosis);
-    if(!result){
-      if(diagnosis.fragments?.length<research.parts.length&&preserve(research.known,
-        {action:'trade_search',args:diagnosis.known}))return {nextTask:updated};
-      return null;
-    }
-    if(!preserve(research.known,result))return null;""",
-                  """    const updated=replacePart(task,unknown,replacement);
-    if(!updated)return null;
-    const diagnosis={};
-    let result=RoomCore.parse(updated,rules,diagnosis);
-    const known=compile(task,{...research,parts:research.parts.filter(p=>p.fixed)},new Map())?.result?.args??research.known;
-    if(!result){
-      const examined=inspect(updated,diagnosis,scoped);
-      const local=compile(updated,examined,new Map());
-      result=local?.result;
-      if(!result){
-        const fixed=compile(updated,{...examined,parts:examined.parts.filter(p=>p.fixed)},new Map())?.result?.args??examined.known;
-        if(diagnosis.fragments&&examined.parts.filter(part=>!part.fixed).length<open.length&&
-          preserve(known,{action:'trade_search',args:fixed}))return {nextTask:updated};
-        return null;
-      }
-    }
-    if(!preserve(known,result))return null;""")
+    source = splice(source, "  function splitMeasurement(text) {\n",
+                    r"""  function splitMeasurement(text) {
+    const prefix=text.match(/^([+-]?\d{1,5}\s*%?(?:以上|以下)?)\s*(\p{L}.*)$/u);
+    if(prefix)return {label:prefix[2].trim(),raw:prefix[1].trim(),value:measure(prefix[1].trim())};
+""")
+    start = source.index("  function incorporate(task,research,answer,rules,scoped=[])")
+    end = source.index("  return {answerText", start)
+    return source[:start] + (HERE / "clarification.js").read_text() + "\n" + source[end:]
+
 
 
 def mount_follow_up(source):
@@ -207,7 +193,8 @@ def mobile_layout(assets):
     page = assets["index.html"]
     settings_start = page.index('<div class="cols">')
     settings_end = page.index('<button class="primary"', settings_start)
-    settings = page[settings_start:settings_end]
+    settings = '<select id="realm" hidden><option value="tw">台服</option><option value="international">國際服</option></select>'
+    settings += '<input id="league" type="hidden" value="巫影密會">'
     page = page[:settings_start] + page[settings_end:]
     page = splice(page, '<div class="chips"><button data-example="4水穢生魔血">試用 4水穢生魔血</button></div>\n', "")
     controls_start = page.index('<details id="planControls"')
@@ -217,27 +204,34 @@ def mobile_layout(assets):
     mode_start = page.index('<span class="mode" id="mode"')
     mode_end = page.index('</header>', mode_start)
     mode = page[mode_start:mode_end]
-    page = page[:mode_start] + ('<details id="searchSettings"><summary id="searchLocation">台服 ／ 巫影密會</summary>'
-                               + settings + '</details>') + page[mode_end:]
+    page = page[:mode_start] + ('<div id="searchSettings" role="group" aria-label="伺服器">'
+                               '<button type="button" data-realm="tw" aria-pressed="true">台服</button>'
+                               '<button type="button" data-realm="international" aria-pressed="false">國際服</button>'
+                               + settings + '</div>') + page[mode_end:]
     page = splice(page, '</main>', '<details class="panel" id="developerPanel"><summary>開發者除錯面板</summary>'
                   + mode + controls + '<div id="taskDiagnostics" hidden></div></details></main>')
     assets["index.html"] = page
     assets["studio.css"] += (HERE / "mobile-studio.css").read_text()
 
-    script = assets["studio.js"]
+    script = (HERE / "market.js").read_text() + (HERE / "market-panel.js").read_text() + assets["studio.js"]
     script = splice(script, "r.replaceChildren();el('h2'",
                     "renderPrimary(t);$('taskDiagnostics').replaceChildren();$('taskDiagnostics').hidden=!t;"
                     "r.replaceChildren();el('h2'")
     script = splice(script, " addRow(r,t.realm==='tw'?'台服':'國際服',t.league);el('p',t.text,r);addRow(r,'狀態',status);",
-                    " addRow(r,'狀態',status);")
+                    " if(!tradeReady)addRow(r,'狀態',status);")
     script = splice(script, " if(status==='有找到')el('small','已找到可查的條件。掛單結果請看官方交易站。',r);\n", "")
     start = script.index(" const intent=t.trace?.intent;")
     end = script.index(" if(out?.action==='unique_trade'){", start)
     intent = script[start:end].replace("addRow(r,", "addRow(log,")
     script = script[:start] + script[end:]
+    start = script.index(" if(out?.action==='unique_trade'){")
+    end = script.index(" }else if(out){el('p'", start)
+    script = script[:start] + """ if(tradeReady){
+  renderBuyout(r,t,t.tradePlan??C.compile(t,out));
+""" + script[end:]
     script = splice(script, " if(!closed){\n if(t.question)renderFollowUp(r,t,draft);\n const a=",
                     """ if(!closed&&t.question)renderFollowUp(r,t,draft);
- if(!closed&&!t.question){
+ if(!closed&&!t.question&&!tradeReady){
  const a=""")
     script = splice(script, " action(a,'結案',()=>finishTask(t,'done'));\n action(a,'取消任務',()=>finishTask(t,'cancelled'));",
                     " if(t.relay&&!t.received)action(a,'取消',()=>finishTask(t,'cancelled'));")
@@ -249,14 +243,29 @@ def mobile_layout(assets):
                     "if(!tradeReady&&t.trace.unknown)addRow(log,'待核對片段',t.trace.unknown);")
     script = splice(script, "$('submit').onclick=guard(()=>begin());",
                     """$('submit').onclick=guard(()=>primaryAction());
-$('searchSettings').addEventListener('toggle', updateSearchLocation);
-$('league').addEventListener('input', updateSearchLocation);""")
+for(const button of document.querySelectorAll('[data-realm]'))
+ button.onclick=guard(()=>selectRealm(button.dataset.realm));""")
     script = splice(script, "if(!cloudConnected){$('cloudControls').open=true;return;}",
                     "if(!cloudConnected){$('developerPanel').open=true;$('cloudControls').open=true;$('cloudCode').focus();return;}")
     script = splice(script, "(x.question&&x.received?'等候回覆':'處理中')",
                     "(x.question&&x.received?'等候回覆':searchComplete(x)?'已完成':'處理中')")
-    script = splice(script, "$('league').value=$('realm').value==='tw'?'巫影密會':'Standard';",
-                    "$('league').value=$('realm').value==='tw'?'巫影密會':'Standard';updateSearchLocation();")
+    script = splice(script, "$('realm').onchange=()=>{$('league').value=$('realm').value==='tw'?'巫影密會':'Standard';};", "")
+    script = splice(script, "async function begin(text=$('sentence').value){",
+                    "async function begin(text=$('sentence').value,noAI=false){")
+    script = splice(script, "C.create(text,$('realm').value,$('league').value.trim())",
+                    "C.create(text,$('realm').value,RoomMarket.realm($('realm').value).league)")
+    script = splice(script, "else if(t&&!t.result&&!t.tradePlan)await submitCloud(t);",
+                    "else if(t&&!t.result&&!t.tradePlan)await submitCloud(t,false,undefined,noAI);")
+    script = splice(script, "async function submitCloud(t,confirmAlias=false,answer){",
+                    "async function submitCloud(t,confirmAlias=false,answer,noAI=false){")
+    script = splice(script, "function resolveCenter(t,confirmAlias=false){",
+                    "function resolveCenter(t,confirmAlias=false,noAI=false){")
+    script = splice(script, "expires:t.expires,...(confirmAlias?",
+                    "expires:t.expires,...(cloudMode||noAI?{noAI:true}:{}),...(confirmAlias?")
+    script = splice(script, "已知條件優先用既有知識。未解片段由已啟用的 AI 核對。",
+                    "未辨識的條件可用正式詞綴補答，核對後會保存別名。")
+    script = splice(script, "await resolveCenter(t,confirmAlias):",
+                    "await resolveCenter(t,confirmAlias,noAI):")
     assets["studio.js"] = script
 
 
@@ -327,19 +336,10 @@ def assemble(source, enable_r8=False):
     answer,history:[...history,{question:original.reply.args.text,answer}],
     previousIntent:original.continuation.intent};""",
     )
-    source = splice(
-        source,
-        "if(!verified?.range&&!repeated&&!analysis.noAI&&analysis.study){",
-        'if(!verified?.range&&!repeated&&!staleConfirmation&&!analysis.noAI&&RoomCore.moduleFor(task.text)==="poe1"){',
-    )
-    source = splice(
-        source,
-        "const prompt=studioStudyPrompt(task,analysis.study,semantic,dialogue);\n"
-        "        if(enc.encode(prompt).length<=2400){",
-        """if(semantic)analysis.semantic=semantic;
-        const prompt=studioResearchPrompt(task,analysis,dialogue);
-        if(enc.encode(prompt).length<=STUDIO_RESEARCH_LIMIT){""",
-    )
+    source = splice(source, "analysis.noAI=original.continuation.noAI===true||input.noAI===true;", "analysis.noAI=true;")
+    start = source.index("    if(!verified?.range&&!repeated&&!analysis.noAI&&analysis.study){")
+    end = source.index("    const response=studioOutcome", start)
+    source = source[:start] + source[end:]
     source = splice(
         source,
         """    const response=studioOutcome(row,input.id,original.owner!==input.id);
@@ -383,16 +383,11 @@ def assemble(source, enable_r8=False):
     )
     source = splice(
         source,
-        'if(enc.encode(prompt).length<=STUDIO_RESEARCH_LIMIT){',
-        """if(enc.encode(prompt).length>STUDIO_RESEARCH_LIMIT)analysis.researchTooLong=true;
-        else{""",
-    )
-    source = splice(
-        source,
         'outcome=studioQuestion(task,analysis,"parse_failed");',
-        """outcome=studioQuestion(task,analysis,analysis.researchTooLong?"request_too_long":"parse_failed");
-    if(analysis.researchTooLong)outcome.reply=studioReply(task,"已保留先前對話。內容超過本輪研究上限，請新開任務，只帶入仍需整理的條件。");
-    if(staleConfirmation)outcome.reply=studioReply(task,"原本的詞義目前無法重新核對。請補充正式詞綴名稱。");""",
+        """outcome=studioQuestion(task,analysis,"parse_failed");
+    outcome.reply=studioReply(task,staleConfirmation?
+      "原本的詞義目前無法重新核對。請補充正式詞綴名稱。":
+      "未能核對補答。請輸入正式詞綴名稱或 ID。");""",
     )
     # Retire the invalid test alias from clients' derived caches while retaining its D1 record.
     source = splice(source, "      env.DB.prepare(`DELETE FROM airoom_v15_knowledge WHERE ${predicate}`),\n", "")
@@ -466,6 +461,10 @@ async function studioSemanticPlan(env,task,knowledge){
 """
     source = splice(source, "function studioOutcome(row, id, shared = true) {",
                     resolved + "function studioOutcome(row, id, shared = true) {")
+    source = splice(source, "async function studioRoute(req, env, ctx, url) {",
+                    (HERE / "market.js").read_text() + (HERE / "market-api.js").read_text()
+                    + "\nasync function studioRoute(req, env, ctx, url) {\n"
+                    + '  if(url.pathname==="/api/studio/buyout")return studioBuyout(req,ctx);')
     source = splice(source, 'reply: analysis.result, trace: analysis.trace,',
                     'reply: analysis.result, trace: studioResolvedTrace(analysis.trace,analysis.result),')
     source = splice(source, "    outcome={...outcome,owner:task.id,inference:{...usage,",

@@ -6,7 +6,7 @@ const {chromium} = require('playwright-core');
 const build = process.env.AIROOM_BUILD;
 const origin = process.env.AIROOM_TEST_ORIGIN || 'https://airoom.test';
 const code = build ? 'offline-fixture' : process.env.AIROOM_TEST_CODE;
-const version = '1.6.5';
+const version = '1.6.6';
 assert.ok(code, 'The isolated browser test requires its own room code');
 
 async function localWorker() {
@@ -15,7 +15,16 @@ async function localWorker() {
   const worker = new Miniflare({
     modules: true, scriptPath: join(build, 'worker-v1.5.mjs'), compatibilityDate: '2026-08-06',
     bindings: {ROOM_TOKEN: code}, d1Databases: ['DB'],
-    outboundService() { throw Error('Unexpected outgoing call'); },
+    async outboundService(request) {
+      const url=new URL(request.url);
+      assert.ok(['pathofexile.tw','www.pathofexile.com'].includes(url.host));
+      if(url.pathname.includes('/search/')) {
+        const {query}=await request.json();
+        assert.equal(query.status.option,'securable');
+        return Response.json({id:'fixture-query',result:['fixture-listing'],total:1});
+      }
+      return Response.json({result:[{listing:{price:{type:'~b/o',amount:9,currency:'divine'}}}]});
+    },
   });
   const db = await worker.getD1Database('DB');
   const schema = `CREATE TABLE rate(bucket TEXT PRIMARY KEY,n INTEGER);
@@ -53,30 +62,47 @@ async function test() {
     const settings = page.locator('#searchSettings');
     const result = page.locator('#result');
     assert.equal(await developer.evaluate(node => node.open), false);
-    assert.equal(await settings.evaluate(node => node.open), false);
-    assert.equal(await settings.locator('summary').textContent(), '台服 ／ 巫影密會');
-    assert.equal(await page.getByRole('button', {name: /試用/}).count(), 0);
-    await settings.locator('summary').click();
-    await page.locator('#realm').selectOption('international');
-    assert.equal(await settings.locator('summary').textContent(), '國際服 ／ Standard');
-    await page.locator('#realm').selectOption('tw');
-    await settings.locator('summary').click();
-    async function trade(value) {
-      await result.getByText('有找到', {exact: true}).waitFor();
-      const link = await result.getByRole('link', {name: '在官方交易站搜尋'}).getAttribute('href');
-      const {query} = JSON.parse(new URL(link).searchParams.get('q'));
-      assert.equal(query.name, '鰥寡之托');
-      assert.deepEqual(query.stats[0].filters, [{id: 'explicit.stat_1200678966', value}]);
-      await page.getByRole('button', {name: '重新查詢'}).waitFor();
+    const tw=settings.getByRole('button',{name:'台服',exact:true});
+    const international=settings.getByRole('button',{name:'國際服',exact:true});
+    assert.equal(await tw.getAttribute('aria-pressed'),'true');
+    async function trade(name, stat, value) {
+      await result.getByRole('link',{name:'前往官方市集'}).waitFor();
+      const {query}=JSON.parse(await page.locator('#buyoutQuery').textContent());
+      assert.equal(query.status.option,'securable');
+      assert.equal(query.name,name);
+      assert.deepEqual(query.stats[0].filters,[{id:stat,value}]);
+      await page.getByRole('button',{name:'重新查詢'}).waitFor();
     }
-    await page.locator('#sentence').fill('250趴 箭袋弓');
-    await page.getByRole('button', {name: '解析需求'}).click();
-    await trade({min: 250});
-    assert.equal(await result.getByRole('textbox', {name: '補充回答'}).count(), 0);
-    assert.equal(await result.getByText('本機解析', {exact:true}).count(), 0);
-    assert.equal(resolve.length, 0);
-    await page.getByRole('button', {name: '重新查詢'}).click();
-    assert.equal(await page.locator('#sentence').inputValue(), '');
+    async function quote(selection) {
+      const responsePromise=response('buyout');
+      await selection();
+      const http=await responsePromise;
+      const outcome=await http.json();
+      assert.equal(http.status(),200);
+      assert.ok(['ok','empty'].includes(outcome.status), 'Official buyout search did not return a result');
+      if(outcome.status==='ok')await result.getByText(/^直購價/).waitFor();
+      else await result.getByText('目前沒有符合條件的直購掛單',{exact:true}).waitFor();
+      assert.equal(await result.locator('pre').count(),0);
+      return outcome.status;
+    }
+    await page.locator('#sentence').fill('失落同心 最大爆球');
+    const twQuote=await quote(()=>page.getByRole('button',{name:'解析需求'}).click());
+    await trade('失落同心','implicit.stat_227523295',{min:1});
+    assert.match(await result.getByRole('link',{name:'前往官方市集'}).getAttribute('href'),/^https:\/\/pathofexile\.tw\/trade\/search\//);
+    const intQuote=await quote(()=>international.click());
+    await trade('Lost Unity','implicit.stat_227523295',{min:1});
+    assert.equal(await international.getAttribute('aria-pressed'),'true');
+    assert.match(await result.getByRole('link',{name:'前往官方市集'}).getAttribute('href'),/^https:\/\/www\.pathofexile\.com\/trade\/search\/Covens\//);
+    assert.equal(resolve.length,0);
+    await page.getByRole('button',{name:'重新查詢'}).click();
+    await tw.click();
+    const reference=await quote(async()=>{
+      await page.locator('#sentence').fill('失落同心');
+      await page.getByRole('button',{name:'解析需求'}).click();
+    });
+    await page.getByRole('button',{name:'重新查詢'}).click();
+    assert.equal(await page.locator('#sentence').inputValue(),'');
+    console.log(JSON.stringify({twQuote,intQuote,reference}));
 
     await developer.locator(':scope > summary').click();
     await page.getByText('雲端工作室', {exact: true}).click();
@@ -114,10 +140,10 @@ async function test() {
     assert.equal(completed.trace.unknown, undefined);
     assert.deepEqual(answers, [{id: resolve[0].id, questionId: pending.question.id, answer: '我是指剛好245%的意思'}]);
     assert.equal(resolve.length, 1);
-    await trade({min: 245, max: 245});
+    await trade('鰥寡之托','explicit.stat_1200678966',{min:245,max:245});
     assert.equal(await field.count(), 0);
     assert.equal(await developer.evaluate(node => node.open), false);
-    console.log('Mobile browser acceptance: 250趴 direct trade, same-task follow-up clears the fragment, state-aware controls, zero model calls.');
+    console.log('Mobile browser acceptance: Lost Unity, two official leagues, buyout card, same-task local follow-up, zero model calls.');
   } finally {
     await browser.close();
     await worker?.dispose();
