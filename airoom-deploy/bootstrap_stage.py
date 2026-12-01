@@ -123,7 +123,7 @@ def wait_for_edge(path, label, key, expected):
 
 
 def main():
-    release.HTTP.addheaders = [("User-Agent", "AIROOM-Stage-Acceptance/1.6.2")]
+    release.HTTP.addheaders = [("User-Agent", "AIROOM-Stage-Acceptance/1.6.3")]
     configured = os.getenv("CLOUDFLARE_ACCOUNT_ID") or ACCOUNT
     token = os.getenv("CLOUDFLARE_API_TOKEN", "")
     release.require(configured == ACCOUNT and re.fullmatch(r"[A-Za-z0-9_-]{30,150}", token),
@@ -142,7 +142,7 @@ def main():
 
     def smoke_after_propagation(origin, secret):
         for attempt in range(5):
-            wait_for_edge("/api/studio/status", "Isolated v1.6.2", "studioBuild", "1.6.2")
+            wait_for_edge("/api/studio/status", "Isolated v1.6.3", "studioBuild", "1.6.3")
             try:
                 return smoke(origin, secret)
             except release.ReleaseError as error:

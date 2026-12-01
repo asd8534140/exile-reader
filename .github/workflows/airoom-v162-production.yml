@@ -1,4 +1,4 @@
-name: AIROOM v1.6.2 production update
+name: AIROOM v1.6.3 production update
 on:
   push:
     branches: [work/airoom-v162-production]
@@ -22,51 +22,49 @@ jobs:
           path: release
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: 26a95cfe0a271a32f9e36d455d3a0c30f52560f0
+          ref: 40d786350901d112bfd70b3e9ebeee1aeba60c0c
           persist-credentials: false
           path: candidate
           sparse-checkout: airoom-review
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Reproduce the exact Worker accepted in isolation
+      - name: Package the pinned Worker and replay free compatibility tests
         working-directory: candidate
         run: |
           set -euo pipefail
-          git rev-parse HEAD | grep -Fx '26a95cfe0a271a32f9e36d455d3a0c30f52560f0'
+          git rev-parse HEAD | grep -Fx '40d786350901d112bfd70b3e9ebeee1aeba60c0c'
           restored=airoom-review/v1.5.3/candidate/worker-v1.5.mjs
           digest=69f59afd4ab7b55e84a528b4fa4fc126b27b4a1a22eab9a705625ea8c3f7019f
           cat airoom-review/packed/"$digest"/00[12].gzpart | gzip -dc > "$restored"
           printf '%s  %s\n' "$digest" "$restored" | sha256sum -c
-          python3 airoom-review/v1.6/build.py "$RUNNER_TEMP/airoom-v162"
-          cd "$RUNNER_TEMP/airoom-v162"
-          AIROOM_BUNDLE="$RUNNER_TEMP/airoom-v162-workers.tar.gz"
+          sh airoom-review/v1.6/verify-free.sh
+          python3 airoom-review/v1.6/build.py "$RUNNER_TEMP/airoom-v163"
+          cd "$RUNNER_TEMP/airoom-v163"
+          AIROOM_BUNDLE="$RUNNER_TEMP/airoom-v163-workers.tar.gz"
           printf 'AIROOM_BUNDLE=%s\n' "$AIROOM_BUNDLE" >> "$GITHUB_ENV"
           hash="$(sha256sum worker-v1.5.mjs | cut -d' ' -f1)"
-          test "$hash" = "f6981c5a10030a2f0f6eb66de3cf4e8d1633dd73012550a11c25c9ae742535ae"
+          test "$hash" = "10a01c05af8d7aa496573c8997298914eaa9c4f7f21faafe64891476b83c51d9"
           printf 'AIROOM_WORKER_SHA256=%s\n' "$hash" >> "$GITHUB_ENV"
           tar -czf "$AIROOM_BUNDLE" worker-v1.5.mjs teach-room-legacy.mjs
-      - name: Verify the v1.6.2 isolation receipt
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          run_id=46564468759
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" |
-            jq -e '.id == 46564468759 and .head_sha == "b7c27cd26149fc7edc366d9fb7006d95305ea307"
-              and .path == ".github/workflows/airoom-v162-production.yml"
-              and .event == "push" and .run_attempt == 1 and .status == "completed"' >/dev/null
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs" |
-            jq -e '.jobs | any(.steps | any(.name == "Verify the isolated Worker and upload the accepted production candidate" and .conclusion == "success"))' >/dev/null
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" |
-            jq -e '.artifacts | any(.id == 15447082830 and .name == "airoom-v162-stage-1"
-              and .expired == false and .digest == "sha256:9f59fb88b78a66c1193247ddc9c997e65fdc5ec9a7e403d6b66d785b6a143589")' >/dev/null
-          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name "airoom-v162-stage-1" --dir "$RUNNER_TEMP/airoom"
-      - name: Verify the served isolated files before switching and check production without models
+      - name: Verify the isolated Worker and upload the accepted production candidate
         working-directory: release
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          STAGE_RUN_ID: '46564468759'
+        run: python3 airoom-deploy/bootstrap_stage.py
+      - name: Save rollback and acceptance details before traffic changes
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: airoom-v163-stage-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/airoom/stage.json
+          retention-days: 30
+          if-no-files-found: error
+      - name: Switch the same production website and verify it without model calls
+        working-directory: release
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          STAGE_RUN_ID: ${{ github.run_id }}
           CONFIRMED: 'true'
         run: python3 airoom-deploy/confirmed_cutover.py

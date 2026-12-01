@@ -15,10 +15,9 @@ import release
 
 ACCOUNT = "845dbd356a34eede95ab8e63992fd186"
 PRODUCTION_URL = "https://teach-room.asd8534140.workers.dev"
-STAGE_RUN = "46564468759"
-ACCEPTED = "36ce3ee6-22fc-4cfa-bf41-936b9654ea1e"
+STAGE_RUN = os.environ["GITHUB_RUN_ID"]
 ISOLATION_URL = "https://teach-room-stage.asd8534140.workers.dev"
-USER_AGENT = "AIROOM-Release-Acceptance/1.6.2"
+USER_AGENT = "AIROOM-Release-Acceptance/1.6.3"
 
 
 def public(path, *, no_ai_unauthenticated_probe=False, origin=PRODUCTION_URL):
@@ -113,7 +112,7 @@ def main():
     CANDIDATE_VERSION = release.identifier(receipt["production_candidate"])
     release.require(receipt["run_id"] == STAGE_RUN and receipt["candidate"] == release.CANDIDATE,
                     "The isolated receipt does not match the approved Cloudflare candidate")
-    release.require(CANDIDATE_VERSION == ACCEPTED and receipt["production_baseline"]["version"] == release.LIVE_BASELINE
+    release.require(receipt["production_baseline"]["version"] == release.LIVE_BASELINE
                     and receipt["free_checks_passed"] is True and receipt["paid_requests"] == 0,
                     "The receipt did not verify the pinned candidate in isolation")
     prod = release.Worker(release.PRODUCTION, account, token)
@@ -124,14 +123,10 @@ def main():
     release.require(stage.active()["version"] == receipt["isolated_version"],
                     "The accepted isolated Worker version changed")
     check_served_ui(modules["worker-v1.5.mjs"], ISOLATION_URL)
-    # The automatic rollback made a new deployment of the same baseline version.
-    # Narrow this run's receipt to that exact current deployment before reuse.
-    receipt["production_baseline"] = baseline
-    (release.RECEIPT_DIR / "stage.json").write_text(json.dumps(receipt))
     code, old_root = public("/")
     release.require(code == 200 and b"<html" in old_root.lower(), "Existing classroom page is unavailable; no cutover")
     previous = status()
-    release.require(previous["studioBuild"] == "1.6", "Public production does not report the verified baseline")
+    release.require(previous["studioBuild"] == "1.6.2", "Public production does not report the verified baseline")
     prior_auth = auth_checks()
     print(f"Baseline verified: {baseline['version']} (build {previous['studioBuild']}).")
     try:
@@ -168,7 +163,7 @@ def main():
         )) from None
 
     report = [
-        f"Production AIROOM v1.6.2: {CANDIDATE_VERSION} (100%)",
+        f"Production AIROOM v1.6.3: {CANDIDATE_VERSION} (100%)",
         f"Cloudflare deployment: {cutover['deployment']}",
         f"Rollback version: {baseline['version']}",
         f"Stage acceptance: {STAGE_RUN}",

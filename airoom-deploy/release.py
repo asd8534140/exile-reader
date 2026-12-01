@@ -12,10 +12,9 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parent
-CANDIDATE = "26a95cfe0a271a32f9e36d455d3a0c30f52560f0"
-BUILD = "1.6.2"
-LIVE_BASELINE = "fb67fde5-3c69-4c67-91e2-6f1685a8dfcf"
-OLD_DRAFT = "b2128d25-7931-4898-b7a0-660cee60fdb9"
+CANDIDATE = "40d786350901d112bfd70b3e9ebeee1aeba60c0c"
+BUILD = "1.6.3"
+LIVE_BASELINE = "36ce3ee6-22fc-4cfa-bf41-936b9654ea1e"
 PRODUCTION = "teach-room"
 MODULE_HASHES = {
     "worker-v1.5.mjs": os.environ.get("AIROOM_WORKER_SHA256", ""),
@@ -171,16 +170,7 @@ def expected_latest(worker, base):
     if worker.name != PRODUCTION:
         return base["version"]
     require(base["version"] == LIVE_BASELINE, "Unexpected active production version")
-    receipt = json.loads((Path(os.environ["RUNNER_TEMP"]) / "previous-airoom" / "stage.json").read_text())
-    require(receipt["candidate"] == "8540bde52818d45e4df11399c859dcf340affbf8"
-            and receipt["run_id"] == "46561352683" and receipt["production"] == PRODUCTION
-            and receipt["production_baseline"] == base and receipt["production_candidate"] == OLD_DRAFT
-            and receipt["free_checks_passed"] is True and receipt["paid_requests"] == 0,
-            "Previous isolated receipt does not match the current production state")
-    require(all(config_hash(worker.config(v)) == receipt["config_hash"] for v in (LIVE_BASELINE, OLD_DRAFT))
-            and config_hash(worker.routing_settings()) == receipt["routing_hash"],
-            "Production runtime, bindings or routing diverged from the previous accepted upload")
-    return OLD_DRAFT
+    return LIVE_BASELINE
 
 
 def upload(worker, base, config, modules, job):
@@ -196,7 +186,7 @@ def upload(worker, base, config, modules, job):
     date, flags = compat(config)
     metadata = {
         "main_module": "worker-v1.5.mjs",
-        "annotations": {"workers/commit_sha": CANDIDATE, "workers/message": f"AIROOM 1.6.2 {job}"},
+        "annotations": {"workers/commit_sha": CANDIDATE, "workers/message": f"AIROOM 1.6.3 {job}"},
         "bindings": [{"type": "inherit", "name": row["name"]} for row in config["bindings"]],
         "compatibility_date": date,
         "compatibility_flags": flags,
@@ -254,38 +244,61 @@ def isolation_setup(prod_config, test_config, worker, account, token):
 
 def smoke(origin, room_token):
     state = api_json(origin + "/api/studio/status", "Isolated AIROOM status")
-    require(state.get("studioBuild") == "1.6.2" and state.get("claudeConfigured") is False
-            and state.get("gptConfigured") is False, "Isolated v1.6.2 must report both paid providers disabled")
+    require(state.get("studioBuild") == "1.6.3" and state.get("claudeConfigured") is False
+            and state.get("gptConfigured") is False, "Isolated v1.6.3 must report both paid providers disabled")
 
-    def search(text):
+    def request(operation, task):
         headers = {"Authorization": "Bearer " + room_token, "Content-Type": "application/json",
                    "X-Nonce": str(uuid.uuid4()), "X-Time": str(int(time.time()))}
-        task = {"id": str(uuid.uuid4()), "text": text, "realm": "tw", "league": "巫影密會",
-                "expires": int(time.time() * 1000) + 1_700_000, "noAI": True}
-        result = api_json(origin + "/api/studio/app_resolve", "Isolated free search", headers, canonical(task))
+        result = api_json(origin + "/api/studio/app_" + operation, "Isolated free " + operation,
+                          headers, canonical({**task, "noAI": True}))
         inference = result.get("inference", {})
         require(inference.get("requests") == 0 and inference.get("costUsd") == 0,
-                "Isolated search did not confirm zero paid use")
+                "Isolated request did not confirm zero paid use")
         return result
 
-    found = search("戒指、80血 35總抗 17混抗，2D以內")
+    def search(text):
+        return request("resolve", {"id": str(uuid.uuid4()), "text": text, "realm": "tw", "league": "巫影密會",
+                                   "expires": int(time.time() * 1000) + 1_700_000})
+
+    found = search("3D內100血40總抗20混抗戒指")
     args = found.get("reply", {}).get("args", {})
     require(found.get("status") == "local" and found["reply"]["action"] == "trade_search"
             and args.get("category") == "accessory.ring"
-            and args.get("price") == {"currency": "divine", "max": 2}
+            and args.get("price") == {"currency": "divine", "max": 3}
             and args.get("stats") == [
-                {"id": "pseudo.pseudo_total_life", "min": 80, "max": None},
-                {"id": "pseudo.pseudo_total_resistance", "min": 35, "max": None},
-                {"id": "pseudo.pseudo_total_chaos_resistance", "min": 17, "max": None},
+                {"id": "pseudo.pseudo_total_life", "min": 100, "max": None},
+                {"id": "pseudo.pseudo_total_resistance", "min": 40, "max": None},
+                {"id": "pseudo.pseudo_total_chaos_resistance", "min": 20, "max": None},
             ], "Isolated compound search produced different trade conditions")
-    talisman = search("+1幽魂的魔符")
-    require(talisman.get("status") == "local" and talisman["reply"]["action"] == "trade_search"
-            and talisman["reply"]["args"].get("item") == {"type": "食腐蟲后魔符"},
-            "Verified spectre talisman failed local parsing")
+    elemental = search("生命80 混抗20 全抗70 紫晶戒指")
+    args = elemental.get("reply", {}).get("args", {})
+    require(elemental.get("status") == "local" and args.get("item", {}).get("type") == "紫晶戒指"
+            and {r["id"]: r["min"] for r in args["stats"]} == {
+                "pseudo.pseudo_total_life": 80, "pseudo.pseudo_total_chaos_resistance": 20,
+                "pseudo.pseudo_total_elemental_resistance": 70},
+            "Isolated elemental-resistance search produced different trade conditions")
+    for text, base in (("+1幽魂的魔符", "食腐蟲后魔符"), ("+1藍球的魔符", "反芻鳥魔符")):
+        talisman = search(text)
+        require(talisman.get("status") == "local" and talisman["reply"]["action"] == "trade_search"
+                and talisman["reply"]["args"].get("item") == {"type": base},
+                "Verified talisman failed local parsing")
+    stat = "explicit.stat_1200678966"
+    bow = search("250%以上的箭袋弓")
+    require(bow.get("status") == "local" and bow["reply"]["args"]["stats"] == [
+        {"id": stat, "min": 250, "max": None}], "Isolated Widowhail lower bound changed")
+    pending = search("245、箭袋弓")
+    require(pending.get("status") == "needs_input", "Isolated Widowhail unit question did not open")
+    task_id = pending["reply"]["id"]
+    answered = request("answer", {"id": task_id, "questionId": pending["question"]["id"],
+                                 "answer": "我是指剛好245%的意思"})
+    require(answered.get("status") == "done" and answered["reply"]["id"] == task_id
+            and answered["reply"]["args"]["stats"] == [{"id": stat, "min": 245, "max": 245}],
+            "Isolated Widowhail clarification did not preserve the task and exact bounds")
     unknown = search("戒指 盈餘生命90")
     require(unknown.get("reply", {}).get("action") == "clarify",
             "Isolated unknown condition did not request clarification")
-    print("Workers acceptance: v1.6.2, compound search, spectre talisman, clarification, 0 paid requests.")
+    print("Workers acceptance: v1.6.3, six reported queries, same-task clarification, zero model requests.")
 
 
 def stage(prod, account, token, modules):
@@ -302,12 +315,12 @@ def stage(prod, account, token, modules):
     origin, room_token = isolation_setup(prod_config, stage_config, stage_worker, account, token)
     stage_version = upload(stage_worker, stage_base, stage_config, modules, "isolated acceptance")
     try:
-        stage_worker.deploy(stage_version, stage_base, "AIROOM 1.6.2 isolated acceptance")
+        stage_worker.deploy(stage_version, stage_base, "AIROOM 1.6.3 isolated acceptance")
         smoke(origin, room_token)
     except (ReleaseError, KeyError, TypeError, ValueError):
         active = stage_worker.active()
         if active["version"] == stage_version:
-            stage_worker.deploy(stage_base["version"], active, "AIROOM 1.6.2 restore isolated baseline after failure")
+            stage_worker.deploy(stage_base["version"], active, "AIROOM 1.6.3 restore isolated baseline after failure")
         raise
     require(prod.routing_settings() == prod_routing, "Production routing or Worker settings changed during acceptance")
     version = upload(prod, base, prod_config, modules, "candidate after isolated acceptance")
@@ -340,10 +353,10 @@ def apply_production(prod, account, operation):
     current = prod.active()
     if operation == "promote":
         require(current == baseline and prod.latest() == version, "Active or latest production version changed after stage")
-        prod.deploy(version, current, "AIROOM 1.6.2 promote accepted 26a95cf")
+        prod.deploy(version, current, "AIROOM 1.6.3 promote accepted 40d7863")
         return f"Promoted {version}. Rollback stage Run ID: {receipt['run_id']}."
     require(current["version"] == version, "Different version already serves production; rollback stopped")
-    prod.deploy(baseline["version"], current, "AIROOM 1.6.2 rollback to prior version")
+    prod.deploy(baseline["version"], current, "AIROOM 1.6.3 rollback to prior version")
     return f"Rolled back to {baseline['version']}. D1 and resource bindings preserved."
 
 

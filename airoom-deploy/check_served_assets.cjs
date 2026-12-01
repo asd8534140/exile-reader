@@ -21,3 +21,25 @@ assert.equal(RoomCore.parse(talisman).args.item.type, "食腐蟲后魔符");
 const guide = task("編年史：永恆珠寶");
 assert.equal(RoomCore.parse(guide).action, "chronicle");
 console.log("Production-served assets verified offline: trade bounds, price and Chronicle navigation.");
+
+for (const [text, type] of [
+  ["+1幽魂的魔符", "食腐蟲后魔符"],
+  ["+1藍球的魔符", "反芻鳥魔符"],
+]) {
+  const request = task(text);
+  assert.equal(RoomCore.compile(request, RoomCore.parse(request)).query.type, type);
+}
+const composite = task("3D內100血40總抗20混抗戒指");
+const compact = RoomCore.compile(composite, RoomCore.parse(composite)).query;
+assert.deepEqual(compact.filters.trade_filters.filters.price, {option: "divine", max: 3});
+assert.deepEqual(compact.stats[0].filters, [
+  {id: "pseudo.pseudo_total_life", value: {min: 100}},
+  {id: "pseudo.pseudo_total_resistance", value: {min: 40}},
+  {id: "pseudo.pseudo_total_chaos_resistance", value: {min: 20}},
+]);
+const elemental = task("生命80 混抗20 全抗70 紫晶戒指");
+const jewelry = RoomCore.compile(elemental, RoomCore.parse(elemental)).query;
+assert.equal(jewelry.type, "紫晶戒指");
+assert.deepEqual(jewelry.stats[0].filters.at(-1), {
+  id: "pseudo.pseudo_total_elemental_resistance", value: {min: 70},
+});
