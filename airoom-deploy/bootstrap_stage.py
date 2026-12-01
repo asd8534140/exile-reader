@@ -23,8 +23,10 @@ BOOTSTRAP = """export default {
       status, headers: {"Cache-Control": "no-store"}
     });
     const url = new URL(request.url);
-    if (url.origin !== ORIGIN || url.pathname !== INIT_PATH || request.method !== "POST")
+    if (url.origin !== ORIGIN || url.pathname !== INIT_PATH)
       return send({error: "missing"}, 404);
+    if (request.method === "GET") return send({setup: REVISION});
+    if (request.method !== "POST") return send({error: "missing"}, 404);
     const encode = new TextEncoder();
     const hash = async value => new Uint8Array(await crypto.subtle.digest("SHA-256", encode.encode(value)));
     const expected = await hash("Bearer " + env.ROOM_TOKEN);
@@ -44,10 +46,11 @@ BOOTSTRAP = """export default {
 """
 
 
-def bootstrap_module():
+def bootstrap_module(revision):
     sql = (release.ROOT / "isolated-schema.sql").read_text()
     statements = [x.strip() for x in sql.split(";") if x.strip()]
-    constants = {"ORIGIN": ORIGIN, "INIT_PATH": INIT_PATH, "TABLES": sorted(EXPECTED_TABLES), "SQL": statements}
+    constants = {"ORIGIN": ORIGIN, "INIT_PATH": INIT_PATH, "REVISION": revision,
+                 "TABLES": sorted(EXPECTED_TABLES), "SQL": statements}
     return ("".join(f"const {key} = {json.dumps(value)};\n" for key, value in constants.items()) + BOOTSTRAP).encode()
 
 
@@ -80,7 +83,8 @@ def stage_setup(prod, stage, room_token):
                 "annotations": {"workers/message": "AIROOM isolated test database initialization"},
                 "bindings": [{"type": "d1", "name": "DB", "id": DATABASE},
                              {"type": "secret_text", "name": "ROOM_TOKEN", "text": room_token}]}
-    payload, mime = release.multipart(metadata, {"stage-bootstrap.mjs": bootstrap_module()})
+    revision = secrets.token_hex(12)
+    payload, mime = release.multipart(metadata, {"stage-bootstrap.mjs": bootstrap_module(revision)})
     initialized = release.identifier(stage.call("/versions", payload, mime)["id"])
     settings = stage.config(initialized)
     bindings = {row["name"]: row for row in settings["bindings"]}
@@ -89,6 +93,7 @@ def stage_setup(prod, stage, room_token):
                     and release.compat(settings) == (date, flags), "Cloudflare did not apply the planned isolated bindings")
     stage.deploy(initialized, previous, "AIROOM isolated database setup")
 
+    wait_for_edge(INIT_PATH, "Isolated initializer", "setup", revision)
     for attempt in range(3):
         try:
             state = release.api_json(ORIGIN + INIT_PATH, "Initialize isolated D1",
@@ -96,11 +101,24 @@ def stage_setup(prod, stage, room_token):
                                      b"{}")
             break
         except release.ReleaseError as error:
-            if attempt == 2 or "HTTP 404" not in str(error):
+            if attempt == 2 or not any(f"HTTP {code}" in str(error) for code in (401, 404)):
                 raise
             time.sleep(2)
     release.require(state == {"ready": True, "ledgerRows": 0}, "Isolated D1 failed the empty-ledger check")
     print("Dedicated isolated database initialized; production D1 was not queried or modified.")
+
+
+def wait_for_edge(path, label, key, expected):
+    for attempt in range(10):
+        try:
+            if release.api_json(ORIGIN + path, label).get(key) == expected:
+                return
+        except release.ReleaseError as error:
+            if "HTTP 404" not in str(error):
+                raise
+        if attempt < 9:
+            time.sleep(3)
+    raise release.ReleaseError(f"{label}: the requested version has not reached the test URL")
 
 
 def main():
@@ -119,6 +137,13 @@ def main():
         FREE_CONFIRMED="true", AIROOM_ISOLATION_WORKER=WORKER_NAME, AIROOM_ISOLATION_URL=ORIGIN,
         AIROOM_ISOLATION_ROOM_TOKEN=room_token,
     )
+    smoke = release.smoke
+
+    def smoke_after_propagation(origin, secret):
+        wait_for_edge("/api/studio/status", "Isolated v1.6", "studioBuild", "1.6")
+        return smoke(origin, secret)
+
+    release.smoke = smoke_after_propagation
     summary = release.stage(prod, ACCOUNT, token, modules)
     print(summary)
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as output:
