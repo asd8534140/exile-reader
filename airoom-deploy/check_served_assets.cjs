@@ -53,3 +53,14 @@ assert.equal(bowQuery.name, '鰥寡之托');
 assert.deepEqual(bowQuery.stats[0].filters, [
   {id: 'explicit.stat_1200678966', value: {min: 250}},
 ]);
+
+for (const [realm, league, expected] of [
+  ['tw', '巫影密會', '失落同心'], ['international', 'Covens', 'Lost Unity'],
+]) {
+  const item = RoomCore.create('失落同心 最大爆球', realm, league);
+  const query = RoomCore.compile(item, RoomCore.parse(item)).query;
+  assert.equal(query.name, expected);
+  assert.deepEqual(query.stats[0].filters, [
+    {id: 'implicit.stat_227523295', value: {min: 1}},
+  ]);
+}

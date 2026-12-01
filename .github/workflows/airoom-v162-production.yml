@@ -1,4 +1,4 @@
-name: AIROOM v1.6.5 production update
+name: AIROOM v1.6.6 production update
 on:
   push:
     branches: [work/airoom-v162-production]
@@ -22,7 +22,7 @@ jobs:
           path: release
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: 45211e1db40e5b67aad496194dc1b2205cc30a65
+          ref: 99eb5f85c8f2c3fbc4c95c731f03d8a94480a8e8
           persist-credentials: false
           path: candidate
           sparse-checkout: airoom-review
@@ -33,18 +33,18 @@ jobs:
         working-directory: candidate
         run: |
           set -euo pipefail
-          git rev-parse HEAD | grep -Fx '45211e1db40e5b67aad496194dc1b2205cc30a65'
+          git rev-parse HEAD | grep -Fx '99eb5f85c8f2c3fbc4c95c731f03d8a94480a8e8'
           restored=airoom-review/v1.5.3/candidate/worker-v1.5.mjs
           digest=69f59afd4ab7b55e84a528b4fa4fc126b27b4a1a22eab9a705625ea8c3f7019f
           cat airoom-review/packed/"$digest"/00[12].gzpart | gzip -dc > "$restored"
           printf '%s  %s\n' "$digest" "$restored" | sha256sum -c
           sh airoom-review/v1.6/verify-free.sh
-          python3 airoom-review/v1.6/build.py "$RUNNER_TEMP/airoom-v165"
-          cd "$RUNNER_TEMP/airoom-v165"
-          AIROOM_BUNDLE="$RUNNER_TEMP/airoom-v165-workers.tar.gz"
+          python3 airoom-review/v1.6/build.py "$RUNNER_TEMP/airoom-v166"
+          cd "$RUNNER_TEMP/airoom-v166"
+          AIROOM_BUNDLE="$RUNNER_TEMP/airoom-v166-workers.tar.gz"
           printf 'AIROOM_BUNDLE=%s\n' "$AIROOM_BUNDLE" >> "$GITHUB_ENV"
           hash="$(sha256sum worker-v1.5.mjs | cut -d' ' -f1)"
-          test "$hash" = "2a0538095ca911e9784a65f55b29bb4ce5606c29fdc408533f04bab3dc2ee60d"
+          test "$hash" = "23c2addb44fdb814ff0a01f418be525c2fd9433c2bed4903a99a9c8db6487a41"
           printf 'AIROOM_WORKER_SHA256=%s\n' "$hash" >> "$GITHUB_ENV"
           tar -czf "$AIROOM_BUNDLE" worker-v1.5.mjs teach-room-legacy.mjs
       - name: Prepare the mobile browser for the isolated follow-up test
@@ -64,7 +64,7 @@ jobs:
       - name: Save rollback and acceptance details before traffic changes
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: airoom-v165-stage-${{ github.run_attempt }}
+          name: airoom-v166-stage-${{ github.run_attempt }}
           path: ${{ runner.temp }}/airoom/stage.json
           retention-days: 30
           if-no-files-found: error
