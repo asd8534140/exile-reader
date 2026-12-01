@@ -11,17 +11,24 @@ const STUDIO_RESEARCH_LIMIT = 4600;
 const STUDIO_RESEARCH_OUTPUT_LIMIT = 500;
 const studioResearchKey = value => value.normalize("NFKC").trim().toLowerCase();
 
+function studioUnresolved(analysis) {
+  return analysis.itemSearch?.remaining??analysis.study?.parts.filter(part=>!part.fixed).map(part=>part.raw)??
+    analysis.diagnosis?.fragments??[analysis.research?.unknown??analysis.trace?.unknown].filter(Boolean);
+}
+const studioKnown = analysis => analysis.study?.known??analysis.trace?.trade??analysis.trace?.known;
+
 function studioResearchPrompt(task, analysis, dialogue, evidence = [], remaining = 2, previousIntent) {
   const study = analysis.study ? RoomResearch.study(task, analysis.study) : {};
   const unresolved = study.unresolved?.map(({index,text,candidates}) => ({
     index,text,candidates:candidates.slice(0,2).map(({id,label})=>({id,label})),
-  })) ?? (analysis.research ? [{text:analysis.research.unknown}] : []);
+  })) ?? studioUnresolved(analysis).map(text=>({text}));
   const context = value => value && {equipment:value.equipment,conditions:value.conditions};
   const followUp = dialogue && {question:dialogue.question,answer:dialogue.answer,history:dialogue.history,
     previousIntent:context(dialogue.previousIntent)};
   return "[game:poe1] AIROOM 意圖與唯讀研究\n" + JSON.stringify({
     id:task.id, realm:task.realm, league:task.league,
-    known:study.known??analysis.trace?.known??null, unresolved, dialogue:followUp,
+    text:dialogue?.original??task.text, ...(dialogue?.original&&dialogue.original!==task.text?{currentText:task.text}:{}),
+    known:studioKnown(analysis)??null, unresolved, dialogue:followUp,
     semantic:studioCompactPlan(analysis.semantic),
     evidence, previousIntent:context(previousIntent), remainingLookups:remaining,
   });
@@ -156,7 +163,7 @@ function studioIntentValid(intent) {
 }
 
 function studioLocalIntent(task,analysis) {
-  const known = analysis.study?.known ?? analysis.trace?.known;
+  const known = studioKnown(analysis);
   const category = [...RoomCatalog.categories,...RoomHandoff.categories(task.realm)].find(row=>row.id===known?.category);
   const conditions = (known?.stats??[]).flatMap(({id,min,max})=>{
     const label = RoomCatalog.stats.find(row=>row.id===id)?.label??RoomAffix.word(id,task.realm);
@@ -189,6 +196,8 @@ function studioReadIntent(reply,task,analysis) {
 }
 
 function studioFormalMatches(task, knowledge, kind, term, item) {
+  const scoped=kind==="stat"?RoomItems.clusterMatches(studioResearchKey(term),item,task.realm):null;
+  if(scoped)return scoped.map(row=>({kind:"stat",...row,words:[studioResearchKey(row.label)]}));
   const exact = studioCatalogSearch(task.realm,kind,term,true)
     .filter(entry=>!entry.scope||entry.scope===item?.name);
   if (kind!=="equipment"&&!exact.length) {
@@ -219,6 +228,8 @@ function studioPreservesSearch(known, result) {
   if (known.category && known.category!==args.category) return false;
   if (known.item && (known.item.name!==args.item?.name || known.item.type!==args.item?.type)) return false;
   if (known.price && (known.price.currency!==args.price?.currency || known.price.max!==args.price?.max)) return false;
+  for (const field of ["gem","corrupted","defences","pair"])
+    if (known[field]!==undefined && JSON.stringify(known[field])!==JSON.stringify(args[field])) return false;
   return (known.stats??[]).every(stat=>args.stats.some(row=>row.id===stat.id && row.min===stat.min && row.max===stat.max));
 }
 
@@ -254,8 +265,8 @@ function studioMatchRecordedRoll(task,analysis,knowledge,draft) {
 function studioMatchIntent(task, analysis, knowledge, draft) {
   if (!draft.mappings.length || draft.question) return null;
   const sourceText = task.text.normalize("NFKC").toLowerCase();
-  const known = analysis.study?.known;
-  const unresolved = analysis.study?.parts.filter(part=>!part.fixed)??[];
+  const known = studioKnown(analysis);
+  const unresolved = studioUnresolved(analysis);
   const changes = [];
   for (const row of draft.mappings) {
     const source = studioResearchKey(row.source);
@@ -265,7 +276,7 @@ function studioMatchIntent(task, analysis, knowledge, draft) {
         /\b(?:and|or|not|exactly|at least|at most)\b/u.test(source)) return null;
     const start = sourceText.indexOf(source);
     if (start<0 || start!==sourceText.lastIndexOf(source)) return null;
-    if (!unresolved.some(part=>studioResearchKey(part.raw).includes(source))) return null;
+    if (!unresolved.some(part=>studioResearchKey(part).includes(source))) return null;
     if ((/^[a-z]/u.test(source) && /[a-z]/u.test(sourceText[start-1]??"")) ||
         (/[a-z]$/u.test(source) && /[a-z]/u.test(sourceText[start+source.length]??""))) return null;
     const targets = studioFormalMatches(task,knowledge,row.kind,row.term,known?.item);
@@ -306,7 +317,8 @@ function studioPrepareResearchSearch(task,analysis,knowledge,draft) {
   const recorded = studioMatchRecordedRoll(task,analysis,knowledge,draft);
   if (recorded) return recorded;
   const matched = studioMatchIntent(task,analysis,knowledge,draft);
-  return matched ? studioValidateMatchedSearch(task,knowledge,analysis.study?.known,matched) : null;
+  const known=analysis.study?.known??analysis.trace?.trade;
+  return matched ? studioValidateMatchedSearch(task,knowledge,known,matched) : null;
 }
 
 function studioResearchLesson(task,knowledge,matched) {
@@ -343,8 +355,7 @@ function studioConfirmResearch(task,analysis,knowledge,pending,answer) {
 }
 
 function studioClarificationQueries(analysis,draft) {
-  const fragments = analysis.study?.parts.filter(part=>!part.fixed).map(part=>part.raw) ?? [];
-  if (analysis.research?.unknown) fragments.push(analysis.research.unknown);
+  const fragments = studioUnresolved(analysis);
   const queries = [
     ...draft.mappings.map(({kind,term})=>({kind,query:term})),
     ...fragments.map(raw=>({kind:"any",query:raw
@@ -368,6 +379,71 @@ async function studioResearchActive(env,fingerprint) {
     WHERE fingerprint=? AND cancelled=0 AND expires>? LIMIT 1`).bind(fingerprint,Date.now()).first();
 }
 
+// Google's replacement for gemini-2.5-flash, with a standard free tier.
+const STUDIO_GEMINI_MODEL = "gemini-3.5-flash-lite";
+
+function studioGeminiKey(env,req) {
+  const key=req.headers.get("X-AIROOM-Gemini-Key")?.trim()||env.GEMINI_API_KEY?.trim();
+  return key&&/^[A-Za-z0-9_-]{20,200}$/u.test(key)?key:null;
+}
+
+async function studioGeminiReserve(env,model,note) {
+  const row=await env.DB.prepare(
+    "INSERT INTO ledger(ts,provider,model,amount,state,note) VALUES(?,'gemini',?,0,'reserved',?)"
+  ).bind(Date.now()/1000,model,note).run();
+  return {id:row.meta.last_row_id,p:{in_per_mtok:0,out_per_mtok:0},cost:0,studio:true};
+}
+
+async function studioGeminiRequest(key,system,user,maxOut,timeoutMs) {
+  const response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+STUDIO_GEMINI_MODEL+":generateContent",{
+    method:"POST",headers:{"x-goog-api-key":key,"Content-Type":"application/json"},
+    redirect:"manual",signal:AbortSignal.timeout(timeoutMs??18000),
+    body:JSON.stringify({
+      systemInstruction:{parts:[{text:system}]},
+      contents:[{role:"user",parts:[{text:user}]}],
+      generationConfig:{responseMimeType:"application/json",maxOutputTokens:maxOut,
+        thinkingConfig:{thinkingLevel:"minimal"}},
+    }),
+  });
+  if(!response.ok)throw new StudioFailure("api_error",response.status===429?
+    "Gemini 免費額度暫時用完，請稍後再試。":"Gemini API 錯誤（HTTP "+response.status+"）。");
+  const data=await response.json(),candidate=data.candidates?.[0],usage=data.usageMetadata;
+  const text=(candidate?.content?.parts??[]).filter(part=>!part.thought && typeof part.text==="string")
+    .map(part=>part.text).join("");
+  const stopReason=candidate?.finishReason;
+  return {text,tin:usage?.promptTokenCount,tout:usage?
+    (usage.candidatesTokenCount??0)+(usage.thoughtsTokenCount??0):null,
+    stopReason:stopReason==="MAX_TOKENS"?"max_tokens":stopReason?.toLowerCase()??null};
+}
+
+async function studioRetryResearch(env,ctx,row,input,geminiKey) {
+  const original=JSON.parse(row.outcome??"null");
+  if(row.cancelled||row.expires<=Date.now()||row.status==="running"&&row.deadline>Date.now())
+    return json(studioOutcome(row,input.id,false));
+  const continuation=original?.continuation;
+  const context=original?.taskContext;
+  const saved=continuation?.task??context?.task;
+  if(!saved || (original.question?.id??null)!==(input.questionId??null) ||
+    !["needs_input","failed"].includes(original.status))
+    return json(studioOutcome(row,input.id,false));
+  if(!geminiKey)return json(studioOutcome(row,input.id,false));
+  const task=RoomCore.create(saved.text,saved.realm,saved.league,input.id,row.expires-1_800_000);
+  const knowledge=await studioRules(env,task);
+  const analysis=RoomResolver.run({task,...knowledge});
+  if(analysis.result)return json({status:"local",reply:analysis.result,
+    inference:original.inference,trace:studioResolvedTrace(analysis.trace,analysis.result)});
+  const history=continuation?.history??[];
+  analysis.dialogue={...context?.dialogue,original:continuation?.initialText??context?.original??task.text,
+    question:original.reply?.args?.text,history,previousIntent:continuation?.intent??context?.dialogue?.previousIntent};
+  analysis.autoResearch=true;
+  analysis.geminiKey=geminiKey;
+  const prompt=studioResearchPrompt(task,analysis,analysis.dialogue);
+  if(enc.encode(prompt).length>STUDIO_RESEARCH_LIMIT)return json(studioOutcome(row,input.id,false));
+  const fingerprint=hex(await sha(JSON.stringify([STUDIO_BUILD,"research",task.id,row.fingerprint])));
+  return studioQueueAnswer(env,ctx,row,task,{...analysis,priorInference:original.inference,
+    requestFingerprint:original.requestFingerprint??row.fingerprint},knowledge,prompt,["gemini"],fingerprint);
+}
+
 async function studioInferResearch(env,task,analysis,providers,fingerprint,started) {
   const deadline = started+STUDIO_TTL;
   const received = [];
@@ -383,7 +459,7 @@ async function studioInferResearch(env,task,analysis,providers,fingerprint,start
         const prompt = studioResearchPrompt(task,analysis,analysis.dialogue,evidence,remaining,previous?.intent);
         if (enc.encode(prompt).length>STUDIO_RESEARCH_LIMIT) break;
         const model = await callReal(env,which,STUDIO_RESEARCH_SYSTEM,prompt,STUDIO_RESEARCH_OUTPUT_LIMIT,STUDIO_CASE+fingerprint,
-          {studio:true,timeoutMs:Math.min(time,12000)});
+          {studio:true,timeoutMs:Math.min(time,12000),geminiKey:analysis.geminiKey});
         received.push({...model.usage,provider:which});
         if (!await studioResearchActive(env,fingerprint)) break;
         const requests = studioToolQueries(model.answer??{});
@@ -413,8 +489,9 @@ async function studioInferResearch(env,task,analysis,providers,fingerprint,start
           break;
         }
         const unverified = matched.changes.filter(change=>!change.trusted);
-        if (!unverified.length) {
+        if (!unverified.length || analysis.autoResearch) {
           const {changes,...verified}=matched;
+          if (analysis.autoResearch&&unverified.length) delete verified.scopedRule;
           return {verified:{...verified,intent:draft.intent},usage:studioMergeUsage(received),which};
         }
         const labels = unverified.map(change=>`「${change.source}」指「${change.target.label}」`);

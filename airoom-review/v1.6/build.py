@@ -350,8 +350,8 @@ def mount_follow_up(source):
                     "!diagnosis.categories&&!diagnosis.identity&&!diagnosis.itemSearch")
     source = splice(source, "r.replaceChildren();el('h2'", "const draft=readFollowUp();r.replaceChildren();el('h2'")
     source = splice(source, "  t.relay&&!t.received&&!t.relayError?'等候回覆':tradeReady?'有找到':",
-                    "  t.question?(t.received?'等候回覆':'正在送出補答'):\n"
-                    "  t.relay&&!t.received&&!t.relayError?'處理中':tradeReady?'有找到':")
+                    "  t.question?(t.received?'等候回覆':t.researching?'AI 正在解析':'正在送出補答'):\n"
+                    "  t.relay&&!t.received&&!t.relayError?(t.researching?'AI 正在解析':'處理中'):tradeReady?'有找到':")
     source = splice(source, " if(!closed){\n const a=", " if(!closed){\n if(t.question)renderFollowUp(r,t,draft);\n const a=")
     source = splice(source, "x.expires>Date.now()?'處理中':'逾時'", "x.expires>Date.now()?(x.question&&x.received?'等候回覆':'處理中'):'逾時'")
     source = splice(source, "  x.choices=outcome.choices;x.confirmation=outcome.confirmation;x.question=outcome.question;",
@@ -449,6 +449,13 @@ for(const button of document.querySelectorAll('[data-realm]'))
     page = splice(page, '<button class="primary" id="submit">解析需求</button>',
                   '<button class="primary" id="submit">解析需求</button>'
                   '<button class="primary" id="newSearch" hidden>重新查詢</button>')
+    page = splice(page, '<p id="cloudState" role="status"></p>',
+                  '<p id="cloudState" role="status"></p>'
+                  '<form id="geminiSettings"><label for="geminiKey">自訂 Gemini API Key</label>'
+                  '<input id="geminiKey" type="password" autocomplete="off" maxlength="200" spellcheck="false">'
+                  '<button type="submit">儲存在此瀏覽器</button><button id="geminiRemove" type="button">移除自訂金鑰</button>'
+                  '<p id="geminiStatus" role="status"></p>'
+                  '<small>請使用未啟用 Google Cloud Billing 的 Gemini 專案金鑰。</small></form>')
     assets["index.html"] = page
     script = splice(script, "if(!cloudConnected){$('cloudControls').open=true;return;}",
                     "if(!cloudConnected){$('developerPanel').open=true;$('cloudControls').open=true;$('cloudCode').focus();return;}")
@@ -462,20 +469,64 @@ for(const button of document.querySelectorAll('[data-realm]'))
     script = splice(script, "else if(t&&!t.result&&!t.tradePlan)await submitCloud(t);",
                     "else if(t&&!t.result&&!t.tradePlan)await submitCloud(t,false,undefined,noAI);")
     script = splice(script, "async function submitCloud(t,confirmAlias=false,answer){",
-                    "async function submitCloud(t,confirmAlias=false,answer,noAI=false){")
+                    "async function submitCloud(t,confirmAlias=false,answer,noAI=false,research=false){")
     script = splice(script, "function resolveCenter(t,confirmAlias=false){",
                     "function resolveCenter(t,confirmAlias=false,noAI=false){")
     script = splice(script, "expires:t.expires,...(confirmAlias?",
-                    "expires:t.expires,...(cloudMode||noAI?{noAI:true}:{}),...(confirmAlias?")
+                    "expires:t.expires,...(cloudMode?{noAI,autoResearch:!noAI}:noAI?{noAI:true}:{}),...(confirmAlias?")
     script = splice(script, "已知條件優先用既有知識。未解片段由已啟用的 AI 核對。",
-                    "未辨識的條件可用正式詞綴補答，核對後會保存別名。")
+                    "先用本機資料核對。未辨識的條件會由 Gemini 接手。")
+    script = splice(script, "'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(9000)",
+                    "'Content-Type':'application/json',...geminiHeaders(op,data)},body:JSON.stringify(data),redirect:'error',signal:AbortSignal.timeout(9000)")
     script = splice(script, "await resolveCenter(t,confirmAlias):",
                     "await resolveCenter(t,confirmAlias,noAI):")
+    script = splice(script, "   started=true;\n   x.relay=true;",
+                    "   started=true;\n   x.researching=research||answer===undefined&&!noAI&&C.moduleFor(t.text)==='poe1';\n   x.relay=true;")
+    script = splice(script, "  const outcome=answer===undefined?await resolveCenter",
+                    "  const outcome=research?await cloud('research',{id:t.id,questionId:t.question?.id}):\n"
+                    "    answer===undefined?await resolveCenter")
+    script = splice(script, "   if(answer!==undefined)x.received=true;",
+                    "   if(answer!==undefined||research)x.received=true;")
+    script = splice(script, "  addRow(log,providerNames.join(' → ')||'AI API',String(i.requests??0)+' 次');",
+                    """  addRow(log,'AI API 次數',String(i.requests??0)+' 次');
+  if(i.model)addRow(log,'AI 模型',i.model);
+  if(i.provider==='gemini')el('small','D1 依 Gemini 免費方案記錄用量，Google 計費以專案設定為準。',log);
+  if(i.error)addRow(log,'AI 狀態',i.error);""")
+    script = splice(script, "  const providerNames=(i.providers??(i.provider?[i.provider]:[])).map(model=>model==='openai'?'GPT':'Claude');\n","")
+    script = splice(script, " if(t.relay&&!t.received)action(a,'取消',()=>finishTask(t,'cancelled'));",
+                    """ if(t.relay&&!t.received)action(a,'取消',()=>finishTask(t,'cancelled'));
+ if(cloudMode&&(!cloudConnected&&!t.result||t.received&&t.relayError))
+   action(a,'交給 AI 解析',()=>researchCloud(t));""")
     assets["studio.js"] = script
 
 
 def assemble(source, enable_r8=False):
     source = splice(source, 'const STUDIO_BUILD = "1.5.3";', f'const STUDIO_BUILD = "{BUILD}";')
+    source = splice(source, 'const cfg = studio ? studioProvider(env, which) : realConfig(env)[which];',
+                    '''const gemini=studio&&which==="gemini";
+  const cfg=gemini?(options.geminiKey?{key:options.geminiKey,model:STUDIO_GEMINI_MODEL}:null):
+    studio?studioProvider(env,which):realConfig(env)[which];''')
+    source = splice(source, 'const providerLabel = which === "openai" ? "GPT" : "Claude";',
+                    'const providerLabel=gemini?"Gemini":which==="openai"?"GPT":"Claude";')
+    source = splice(source, 'const rsv = await reserve(env, which, cfg.model, maximum, maxOut, note);',
+                    '''const rsv=gemini?await studioGeminiReserve(env,cfg.model,note):
+    await reserve(env,which,cfg.model,maximum,maxOut,note);''')
+    source = splice(source, '  try {\n  if (which === "openai") {',
+                    '''  try {
+  if(gemini){
+    ({text,tin,tout,stopReason}=await studioGeminiRequest(cfg.key,system,user,maxOut,options.timeoutMs));
+  }else if(which==="openai"){''')
+    source = splice(source, '{studio:true,timeoutMs:providers.length>1?12000:18000}',
+                    '{studio:true,timeoutMs:providers.length>1?12000:18000,geminiKey:analysis.geminiKey}')
+    source = splice(source, 'lesson.source=which==="anthropic"?"claude-verified":"gpt-verified";',
+                    'lesson.source=which==="gemini"?"gemini-verified":which==="anthropic"?"claude-verified":"gpt-verified";')
+    source = splice(source, 'const usage = { requests: 1, tokens:',
+                    'const usage = { requests: 1, model:cfg.model, tokens:')
+    source = splice(source, 'error.studioUsage = { requests: 1, tokens:',
+                    'error.studioUsage = { requests: 1, model:cfg.model, tokens:')
+    source = splice(source, '      costUsd:(prior.costUsd??0)+(current.costUsd??0),',
+                    '''      costUsd:(prior.costUsd??0)+(current.costUsd??0),
+      reservedUsd:(prior.reservedUsd??0)+(current.reservedUsd??0)||undefined,''')
     source = splice(
         source,
         "function studioRange(task,range) {",
@@ -511,6 +562,7 @@ def assemble(source, enable_r8=False):
         '''  const research=analysis.researchReply;
   return {status:"needs_input",reply:studioReply(task,research?.question??questionText),trace:analysis.trace,''',
     )
+    source = splice(source, 'const questionText=followUp?', 'const questionText=followUp?.answer?')
     source = splice(
         source,
         "question:{id,options},\n    continuation:",
@@ -572,7 +624,8 @@ def assemble(source, enable_r8=False):
         source,
         "const finishAt = Date.now();",
         """if(RoomCore.moduleFor(task.text)==="poe1")
-    outcome.taskContext={original:analysis.dialogue?.original??task.text,dialogue:analysis.dialogue};
+    outcome.taskContext={original:analysis.dialogue?.original??task.text,dialogue:analysis.dialogue,
+      task:{text:task.text,realm:task.realm,league:task.league}};
   const finishAt = Date.now();""",
     )
     source = splice(
@@ -656,7 +709,9 @@ async function studioSemanticPlan(env,task,knowledge){
                     """  const local=RoomResolver.run({task,rules:[],scoped:[]});
   const knowledge=local.result?null:await studioRules(env,task);
   const analysis=knowledge?RoomResolver.run({task,...knowledge}):local;
-  analysis.noAI=RoomCore.moduleFor(task.text)==="poe1"?input.noAI!==false:input.noAI===true;""")
+  analysis.noAI=RoomCore.moduleFor(task.text)==="poe1"?input.noAI!==false:input.noAI===true;
+  analysis.autoResearch=input.autoResearch===true&&!analysis.noAI;
+  analysis.geminiKey=analysis.autoResearch?geminiKey:null;""")
     source = splice(source, "  if(!pending&&!verified&&analysis.study){",
                     """  if(!pending&&!verified&&analysis.itemSearch)
     verified=RoomItems.answer(task,analysis.itemSearch,spoken,knowledge.rules);
@@ -668,7 +723,7 @@ async function studioSemanticPlan(env,task,knowledge){
  const clarification""")
     source = splice(source, '  const poe=RoomCore.moduleFor(task.text)==="poe1";\n  if(analysis.range)',
                     """  const poe=RoomCore.moduleFor(task.text)==="poe1";
-  if(analysis.itemSearch){
+  if(analysis.itemSearch&&!analysis.autoResearch){
     analysis.noAI=true;
     return studioWaitForAnswer(env,task,studioQuestion(task,analysis,"parse_failed"));
   }
@@ -676,7 +731,33 @@ async function studioSemanticPlan(env,task,knowledge){
     source = splice(source, '  if(poe&&(input.noAI===true||knownAmbiguity||!providers.length))',
                     r'''  const unitPending=analysis.study?.currentRollBounds&&analysis.study?.percentCount===1&&
     analysis.study.parts.some(part=>!part.fixed&&/^[+-]?\d{1,5}$/u.test(part.raw));
-  if(poe&&(analysis.noAI||knownAmbiguity||unitPending||!providers.length))''')
+  if(poe&&(analysis.noAI||!analysis.autoResearch&&(knownAmbiguity||unitPending)||!providers.length))''')
+    source = splice(source, '  if(analysis.clarification)return studioWaitForAnswer',
+                    '  if(analysis.clarification&&!analysis.autoResearch)return studioWaitForAnswer')
+    source = splice(source, '  const providers=["anthropic","openai"].filter(which=>studioProvider(env,which));\n  const unitPending=',
+                    '''  const providers=analysis.autoResearch?(analysis.geminiKey?["gemini"]:[]):
+    ["anthropic","openai"].filter(which=>studioProvider(env,which));
+  const unitPending=''')
+    source = splice(source, '  if(poe&&(analysis.noAI||!analysis.autoResearch&&(knownAmbiguity||unitPending)||!providers.length))',
+                    '''  if(analysis.autoResearch&&poe&&!providers.length){
+    const outcome=studioQuestion(task,analysis,"api_config");
+    outcome.inference.error="尚未設定有效的 Gemini API Key。";
+    outcome.reply.args.text=outcome.inference.error+" "+outcome.reply.args.text;
+    return studioWaitForAnswer(env,task,outcome);
+  }
+  if(poe&&(analysis.noAI||!analysis.autoResearch&&(knownAmbiguity||unitPending)||!providers.length))''')
+    source = splice(source, '...(poe?[STUDIO_BUILD]:[]),task.realm,task.league,task.text.normalize("NFKC")',
+                    '...(poe?[STUDIO_BUILD]:[]),...(analysis.geminiKey?["gemini",STUDIO_GEMINI_MODEL,hex(await sha(JSON.stringify([env.ROOM_TOKEN,analysis.geminiKey])))]:[]),task.realm,task.league,task.text.normalize("NFKC")')
+    source = splice(source, 'async function studioResolve(env, ctx, input) {',
+                    'async function studioResolve(env, ctx, input, geminiKey) {')
+    source = splice(source, 'if (op === "resolve") return studioResolve(env, ctx, data);',
+                    'if (op === "resolve") return studioResolve(env,ctx,data,studioGeminiKey(env,req));')
+    source = splice(source, '["cancel", "close", "get", "answer"].includes(op)',
+                    '["cancel", "close", "get", "answer","research"].includes(op)')
+    source = splice(source, '  if(op==="answer")return studioAnswer',
+                    '  if(op==="research")return studioRetryResearch(env,ctx,row,data,studioGeminiKey(env,req));\n  if(op==="answer")return studioAnswer')
+    source = splice(source, 'studioBuild:STUDIO_BUILD });',
+                    'geminiConfigured:Boolean(env.GEMINI_API_KEY?.trim()),studioBuild:STUDIO_BUILD });')
     source = splice(source, ' if(clarification)return {clarification,diagnosis};',
                     ' if(clarification)return {clarification,diagnosis,trace:{trade:diagnosis.known,unknown:diagnosis.unknown}};')
     resolved = """function studioResolvedTrace(trace, reply) {

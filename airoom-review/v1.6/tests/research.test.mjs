@@ -56,11 +56,14 @@ async function harness(t,model,configure=()=>{}) {
   const calls = [], work = [];
   const mock = t.mock.method(globalThis,'fetch',async (url,init)=>{
     const body=JSON.parse(init.body);
-    const user=body.messages.find(message=>message.role==='user').content;
+    const gemini=url.startsWith('https://generativelanguage.googleapis.com/');
+    const user=gemini?body.contents[0].parts[0].text:body.messages.find(message=>message.role==='user').content;
     const context=JSON.parse(user.split('\n').at(-1));
     calls.push(context);
-    const answer=await model(context,calls.length,url,body);
+    const answer=await model(context,calls.length,url,body,init.headers);
     if (answer instanceof Response) return answer;
+    if(gemini)return Response.json({candidates:[{content:{parts:[{text:JSON.stringify(answer)}]},finishReason:'STOP'}],
+      usageMetadata:{promptTokenCount:120,candidatesTokenCount:60}});
     if (url==='https://api.openai.com/v1/chat/completions') {
       return Response.json({choices:[{message:{content:JSON.stringify(answer)},finish_reason:'stop'}],
         usage:{prompt_tokens:120,completion_tokens:60}});
@@ -71,15 +74,15 @@ async function harness(t,model,configure=()=>{}) {
   });
   t.after(()=>{mock.mock.restore();db.close();});
   let cookie;
-  async function send(op, body) {
+  async function send(op, body, headers={}) {
     return worker.fetch(new Request(origin+'/api/studio/'+op,{method:'POST',
-      headers:{Origin:origin,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})},body:JSON.stringify(body)}),
+      headers:{Origin:origin,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{}),...headers},body:JSON.stringify(body)}),
       env,{waitUntil:promise=>work.push(promise)});
   }
   const login=await send('login',{code:env.ROOM_TOKEN});
   assert.equal(login.status,200);
   cookie=login.headers.get('Set-Cookie').split(';')[0];
-  const api=async (op,data)=>(await send(op,data)).json();
+  const api=async (op,data,headers)=>(await send(op,data,headers)).json();
   const finish=async id=>{await Promise.all(work.splice(0));return api('get',{id});};
   return {api,finish,calls,db};
 }
@@ -96,6 +99,110 @@ const reply = async (h,request,last,answer) => {
 const saved = h => h.db.prepare("SELECT rule_json FROM airoom_v15_knowledge WHERE source='user-confirmed'").all()
   .map(row=>JSON.parse(row.rule_json));
 const ledger = h => h.db.prepare('SELECT state,note FROM ledger ORDER BY id').all();
+
+const workerGeminiKey='worker-offline-gemini-key';
+const customGeminiKey='browser-offline-gemini-key';
+const geminiModel='gemini-3.5-flash-lite';
+const geminiURL='https://generativelanguage.googleapis.com/v1beta/models/'+geminiModel+':generateContent';
+function geminiConfigured(_db,env) {
+  Object.assign(env,{GEMINI_API_KEY:workerGeminiKey,AIROOM_V15_GPT:'1',
+    OPENAI_API_KEY:'offline-fixture',OPENAI_MODEL:'mock-gpt'});
+}
+
+test('workbench only escalates unresolved clauses to Gemini and settles D1',async t=>{
+  const h=await harness(t,(payload,round,url,request,headers)=>{
+    assert.equal(url,geminiURL);
+    assert.equal(headers['x-goog-api-key'],workerGeminiKey);
+    assert.equal(request.generationConfig.responseMimeType,'application/json');
+    assert.equal(payload.text,query.text);
+    assert.equal(payload.known.category,'accessory.ring');
+    assert.deepEqual(payload.known.price,{currency:'divine',max:2});
+    assert.deepEqual(payload.known.stats,[{id:resistance,min:29,max:null}]);
+    assert.deepEqual(payload.unresolved.map(part=>part.text),['元氣額度最多87']);
+    return round===1?{l:[['s','最大生命']]}:{m:[['s','元氣額度',life]]};
+  },geminiConfigured);
+  const opts={autoResearch:true,noAI:false};
+  const local=await h.api('resolve',{...task('100血 紫晶戒指'),...opts});
+  assert.equal(local.status,'local');
+  assert.equal(local.inference.requests,0);
+  const query=task('戒指、元氣額度最多87、火抗29，2D以內');
+  assert.equal((await h.api('resolve',{...query,...opts})).status,'running');
+  const result=await h.finish(query.id);
+  assert.equal(result.status,'done');
+  assert.equal(result.reply.id,query.id);
+  assert.equal(result.question,undefined);
+  const {query:compiled}=RoomCore.compile(RoomCore.create(query.text,query.realm,query.league,query.id),result.reply);
+  assert.deepEqual(compiled.stats[0].filters,[{id:life,value:{max:87}},{id:resistance,value:{min:29}}]);
+  const rows=h.db.prepare('SELECT provider,model,amount,state FROM ledger').all();
+  assert.equal(rows.length,2);
+  assert.ok(rows.every(row=>row.provider==='gemini'&&row.model===geminiModel&&row.state==='settled'));
+  assert.equal(result.inference.requests,2);
+  assert.equal(result.inference.costUsd,0);
+  assert.equal(result.inference.costUsd,rows.reduce((total,row)=>total+row.amount,0));
+  assert.deepEqual(saved(h),[]);
+});
+
+test('an unresolved cluster condition uses Gemini without unlocking the known base or passive count',async t=>{
+  const h=await harness(t,(payload)=>{
+    assert.equal(payload.known.item.type,'巨型星團珠寶');
+    assert.deepEqual(payload.unresolved,[{text:'弓道強化'}]);
+    return {m:[['s','弓道強化','enchant.stat_3948993189|4']]};
+  },geminiConfigured);
+  const query=task('8天賦 大型星團珠寶 弓道強化');
+  assert.equal((await h.api('resolve',{...query,autoResearch:true,noAI:false})).status,'running');
+  const result=await h.finish(query.id);
+  assert.equal(result.status,'done');
+  assert.deepEqual(result.reply.args.stats,[
+    {id:'enchant.stat_3086156145',min:8,max:8},{id:'enchant.stat_3948993189|4',min:null,max:null},
+  ]);
+});
+
+test('Gemini abstention opens a question and the manual retry uses the same task and cumulative ledger',async t=>{
+  const h=await harness(t,(_context,round,url,_request,headers)=>{
+    assert.equal(url,geminiURL);
+    assert.equal(headers['x-goog-api-key'],round===1?workerGeminiKey:customGeminiKey);
+    return round===1?{q:'元氣額度是最大生命嗎？'}:{m:[['s','元氣額度',life]]};
+  },geminiConfigured);
+  const query=task('戒指 元氣額度80');
+  const opts={...query,autoResearch:true,noAI:false};
+  assert.equal((await h.api('resolve',opts)).status,'running');
+  const pending=await h.finish(query.id);
+  assert.equal(pending.reply.args.text,'元氣額度是最大生命嗎？');
+  assert.equal(pending.inference.requests,1);
+  const click={id:query.id,questionId:pending.question.id};
+  const auth={'X-AIROOM-Gemini-Key':customGeminiKey};
+  assert.ok((await Promise.all([h.api('research',click,auth),h.api('research',click,auth)])).every(x=>['running','done'].includes(x.status)));
+  const result=await h.finish(query.id);
+  assert.equal(result.reply.id,query.id);
+  assert.equal(result.status,'done');
+  assert.equal(result.inference.requests,2);
+  assert.equal(result.inference.costUsd,0);
+  assert.equal(h.calls.length,2);
+});
+
+test('missing Gemini config and a quota error never fall back to a paid vendor',async t=>{
+  const h=await harness(t,(_context,_round,url,_request,headers)=>{
+    assert.equal(url,geminiURL);
+    assert.equal(headers['x-goog-api-key'],customGeminiKey);
+    return Response.json({}, {status:429});
+  });
+  const opts={autoResearch:true,noAI:false};
+  const pending=await h.api('resolve',{...task('戒指 元氣額度80'),...opts});
+  assert.equal(pending.inference.code,'api_config');
+  assert.equal(pending.inference.requests,0);
+  assert.deepEqual(ledger(h),[]);
+  const query={...task('鞋 元氣額度80'),...opts};
+  const auth={'X-AIROOM-Gemini-Key':customGeminiKey};
+  assert.equal((await h.api('resolve',query,auth)).status,'running');
+  const blocked=await h.finish(query.id);
+  assert.equal(blocked.inference.code,'api_error');
+  assert.match(blocked.inference.error,/Gemini 免費額度/);
+  assert.equal(blocked.inference.requests,1);
+  assert.equal(blocked.inference.reservedUsd,0);
+  assert.equal(h.calls.length,1);
+  const stored=h.db.prepare('SELECT * FROM airoom_v15_jobs').all();
+  assert.ok(!JSON.stringify(stored).includes(customGeminiKey));
+});
 
 test('free local compound parsing, approved aliases and the validated trade format remain available',async t=>{
   const h=await harness(t,()=>assert.fail('unexpected model call'));
