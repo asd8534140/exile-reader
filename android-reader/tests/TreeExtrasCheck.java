@@ -9,7 +9,7 @@ import java.util.Map;
 
 /**
  * 天賦專精／紋身／符文嫁接清單（GPT #7248708811-4）：PoB 存檔的 masteryEffects 與 &lt;Overrides&gt; → 英文原文（pinned PoB）＋
- * 只有匯入的語言包逐字對到才顯示繁中，否則標未收錄；語言包整包檢查（版本、語系、格式），壞包不覆寫。
+ * 專精先查正式詞綴，再用匯入的語言包逐字對照或完整英文；語言包整包檢查（版本、語系、格式）。
  * 參數：tests/fixtures/pob-tattoo.xml assets/itemdb/mastery-effects.tsv
  */
 public final class TreeExtrasCheck {
@@ -19,13 +19,14 @@ public final class TreeExtrasCheck {
     public static void main(String[] a) throws Exception {
         PobCode.Build build=PobCode.parseXml(Files.readString(Path.of(a[0]),StandardCharsets.UTF_8));
         Map<Integer,TreeExtras.Effect> effects=TreeExtras.loadEffects(new java.io.FileInputStream(a[1]));
-        check(effects.size()>300,"pinned PoB 3_30 專精效果 "+effects.size()+" 條");
+        check(effects.size()==353 && effects.values().stream().allMatch(e->!e.lines.isEmpty() && e.lines.stream().noneMatch(String::isBlank)),
+            "pinned PoB 3_30 的 353 條專精效果均有完整原文");
         PobCode.Spec spec=build.specs.get(0);
         check(spec.masteries.size()==2 && spec.masteries.get(10141)==19002,"讀到機體選的專精 "+spec.masteries);
         check(spec.overrides.size()==2,"讀到紋身＋符文嫁接（沒有名稱的 Override 照 PoB 略過）："+spec.overrides.size());
 
         // no language pack: English originals, marked
-        List<TreeExtras.Row> rows=TreeExtras.rows(spec,effects,null);
+        List<TreeExtras.Row> rows=TreeExtras.rows(spec,effects,null,null);
         check(rows.size()==4 && TreeExtras.summary(rows).equals("專精 2 · 紋身 1 · 符文嫁接 1"),"清單："+TreeExtras.summary(rows));
         TreeExtras.Row recovery=rows.get(0);
         check(recovery.title.equals("Recovery Mastery") && recovery.lines.get(0).equals("3% chance to Recover all Life when you Kill an Enemy") && !recovery.translated(),
@@ -39,9 +40,22 @@ public final class TreeExtrasCheck {
             +"\"exact\":{\"Recovery Mastery\":\"恢復專精\",\"3% chance to Recover all Life when you Kill an Enemy\":\"擊殺敵人時有 3% 機率恢復全部生命\",\"Tattoo of the Hinekora\":\"不該配到\"}}";
         PobZhPack.Result ok=PobZhPack.read(pack,"tree.json");
         check(ok.problem==null && ok.exact.size()==3 && ok.packVersion==9,"語言包格式通過（"+ok.exact.size()+" 條）");
-        List<TreeExtras.Row> zh=TreeExtras.rows(spec,effects,ok.exact::get);
+        List<TreeExtras.Row> zh=TreeExtras.rows(spec,effects,ok.exact::get,null);
         check(zh.get(0).translated() && zh.get(0).titleZh.equals("恢復專精"),"有逐字對照的專精顯示繁中");
         check(zh.get(2).titleZh==null && !zh.get(2).translated(),"只有前半段相同的英文不會被配上（逐字，不猜）");
+
+        try (java.io.InputStream catalog=Files.newInputStream(Path.of(a[1]).resolveSibling("stat-catalog.tsv.gz"))) {
+            SearchKnowledge.installCatalog(catalog);
+        }
+        ModTranslator official=new ModTranslator(SearchKnowledge.catalogZh(),SearchKnowledge.catalogEn());
+        List<TreeExtras.Row> localized=TreeExtras.rows(spec,effects,ok.exact::get,official::translate);
+        check(localized.get(0).linesZh.get(0).equals("當你擊殺敵人時，有 3% 機率恢復全部生命")
+            && localized.get(0).lines.equals(recovery.lines),"優先使用本地正式詞綴，保留原始數值與英文");
+        PobCode.Spec all=new PobCode.Spec("全部專精","3_30",0,0);
+        for (int id:effects.keySet()) all.masteries.put(id,id);
+        List<TreeExtras.Row> options=TreeExtras.rows(all,effects,null,official::translate);
+        check(options.size()==353 && options.stream().anyMatch(r->r.linesZh.contains(null) && !r.lines.isEmpty()),
+            "353 條都能產出效果列，未收錄的譯文保留完整英文");
 
         // whole-pack checks
         check(PobZhPack.read(pack.replace("5606cc64fa9f","1234567890ab"),"tree.json").problem.contains("PoB 版本不同"),"別的 PoB 版本整包拒絕");

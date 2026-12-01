@@ -16,7 +16,7 @@ import java.util.function.Function;
  * 天賦樹下方的專精／紋身／符文嫁接清單（GPT #7246914655、#7248708811-4）：
  * 專精用機體的 masteryEffects（節點→效果 id），效果文字來自 pinned PoB 3_30 的 tree.lua（assets/itemdb/mastery-effects.tsv）；
  * 紋身與符文嫁接用機體 &lt;Overrides&gt; 裡 PoB 自己存的名稱與詞綴行。
- * 一律先列英文原文；繁中只從匯入、可追溯的語言包逐字對照（{@link PobZhPack}），對不到就標「繁中未收錄」，不翻譯、不按順序硬配。純函式。
+ * 專精效果優先用本地正式詞綴目錄，匯入的語言包提供名稱及其餘逐字對照，英文原文始終保留。
  */
 final class TreeExtras {
     /** One mastery effect from the pinned tree. */
@@ -62,8 +62,9 @@ final class TreeExtras {
     /**
      * Masteries first (in the build's order), then tattoos, then runegrafts.
      * @param zh exact English → Chinese from an imported pack, null for none
+     * @param official official catalogue match for mastery effect lines, null for none
      */
-    static List<Row> rows(PobCode.Spec spec,Map<Integer,Effect> effects,Function<String,String> zh) {
+    static List<Row> rows(PobCode.Spec spec,Map<Integer,Effect> effects,Function<String,String> zh,Function<String,String> official) {
         List<Row> out=new ArrayList<>();
         for (Map.Entry<Integer,Integer> m:spec.masteries.entrySet()) {
             Effect e=effects.get(m.getValue());
@@ -71,7 +72,12 @@ final class TreeExtras {
                 out.add(new Row("專精",m.getKey(),m.getValue(),"未知的專精效果 #"+m.getValue(),null,new ArrayList<>(),new ArrayList<>()));
                 continue;
             }
-            out.add(new Row("專精",m.getKey(),m.getValue(),e.mastery,look(zh,e.mastery),e.lines,translate(zh,e.lines)));
+            List<String> localized=new ArrayList<>();
+            for (String line:e.lines) {
+                String match=look(official,line);
+                localized.add(match!=null?match:look(zh,line));
+            }
+            out.add(new Row("專精",m.getKey(),m.getValue(),e.mastery,look(zh,e.mastery),e.lines,localized));
         }
         for (boolean runegraft:new boolean[]{false,true}) for (PobCode.NodeOverride o:spec.overrides) {
             if (o.runegraft()!=runegraft) continue;
