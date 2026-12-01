@@ -5,6 +5,7 @@ globalThis.RoomAffix = (() => {
   const chargeIds = new Set(__CHARGE_IDS__);
   const labels = new Map();
   const index = new Map();
+  const ambiguous = new Set(__AMBIGUOUS_TERMS__);
   let longest = 0;
   for (const [id,tw,en,terms] of rows) {
     labels.set(id,{tw,international:en});
@@ -14,12 +15,14 @@ globalThis.RoomAffix = (() => {
       longest=Math.max(longest,term.length);
     }
   }
+  for (const term of ambiguous) longest=Math.max(longest,term.length);
 
   const clean = text => text.normalize('NFKC').toLowerCase().replace(/\+?#%?|\s+/gu,'');
   const label = (id,realm) => labels.get(id)?.[realm];
   const word = (id,realm) => label(id,realm)?.replace(/\+?\s*#%?\s*/u,'').trim();
   const exact = (text,realm) => {
-    const ids=labels.has(text)?[text]:index.get(clean(text))??[];
+    const term=clean(text);
+    const ids=labels.has(text)?[text]:ambiguous.has(term)?[]:index.get(term)??[];
     return ids.map(id=>({id,label:word(id,realm)}));
   };
   const charge = id => /^(explicit|implicit)\.stat_/u.test(id) && chargeIds.has(id.split('_').at(-1));
@@ -36,7 +39,7 @@ globalThis.RoomAffix = (() => {
       if (/\s/u.test(char)) continue;
       if (!/\p{L}/u.test(char)) break;
       key+=char;
-      const ids=index.get(key);
+      const ids=index.get(key)??(ambiguous.has(key)?[]:null);
       if (!ids) continue;
       const rest=raw.slice(i+1);
       // English aliases must end at a word boundary. In name-first mode
@@ -44,8 +47,9 @@ globalThis.RoomAffix = (() => {
       if (/[a-z]/u.test(char) && /^[a-z]/u.test(rest)) continue;
       const amount=/^\s*(?:(?:至少|最多|不低於|不超過|介於|總和|>=|<=|≥|≤)\s*)?\+?\d/u.test(rest);
       if(!amountFirst&&!amount&&!(ids.length===1&&charge(ids[0])&&/^\s*(?:$|[、,，。；;])/u.test(rest)))continue;
-      match={t:raw.slice(0,i+1),k:ids.length===1?'stat':'ambiguous',v:ids[0],ids,
-        percent:label(ids[0],'international').includes('#%')};
+      const single=ids.length===1&&!ambiguous.has(key);
+      match={t:raw.slice(0,i+1),k:single?'stat':'ambiguous',v:single?ids[0]:undefined,ids,
+        percent:label(ids[0],'international')?.includes('#%')};
     }
     return match;
   }
