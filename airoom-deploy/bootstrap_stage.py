@@ -143,19 +143,24 @@ def main():
     smoke = release.smoke
     assets = json.loads(modules["worker-v1.5.mjs"].decode().rsplit("const STUDIO_ASSETS = ", 1)[1].strip().removesuffix(";"))
     expected_core = assets["core.js"].encode()
+    verified_core = release.sha256(expected_core)
 
     def smoke_after_propagation(origin, secret):
-        for attempt in range(5):
-            wait_for_edge("/api/studio/status", "Isolated v1.6.8", "studioBuild", "1.6.8")
+        deadline = time.monotonic() + 145
+        last_response = None
+        while time.monotonic() < deadline:
             # The previous version can also report 1.6.8 while using an older
             # isolated token. Verify the frozen code before authenticated tests.
-            code, core = public("/studio/core.js", origin=origin)
-            if code != 200 or core != expected_core:
-                if attempt == 4:
-                    raise release.ReleaseError("Isolated edge is still serving a different candidate")
-                time.sleep(3)
-                continue
             try:
+                code, core = public("/studio/core.js", origin=origin)
+                if code != 200 or core != expected_core:
+                    response = (code, len(core), release.sha256(core))
+                    if response != last_response:
+                        print(f"Isolated edge returned HTTP {code}, {len(core)} bytes, "
+                              f"SHA-256 {response[2]}; expecting {verified_core}.", flush=True)
+                        last_response = response
+                    time.sleep(4)
+                    continue
                 smoke(origin, secret)
                 browser_env = {**os.environ, "AIROOM_TEST_ORIGIN": origin, "AIROOM_TEST_CODE": secret}
                 browser_env.pop("CLOUDFLARE_API_TOKEN", None)
@@ -166,9 +171,11 @@ def main():
                     raise release.ReleaseError("The isolated mobile browser follow-up test failed") from None
                 return
             except release.ReleaseError as error:
-                if attempt == 4 or not any(f"HTTP {code}" in str(error) for code in (401, 404)):
+                if not any(f"HTTP {code}" in str(error) for code in (401, 404)):
                     raise
-                time.sleep(3)
+                print("Authenticated isolated route is still propagating.", flush=True)
+                time.sleep(4)
+        raise release.ReleaseError("Isolated edge did not settle on the candidate before the deadline")
 
     release.smoke = smoke_after_propagation
     summary = release.stage(prod, ACCOUNT, token, modules)
