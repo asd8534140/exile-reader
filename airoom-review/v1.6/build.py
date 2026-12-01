@@ -8,7 +8,7 @@ from pathlib import Path
 from catalog import runtime_catalog
 
 HERE = Path(__file__).resolve().parent
-BUILD = "1.6.4"
+BUILD = "1.6.5"
 BASE = HERE.parent / "v1.5.3" / "candidate"
 ENTRY_HASH = "69f59afd4ab7b55e84a528b4fa4fc126b27b4a1a22eab9a705625ea8c3f7019f"
 DEPENDENCIES = {
@@ -96,11 +96,66 @@ def mount_itemdb(source, catalogue):
 
 
 def restore_roll_resolution(source):
+    source = splice(source, "  function measure(text) {\n",
+                    r"""  function measure(text) {
+    text=text.replace(/(\d)\s*趴(?=\s*(?:以上|以下|[~～–\-到至]|$))/gu,'$1%');
+""")
     source = splice(source, "candidates.find(c=>c.explicit||c.stat.id===learned?.stat)",
                     "candidates.find(c=>c.explicit||c.stat.id===learned?.stat||"
-                    "profile?.currentRollBounds&&profile.percentCount===1&&candidates.length===1)")
-    return splice(source, "if(!part.fixed&&!c.explicit&&research.percentCount===1",
+                    "profile?.percentCount===1&&candidates.length===1)")
+    source = splice(source, "if(!part.fixed&&!c.explicit&&research.percentCount===1",
                   "if(supplied===stat.id&&!c.explicit&&research.percentCount===1")
+    source = splice(source, "    const compiled=compile(task,replaced,selection);\n    return {research:replaced,compiled};",
+                    """    let compiled=compile(task,replaced,selection);
+    if(!compiled&&selection.size){
+      const accepted=compile(task,{...replaced,parts:[entry]},selection);
+      const nextTask=accepted?.result&&replacePart(task,next.raw,fragment);
+      if(nextTask)compiled={nextTask};
+      else if(accepted?.range)compiled=accepted;
+    }
+    return compiled?{research:replaced,compiled}:null;""")
+    source = splice(source, """    const unknown=open[0].raw;
+    const raw=task.text.normalize('NFKC').toLowerCase();
+    const position=raw.indexOf(unknown);
+    if(position<0||position!==raw.lastIndexOf(unknown))return null;
+    let replacement=answer;""",
+                  """    const unknown=open[0].raw;
+    let replacement=answer;""")
+    source = splice(source, "  function incorporate(task,research,answer,rules) {",
+              """  function replacePart(task,unknown,replacement) {
+    const raw=task.text.normalize('NFKC').toLowerCase();
+    const position=raw.indexOf(unknown);
+    if(position<0||position!==raw.lastIndexOf(unknown))return null;
+    return {...task,text:raw.slice(0,position)+replacement+raw.slice(position+unknown.length)};
+  }
+
+  function incorporate(task,research,answer,rules,scoped=[]) {""")
+    return splice(source, """    const updated={...task,text:raw.slice(0,position)+replacement+raw.slice(position+unknown.length)};
+    const diagnosis={};
+    const result=RoomCore.parse(updated,rules,diagnosis);
+    if(!result){
+      if(diagnosis.fragments?.length<research.parts.length&&preserve(research.known,
+        {action:'trade_search',args:diagnosis.known}))return {nextTask:updated};
+      return null;
+    }
+    if(!preserve(research.known,result))return null;""",
+                  """    const updated=replacePart(task,unknown,replacement);
+    if(!updated)return null;
+    const diagnosis={};
+    let result=RoomCore.parse(updated,rules,diagnosis);
+    const known=compile(task,{...research,parts:research.parts.filter(p=>p.fixed)},new Map())?.result?.args??research.known;
+    if(!result){
+      const examined=inspect(updated,diagnosis,scoped);
+      const local=compile(updated,examined,new Map());
+      result=local?.result;
+      if(!result){
+        const fixed=compile(updated,{...examined,parts:examined.parts.filter(p=>p.fixed)},new Map())?.result?.args??examined.known;
+        if(diagnosis.fragments&&examined.parts.filter(part=>!part.fixed).length<open.length&&
+          preserve(known,{action:'trade_search',args:fixed}))return {nextTask:updated};
+        return null;
+      }
+    }
+    if(!preserve(known,result))return null;""")
 
 
 def mount_follow_up(source):
@@ -146,6 +201,63 @@ def mount_follow_up(source):
  return submitCloud(t,false,text);
 }""")
     return source
+
+
+def mobile_layout(assets):
+    page = assets["index.html"]
+    settings_start = page.index('<div class="cols">')
+    settings_end = page.index('<button class="primary"', settings_start)
+    settings = page[settings_start:settings_end]
+    page = page[:settings_start] + page[settings_end:]
+    page = splice(page, '<div class="chips"><button data-example="4水穢生魔血">試用 4水穢生魔血</button></div>\n', "")
+    controls_start = page.index('<details id="planControls"')
+    controls_end = page.index('<div class="chips" id="appPair"', controls_start)
+    controls = page[controls_start:controls_end]
+    page = page[:controls_start] + page[controls_end:]
+    mode_start = page.index('<span class="mode" id="mode"')
+    mode_end = page.index('</header>', mode_start)
+    mode = page[mode_start:mode_end]
+    page = page[:mode_start] + ('<details id="searchSettings"><summary id="searchLocation">台服 ／ 巫影密會</summary>'
+                               + settings + '</details>') + page[mode_end:]
+    page = splice(page, '</main>', '<details class="panel" id="developerPanel"><summary>開發者除錯面板</summary>'
+                  + mode + controls + '<div id="taskDiagnostics" hidden></div></details></main>')
+    assets["index.html"] = page
+    assets["studio.css"] += (HERE / "mobile-studio.css").read_text()
+
+    script = assets["studio.js"]
+    script = splice(script, "r.replaceChildren();el('h2'",
+                    "renderPrimary(t);$('taskDiagnostics').replaceChildren();$('taskDiagnostics').hidden=!t;"
+                    "r.replaceChildren();el('h2'")
+    script = splice(script, " addRow(r,t.realm==='tw'?'台服':'國際服',t.league);el('p',t.text,r);addRow(r,'狀態',status);",
+                    " addRow(r,'狀態',status);")
+    script = splice(script, " if(status==='有找到')el('small','已找到可查的條件。掛單結果請看官方交易站。',r);\n", "")
+    start = script.index(" const intent=t.trace?.intent;")
+    end = script.index(" if(out?.action==='unique_trade'){", start)
+    intent = script[start:end].replace("addRow(r,", "addRow(log,")
+    script = script[:start] + script[end:]
+    script = splice(script, " if(!closed){\n if(t.question)renderFollowUp(r,t,draft);\n const a=",
+                    """ if(!closed&&t.question)renderFollowUp(r,t,draft);
+ if(!closed&&!t.question){
+ const a=""")
+    script = splice(script, " action(a,'結案',()=>finishTask(t,'done'));\n action(a,'取消任務',()=>finishTask(t,'cancelled'));",
+                    " if(t.relay&&!t.received)action(a,'取消',()=>finishTask(t,'cancelled'));")
+    script = splice(script, " const log=el('details','',r);\n el('summary','解析・AI・學習紀錄',log);",
+                    " const log=el('section','',$('taskDiagnostics'));\n el('h3','解析・AI・學習紀錄',log);\n" + intent)
+    script = splice(script, " addRow(r,'本機解析',String(t.localMs??'—')+' ms');",
+                    " addRow(log,'本機解析',String(t.localMs??'—')+' ms');")
+    script = splice(script, "if(t.trace.unknown)addRow(log,tradeReady?'原先待核對':'待核對片段',t.trace.unknown);",
+                    "if(!tradeReady&&t.trace.unknown)addRow(log,'待核對片段',t.trace.unknown);")
+    script = splice(script, "$('submit').onclick=guard(()=>begin());",
+                    """$('submit').onclick=guard(()=>primaryAction());
+$('searchSettings').addEventListener('toggle', updateSearchLocation);
+$('league').addEventListener('input', updateSearchLocation);""")
+    script = splice(script, "if(!cloudConnected){$('cloudControls').open=true;return;}",
+                    "if(!cloudConnected){$('developerPanel').open=true;$('cloudControls').open=true;$('cloudCode').focus();return;}")
+    script = splice(script, "(x.question&&x.received?'等候回覆':'處理中')",
+                    "(x.question&&x.received?'等候回覆':searchComplete(x)?'已完成':'處理中')")
+    script = splice(script, "$('league').value=$('realm').value==='tw'?'巫影密會':'Standard';",
+                    "$('league').value=$('realm').value==='tw'?'巫影密會':'Standard';updateSearchLocation();")
+    assets["studio.js"] = script
 
 
 def assemble(source, enable_r8=False):
@@ -334,12 +446,32 @@ async function studioSemanticPlan(env,task,knowledge){
                     '    (unit?[{key:"百分比",label:"百分比"}]:resistance?["三種各自達標","三抗總和"]')
     source = splice(source, "RoomResearch.clarifiedUnit(task,analysis.study,spoken,knowledge.scoped)",
                     "RoomResearch.clarifiedUnit(task,analysis.study,selected?.key??spoken,knowledge.scoped)")
+    source = splice(source, "RoomResearch.incorporate(task,analysis.study,selected?.key??spoken,knowledge.rules)",
+                    "RoomResearch.incorporate(task,analysis.study,selected?.key??spoken,knowledge.rules,knowledge.scoped)")
+    source = splice(source, "RoomResearch.incorporate(task,analysis.study,target.label,analysis.knowledge.rules)",
+                    "RoomResearch.incorporate(task,analysis.study,target.label,analysis.knowledge.rules,analysis.knowledge.scoped)")
     source = splice(source, '  if(poe&&(input.noAI===true||knownAmbiguity||!providers.length))',
                     r'''  const unitPending=analysis.study?.currentRollBounds&&analysis.study?.percentCount===1&&
     analysis.study.parts.some(part=>!part.fixed&&/^[+-]?\d{1,5}$/u.test(part.raw));
   if(poe&&(input.noAI===true||knownAmbiguity||unitPending||!providers.length))''')
     source = splice(source, ' if(clarification)return {clarification,diagnosis};',
                     ' if(clarification)return {clarification,diagnosis,trace:{trade:diagnosis.known,unknown:diagnosis.unknown}};')
+    resolved = """function studioResolvedTrace(trace, reply) {
+  if(!["trade_search","unique_trade"].includes(reply?.action))return trace;
+  const {unknown, ...matched}=trace??{};
+  if(reply.action==="trade_search")matched.trade=reply.args;
+  return matched;
+}
+
+"""
+    source = splice(source, "function studioOutcome(row, id, shared = true) {",
+                    resolved + "function studioOutcome(row, id, shared = true) {")
+    source = splice(source, 'reply: analysis.result, trace: analysis.trace,',
+                    'reply: analysis.result, trace: studioResolvedTrace(analysis.trace,analysis.result),')
+    source = splice(source, "    outcome={...outcome,owner:task.id,inference:{...usage,",
+                    "    outcome={...outcome,trace:studioResolvedTrace(outcome.trace,outcome.reply),owner:task.id,inference:{...usage,")
+    source = splice(source, "outcome={...outcome,owner:task.id,requestFingerprint,taskContext:",
+                    "outcome={...outcome,trace:studioResolvedTrace(outcome.trace,outcome.reply),owner:task.id,requestFingerprint,taskContext:")
     source = splice(
         source,
         '  const official=catalogue.find(row=>row.id===proposal.target && (row.label===declared[3] || row.words.includes(declared[3])));',
@@ -428,6 +560,7 @@ async function studioSemanticPlan(env,task,knowledge){
  if(out?.action==='unique_trade'){""",
     )
     assets["studio.js"] = mount_follow_up(assets["studio.js"])
+    mobile_layout(assets)
     return body + "const STUDIO_ASSETS = " + json.dumps(assets, ensure_ascii=False) + ";\n"
 
 

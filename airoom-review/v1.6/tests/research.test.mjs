@@ -446,6 +446,7 @@ test('reported inputs compile official trade JSON or resolve a unit locally',asy
   const h=await harness(t,()=>assert.fail('known conditions must not use a model'));
   const widowhail = 'explicit.stat_1200678966';
   const pairs = [
+    ['250趴 箭袋弓',{name:'鰥寡之托',type:'粗製弓',stats:{[widowhail]:250}}],
     ['250%以上的箭袋弓',{name:'鰥寡之托',type:'粗製弓',stats:{[widowhail]:250}}],
     ['3D內100血40總抗20混抗戒指',{category:'accessory.ring',price:{option:'divine',max:3},
       stats:{[life]:100,'pseudo.pseudo_total_resistance':40,'pseudo.pseudo_total_chaos_resistance':20}}],
@@ -477,11 +478,34 @@ test('reported inputs compile official trade JSON or resolve a unit locally',asy
   assert.equal(question.status,'needs_input');
   assert.equal(question.trace.unknown,'245');
   const done=await reply(h,request,question,'我是指剛好245%的意思');
+  assert.equal(done.trace.unknown,undefined);
   const query=RoomCore.compile(RoomCore.create(request.text,'tw','Standard',request.id),done.reply).query;
   assert.deepEqual(query.stats[0].filters,[{id:widowhail,value:{min:245,max:245}}]);
   assert.equal(h.calls.length,0);
   assert.equal(ledger(h).length,0);
   t.diagnostic(JSON.stringify({text:request.text,query}));
+});
+
+test('replaces a verified percent fragment before asking about the next condition',async t=>{
+  const h=await harness(t,()=>assert.fail('confirmed units and formal terms should resolve without a model'));
+  const q=task('鰥寡之托、247、霧障額度9');
+  const first=await h.api('resolve',{...q,noAI:true});
+  assert.equal(first.status,'needs_input');
+  assert.match(first.reply.args.text,/247/);
+  const second=await reply(h,q,first,'我是指剛好247%的意思');
+  assert.equal(second.status,'needs_input');
+  assert.notEqual(second.question.id,first.question.id);
+  assert.equal(second.trace.unknown,'霧障額度9');
+  assert.match(second.reply.args.text,/「霧障額度9」仍待確認/);
+  const done=await reply(h,q,second,'混沌抗性');
+  assert.equal(done.status,'done');
+  assert.equal(done.reply.id,q.id);
+  assert.equal(done.trace.unknown,undefined);
+  const query=RoomCore.compile(RoomCore.create(q.text,q.realm,q.league,q.id),done.reply).query;
+  assert.deepEqual(Object.fromEntries(query.stats[0].filters.map(({id,value})=>[id,value])),{
+    'pseudo.pseudo_total_chaos_resistance':{min:9},'explicit.stat_1200678966':{min:247,max:247},
+  });
+  assert.equal(ledger(h).length,0);
 });
 
 test('keeps a known suffix after an unknown adjacent clause and resumes a truncated task',async t=>{
