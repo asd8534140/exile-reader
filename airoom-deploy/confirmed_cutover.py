@@ -15,18 +15,19 @@ import release
 
 ACCOUNT = "845dbd356a34eede95ab8e63992fd186"
 PRODUCTION_URL = "https://teach-room.asd8534140.workers.dev"
-STAGE_RUN = os.environ["GITHUB_RUN_ID"]
-QUERY = "?verify=" + uuid.uuid4().hex
+STAGE_RUN = "46564468759"
+ACCEPTED = "36ce3ee6-22fc-4cfa-bf41-936b9654ea1e"
+ISOLATION_URL = "https://teach-room-stage.asd8534140.workers.dev"
 USER_AGENT = "AIROOM-Release-Acceptance/1.6.2"
 
 
-def public(path, *, no_ai_unauthenticated_probe=False):
-    headers = {"User-Agent": USER_AGENT, "Cache-Control": "no-cache"}
+def public(path, *, no_ai_unauthenticated_probe=False, origin=PRODUCTION_URL):
+    headers = {"User-Agent": USER_AGENT, "Cache-Control": "no-cache, no-store", "Accept-Encoding": "identity"}
     data = None
     if no_ai_unauthenticated_probe:
         headers["Content-Type"] = "application/json"
         data = b'{"noAI":true}'
-    request = Request(PRODUCTION_URL + path + QUERY, headers=headers, data=data)
+    request = Request(origin + path + "?verify=" + uuid.uuid4().hex, headers=headers, data=data)
     try:
         with release.HTTP.open(request, timeout=12) as reply:
             release.require(reply.geturl() == request.full_url, "Unexpected production redirect: " + path)
@@ -62,20 +63,32 @@ def auth_checks():
     return guards
 
 
-def check_served_ui(entry):
+def check_served_ui(entry, origin=PRODUCTION_URL):
     assets = json.loads(entry.decode().rsplit("const STUDIO_ASSETS = ", 1)[1].strip().removesuffix(";"))
     with tempfile.TemporaryDirectory() as folder:
         for name, expected in assets.items():
             release.require(re.fullmatch(r"[a-z0-9-]+\.(?:js|css|html)", name), "Invalid frozen asset path")
-            code, actual = public("/studio/" + name)
-            release.require(code == 200 and actual == expected.encode(), "Production UI mismatch: " + name)
+            content = expected.encode("utf-8")
+            for attempt in range(9):
+                code, actual = public("/studio/" + name, origin=origin)
+                if code == 200 and actual == content:
+                    break
+                if attempt == 0:
+                    mismatch = next((i for i, (left, right) in enumerate(zip(actual, content)) if left != right),
+                                    min(len(actual), len(content)))
+                    print(f"Waiting for {name}: HTTP {code}, first byte difference {mismatch}, "
+                          f"length {len(actual)}/{len(content)}, "
+                          f"SHA-256 {release.sha256(actual)}/{release.sha256(content)}.", flush=True)
+                if attempt < 8:
+                    time.sleep(3)
+            release.require(code == 200 and actual == content, "Served UI mismatch: " + name)
             (Path(folder) / name).write_bytes(actual)
         try:
             subprocess.run(["node", str(release.ROOT / "check_served_assets.cjs"), folder],
                            check=True, capture_output=True, timeout=10)
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError):
-            raise release.ReleaseError("Production-served scripts failed offline trade or Chronicle checks") from None
-    print(f"All {len(assets)} production UI files match the frozen candidate; offline trade and Chronicle checks passed.")
+            raise release.ReleaseError("Served scripts failed offline trade or Chronicle checks") from None
+    print(f"All {len(assets)} files at {origin} match the frozen candidate; offline trade and Chronicle checks passed.", flush=True)
     return len(assets)
 
 
@@ -100,10 +113,21 @@ def main():
     CANDIDATE_VERSION = release.identifier(receipt["production_candidate"])
     release.require(receipt["run_id"] == STAGE_RUN and receipt["candidate"] == release.CANDIDATE,
                     "The isolated receipt does not match the approved Cloudflare candidate")
-    baseline = receipt["production_baseline"]
+    release.require(CANDIDATE_VERSION == ACCEPTED and receipt["production_baseline"]["version"] == release.LIVE_BASELINE
+                    and receipt["free_checks_passed"] is True and receipt["paid_requests"] == 0,
+                    "The receipt did not verify the pinned candidate in isolation")
     prod = release.Worker(release.PRODUCTION, account, token)
-    release.require(prod.active() == baseline and prod.latest() == CANDIDATE_VERSION,
-                    "Production changed since stage; no cutover")
+    baseline = prod.active()
+    release.require(baseline["version"] == release.LIVE_BASELINE and prod.latest() == CANDIDATE_VERSION,
+                    "Production version changed since the verified rollback; no cutover")
+    stage = release.Worker("teach-room-stage", account, token)
+    release.require(stage.active()["version"] == receipt["isolated_version"],
+                    "The accepted isolated Worker version changed")
+    check_served_ui(modules["worker-v1.5.mjs"], ISOLATION_URL)
+    # The automatic rollback made a new deployment of the same baseline version.
+    # Narrow this run's receipt to that exact current deployment before reuse.
+    receipt["production_baseline"] = baseline
+    (release.RECEIPT_DIR / "stage.json").write_text(json.dumps(receipt))
     code, old_root = public("/")
     release.require(code == 200 and b"<html" in old_root.lower(), "Existing classroom page is unavailable; no cutover")
     previous = status()
