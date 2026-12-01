@@ -82,3 +82,43 @@ const belt = itemQuery('獵首 瓦出力量');
 assert.equal(belt.name, '獵首');
 assert.deepEqual(belt.filters.misc_filters.filters, {corrupted:{option:'true'}});
 assert.deepEqual(belt.stats[0].filters, [{id:'implicit.stat_734614379',value:{min:1}}]);
+
+function lockedQuery(text) {
+  const request = task(text);
+  const exactUnique = PoeNamed.analyze(text, []);
+  const result = exactUnique?.args ? {
+    v: 1, id: request.id, realm: request.realm, action: 'unique_trade', args: exactUnique.args,
+  } : RoomCore.parse(request);
+  return RoomCore.compile(request, result).query;
+}
+const stat = (id, min) => ({id, value:{min}});
+const life = 'pseudo.pseudo_total_life';
+const ele = 'pseudo.pseudo_total_elemental_resistance';
+const chaos = 'pseudo.pseudo_total_chaos_resistance';
+const speed = 'pseudo.pseudo_increased_movement_speed';
+const notable = (id, option) => ({id, value:{option}});
+for (const [text, identity, expected] of [
+  ['血90 全抗80 混抗25 跑速30 異色鞋', {type:'異色鞋'},
+    [stat(life,90),stat(ele,80),stat(chaos,25),stat(speed,30)]],
+  ['中型星團 召喚物生命', {type:'中型星團珠寶'}, [notable('enchant.stat_3948993189',30)]],
+  ['小型星團 火焰抗性', {type:'小型星團珠寶'}, [notable('enchant.stat_3948993189',46)]],
+  ['法血 4水', {name:'魔血'}, [{id:'explicit.stat_2651470813',value:{min:4,max:4}}]],
+  ['血100全抗90混沌抗25紫晶戒指', {type:'紫晶戒指'}, [stat(life,100),stat(ele,90),stat(chaos,25)]],
+  ['三項 憎恨基礎暴率 紀律擊回', {name:'看守之眼',type:'三相珠寶'},
+    [{id:'explicit.stat_2753985507'},{id:'explicit.stat_3765507527'}]],
+  ['藍王對碰 屍骨盟約', {name:'禁忌血肉'}, [notable('explicit.stat_2460506030',23572)]],
+  ['紅王對碰 屍骨盟約', {name:'禁忌烈焰'}, [notable('explicit.stat_1190333629',23572)]],
+]) {
+  const query = lockedQuery(text);
+  for (const [field, value] of Object.entries(identity)) assert.equal(query[field], value, text);
+  assert.deepEqual(query.stats[0].filters, expected, text);
+}
+const boots = lockedQuery('護甲底子鞋 30跑');
+assert.deepEqual(boots.filters.armour_filters.filters, {ar:{min:1}});
+assert.equal(boots.filters.type_filters.filters.category.option, 'armour.boots');
+assert.deepEqual(boots.stats[0].filters,[stat(speed,30)]);
+assert.deepEqual(lockedQuery('對碰 屍骨盟約').stats[0], {
+  type:'count',value:{min:1},filters:[
+    notable('explicit.stat_2460506030',23572),notable('explicit.stat_1190333629',23572),
+  ],
+});

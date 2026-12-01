@@ -12,9 +12,9 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parent
-CANDIDATE = "3690f22446e974f762ba96863794cc0b71c7ae9f"
-BUILD = "1.6.7"
-LIVE_BASELINE = "e667cdf6-07d5-4cd1-90e7-7c15b441e92f"
+CANDIDATE = "73b5147ccc9858bb09f4850ac3697525037ef61b"
+BUILD = "1.6.8"
+LIVE_BASELINE = "a7cfc993-4196-4eff-876a-d80ea0129152"
 PRODUCTION = "teach-room"
 MODULE_HASHES = {
     "worker-v1.5.mjs": os.environ.get("AIROOM_WORKER_SHA256", ""),
@@ -186,7 +186,7 @@ def upload(worker, base, config, modules, job):
     date, flags = compat(config)
     metadata = {
         "main_module": "worker-v1.5.mjs",
-        "annotations": {"workers/commit_sha": CANDIDATE, "workers/message": f"AIROOM 1.6.7 {job}"},
+        "annotations": {"workers/commit_sha": CANDIDATE, "workers/message": f"AIROOM 1.6.8 {job}"},
         "bindings": [{"type": "inherit", "name": row["name"]} for row in config["bindings"]],
         "compatibility_date": date,
         "compatibility_flags": flags,
@@ -244,8 +244,8 @@ def isolation_setup(prod_config, test_config, worker, account, token):
 
 def smoke(origin, room_token):
     state = api_json(origin + "/api/studio/status", "Isolated AIROOM status")
-    require(state.get("studioBuild") == "1.6.7" and state.get("claudeConfigured") is False
-            and state.get("gptConfigured") is False, "Isolated v1.6.7 must report both paid providers disabled")
+    require(state.get("studioBuild") == "1.6.8" and state.get("claudeConfigured") is False
+            and state.get("gptConfigured") is False, "Isolated v1.6.8 must report both paid providers disabled")
 
     def request(operation, task):
         headers = {"Authorization": "Bearer " + room_token, "Content-Type": "application/json",
@@ -323,10 +323,44 @@ def smoke(origin, room_token):
         require(outcome.get("status") == "local" and outcome["reply"]["action"] == "trade_search"
                 and outcome["reply"]["args"] == expected,
                 "The item catalogue produced unexpected local conditions for " + text)
+    def floor(stat, bound):
+        return {"id": stat, "min": bound, "max": None}
+
+    def option(stat):
+        return floor(stat, None)
+
+    life = "pseudo.pseudo_total_life"
+    ele = "pseudo.pseudo_total_elemental_resistance"
+    chaos = "pseudo.pseudo_total_chaos_resistance"
+    speed = "pseudo.pseudo_increased_movement_speed"
+    for text, expected in (
+        ("血90 全抗80 混抗25 跑速30 異色鞋", {"item": {"type": "異色鞋"},
+            "stats": [floor(life, 90), floor(ele, 80), floor(chaos, 25), floor(speed, 30)]}),
+        ("中型星團 召喚物生命", {"item": {"type": "中型星團珠寶"},
+            "stats": [option("enchant.stat_3948993189|30")]}),
+        ("小型星團 火焰抗性", {"item": {"type": "小型星團珠寶"},
+            "stats": [option("enchant.stat_3948993189|46")]}),
+        ("法血 4水", {"item": "mageblood", "variant": "normal", "rolls": [
+            {"id": "explicit.stat_2651470813", "min": 4, "max": 4}]}),
+        ("護甲底子鞋 30跑", {"category": "armour.boots", "stats": [floor(speed, 30)],
+            "defences": {"ar": {"min": 1}}}),
+        ("血100全抗90混沌抗25紫晶戒指", {"item": {"type": "紫晶戒指"},
+            "stats": [floor(life, 100), floor(ele, 90), floor(chaos, 25)]}),
+        ("三項 憎恨基礎暴率 紀律擊回", {"item": {"name": "看守之眼", "type": "三相珠寶"},
+            "stats": [option("explicit.stat_2753985507"), option("explicit.stat_3765507527")]}),
+        ("藍王對碰 屍骨盟約", {"item": {"name": "禁忌血肉", "type": "鈷藍珠寶"},
+            "stats": [option("explicit.stat_2460506030|23572")]}),
+        ("紅王對碰 屍骨盟約", {"item": {"name": "禁忌烈焰", "type": "赤紅珠寶"},
+            "stats": [option("explicit.stat_1190333629|23572")]}),
+        ("對碰 屍骨盟約", {"category": "jewel", "stats": [], "pair": 23572}),
+    ):
+        outcome = search(text)
+        require(outcome.get("status") == "local" and outcome["reply"]["args"] == expected,
+                "The locked parser produced unexpected conditions for " + text)
     unknown = search("戒指 盈餘生命90")
     require(unknown.get("reply", {}).get("action") == "clarify",
             "Isolated unknown condition did not request clarification")
-    print("Workers acceptance: v1.6.7, gem levels, cluster passives, belt corruption, D1 alias replay, zero model requests.")
+    print("Workers acceptance: v1.6.8, all eight revised cases, defence bases, joined numbers, Watcher and Forbidden jewel options, zero model requests.")
 
 
 def stage(prod, account, token, modules):
@@ -343,12 +377,12 @@ def stage(prod, account, token, modules):
     origin, room_token = isolation_setup(prod_config, stage_config, stage_worker, account, token)
     stage_version = upload(stage_worker, stage_base, stage_config, modules, "isolated acceptance")
     try:
-        stage_worker.deploy(stage_version, stage_base, "AIROOM 1.6.7 isolated acceptance")
+        stage_worker.deploy(stage_version, stage_base, "AIROOM 1.6.8 isolated acceptance")
         smoke(origin, room_token)
     except (ReleaseError, KeyError, TypeError, ValueError):
         active = stage_worker.active()
         if active["version"] == stage_version:
-            stage_worker.deploy(stage_base["version"], active, "AIROOM 1.6.7 restore isolated baseline after failure")
+            stage_worker.deploy(stage_base["version"], active, "AIROOM 1.6.8 restore isolated baseline after failure")
         raise
     require(prod.routing_settings() == prod_routing, "Production routing or Worker settings changed during acceptance")
     version = upload(prod, base, prod_config, modules, "candidate after isolated acceptance")
@@ -381,10 +415,10 @@ def apply_production(prod, account, operation):
     current = prod.active()
     if operation == "promote":
         require(current == baseline and prod.latest() == version, "Active or latest production version changed after stage")
-        prod.deploy(version, current, "AIROOM 1.6.7 promote accepted 3690f22")
+        prod.deploy(version, current, "AIROOM 1.6.8 promote accepted 73b5147")
         return f"Promoted {version}. Rollback stage Run ID: {receipt['run_id']}."
     require(current["version"] == version, "Different version already serves production; rollback stopped")
-    prod.deploy(baseline["version"], current, "AIROOM 1.6.7 rollback to prior version")
+    prod.deploy(baseline["version"], current, "AIROOM 1.6.8 rollback to prior version")
     return f"Rolled back to {baseline['version']}. D1 and resource bindings preserved."
 
 
