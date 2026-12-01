@@ -1,0 +1,60 @@
+name: AIROOM stage access check
+on:
+  push:
+    branches: [work/airoom-stage-permission-check]
+    paths: [.github/workflows/airoom-stage-access-check.yml]
+permissions: {}
+jobs:
+  check:
+    if: github.repository == 'asd8534140/exile-reader'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check setup access without changing resources
+        env:
+          DEPLOY_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CONFIGURED_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          STAGE_ROOM_TOKEN: ${{ secrets.AIROOM_ISOLATION_ROOM_TOKEN }}
+          STAGE_WORKER: ${{ vars.AIROOM_ISOLATION_WORKER }}
+          STAGE_URL: ${{ vars.AIROOM_ISOLATION_URL }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys
+          from urllib.error import HTTPError, URLError
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+          if not os.getenv("DEPLOY_TOKEN"):
+              sys.exit("The existing deployment secret is unavailable to this workflow.")
+          account = os.getenv("CONFIGURED_ACCOUNT") or "845dbd356a34eede95ab8e63992fd186"
+          if not re.fullmatch(r"[a-f0-9]{32}", account):
+              sys.exit("Configured account ID has an invalid format.")
+          for value in ("CONFIGURED_ACCOUNT", "STAGE_ROOM_TOKEN", "STAGE_WORKER", "STAGE_URL"):
+              print(f"{value} configured: {bool(os.getenv(value))}")
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener = build_opener(NoRedirect())
+          base = f"https://api.cloudflare.com/client/v4/accounts/{account}"
+          def get(path, label):
+              request = Request(base + path, headers={"Authorization": "Bearer " + os.environ["DEPLOY_TOKEN"]})
+              try:
+                  with opener.open(request, timeout=8) as response:
+                      result = json.load(response)
+                  print(f"{label}: {'ok' if result.get('success') is True else 'API rejected'}")
+                  return result.get("result") if result.get("success") is True else None
+              except HTTPError as error:
+                  print(f"{label}: HTTP {error.code}")
+              except (URLError, TimeoutError, ValueError):
+                  print(f"{label}: network or response error")
+              return None
+          prod = get("/workers/scripts/teach-room/settings", "Production Worker read access")
+          stage = get("/workers/scripts/teach-room-stage/settings", "Isolation Worker read access")
+          if isinstance(stage, dict):
+              bindings = stage.get("bindings", [])
+              print("Isolation has DB binding:", any(x.get("name") == "DB" and x.get("type") == "d1" for x in bindings))
+              print("Isolation has ROOM_TOKEN:", any(x.get("name") == "ROOM_TOKEN" and x.get("type") == "secret_text" for x in bindings))
+              print("Isolation has paid AI bindings:", any(x.get("name", "").endswith("_API_KEY") for x in bindings))
+              print("Compatibility matches:", isinstance(prod, dict) and stage.get("compatibility_date") == prod.get("compatibility_date") and sorted(stage.get("compatibility_flags") or []) == sorted(prod.get("compatibility_flags") or []))
+          d1 = get("/d1/database?name=teach-room-stage-db", "D1 inventory read access")
+          if isinstance(d1, list):
+              print("Dedicated test database exists:", any(x.get("name") == "teach-room-stage-db" for x in d1))
+          PY
