@@ -111,7 +111,7 @@ async function test() {
         {id:'pseudo.pseudo_total_chaos_resistance',value:{min:25}},{id:'pseudo.pseudo_increased_movement_speed',value:{min:30}}]],
       ['中型星團 召喚物生命','中型星團珠寶',undefined,[{id:'enchant.stat_3948993189',value:{option:30}}]],
       ['小型星團 火焰抗性','小型星團珠寶',undefined,[{id:'enchant.stat_3948993189',value:{option:46}}]],
-      ['護甲底子鞋 30跑',undefined,undefined,[{id:'pseudo.pseudo_increased_movement_speed',value:{min:30}}]],
+      ['護甲鞋 30跑',undefined,undefined,[{id:'pseudo.pseudo_increased_movement_speed',value:{min:30}}]],
       ['血100全抗90混沌抗25紫晶戒指','紫晶戒指',undefined,[
         {id:'pseudo.pseudo_total_life',value:{min:100}},{id:'pseudo.pseudo_total_elemental_resistance',value:{min:90}},
         {id:'pseudo.pseudo_total_chaos_resistance',value:{min:25}}]],
@@ -125,17 +125,21 @@ async function test() {
       ['8天賦 大型星團珠寶 弓類傷害','巨型星團珠寶',undefined,[
         {id:'enchant.stat_3086156145',value:{min:8,max:8}},{id:'enchant.stat_3948993189',value:{option:4}}]],
       ['獵首 瓦出力量','皮革腰帶',{corrupted:{option:'true'}},[{id:'implicit.stat_734614379',value:{min:1}}]],
+      ['三球鞋','儀式短靴',undefined,[]],
+      ['大CI','秘術長衣',undefined,[]],
     ]){
       await page.locator('#sentence').fill(text);
       const summary=await quote(()=>page.getByRole('button',{name:'解析需求'}).click());
       const {query}=JSON.parse(await page.locator('#buyoutQuery').textContent());
       assert.equal(query.type,type);
       if(text==='法血 4水')assert.equal(query.name,'魔血');
-      if(text==='護甲底子鞋 30跑'){
+      if(text==='護甲鞋 30跑'){
         assert.deepEqual(query.filters.armour_filters.filters,{ar:{min:1}});
         assert.equal(query.filters.type_filters.filters.category.option,'armour.boots');
       }
       if(text==='三項 憎恨基礎暴率 紀律擊回')assert.equal(query.name,'看守之眼');
+      if(text==='三球鞋')assert.equal(query.name,'芮勒蓋許的急躁');
+      if(text==='大CI')assert.equal(query.name,'薛朗的護身長袍');
       if(text==='對碰 屍骨盟約')assert.equal(query.stats[0].type,'count');
       assert.deepEqual(query.filters.misc_filters?.filters,filters);
       assert.deepEqual(query.stats[0].filters,stats);

@@ -5,6 +5,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 export PYTHONDONTWRITEBYTECODE=1
 unset AIROOM_R8_FIXTURE
+python3 tests/catalog.test.py
 python3 build.py "$work/worker"
 node --check "$work/worker/worker-v1.5.mjs"
 AIROOM_BUILD="$work/worker" node --test --test-isolation=none tests/*.test.mjs

@@ -4,6 +4,7 @@ import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
 import {pathToFileURL} from 'node:url';
+import {gunzipSync} from 'node:zlib';
 
 const build = process.env.AIROOM_BUILD;
 const worker = (await import(pathToFileURL(join(build,'worker-v1.5.mjs')))).default;
@@ -689,6 +690,10 @@ test('defence classes, bidirectional amounts and unique-only modifiers compile w
   const allocation=(id,option=23572)=>({id:'explicit.stat_'+id,value:{option}});
   const source=[
     ['護甲底子鞋 30跑',{category:'armour.boots',defences:{ar:{min:1}},stats:[min('pseudo.pseudo_increased_movement_speed',30)]}],
+    ['護甲鞋 30跑',{category:'armour.boots',defences:{ar:{min:1}},stats:[min('pseudo.pseudo_increased_movement_speed',30)]}],
+    ['閃避頭',{category:'armour.helmet',defences:{ev:{min:1}},stats:[]}],
+    ['ES胸',{category:'armour.chest',defences:{es:{min:1}},stats:[]}],
+    ['護甲ES盾',{category:'armour.shield',defences:{ar:{min:1},es:{min:1}},stats:[]}],
     ['閃避ES裝盾',{category:'armour.shield',defences:{ev:{min:1},es:{min:1}},stats:[]}],
     ['護甲閃避基底頭',{category:'armour.helmet',defences:{ar:{min:1},ev:{min:1}},stats:[]}],
     ['護甲ES基底手',{category:'armour.gloves',defences:{ar:{min:1},es:{min:1}},stats:[]}],
@@ -704,10 +709,26 @@ test('defence classes, bidirectional amounts and unique-only modifiers compile w
       min('pseudo.pseudo_increased_movement_speed',30)]}],
     ['三項 憎恨基礎暴率 紀律擊回',{name:'看守之眼',type:'三相珠寶',stats:[
       {id:'explicit.stat_2753985507'},{id:'explicit.stat_3765507527'}]}],
+    ['三項 受元素淨化影響時，1% 全部最大元素抗性',{name:'看守之眼',type:'三相珠寶',stats:[
+      min('explicit.stat_3234824465',1)]}],
+    ['三項珠寶 使用驕傲時有 10% 機率造成兩倍傷害',{name:'看守之眼',type:'三相珠寶',stats:[
+      min('explicit.stat_3371719014',10)]}],
     ['藍王對碰 屍骨盟約',{name:'禁忌血肉',type:'鈷藍珠寶',stats:[allocation('2460506030')]}],
     ['紅王對碰 屍骨盟約',{name:'禁忌烈焰',type:'赤紅珠寶',stats:[allocation('1190333629')]}],
     ['對碰 屍骨盟約',{category:'jewel',group:'count',stats:[allocation('2460506030'),allocation('1190333629')]}],
     ['對碰',{category:'jewel',group:'count',stats:[{id:'explicit.stat_2460506030'},{id:'explicit.stat_1190333629'}]}],
+    ['三球鞋',{name:'芮勒蓋許的急躁',type:'儀式短靴',stats:[]}],
+    ['大CI',{name:'薛朗的護身長袍',type:'秘術長衣',stats:[]}],
+    ['軍團珠寶',{type:'永恆珠寶',stats:[]}],
+    ['獵首 瓦出力量',{name:'獵首',type:'皮革腰帶',corrupted:true,stats:[min('implicit.stat_734614379',1)]}],
+    ['獵首 瓦爾 火焰抗性 16%',{name:'獵首',type:'皮革腰帶',corrupted:true,stats:[min('implicit.stat_3372524247',16)]}],
+    ['護甲手 污染寶石等級+1',{category:'armour.gloves',defences:{ar:{min:1}},corrupted:true,stats:[
+      min('implicit.stat_2843100721',1)]}],
+    ['鈷藍珠寶 隱性免疫腐化之血',{type:'鈷藍珠寶',corrupted:true,stats:[{id:'implicit.stat_1658498488'}]}],
+    ['紫晶戒指 生命110 大抗80 攻速15 20施速 爆傷30 40暴率',{type:'紫晶戒指',stats:[
+      min(life,110),min('pseudo.pseudo_total_elemental_resistance',80),min('pseudo.pseudo_total_attack_speed',15),
+      min('pseudo.pseudo_total_cast_speed',20),min('pseudo.pseudo_global_critical_strike_multiplier',30),
+      min('pseudo.pseudo_global_critical_strike_chance',40)]}],
   ];
   for(const [text,expected] of source){
     const req=task(text);
@@ -719,9 +740,31 @@ test('defence classes, bidirectional amounts and unique-only modifiers compile w
     assert.equal(query.type,expected.type,text);
     assert.equal(query.filters.type_filters?.filters.category.option,expected.category,text);
     assert.deepEqual(query.filters.armour_filters?.filters,expected.defences,text);
+    assert.equal(query.filters.misc_filters?.filters.corrupted?.option,expected.corrupted?'true':undefined,text);
     assert.equal(query.stats[0].type,expected.group??'and',text);
     assert.deepEqual(query.stats[0].filters,expected.stats,text);
   }
+  for(const text of ['獵首 瓦出撲殺','獵首 瓦出免疫腐化之血',
+    '獵首 受元素淨化影響時 1% 全部最大元素抗性','三項 Always Scorch while affected by Anger']){
+    const result=await h.api('resolve',{...task(text),noAI:true});
+    assert.equal(result.status,'needs_input',text);
+    assert.equal(result.inference.requests,0,text);
+  }
   assert.deepEqual(h.calls,[]);
   assert.deepEqual(ledger(h),[]);
+});
+
+test('every local Watcher aura stat can resolve by its official name in both languages',()=>{
+  const catalogue=new URL('../catalog/',import.meta.url);
+  const ids=new Set(JSON.parse(readFileSync(new URL('watchers-eye-ids.json',catalogue),'utf8')));
+  const rows=gunzipSync(readFileSync(new URL('stat-catalog.tsv.gz',catalogue))).toString().split('\n');
+  for(const row of rows){
+    const [id,,tw,,en]=row.split('\t');
+    if(!ids.delete(id))continue;
+    for(const [name,label] of [['看守之眼',tw],["Watcher's Eye",en]]){
+      const found=RoomItems.exclusive(label.normalize('NFKC').toLowerCase(),{name});
+      assert.equal(found?.id,id,label);
+    }
+  }
+  assert.deepEqual([...ids],[]);
 });

@@ -6,7 +6,7 @@ import json
 import shutil
 from pathlib import Path
 
-from catalog import forbidden_options, runtime_catalog
+from catalog import forbidden_options, runtime_catalog, scoped_options
 
 HERE = Path(__file__).resolve().parent
 BUILD = "1.6.8"
@@ -200,7 +200,7 @@ def mount_item_names(source, catalogue):
     source = splice(source, "||k==='stat'&&RoomAffix.label(v,'tw'))",
                     "||k==='stat'&&(RoomAffix.label(v,'tw')||RoomItems.isClusterStat(v)))")
     source = splice(source, "(f.min!==null || f.max!==null)",
-                    "(f.min!==null || f.max!==null || RoomItems.clusterStat(f.id,identity,t.realm)&&RoomItems.option(f.id)||RoomItems.exclusiveStat(f.id,identity))")
+                    "(f.min!==null || f.max!==null || RoomItems.clusterStat(f.id,identity,t.realm)&&RoomItems.option(f.id)||RoomItems.exclusiveStat(f.id,identity)||a.corrupted&&RoomItems.vaalStat(f.id,identity,a.category))")
     source = splice(source, """stats:[{type:'and',filters:r.args.stats.map(f=>({
       id:f.id,value:Object.fromEntries(['min','max'].filter(k=>f[k]!==null).map(k=>[k,f[k]]))
     }))}]""",
@@ -219,8 +219,16 @@ def mount_item_names(source, catalogue):
     source = splice(source, "    let input=t.text.normalize('NFKC').trim().toLowerCase();",
                     "    let input=RoomItems.prepare(t.text).text;")
     source = splice(source, "    const words = [...lexicon(rules), ...officialWords]",
-                    """    officialWords.push({t:'跑',k:'stat',v:'pseudo.pseudo_increased_movement_speed'},
-      {t:'混沌抗',k:'stat',v:'pseudo.pseudo_total_chaos_resistance'});
+                    """    for(const [id,aliases] of Object.entries({
+      pseudo_total_life:['血','生命'],
+      pseudo_total_elemental_resistance:['大抗'],
+      pseudo_total_chaos_resistance:['混抗','混沌抗'],
+      pseudo_increased_movement_speed:['跑','跑速'],
+      pseudo_total_attack_speed:['攻速'],
+      pseudo_total_cast_speed:['施速'],
+      pseudo_global_critical_strike_multiplier:['爆傷','暴傷'],
+      pseudo_global_critical_strike_chance:['爆率','暴率'],
+    }))for(const t of aliases)officialWords.push({t,k:'stat',v:'pseudo.'+id,percent:id!=='pseudo_total_life'});
     const words = [...lexicon(rules), ...officialWords]""")
     source = splice(source, "    input=RoomAffix.fixedTalisman(input,t.realm);",
                     """    const defence=RoomItems.defence(input);
@@ -270,6 +278,11 @@ def mount_item_names(source, catalogue):
     const reject=fragment=>{""")
     source = splice(source, "      const leadingAmount=amountFirst(input);",
                     """      const vaal=RoomItems.vaal(input,named?.item,category);
+      if(vaal?.ambiguous){
+        diagnosis.affixAmbiguous=vaal.ambiguous;
+        if(!capture(input))return reject(input);
+        continue;
+      }
       if(vaal?.unsupported){
         diagnosis.localMessage=vaal.message??'未找到適用於這件基底與數值格式的瓦爾隱性詞綴。';
         if(!capture(input))return reject(input);
@@ -277,12 +290,18 @@ def mount_item_names(source, catalogue):
       }
       if(vaal){
         corrupted=true;
-        const min=Math.max(vaal.min,stats.get(vaal.id)?.min??0);
+        const old=stats.get(vaal.id);
+        const min=vaal.min===null?old?.min??null:Math.max(vaal.min,old?.min??vaal.min);
         stats.set(vaal.id,{id:vaal.id,min,max:null});
         input=vaal.rest;
         continue;
       }
       const exclusive=RoomItems.exclusive(input,named?.item);
+      if(exclusive?.ambiguous){
+        diagnosis.affixAmbiguous=exclusive.ambiguous;
+        if(!capture(input))return reject(input);
+        continue;
+      }
       if(exclusive){
         const old=stats.get(exclusive.id);
         const min=exclusive.min===null?old?.min??null:Math.max(old?.min??exclusive.min,exclusive.min);
@@ -703,6 +722,9 @@ async function studioSemanticPlan(env,task,knowledge){
         "__ITEM_IDENTITIES__", gzip.decompress((HERE / "catalog/item-names.json.gz").read_bytes()).decode()
     ).replace("__CLUSTER_STATS__", (HERE / "catalog/cluster-trade.json").read_text().strip()).replace(
         "__FORBIDDEN_OPTIONS__", json.dumps(forbidden_options(),ensure_ascii=False,separators=(",",":")))
+    watcher, implicit = scoped_options()
+    items = items.replace("__WATCHER_OPTIONS__", json.dumps(watcher, ensure_ascii=False, separators=(",", ":")))
+    items = items.replace("__IMPLICIT_OPTIONS__", json.dumps(implicit, ensure_ascii=False, separators=(",", ":")))
     body = mount_item_names(body, items)
     assets["core.js"] = mount_item_names(assets["core.js"], items)
     def named_flasks(script):

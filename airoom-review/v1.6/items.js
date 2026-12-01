@@ -20,8 +20,37 @@ globalThis.RoomItems=(()=>{
  }
  const official={tw:new Map(),international:new Map()};
  const indexes=Object.fromEntries(['unique','cluster','base','gem'].map(kind=>[kind,{names:new Map(),aliases:new Map()}]));
- const uniqueSlang={"Watcher's Eye":['三項','三项'],'Forbidden Flesh':['藍王對碰','蓝王对碰'],
-   'Forbidden Flame':['紅王對碰','红王对碰']};
+ const uniqueSlang={
+  Mageblood:['法血','魔血'],
+  Headhunter:['獵首'],
+  "Watcher's Eye":['三項','三項珠寶','三项'],
+  'Forbidden Flesh':['藍王對碰','蓝王对碰'],
+  'Forbidden Flame':['紅王對碰','红王对碰'],
+  Svalinn:['史瓦林','格擋盾'],
+  'Defiance of Destiny':['命運抗爭','抗爭項鍊'],
+  Progenesis:['創世紀','混沌水','紫水'],
+  Nimis:['尼米斯','投射物戒'],
+  'Original Sin':['原罪','原罪戒'],
+  "Kalandra's Touch":['卡蘭德之觸','鏡子戒'],
+  'Aegis Aurora':['極光之盾','極光盾'],
+  'The Squire':['侍從','侍從盾'],
+  'Ashes of the Stars':['群星之灰','群星'],
+  'Crystallised Omniscience':['全知','結晶全知'],
+  "Dialla's Malefaction":['迪亞拉','紅綠藍衣','品質衣'],
+  "Shavronne's Wrappings":['薛朗衣','大CI'],
+  'Ivory Tower':['象牙塔'],
+  'Brass Dome':['黃銅穹頂','暴擊免傷衣'],
+  'Lightning Coil':['雷語'],
+  'Cloak of Flame':['烈焰之袍','火衣'],
+  'Fourth Vow':['第四誓言'],
+  "Doryani's Prototype":['電甲','負電甲'],
+  'The Covenant':['屍骨戰衣'],
+  "Ralakesh's Impatience":['三球鞋','拉克斯鞋'],
+  'Thread of Hope':['希望之絃','希望之弦'],
+  'Unnatural Instinct':['超自然本能','超自然'],
+  'Void Battery':['虛空電池','藍球杖'],
+  'Badge of the Brotherhood':['兄弟會徽章','兄弟會'],
+ };
  const shortCluster={'Large Cluster Jewel':['大型星團','巨型星團'],
    'Medium Cluster Jewel':['中型星團'],'Small Cluster Jewel':['小型星團']};
  function add(map,word,row){
@@ -36,7 +65,8 @@ globalThis.RoomItems=(()=>{
   add(official.tw,tw,row);add(official.international,en,row);
   add(names,en,row);add(names,tw,row);
   for(const alias of row[5])add(aliases,alias,row);
-  if(kind==='unique')for(const alias of uniqueSlang[en]??[])add(aliases,alias,row);
+  if(kind==='unique')for(const alias of uniqueSlang[en]??uniqueSlang[en.replace(/^The /u,'')]??[])add(aliases,alias,row);
+  if(kind==='base'&&en==='Timeless Jewel')add(aliases,'軍團珠寶',row);
   for(const alias of shortCluster[en]??[])add(aliases,alias,row);
  }
  const lookup=(text,kind)=>{
@@ -80,7 +110,7 @@ globalThis.RoomItems=(()=>{
   return item.type===expected.type&&item.name===expected.name;
  }
  function defence(text){
-  const match=text.match(/(護甲(?:閃避|es|能量護盾)?|閃避(?:es|能量護盾)?|能量護盾|es)\s*(?:底子|基底|裝)\s*(頭盔|胸甲|手套|鞋子|盾牌|頭|胸|手|鞋|盾)/u);
+  const match=text.match(/(護甲(?:閃避|es|能量護盾)?|閃避(?:es|能量護盾)?|能量護盾|es)\s*(?:底子|基底|裝)?\s*(頭盔|胸甲|手套|鞋子|盾牌|頭|胸|手|鞋|盾)/u);
   if(!match)return null;
   const part={頭:'helmet',頭盔:'helmet',胸:'chest',胸甲:'chest',手:'gloves',手套:'gloves',
     鞋:'boots',鞋子:'boots',盾:'shield',盾牌:'shield'}[match[2]];
@@ -109,31 +139,66 @@ globalThis.RoomItems=(()=>{
   const match=text.match(/^(?:對碰|对碰)(?:[\s、，,]+(.+))?$/u)??text.match(/^(.+?)[\s、，,]+(?:對碰|对碰)$/u);
   return match?{option:match[1]?passive(match[1]):0}:null;
  }
- const watcherWords=[
-  {id:'explicit.stat_2753985507',term:/^(?:憎恨\s*基礎暴(?:擊率|率)|被憎恨影響時\s*(?:基礎)?暴擊率)/u},
-  {id:'explicit.stat_3765507527',term:/^(?:紀律擊回|(?:被|受)紀律影響時(?:，)?(?:每)?擊中(?:一個敵人)?(?:獲得|回復)能量護盾)/u},
- ];
+ const phraseKey=text=>normalize(text).replace(/受(?=[^。；;]+?影響時)/gu,'被')
+   .replace(/[\s、，,；;。:+]/gu,'');
+ function scopedDictionary(rows,aliases){
+  const index=new Map(),ids=new Set();
+  const addWord=(id,word,variable,percent)=>{
+   const key=phraseKey(word);
+   if(!index.has(key))index.set(key,new Map());
+   index.get(key).set(id,{variable,percent});
+  };
+  for(const [id,tw,en] of rows){
+   ids.add(id);
+   for(const label of [tw,en]){
+    const variable=label.includes('#')&&label.indexOf('#')===label.lastIndexOf('#');
+    const percent=label.includes('#%');
+    addWord(id,label,false,false);
+    if(variable)addWord(id,label.replace(/[-+]?\s*#%?/gu,''),true,percent);
+   }
+   for(const alias of aliases[id]??[])addWord(id,alias,en.includes('#'),en.includes('#%'));
+  }
+  function match(raw,allowed=()=>true){
+   for(let end=Math.min(raw.length,300);end>0;end--){
+    if(end!==raw.length&&!boundary.test(raw[end]))continue;
+    const word=raw.slice(0,end).trimEnd();
+    if(boundary.test(word.at(-1)??''))continue;
+    const exact=phraseKey(word);
+    const amount=word.match(/[-+]?\d+(?:\.\d+)?\s*%?/gu);
+    const number=amount?.length===1&&/^[-+]?\d{1,5}(?:\.\d{1,3})?\s*%?$/u.test(amount[0])?amount[0]:null;
+    const quantified=number&&phraseKey(word.replace(number,''));
+    const matches=new Map();
+    for(const id of index.get(exact)?.keys()??[])if(allowed(id))matches.set(id,null);
+    if(number)for(const [id,{variable,percent}] of index.get(quantified)??[]){
+     if(variable&&(!number.includes('%')||percent)&&allowed(id))
+      matches.set(id,Number(number.replace('%','')));
+    }
+    if(matches.size>1)return {ambiguous:word};
+    if(matches.size===1){
+     const [[id,min]]=matches;
+     return {id,min,rest:raw.slice(word.length)};
+    }
+   }
+   return null;
+  }
+  return {ids,match};
+ }
+ const watcherWords=scopedDictionary(__WATCHER_OPTIONS__,{
+  'explicit.stat_2753985507':['憎恨基礎暴率','憎恨基礎暴擊率','被憎恨影響時暴擊率','被憎恨影響時基礎暴擊率'],
+  'explicit.stat_3765507527':['紀律擊回','被紀律影響時擊中回復能量護盾','被紀律影響時每擊中一個敵人獲得能量護盾'],
+ });
  const watcher=item=>['看守之眼',"Watcher's Eye"].includes(wearer(item));
  function exclusive(raw,item){
   const option=passive(raw),stat=forbiddenByItem[wearer(item)];
   const id='explicit.stat_'+stat+'|'+option;
   if(stat&&passiveIds.has(id))return {id,min:null,rest:''};
-  if(!watcher(item))return null;
-  for(const row of watcherWords){
-   const match=raw.match(row.term);
-   if(!match)continue;
-   const tail=raw.slice(match[0].length);
-   const amount=tail.match(/^\s*(\d{1,4})(?:\s*%)?/u);
-   if(!amount&&tail&&!boundary.test(tail[0]))continue;
-   return {id:row.id,min:amount?Number(amount[1]):null,rest:tail.slice(amount?.[0].length??0)};
-  }
-  return null;
+  return watcher(item)?watcherWords.match(raw):null;
  }
  function exclusiveStat(id,item){
   return passiveIds.has(id)&&passiveIds.get(id)===forbiddenByItem[wearer(item)]||
-    watcher(item)&&watcherWords.some(row=>row.id===id);
+    watcher(item)&&watcherWords.ids.has(id);
  }
- const scopedOnly=id=>passiveIds.has(id)||watcherWords.some(row=>row.id===id);
+ const scopedOnly=id=>passiveIds.has(id)||watcherWords.ids.has(id);
  function tradeStat({id,min,max}){
   if(id.includes('|')){
    const [base,option]=id.split('|');
@@ -245,18 +310,39 @@ globalThis.RoomItems=(()=>{
   智慧:'implicit.stat_656461285',intelligence:'implicit.stat_656461285',
  };
  const beltItem=(item,category)=>category==='accessory.belt'||item&&/(?:腰帶|belt)$/iu.test(item.type);
- const vaalIds=new Set(Object.values(beltAttributes));
+ const beltIds=new Set(Object.values(beltAttributes));
+ const jewelOnly='implicit.stat_1658498488';
+ const implicitWords=scopedDictionary(__IMPLICIT_OPTIONS__,{
+  [jewelOnly]:['免疫腐化之血','腐化之血免疫'],
+  'implicit.stat_2843100721':['寶石等級','插槽寶石等級'],
+  'implicit.stat_2901986750':['全抗','大抗','全元素抗性'],
+  'implicit.stat_2923486259':['混抗','混沌抗'],
+  'implicit.stat_3372524247':['火抗'],
+  'implicit.stat_4220027924':['冰抗'],
+  'implicit.stat_1671376347':['電抗'],
+ });
+ function vaalStat(id,item,category){
+  if(beltIds.has(id))return beltItem(item,category);
+  if(id===jewelOnly)return category==='jewel'||/(?:珠寶|jewel)$/iu.test(item?.type??'');
+  return implicitWords.ids.has(id);
+ }
  function vaal(raw,item,category){
-  const match=raw.match(/^(?:瓦出|瓦爾(?:隱性)?|污染(?:隱性)?|腐化(?:隱性)?|隱性)\s*(?:(\+?\d{1,5})\s*(%)?\s*)?(力量|敏捷|智慧|智力|撲殺|扑杀|strength|dexterity|intelligence|culling strike)(?:\s*(\+?\d{1,5})\s*(%)?)?(?=$|[\s、，,；;。])/u);
-  if(!match)return null;
-  if(beltItem(item,category)&&/^(撲殺|扑杀|culling strike)$/u.test(match[3]))
-   return {unsupported:true,message:'腰帶的瓦爾隱性詞綴池沒有撲殺。若要找穢生獵首的顯性撲殺，請明確指定穢生變體。'};
-  const number=match[1]??match[4],percent=match[2]??match[5];
-  const id=beltItem(item,category)&&beltAttributes[match[3]==='智力'?'智慧':match[3]];
-  if(!id||number&&!percent)return {unsupported:true};
-  return {id,min:Number(number??1),rest:raw.slice(match[0].length)};
+  const prefix=raw.match(/^(?:瓦出|瓦爾(?:隱性)?|[污汙]染(?:隱性)?|腐化(?:隱性)?|隱性)\s*/u);
+  if(!prefix)return null;
+  const word=raw.slice(prefix[0].length);
+  if(beltItem(item,category)){
+   if(/^(?:撲殺|扑杀|culling strike)(?=$|[\s、，,；;。])/u.test(word))
+    return {unsupported:true,message:'腰帶的瓦爾隱性詞綴池沒有撲殺。若要找穢生獵首的顯性撲殺，請明確指定穢生變體。'};
+   const match=word.match(/^(?:(\+?\d{1,5})\s*(%)?\s*)?(力量|敏捷|智慧|智力|strength|dexterity|intelligence)(?:\s*(\+?\d{1,5})\s*(%)?)?(?=$|[\s、，,；;。])/u);
+   if(match){
+    const number=match[1]??match[4],percent=match[2]??match[5];
+    if(number&&!percent)return {unsupported:true};
+    return {id:beltAttributes[match[3]==='智力'?'智慧':match[3]],min:Number(number??1),rest:word.slice(match[0].length)};
+   }
+  }
+  return implicitWords.match(word,id=>vaalStat(id,item,category))??{unsupported:true};
  }
  return {prepare,find,lockEquipment,verifies,special,answer,defence,barePair,pairedStats,validPair:option=>option===0||pairedIds.has(option),
    exclusive,exclusiveStat,scopedOnly,tradeStat,clusterStat,isClusterStat:id=>options.has(id),option:id=>options.get(id)===true,vaal,
-   vaalStat:(id,item,category)=>vaalIds.has(id)&&beltItem(item,category)};
+   vaalStat};
 })();
