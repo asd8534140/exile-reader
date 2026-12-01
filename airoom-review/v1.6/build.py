@@ -8,6 +8,7 @@ from pathlib import Path
 from catalog import runtime_catalog
 
 HERE = Path(__file__).resolve().parent
+BUILD = "1.6.4"
 BASE = HERE.parent / "v1.5.3" / "candidate"
 ENTRY_HASH = "69f59afd4ab7b55e84a528b4fa4fc126b27b4a1a22eab9a705625ea8c3f7019f"
 DEPENDENCIES = {
@@ -102,8 +103,53 @@ def restore_roll_resolution(source):
                   "if(supplied===stat.id&&!c.explicit&&research.percentCount===1")
 
 
+def mount_follow_up(source):
+    start = source.index(" if(out?.action==='clarify'&&(!t.relay||t.received)){")
+    end = source.index(" const compatibleTrade=", start)
+    fallback = source[source.index("   for(const choice of t.choices", start):end]
+    source = source[:start] + " if(out?.action==='clarify'&&!t.question&&(!t.relay||t.received)){\n" + fallback.replace("  }\n }\n", " }\n", 1) + source[end:]
+    source = splice(source, "!x.result&&!x.tradePlan&&!x.received", "(x.question||!x.result&&!x.tradePlan&&!x.received)")
+    source = splice(source, "if(cloudMode){if(t&&!t.result&&!t.tradePlan)await submitCloud(t);return;}",
+                    "if(cloudMode){if(t?.question)$('followUpAnswer')?.focus();else if(t&&!t.result&&!t.tradePlan)await submitCloud(t);return;}")
+    source = splice(source, "function render(){\n", (HERE / "follow-up.js").read_text() + "\nfunction render(){\n")
+    source = splice(source, "r.replaceChildren();el('h2'", "const draft=readFollowUp();r.replaceChildren();el('h2'")
+    source = splice(source, "  t.relay&&!t.received&&!t.relayError?'等候回覆':tradeReady?'有找到':",
+                    "  t.question?(t.received?'等候回覆':'正在送出補答'):\n"
+                    "  t.relay&&!t.received&&!t.relayError?'處理中':tradeReady?'有找到':")
+    source = splice(source, " if(!closed){\n const a=", " if(!closed){\n if(t.question)renderFollowUp(r,t,draft);\n const a=")
+    source = splice(source, "x.expires>Date.now()?'處理中':'逾時'", "x.expires>Date.now()?(x.question&&x.received?'等候回覆':'處理中'):'逾時'")
+    source = splice(source, "  x.choices=outcome.choices;x.confirmation=outcome.confirmation;x.question=outcome.question;",
+                    """  if(outcome.status==='running'&&x.question)x.result=undefined;
+  x.choices=outcome.choices;x.confirmation=outcome.confirmation;
+  x.question=outcome.status==='needs_input'?outcome.question:undefined;""")
+    source = splice(source, " if(cloudPosts.has(t.id))return;\n cloudPosts.add(t.id);\n try{\n  const pollUntil=Date.now()+45000;",
+                    """ if(cloudPosts.has(t.id))return;
+ cloudPosts.add(t.id);
+ const pollUntil=Date.now()+45000;
+ let started=false;
+ try{""")
+    source = splice(source, "   if(!x||x.state!=='pending')return;\n   x.relay=true;",
+                    """   if(!x||x.state!=='pending'||x.expires<=Date.now())return;
+   if(answer!==undefined&&(!x.received||!t.question?.id||x.question?.id!==t.question.id))return;
+   started=true;
+   x.relay=true;""")
+    source = splice(source, "  if(load().tasks.find(x=>x.id===t.id)?.state!=='pending')return;",
+                    "  if(!started||load().tasks.find(x=>x.id===t.id)?.state!=='pending')return;")
+    source = splice(source, "   if(x?.state==='pending'&&!x.received)x.relayError=error.message;",
+                    """   if(x?.state!=='pending'||x.received||x.pollUntil!==pollUntil)return;
+   x.relayError=error.message;
+   if(answer!==undefined)x.received=true;""")
+    source = splice(source, "function answerCloud(t,answer){\n if(answer.trim())return submitCloud(t,false,answer.trim());\n}",
+                    """function answerCloud(t,answer){
+ const text=answer.trim();
+ if(!text)throw Error('請填寫補充回答');
+ return submitCloud(t,false,text);
+}""")
+    return source
+
+
 def assemble(source, enable_r8=False):
-    source = splice(source, 'const STUDIO_BUILD = "1.5.3";', 'const STUDIO_BUILD = "1.6.3";')
+    source = splice(source, 'const STUDIO_BUILD = "1.5.3";', f'const STUDIO_BUILD = "{BUILD}";')
     source = splice(
         source,
         "function studioRange(task,range) {",
@@ -314,8 +360,8 @@ async function studioSemanticPlan(env,task,knowledge){
     body = restore_roll_resolution(mount_itemdb(body, catalogue))
     assets["core.js"] = mount_itemdb(assets["core.js"], catalogue)
     assets["research.js"] = restore_roll_resolution(assets["research.js"])
-    assets["index.html"] = assets["index.html"].replace("v1.5.3 ·", "v1.6.3 ·")
-    assets["studio.js"] = assets["studio.js"].replace("v1.5.3 ·", "v1.6.3 ·")
+    assets["index.html"] = assets["index.html"].replace("v1.5.3 ·", f"v{BUILD} ·")
+    assets["studio.js"] = assets["studio.js"].replace("v1.5.3 ·", f"v{BUILD} ·")
     # Instant Buyout is a link-only preference. Keep the compiled query and
     # original link unchanged for the fallback and non-browser callers.
     assets["core.js"] = splice(
@@ -381,6 +427,7 @@ async function studioSemanticPlan(env,task,knowledge){
  }
  if(out?.action==='unique_trade'){""",
     )
+    assets["studio.js"] = mount_follow_up(assets["studio.js"])
     return body + "const STUDIO_ASSETS = " + json.dumps(assets, ensure_ascii=False) + ";\n"
 
 
