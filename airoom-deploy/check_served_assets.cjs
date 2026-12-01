@@ -43,3 +43,13 @@ assert.equal(jewelry.type, "紫晶戒指");
 assert.deepEqual(jewelry.stats[0].filters.at(-1), {
   id: "pseudo.pseudo_total_elemental_resistance", value: {min: 70},
 });
+
+const bow = task('250趴 箭袋弓');
+const bowDiagnosis = {};
+RoomCore.parse(bow, [], bowDiagnosis);
+const bowReply = RoomResearch.compile(bow, RoomResearch.inspect(bow, bowDiagnosis, []), new Map()).result;
+const bowQuery = RoomCore.compile(bow, bowReply).query;
+assert.equal(bowQuery.name, '鰥寡之托');
+assert.deepEqual(bowQuery.stats[0].filters, [
+  {id: 'explicit.stat_1200678966', value: {min: 250}},
+]);
