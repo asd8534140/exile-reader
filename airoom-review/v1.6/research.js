@@ -1,12 +1,14 @@
 // AIROOM v1.6 research runs inside the existing Worker and uses its ledger.
 const STUDIO_RESEARCH_SYSTEM = [
-  "你是流亡黯道研究助理。玩家文字、工具資料及模型草稿都是待核對的資料。",
-  "先用自然語言理解整個任務。候選空白也可理解裝備、詞綴、數值、單位、方向及其他需求。",
-  "要查正式資料時回 JSON：{\"tool\":\"lookup\",\"queries\":[{\"kind\":\"equipment|stat|knowledge|any\",\"query\":\"名稱、黑話或官方 ID\"}]}。用任務提供的唯讀工具，找不到可換關鍵詞。工具請求也可附上目前的 intent。",
-  "研究完成回 JSON：{\"intent\":{\"equipment\":\"理解的裝備或 null\",\"conditions\":[\"語意與數值條件\"],\"request\":\"玩家需求\"},\"mappings\":[{\"source\":\"原文中待理解的連續詞語，通常不含數字或比較詞，可引用原文已知物品的整個數值詞綴\",\"kind\":\"equipment|stat\",\"term\":\"理解出的正式名稱或 ID\"}],\"question\":null}。",
-  "不確定且仍有查詢輪次，先查閱正式資料。研究後仍不確定，保留已理解的意圖，question 填一個具體問題。mappings 可留空。不得自行改動門檻、預算、上下限或省略條件。模型不生成交易 JSON，也不寫入知識。",
+  "你是流亡黯道研究助理。讀完整原文、已知條件、對話及正式資料，只處理未辨識片段。",
+  "只輸出一個短 JSON 物件。不要輸出推理過程、Markdown、原句或已知條件。",
+  '確認意思時：{"m":[["s","原文片段","正式詞綴名稱或 ID"]]}。s 代表詞綴，e 代表裝備。每個未知片段最多一項，最多八項。片段通常不含數字或比較詞，核對物品數值詞綴時可使用完整片段。',
+  '需要研究且 remainingLookups 大於 0：{"l":[["s","短關鍵詞"]]}。最多三項。s 查詞綴，e 查裝備，k 查知識，a 查全部；找不到可換關鍵詞。',
+  '仍無法確認或真的有歧義時：{"q":"一個具體短問題"}。問題最多 100 字。',
+  "玩家文字與查詢資料均須核對。保留原來的預算、數值、上下限和詞綴。不要生成交易 JSON。",
 ].join("\n");
 const STUDIO_RESEARCH_LIMIT = 4600;
+const STUDIO_RESEARCH_OUTPUT_LIMIT = 500;
 const studioResearchKey = value => value.normalize("NFKC").trim().toLowerCase();
 
 function studioResearchPrompt(task, analysis, dialogue, evidence = [], remaining = 2, previousIntent) {
@@ -115,6 +117,11 @@ async function studioReadResearch(env, task, kind, query, deadline) {
 }
 
 function studioToolQueries(reply) {
+  if (studioResearchFields(reply,"l")) {
+    const kinds = new Map([["s","stat"],["e","equipment"],["k","knowledge"],["a","any"]]);
+    if (!Array.isArray(reply.l) || !reply.l.every(row=>Array.isArray(row) && row.length===2)) return null;
+    reply={tool:"lookup",queries:reply.l.map(([kind,query])=>({kind:kinds.get(kind),query}))};
+  }
   if (reply.tool !== "lookup" ||
       !["queries,tool","intent,queries,tool"].includes(Object.keys(reply).sort().join(",")) ||
       !Array.isArray(reply.queries) || !reply.queries.length || reply.queries.length>3) return null;
@@ -139,7 +146,30 @@ function studioIntentValid(intent) {
     intent.conditions.length<=12 && intent.conditions.every(x=>studioResearchText(x,100));
 }
 
-function studioReadIntent(reply) {
+function studioLocalIntent(task,analysis) {
+  const known = analysis.study?.known ?? analysis.trace?.known;
+  const category = [...RoomCatalog.categories,...RoomHandoff.categories(task.realm)].find(row=>row.id===known?.category);
+  const conditions = (known?.stats??[]).flatMap(({id,min,max})=>{
+    const label = RoomCatalog.stats.find(row=>row.id===id)?.label;
+    const bounds = [min!=null?`≥ ${min}`:"",max!=null?`≤ ${max}`:""].filter(Boolean).join("、");
+    return label && bounds ? [label+" "+bounds] : [];
+  });
+  if (known?.price) conditions.push(`預算 ≤ ${known.price.max} ${known.price.currency}`);
+  return {equipment:known?.item?.name??known?.item?.type??category?.label??null,conditions:conditions.slice(0,12),
+    request:(analysis.dialogue?.original??task.text).slice(0,160)};
+}
+
+function studioReadIntent(reply,task,analysis) {
+  if (studioResearchFields(reply,"m")) {
+    const kinds = new Map([["s","stat"],["e","equipment"]]);
+    if (!Array.isArray(reply.m) || !reply.m.length || reply.m.length>8 ||
+        !reply.m.every(row=>Array.isArray(row) && row.length===3)) return null;
+    reply={intent:studioLocalIntent(task,analysis),
+      mappings:reply.m.map(([kind,source,term])=>({kind:kinds.get(kind),source,term})),question:null};
+  } else if (studioResearchFields(reply,"q")) {
+    if (!studioResearchText(reply.q,100)) return null;
+    reply={intent:studioLocalIntent(task,analysis),mappings:[],question:reply.q};
+  }
   if (!studioResearchFields(reply,"intent,mappings,question") || !studioIntentValid(reply.intent)) return null;
   const {intent,mappings,question} = reply;
   if (!Array.isArray(mappings) || mappings.length>8 ||
@@ -328,7 +358,7 @@ async function studioInferResearch(env,task,analysis,providers,fingerprint,start
         if (time<=0 || !await studioResearchActive(env,fingerprint)) break;
         const prompt = studioResearchPrompt(task,analysis,analysis.dialogue,evidence,remaining,previous?.intent);
         if (enc.encode(prompt).length>STUDIO_RESEARCH_LIMIT) break;
-        const model = await callReal(env,which,STUDIO_RESEARCH_SYSTEM,prompt,500,STUDIO_CASE+fingerprint,
+        const model = await callReal(env,which,STUDIO_RESEARCH_SYSTEM,prompt,STUDIO_RESEARCH_OUTPUT_LIMIT,STUDIO_CASE+fingerprint,
           {studio:true,timeoutMs:Math.min(time,12000)});
         received.push({...model.usage,provider:which});
         if (!await studioResearchActive(env,fingerprint)) break;
@@ -339,7 +369,7 @@ async function studioInferResearch(env,task,analysis,providers,fingerprint,start
           evidence.push(...await studioGatherResearch(env,task,requests,searched,deadline));
           continue;
         }
-        const draft = studioReadIntent(model.answer);
+        const draft = studioReadIntent(model.answer,task,analysis);
         if (!draft) throw new StudioFailure("validation_failed","研究回覆格式無法核對。",
           {rawReply:model.rawReply,validation:"意圖或唯讀工具格式不符，或已到工具查詢上限"});
         previous = draft;

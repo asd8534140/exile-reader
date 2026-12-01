@@ -34,7 +34,7 @@ def spectre_talisman_alias(source):
 
 
 def assemble(source, enable_r8=False):
-    source = splice(source, 'const STUDIO_BUILD = "1.5.3";', 'const STUDIO_BUILD = "1.6.1";')
+    source = splice(source, 'const STUDIO_BUILD = "1.5.3";', 'const STUDIO_BUILD = "1.6.2";')
     source = splice(
         source,
         "function studioRange(task,range) {",
@@ -214,8 +214,8 @@ async function studioSemanticPlan(env,task,knowledge){
     assets = json.loads(packed.strip().removesuffix(";"))
     body = spectre_talisman_alias(body)
     assets["core.js"] = spectre_talisman_alias(assets["core.js"])
-    assets["index.html"] = assets["index.html"].replace("v1.5.3 ·", "v1.6.1 ·")
-    assets["studio.js"] = assets["studio.js"].replace("v1.5.3 ·", "v1.6.1 ·")
+    assets["index.html"] = assets["index.html"].replace("v1.5.3 ·", "v1.6.2 ·")
+    assets["studio.js"] = assets["studio.js"].replace("v1.5.3 ·", "v1.6.2 ·")
     # Instant Buyout is a link-only preference. Keep the compiled query and
     # original link unchanged for the fallback and non-browser callers.
     assets["core.js"] = splice(

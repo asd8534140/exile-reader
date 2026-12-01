@@ -58,7 +58,8 @@ async function harness(t,model,configure=()=>{}) {
     const user=body.messages.find(message=>message.role==='user').content;
     const context=JSON.parse(user.split('\n').at(-1));
     calls.push(context);
-    const answer=await model(context,calls.length,url);
+    const answer=await model(context,calls.length,url,body);
+    if (answer instanceof Response) return answer;
     if (url==='https://api.openai.com/v1/chat/completions') {
       return Response.json({choices:[{message:{content:JSON.stringify(answer)},finish_reason:'stop'}],
         usage:{prompt_tokens:120,completion_tokens:60}});
@@ -105,6 +106,60 @@ test('free local compound parsing, approved aliases and the validated trade form
   const seed=await h.api('resolve',task('戒指 大生命池95'));
   assert.equal(seed.reply.args.stats[0].min,95);
   assert.equal(ledger(h).length,0);
+});
+
+test('compact research finds formal data without echoing the request or increasing the output budget',async t=>{
+  const h=await harness(t,(payload,round,_url,request)=>{
+    assert.equal(request.max_tokens,500);
+    assert.match(request.system,/不要輸出推理過程、Markdown、原句或已知條件/);
+    assert.doesNotMatch(request.system,/"intent"|"request"/);
+    assert.equal(payload.original,'戒指、元氣額度最多87、火抗29，2D以內');
+    if (round===1) return {l:[['s','最大生命']]};
+    assert.ok(payload.evidence[0].rows.some(row=>row.id===life));
+    return {m:[['s','元氣額度',life]]};
+  });
+  const request=task('戒指、元氣額度最多87、火抗29，2D以內');
+  const question=await submit(h,request);
+  assert.equal(question.status,'needs_input');
+  assert.equal(question.trace.intent.request,request.text);
+  assert.ok(question.trace.intent.conditions.some(condition=>condition.includes('2 divine')));
+  const result=await reply(h,request,question,'我指的是最大生命');
+  assert.equal(result.status,'done');
+  assert.deepEqual(result.reply.args,{category:'accessory.ring',price:{currency:'divine',max:2},
+    stats:[{id:life,min:null,max:87},{id:resistance,min:29,max:null}]});
+  assert.equal(h.calls.length,2);
+});
+
+test('compact questions preserve context for short natural language answers',async t=>{
+  const h=await harness(t,(payload,round)=>{
+    if (round===1) return {q:'續戰容量是最大生命還是能量護盾？'};
+    assert.equal(payload.dialogue.answer,'只看血量');
+    assert.equal(payload.dialogue.original,'鞋子、續戰容量88、跑速26，3D內');
+    assert.ok(payload.dialogue.previousIntent.conditions.length);
+    return {m:[['s','續戰容量',life]]};
+  });
+  const request=task('鞋子、續戰容量88、跑速26，3D內');
+  const first=await submit(h,request);
+  assert.equal(first.status,'needs_input');
+  assert.match(first.reply.args.text,/續戰容量是最大生命還是能量護盾/);
+  const second=await reply(h,request,first,'只看血量');
+  const result=await reply(h,request,second,'確認本次');
+  assert.equal(result.status,'done');
+  assert.deepEqual(result.reply.args.stats.map(row=>row.min),[88,26]);
+});
+
+test('a reply at the token cap keeps the truncation status and never retries or learns',async t=>{
+  const h=await harness(t,(_payload,_round,_url,request)=>{
+    assert.equal(request.max_tokens,500);
+    return Response.json({content:[{type:'text',text:'{"m":[["s","元氣額度","最大生命"]]}' }],
+      stop_reason:'max_tokens',usage:{input_tokens:625,output_tokens:500}});
+  });
+  const result=await submit(h,task('戒指、元氣額度最多87、火抗29，2D以內'));
+  assert.equal(result.inference.code,'response_truncated');
+  assert.equal(result.tradePlan,undefined);
+  assert.equal(h.calls.length,1);
+  assert.equal(ledger(h).length,1);
+  assert.deepEqual(saved(h),[]);
 });
 
 test('empty candidate scope can express intent, research official data, and validate only after confirmation',async t=>{
