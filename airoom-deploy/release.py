@@ -12,9 +12,9 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parent
-CANDIDATE = "bf2474c0d926165749f395f9ab3244f324eaf378"
-BUILD = "1.6.6"
-LIVE_BASELINE = "05917a41-0ab1-4772-87be-978e891bc0dc"
+CANDIDATE = "3690f22446e974f762ba96863794cc0b71c7ae9f"
+BUILD = "1.6.7"
+LIVE_BASELINE = "e667cdf6-07d5-4cd1-90e7-7c15b441e92f"
 PRODUCTION = "teach-room"
 MODULE_HASHES = {
     "worker-v1.5.mjs": os.environ.get("AIROOM_WORKER_SHA256", ""),
@@ -186,7 +186,7 @@ def upload(worker, base, config, modules, job):
     date, flags = compat(config)
     metadata = {
         "main_module": "worker-v1.5.mjs",
-        "annotations": {"workers/commit_sha": CANDIDATE, "workers/message": f"AIROOM 1.6.6 {job}"},
+        "annotations": {"workers/commit_sha": CANDIDATE, "workers/message": f"AIROOM 1.6.7 {job}"},
         "bindings": [{"type": "inherit", "name": row["name"]} for row in config["bindings"]],
         "compatibility_date": date,
         "compatibility_flags": flags,
@@ -244,8 +244,8 @@ def isolation_setup(prod_config, test_config, worker, account, token):
 
 def smoke(origin, room_token):
     state = api_json(origin + "/api/studio/status", "Isolated AIROOM status")
-    require(state.get("studioBuild") == "1.6.6" and state.get("claudeConfigured") is False
-            and state.get("gptConfigured") is False, "Isolated v1.6.6 must report both paid providers disabled")
+    require(state.get("studioBuild") == "1.6.7" and state.get("claudeConfigured") is False
+            and state.get("gptConfigured") is False, "Isolated v1.6.7 must report both paid providers disabled")
 
     def request(operation, task):
         headers = {"Authorization": "Bearer " + room_token, "Content-Type": "application/json",
@@ -311,10 +311,22 @@ def smoke(origin, room_token):
     replayed = search("失落同心 晚燈藍質1")
     require(replayed.get("status") == "local" and replayed["reply"]["args"]["stats"] == [charge],
             "The existing D1 alias did not replay locally")
+    for text, expected in (
+        ("21等 20品 啟蒙", {"item": {"type": "啟蒙輔助"}, "stats": [], "gem": {"level": 21, "quality": 20}}),
+        ("8天賦 大型星團珠寶 弓類傷害", {"item": {"type": "巨型星團珠寶"}, "stats": [
+            {"id": "enchant.stat_3086156145", "min": 8, "max": 8},
+            {"id": "enchant.stat_3948993189|4", "min": None, "max": None}]}),
+        ("獵首 瓦出力量", {"item": {"name": "獵首", "type": "皮革腰帶"}, "stats": [
+            {"id": "implicit.stat_734614379", "min": 1, "max": None}], "corrupted": True}),
+    ):
+        outcome = search(text)
+        require(outcome.get("status") == "local" and outcome["reply"]["action"] == "trade_search"
+                and outcome["reply"]["args"] == expected,
+                "The item catalogue produced unexpected local conditions for " + text)
     unknown = search("戒指 盈餘生命90")
     require(unknown.get("reply", {}).get("action") == "clarify",
             "Isolated unknown condition did not request clarification")
-    print("Workers acceptance: v1.6.6, Lost Unity, D1 alias replay, same-task clarification, zero model requests.")
+    print("Workers acceptance: v1.6.7, gem levels, cluster passives, belt corruption, D1 alias replay, zero model requests.")
 
 
 def stage(prod, account, token, modules):
@@ -331,12 +343,12 @@ def stage(prod, account, token, modules):
     origin, room_token = isolation_setup(prod_config, stage_config, stage_worker, account, token)
     stage_version = upload(stage_worker, stage_base, stage_config, modules, "isolated acceptance")
     try:
-        stage_worker.deploy(stage_version, stage_base, "AIROOM 1.6.6 isolated acceptance")
+        stage_worker.deploy(stage_version, stage_base, "AIROOM 1.6.7 isolated acceptance")
         smoke(origin, room_token)
     except (ReleaseError, KeyError, TypeError, ValueError):
         active = stage_worker.active()
         if active["version"] == stage_version:
-            stage_worker.deploy(stage_base["version"], active, "AIROOM 1.6.6 restore isolated baseline after failure")
+            stage_worker.deploy(stage_base["version"], active, "AIROOM 1.6.7 restore isolated baseline after failure")
         raise
     require(prod.routing_settings() == prod_routing, "Production routing or Worker settings changed during acceptance")
     version = upload(prod, base, prod_config, modules, "candidate after isolated acceptance")
@@ -369,10 +381,10 @@ def apply_production(prod, account, operation):
     current = prod.active()
     if operation == "promote":
         require(current == baseline and prod.latest() == version, "Active or latest production version changed after stage")
-        prod.deploy(version, current, "AIROOM 1.6.6 promote accepted bf2474c")
+        prod.deploy(version, current, "AIROOM 1.6.7 promote accepted 3690f22")
         return f"Promoted {version}. Rollback stage Run ID: {receipt['run_id']}."
     require(current["version"] == version, "Different version already serves production; rollback stopped")
-    prod.deploy(baseline["version"], current, "AIROOM 1.6.6 rollback to prior version")
+    prod.deploy(baseline["version"], current, "AIROOM 1.6.7 rollback to prior version")
     return f"Rolled back to {baseline['version']}. D1 and resource bindings preserved."
 
 

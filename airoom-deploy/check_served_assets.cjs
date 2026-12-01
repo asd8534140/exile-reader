@@ -64,3 +64,21 @@ for (const [realm, league, expected] of [
     {id: 'implicit.stat_227523295', value: {min: 1}},
   ]);
 }
+
+function itemQuery(text) {
+  const request = task(text);
+  return RoomCore.compile(request, RoomCore.parse(request)).query;
+}
+const enlighten = itemQuery('21等 20品 啟蒙');
+assert.equal(enlighten.type, '啟蒙輔助');
+assert.deepEqual(enlighten.filters.misc_filters.filters, {gem_level:{min:21,max:21},quality:{min:20,max:20}});
+const cluster = itemQuery('8天賦 大型星團珠寶 弓類傷害');
+assert.equal(cluster.type, '巨型星團珠寶');
+assert.deepEqual(cluster.stats[0].filters, [
+  {id:'enchant.stat_3086156145',value:{min:8,max:8}},
+  {id:'enchant.stat_3948993189',value:{option:4}},
+]);
+const belt = itemQuery('獵首 瓦出力量');
+assert.equal(belt.name, '獵首');
+assert.deepEqual(belt.filters.misc_filters.filters, {corrupted:{option:'true'}});
+assert.deepEqual(belt.stats[0].filters, [{id:'implicit.stat_734614379',value:{min:1}}]);
