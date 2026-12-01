@@ -1,0 +1,7 @@
+
+header{flex-wrap:wrap}
+#searchSettings{margin:0 0 0 auto;padding:6px 10px;min-width:0}
+#searchLocation{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#developerPanel .mode{display:block;margin:8px 0}
+#result form button{margin-right:8px}
+@media(max-width:690px){#searchSettings{flex-basis:100%;margin:0}}
