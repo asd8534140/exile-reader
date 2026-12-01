@@ -12,10 +12,10 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parent
-CANDIDATE = "096319a2416b954295029256e7cae8cde6f3821f"
+CANDIDATE = "8540bde52818d45e4df11399c859dcf340affbf8"
 PRODUCTION = "teach-room"
 MODULE_HASHES = {
-    "worker-v1.5.mjs": "9dc429d9dd62b3b9ee3f99dfe59e52951bda6d582148fda3cd5bbed6f5b4ab30",
+    "worker-v1.5.mjs": "42341ae9e85a9296dda36c66a6fe1ed614d9d3ed8b3a288053b1fed4f8990720",
     "teach-room-legacy.mjs": "26bd0d85328cf1444e53baec363c29cbc32f61dae6ee7cdde3aa0fe1c7419546",
 }
 UUID = re.compile(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")
@@ -124,7 +124,7 @@ class Worker:
 
 
 def frozen_modules():
-    with tarfile.open(ROOT / "096319a-workers.tar.gz", "r:gz") as archive:
+    with tarfile.open(ROOT / "v161-workers.tar.gz", "r:gz") as archive:
         require(archive.getnames() == list(MODULE_HASHES), "Frozen archive modules changed")
         modules = {}
         for name, expected in MODULE_HASHES.items():
@@ -234,8 +234,8 @@ def isolation_setup(prod_config, test_config, worker, account, token):
 
 def smoke(origin, room_token):
     state = api_json(origin + "/api/studio/status", "Isolated AIROOM status")
-    require(state.get("studioBuild") == "1.6" and state.get("claudeConfigured") is False
-            and state.get("gptConfigured") is False, "Isolated v1.6 must report both paid providers disabled")
+    require(state.get("studioBuild") == "1.6.1" and state.get("claudeConfigured") is False
+            and state.get("gptConfigured") is False, "Isolated v1.6.1 must report both paid providers disabled")
 
     def search(text):
         headers = {"Authorization": "Bearer " + room_token, "Content-Type": "application/json",
@@ -258,10 +258,14 @@ def smoke(origin, room_token):
                 {"id": "pseudo.pseudo_total_resistance", "min": 35, "max": None},
                 {"id": "pseudo.pseudo_total_chaos_resistance", "min": 17, "max": None},
             ], "Isolated compound search produced different trade conditions")
+    talisman = search("+1幽魂的魔符")
+    require(talisman.get("status") == "local" and talisman["reply"]["action"] == "trade_search"
+            and talisman["reply"]["args"].get("item") == {"type": "食腐蟲后魔符"},
+            "Verified spectre talisman failed local parsing")
     unknown = search("戒指 盈餘生命90")
     require(unknown.get("reply", {}).get("action") == "clarify",
             "Isolated unknown condition did not request clarification")
-    print("Workers acceptance: v1.6, local compound search, clarification, 0 paid requests.")
+    print("Workers acceptance: v1.6.1, compound search, spectre talisman, clarification, 0 paid requests.")
 
 
 def stage(prod, account, token, modules):

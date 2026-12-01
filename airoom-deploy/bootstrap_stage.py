@@ -140,7 +140,7 @@ def main():
     smoke = release.smoke
 
     def smoke_after_propagation(origin, secret):
-        wait_for_edge("/api/studio/status", "Isolated v1.6", "studioBuild", "1.6")
+        wait_for_edge("/api/studio/status", "Isolated v1.6.1", "studioBuild", "1.6.1")
         return smoke(origin, secret)
 
     release.smoke = smoke_after_propagation
