@@ -79,11 +79,12 @@ async function test() {
       const http=await responsePromise;
       const outcome=await http.json();
       assert.equal(http.status(),200);
-      assert.ok(['ok','empty'].includes(outcome.status), 'Official buyout search did not return a result');
+      assert.ok((build?['ok']:['ok','empty','unavailable']).includes(outcome.status), JSON.stringify(outcome));
       if(outcome.status==='ok')await result.getByText(/^直購價/).waitFor();
-      else await result.getByText('目前沒有符合條件的直購掛單',{exact:true}).waitFor();
+      else if(outcome.status==='empty')await result.getByText('目前沒有符合條件的直購掛單',{exact:true}).waitFor();
+      else await result.getByText('暫時無法取得直購價',{exact:true}).waitFor();
       assert.equal(await result.locator('pre').count(),0);
-      return outcome.status;
+      return {status:outcome.status,reason:outcome.reason,upstreamStatus:outcome.upstreamStatus};
     }
     await page.locator('#sentence').fill('失落同心 最大爆球');
     const twQuote=await quote(()=>page.getByRole('button',{name:'解析需求'}).click());
@@ -92,7 +93,7 @@ async function test() {
     const intQuote=await quote(()=>international.click());
     await trade('Lost Unity','implicit.stat_227523295',{min:1});
     assert.equal(await international.getAttribute('aria-pressed'),'true');
-    assert.match(await result.getByRole('link',{name:'前往官方市集'}).getAttribute('href'),/^https:\/\/www\.pathofexile\.com\/trade\/search\/Covens\//);
+    assert.match(await result.getByRole('link',{name:'前往官方市集'}).getAttribute('href'),/^https:\/\/www\.pathofexile\.com\/trade\/search\/Covens(?:\/|\?)/);
     assert.equal(resolve.length,0);
     await page.getByRole('button',{name:'重新查詢'}).click();
     await tw.click();
