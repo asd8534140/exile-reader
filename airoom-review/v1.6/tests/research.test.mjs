@@ -591,3 +591,33 @@ test('buyout quotes use only official realms and fixed purchase prices',async t=
     'https://www.pathofexile.com/api/trade/fetch/trade-id?query=query-id',
   ]);
 });
+
+test('the mounted item catalogue compiles exact gem, cluster and Vaal searches on the local path',async t=>{
+  const h=await harness(t,()=>assert.fail('known items must stay local'));
+  for(const [text,realm,expected] of [
+    ['21等 20品 啟蒙','tw',{type:'啟蒙輔助',misc:{gem_level:{min:21,max:21},quality:{min:20,max:20}},stats:[]}],
+    ['賦予 4級 20%','international',{type:'Empower Support',misc:{gem_level:{min:4,max:4},quality:{min:20,max:20}},stats:[]}],
+    ['8天賦 大型星團珠寶 弓類傷害','tw',{type:'巨型星團珠寶',stats:[
+      {id:'enchant.stat_3086156145',value:{min:8,max:8}},{id:'enchant.stat_3948993189',value:{option:4}}]}],
+    ['中型星團珠寶 4天賦 投射物傷害','tw',{type:'中型星團珠寶',stats:[
+      {id:'enchant.stat_3086156145',value:{min:4,max:4}},{id:'enchant.stat_3948993189',value:{option:32}}]}],
+    ['獵首 瓦出力量','tw',{name:'獵首',type:'皮革腰帶',misc:{corrupted:{option:'true'}},stats:[
+      {id:'implicit.stat_734614379',value:{min:1}}]}],
+    ['Headhunter 污染 敏捷5%','international',{name:'Headhunter',type:'Leather Belt',misc:{corrupted:{option:'true'}},stats:[
+      {id:'implicit.stat_4139681126',value:{min:5}}]}],
+    ['月光長弓','tw',{type:'月光長弓',stats:[]}],
+  ]){
+    const q=task(text,realm);
+    const result=await h.api('resolve',q);
+    assert.equal(result.status,'local',text);
+    assert.equal(result.reply.action,'trade_search',text);
+    assert.equal(result.inference.requests,0,text);
+    const {query}=RoomCore.compile(RoomCore.create(text,realm,q.league,q.id),result.reply);
+    assert.equal(query.type,expected.type,text);
+    assert.equal(query.name,expected.name,text);
+    assert.deepEqual(query.stats[0].filters,expected.stats,text);
+    assert.deepEqual(query.filters.misc_filters?.filters,expected.misc,text);
+  }
+  assert.equal(h.calls.length,0);
+  assert.equal(ledger(h).length,0);
+});

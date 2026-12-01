@@ -6,7 +6,7 @@ const {chromium} = require('playwright-core');
 const build = process.env.AIROOM_BUILD;
 const origin = process.env.AIROOM_TEST_ORIGIN || 'https://airoom.test';
 const code = build ? 'offline-fixture' : process.env.AIROOM_TEST_CODE;
-const version = '1.6.6';
+const version = '1.6.7';
 assert.ok(code, 'The isolated browser test requires its own room code');
 
 async function localWorker() {
@@ -105,6 +105,24 @@ async function test() {
     assert.equal(await page.locator('#sentence').inputValue(),'');
     console.log(JSON.stringify({twQuote,intQuote,reference}));
 
+    for(const [text,type,filters,stats] of [
+      ['21等 20品 啟蒙','啟蒙輔助',{gem_level:{min:21,max:21},quality:{min:20,max:20}},[]],
+      ['8天賦 大型星團珠寶 弓類傷害','巨型星團珠寶',undefined,[
+        {id:'enchant.stat_3086156145',value:{min:8,max:8}},{id:'enchant.stat_3948993189',value:{option:4}}]],
+      ['獵首 瓦出力量','皮革腰帶',{corrupted:{option:'true'}},[{id:'implicit.stat_734614379',value:{min:1}}]],
+    ]){
+      await page.locator('#sentence').fill(text);
+      const summary=await quote(()=>page.getByRole('button',{name:'解析需求'}).click());
+      const {query}=JSON.parse(await page.locator('#buyoutQuery').textContent());
+      assert.equal(query.type,type);
+      assert.deepEqual(query.filters.misc_filters?.filters,filters);
+      assert.deepEqual(query.stats[0].filters,stats);
+      assert.equal(await result.getByRole('textbox',{name:'補充回答'}).count(),0);
+      await page.getByRole('button',{name:'重新查詢'}).click();
+      console.log(JSON.stringify({text,...summary}));
+    }
+    assert.equal(resolve.length,0);
+
     await developer.locator(':scope > summary').click();
     await page.getByText('雲端工作室', {exact: true}).click();
     await page.locator('#cloudCode').fill(code);
@@ -132,6 +150,8 @@ async function test() {
     assert.equal(await field.inputValue(), '我是指剛好245%的意思');
     assert.equal(resolve.length, 1);
 
+    const draft='草稿：下一筆裝備需求';
+    await page.locator('#sentence').fill(draft);
     const completedResponse = response('answer');
     await send.click();
     const completed = await (await completedResponse).json();
@@ -141,10 +161,15 @@ async function test() {
     assert.equal(completed.trace.unknown, undefined);
     assert.deepEqual(answers, [{id: resolve[0].id, questionId: pending.question.id, answer: '我是指剛好245%的意思'}]);
     assert.equal(resolve.length, 1);
-    await trade('鰥寡之托','explicit.stat_1200678966',{min:245,max:245});
+    await result.getByRole('link',{name:'前往官方市集'}).waitFor();
+    assert.equal(await page.locator('#sentence').inputValue(),draft);
+    assert.equal(await page.getByRole('button',{name:'解析需求'}).isVisible(),true);
+    await page.getByRole('button',{name:'任務紀錄',exact:true}).click();
+    await page.locator('#tasks').getByRole('button',{name:/21等 20品 啟蒙/}).click();
+    assert.equal(await page.locator('#sentence').inputValue(),draft);
     assert.equal(await field.count(), 0);
     assert.equal(await developer.evaluate(node => node.open), false);
-    console.log('Mobile browser acceptance: Lost Unity, two official leagues, buyout card, same-task local follow-up, zero model calls.');
+    console.log('Mobile browser acceptance: gems, cluster jewels, Vaal implicits and drafts preserved during task updates, zero model calls.');
   } finally {
     await browser.close();
     await worker?.dispose();

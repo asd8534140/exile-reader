@@ -7,12 +7,18 @@ function renderPrimary(task){
  updateSearchLocation();
  const active=task?.state==='pending'&&task.expires>Date.now();
  const waiting=active&&(task.question||task.relay&&!task.received&&!task.relayError);
- $('submit').hidden=Boolean(waiting);
- $('submit').textContent=searchComplete(task)?'重新查詢':'解析需求';
+ const draft=$('sentence').value.trim();
+ const complete=searchComplete(task)&&(!draft||draft===task.text.trim());
+ $('submit').hidden=Boolean(waiting||complete);
+ $('newSearch').hidden=Boolean(waiting||!complete);
 }
 
-function primaryAction(){
- if(!searchComplete(current(load())))return begin();
+function hasSearchDraft(){
+ const field=$('sentence');
+ return document.activeElement===field||field.value.length>0;
+}
+
+function resetSearch(){
  selected='';clearDraft();$('sentence').value='';render();$('sentence').focus();
 }
 

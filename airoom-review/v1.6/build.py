@@ -1,5 +1,6 @@
 """Assemble the v1.6 Worker overlay from the restored, verified v1.5.3 entry."""
 import argparse
+import gzip
 import hashlib
 import json
 import shutil
@@ -8,7 +9,7 @@ from pathlib import Path
 from catalog import runtime_catalog
 
 HERE = Path(__file__).resolve().parent
-BUILD = "1.6.6"
+BUILD = "1.6.7"
 BASE = HERE.parent / "v1.5.3" / "candidate"
 ENTRY_HASH = "69f59afd4ab7b55e84a528b4fa4fc126b27b4a1a22eab9a705625ea8c3f7019f"
 DEPENDENCIES = {
@@ -144,6 +145,66 @@ def restore_roll_resolution(source):
 
 
 
+def mount_item_names(source, catalogue):
+    source = splice(source, "globalThis.RoomCore = (() => {", catalogue + "\n\nglobalThis.RoomCore = (() => {")
+    source = splice(source, "      exact(a,[identity===undefined?'category':'item','stats',...(a?.price===undefined?[]:['price'])]);",
+                    """      const extras=['price','gem','corrupted'].filter(field=>a[field]!==undefined);
+      exact(a,[identity===undefined?'category':'item','stats',...extras]);
+      if(a.gem!==undefined){
+        exact(a.gem,Object.keys(a.gem??{}).filter(key=>['level','quality'].includes(key)));
+        check(identity&&RoomItems.verifies(identity,t.realm,'gem')&&
+          Object.entries(a.gem).every(([key,value])=>Number.isInteger(value)&&value>=Number(key==='level')&&value<=100),
+          '寶石等級或品質無效');
+      }
+      if(a.corrupted!==undefined)check(a.corrupted===true,'污染條件無效');""")
+    source = splice(source, "check(confirmed && confirmed[0] === (named ? 'unique':'base') && confirmed[1] === identity.type,",
+                    """check(confirmed && confirmed[0] === (named ? 'unique':'base') && confirmed[1] === identity.type||
+          RoomItems.verifies(identity,t.realm),""")
+    source = splice(source, "||RoomAffix.label(f.id,t.realm)||globalThis.RoomResearch",
+                    """||RoomAffix.label(f.id,t.realm)||RoomItems.clusterStat(f.id,identity,t.realm)||
+        a.corrupted&&RoomItems.vaalStat(f.id,identity,a.category)||globalThis.RoomResearch""")
+    source = splice(source, "(f.min!==null || f.max!==null)",
+                    "(f.min!==null || f.max!==null || RoomItems.clusterStat(f.id,identity,t.realm)&&RoomItems.option(f.id))")
+    source = splice(source, """      id:f.id,value:Object.fromEntries(['min','max'].filter(k=>f[k]!==null).map(k=>[k,f[k]]))""",
+                    """      ...RoomItems.option(f.id)?
+        {id:f.id.split('|')[0],value:{option:Number(f.id.split('|')[1])}}:
+        {id:f.id,value:Object.fromEntries(['min','max'].filter(k=>f[k]!==null).map(k=>[k,f[k]]))}""")
+    source = splice(source, "      ...(r.args.price?{trade_filters:",
+                    """      ...(r.args.gem||r.args.corrupted?{misc_filters:{filters:{
+        ...Object.fromEntries(Object.entries(r.args.gem??{}).map(([key,value])=>
+          [key==='level'?'gem_level':key,{min:value,max:value}])),
+        ...(r.args.corrupted?{corrupted:{option:'true'}}:{})
+      }}}:{}),
+      ...(r.args.price?{trade_filters:""")
+    source = splice(source, "    const item = equipment()?.identity(itemName,t.realm);",
+                    """    const mounted=RoomItems.find(itemName,t.realm);
+    if(mounted&&['gem','cluster'].includes(mounted.row[0])){
+      const specific=RoomItems.special(mounted);
+      return specific?reply(t,'trade_search',{...specific,...(price?{price}:{})}):
+        reply(t,'clarify',{text:'已辨識「'+mounted.item.type+'」，請核對這件物品適用的數值或詞綴條件。'});
+    }
+    const item = equipment()?.identity(itemName,t.realm)??(mounted?.rest===''?mounted.item:null);""")
+    source = splice(source, "    const partialItem=equipment()?.partialIdentity(itemName,t.realm);",
+                    "    const partialItem=equipment()?.partialIdentity(itemName,t.realm)??mounted;")
+    source = splice(source, "    let category=null;\n    const stats=", "    let category=null,corrupted=false;\n    const stats=")
+    source = splice(source, """(price?{price}:{})});
+    const reject=fragment=>{""",
+                    """(price?{price}:{}),...(corrupted?{corrupted:true}:{})});
+    const reject=fragment=>{""")
+    source = splice(source, "      const leadingAmount=amountFirst(input);",
+                    """      const vaal=RoomItems.vaal(input,named?.item,category);
+      if(vaal?.unsupported)return reply(t,'clarify',{text:'這件物品的本地資料沒有符合該數值格式的瓦爾隱性詞綴。'});
+      if(vaal){
+        corrupted=true;
+        const min=Math.max(vaal.min,stats.get(vaal.id)?.min??0);
+        stats.set(vaal.id,{id:vaal.id,min,max:null});
+        input=vaal.rest;
+        continue;
+      }
+      const leadingAmount=amountFirst(input);""")
+    return source
+
+
 def mount_follow_up(source):
     start = source.index(" if(out?.action==='clarify'&&(!t.relay||t.received)){")
     end = source.index(" const compatibleTrade=", start)
@@ -242,9 +303,18 @@ def mobile_layout(assets):
     script = splice(script, "if(t.trace.unknown)addRow(log,tradeReady?'原先待核對':'待核對片段',t.trace.unknown);",
                     "if(!tradeReady&&t.trace.unknown)addRow(log,'待核對片段',t.trace.unknown);")
     script = splice(script, "$('submit').onclick=guard(()=>begin());",
-                    """$('submit').onclick=guard(()=>primaryAction());
+                    """$('submit').onclick=guard(()=>begin());
+$('newSearch').onclick=resetSearch;
+$('sentence').addEventListener('input',()=>renderPrimary(current(load())));
 for(const button of document.querySelectorAll('[data-realm]'))
  button.onclick=guard(()=>selectRealm(button.dataset.realm));""")
+    script = splice(script, "$('sentence').value=t.text;",
+                    "if(!hasSearchDraft())$('sentence').value=t.text;")
+    script = splice(script, "if(frag.has('draft')){", "if(frag.has('draft')&&!hasSearchDraft()){")
+    page = splice(page, '<button class="primary" id="submit">解析需求</button>',
+                  '<button class="primary" id="submit">解析需求</button>'
+                  '<button class="primary" id="newSearch" hidden>重新查詢</button>')
+    assets["index.html"] = page
     script = splice(script, "if(!cloudConnected){$('cloudControls').open=true;return;}",
                     "if(!cloudConnected){$('developerPanel').open=true;$('cloudControls').open=true;$('cloudCode').focus();return;}")
     script = splice(script, "(x.question&&x.received?'等候回覆':'處理中')",
@@ -490,6 +560,11 @@ async function studioSemanticPlan(env,task,knowledge){
     catalogue = runtime_catalog()
     body = restore_roll_resolution(mount_itemdb(body, catalogue))
     assets["core.js"] = mount_itemdb(assets["core.js"], catalogue)
+    items = (HERE / "items.js").read_text().replace(
+        "__ITEM_IDENTITIES__", gzip.decompress((HERE / "catalog/item-names.json.gz").read_bytes()).decode()
+    ).replace("__CLUSTER_STATS__", (HERE / "catalog/cluster-trade.json").read_text().strip())
+    body = mount_item_names(body, items)
+    assets["core.js"] = mount_item_names(assets["core.js"], items)
     assets["research.js"] = restore_roll_resolution(assets["research.js"])
     assets["index.html"] = assets["index.html"].replace("v1.5.3 ·", f"v{BUILD} ·")
     assets["studio.js"] = assets["studio.js"].replace("v1.5.3 ·", f"v{BUILD} ·")

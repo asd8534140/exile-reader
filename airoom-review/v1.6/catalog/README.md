@@ -7,3 +7,5 @@
 免費 Worker 保持 `STUDIO_ENABLE_R8=false`，建置時採用 r8 已審核的詞綴名稱。完整 r8 服務可選配。
 
 `ring-charge-sources.json` 由同一專案的 `android-reader/assets/itemdb/unique-fingerprints.tsv` 與英文 `items.ndjson` 交叉產生，記錄已核對的傳奇戒指及其原生最大充能球顯性詞綴。通用充能球術語沿用正式 3.30 交易資料的 ID。命名戒指可依資料選用瓦爾隱性版本，保留岡姆戒指等裝備的原生顯性最大耐力球。
+
+`item-names.json.gz` 以既有雙語 `android-reader/assets/appraiser/data/poe1/*/items.ndjson`、`gem-catalog.tsv` 和 `aliases.tsv` 匯出 4,658 筆名錄，包含 826 筆寶石。星團珠寶使用 `cluster-enchants.tsv`、`cluster-notables.tsv` 與現有詞綴庫的文字，核對 3.30 官方交易詞綴及選項 ID 後收錄至 `cluster-trade.json`。建置只讀本地檔案。
