@@ -201,6 +201,38 @@ async function studioSemanticPlan(env,task,knowledge){
     assets = json.loads(packed.strip().removesuffix(";"))
     assets["index.html"] = assets["index.html"].replace("v1.5.3 ·", "v1.6 ·")
     assets["studio.js"] = assets["studio.js"].replace("v1.5.3 ·", "v1.6 ·")
+    # Instant Buyout is a link-only preference. Keep the compiled query and
+    # original link unchanged for the fallback and non-browser callers.
+    assets["core.js"] = splice(
+        assets["core.js"],
+        "function tradeURL(t,r){",
+        """function tradeURL(t,r,hideout=false){
+    const search=compile(t,r);
+    if(hideout)search.query.status.option='securable';""",
+    )
+    assets["core.js"] = splice(assets["core.js"], "JSON.stringify(compile(t,r))", "JSON.stringify(search)")
+    assets["plan.js"] = splice(
+        assets["plan.js"],
+        """ function url(task,plan){
+   if(!valid(plan))throw Error('語意解析器回傳了無法核對的交易格式');""",
+        """ function url(task,plan,hideout=false){
+   if(!valid(plan))throw Error('語意解析器回傳了無法核對的交易格式');
+   const search=hideout?{...plan,query:{...plan.query,status:{option:'securable'}}}:plan;""",
+    )
+    assets["plan.js"] = splice(assets["plan.js"], "JSON.stringify(plan)", "JSON.stringify(search)")
+    assets["studio.js"] = splice(
+        assets["studio.js"],
+        """ if(['trade_search','unique_trade'].includes(out?.action))link(a,'在官方交易站搜尋',C.tradeURL(t,out));
+ if(t.tradePlan)link(a,'在官方交易站搜尋',RoomPlan.url(t,t.tradePlan));""",
+        """ if(['trade_search','unique_trade'].includes(out?.action)){
+  link(a,'藏身處直購',C.tradeURL(t,out,true));
+  link(a,'在官方交易站搜尋',C.tradeURL(t,out));
+ }
+ if(t.tradePlan){
+  link(a,'藏身處直購',RoomPlan.url(t,t.tradePlan,true));
+  link(a,'在官方交易站搜尋',RoomPlan.url(t,t.tradePlan));
+ }""",
+    )
     assets["studio.js"] = splice(
         assets["studio.js"],
         " const out=t.result;\n if(out?.action==='unique_trade'){",
