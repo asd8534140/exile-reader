@@ -3,6 +3,7 @@ import json
 import os
 import re
 import secrets
+import subprocess
 import sys
 import time
 
@@ -123,7 +124,7 @@ def wait_for_edge(path, label, key, expected):
 
 
 def main():
-    release.HTTP.addheaders = [("User-Agent", "AIROOM-Stage-Acceptance/1.6.3")]
+    release.HTTP.addheaders = [("User-Agent", "AIROOM-Stage-Acceptance/1.6.4")]
     configured = os.getenv("CLOUDFLARE_ACCOUNT_ID") or ACCOUNT
     token = os.getenv("CLOUDFLARE_API_TOKEN", "")
     release.require(configured == ACCOUNT and re.fullmatch(r"[A-Za-z0-9_-]{30,150}", token),
@@ -142,9 +143,17 @@ def main():
 
     def smoke_after_propagation(origin, secret):
         for attempt in range(5):
-            wait_for_edge("/api/studio/status", "Isolated v1.6.3", "studioBuild", "1.6.3")
+            wait_for_edge("/api/studio/status", "Isolated v1.6.4", "studioBuild", "1.6.4")
             try:
-                return smoke(origin, secret)
+                smoke(origin, secret)
+                browser_env = {**os.environ, "AIROOM_TEST_ORIGIN": origin, "AIROOM_TEST_CODE": secret}
+                browser_env.pop("CLOUDFLARE_API_TOKEN", None)
+                browser_env.pop("CLOUDFLARE_ACCOUNT_ID", None)
+                try:
+                    subprocess.run(["node", os.environ["AIROOM_BROWSER_TEST"]], env=browser_env, timeout=85, check=True)
+                except (OSError, subprocess.SubprocessError):
+                    raise release.ReleaseError("The isolated mobile browser follow-up test failed") from None
+                return
             except release.ReleaseError as error:
                 if attempt == 4 or "HTTP 404" not in str(error):
                     raise
