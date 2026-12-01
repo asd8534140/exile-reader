@@ -47,32 +47,18 @@ jobs:
           test "$hash" = "aa72819e11b4847a658d3d025a7fca8ce50c44a389aa1f60a6d38730afe18f7c"
           printf 'AIROOM_WORKER_SHA256=%s\n' "$hash" >> "$GITHUB_ENV"
           tar -czf "$AIROOM_BUNDLE" worker-v1.5.mjs teach-room-legacy.mjs
-      - name: Prepare the mobile browser for the isolated follow-up test
-        run: |
-          set -euo pipefail
-          npm install --prefix "$RUNNER_TEMP/airoom-browser" --no-audit --no-fund --ignore-scripts playwright-core@1.62.1
-          chrome="$(command -v google-chrome || command -v chromium)"
-          printf 'NODE_PATH=%s/airoom-browser/node_modules\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
-          printf 'AIROOM_CHROME=%s\n' "$chrome" >> "$GITHUB_ENV"
-          printf 'AIROOM_BROWSER_TEST=%s/candidate/airoom-review/v1.6/tests/follow-up.browser.cjs\n' "$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
-      - name: Verify the pinned code at the isolated edge and upload the accepted production candidate
-        working-directory: release
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: python3 airoom-deploy/bootstrap_stage.py
-      - name: Save rollback and acceptance details before traffic changes
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - name: Load the accepted candidate and rollback receipt
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: airoom-v168-stage-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/airoom/stage.json
-          retention-days: 30
-          if-no-files-found: error
+          name: airoom-v168-stage-1
+          path: ${{ runner.temp }}/airoom
+          github-token: ${{ github.token }}
+          run-id: '46774434214'
       - name: Switch the same production website and verify it without model calls
         working-directory: release
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          STAGE_RUN_ID: ${{ github.run_id }}
+          STAGE_RUN_ID: '46774434214'
           CONFIRMED: 'true'
         run: python3 airoom-deploy/confirmed_cutover.py

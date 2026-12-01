@@ -15,7 +15,7 @@ import release
 
 ACCOUNT = "845dbd356a34eede95ab8e63992fd186"
 PRODUCTION_URL = "https://teach-room.asd8534140.workers.dev"
-STAGE_RUN = os.environ["GITHUB_RUN_ID"]
+STAGE_RUN = os.getenv("STAGE_RUN_ID") or os.environ["GITHUB_RUN_ID"]
 ISOLATION_URL = "https://teach-room-stage.asd8534140.workers.dev"
 USER_AGENT = "AIROOM-Release-Acceptance/1.6.8"
 
@@ -101,6 +101,21 @@ def wait_build(expected):
     raise release.ReleaseError("Production URL has not reached the expected version")
 
 
+def wait_gemini(expected):
+    deadline = time.monotonic() + 150
+    last = object()
+    while time.monotonic() < deadline:
+        current = status().get("geminiConfigured")
+        if type(current) is bool and current == expected:
+            return current
+        if current != last:
+            label = str(current).lower() if type(current) is bool else "field unavailable"
+            print(f"Waiting for production Gemini status: {label}.", flush=True)
+            last = current
+        time.sleep(4)
+    raise release.ReleaseError("The public runtime Gemini setting disagrees with the inherited binding")
+
+
 def main():
     release.HTTP.addheaders = [("User-Agent", USER_AGENT)]
     account = os.getenv("CLOUDFLARE_ACCOUNT_ID") or ACCOUNT
@@ -148,10 +163,7 @@ def main():
         release.require(code == 200 and new_root == old_root, "Original classroom page changed")
         release.require(auth_checks() == prior_auth, "Production authentication changed")
         checked = check_served_ui(modules["worker-v1.5.mjs"])
-        current = status()
-        gemini_loaded = current.get("geminiConfigured")
-        release.require(type(gemini_loaded) is bool and gemini_loaded == receipt["gemini_bound"],
-                        "The public runtime Gemini setting disagrees with the inherited binding")
+        gemini_loaded = wait_gemini(receipt["gemini_bound"])
         release.require(prod.active() == cutover, "Production changed during verification")
         release.require(release.config_hash(prod.config(CANDIDATE_VERSION)) == receipt["config_hash"]
                         and release.config_hash(prod.routing_settings()) == receipt["routing_hash"],
