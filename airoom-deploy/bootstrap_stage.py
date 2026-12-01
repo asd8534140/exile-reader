@@ -104,6 +104,7 @@ def stage_setup(prod, stage, room_token):
 
 
 def main():
+    release.HTTP.addheaders = [("User-Agent", "AIROOM-Stage-Acceptance/1.6")]
     configured = os.getenv("CLOUDFLARE_ACCOUNT_ID") or ACCOUNT
     token = os.getenv("CLOUDFLARE_API_TOKEN", "")
     release.require(configured == ACCOUNT and re.fullmatch(r"[A-Za-z0-9_-]{30,150}", token),
