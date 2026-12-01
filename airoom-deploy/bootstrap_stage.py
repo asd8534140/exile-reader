@@ -8,6 +8,7 @@ import sys
 import time
 
 import release
+from confirmed_cutover import public
 
 ACCOUNT = "845dbd356a34eede95ab8e63992fd186"
 DATABASE = "c423bfa0-eab0-4bfb-b698-8fc6129b3200"
@@ -140,10 +141,20 @@ def main():
         AIROOM_ISOLATION_ROOM_TOKEN=room_token,
     )
     smoke = release.smoke
+    assets = json.loads(modules["worker-v1.5.mjs"].decode().rsplit("const STUDIO_ASSETS = ", 1)[1].strip().removesuffix(";"))
+    expected_core = assets["core.js"].encode()
 
     def smoke_after_propagation(origin, secret):
         for attempt in range(5):
             wait_for_edge("/api/studio/status", "Isolated v1.6.8", "studioBuild", "1.6.8")
+            # The previous version can also report 1.6.8 while using an older
+            # isolated token. Verify the frozen code before authenticated tests.
+            code, core = public("/studio/core.js", origin=origin)
+            if code != 200 or core != expected_core:
+                if attempt == 4:
+                    raise release.ReleaseError("Isolated edge is still serving a different candidate")
+                time.sleep(3)
+                continue
             try:
                 smoke(origin, secret)
                 browser_env = {**os.environ, "AIROOM_TEST_ORIGIN": origin, "AIROOM_TEST_CODE": secret}
@@ -155,7 +166,7 @@ def main():
                     raise release.ReleaseError("The isolated mobile browser follow-up test failed") from None
                 return
             except release.ReleaseError as error:
-                if attempt == 4 or "HTTP 404" not in str(error):
+                if attempt == 4 or not any(f"HTTP {code}" in str(error) for code in (401, 404)):
                     raise
                 time.sleep(3)
 

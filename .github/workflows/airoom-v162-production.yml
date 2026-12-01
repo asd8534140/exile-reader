@@ -55,7 +55,7 @@ jobs:
           printf 'NODE_PATH=%s/airoom-browser/node_modules\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
           printf 'AIROOM_CHROME=%s\n' "$chrome" >> "$GITHUB_ENV"
           printf 'AIROOM_BROWSER_TEST=%s/candidate/airoom-review/v1.6/tests/follow-up.browser.cjs\n' "$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
-      - name: Verify the isolated Worker and upload the accepted production candidate
+      - name: Verify the pinned code at the isolated edge and upload the accepted production candidate
         working-directory: release
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
