@@ -85,7 +85,7 @@ async function harness(t,model,configure=()=>{}) {
 
 const task = (text,realm='tw') => ({id:crypto.randomUUID(),expires:Date.now()+1800000,realm,league:'Standard',text});
 const submit = async (h,request) => {
-  assert.equal((await h.api('resolve',request)).status,'running');
+  assert.equal((await h.api('resolve',{...request,noAI:false})).status,'running');
   return h.finish(request.id);
 };
 const reply = async (h,request,last,answer) => {
@@ -284,7 +284,7 @@ test('cancellation during research prevents the next model round and writeback',
     return {tool:'lookup',queries:[{kind:'stat',query:'最大生命'}]};
   });
   const request=task('手套 體魄總量71');
-  assert.equal((await h.api('resolve',request)).status,'running');
+  assert.equal((await h.api('resolve',{...request,noAI:false})).status,'running');
   await started;
   assert.equal((await h.api('cancel',request)).status,'cancelled');
   release();
@@ -620,4 +620,108 @@ test('the mounted item catalogue compiles exact gem, cluster and Vaal searches o
   }
   assert.equal(h.calls.length,0);
   assert.equal(ledger(h).length,0);
+});
+
+test('the four-stage pipeline locks before interpreting text in eight representative requests',async t=>{
+  const h=await harness(t,()=>assert.fail('local parsing and incompatible corruptions never use the model'));
+  const affix=(id,min,max)=>({id,value:max===undefined?{min}:{min,max}});
+  const cluster=option=>({id:'enchant.stat_3948993189',value:{option}});
+  for(const [text,expected] of [
+    ['血90 全抗80 混抗25 跑速30 異色鞋',{type:'異色鞋',stats:[affix(life,90),
+      affix('pseudo.pseudo_total_elemental_resistance',80),affix('pseudo.pseudo_total_chaos_resistance',25),
+      affix('pseudo.pseudo_increased_movement_speed',30)]}],
+    ['血90全抗80混抗25跑速30異色鞋',{type:'異色鞋',stats:[affix(life,90),
+      affix('pseudo.pseudo_total_elemental_resistance',80),affix('pseudo.pseudo_total_chaos_resistance',25),
+      affix('pseudo.pseudo_increased_movement_speed',30)]}],
+    ['中型星團 召喚物生命',{type:'中型星團珠寶',stats:[cluster(30)]}],
+    ['8天賦 大型星團珠寶 弓類傷害',{type:'巨型星團珠寶',stats:[affix('enchant.stat_3086156145',8,8),cluster(4)]}],
+    ['小型星團 火焰抗性',{type:'小型星團珠寶',stats:[cluster(46)]}],
+    ['21等 20品 啟蒙',{type:'啟蒙輔助',stats:[],misc:{gem_level:{min:21,max:21},quality:{min:20,max:20}}}],
+    ['獵首 瓦出力量',{name:'獵首',type:'皮革腰帶',stats:[affix('implicit.stat_734614379',1)],misc:{corrupted:{option:'true'}}}],
+    ['法血 4水',{name:'魔血',stats:[affix('explicit.stat_2651470813',4,4)],misc:{mutated:{option:'false'}}}],
+    ['失落同心 最大爆球',{name:'失落同心',type:'無形之戒',stats:[affix('implicit.stat_227523295',1)]}],
+    ['250趴 箭袋弓',{name:'鰥寡之托',type:'粗製弓',stats:[affix('explicit.stat_1200678966',250)]}],
+  ]){
+    const req=task(text);
+    const result=await h.api('resolve',req);
+    assert.equal(result.status,'local',text);
+    assert.equal(result.inference.requests,0,text);
+    const {query}=RoomCore.compile(RoomCore.create(text,req.realm,req.league,req.id),result.reply);
+    assert.equal(query.type,expected.type,text);
+    assert.equal(query.name,expected.name,text);
+    assert.deepEqual(query.stats[0].filters,expected.stats,text);
+    assert.deepEqual(query.filters.misc_filters?.filters,expected.misc,text);
+  }
+  const incompatible=await h.api('resolve',task('獵首 瓦出撲殺'));
+  assert.equal(incompatible.status,'needs_input');
+  assert.equal(incompatible.inference.requests,0);
+  assert.equal(incompatible.trace.trade.item.name,'獵首');
+  assert.match(incompatible.reply.args.text,/腰帶的瓦爾隱性詞綴池沒有撲殺/);
+  assert.equal(h.calls.length,0);
+  assert.equal(ledger(h).length,0);
+});
+
+test('cluster clarification replays in its scope and writes only a verified scoped stat to D1',async t=>{
+  const h=await harness(t,()=>assert.fail('a cluster question never uses the model'));
+  const req=task('4天賦 中型星團 靈植養分');
+  const pending=await h.api('resolve',req);
+  assert.equal(pending.status,'needs_input');
+  assert.equal(pending.trace.trade.item.type,'中型星團珠寶');
+  const done=await reply(h,req,pending,'召喚物生命');
+  assert.equal(done.status,'done');
+  assert.equal(done.trace.unknown,undefined);
+  assert.deepEqual(saved(h),[{t:'靈植養分',k:'stat',v:'enchant.stat_3948993189|30'}]);
+  const replay=await h.api('resolve',task('中型星團 靈植養分 5天賦'));
+  assert.equal(replay.status,'local');
+  assert.deepEqual(replay.reply.args.stats,[{id:'enchant.stat_3948993189|30',min:null,max:null},
+    {id:'enchant.stat_3086156145',min:5,max:5}]);
+  for(const text of ['大型星團 靈植養分','頭盔 靈植養分','頭盔 召喚物生命']){
+    const partial=await h.api('resolve',{...task(text),noAI:true});
+    assert.equal(partial.status,'needs_input');
+    assert.deepEqual(partial.trace.trade.stats,[]);
+  }
+  assert.equal(h.calls.length,0);
+});
+
+test('defence classes, bidirectional amounts and unique-only modifiers compile with zero paid calls',async t=>{
+  const h=await harness(t,()=>assert.fail('these locally verified queries must not use a model'));
+  const min=(id,value)=>({id,value:{min:value}});
+  const allocation=(id,option=23572)=>({id:'explicit.stat_'+id,value:{option}});
+  const source=[
+    ['護甲底子鞋 30跑',{category:'armour.boots',defences:{ar:{min:1}},stats:[min('pseudo.pseudo_increased_movement_speed',30)]}],
+    ['閃避ES裝盾',{category:'armour.shield',defences:{ev:{min:1},es:{min:1}},stats:[]}],
+    ['護甲閃避基底頭',{category:'armour.helmet',defences:{ar:{min:1},ev:{min:1}},stats:[]}],
+    ['護甲ES基底手',{category:'armour.gloves',defences:{ar:{min:1},es:{min:1}},stats:[]}],
+    ['能量護盾裝胸',{category:'armour.chest',defences:{es:{min:1}},stats:[]}],
+    ['閃避底子手',{category:'armour.gloves',defences:{ev:{min:1}},stats:[]}],
+    ['血100全抗90混沌抗25紫晶戒指',{type:'紫晶戒指',stats:[
+      min(life,100),min('pseudo.pseudo_total_elemental_resistance',90),min('pseudo.pseudo_total_chaos_resistance',25)]}],
+    ['1200血900全抗25混沌抗30跑紫晶戒指',{type:'紫晶戒指',stats:[
+      min(life,1200),min('pseudo.pseudo_total_elemental_resistance',900),min('pseudo.pseudo_total_chaos_resistance',25),
+      min('pseudo.pseudo_increased_movement_speed',30)]}],
+    ['血1200全抗900混沌抗25跑30紫晶戒指',{type:'紫晶戒指',stats:[
+      min(life,1200),min('pseudo.pseudo_total_elemental_resistance',900),min('pseudo.pseudo_total_chaos_resistance',25),
+      min('pseudo.pseudo_increased_movement_speed',30)]}],
+    ['三項 憎恨基礎暴率 紀律擊回',{name:'看守之眼',type:'三相珠寶',stats:[
+      {id:'explicit.stat_2753985507'},{id:'explicit.stat_3765507527'}]}],
+    ['藍王對碰 屍骨盟約',{name:'禁忌血肉',type:'鈷藍珠寶',stats:[allocation('2460506030')]}],
+    ['紅王對碰 屍骨盟約',{name:'禁忌烈焰',type:'赤紅珠寶',stats:[allocation('1190333629')]}],
+    ['對碰 屍骨盟約',{category:'jewel',group:'count',stats:[allocation('2460506030'),allocation('1190333629')]}],
+    ['對碰',{category:'jewel',group:'count',stats:[{id:'explicit.stat_2460506030'},{id:'explicit.stat_1190333629'}]}],
+  ];
+  for(const [text,expected] of source){
+    const req=task(text);
+    const result=await h.api('resolve',req);
+    assert.equal(result.status,'local',text);
+    assert.equal(result.inference.requests,0,text);
+    const {query}=RoomCore.compile(RoomCore.create(text,req.realm,req.league,req.id),result.reply);
+    assert.equal(query.name,expected.name,text);
+    assert.equal(query.type,expected.type,text);
+    assert.equal(query.filters.type_filters?.filters.category.option,expected.category,text);
+    assert.deepEqual(query.filters.armour_filters?.filters,expected.defences,text);
+    assert.equal(query.stats[0].type,expected.group??'and',text);
+    assert.deepEqual(query.stats[0].filters,expected.stats,text);
+  }
+  assert.deepEqual(h.calls,[]);
+  assert.deepEqual(ledger(h),[]);
 });

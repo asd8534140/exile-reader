@@ -95,10 +95,11 @@ async function setup(t, options = {}) {
   });
   t.after(() => { intercept.mock.restore(); db.close(); rmSync(scratch, { recursive: true, force: true }); });
   async function request(op, data, headers = {}) {
+    const payload = ['resolve','app_resolve'].includes(op) && data ? {noAI:false,...data} : data;
     return (options.worker ?? worker).fetch(new Request(origin + '/api/studio/' + op, {
       method: data == null ? 'GET' : 'POST',
       headers: { Origin: origin, ...(data == null ? {} : { 'Content-Type': 'application/json' }), ...headers },
-      body: data == null ? undefined : JSON.stringify(data),
+      body: payload == null ? undefined : JSON.stringify(payload),
     }), env, { waitUntil: promise => work.push(promise) });
   }
   async function login() {

@@ -86,6 +86,7 @@ def runtime_catalog():
         tw, en, terms = stats["explicit.stat_" + suffix]
         terms.update(prefix + name + "球" for prefix in ("", "最大") for name in names)
         stats["implicit.stat_" + suffix] = [tw, en, {"隱性最大" + name + "球" for name in names}]
+    stats["explicit.stat_1909401378"][2].update(("基礎暴率", "基礎暴擊率"))
     packed = [[key, tw, en, sorted(words)] for key, (tw, en, words) in sorted(stats.items())]
     source = (HERE / "catalog.js").read_text()
     rings = json.loads((CATALOG / "ring-charge-sources.json").read_text())
@@ -93,3 +94,14 @@ def runtime_catalog():
     return (source.replace("__ITEMDB_ROWS__", compact(packed))
             .replace("__RING_CHARGE_SOURCES__", compact(rings))
             .replace("__CHARGE_IDS__", compact(list(CHARGES))))
+
+
+def forbidden_options():
+    rows = []
+    for line in lines("stat-catalog.tsv.gz"):
+        stat_id, _, tw, _, en = line.split("\t")
+        match = re.fullmatch(r"explicit\.stat_(2460506030|1190333629)\|(\d+)", stat_id)
+        english = re.fullmatch(r"Allocates (.+) if you have the matching modifier on Forbidden (?:Flesh|Flame)", en)
+        if match and english and "，配置 " in tw:
+            rows.append([match[1], int(match[2]), tw.split("，配置 ", 1)[1], english[1]])
+    return rows
