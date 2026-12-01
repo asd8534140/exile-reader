@@ -1,0 +1,63 @@
+'use strict';
+globalThis.RoomAffix = (() => {
+  const rows = __ITEMDB_ROWS__;
+  const labels = new Map();
+  const index = new Map();
+  let longest = 0;
+  for (const [id,tw,en,terms] of rows) {
+    labels.set(id,{tw,international:en});
+    for (const term of terms) {
+      if (!index.has(term)) index.set(term,[]);
+      index.get(term).push(id);
+      longest=Math.max(longest,term.length);
+    }
+  }
+
+  const clean = text => text.normalize('NFKC').toLowerCase().replace(/\s+/gu,'');
+  const label = (id,realm) => labels.get(id)?.[realm];
+  const word = (id,realm) => label(id,realm)?.replace(/\+?\s*#%?\s*/u,'').trim();
+  const exact = (text,realm) => {
+    const ids=labels.has(text)?[text]:index.get(clean(text))??[];
+    return ids.map(id=>({id,label:word(id,realm)}));
+  };
+  function head(raw, amountFirst = false) {
+    let key='', match;
+    for (let i=0;i<raw.length && key.length<longest;i++) {
+      const char=raw[i];
+      if (/\s/u.test(char)) continue;
+      if (!/\p{L}/u.test(char)) break;
+      key+=char;
+      const ids=index.get(key);
+      if (!ids) continue;
+      const rest=raw.slice(i+1);
+      // English aliases must end at a word boundary. In name-first mode
+      // a numeric filter must immediately follow the confirmed term.
+      if (/[a-z]/u.test(char) && /^[a-z]/u.test(rest)) continue;
+      if (!amountFirst && !/^\s*(?:(?:至少|最多|不低於|不超過|介於|總和|>=|<=|≥|≤)\s*)?\+?\d/u.test(rest)) continue;
+      match={t:raw.slice(0,i+1),k:ids.length===1?'stat':'ambiguous',v:ids[0],ids,
+        percent:label(ids[0],'international').includes('#%')};
+    }
+    return match;
+  }
+
+  function fixedTalisman(input,realm) {
+    const bases=[
+      ['Carrion Queen Talisman','食腐蟲后魔符',/(?:最大\s*)?幽魂(?:數量)?|(?:maximum(?: number of)? )?spectres?/u],
+      ['Retch Talisman','反芻鳥魔符',/(?:最大\s*)?(?:暴擊球|藍球|蓝球)(?:數量|上限)?|(?:maximum )?power charges?/u],
+      ['Cobra Talisman','眼鏡蛇魔符',/(?:最大\s*)?(?:狂怒球|綠球|绿球)(?:數量|上限)?|(?:maximum )?frenzy charges?/u],
+      ['Taurus Talisman','金牛人魔符',/(?:最大\s*)?(?:耐力球|紅球|红球)(?:數量|上限)?|(?:maximum )?endurance charges?/u],
+    ];
+    const forward=/(^|[\s、,，])\+?\s*(\d{1,5})\s*(?:隻|顆)?\s*([^\d、,，]+?)\s*(?:的\s*)?(?:魔符|talisman)(?=$|[\s、,，。])/u;
+    const reverse=/(^|[\s、,，])(?:魔符|talisman)\s*\+?\s*(\d{1,5})\s*(?:隻|顆)?\s*([^\d、,，]+?)(?=$|[、,，。])/u;
+    return input.replace(forward,(full,boundary,value,term)=>replace(full,boundary,value,term))
+      .replace(reverse,(full,boundary,value,term)=>replace(full,boundary,value,term));
+
+    function replace(full,boundary,value,term) {
+      if (Number(value)!==1) return full;
+      const row=bases.find(([, , name])=>new RegExp('^(?:'+name.source+')$','u').test(term.trim()));
+      const base=row?.[realm==='tw'?1:0];
+      return base && RoomHandoff.identity(base,realm) ? boundary+base : full;
+    }
+  }
+  return {label,word,exact,head,fixedTalisman};
+})();

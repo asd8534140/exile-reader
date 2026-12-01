@@ -113,7 +113,8 @@ test('compact research finds formal data without echoing the request or increasi
     assert.equal(request.max_tokens,500);
     assert.match(request.system,/不要輸出推理過程、Markdown、原句或已知條件/);
     assert.doesNotMatch(request.system,/"intent"|"request"/);
-    assert.equal(payload.original,'戒指、元氣額度最多87、火抗29，2D以內');
+    assert.equal(payload.original,undefined);
+    assert.deepEqual(payload.unresolved.map(part=>part.text),['元氣額度最多87']);
     if (round===1) return {l:[['s','最大生命']]};
     assert.ok(payload.evidence[0].rows.some(row=>row.id===life));
     return {m:[['s','元氣額度',life]]};
@@ -134,7 +135,8 @@ test('compact questions preserve context for short natural language answers',asy
   const h=await harness(t,(payload,round)=>{
     if (round===1) return {q:'續戰容量是最大生命還是能量護盾？'};
     assert.equal(payload.dialogue.answer,'只看血量');
-    assert.equal(payload.dialogue.original,'鞋子、續戰容量88、跑速26，3D內');
+    assert.equal(payload.dialogue.original,undefined);
+    assert.deepEqual(payload.unresolved.map(part=>part.text),['續戰容量88']);
     assert.ok(payload.dialogue.previousIntent.conditions.length);
     return {m:[['s','續戰容量',life]]};
   });
@@ -156,6 +158,8 @@ test('a reply at the token cap keeps the truncation status and never retries or 
   });
   const result=await submit(h,task('戒指、元氣額度最多87、火抗29，2D以內'));
   assert.equal(result.inference.code,'response_truncated');
+  assert.equal(result.status,'needs_input');
+  assert.ok(result.question.id);
   assert.equal(result.tradePlan,undefined);
   assert.equal(h.calls.length,1);
   assert.equal(ledger(h).length,1);
@@ -165,7 +169,8 @@ test('a reply at the token cap keeps the truncation status and never retries or 
 test('empty candidate scope can express intent, research official data, and validate only after confirmation',async t=>{
   const parsed=intent('戒指',['生命最多 87','火抗至少 29','不超過 2 神聖石']);
   const h=await harness(t,(payload,round)=>{
-    assert.equal(payload.original,'戒指、元氣額度最多87、火抗29，2D以內');
+    assert.equal(payload.original,undefined);
+    assert.deepEqual(payload.unresolved.map(part=>part.text),['元氣額度最多87']);
     if(round===1) {
       assert.deepEqual(payload.unresolved[0].candidates,[]);
       return {tool:'lookup',intent:parsed,queries:[{kind:'stat',query:'最大生命'},
@@ -223,7 +228,8 @@ test('several meanings can be proposed together even with no preceding item matc
 test('keeps full ordered task history and previously understood conditions through freeform replies',async t=>{
   const texts=['先看續航','不要只有護盾','我通常要多扛一擊','主要看血條'];
   const h=await harness(t,(payload,round)=>{
-    assert.equal(payload.original,'鞋子、續戰容量88、跑速26，3D內');
+    assert.equal(payload.original,undefined);
+    assert.deepEqual(payload.unresolved.map(part=>part.text),['續戰容量88']);
     if(round>1) {
       assert.deepEqual(payload.dialogue.history.map(x=>x.answer),texts.slice(0,round-1));
       assert.ok(payload.dialogue.previousIntent.conditions.length);
@@ -300,20 +306,21 @@ test('cancellation during research prevents the next model round and writeback',
   assert.deepEqual(saved(h),[]);
 });
 
-test('supports two bounded research rounds and independently validates the original roll',async t=>{
+test('supports two bounded research rounds for an uncovered term',async t=>{
   const h=await harness(t,(payload,round)=>{
     if(round===1)return {tool:'lookup',queries:[{kind:'equipment',query:'箭袋弓'}]};
     if(round===2) {
       assert.ok(payload.evidence[0].rows.some(row=>row.label==='鰥寡之托'));
-      return {tool:'lookup',queries:[{kind:'stat',query:'explicit.stat_1200678966'}]};
+      return {tool:'lookup',queries:[{kind:'stat',query:life}]};
     }
     assert.equal(payload.remainingLookups,0);
-    assert.ok(payload.evidence[1].rows.some(row=>row.id==='explicit.stat_1200678966'));
-    return draft(intent('鰥寡之托',['原文百分比下限']),
-      [map('243%以上','explicit.stat_1200678966')]);
+    assert.ok(payload.evidence[1].rows.some(row=>row.id===life));
+    return {m:[['s','續戰額度',life]]};
   });
-  const result=await submit(h,task('幫我找243%以上的箭袋弓，2D以內'));
-  assert.deepEqual(result.reply.args.stats,[{id:'explicit.stat_1200678966',min:243,max:null}]);
+  const req=task('戒指、續戰額度83，2D以內');
+  const question=await submit(h,req);
+  const result=await reply(h,req,question,'確認本次');
+  assert.deepEqual(result.reply.args.stats,[{id:life,min:83,max:null}]);
   assert.deepEqual(result.reply.args.price,{currency:'divine',max:2});
   assert.equal(ledger(h).length,3);
 });
@@ -359,7 +366,7 @@ test('GPT can independently continue research with the same evidence and budget 
     if(round===1)return {tool:'lookup',queries:[{kind:'stat',query:'最大生命'}],intent:parsed};
     if(round===2) {
       assert.equal(url,'https://api.anthropic.com/v1/messages');
-      assert.deepEqual(payload.previousIntent,parsed);
+      assert.deepEqual(payload.previousIntent,{equipment:parsed.equipment,conditions:parsed.conditions});
       return draft(parsed,[],'這個詞指的是什麼效果？');
     }
     assert.equal(url,'https://api.openai.com/v1/chat/completions');
@@ -434,3 +441,88 @@ test('keeps the retired D1 record while excluding it from research results',
     assert.equal(outcome.status,'needs_input');
     assert.deepEqual(h.db.prepare("SELECT * FROM airoom_v15_knowledge WHERE rule_key='澄曜生機'").get(),before);
   });
+
+test('reported inputs compile official trade JSON or resolve a unit locally',async t=>{
+  const h=await harness(t,()=>assert.fail('known conditions must not use a model'));
+  const widowhail = 'explicit.stat_1200678966';
+  const pairs = [
+    ['250%以上的箭袋弓',{name:'鰥寡之托',type:'粗製弓',stats:{[widowhail]:250}}],
+    ['3D內100血40總抗20混抗戒指',{category:'accessory.ring',price:{option:'divine',max:3},
+      stats:{[life]:100,'pseudo.pseudo_total_resistance':40,'pseudo.pseudo_total_chaos_resistance':20}}],
+    ['生命80 混抗20 全抗70 紫晶戒指',{type:'紫晶戒指',
+      stats:{[life]:80,'pseudo.pseudo_total_chaos_resistance':20,'pseudo.pseudo_total_elemental_resistance':70}}],
+    ['+1幽魂的魔符',{type:'食腐蟲后魔符',stats:{}}],
+    ['+1藍球的魔符',{type:'反芻鳥魔符',stats:{}}],
+    ['5D內87血34總抗19混抗戒指',{category:'accessory.ring',price:{option:'divine',max:5},
+      stats:{[life]:87,'pseudo.pseudo_total_resistance':34,'pseudo.pseudo_total_chaos_resistance':19}}],
+    ['魔符 +1綠球',{type:'眼鏡蛇魔符',stats:{}}],
+    ['戒指 全域暴擊加成35',{category:'accessory.ring',stats:{'explicit.stat_3556824919':35}}],
+    ['戒指 顯性全元素抗性35',{category:'accessory.ring',stats:{'explicit.stat_2901986750':35}}],
+  ];
+  for(const [text,expected] of pairs) {
+    const request=task(text);
+    const result=await h.api('resolve',request);
+    assert.equal(result.status,'local',text);
+    assert.ok(!result.trace?.unknown,text);
+    const query=RoomCore.compile(RoomCore.create(text,request.realm,request.league,request.id),result.reply).query;
+    assert.equal(query.name,expected.name,text);
+    assert.equal(query.type,expected.type,text);
+    assert.deepEqual(Object.fromEntries(query.stats[0].filters.map(f=>[f.id,f.value])),Object.fromEntries(Object.entries(expected.stats).map(([id,min])=>[id,{min}])),text);
+    assert.equal(query.filters.type_filters?.filters.category.option,expected.category,text);
+    assert.deepEqual(query.filters.trade_filters?.filters.price,expected.price,text);
+    t.diagnostic(JSON.stringify({text,query}));
+  }
+  const request=task('245、箭袋弓');
+  const question=await h.api('resolve',request);
+  assert.equal(question.status,'needs_input');
+  assert.equal(question.trace.unknown,'245');
+  const done=await reply(h,request,question,'我是指剛好245%的意思');
+  const query=RoomCore.compile(RoomCore.create(request.text,'tw','Standard',request.id),done.reply).query;
+  assert.deepEqual(query.stats[0].filters,[{id:widowhail,value:{min:245,max:245}}]);
+  assert.equal(h.calls.length,0);
+  assert.equal(ledger(h).length,0);
+  t.diagnostic(JSON.stringify({text:request.text,query}));
+});
+
+test('keeps a known suffix after an unknown adjacent clause and resumes a truncated task',async t=>{
+  const h=await harness(t,(payload)=>{
+    assert.deepEqual(payload.unresolved.map(p=>p.text),['霧障額度9']);
+    assert.deepEqual(payload.known.stats.map(p=>p.min),[70,30]);
+    return Response.json({content:[{type:'text',text:'{"m":[["s","霧障'}],
+      stop_reason:'max_tokens',usage:{input_tokens:625,output_tokens:500}});
+  });
+  const req=task('生命70霧障額度9火抗30的戒指');
+  const question=await submit(h,req);
+  assert.equal(question.status,'needs_input');
+  assert.equal(question.inference.stopReason,'max_tokens');
+  const done=await reply(h,req,question,'我指的是混沌抗性');
+  assert.equal(done.status,'done');
+  const query=RoomCore.compile(RoomCore.create(req.text,'tw','Standard',req.id),done.reply).query;
+  assert.deepEqual(Object.fromEntries(query.stats[0].filters.map(f=>[f.id,f.value.min])),
+    {[life]:70,[resistance]:30,'pseudo.pseudo_total_chaos_resistance':9});
+  assert.equal(h.calls.length,1);
+});
+
+test('verifies and reuses a newly confirmed alias from the mounted official catalog',async t=>{
+  const crit='explicit.stat_3556824919';
+  const h=await harness(t,(payload,round)=>{
+    assert.deepEqual(payload.unresolved.map(part=>part.text),['刀鋒倍率37']);
+    if(round===1)return {l:[['s','全域暴擊加成']]};
+    assert.ok(payload.evidence[0].rows.some(row=>row.id===crit));
+    return {m:[['s','刀鋒倍率',crit]]};
+  });
+  const request=task('戒指 刀鋒倍率37');
+  const question=await submit(h,request);
+  assert.equal(question.status,'needs_input');
+  assert.equal(saved(h).length,0);
+  const done=await reply(h,request,question,'確認並記住');
+  assert.equal(done.status,'done');
+  assert.deepEqual(saved(h),[{t:'刀鋒倍率',k:'stat',v:crit}]);
+  const replay=task('48刀鋒倍率項鍊');
+  const local=await h.api('resolve',replay);
+  assert.equal(local.status,'local');
+  const query=RoomCore.compile(RoomCore.create(replay.text,'tw','Standard',replay.id),local.reply).query;
+  assert.deepEqual(query.stats[0].filters,[{id:crit,value:{min:48}}]);
+  assert.equal(query.filters.type_filters.filters.category.option,'accessory.amulet');
+  assert.equal(h.calls.length,2);
+});

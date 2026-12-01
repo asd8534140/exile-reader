@@ -1,6 +1,6 @@
 // AIROOM v1.6 research runs inside the existing Worker and uses its ledger.
 const STUDIO_RESEARCH_SYSTEM = [
-  "你是流亡黯道研究助理。讀完整原文、已知條件、對話及正式資料，只處理未辨識片段。",
+  "你是流亡黯道研究助理。參考已知條件、對話及正式資料，只處理未辨識片段。",
   "只輸出一個短 JSON 物件。不要輸出推理過程、Markdown、原句或已知條件。",
   '確認意思時：{"m":[["s","原文片段","正式詞綴名稱或 ID"]]}。s 代表詞綴，e 代表裝備。每個未知片段最多一項，最多八項。片段通常不含數字或比較詞，核對物品數值詞綴時可使用完整片段。',
   '需要研究且 remainingLookups 大於 0：{"l":[["s","短關鍵詞"]]}。最多三項。s 查詞綴，e 查裝備，k 查知識，a 查全部；找不到可換關鍵詞。',
@@ -16,11 +16,14 @@ function studioResearchPrompt(task, analysis, dialogue, evidence = [], remaining
   const unresolved = study.unresolved?.map(({index,text,candidates}) => ({
     index,text,candidates:candidates.slice(0,2).map(({id,label})=>({id,label})),
   })) ?? (analysis.research ? [{text:analysis.research.unknown}] : []);
+  const context = value => value && {equipment:value.equipment,conditions:value.conditions};
+  const followUp = dialogue && {question:dialogue.question,answer:dialogue.answer,history:dialogue.history,
+    previousIntent:context(dialogue.previousIntent)};
   return "[game:poe1] AIROOM 意圖與唯讀研究\n" + JSON.stringify({
-    id:task.id, realm:task.realm, league:task.league, original:dialogue?.original??task.text,
-    current:task.text, known:study.known??analysis.trace?.known??null, unresolved, dialogue,
+    id:task.id, realm:task.realm, league:task.league,
+    known:study.known??analysis.trace?.known??null, unresolved, dialogue:followUp,
     semantic:studioCompactPlan(analysis.semantic),
-    evidence, previousIntent, remainingLookups:remaining,
+    evidence, previousIntent:context(previousIntent), remainingLookups:remaining,
   });
 }
 
@@ -85,6 +88,12 @@ async function studioReadResearch(env, task, kind, query, deadline) {
   const term = studioResearchKey(query);
   const evidence = studioCatalogSearch(task.realm,kind,term).slice(0,4)
     .map(({kind,id,label,source,scope})=>({kind,id,label,source,scope}));
+  if (kind!=="equipment") {
+    for (const item of RoomAffix.exact(term,task.realm).reverse()) {
+      if (!evidence.some(row=>row.id===item.id))
+        evidence.unshift({kind:"stat",...item,source:"exile-reader 既有詞綴庫"});
+    }
+  }
   if (kind === "knowledge" || kind === "any") {
     const [local, legacy] = await Promise.all([
       env.DB.prepare(`SELECT rule_json,sources_json FROM airoom_v15_knowledge
@@ -150,7 +159,7 @@ function studioLocalIntent(task,analysis) {
   const known = analysis.study?.known ?? analysis.trace?.known;
   const category = [...RoomCatalog.categories,...RoomHandoff.categories(task.realm)].find(row=>row.id===known?.category);
   const conditions = (known?.stats??[]).flatMap(({id,min,max})=>{
-    const label = RoomCatalog.stats.find(row=>row.id===id)?.label;
+    const label = RoomCatalog.stats.find(row=>row.id===id)?.label??RoomAffix.word(id,task.realm);
     const bounds = [min!=null?`≥ ${min}`:"",max!=null?`≤ ${max}`:""].filter(Boolean).join("、");
     return label && bounds ? [label+" "+bounds] : [];
   });
@@ -182,9 +191,22 @@ function studioReadIntent(reply,task,analysis) {
 function studioFormalMatches(task, knowledge, kind, term, item) {
   const exact = studioCatalogSearch(task.realm,kind,term,true)
     .filter(entry=>!entry.scope||entry.scope===item?.name);
+  if (kind!=="equipment"&&!exact.length) {
+    for (const row of RoomAffix.exact(term,task.realm)) {
+      if (!exact.some(entry=>entry.id===row.id))
+        exact.push({kind:"stat",...row,words:[studioResearchKey(row.label)]});
+    }
+  }
   const alias = knowledge.rules.find(row=>row.t===studioResearchKey(term));
-  if (alias && (kind==="stat" ? alias.k==="stat" : alias.k==="category"))
+  if (alias && (kind==="stat" ? alias.k==="stat" : alias.k==="category")) {
     exact.push(...studioCatalogSearch(task.realm,kind,alias.v,true).filter(entry=>!entry.scope));
+    if (alias.k==="stat") {
+      for (const row of RoomAffix.exact(alias.v,task.realm)) {
+        if (!exact.some(entry=>entry.id===row.id))
+          exact.push({kind:"stat",...row,words:[studioResearchKey(row.label)]});
+      }
+    }
+  }
   const targets = new Map();
   for (const entry of exact) targets.set(entry.kind+":"+entry.id,entry);
   return [...targets.values()];
@@ -233,6 +255,7 @@ function studioMatchIntent(task, analysis, knowledge, draft) {
   if (!draft.mappings.length || draft.question) return null;
   const sourceText = task.text.normalize("NFKC").toLowerCase();
   const known = analysis.study?.known;
+  const unresolved = analysis.study?.parts.filter(part=>!part.fixed)??[];
   const changes = [];
   for (const row of draft.mappings) {
     const source = studioResearchKey(row.source);
@@ -242,6 +265,7 @@ function studioMatchIntent(task, analysis, knowledge, draft) {
         /\b(?:and|or|not|exactly|at least|at most)\b/u.test(source)) return null;
     const start = sourceText.indexOf(source);
     if (start<0 || start!==sourceText.lastIndexOf(source)) return null;
+    if (!unresolved.some(part=>studioResearchKey(part.raw).includes(source))) return null;
     if ((/^[a-z]/u.test(source) && /[a-z]/u.test(sourceText[start-1]??"")) ||
         (/[a-z]$/u.test(source) && /[a-z]/u.test(sourceText[start+source.length]??""))) return null;
     const targets = studioFormalMatches(task,knowledge,row.kind,row.term,known?.item);
