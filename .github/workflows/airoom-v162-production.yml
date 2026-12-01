@@ -15,8 +15,6 @@ jobs:
     if: github.repository == 'asd8534140/exile-reader' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 7
-    env:
-      AIROOM_BUNDLE: ${{ runner.temp }}/airoom-v162-workers.tar.gz
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -43,6 +41,8 @@ jobs:
           sh airoom-review/v1.6/verify-free.sh
           python3 airoom-review/v1.6/build.py "$RUNNER_TEMP/airoom-v162"
           cd "$RUNNER_TEMP/airoom-v162"
+          AIROOM_BUNDLE="$RUNNER_TEMP/airoom-v162-workers.tar.gz"
+          printf 'AIROOM_BUNDLE=%s\n' "$AIROOM_BUNDLE" >> "$GITHUB_ENV"
           hash="$(sha256sum worker-v1.5.mjs | cut -d' ' -f1)"
           printf 'AIROOM_WORKER_SHA256=%s\n' "$hash" >> "$GITHUB_ENV"
           tar -czf "$AIROOM_BUNDLE" worker-v1.5.mjs teach-room-legacy.mjs
