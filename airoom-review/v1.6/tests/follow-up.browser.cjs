@@ -6,7 +6,7 @@ const {chromium} = require('playwright-core');
 const build = process.env.AIROOM_BUILD;
 const origin = process.env.AIROOM_TEST_ORIGIN || 'https://airoom.test';
 const code = build ? 'offline-fixture' : process.env.AIROOM_TEST_CODE;
-const version = '1.6.7';
+const version = '1.6.8';
 assert.ok(code, 'The isolated browser test requires its own room code');
 
 async function localWorker() {
@@ -106,6 +106,12 @@ async function test() {
     console.log(JSON.stringify({twQuote,intQuote,reference}));
 
     for(const [text,type,filters,stats] of [
+      ['血90 全抗80 混抗25 跑速30 異色鞋','異色鞋',undefined,[
+        {id:'pseudo.pseudo_total_life',value:{min:90}},{id:'pseudo.pseudo_total_elemental_resistance',value:{min:80}},
+        {id:'pseudo.pseudo_total_chaos_resistance',value:{min:25}},{id:'pseudo.pseudo_increased_movement_speed',value:{min:30}}]],
+      ['中型星團 召喚物生命','中型星團珠寶',undefined,[{id:'enchant.stat_3948993189',value:{option:30}}]],
+      ['小型星團 火焰抗性','小型星團珠寶',undefined,[{id:'enchant.stat_3948993189',value:{option:46}}]],
+      ['法血 4水',undefined,{mutated:{option:'false'}},[{id:'explicit.stat_2651470813',value:{min:4,max:4}}]],
       ['21等 20品 啟蒙','啟蒙輔助',{gem_level:{min:21,max:21},quality:{min:20,max:20}},[]],
       ['8天賦 大型星團珠寶 弓類傷害','巨型星團珠寶',undefined,[
         {id:'enchant.stat_3086156145',value:{min:8,max:8}},{id:'enchant.stat_3948993189',value:{option:4}}]],
@@ -115,6 +121,7 @@ async function test() {
       const summary=await quote(()=>page.getByRole('button',{name:'解析需求'}).click());
       const {query}=JSON.parse(await page.locator('#buyoutQuery').textContent());
       assert.equal(query.type,type);
+      if(text==='法血 4水')assert.equal(query.name,'魔血');
       assert.deepEqual(query.filters.misc_filters?.filters,filters);
       assert.deepEqual(query.stats[0].filters,stats);
       assert.equal(await result.getByRole('textbox',{name:'補充回答'}).count(),0);
@@ -129,6 +136,18 @@ async function test() {
     await page.getByRole('button', {name: '連線', exact: true}).click();
     await page.getByText(version + ' · 雲端已連線').waitFor();
     await developer.locator(':scope > summary').click();
+
+    await page.locator('#sentence').fill('獵首 瓦出撲殺');
+    const rejectedResponse=response('resolve');
+    await page.getByRole('button',{name:'解析需求'}).click();
+    const rejected=await (await rejectedResponse).json();
+    assert.equal(rejected.status,'needs_input');
+    assert.equal(rejected.inference.requests,0);
+    assert.equal(rejected.trace.trade.item.name,'獵首');
+    await result.getByText(/腰帶的瓦爾隱性詞綴池沒有撲殺/).waitFor();
+    await result.getByRole('button',{name:'取消',exact:true}).click();
+    await page.getByRole('button',{name:'重新查詢'}).click();
+    resolve.length=0;
 
     await page.locator('#sentence').fill('245、箭袋弓');
     const pendingResponse = response('resolve');
