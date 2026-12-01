@@ -141,8 +141,14 @@ def main():
     smoke = release.smoke
 
     def smoke_after_propagation(origin, secret):
-        wait_for_edge("/api/studio/status", "Isolated v1.6.1", "studioBuild", "1.6.1")
-        return smoke(origin, secret)
+        for attempt in range(5):
+            wait_for_edge("/api/studio/status", "Isolated v1.6.1", "studioBuild", "1.6.1")
+            try:
+                return smoke(origin, secret)
+            except release.ReleaseError as error:
+                if attempt == 4 or "HTTP 404" not in str(error):
+                    raise
+                time.sleep(3)
 
     release.smoke = smoke_after_propagation
     summary = release.stage(prod, ACCOUNT, token, modules)
