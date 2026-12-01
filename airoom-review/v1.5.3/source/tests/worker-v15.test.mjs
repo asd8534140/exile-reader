@@ -470,7 +470,7 @@ test('Known true ambiguity and noAI both resume without any provider',async t=>{
   const combined=await f.web('answer',{id:res.id,questionId:paused.question.id,answer:'三抗總和'}).then(data);
   assert.equal(combined.reply.args.stats[0].min,100);
   assert.equal(combined.reply.args.price.max,2);
-  const bow=task('250%以上的箭袋弓');
+  const bow=task('250、箭袋弓');
   const guarded=await f.web('resolve',{...bow,noAI:true}).then(data);
   assert.equal(guarded.status,'needs_input');
   assert.equal(f.calls.length,0);

@@ -5,6 +5,8 @@ import json
 import shutil
 from pathlib import Path
 
+from catalog import runtime_catalog
+
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parent / "v1.5.3" / "candidate"
 ENTRY_HASH = "69f59afd4ab7b55e84a528b4fa4fc126b27b4a1a22eab9a705625ea8c3f7019f"
@@ -20,21 +22,88 @@ def splice(source, before, after):
     return source.replace(before, after, 1)
 
 
-def spectre_talisman_alias(source):
-    # The trade snapshot contains both base names. This base's fixed +1
-    # maximum Spectres enchant is verified against the item catalogue.
-    return splice(
+def mount_itemdb(source, catalogue):
+    source = splice(source, "globalThis.RoomCore = (() => {", catalogue + "\n\nglobalThis.RoomCore = (() => {")
+    source = splice(source, "    const itemName=input.replace(",
+                    "    input=RoomAffix.fixedTalisman(input,t.realm);\n    const itemName=input.replace(")
+    source = splice(source, "cat.stats.some(c=>c.id===f.id)||globalThis.RoomResearch",
+                    "cat.stats.some(c=>c.id===f.id)||RoomAffix.label(f.id,t.realm)||globalThis.RoomResearch")
+    source = splice(source, "(k==='stat'?cat.stats:cat.categories).some(c=>c.id===v)",
+                    "((k==='stat'?cat.stats:cat.categories).some(c=>c.id===v)||k==='stat'&&RoomAffix.label(v,'tw'))")
+    source = splice(
         source,
-        "    const itemName=input.replace(",
-        r"""    input=input.replace(/(^|[\s、,，])(?:\+\s*)?(\d{1,5})\s*(?:隻\s*)?(?:最大\s*)?幽魂(?:數量)?\s*(?:的\s*)?魔符(?=$|[\s、,，。])/u,
-      (term, boundary, count)=>Number(count)===1?
-        boundary+(t.realm==='tw'?'食腐蟲后魔符':'carrion queen talisman'):term);
-    const itemName=input.replace(""",
+        "    const words = [...lexicon(rules), ...officialWords].sort((a,b)=>b.t.length-a.t.length);",
+        """    const words = [...lexicon(rules), ...officialWords].sort((a,b)=>b.t.length-a.t.length);
+    const wordAt=(raw,amountFirst=false)=>{
+      const builtin=words.find(w=>(!amountFirst||w.k==='stat')&&raw.startsWith(w.t)&&
+        (!/^[a-z]/u.test(w.t)||!/[a-z]/u.test(raw[w.t.length]??'')));
+      const local=RoomAffix.head(raw,amountFirst);
+      return local&&(!builtin||local.t.length>builtin.t.length)&&builtin?.k!=='category'?local:builtin;
+    };""",
     )
+    source = splice(source, r'raw.slice(0,end).matchAll(/\s+/gu)',
+                    r'raw.slice(0,end).matchAll(/\s+|\d+%?(?=[\p{L}])/gu)')
+    source = splice(
+        source,
+        r"""        if(amountFirst(next)||words.some(word=>word.k==='category'&&next.startsWith(word.t)||
+          word.k==='stat'&&next.startsWith(word.t)&&
+          /^(?:\s*(?:至少|最多|不低於|不超過|總和|[<>≥≤=])?\s*)[0-9]/u.test(next.slice(word.t.length)))){""",
+        r"""        const nextWord=wordAt(next);
+        if(amountFirst(next)||nextWord?.k==='category'||
+          nextWord&&/^\s*(?:(?:至少|最多|不低於|不超過|總和|[<>≥≤=])\s*)?\d/u.test(next.slice(nextWord.t.length))){""",
+    )
+    source = splice(source, "          end=gap.index;",
+                    r"          end=/^\s/u.test(gap[0])?gap.index:gap.index+gap[0].length;")
+    source = splice(
+        source,
+        """      const word=words.find(w=>w.k==='stat'&&tail.startsWith(w.t)&&
+        (!/^[a-z]/u.test(w.t)||!/[a-z]/u.test(tail[w.t.length]??'')));""",
+        "      const word=wordAt(tail,true);",
+    )
+    source = splice(
+        source,
+        "        input=word.t+(prefix[1]??'')+prefix[2]+prefix[3]+tail.slice(word.t.length);",
+        r"""        const rest=tail.slice(word.t.length);
+        const direction=rest.match(/^\s*(以上|以下)/u);
+        input=word.t+(prefix[1]??'')+prefix[2]+prefix[3]+(direction?.[1]??'')+
+          '、'+rest.slice(direction?.[0].length??0);""",
+    )
+    source = splice(source, "      const w=words.find(w=>input.startsWith(w.t));", "      const w=wordAt(input);")
+    source = splice(source,
+                    "&&['pseudo.pseudo_total_life','pseudo.pseudo_total_mana'].includes(w.v)",
+                    "&&(w.percent===false||['pseudo.pseudo_total_life','pseudo.pseudo_total_mana'].includes(w.v))")
+    source = splice(
+        source,
+        "      if(['三抗','全抗','全元素抗性'].includes(w.t)&&!input.startsWith('總和')){",
+        """      if(w.k==='ambiguous'){
+        diagnosis.affixAmbiguous=w.t;
+        if(!capture(clause))return reject(clause);
+        continue;
+      }
+      if(w.t==='三抗'&&!input.startsWith('總和')){""",
+    )
+    source = splice(
+        source,
+        "  function clarification(t, diagnosis) {",
+        """  function clarification(t, diagnosis) {
+    if(diagnosis.affixAmbiguous)return {
+      reply:reply(t,'clarify',{text:'「'+diagnosis.affixAmbiguous+'」有多個正式詞綴，請補充完整名稱及詞綴來源。'}),
+      code:'ambiguous_affix'
+    };""",
+    )
+    return source
+
+
+def restore_roll_resolution(source):
+    source = splice(source, "candidates.find(c=>c.explicit||c.stat.id===learned?.stat)",
+                    "candidates.find(c=>c.explicit||c.stat.id===learned?.stat||"
+                    "profile?.currentRollBounds&&profile.percentCount===1&&candidates.length===1)")
+    return splice(source, "if(!part.fixed&&!c.explicit&&research.percentCount===1",
+                  "if(supplied===stat.id&&!c.explicit&&research.percentCount===1")
 
 
 def assemble(source, enable_r8=False):
-    source = splice(source, 'const STUDIO_BUILD = "1.5.3";', 'const STUDIO_BUILD = "1.6.2";')
+    source = splice(source, 'const STUDIO_BUILD = "1.5.3";', 'const STUDIO_BUILD = "1.6.3";')
     source = splice(
         source,
         "function studioRange(task,range) {",
@@ -209,13 +278,44 @@ async function studioSemanticPlan(env,task,knowledge){
         "analysis.dialogue=dialogue;",
         "analysis.dialogue=dialogue;\n  if(dialogue.previousIntent)analysis.trace={...analysis.trace,intent:dialogue.previousIntent};",
     )
+    # Retain the POE task and diagnostics so a truncated answer can be clarified.
+    source = splice(source, 'if(code==="validation_failed"&&RoomCore.moduleFor(task.text)==="poe1"){',
+                    'if(["validation_failed","response_truncated"].includes(code)&&RoomCore.moduleFor(task.text)==="poe1"){')
+    source = splice(source, '  const options=analysis.clarification?.choices?.map',
+                    r'''  const unit=study?.currentRollBounds&&study.percentCount===1&&/^[+-]?\d{1,5}$/u.test(unknown??"");
+  const options=analysis.clarification?.choices?.map''')
+    source = splice(source, '    (resistance?["三種各自達標","三抗總和"]',
+                    '    (unit?[{key:"百分比",label:"百分比"}]:resistance?["三種各自達標","三抗總和"]')
+    source = splice(source, "RoomResearch.clarifiedUnit(task,analysis.study,spoken,knowledge.scoped)",
+                    "RoomResearch.clarifiedUnit(task,analysis.study,selected?.key??spoken,knowledge.scoped)")
+    source = splice(source, '  if(poe&&(input.noAI===true||knownAmbiguity||!providers.length))',
+                    r'''  const unitPending=analysis.study?.currentRollBounds&&analysis.study?.percentCount===1&&
+    analysis.study.parts.some(part=>!part.fixed&&/^[+-]?\d{1,5}$/u.test(part.raw));
+  if(poe&&(input.noAI===true||knownAmbiguity||unitPending||!providers.length))''')
+    source = splice(source, ' if(clarification)return {clarification,diagnosis};',
+                    ' if(clarification)return {clarification,diagnosis,trace:{trade:diagnosis.known,unknown:diagnosis.unknown}};')
+    source = splice(
+        source,
+        '  const official=catalogue.find(row=>row.id===proposal.target && (row.label===declared[3] || row.words.includes(declared[3])));',
+        '''  const mounted=proposal.kind==='stat'&&RoomAffix.exact(declared[3],task.realm);
+  const official=catalogue.find(row=>row.id===proposal.target && (row.label===declared[3] || row.words.includes(declared[3])))||
+    (mounted?.length===1&&mounted[0].id===proposal.target ? mounted[0] : null);''',
+    )
+    source = splice(
+        source,
+        "rows.filter(r=>r.label===declared[3]||r.words.includes(declared[3])).map(r=>({kind,r})));",
+        """rows.filter(r=>r.label===declared[3]||r.words.includes(declared[3])).map(r=>({kind,r})));
+  if(!candidates.length)for(const r of RoomAffix.exact(declared[3],t.realm))candidates.push({kind:'stat',r});""",
+    )
     # These are generated assets from the verified snapshot. Keep browser behavior otherwise identical.
     body, packed = source.split("const STUDIO_ASSETS = ", 1)
     assets = json.loads(packed.strip().removesuffix(";"))
-    body = spectre_talisman_alias(body)
-    assets["core.js"] = spectre_talisman_alias(assets["core.js"])
-    assets["index.html"] = assets["index.html"].replace("v1.5.3 ·", "v1.6.2 ·")
-    assets["studio.js"] = assets["studio.js"].replace("v1.5.3 ·", "v1.6.2 ·")
+    catalogue = runtime_catalog()
+    body = restore_roll_resolution(mount_itemdb(body, catalogue))
+    assets["core.js"] = mount_itemdb(assets["core.js"], catalogue)
+    assets["research.js"] = restore_roll_resolution(assets["research.js"])
+    assets["index.html"] = assets["index.html"].replace("v1.5.3 ·", "v1.6.3 ·")
+    assets["studio.js"] = assets["studio.js"].replace("v1.5.3 ·", "v1.6.3 ·")
     # Instant Buyout is a link-only preference. Keep the compiled query and
     # original link unchanged for the fallback and non-browser callers.
     assets["core.js"] = splice(
