@@ -12,9 +12,9 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parent
-CANDIDATE = "e718e4c5438bfa6949deb600938b7879086e2c07"
-BUILD = "1.7.0"
-LIVE_BASELINE = "55d5d045-baff-4907-800b-d5c77eddc933"
+CANDIDATE = "59d5f149bcbc4697a3b88b29d58ffad045e44ac0"
+BUILD = "1.7.1"
+LIVE_BASELINE = "8ba5ed74-4f80-4623-88e2-8ba9988f6ad0"
 PRODUCTION = "teach-room"
 MODULE_HASHES = {
     "worker-v1.5.mjs": os.environ.get("AIROOM_WORKER_SHA256", ""),
@@ -191,7 +191,7 @@ def upload(worker, base, config, modules, job):
     date, flags = compat(config)
     metadata = {
         "main_module": "worker-v1.5.mjs",
-        "annotations": {"workers/commit_sha": CANDIDATE, "workers/message": f"AIROOM 1.7.0 {job}"},
+        "annotations": {"workers/commit_sha": CANDIDATE, "workers/message": f"AIROOM 1.7.1 {job}"},
         "bindings": [{"type": "inherit", "name": row["name"]} for row in config["bindings"]],
         "compatibility_date": date,
         "compatibility_flags": flags,
@@ -251,7 +251,7 @@ def smoke(origin, room_token):
     state = api_json(origin + "/api/studio/status", "Isolated AIROOM status")
     require(state.get("studioBuild") == BUILD and state.get("claudeConfigured") is False
             and state.get("gptConfigured") is False and state.get("geminiConfigured") is False,
-            "Isolated v1.7.0 must report all external providers disabled")
+            "Isolated v1.7.1 must report all external providers disabled")
 
     def request(operation, task):
         headers = {"Authorization": "Bearer " + room_token, "Content-Type": "application/json",
@@ -379,7 +379,7 @@ def smoke(origin, room_token):
     unknown = search("戒指 盈餘生命90")
     require(unknown.get("reply", {}).get("action") == "clarify",
             "Isolated unknown condition did not request clarification")
-    print("Workers acceptance: v1.7.0, all eight revised cases, defence bases, joined numbers, Watcher and Forbidden jewel options, zero model requests.")
+    print("Workers acceptance: v1.7.1, all eight revised cases, defence bases, joined numbers, Watcher and Forbidden jewel options, zero model requests.")
 
 
 def stage(prod, account, token, modules):
@@ -396,12 +396,12 @@ def stage(prod, account, token, modules):
     origin, room_token = isolation_setup(prod_config, stage_config, stage_worker, account, token)
     stage_version = upload(stage_worker, stage_base, stage_config, modules, "isolated acceptance")
     try:
-        stage_worker.deploy(stage_version, stage_base, "AIROOM 1.7.0 isolated acceptance")
+        stage_worker.deploy(stage_version, stage_base, "AIROOM 1.7.1 isolated acceptance")
         smoke(origin, room_token)
     except (ReleaseError, KeyError, TypeError, ValueError):
         active = stage_worker.active()
         if active["version"] == stage_version:
-            stage_worker.deploy(stage_base["version"], active, "AIROOM 1.7.0 restore isolated baseline after failure")
+            stage_worker.deploy(stage_base["version"], active, "AIROOM 1.7.1 restore isolated baseline after failure")
         raise
     require(prod.routing_settings() == prod_routing, "Production routing or Worker settings changed during acceptance")
     version = upload(prod, base, prod_config, modules, "candidate after isolated acceptance")
@@ -435,10 +435,10 @@ def apply_production(prod, account, operation):
     current = prod.active()
     if operation == "promote":
         require(current == baseline and prod.latest() == version, "Active or latest production version changed after stage")
-        prod.deploy(version, current, "AIROOM 1.7.0 promote accepted " + CANDIDATE[:7])
+        prod.deploy(version, current, "AIROOM 1.7.1 promote accepted " + CANDIDATE[:7])
         return f"Promoted {version}. Rollback stage Run ID: {receipt['run_id']}."
     require(current["version"] == version, "Different version already serves production; rollback stopped")
-    prod.deploy(baseline["version"], current, "AIROOM 1.7.0 rollback to prior version")
+    prod.deploy(baseline["version"], current, "AIROOM 1.7.1 rollback to prior version")
     return f"Rolled back to {baseline['version']}. D1 and resource bindings preserved."
 
 

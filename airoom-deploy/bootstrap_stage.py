@@ -17,7 +17,7 @@ ORIGIN = "https://teach-room-stage.asd8534140.workers.dev"
 INIT_PATH = "/__airoom_stage_initialize"
 EXPECTED_TABLES = {
     "nonces", "rate", "rules", "prices", "ledger",
-    "airoom_v15_meta", "airoom_v15_knowledge", "airoom_v15_jobs", "airoom_v15_tasks",
+    "airoom_v15_meta", "airoom_v15_knowledge", "airoom_v15_jobs", "airoom_v15_tasks", "airoom_classified_terms",
 }
 BOOTSTRAP = """export default {
   async fetch(request, env) {
@@ -126,7 +126,7 @@ def wait_for_edge(path, label, key, expected):
 
 
 def main():
-    release.HTTP.addheaders = [("User-Agent", "AIROOM-Stage-Acceptance/1.7.0")]
+    release.HTTP.addheaders = [("User-Agent", "AIROOM-Stage-Acceptance/1.7.1")]
     configured = os.getenv("CLOUDFLARE_ACCOUNT_ID") or ACCOUNT
     token = os.getenv("CLOUDFLARE_API_TOKEN", "")
     release.require(configured == ACCOUNT and re.fullmatch(r"[A-Za-z0-9_-]{30,150}", token),
@@ -140,8 +140,8 @@ def main():
     if baseline["version"] != release.LIVE_BASELINE:
         # A dashboard binding change can create a new version of the same code.
         for asset, digest in (
-            ("core.js", "979205334c420fca73b43216af01584179d102c41ba72b53a8bc39a6a2534534"),
-            ("studio.js", "06b1674a3ee3cb4b5fd8c5537c6961a75b421813af592c76a590e96ab88fdaeb"),
+            ("core.js", "770c138f4af3fdc5dc8c47be57661b3856df2c096a5a2f66a57236205c4aae3b"),
+            ("studio.js", "896539740a37dbfa4db735d7e6aba3407c8e79f80d44b883656c9c2886a4ebba"),
         ):
             code, content = public("/studio/" + asset)
             release.require(code == 200 and release.sha256(content) == digest,
