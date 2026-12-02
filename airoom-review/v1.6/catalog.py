@@ -2,6 +2,7 @@
 import gzip
 import hashlib
 import json
+from collections import defaultdict
 from pathlib import Path
 import re
 import unicodedata
@@ -57,8 +58,7 @@ def runtime_catalog():
         if all(labels):
             stats[stat_id] = [tw, en, set(labels)]
 
-    # The Android export attests weight 100 as curated. Low-confidence aliases
-    # stay in the copied reference file and cannot authorize a trade filter.
+    knowledge = defaultdict(set)
     for entry in lines("search-knowledge.tsv.gz"):
         if entry.startswith("#"):
             continue
@@ -66,7 +66,15 @@ def runtime_catalog():
         if len(columns) != 4:
             continue
         word, stat_id, _, weight = columns
-        if weight == "100" and stat_id in stats and (key := alias(word)):
+        if weight.isdecimal() and int(weight) >= 80 and (key := alias(word)):
+            knowledge[key].add(stat_id)
+    ambiguous = []
+    for key, ids in sorted(knowledge.items()):
+        if len(ids) > 1:
+            ambiguous.append(key)
+            continue
+        (stat_id,) = ids
+        if stat_id in stats:
             stats[stat_id][2].add(key)
 
     # Reuse r8's reviewed terms for source-specific and aggregate resistances.
@@ -86,10 +94,62 @@ def runtime_catalog():
         tw, en, terms = stats["explicit.stat_" + suffix]
         terms.update(prefix + name + "球" for prefix in ("", "最大") for name in names)
         stats["implicit.stat_" + suffix] = [tw, en, {"隱性最大" + name + "球" for name in names}]
+    stats["explicit.stat_1909401378"][2].update(("基礎暴率", "基礎暴擊率"))
     packed = [[key, tw, en, sorted(words)] for key, (tw, en, words) in sorted(stats.items())]
     source = (HERE / "catalog.js").read_text()
     rings = json.loads((CATALOG / "ring-charge-sources.json").read_text())
     compact = lambda data: json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     return (source.replace("__ITEMDB_ROWS__", compact(packed))
+            .replace("__AMBIGUOUS_TERMS__", compact(ambiguous))
             .replace("__RING_CHARGE_SOURCES__", compact(rings))
             .replace("__CHARGE_IDS__", compact(list(CHARGES))))
+
+
+def forbidden_options():
+    rows = []
+    for line in lines("stat-catalog.tsv.gz"):
+        stat_id, _, tw, _, en = line.split("\t")
+        match = re.fullmatch(r"explicit\.stat_(2460506030|1190333629)\|(\d+)", stat_id)
+        english = re.fullmatch(r"Allocates (.+) if you have the matching modifier on Forbidden (?:Flesh|Flame)", en)
+        if match and english and "，配置 " in tw:
+            rows.append([match[1], int(match[2]), tw.split("，配置 ", 1)[1], english[1]])
+    return rows
+
+
+def scoped_options():
+    watcher_ids = set(json.loads((CATALOG / "watchers-eye-ids.json").read_text()))
+    watcher = {}
+    implicit = {row[0]: row for row in json.loads((CATALOG / "implicit-trade.json").read_text())}
+    for line in lines("stat-catalog.tsv.gz"):
+        stat_id, _, tw, _, en = line.split("\t")
+        if stat_id in watcher_ids and re.search(
+            r"(?:受|被).+影響時|使用驕傲時|while (?:affected by|(?:you are )?using)", tw + " " + en, re.I
+        ):
+            watcher[stat_id] = [stat_id, tw, en]
+        if re.fullmatch(r"implicit\.stat_\d+", stat_id):
+            implicit[stat_id] = [stat_id, tw, en]
+    if watcher.keys() != watcher_ids:
+        raise ValueError("Watcher's Eye membership does not match the local catalogue")
+    return list(watcher.values()), list(implicit.values())
+
+
+def gemini_postings(items, affixes, implicits):
+    """Index the exact packaged row offsets once, outside the Workers Free CPU budget."""
+    index = defaultdict(list)
+    for tag, rows in enumerate((items, affixes, implicits)):
+        for position, row in enumerate(rows):
+            if tag == 0:
+                _, en, tw, en_base, tw_base, aliases = row
+                names = (en, tw)
+                words = (*names, en_base, tw_base, *aliases)
+            else:
+                stat_id, tw, en, *aliases = row
+                names = (stat_id,)
+                words = (tw, en, *(aliases[0] if aliases else ()))
+            keys = {"@" + unicodedata.normalize("NFKC", value).lower() for value in names}
+            for value in filter(None, words):
+                word = unicodedata.normalize("NFKC", value).lower().strip()
+                keys.update(word[i:i + 2] for i in range(len(word) - 1))
+            for key in keys:
+                index[key].append(position * 3 + tag)
+    return json.dumps(index, ensure_ascii=False, separators=(",", ":"), sort_keys=True)

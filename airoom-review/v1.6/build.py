@@ -1,14 +1,15 @@
 """Assemble the v1.6 Worker overlay from the restored, verified v1.5.3 entry."""
 import argparse
+import gzip
 import hashlib
 import json
 import shutil
 from pathlib import Path
 
-from catalog import runtime_catalog
+from catalog import forbidden_options, gemini_postings, runtime_catalog, scoped_options
 
 HERE = Path(__file__).resolve().parent
-BUILD = "1.6.6"
+BUILD = "1.7.0"
 BASE = HERE.parent / "v1.5.3" / "candidate"
 ENTRY_HASH = "69f59afd4ab7b55e84a528b4fa4fc126b27b4a1a22eab9a705625ea8c3f7019f"
 DEPENDENCIES = {
@@ -140,8 +141,223 @@ def restore_roll_resolution(source):
 """)
     start = source.index("  function incorporate(task,research,answer,rules,scoped=[])")
     end = source.index("  return {answerText", start)
-    return source[:start] + (HERE / "clarification.js").read_text() + "\n" + source[end:]
+    source = source[:start] + (HERE / "clarification.js").read_text() + "\n" + source[end:]
+    return splice(source, "  return {answerText,clarifiedUnit,",
+                  r"""  function intrinsic(text,item,realm){
+    const profile=profileFor(item,realm);
+    if(!profile)return null;
+    const clause=text.match(/^[^、,，；;]+/u)?.[0];
+    if(!clause)return null;
+    const matches=profile.stats.flatMap(stat=>{
+      const bounds=namedMeasure(clean(clause),stat);
+      return bounds?[{stat,bounds}]:[];
+    });
+    if(matches.length!==1)return null;
+    const [{stat,bounds}]=matches;
+    if(profile.currentRollBounds&&(bounds.min>stat.max||bounds.max!==null&&bounds.max<stat.min))return null;
+    return {stat,bounds,rest:text.slice(clause.length).replace(/^[\s、,，；;]+/u,'')};
+  }
+  return {intrinsic,answerText,clarifiedUnit,""")
 
+
+
+def mount_item_names(source, catalogue):
+    source = splice(source, "globalThis.RoomCore = (() => {", catalogue + "\n\nglobalThis.RoomCore = (() => {")
+    source = splice(source, "      exact(a,[identity===undefined?'category':'item','stats',...(a?.price===undefined?[]:['price'])]);",
+                    """      const extras=['price','gem','corrupted','mirrored','defences','pair'].filter(field=>a[field]!==undefined);
+      const scope=identity!==undefined?['item']:a.category!==undefined?['category']:[];
+      exact(a,[...scope,'stats',...extras]);
+      check(scope.length||a.stats?.length||a.mirrored!==undefined||a.corrupted!==undefined,'缺少可核對的搜尋條件');
+      if(a.defences!==undefined){
+        const keys=Object.keys(a.defences??{});
+        exact(a.defences,keys.filter(key=>['ar','ev','es'].includes(key)));
+        check(keys.length>0&&keys.every(key=>{
+          exact(a.defences[key],['min']);
+          return a.defences[key].min===1;
+        }),'防禦基底篩選無效');
+      }
+      if(a.pair!==undefined)check(a.category==='jewel'&&RoomItems.validPair(a.pair)&&a.stats?.length===0,'對碰配置無效');
+      if(a.gem!==undefined){
+        exact(a.gem,Object.keys(a.gem??{}).filter(key=>['level','quality'].includes(key)));
+        check(identity&&RoomItems.verifies(identity,t.realm,'gem')&&
+          Object.entries(a.gem).every(([key,value])=>Number.isInteger(value)&&value>=Number(key==='level')&&value<=100),
+          '寶石等級或品質無效');
+      }
+      for(const field of ['corrupted','mirrored'])
+        if(a[field]!==undefined)check(typeof a[field]==='boolean','物品狀態條件無效');""")
+    source = splice(source, "if (identity === undefined) {\n        check(equipment()?.category",
+                    "if (identity === undefined && a.category!==undefined) {\n        check(equipment()?.category")
+    source = splice(source, "      } else {\n        exact(identity,",
+                    "      } else if(identity!==undefined) {\n        exact(identity,")
+    source = splice(source, "check(confirmed && confirmed[0] === (named ? 'unique':'base') && confirmed[1] === identity.type,",
+                    """check(confirmed && confirmed[0] === (named ? 'unique':'base') && confirmed[1] === identity.type||
+          RoomItems.verifies(identity,t.realm),""")
+    source = splice(source, "||RoomAffix.label(f.id,t.realm)||globalThis.RoomResearch",
+                    """||RoomAffix.label(f.id,t.realm)||RoomItems.clusterStat(f.id,identity,t.realm)||RoomItems.exclusiveStat(f.id,identity)||
+        a.corrupted&&RoomItems.vaalStat(f.id,identity,a.category)||globalThis.RoomResearch""")
+    source = splice(source, "      const seen=new Set();\n      for(const f of a.stats){",
+                    """      const cluster=identity&&RoomItems.verifies(identity,t.realm,'cluster');
+      const seen=new Set();
+      for(const f of a.stats){
+        check(cluster?RoomItems.clusterStat(f.id,identity,t.realm):!RoomItems.isClusterStat(f.id),
+          '詞綴不適用於鎖定的物品類別');
+        check(!RoomItems.scopedOnly(f.id)||RoomItems.exclusiveStat(f.id,identity),'傳奇專屬詞綴與物品不符');""")
+    source = splice(source, "rules.filter(r=>['stat','category'].includes(r.k)&&!isRetired(r.t))",
+                    "rules.filter(r=>['stat','category'].includes(r.k)&&!isRetired(r.t)&&!RoomItems.isClusterStat(r.v))")
+    source = splice(source, "||k==='stat'&&RoomAffix.label(v,'tw'))",
+                    "||k==='stat'&&(RoomAffix.label(v,'tw')||RoomItems.isClusterStat(v)))")
+    source = splice(source, "(f.min!==null || f.max!==null)",
+                    "(f.min!==null || f.max!==null || RoomItems.clusterStat(f.id,identity,t.realm)&&RoomItems.option(f.id)||RoomItems.exclusiveStat(f.id,identity)||a.corrupted&&RoomItems.vaalStat(f.id,identity,a.category))")
+    source = splice(source, """stats:[{type:'and',filters:r.args.stats.map(f=>({
+      id:f.id,value:Object.fromEntries(['min','max'].filter(k=>f[k]!==null).map(k=>[k,f[k]]))
+    }))}]""",
+                    """stats:r.args.pair!==undefined?[RoomItems.pairedStats(r.args.pair)]:
+      [{type:'and',filters:r.args.stats.map(RoomItems.tradeStat)}]""")
+    source = splice(source, "      ...(r.args.price?{trade_filters:",
+                    """      ...(r.args.defences?{armour_filters:{filters:r.args.defences}}:{}),
+      ...(r.args.gem||r.args.corrupted!==undefined||r.args.mirrored!==undefined?{misc_filters:{filters:{
+        ...Object.fromEntries(Object.entries(r.args.gem??{}).map(([key,value])=>
+          [key==='level'?'gem_level':key,{min:value,max:value}])),
+        ...Object.fromEntries(['corrupted','mirrored'].filter(key=>r.args[key]!==undefined)
+          .map(key=>[key,{option:String(r.args[key])}]))
+      }}}:{}),
+      ...(r.args.price?{trade_filters:""")
+    source = splice(source, "  function parse(t,rules=[],diagnosis={}) {",
+                    "  function parseLocal(t,rules,diagnosis) {")
+    source = splice(source, "    let input=t.text.normalize('NFKC').trim().toLowerCase();",
+                    "    let input=RoomItems.prepare(t.text).text;")
+    source = splice(source, "    const words = [...lexicon(rules), ...officialWords]",
+                    """    for(const [id,aliases] of Object.entries({
+      pseudo_total_life:['血','生命'],
+      pseudo_total_elemental_resistance:['大抗'],
+      pseudo_total_chaos_resistance:['混抗','混沌抗'],
+      pseudo_increased_movement_speed:['跑','跑速'],
+      pseudo_total_attack_speed:['攻速'],
+      pseudo_total_cast_speed:['施速'],
+      pseudo_global_critical_strike_multiplier:['爆傷','暴傷'],
+      pseudo_global_critical_strike_chance:['爆率','暴率'],
+    }))for(const t of aliases)officialWords.push({t,k:'stat',v:'pseudo.'+id,percent:id!=='pseudo_total_life'});
+    const words = [...lexicon(rules), ...officialWords]""")
+    source = splice(source, "    input=RoomAffix.fixedTalisman(input,t.realm);",
+                    """    const defence=RoomItems.defence(input);
+    if(defence)input=defence.rest;
+    input=RoomAffix.fixedTalisman(input,t.realm);""")
+    source = splice(source, "    const item = equipment()?.identity(itemName,t.realm);",
+                    """    const prepared=RoomItems.prepare(itemName,wordAt);
+    const exactItem=equipment()?.identity(itemName,t.realm);
+    const legacy=exactItem?{term:itemName,item:exactItem,rest:''}:equipment()?.partialIdentity(itemName,t.realm);
+    const nonGem=RoomItems.lockEquipment(prepared,t.realm,legacy);
+    const pair=!nonGem&&!defence&&RoomItems.barePair(itemName);
+    if(pair){
+      diagnosis.itemCategory='unique';
+      if(RoomItems.validPair(pair.option))
+        return reply(t,'trade_search',{category:'jewel',stats:[],pair:pair.option,...(price?{price}:{})});
+      diagnosis.localMessage='請補充對碰珠寶要配置的正式昇華名稱。';
+      diagnosis.unknown=itemName;
+      return null;
+    }
+    const categoryWord=itemName.split(/[\\s、，,；;。]+/u).some(term=>
+      words.some(word=>word.k==='category'&&word.t===term));
+    const lock=nonGem??(!categoryWord&&!defence?RoomItems.find(prepared,t.realm,'gem'):null);
+    diagnosis.itemCategory=lock?.itemCategory;
+    if(lock?.ambiguous){
+      diagnosis.localMessage='符合多個正式物品名稱，請補充完整的物品名稱。';
+      diagnosis.unknown=itemName;
+      return null;
+    }
+    if(lock&&['gem','cluster'].includes(lock.itemCategory)){
+      const {args,remaining}=RoomItems.special(lock,rules);
+      if(!remaining.length)return reply(t,'trade_search',{...args,...(price?{price}:{})});
+      diagnosis.itemSearch={lock,args,remaining};
+      diagnosis.known={...args,...(price?{price}:{})};
+      diagnosis.unknown=remaining[0];
+      return null;
+    }
+    const item=lock?.rest===''?lock.item:null;""")
+    source = splice(source, "    const partialItem=equipment()?.partialIdentity(itemName,t.realm);",
+                    "    const partialItem=lock;")
+    source = splice(source, "if (item) return reply(t,'trade_search',{item,stats:[],...(price?{price}:{})});",
+                    """if (item) return reply(t,'trade_search',{item,stats:[],...(price?{price}:{}),
+      ...(defence?{defences:defence.filters}:{})});""")
+    source = splice(source, "    let category=null;\n    const stats=", "    let category=defence?.category??null,corrupted=false;\n    const stats=")
+    source = splice(source, """(price?{price}:{})});
+    const reject=fragment=>{""",
+                    """(price?{price}:{}),...(corrupted?{corrupted:true}:{}),...(defence?{defences:defence.filters}:{})});
+    const reject=fragment=>{""")
+    source = splice(source, "      const leadingAmount=amountFirst(input);",
+                    """      const vaal=RoomItems.vaal(input,named?.item,category);
+      if(vaal?.ambiguous){
+        diagnosis.affixAmbiguous=vaal.ambiguous;
+        if(!capture(input))return reject(input);
+        continue;
+      }
+      if(vaal?.unsupported){
+        diagnosis.localMessage=vaal.message??'未找到適用於這件基底與數值格式的瓦爾隱性詞綴。';
+        if(!capture(input))return reject(input);
+        continue;
+      }
+      if(vaal){
+        corrupted=true;
+        const old=stats.get(vaal.id);
+        const min=vaal.min===null?old?.min??null:Math.max(vaal.min,old?.min??vaal.min);
+        stats.set(vaal.id,{id:vaal.id,min,max:null});
+        input=vaal.rest;
+        continue;
+      }
+      const exclusive=RoomItems.exclusive(input,named?.item);
+      if(exclusive?.ambiguous){
+        diagnosis.affixAmbiguous=exclusive.ambiguous;
+        if(!capture(input))return reject(input);
+        continue;
+      }
+      if(exclusive){
+        const old=stats.get(exclusive.id);
+        const min=exclusive.min===null?old?.min??null:Math.max(old?.min??exclusive.min,exclusive.min);
+        stats.set(exclusive.id,{id:exclusive.id,min,max:null});input=exclusive.rest;
+        continue;
+      }
+      const intrinsic=globalThis.RoomResearch?.intrinsic(input,named?.item,t.realm);
+      if(intrinsic){
+        const {stat,bounds,rest}=intrinsic,old=stats.get(stat.id);
+        const min=bounds.min===null?old?.min??null:Math.max(old?.min??bounds.min,bounds.min);
+        const max=bounds.max===null?old?.max??null:Math.min(old?.max??bounds.max,bounds.max);
+        if(min!==null&&max!==null&&min>max)return reject(input);
+        stats.set(stat.id,{id:stat.id,min,max});input=rest;
+        continue;
+      }
+      const leadingAmount=amountFirst(input);""")
+    return splice(source, "  function clarification(t, diagnosis) {",
+                  """  function parse(t,rules=[],diagnosis={}){
+    if(moduleFor(t.text)!=='poe1'||isItemText(t.text)||/^(編年史|資料)\\s*[:：]/u.test(t.text.trim()))
+      return parseLocal(t,rules,diagnosis);
+    const {filters,rest,conflict}=RoomItems.marketStatus(t.text.normalize('NFKC'));
+    if(!rest&&!conflict&&Object.keys(filters).length)return reply(t,'trade_search',{stats:[],...filters});
+    const normalized={...t,text:RoomItems.socketShorthand(rest)};
+    const checkStatus=(result,trace)=>{
+      if(conflict||filters.corrupted===false&&(result?.args.corrupted||trace.known?.corrupted)){
+        trace.statusConflict=true;
+        trace.localMessage='查詢中的污染狀態互相衝突，請確認要查已污染或未污染的裝備。';
+        trace.unknown=t.text;
+        return null;
+      }
+      if(trace.known)trace.known={...trace.known,...filters};
+      return result?.action==='trade_search'?reply(t,'trade_search',{...result.args,...filters}):result;
+    };
+    const local=checkStatus(parseLocal(normalized,[],diagnosis),diagnosis);
+    if(local||!rules.length||!diagnosis.unknown||diagnosis.localMessage)return local;
+    const replay={};
+    const learned=checkStatus(parseLocal(normalized,rules,replay),replay);
+    const known=diagnosis.known??{stats:[]};
+    const resolved=learned?.action==='trade_search'?learned.args:replay.known;
+    if(!resolved||(diagnosis.itemCategory&&diagnosis.itemCategory!==replay.itemCategory)||
+      (known.item&&JSON.stringify(known.item)!==JSON.stringify(resolved.item))||
+      (known.category&&known.category!==resolved.category)||
+      !known.stats.every(stat=>resolved.stats.some(next=>next.id===stat.id&&next.min===stat.min&&next.max===stat.max)))return null;
+    Object.assign(diagnosis,replay);
+    return learned;
+  }
+  function clarification(t, diagnosis) {
+    if(diagnosis.localMessage)return {reply:reply(t,'clarify',{text:diagnosis.localMessage}),code:'unverified_implicit'};""")
 
 
 def mount_follow_up(source):
@@ -153,10 +369,12 @@ def mount_follow_up(source):
     source = splice(source, "if(cloudMode){if(t&&!t.result&&!t.tradePlan)await submitCloud(t);return;}",
                     "if(cloudMode){if(t?.question)$('followUpAnswer')?.focus();else if(t&&!t.result&&!t.tradePlan)await submitCloud(t);return;}")
     source = splice(source, "function render(){\n", (HERE / "follow-up.js").read_text() + "\nfunction render(){\n")
+    source = splice(source, "!diagnosis.categories&&!diagnosis.identity",
+                    "!diagnosis.categories&&!diagnosis.identity&&!diagnosis.itemSearch")
     source = splice(source, "r.replaceChildren();el('h2'", "const draft=readFollowUp();r.replaceChildren();el('h2'")
     source = splice(source, "  t.relay&&!t.received&&!t.relayError?'等候回覆':tradeReady?'有找到':",
-                    "  t.question?(t.received?'等候回覆':'正在送出補答'):\n"
-                    "  t.relay&&!t.received&&!t.relayError?'處理中':tradeReady?'有找到':")
+                    "  t.question?(t.received?'等候回覆':t.researching?'AI 正在解析':'正在送出補答'):\n"
+                    "  t.relay&&!t.received&&!t.relayError?(t.researching?'AI 正在解析':'處理中'):tradeReady?'有找到':")
     source = splice(source, " if(!closed){\n const a=", " if(!closed){\n if(t.question)renderFollowUp(r,t,draft);\n const a=")
     source = splice(source, "x.expires>Date.now()?'處理中':'逾時'", "x.expires>Date.now()?(x.question&&x.received?'等候回覆':'處理中'):'逾時'")
     source = splice(source, "  x.choices=outcome.choices;x.confirmation=outcome.confirmation;x.question=outcome.question;",
@@ -242,9 +460,26 @@ def mobile_layout(assets):
     script = splice(script, "if(t.trace.unknown)addRow(log,tradeReady?'原先待核對':'待核對片段',t.trace.unknown);",
                     "if(!tradeReady&&t.trace.unknown)addRow(log,'待核對片段',t.trace.unknown);")
     script = splice(script, "$('submit').onclick=guard(()=>begin());",
-                    """$('submit').onclick=guard(()=>primaryAction());
+                    """$('submit').onclick=guard(()=>begin());
+$('newSearch').onclick=resetSearch;
+$('sentence').addEventListener('input',()=>renderPrimary(current(load())));
 for(const button of document.querySelectorAll('[data-realm]'))
  button.onclick=guard(()=>selectRealm(button.dataset.realm));""")
+    script = splice(script, "$('sentence').value=t.text;", "")
+    script = splice(script, """for(const b of document.querySelectorAll('[data-example]'))b.onclick=()=>{$('sentence').value=b.dataset.example;$('sentence').focus();};
+""", "")
+    script = splice(script, "if(frag.has('draft')){", "if(frag.has('draft')&&!hasSearchDraft()){")
+    page = splice(page, '<button class="primary" id="submit">解析需求</button>',
+                  '<button class="primary" id="submit">解析需求</button>'
+                  '<button class="primary" id="newSearch" hidden>重新查詢</button>')
+    page = splice(page, '<p id="cloudState" role="status"></p>',
+                  '<p id="cloudState" role="status"></p>'
+                  '<form id="geminiSettings"><label for="geminiKey">自訂 Gemini API Key</label>'
+                  '<input id="geminiKey" type="password" autocomplete="off" maxlength="200" spellcheck="false">'
+                  '<button type="submit">儲存在此瀏覽器</button><button id="geminiRemove" type="button">移除自訂金鑰</button>'
+                  '<p id="geminiStatus" role="status"></p>'
+                  '<small>請使用未啟用 Google Cloud Billing 的 Gemini 專案金鑰。</small></form>')
+    assets["index.html"] = page
     script = splice(script, "if(!cloudConnected){$('cloudControls').open=true;return;}",
                     "if(!cloudConnected){$('developerPanel').open=true;$('cloudControls').open=true;$('cloudCode').focus();return;}")
     script = splice(script, "(x.question&&x.received?'等候回覆':'處理中')",
@@ -257,24 +492,69 @@ for(const button of document.querySelectorAll('[data-realm]'))
     script = splice(script, "else if(t&&!t.result&&!t.tradePlan)await submitCloud(t);",
                     "else if(t&&!t.result&&!t.tradePlan)await submitCloud(t,false,undefined,noAI);")
     script = splice(script, "async function submitCloud(t,confirmAlias=false,answer){",
-                    "async function submitCloud(t,confirmAlias=false,answer,noAI=false){")
+                    "async function submitCloud(t,confirmAlias=false,answer,noAI=false,research=false){")
     script = splice(script, "function resolveCenter(t,confirmAlias=false){",
                     "function resolveCenter(t,confirmAlias=false,noAI=false){")
     script = splice(script, "expires:t.expires,...(confirmAlias?",
-                    "expires:t.expires,...(cloudMode||noAI?{noAI:true}:{}),...(confirmAlias?")
+                    "expires:t.expires,...(cloudMode?{noAI,autoResearch:!noAI}:noAI?{noAI:true}:{}),...(confirmAlias?")
     script = splice(script, "已知條件優先用既有知識。未解片段由已啟用的 AI 核對。",
-                    "未辨識的條件可用正式詞綴補答，核對後會保存別名。")
+                    "先用本機資料核對。未辨識的條件會由 Gemini 接手。")
+    script = splice(script, "'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(9000)",
+                    "'Content-Type':'application/json',...geminiHeaders(op,data)},body:JSON.stringify(data),redirect:'error',signal:AbortSignal.timeout(9000)")
     script = splice(script, "await resolveCenter(t,confirmAlias):",
                     "await resolveCenter(t,confirmAlias,noAI):")
+    script = splice(script, "   started=true;\n   x.relay=true;",
+                    "   started=true;\n   x.researching=research||answer===undefined&&!noAI&&C.moduleFor(t.text)==='poe1';\n   x.relay=true;")
+    script = splice(script, "  const outcome=answer===undefined?await resolveCenter",
+                    "  const outcome=research?await cloud('research',{id:t.id,questionId:t.question?.id}):\n"
+                    "    answer===undefined?await resolveCenter")
+    script = splice(script, "   if(answer!==undefined)x.received=true;",
+                    "   if(answer!==undefined||research)x.received=true;")
+    script = splice(script, "  addRow(log,providerNames.join(' → ')||'AI API',String(i.requests??0)+' 次');",
+                    """  addRow(log,'AI API 次數',String(i.requests??0)+' 次');
+  if(i.model)addRow(log,'AI 模型',i.model);
+  if(i.provider==='gemini')el('small','D1 依 Gemini 免費方案記錄用量，Google 計費以專案設定為準。',log);
+  if(i.error)addRow(log,'AI 狀態',i.error);""")
+    script = splice(script, "  const providerNames=(i.providers??(i.provider?[i.provider]:[])).map(model=>model==='openai'?'GPT':'Claude');\n","")
+    script = splice(script, " if(t.relay&&!t.received)action(a,'取消',()=>finishTask(t,'cancelled'));",
+                    """ if(t.relay&&!t.received)action(a,'取消',()=>finishTask(t,'cancelled'));
+ if(cloudMode&&(!cloudConnected&&!t.result||t.received&&t.relayError))
+   action(a,'交給 AI 解析',()=>researchCloud(t));""")
     assets["studio.js"] = script
 
 
 def assemble(source, enable_r8=False):
     source = splice(source, 'const STUDIO_BUILD = "1.5.3";', f'const STUDIO_BUILD = "{BUILD}";')
+    source = splice(source, 'const cfg = studio ? studioProvider(env, which) : realConfig(env)[which];',
+                    '''const gemini=studio&&which==="gemini";
+  const cfg=gemini?(options.geminiKey?{key:options.geminiKey,model:STUDIO_GEMINI_MODEL}:null):
+    studio?studioProvider(env,which):realConfig(env)[which];''')
+    source = splice(source, 'const providerLabel = which === "openai" ? "GPT" : "Claude";',
+                    'const providerLabel=gemini?"Gemini":which==="openai"?"GPT":"Claude";')
+    source = splice(source, 'const rsv = await reserve(env, which, cfg.model, maximum, maxOut, note);',
+                    '''const rsv=gemini?await studioGeminiReserve(env,cfg.model,note):
+    await reserve(env,which,cfg.model,maximum,maxOut,note);''')
+    source = splice(source, '  try {\n  if (which === "openai") {',
+                    '''  try {
+  if(gemini){
+    ({text,tin,tout,stopReason}=await studioGeminiRequest(cfg.key,system,user,maxOut,options.timeoutMs));
+  }else if(which==="openai"){''')
+    source = splice(source, '{studio:true,timeoutMs:providers.length>1?12000:18000}',
+                    '{studio:true,timeoutMs:providers.length>1?12000:18000,geminiKey:analysis.geminiKey}')
+    source = splice(source, 'lesson.source=which==="anthropic"?"claude-verified":"gpt-verified";',
+                    'lesson.source=which==="gemini"?"gemini-verified":which==="anthropic"?"claude-verified":"gpt-verified";')
+    source = splice(source, 'const usage = { requests: 1, tokens:',
+                    'const usage = { requests: 1, model:cfg.model, tokens:')
+    source = splice(source, 'error.studioUsage = { requests: 1, tokens:',
+                    'error.studioUsage = { requests: 1, model:cfg.model, tokens:')
+    source = splice(source, '      costUsd:(prior.costUsd??0)+(current.costUsd??0),',
+                    '''      costUsd:(prior.costUsd??0)+(current.costUsd??0),
+      reservedUsd:(prior.reservedUsd??0)+(current.reservedUsd??0)||undefined,''')
     source = splice(
         source,
         "function studioRange(task,range) {",
-        (HERE / "research.js").read_text() + "\nfunction studioRange(task,range) {",
+        (HERE / "research.js").read_text() + "\n" + (HERE / "gemini-catalog.js").read_text()
+        + "\nfunction studioRange(task,range) {",
     )
     # Preserve the existing named/local shortcuts and general-game inference.
     source = splice(
@@ -298,6 +578,7 @@ def assemble(source, enable_r8=False):
         "const {verified,which}=inferred;",
         """const {verified,which}=inferred;
     if(verified.intent)analysis.trace={...analysis.trace,intent:verified.intent};
+    if(verified.unapplied?.length)analysis.trace={...analysis.trace,unapplied:verified.unapplied};
     analysis.researchReply=verified;""",
     )
     source = splice(
@@ -306,6 +587,7 @@ def assemble(source, enable_r8=False):
         '''  const research=analysis.researchReply;
   return {status:"needs_input",reply:studioReply(task,research?.question??questionText),trace:analysis.trace,''',
     )
+    source = splice(source, 'const questionText=followUp?', 'const questionText=followUp?.answer?')
     source = splice(
         source,
         "question:{id,options},\n    continuation:",
@@ -367,7 +649,8 @@ def assemble(source, enable_r8=False):
         source,
         "const finishAt = Date.now();",
         """if(RoomCore.moduleFor(task.text)==="poe1")
-    outcome.taskContext={original:analysis.dialogue?.original??task.text,dialogue:analysis.dialogue};
+    outcome.taskContext={original:analysis.dialogue?.original??task.text,dialogue:analysis.dialogue,
+      task:{text:task.text,realm:task.realm,league:task.league}};
   const finishAt = Date.now();""",
     )
     source = splice(
@@ -433,7 +716,7 @@ async function studioSemanticPlan(env,task,knowledge){
     )
     # Retain the POE task and diagnostics so a truncated answer can be clarified.
     source = splice(source, 'if(code==="validation_failed"&&RoomCore.moduleFor(task.text)==="poe1"){',
-                    'if(["validation_failed","response_truncated"].includes(code)&&RoomCore.moduleFor(task.text)==="poe1"){')
+                    'if(!analysis.autoResearch&&["validation_failed","response_truncated"].includes(code)&&RoomCore.moduleFor(task.text)==="poe1"){')
     source = splice(source, '  const options=analysis.clarification?.choices?.map',
                     r'''  const unit=study?.currentRollBounds&&study.percentCount===1&&/^[+-]?\d{1,5}$/u.test(unknown??"");
   const options=analysis.clarification?.choices?.map''')
@@ -445,10 +728,62 @@ async function studioSemanticPlan(env,task,knowledge){
                     "RoomResearch.incorporate(task,analysis.study,selected?.key??spoken,knowledge.rules,knowledge.scoped)")
     source = splice(source, "RoomResearch.incorporate(task,analysis.study,target.label,analysis.knowledge.rules)",
                     "RoomResearch.incorporate(task,analysis.study,target.label,analysis.knowledge.rules,analysis.knowledge.scoped)")
+    source = splice(source, """  const knowledge = await studioRules(env, task);
+  const analysis = RoomResolver.run({ task, ...knowledge });
+  analysis.noAI=input.noAI===true;""",
+                    """  const local=RoomResolver.run({task,rules:[],scoped:[]});
+  const knowledge=local.result?null:await studioRules(env,task);
+  const analysis=knowledge?RoomResolver.run({task,...knowledge}):local;
+  analysis.noAI=RoomCore.moduleFor(task.text)==="poe1"?input.noAI!==false:input.noAI===true;
+  analysis.autoResearch=input.autoResearch===true&&!analysis.noAI;
+  analysis.geminiKey=analysis.autoResearch?geminiKey:null;""")
+    source = splice(source, "  if(!pending&&!verified&&analysis.study){",
+                    """  if(!pending&&!verified&&analysis.itemSearch)
+    verified=RoomItems.answer(task,analysis.itemSearch,spoken,knowledge.rules);
+  if(!pending&&!verified&&analysis.study){""")
+    source = splice(source, " if(result)return {result};\n const clarification",
+                    """ if(result)return {result};
+ if(diagnosis.itemSearch)return {itemSearch:diagnosis.itemSearch,
+   trace:{trade:diagnosis.known,unknown:diagnosis.unknown}};
+ const clarification""")
+    source = splice(source, '  const poe=RoomCore.moduleFor(task.text)==="poe1";\n  if(analysis.range)',
+                    """  const poe=RoomCore.moduleFor(task.text)==="poe1";
+  if(analysis.itemSearch&&!analysis.autoResearch){
+    analysis.noAI=true;
+    return studioWaitForAnswer(env,task,studioQuestion(task,analysis,"parse_failed"));
+  }
+  if(analysis.range)""")
     source = splice(source, '  if(poe&&(input.noAI===true||knownAmbiguity||!providers.length))',
                     r'''  const unitPending=analysis.study?.currentRollBounds&&analysis.study?.percentCount===1&&
     analysis.study.parts.some(part=>!part.fixed&&/^[+-]?\d{1,5}$/u.test(part.raw));
-  if(poe&&(input.noAI===true||knownAmbiguity||unitPending||!providers.length))''')
+  if(poe&&(analysis.noAI||!analysis.autoResearch&&(knownAmbiguity||unitPending)||!providers.length))''')
+    source = splice(source, '  if(analysis.clarification)return studioWaitForAnswer',
+                    '  if(analysis.clarification&&!analysis.autoResearch)return studioWaitForAnswer')
+    source = splice(source, '  const providers=["anthropic","openai"].filter(which=>studioProvider(env,which));\n  const unitPending=',
+                    '''  const providers=analysis.autoResearch?(analysis.geminiKey?["gemini"]:[]):
+    ["anthropic","openai"].filter(which=>studioProvider(env,which));
+  const unitPending=''')
+    source = splice(source, '  if(poe&&(analysis.noAI||!analysis.autoResearch&&(knownAmbiguity||unitPending)||!providers.length))',
+                    '''  if(analysis.autoResearch&&poe&&!providers.length){
+    return studioWaitForAnswer(env,task,studioGeminiFailure(task,analysis,"api_config","尚未設定有效的 Gemini API Key。"));
+  }
+  if(poe&&(analysis.noAI||!analysis.autoResearch&&(knownAmbiguity||unitPending)||!providers.length))''')
+    source = splice(source, '  if(!prompt||enc.encode(prompt).length>(poe?STUDIO_RESEARCH_LIMIT:2400)){',
+                    '''  if(!prompt||enc.encode(prompt).length>(poe?STUDIO_RESEARCH_LIMIT:2400)){
+    if(poe&&analysis.autoResearch)return studioWaitForAnswer(env,task,
+      studioGeminiFailure(task,analysis,"request_too_long","查詢內容過長，請縮短後重試。"));''')
+    source = splice(source, '...(poe?[STUDIO_BUILD]:[]),task.realm,task.league,task.text.normalize("NFKC")',
+                    '...(poe?[STUDIO_BUILD]:[]),...(analysis.geminiKey?["gemini",STUDIO_GEMINI_MODEL,hex(await sha(JSON.stringify([env.ROOM_TOKEN,analysis.geminiKey])))]:[]),task.realm,task.league,task.text.normalize("NFKC")')
+    source = splice(source, 'async function studioResolve(env, ctx, input) {',
+                    'async function studioResolve(env, ctx, input, geminiKey) {')
+    source = splice(source, 'if (op === "resolve") return studioResolve(env, ctx, data);',
+                    'if (op === "resolve") return studioResolve(env,ctx,data,studioGeminiKey(env,req));')
+    source = splice(source, '["cancel", "close", "get", "answer"].includes(op)',
+                    '["cancel", "close", "get", "answer","research"].includes(op)')
+    source = splice(source, '  if(op==="answer")return studioAnswer',
+                    '  if(op==="research")return studioRetryResearch(env,ctx,row,data,studioGeminiKey(env,req));\n  if(op==="answer")return studioAnswer')
+    source = splice(source, 'studioBuild:STUDIO_BUILD });',
+                    'geminiConfigured:Boolean(env.GEMINI_API_KEY?.trim()),studioBuild:STUDIO_BUILD });')
     source = splice(source, ' if(clarification)return {clarification,diagnosis};',
                     ' if(clarification)return {clarification,diagnosis,trace:{trade:diagnosis.known,unknown:diagnosis.unknown}};')
     resolved = """function studioResolvedTrace(trace, reply) {
@@ -490,6 +825,32 @@ async function studioSemanticPlan(env,task,knowledge){
     catalogue = runtime_catalog()
     body = restore_roll_resolution(mount_itemdb(body, catalogue))
     assets["core.js"] = mount_itemdb(assets["core.js"], catalogue)
+    item_rows = gzip.decompress((HERE / "catalog/item-names.json.gz").read_bytes()).decode()
+    items = (HERE / "items.js").read_text().replace(
+        "__ITEM_IDENTITIES__", item_rows
+    ).replace("__CLUSTER_STATS__", (HERE / "catalog/cluster-trade.json").read_text().strip()).replace(
+        "__FORBIDDEN_OPTIONS__", json.dumps(forbidden_options(),ensure_ascii=False,separators=(",",":")))
+    watcher, implicit = scoped_options()
+    affix_rows, _ = json.JSONDecoder().raw_decode(catalogue.split("const rows = ", 1)[1])
+    body = body.replace("__STUDIO_GEMINI_POSTINGS__", gemini_postings(json.loads(item_rows), affix_rows, implicit))
+    items = items.replace("__WATCHER_OPTIONS__", json.dumps(watcher, ensure_ascii=False, separators=(",", ":")))
+    items = items.replace("__IMPLICIT_OPTIONS__", json.dumps(implicit, ensure_ascii=False, separators=(",", ":")))
+    body = mount_item_names(body, items)
+    assets["core.js"] = mount_item_names(assets["core.js"], items)
+    def named_flasks(script):
+        return splice(
+            script, "  if(!tok)return null;\n  return rules.find",
+            """  if(!tok)return null;
+  const fixed=p.variant==='normal'&&scope(p)?.rolls.find(roll=>roll.convention?.suffix===tok.suffix);
+  if(fixed)return {dimension:fixed.key};
+  return rules.find""")
+    def named_catalog(script):
+        script = splice(script, "aliases:['魔血','mageblood']", "aliases:['法師之血','法血','魔血','mageblood']")
+        return splice(script, "normal:{rolls:[]}", """normal:{rolls:[{key:'utility_flask_count',id:'explicit.stat_2651470813',
+          label:'最左邊的魔法功能藥劑數量',min:2,max:4,convention:{suffix:'水'},source:'https://poedb.tw/tw/Mageblood'}]}""")
+    body = named_flasks(named_catalog(body))
+    assets["poe-catalog.js"] = named_catalog(assets["poe-catalog.js"])
+    assets["poe-named.js"] = named_flasks(assets["poe-named.js"])
     assets["research.js"] = restore_roll_resolution(assets["research.js"])
     assets["index.html"] = assets["index.html"].replace("v1.5.3 ·", f"v{BUILD} ·")
     assets["studio.js"] = assets["studio.js"].replace("v1.5.3 ·", f"v{BUILD} ·")

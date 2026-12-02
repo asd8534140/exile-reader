@@ -4,6 +4,7 @@ import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
 import {pathToFileURL} from 'node:url';
+import {gunzipSync} from 'node:zlib';
 
 const build = process.env.AIROOM_BUILD;
 const worker = (await import(pathToFileURL(join(build,'worker-v1.5.mjs')))).default;
@@ -55,11 +56,14 @@ async function harness(t,model,configure=()=>{}) {
   const calls = [], work = [];
   const mock = t.mock.method(globalThis,'fetch',async (url,init)=>{
     const body=JSON.parse(init.body);
-    const user=body.messages.find(message=>message.role==='user').content;
+    const gemini=url.startsWith('https://generativelanguage.googleapis.com/');
+    const user=gemini?body.contents[0].parts[0].text:body.messages.find(message=>message.role==='user').content;
     const context=JSON.parse(user.split('\n').at(-1));
     calls.push(context);
-    const answer=await model(context,calls.length,url,body);
+    const answer=await model(context,calls.length,url,body,init.headers);
     if (answer instanceof Response) return answer;
+    if(gemini)return Response.json({candidates:[{content:{parts:[{text:JSON.stringify(answer)}]},finishReason:'STOP'}],
+      usageMetadata:{promptTokenCount:120,candidatesTokenCount:60}});
     if (url==='https://api.openai.com/v1/chat/completions') {
       return Response.json({choices:[{message:{content:JSON.stringify(answer)},finish_reason:'stop'}],
         usage:{prompt_tokens:120,completion_tokens:60}});
@@ -70,22 +74,22 @@ async function harness(t,model,configure=()=>{}) {
   });
   t.after(()=>{mock.mock.restore();db.close();});
   let cookie;
-  async function send(op, body) {
+  async function send(op, body, headers={}) {
     return worker.fetch(new Request(origin+'/api/studio/'+op,{method:'POST',
-      headers:{Origin:origin,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})},body:JSON.stringify(body)}),
+      headers:{Origin:origin,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{}),...headers},body:JSON.stringify(body)}),
       env,{waitUntil:promise=>work.push(promise)});
   }
   const login=await send('login',{code:env.ROOM_TOKEN});
   assert.equal(login.status,200);
   cookie=login.headers.get('Set-Cookie').split(';')[0];
-  const api=async (op,data)=>(await send(op,data)).json();
+  const api=async (op,data,headers)=>(await send(op,data,headers)).json();
   const finish=async id=>{await Promise.all(work.splice(0));return api('get',{id});};
   return {api,finish,calls,db};
 }
 
 const task = (text,realm='tw') => ({id:crypto.randomUUID(),expires:Date.now()+1800000,realm,league:'Standard',text});
 const submit = async (h,request) => {
-  assert.equal((await h.api('resolve',request)).status,'running');
+  assert.equal((await h.api('resolve',{...request,noAI:false})).status,'running');
   return h.finish(request.id);
 };
 const reply = async (h,request,last,answer) => {
@@ -95,6 +99,180 @@ const reply = async (h,request,last,answer) => {
 const saved = h => h.db.prepare("SELECT rule_json FROM airoom_v15_knowledge WHERE source='user-confirmed'").all()
   .map(row=>JSON.parse(row.rule_json));
 const ledger = h => h.db.prepare('SELECT state,note FROM ledger ORDER BY id').all();
+
+const workerGeminiKey='worker-offline-gemini-key';
+const customGeminiKey='browser-offline-gemini-key';
+const geminiModel='gemini-3.5-flash-lite';
+const geminiURL='https://generativelanguage.googleapis.com/v1beta/models/'+geminiModel+':generateContent';
+function geminiConfigured(_db,env) {
+  Object.assign(env,{GEMINI_API_KEY:workerGeminiKey,AIROOM_V15_GPT:'1',
+    OPENAI_API_KEY:'offline-fixture',OPENAI_MODEL:'mock-gpt'});
+}
+
+function pick(payload,source,id){
+  const row=payload.dictionary.find(row=>row.id===id);
+  assert.ok(row,'expected '+id+' in local dictionary');
+  return [source,row.key];
+}
+
+test('workbench only escalates unresolved clauses to Gemini and settles D1',async t=>{
+  const h=await harness(t,(payload,round,url,request,headers)=>{
+    assert.equal(url,geminiURL);
+    assert.equal(headers['x-goog-api-key'],workerGeminiKey);
+    assert.equal(request.generationConfig.responseMimeType,'application/json');
+    assert.equal(payload.text,query.text);
+    assert.equal(payload.known.category,'accessory.ring');
+    assert.deepEqual(payload.known.price,{currency:'divine',max:2});
+    assert.deepEqual(payload.known.stats,[{id:resistance,min:29,max:null}]);
+    assert.deepEqual(payload.unresolved.map(part=>part.text),['元氣額度最多87']);
+    assert.ok(payload.dictionary.some(row=>row.id===life));
+    return round===1?{l:[['s','最大生命']]}:{pick:[pick(payload,'元氣額度',life)]};
+  },geminiConfigured);
+  const opts={autoResearch:true,noAI:false};
+  const local=await h.api('resolve',{...task('100血 紫晶戒指'),...opts});
+  assert.equal(local.status,'local');
+  assert.equal(local.inference.requests,0);
+  const query=task('戒指、元氣額度最多87、火抗29，2D以內');
+  assert.equal((await h.api('resolve',{...query,...opts})).status,'running');
+  const result=await h.finish(query.id);
+  assert.equal(result.status,'done');
+  assert.equal(result.reply.id,query.id);
+  assert.equal(result.question,undefined);
+  const {query:compiled}=RoomCore.compile(RoomCore.create(query.text,query.realm,query.league,query.id),result.reply);
+  assert.deepEqual(compiled.stats[0].filters,[{id:life,value:{max:87}},{id:resistance,value:{min:29}}]);
+  const rows=h.db.prepare('SELECT provider,model,amount,state FROM ledger').all();
+  assert.equal(rows.length,2);
+  assert.ok(rows.every(row=>row.provider==='gemini'&&row.model===geminiModel&&row.state==='settled'));
+  assert.equal(result.inference.requests,2);
+  assert.equal(result.inference.costUsd,0);
+  assert.equal(result.inference.costUsd,rows.reduce((total,row)=>total+row.amount,0));
+  assert.deepEqual(saved(h),[]);
+});
+
+test('an unresolved cluster condition uses Gemini without unlocking the known base or passive count',async t=>{
+  const h=await harness(t,(payload)=>{
+    assert.equal(payload.known.item.type,'巨型星團珠寶');
+    assert.deepEqual(payload.unresolved,[{text:'弓類威力'}]);
+    return {pick:[pick(payload,'弓類威力','enchant.stat_3948993189|4')]};
+  },geminiConfigured);
+  const query=task('8天賦 大型星團珠寶 弓類威力');
+  assert.equal((await h.api('resolve',{...query,autoResearch:true,noAI:false})).status,'running');
+  const result=await h.finish(query.id);
+  assert.equal(result.status,'done');
+  assert.deepEqual(result.reply.args.stats,[
+    {id:'enchant.stat_3086156145',min:8,max:8},{id:'enchant.stat_3948993189|4',min:null,max:null},
+  ]);
+});
+
+test('Gemini abstention opens a question and the manual retry uses the same task and cumulative ledger',async t=>{
+  const h=await harness(t,(payload,round,url,_request,headers)=>{
+    assert.equal(url,geminiURL);
+    assert.equal(headers['x-goog-api-key'],round===1?workerGeminiKey:customGeminiKey);
+    return round===1?null:{pick:[pick(payload,'元氣額度',life)]};
+  },geminiConfigured);
+  const query=task('戒指 元氣額度80');
+  const opts={...query,autoResearch:true,noAI:false};
+  assert.equal((await h.api('resolve',opts)).status,'running');
+  const pending=await h.finish(query.id);
+  assert.equal(pending.status,'needs_input');
+  assert.equal(pending.inference.requests,1);
+  const click={id:query.id,questionId:pending.question.id};
+  const auth={'X-AIROOM-Gemini-Key':customGeminiKey};
+  assert.ok((await Promise.all([h.api('research',click,auth),h.api('research',click,auth)])).every(x=>['running','done'].includes(x.status)));
+  const result=await h.finish(query.id);
+  assert.equal(result.reply.id,query.id);
+  assert.equal(result.status,'done');
+  assert.equal(result.inference.requests,2);
+  assert.equal(result.inference.costUsd,0);
+  assert.equal(h.calls.length,2);
+});
+
+test('socket corruption shorthand and negative statuses compile directly in both realms',async t=>{
+  const h=await harness(t,()=>assert.fail('catalogued terms must stay local'),geminiConfigured);
+  for(const [text,realm,name,min,filters] of [
+    ['插槽內+1火袍','tw','烈炎之袍',1,{corrupted:{option:'true'}}],
+    ['火袍 未複製 插槽內＋2','international','Cloak of Flame',2,{corrupted:{option:'true'},mirrored:{option:'false'}}],
+    ['達拉的罪惡 未汙染','tw','達拉的罪刑',null,{corrupted:{option:'false'}}],
+    ['史瓦林 不要複製 不要汙染','tw','史瓦林',null,{mirrored:{option:'false'},corrupted:{option:'false'}}],
+  ]){
+    const req=task(text,realm);
+    const outcome=await h.api('resolve',{...req,autoResearch:true,noAI:false});
+    assert.equal(outcome.status,'local',text);
+    const {query}=RoomCore.compile(RoomCore.create(text,realm,req.league,req.id),outcome.reply);
+    assert.equal(query.name,name,text);
+    assert.deepEqual(query.stats[0].filters,min===null?[]:[{id:'implicit.stat_2843100721',value:{min}}],text);
+    assert.deepEqual(query.filters.misc_filters.filters,filters,text);
+    assert.equal(outcome.inference.requests,0);
+  }
+  const conflicting=await h.api('resolve',{...task('火袍 插槽內+1 未汙染'),noAI:true});
+  assert.equal(conflicting.status,'needs_input');
+  assert.match(conflicting.reply.args.text,/狀態互相衝突/);
+});
+
+test('Gemini sees bilingual equipment, implicit stats and dedicated status options on its first request',async t=>{
+  const h=await harness(t,(payload,_round,_url,body)=>{
+    assert.match(body.systemInstruction.parts[0].text,/只能|只選/);
+    assert.deepEqual(payload.lockedFilters,{mirrored:false});
+    assert.equal(payload.dictionary.find(row=>row.id==='mirrored').kind,'filter');
+    assert.ok(payload.dictionary.some(row=>row.id==='烈炎之袍'&&row.kind==='unique'));
+    assert.ok(payload.dictionary.some(row=>row.id==='implicit.stat_2843100721'&&row.kind==='stat'));
+    return {pick:[pick(payload,'烈炎支袍','烈炎之袍'),pick(payload,'插槽寶階','implicit.stat_2843100721'),
+      pick(payload,'不要複製','mirrored'),['雲層未知','outside-dictionary']]};
+  },geminiConfigured);
+  const req=task('烈炎支袍 插槽寶階+2 不要複製 雲層未知');
+  assert.equal((await h.api('resolve',{...req,autoResearch:true,noAI:false})).status,'running');
+  const result=await h.finish(req.id);
+  assert.equal(result.status,'done');
+  assert.equal(result.question,undefined);
+  assert.deepEqual(result.trace.unapplied,['雲層未知']);
+  assert.deepEqual(result.reply.args,{item:{name:'烈炎之袍',type:'學者之袍'},corrupted:true,mirrored:false,
+    stats:[{id:'implicit.stat_2843100721',min:2,max:null}]});
+});
+
+test('status-only dictionary matches can run and unsupported model output never opens a question',async t=>{
+  const h=await harness(t,payload=>{
+    if(payload.text.includes('未複製'))return {pick:[pick(payload,'未複製','mirrored')]};
+    if(payload.text.includes('宮殿'))return {q:'是指哪件傳奇？'};
+    return {pick:[['元氣額度','not-in-dictionary']]};
+  },geminiConfigured);
+  for(const [text,status] of [['未複製 迷霧詞','done'],['宮殿跳接','failed'],['紫晶戒指 元氣額度80','failed']]){
+    const req=task(text);
+    assert.equal((await h.api('resolve',{...req,autoResearch:true,noAI:false})).status,'running');
+    const result=await h.finish(req.id);
+    assert.equal(result.status,status,text);
+    assert.equal(result.question,undefined);
+    if(status==='done'){
+      const compiled=RoomCore.compile(RoomCore.create(text,req.realm,req.league,req.id),result.reply).query;
+      assert.deepEqual(compiled.filters.misc_filters.filters,{mirrored:{option:'false'}});
+    }
+  }
+});
+
+test('missing Gemini config and a quota error never fall back to a paid vendor',async t=>{
+  const h=await harness(t,(_context,_round,url,_request,headers)=>{
+    assert.equal(url,geminiURL);
+    assert.equal(headers['x-goog-api-key'],customGeminiKey);
+    return Response.json({}, {status:429});
+  });
+  const opts={autoResearch:true,noAI:false};
+  const pending=await h.api('resolve',{...task('戒指 元氣額度80'),...opts});
+  assert.equal(pending.status,'failed');
+  assert.equal(pending.question,undefined);
+  assert.equal(pending.inference.code,'api_config');
+  assert.equal(pending.inference.requests,0);
+  assert.deepEqual(ledger(h),[]);
+  const query={...task('鞋 元氣額度80'),...opts};
+  const auth={'X-AIROOM-Gemini-Key':customGeminiKey};
+  assert.equal((await h.api('resolve',query,auth)).status,'running');
+  const blocked=await h.finish(query.id);
+  assert.equal(blocked.inference.code,'api_error');
+  assert.match(blocked.inference.error,/Gemini 免費額度/);
+  assert.equal(blocked.inference.requests,1);
+  assert.equal(blocked.inference.reservedUsd,0);
+  assert.equal(h.calls.length,1);
+  const stored=h.db.prepare('SELECT * FROM airoom_v15_jobs').all();
+  assert.ok(!JSON.stringify(stored).includes(customGeminiKey));
+});
 
 test('free local compound parsing, approved aliases and the validated trade format remain available',async t=>{
   const h=await harness(t,()=>assert.fail('unexpected model call'));
@@ -284,7 +462,7 @@ test('cancellation during research prevents the next model round and writeback',
     return {tool:'lookup',queries:[{kind:'stat',query:'最大生命'}]};
   });
   const request=task('手套 體魄總量71');
-  assert.equal((await h.api('resolve',request)).status,'running');
+  assert.equal((await h.api('resolve',{...request,noAI:false})).status,'running');
   await started;
   assert.equal((await h.api('cancel',request)).status,'cancelled');
   release();
@@ -590,4 +768,180 @@ test('buyout quotes use only official realms and fixed purchase prices',async t=
     'https://www.pathofexile.com/api/trade/search/Covens',
     'https://www.pathofexile.com/api/trade/fetch/trade-id?query=query-id',
   ]);
+});
+
+test('the mounted item catalogue compiles exact gem, cluster and Vaal searches on the local path',async t=>{
+  const h=await harness(t,()=>assert.fail('known items must stay local'));
+  for(const [text,realm,expected] of [
+    ['21等 20品 啟蒙','tw',{type:'啟蒙輔助',misc:{gem_level:{min:21,max:21},quality:{min:20,max:20}},stats:[]}],
+    ['賦予 4級 20%','international',{type:'Empower Support',misc:{gem_level:{min:4,max:4},quality:{min:20,max:20}},stats:[]}],
+    ['8天賦 大型星團珠寶 弓類傷害','tw',{type:'巨型星團珠寶',stats:[
+      {id:'enchant.stat_3086156145',value:{min:8,max:8}},{id:'enchant.stat_3948993189',value:{option:4}}]}],
+    ['中型星團珠寶 4天賦 投射物傷害','tw',{type:'中型星團珠寶',stats:[
+      {id:'enchant.stat_3086156145',value:{min:4,max:4}},{id:'enchant.stat_3948993189',value:{option:32}}]}],
+    ['獵首 瓦出力量','tw',{name:'獵首',type:'皮革腰帶',misc:{corrupted:{option:'true'}},stats:[
+      {id:'implicit.stat_734614379',value:{min:1}}]}],
+    ['Headhunter 污染 敏捷5%','international',{name:'Headhunter',type:'Leather Belt',misc:{corrupted:{option:'true'}},stats:[
+      {id:'implicit.stat_4139681126',value:{min:5}}]}],
+    ['月光長弓','tw',{type:'月光長弓',stats:[]}],
+  ]){
+    const q=task(text,realm);
+    const result=await h.api('resolve',q);
+    assert.equal(result.status,'local',text);
+    assert.equal(result.reply.action,'trade_search',text);
+    assert.equal(result.inference.requests,0,text);
+    const {query}=RoomCore.compile(RoomCore.create(text,realm,q.league,q.id),result.reply);
+    assert.equal(query.type,expected.type,text);
+    assert.equal(query.name,expected.name,text);
+    assert.deepEqual(query.stats[0].filters,expected.stats,text);
+    assert.deepEqual(query.filters.misc_filters?.filters,expected.misc,text);
+  }
+  assert.equal(h.calls.length,0);
+  assert.equal(ledger(h).length,0);
+});
+
+test('the four-stage pipeline locks before interpreting text in eight representative requests',async t=>{
+  const h=await harness(t,()=>assert.fail('local parsing and incompatible corruptions never use the model'));
+  const affix=(id,min,max)=>({id,value:max===undefined?{min}:{min,max}});
+  const cluster=option=>({id:'enchant.stat_3948993189',value:{option}});
+  for(const [text,expected] of [
+    ['血90 全抗80 混抗25 跑速30 異色鞋',{type:'異色鞋',stats:[affix(life,90),
+      affix('pseudo.pseudo_total_elemental_resistance',80),affix('pseudo.pseudo_total_chaos_resistance',25),
+      affix('pseudo.pseudo_increased_movement_speed',30)]}],
+    ['血90全抗80混抗25跑速30異色鞋',{type:'異色鞋',stats:[affix(life,90),
+      affix('pseudo.pseudo_total_elemental_resistance',80),affix('pseudo.pseudo_total_chaos_resistance',25),
+      affix('pseudo.pseudo_increased_movement_speed',30)]}],
+    ['中型星團 召喚物生命',{type:'中型星團珠寶',stats:[cluster(30)]}],
+    ['8天賦 大型星團珠寶 弓類傷害',{type:'巨型星團珠寶',stats:[affix('enchant.stat_3086156145',8,8),cluster(4)]}],
+    ['小型星團 火焰抗性',{type:'小型星團珠寶',stats:[cluster(46)]}],
+    ['21等 20品 啟蒙',{type:'啟蒙輔助',stats:[],misc:{gem_level:{min:21,max:21},quality:{min:20,max:20}}}],
+    ['獵首 瓦出力量',{name:'獵首',type:'皮革腰帶',stats:[affix('implicit.stat_734614379',1)],misc:{corrupted:{option:'true'}}}],
+    ['法血 4水',{name:'魔血',stats:[affix('explicit.stat_2651470813',4,4)],misc:{mutated:{option:'false'}}}],
+    ['失落同心 最大爆球',{name:'失落同心',type:'無形之戒',stats:[affix('implicit.stat_227523295',1)]}],
+    ['250趴 箭袋弓',{name:'鰥寡之托',type:'粗製弓',stats:[affix('explicit.stat_1200678966',250)]}],
+  ]){
+    const req=task(text);
+    const result=await h.api('resolve',req);
+    assert.equal(result.status,'local',text);
+    assert.equal(result.inference.requests,0,text);
+    const {query}=RoomCore.compile(RoomCore.create(text,req.realm,req.league,req.id),result.reply);
+    assert.equal(query.type,expected.type,text);
+    assert.equal(query.name,expected.name,text);
+    assert.deepEqual(query.stats[0].filters,expected.stats,text);
+    assert.deepEqual(query.filters.misc_filters?.filters,expected.misc,text);
+  }
+  const incompatible=await h.api('resolve',task('獵首 瓦出撲殺'));
+  assert.equal(incompatible.status,'needs_input');
+  assert.equal(incompatible.inference.requests,0);
+  assert.equal(incompatible.trace.trade.item.name,'獵首');
+  assert.match(incompatible.reply.args.text,/腰帶的瓦爾隱性詞綴池沒有撲殺/);
+  assert.equal(h.calls.length,0);
+  assert.equal(ledger(h).length,0);
+});
+
+test('cluster clarification replays in its scope and writes only a verified scoped stat to D1',async t=>{
+  const h=await harness(t,()=>assert.fail('a cluster question never uses the model'));
+  const req=task('4天賦 中型星團 靈植養分');
+  const pending=await h.api('resolve',req);
+  assert.equal(pending.status,'needs_input');
+  assert.equal(pending.trace.trade.item.type,'中型星團珠寶');
+  const done=await reply(h,req,pending,'召喚物生命');
+  assert.equal(done.status,'done');
+  assert.equal(done.trace.unknown,undefined);
+  assert.deepEqual(saved(h),[{t:'靈植養分',k:'stat',v:'enchant.stat_3948993189|30'}]);
+  const replay=await h.api('resolve',task('中型星團 靈植養分 5天賦'));
+  assert.equal(replay.status,'local');
+  assert.deepEqual(replay.reply.args.stats,[{id:'enchant.stat_3948993189|30',min:null,max:null},
+    {id:'enchant.stat_3086156145',min:5,max:5}]);
+  for(const text of ['大型星團 靈植養分','頭盔 靈植養分','頭盔 召喚物生命']){
+    const partial=await h.api('resolve',{...task(text),noAI:true});
+    assert.equal(partial.status,'needs_input');
+    assert.deepEqual(partial.trace.trade.stats,[]);
+  }
+  assert.equal(h.calls.length,0);
+});
+
+test('defence classes, bidirectional amounts and unique-only modifiers compile with zero paid calls',async t=>{
+  const h=await harness(t,()=>assert.fail('these locally verified queries must not use a model'));
+  const min=(id,value)=>({id,value:{min:value}});
+  const allocation=(id,option=23572)=>({id:'explicit.stat_'+id,value:{option}});
+  const source=[
+    ['護甲底子鞋 30跑',{category:'armour.boots',defences:{ar:{min:1}},stats:[min('pseudo.pseudo_increased_movement_speed',30)]}],
+    ['護甲鞋 30跑',{category:'armour.boots',defences:{ar:{min:1}},stats:[min('pseudo.pseudo_increased_movement_speed',30)]}],
+    ['閃避頭',{category:'armour.helmet',defences:{ev:{min:1}},stats:[]}],
+    ['ES胸',{category:'armour.chest',defences:{es:{min:1}},stats:[]}],
+    ['護甲ES盾',{category:'armour.shield',defences:{ar:{min:1},es:{min:1}},stats:[]}],
+    ['閃避ES裝盾',{category:'armour.shield',defences:{ev:{min:1},es:{min:1}},stats:[]}],
+    ['護甲閃避基底頭',{category:'armour.helmet',defences:{ar:{min:1},ev:{min:1}},stats:[]}],
+    ['護甲ES基底手',{category:'armour.gloves',defences:{ar:{min:1},es:{min:1}},stats:[]}],
+    ['能量護盾裝胸',{category:'armour.chest',defences:{es:{min:1}},stats:[]}],
+    ['閃避底子手',{category:'armour.gloves',defences:{ev:{min:1}},stats:[]}],
+    ['血100全抗90混沌抗25紫晶戒指',{type:'紫晶戒指',stats:[
+      min(life,100),min('pseudo.pseudo_total_elemental_resistance',90),min('pseudo.pseudo_total_chaos_resistance',25)]}],
+    ['1200血900全抗25混沌抗30跑紫晶戒指',{type:'紫晶戒指',stats:[
+      min(life,1200),min('pseudo.pseudo_total_elemental_resistance',900),min('pseudo.pseudo_total_chaos_resistance',25),
+      min('pseudo.pseudo_increased_movement_speed',30)]}],
+    ['血1200全抗900混沌抗25跑30紫晶戒指',{type:'紫晶戒指',stats:[
+      min(life,1200),min('pseudo.pseudo_total_elemental_resistance',900),min('pseudo.pseudo_total_chaos_resistance',25),
+      min('pseudo.pseudo_increased_movement_speed',30)]}],
+    ['三項 憎恨基礎暴率 紀律擊回',{name:'看守之眼',type:'三相珠寶',stats:[
+      {id:'explicit.stat_2753985507'},{id:'explicit.stat_3765507527'}]}],
+    ['三項 受元素淨化影響時，1% 全部最大元素抗性',{name:'看守之眼',type:'三相珠寶',stats:[
+      min('explicit.stat_3234824465',1)]}],
+    ['三項珠寶 使用驕傲時有 10% 機率造成兩倍傷害',{name:'看守之眼',type:'三相珠寶',stats:[
+      min('explicit.stat_3371719014',10)]}],
+    ['藍王對碰 屍骨盟約',{name:'禁忌血肉',type:'鈷藍珠寶',stats:[allocation('2460506030')]}],
+    ['紅王對碰 屍骨盟約',{name:'禁忌烈焰',type:'赤紅珠寶',stats:[allocation('1190333629')]}],
+    ['對碰 屍骨盟約',{category:'jewel',group:'count',stats:[allocation('2460506030'),allocation('1190333629')]}],
+    ['對碰',{category:'jewel',group:'count',stats:[{id:'explicit.stat_2460506030'},{id:'explicit.stat_1190333629'}]}],
+    ['三球鞋',{name:'芮勒蓋許的急躁',type:'儀式短靴',stats:[]}],
+    ['大CI',{name:'薛朗的護身長袍',type:'秘術長衣',stats:[]}],
+    ['軍團珠寶',{type:'永恆珠寶',stats:[]}],
+    ['獵首 瓦出力量',{name:'獵首',type:'皮革腰帶',corrupted:true,stats:[min('implicit.stat_734614379',1)]}],
+    ['獵首 瓦爾 火焰抗性 16%',{name:'獵首',type:'皮革腰帶',corrupted:true,stats:[min('implicit.stat_3372524247',16)]}],
+    ['護甲手 污染寶石等級+1',{category:'armour.gloves',defences:{ar:{min:1}},corrupted:true,stats:[
+      min('implicit.stat_2843100721',1)]}],
+    ['鈷藍珠寶 隱性免疫腐化之血',{type:'鈷藍珠寶',corrupted:true,stats:[{id:'implicit.stat_1658498488'}]}],
+    ['紫晶戒指 生命110 大抗80 攻速15 20施速 爆傷30 40暴率',{type:'紫晶戒指',stats:[
+      min(life,110),min('pseudo.pseudo_total_elemental_resistance',80),min('pseudo.pseudo_total_attack_speed',15),
+      min('pseudo.pseudo_total_cast_speed',20),min('pseudo.pseudo_global_critical_strike_multiplier',30),
+      min('pseudo.pseudo_global_critical_strike_chance',40)]}],
+  ];
+  for(const [text,expected] of source){
+    const req=task(text);
+    const result=await h.api('resolve',req);
+    assert.equal(result.status,'local',text);
+    assert.equal(result.inference.requests,0,text);
+    const {query}=RoomCore.compile(RoomCore.create(text,req.realm,req.league,req.id),result.reply);
+    assert.equal(query.name,expected.name,text);
+    assert.equal(query.type,expected.type,text);
+    assert.equal(query.filters.type_filters?.filters.category.option,expected.category,text);
+    assert.deepEqual(query.filters.armour_filters?.filters,expected.defences,text);
+    assert.equal(query.filters.misc_filters?.filters.corrupted?.option,expected.corrupted?'true':undefined,text);
+    assert.equal(query.stats[0].type,expected.group??'and',text);
+    assert.deepEqual(query.stats[0].filters,expected.stats,text);
+  }
+  for(const text of ['獵首 瓦出撲殺','獵首 瓦出免疫腐化之血',
+    '獵首 受元素淨化影響時 1% 全部最大元素抗性','三項 Always Scorch while affected by Anger']){
+    const result=await h.api('resolve',{...task(text),noAI:true});
+    assert.equal(result.status,'needs_input',text);
+    assert.equal(result.inference.requests,0,text);
+  }
+  assert.deepEqual(h.calls,[]);
+  assert.deepEqual(ledger(h),[]);
+});
+
+test('every local Watcher aura stat can resolve by its official name in both languages',()=>{
+  const catalogue=new URL('../catalog/',import.meta.url);
+  const ids=new Set(JSON.parse(readFileSync(new URL('watchers-eye-ids.json',catalogue),'utf8')));
+  const rows=gunzipSync(readFileSync(new URL('stat-catalog.tsv.gz',catalogue))).toString().split('\n');
+  for(const row of rows){
+    const [id,,tw,,en]=row.split('\t');
+    if(!ids.delete(id))continue;
+    for(const [name,label] of [['看守之眼',tw],["Watcher's Eye",en]]){
+      const found=RoomItems.exclusive(label.normalize('NFKC').toLowerCase(),{name});
+      assert.equal(found?.id,id,label);
+    }
+  }
+  assert.deepEqual([...ids],[]);
 });
