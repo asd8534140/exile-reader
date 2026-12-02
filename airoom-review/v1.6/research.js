@@ -198,8 +198,15 @@ function studioReadIntent(reply,task,analysis) {
 function studioFormalMatches(task, knowledge, kind, term, item) {
   const scoped=kind==="stat"?RoomItems.clusterMatches(studioResearchKey(term),item,task.realm):null;
   if(scoped)return scoped.map(row=>({kind:"stat",...row,words:[studioResearchKey(row.label)]}));
+  const socket=kind==="stat"&&RoomItems.socketStat(term);
+  if(socket)return [{kind:"stat",...socket,words:[studioResearchKey(socket.label)]}];
   const exact = studioCatalogSearch(task.realm,kind,term,true)
     .filter(entry=>!entry.scope||entry.scope===item?.name);
+  if(kind==="equipment")for(const identity of RoomItems.exactIdentities(term,task.realm)){
+    const label=identity.name??identity.type, kind=identity.name?"unique":"base";
+    if(!exact.some(entry=>entry.id===label&&entry.kind===kind))
+      exact.push({kind,id:label,label,words:[studioResearchKey(label)]});
+  }
   if (kind!=="equipment"&&!exact.length) {
     for (const row of RoomAffix.exact(term,task.realm)) {
       if (!exact.some(entry=>entry.id===row.id))
@@ -228,7 +235,7 @@ function studioPreservesSearch(known, result) {
   if (known.category && known.category!==args.category) return false;
   if (known.item && (known.item.name!==args.item?.name || known.item.type!==args.item?.type)) return false;
   if (known.price && (known.price.currency!==args.price?.currency || known.price.max!==args.price?.max)) return false;
-  for (const field of ["gem","corrupted","defences","pair"])
+  for (const field of ["gem","corrupted","mirrored","defences","pair"])
     if (known[field]!==undefined && JSON.stringify(known[field])!==JSON.stringify(args[field])) return false;
   return (known.stats??[]).every(stat=>args.stats.some(row=>row.id===stat.id && row.min===stat.min && row.max===stat.max));
 }
@@ -445,6 +452,7 @@ async function studioRetryResearch(env,ctx,row,input,geminiKey) {
 }
 
 async function studioInferResearch(env,task,analysis,providers,fingerprint,started) {
+  if(providers[0]==="gemini")return studioInferGemini(env,task,analysis,fingerprint,started);
   const deadline = started+STUDIO_TTL;
   const received = [];
   const evidence = [];

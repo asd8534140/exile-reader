@@ -109,6 +109,12 @@ function geminiConfigured(_db,env) {
     OPENAI_API_KEY:'offline-fixture',OPENAI_MODEL:'mock-gpt'});
 }
 
+function pick(payload,source,id){
+  const row=payload.dictionary.find(row=>row.id===id);
+  assert.ok(row,'expected '+id+' in local dictionary');
+  return [source,row.key];
+}
+
 test('workbench only escalates unresolved clauses to Gemini and settles D1',async t=>{
   const h=await harness(t,(payload,round,url,request,headers)=>{
     assert.equal(url,geminiURL);
@@ -119,7 +125,8 @@ test('workbench only escalates unresolved clauses to Gemini and settles D1',asyn
     assert.deepEqual(payload.known.price,{currency:'divine',max:2});
     assert.deepEqual(payload.known.stats,[{id:resistance,min:29,max:null}]);
     assert.deepEqual(payload.unresolved.map(part=>part.text),['元氣額度最多87']);
-    return round===1?{l:[['s','最大生命']]}:{m:[['s','元氣額度',life]]};
+    assert.ok(payload.dictionary.some(row=>row.id===life));
+    return round===1?{l:[['s','最大生命']]}:{pick:[pick(payload,'元氣額度',life)]};
   },geminiConfigured);
   const opts={autoResearch:true,noAI:false};
   const local=await h.api('resolve',{...task('100血 紫晶戒指'),...opts});
@@ -145,10 +152,10 @@ test('workbench only escalates unresolved clauses to Gemini and settles D1',asyn
 test('an unresolved cluster condition uses Gemini without unlocking the known base or passive count',async t=>{
   const h=await harness(t,(payload)=>{
     assert.equal(payload.known.item.type,'巨型星團珠寶');
-    assert.deepEqual(payload.unresolved,[{text:'弓道強化'}]);
-    return {m:[['s','弓道強化','enchant.stat_3948993189|4']]};
+    assert.deepEqual(payload.unresolved,[{text:'弓類威力'}]);
+    return {pick:[pick(payload,'弓類威力','enchant.stat_3948993189|4')]};
   },geminiConfigured);
-  const query=task('8天賦 大型星團珠寶 弓道強化');
+  const query=task('8天賦 大型星團珠寶 弓類威力');
   assert.equal((await h.api('resolve',{...query,autoResearch:true,noAI:false})).status,'running');
   const result=await h.finish(query.id);
   assert.equal(result.status,'done');
@@ -158,16 +165,16 @@ test('an unresolved cluster condition uses Gemini without unlocking the known ba
 });
 
 test('Gemini abstention opens a question and the manual retry uses the same task and cumulative ledger',async t=>{
-  const h=await harness(t,(_context,round,url,_request,headers)=>{
+  const h=await harness(t,(payload,round,url,_request,headers)=>{
     assert.equal(url,geminiURL);
     assert.equal(headers['x-goog-api-key'],round===1?workerGeminiKey:customGeminiKey);
-    return round===1?{q:'元氣額度是最大生命嗎？'}:{m:[['s','元氣額度',life]]};
+    return round===1?null:{pick:[pick(payload,'元氣額度',life)]};
   },geminiConfigured);
   const query=task('戒指 元氣額度80');
   const opts={...query,autoResearch:true,noAI:false};
   assert.equal((await h.api('resolve',opts)).status,'running');
   const pending=await h.finish(query.id);
-  assert.equal(pending.reply.args.text,'元氣額度是最大生命嗎？');
+  assert.equal(pending.status,'needs_input');
   assert.equal(pending.inference.requests,1);
   const click={id:query.id,questionId:pending.question.id};
   const auth={'X-AIROOM-Gemini-Key':customGeminiKey};
@@ -180,6 +187,67 @@ test('Gemini abstention opens a question and the manual retry uses the same task
   assert.equal(h.calls.length,2);
 });
 
+test('socket corruption shorthand and negative statuses compile directly in both realms',async t=>{
+  const h=await harness(t,()=>assert.fail('catalogued terms must stay local'),geminiConfigured);
+  for(const [text,realm,name,min,filters] of [
+    ['插槽內+1火袍','tw','烈炎之袍',1,{corrupted:{option:'true'}}],
+    ['火袍 未複製 插槽內＋2','international','Cloak of Flame',2,{corrupted:{option:'true'},mirrored:{option:'false'}}],
+    ['達拉的罪惡 未汙染','tw','達拉的罪刑',null,{corrupted:{option:'false'}}],
+    ['史瓦林 不要複製 不要汙染','tw','史瓦林',null,{mirrored:{option:'false'},corrupted:{option:'false'}}],
+  ]){
+    const req=task(text,realm);
+    const outcome=await h.api('resolve',{...req,autoResearch:true,noAI:false});
+    assert.equal(outcome.status,'local',text);
+    const {query}=RoomCore.compile(RoomCore.create(text,realm,req.league,req.id),outcome.reply);
+    assert.equal(query.name,name,text);
+    assert.deepEqual(query.stats[0].filters,min===null?[]:[{id:'implicit.stat_2843100721',value:{min}}],text);
+    assert.deepEqual(query.filters.misc_filters.filters,filters,text);
+    assert.equal(outcome.inference.requests,0);
+  }
+  const conflicting=await h.api('resolve',{...task('火袍 插槽內+1 未汙染'),noAI:true});
+  assert.equal(conflicting.status,'needs_input');
+  assert.match(conflicting.reply.args.text,/狀態互相衝突/);
+});
+
+test('Gemini sees bilingual equipment, implicit stats and dedicated status options on its first request',async t=>{
+  const h=await harness(t,(payload,_round,_url,body)=>{
+    assert.match(body.systemInstruction.parts[0].text,/只能|只選/);
+    assert.deepEqual(payload.lockedFilters,{mirrored:false});
+    assert.equal(payload.dictionary.find(row=>row.id==='mirrored').kind,'filter');
+    assert.ok(payload.dictionary.some(row=>row.id==='烈炎之袍'&&row.kind==='unique'));
+    assert.ok(payload.dictionary.some(row=>row.id==='implicit.stat_2843100721'&&row.kind==='stat'));
+    return {pick:[pick(payload,'烈炎支袍','烈炎之袍'),pick(payload,'插槽寶階','implicit.stat_2843100721'),
+      pick(payload,'不要複製','mirrored'),['雲層未知','outside-dictionary']]};
+  },geminiConfigured);
+  const req=task('烈炎支袍 插槽寶階+2 不要複製 雲層未知');
+  assert.equal((await h.api('resolve',{...req,autoResearch:true,noAI:false})).status,'running');
+  const result=await h.finish(req.id);
+  assert.equal(result.status,'done');
+  assert.equal(result.question,undefined);
+  assert.deepEqual(result.trace.unapplied,['雲層未知']);
+  assert.deepEqual(result.reply.args,{item:{name:'烈炎之袍',type:'學者之袍'},corrupted:true,mirrored:false,
+    stats:[{id:'implicit.stat_2843100721',min:2,max:null}]});
+});
+
+test('status-only dictionary matches can run and unsupported model output never opens a question',async t=>{
+  const h=await harness(t,payload=>{
+    if(payload.text.includes('未複製'))return {pick:[pick(payload,'未複製','mirrored')]};
+    if(payload.text.includes('宮殿'))return {q:'是指哪件傳奇？'};
+    return {pick:[['元氣額度','not-in-dictionary']]};
+  },geminiConfigured);
+  for(const [text,status] of [['未複製 迷霧詞','done'],['宮殿跳接','failed'],['紫晶戒指 元氣額度80','failed']]){
+    const req=task(text);
+    assert.equal((await h.api('resolve',{...req,autoResearch:true,noAI:false})).status,'running');
+    const result=await h.finish(req.id);
+    assert.equal(result.status,status,text);
+    assert.equal(result.question,undefined);
+    if(status==='done'){
+      const compiled=RoomCore.compile(RoomCore.create(text,req.realm,req.league,req.id),result.reply).query;
+      assert.deepEqual(compiled.filters.misc_filters.filters,{mirrored:{option:'false'}});
+    }
+  }
+});
+
 test('missing Gemini config and a quota error never fall back to a paid vendor',async t=>{
   const h=await harness(t,(_context,_round,url,_request,headers)=>{
     assert.equal(url,geminiURL);
@@ -188,6 +256,8 @@ test('missing Gemini config and a quota error never fall back to a paid vendor',
   });
   const opts={autoResearch:true,noAI:false};
   const pending=await h.api('resolve',{...task('戒指 元氣額度80'),...opts});
+  assert.equal(pending.status,'failed');
+  assert.equal(pending.question,undefined);
   assert.equal(pending.inference.code,'api_config');
   assert.equal(pending.inference.requests,0);
   assert.deepEqual(ledger(h),[]);
