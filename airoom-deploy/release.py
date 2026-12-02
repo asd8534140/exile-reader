@@ -12,7 +12,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parent
-CANDIDATE = "9911244ed6d092ceae89baf0156f6f5ed43963"
+CANDIDATE = "9911244ed6d092ceae89baf0156f6f6f5ed43963"
 BUILD = "1.7.1"
 LIVE_BASELINE = "8ba5ed74-4f80-4623-88e2-8ba9988f6ad0"
 PRODUCTION = "teach-room"

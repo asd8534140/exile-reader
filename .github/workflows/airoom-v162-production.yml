@@ -22,7 +22,7 @@ jobs:
           path: release
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: refs/heads/work/airoom-v167-item-catalog
+          ref: '9911244ed6d092ceae89baf0156f6f6f5ed43963'
           persist-credentials: false
           path: candidate
           sparse-checkout: airoom-review
@@ -33,7 +33,7 @@ jobs:
         working-directory: candidate
         run: |
           set -euo pipefail
-          git rev-parse HEAD | grep -Fx '9911244ed6d092ceae89baf0156f6f5ed43963'
+          git rev-parse HEAD | grep -Fx '9911244ed6d092ceae89baf0156f6f6f5ed43963'
           restored=airoom-review/v1.5.3/candidate/worker-v1.5.mjs
           digest=69f59afd4ab7b55e84a528b4fa4fc126b27b4a1a22eab9a705625ea8c3f7019f
           cat airoom-review/packed/"$digest"/00[12].gzpart | gzip -dc > "$restored"
