@@ -131,23 +131,16 @@ test('compact research finds formal data without echoing the request or increasi
   assert.equal(h.calls.length,2);
 });
 
-test('compact questions preserve context for short natural language answers',async t=>{
-  const h=await harness(t,(payload,round)=>{
-    if (round===1) return {q:'續戰容量是最大生命還是能量護盾？'};
-    assert.equal(payload.dialogue.answer,'只看血量');
-    assert.equal(payload.dialogue.original,undefined);
-    assert.deepEqual(payload.unresolved.map(part=>part.text),['續戰容量88']);
-    assert.ok(payload.dialogue.previousIntent.conditions.length);
-    return {m:[['s','續戰容量',life]]};
-  });
+test('formal clarification saves a verified alias without another model call',async t=>{
+  const h=await harness(t,()=>({q:'續戰容量是最大生命還是能量護盾？'}));
   const request=task('鞋子、續戰容量88、跑速26，3D內');
   const first=await submit(h,request);
   assert.equal(first.status,'needs_input');
-  assert.match(first.reply.args.text,/續戰容量是最大生命還是能量護盾/);
-  const second=await reply(h,request,first,'只看血量');
-  const result=await reply(h,request,second,'確認本次');
+  const result=await reply(h,request,first,'我指的是最大生命');
   assert.equal(result.status,'done');
   assert.deepEqual(result.reply.args.stats.map(row=>row.min),[88,26]);
+  assert.deepEqual(saved(h),[{t:'續戰容量',k:'stat',v:life}]);
+  assert.equal(h.calls.length,1);
 });
 
 test('a reply at the token cap keeps the truncation status and never retries or learns',async t=>{
@@ -193,7 +186,7 @@ test('empty candidate scope can express intent, research official data, and vali
   assert.equal(result.status,'done');
   assert.deepEqual(result.reply.args,{category:'accessory.ring',price:{currency:'divine',max:2},
     stats:[{id:life,min:null,max:87},{id:resistance,min:29,max:null}]});
-  assert.deepEqual(saved(h),[]);
+  assert.deepEqual(saved(h),[{t:'元氣額度',k:'stat',v:life}]);
   assert.equal(ledger(h).length,2);
   assert.ok(ledger(h).every(row=>row.state==='settled'&&row.note.startsWith('AIROOM-v1.5:')));
 });
@@ -225,29 +218,24 @@ test('several meanings can be proposed together even with no preceding item matc
   assert.deepEqual(saved(h),[]);
 });
 
-test('keeps full ordered task history and previously understood conditions through freeform replies',async t=>{
-  const texts=['先看續航','不要只有護盾','我通常要多扛一擊','主要看血條'];
-  const h=await harness(t,(payload,round)=>{
-    assert.equal(payload.original,undefined);
-    assert.deepEqual(payload.unresolved.map(part=>part.text),['續戰容量88']);
-    if(round>1) {
-      assert.deepEqual(payload.dialogue.history.map(x=>x.answer),texts.slice(0,round-1));
-      assert.ok(payload.dialogue.previousIntent.conditions.length);
-    }
-    const parsed=intent('鞋子',['88 的續戰數值','跑速26','3神聖石上限']);
-    if(round<=4)return draft(parsed,[],`請說明效果第 ${round} 點。`);
-    return draft(parsed,[map('續戰容量','最大生命')]);
-  });
+test('unverified follow-ups stay local, preserve history and never alter known bounds',async t=>{
+  const h=await harness(t,()=>({q:'續戰容量是哪一個正式詞綴？'}));
   const request=task('鞋子、續戰容量88、跑速26，3D內');
+  const texts=['先看續航','不要只有護盾','我通常要多扛一擊','主要看血條'];
   let progress=await submit(h,request);
-  for(const answer of texts)progress=await reply(h,request,progress,answer);
-  assert.equal(h.calls.length,5);
-  assert.equal(progress.inference.requests,5);
-  assert.match(progress.reply.args.text,/續戰容量.+最大生命/);
-  const done=await reply(h,request,progress,'對的');
+  for(const answer of texts){
+    progress=await reply(h,request,progress,answer);
+    assert.equal(progress.status,'needs_input');
+    assert.match(progress.reply.args.text,/輸入正式詞綴名稱或 ID/);
+  }
+  const done=await reply(h,request,progress,'最大生命');
+  assert.equal(h.calls.length,1);
+  assert.equal(done.reply.id,request.id);
   assert.deepEqual(done.reply.args.price,{currency:'divine',max:3});
   assert.deepEqual(done.reply.args.stats.map(x=>x.min),[88,26]);
-  assert.deepEqual(saved(h),[]);
+  assert.deepEqual(saved(h),[{t:'續戰容量',k:'stat',v:life}]);
+  const current=h.db.prepare('SELECT outcome FROM airoom_v15_tasks JOIN airoom_v15_jobs USING(fingerprint) WHERE id=?').get(request.id);
+  assert.deepEqual(JSON.parse(current.outcome).taskContext.dialogue.history.map(turn=>turn.answer),[...texts,'最大生命']);
 });
 
 test('cannot manufacture IDs, replace numeric clauses, overwrite known conditions or directly send trade JSON',async t=>{
@@ -549,4 +537,57 @@ test('verifies and reuses a newly confirmed alias from the mounted official cata
   assert.deepEqual(query.stats[0].filters,[{id:crit,value:{min:48}}]);
   assert.equal(query.filters.type_filters.filters.category.option,'accessory.amulet');
   assert.equal(h.calls.length,2);
+});
+
+test('charge slang and confirmed mounted aliases bind to the appropriate official stat without a model',async t=>{
+  const h=await harness(t,()=>assert.fail('no model for local charge or follow-up'));
+  for(const [text,realm,id] of [
+    ['失落同心 最大爆球','tw','implicit.stat_227523295'],
+    ['失落同心 最大藍球','international','implicit.stat_227523295'],
+    ['頭盔 +1爆球','tw','explicit.stat_227523295'],
+    ['衣服 1紅球','tw','explicit.stat_1515657623'],
+    ['手套 最大綠球','tw','explicit.stat_4078695'],
+  ]){
+    const result=await h.api('resolve',task(text,realm));
+    assert.equal(result.status,'local',text);
+    assert.deepEqual(result.reply.args.stats,[{id,min:1,max:null}]);
+  }
+  const request=task('失落同心 窯光容量');
+  const pending=await h.api('resolve',{...request,noAI:true});
+  const done=await reply(h,request,pending,'+# 最大暴擊球');
+  assert.equal(done.reply.id,request.id);
+  assert.equal(done.status,'done');
+  assert.equal(done.trace.unknown,undefined);
+  assert.deepEqual(saved(h),[{t:'窯光容量',k:'stat',v:'explicit.stat_227523295'}]);
+  const replay=await h.api('resolve',task('失落同心 窯光容量1','international'));
+  assert.equal(replay.status,'local');
+  assert.deepEqual(replay.reply.args.stats,[{id:'implicit.stat_227523295',min:1,max:null}]);
+  assert.equal(h.calls.length,0);
+  assert.equal(ledger(h).length,0);
+});
+
+test('buyout quotes use only official realms and fixed purchase prices',async t=>{
+  const calls=[];
+  t.mock.method(globalThis,'fetch',async (url,init)=>{
+    calls.push(String(url));
+    if(init?.method==='POST'){
+      const {query}=JSON.parse(init.body);
+      assert.equal(query.status.option,'securable');
+      assert.equal(query.filters.trade_filters.filters.sale_type.option,'priced');
+      return Response.json({id:'query-id',result:['trade-id'],total:1});
+    }
+    return Response.json({result:[
+      {listing:{price:{type:'~b/o',amount:7,currency:'divine'}}},
+      {listing:{price:{type:'offer',amount:1,currency:'chaos'}}},
+      {listing:{price:{type:'~price',amount:0,currency:'divine'}}},
+    ]});
+  });
+  const plan={query:{name:'Lost Unity',stats:[{type:'and',filters:[]}],filters:{},status:{option:'online'}},sort:{price:'asc'}};
+  const quote=await worker.fetch(new Request(origin+'/api/studio/buyout',{
+    method:'POST',headers:{Origin:origin},body:JSON.stringify({realm:'international',plan})}),{},{});
+  assert.deepEqual(await quote.json(),{status:'ok',id:'query-id',prices:[{amount:7,currency:'divine'}]});
+  assert.deepEqual(calls,[
+    'https://www.pathofexile.com/api/trade/search/Covens',
+    'https://www.pathofexile.com/api/trade/fetch/trade-id?query=query-id',
+  ]);
 });

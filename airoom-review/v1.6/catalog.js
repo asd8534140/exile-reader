@@ -1,6 +1,8 @@
 'use strict';
 globalThis.RoomAffix = (() => {
   const rows = __ITEMDB_ROWS__;
+  const ringSources = new Map(Object.entries(__RING_CHARGE_SOURCES__));
+  const chargeIds = new Set(__CHARGE_IDS__);
   const labels = new Map();
   const index = new Map();
   let longest = 0;
@@ -13,13 +15,20 @@ globalThis.RoomAffix = (() => {
     }
   }
 
-  const clean = text => text.normalize('NFKC').toLowerCase().replace(/\s+/gu,'');
+  const clean = text => text.normalize('NFKC').toLowerCase().replace(/\+?#%?|\s+/gu,'');
   const label = (id,realm) => labels.get(id)?.[realm];
   const word = (id,realm) => label(id,realm)?.replace(/\+?\s*#%?\s*/u,'').trim();
   const exact = (text,realm) => {
     const ids=labels.has(text)?[text]:index.get(clean(text))??[];
     return ids.map(id=>({id,label:word(id,realm)}));
   };
+  const charge = id => /^(explicit|implicit)\.stat_/u.test(id) && chargeIds.has(id.split('_').at(-1));
+  function forItem(id,item,realm) {
+    if(!charge(id)||!id.startsWith('explicit.')||!item?.name)return id;
+    const en=realm==='tw'?RoomHandoffKnowledge.pairs.find(pair=>pair[1]===item.name)?.[0]:item.name;
+    const intrinsic=ringSources.get(en?.toLowerCase());
+    return intrinsic&&!intrinsic.includes(id.split('_').at(-1))?id.replace('explicit.','implicit.'):id;
+  }
   function head(raw, amountFirst = false) {
     let key='', match;
     for (let i=0;i<raw.length && key.length<longest;i++) {
@@ -33,7 +42,8 @@ globalThis.RoomAffix = (() => {
       // English aliases must end at a word boundary. In name-first mode
       // a numeric filter must immediately follow the confirmed term.
       if (/[a-z]/u.test(char) && /^[a-z]/u.test(rest)) continue;
-      if (!amountFirst && !/^\s*(?:(?:至少|最多|不低於|不超過|介於|總和|>=|<=|≥|≤)\s*)?\+?\d/u.test(rest)) continue;
+      const amount=/^\s*(?:(?:至少|最多|不低於|不超過|介於|總和|>=|<=|≥|≤)\s*)?\+?\d/u.test(rest);
+      if(!amountFirst&&!amount&&!(ids.length===1&&charge(ids[0])&&/^\s*(?:$|[、,，。；;])/u.test(rest)))continue;
       match={t:raw.slice(0,i+1),k:ids.length===1?'stat':'ambiguous',v:ids[0],ids,
         percent:label(ids[0],'international').includes('#%')};
     }
@@ -43,7 +53,7 @@ globalThis.RoomAffix = (() => {
   function fixedTalisman(input,realm) {
     const bases=[
       ['Carrion Queen Talisman','食腐蟲后魔符',/(?:最大\s*)?幽魂(?:數量)?|(?:maximum(?: number of)? )?spectres?/u],
-      ['Retch Talisman','反芻鳥魔符',/(?:最大\s*)?(?:暴擊球|藍球|蓝球)(?:數量|上限)?|(?:maximum )?power charges?/u],
+      ['Retch Talisman','反芻鳥魔符',/(?:最大\s*)?(?:暴擊球|爆球|藍球|蓝球)(?:數量|上限)?|(?:maximum )?power charges?/u],
       ['Cobra Talisman','眼鏡蛇魔符',/(?:最大\s*)?(?:狂怒球|綠球|绿球)(?:數量|上限)?|(?:maximum )?frenzy charges?/u],
       ['Taurus Talisman','金牛人魔符',/(?:最大\s*)?(?:耐力球|紅球|红球)(?:數量|上限)?|(?:maximum )?endurance charges?/u],
     ];
@@ -59,5 +69,5 @@ globalThis.RoomAffix = (() => {
       return base && RoomHandoff.identity(base,realm) ? boundary+base : full;
     }
   }
-  return {label,word,exact,head,fixedTalisman};
+  return {label,word,exact,head,charge,forItem,fixedTalisman};
 })();
