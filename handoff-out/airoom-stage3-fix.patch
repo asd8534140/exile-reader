@@ -1,0 +1,303 @@
+diff --git a/airoom-review/v1.6/classified-ui.js b/airoom-review/v1.6/classified-ui.js
+index bf9d31d..af0c776 100644
+--- a/airoom-review/v1.6/classified-ui.js
++++ b/airoom-review/v1.6/classified-ui.js
+@@ -45,6 +45,7 @@ async function submitClassified(){
+    });
+    el('p','已記住通過核對的分類條件。',output);
+   }
++  for(const [slot,text] of Object.entries(outcome.problems??{}))el('p',teachingLabels[slot]+'：'+text,output);
+   for(const [slot,options] of Object.entries(outcome.pending)){
+    const group=el('div','',output);
+    el('strong',teachingLabels[slot],group);
+diff --git a/airoom-review/v1.6/classified.js b/airoom-review/v1.6/classified.js
+index b6e0df7..d4d9486 100644
+--- a/airoom-review/v1.6/classified.js
++++ b/airoom-review/v1.6/classified.js
+@@ -42,11 +42,42 @@ const teachingVaalShorthand={
+   '插槽':{id:'implicit.stat_2843100721'},'範圍':{id:'implicit.stat_2551600084'},
+   '光環':{id:'implicit.stat_2452998583'},'投射物':{id:'implicit.stat_2176571093'},
+ };
++// 把一句詞綴文字拆成「樣板（數字挖空）＋數值」。一個數字或一個區間才算數；多出來或互相衝突的數字回傳 conflict，絕不靜默忽略。
++function teachingNumbers(raw){
++  const text=raw.normalize("NFKC").replace(/\s+/gu,"");
++  const digits=text.match(/\d+(?:\.\d+)?/gu)??[];
++  if(!digits.length)return null;
++  const range=text.match(/(\d+(?:\.\d+)?)(?:~|-|到|至)(\d+(?:\.\d+)?)/u);
++  let min,max,rest;
++  if(range){
++    if(digits.length!==2)return {conflict:true};
++    [min,max]=[Number(range[1]),Number(range[2])].sort((a,b)=>a-b);
++    rest=text.replace(range[0],"");
++  }else{
++    if(digits.length!==1)return {conflict:true};
++    min=Number(digits[0]);rest=text.replace(digits[0],"");
++  }
++  const upper=/最多|不超過|不高於|以下/u.test(rest);
++  const core=rest.replace(/以上|至少|最少|起|最多|不超過|不高於|以下|[+＋%％\-~]/gu,"").replace(/[\s、,，;；]/gu,"");
++  return {core,kind:/[%％]/u.test(text)?"percent":"flat",range:Boolean(range),min,max:range?max:null,upper};
++}
++// 「適用上下文」：教的時候有指定裝備，這條記憶就只用在那個裝備（名稱、基底或種類）
++function teachingGearKey(gear){return gear?(gear.item?.name??gear.item?.type??gear.category??""):"";}
++// 其他 / 狀態 裡自相矛盾的欄位（未瓦＋已瓦、未複製＋已複製）
++function teachingConflictFields(raw){
++  const text=raw.normalize("NFKC");
++  const rules={corrupted:[/已[污汙]染|已腐化|已瓦/u,/未[污汙]染|未腐化|未瓦/u],mirrored:[/已複製|已复制/u,/未複製|未复制/u]};
++  return Object.entries(rules).filter(([,[yes,no]])=>yes.test(text)&&no.test(text)).map(([field])=>field);
++}
++
+ function teachingVaalAlias(text){
+   const clean=text.normalize('NFKC').replace(/\s+/gu,'');
+   let word,number,percent=false;
+   let match=clean.match(/^\+?(\d+)?(%)?(力量|敏捷|智慧|智力|生命)(%)?(?:(\d+)(%)?)?$/u);
+-  if(match){word=match[3];number=match[1]??match[5];percent=Boolean(match[2]||match[4]||match[6]);}
++  if(match){
++    if(match[1]!==undefined&&match[5]!==undefined)return null;   // 「20力量30%」兩個數字：不猜
++    word=match[3];number=match[1]??match[5];percent=Boolean(match[2]||match[4]||match[6]);
++  }
+   else if((match=clean.match(/^\+?(\d+)(插槽|範圍|光環|投射物)$/u)||clean.match(/^(插槽|範圍|光環|投射物)\+(\d+)$/u))){
+     word=/^\d/u.test(match[1])?match[2]:match[1];number=/^\d/u.test(match[1])?match[1]:match[2];
+   }
+@@ -128,7 +159,18 @@ function teachingPlan(task,parts){
+   try{return {result,plan:RoomCore.compile(task,result)};}catch{return null;}
+ }
+ 
+-function teachingRecord(slot,term,criteria){
++function teachingRecord(slot,term,criteria,scope=""){
++  const base=teachingRecordBase(slot,term,criteria);
++  const parsed=(slot==="stat"||slot==="implicit")&&criteria.stats?.length===1?teachingNumbers(term):null;
++  if(parsed&&!parsed.conflict&&parsed.core.length>=2){
++    const [stat]=criteria.stats;
++    const side=parsed.range||parsed.upper||stat.min===null?"high":"low";
++    // 樣板（數字挖空）、數值類型、語意（詞綴 ID）、適用上下文、來源；數字本身不寫死
++    return {...base,anchor:parsed.core,template:{core:parsed.core,kind:parsed.kind,side},scope,source:"player-confirmed"};
++  }
++  return {...base,scope,source:"player-confirmed"};
++}
++function teachingRecordBase(slot,term,criteria){
+   const numbers=[...term.matchAll(/\d+/gu)];
+   if(slot==="stat"||slot==="implicit"){
+     const [stat]=criteria.stats;
+@@ -144,6 +186,21 @@ function teachingRecord(slot,term,criteria){
+   return {criteria,anchor:term};
+ }
+ 
++// 本機永久記憶庫查詢：同欄位、適用上下文相符；完全相同的字優先，其次樣板（數字泛化，百分比與固定值不混用）
++function teachingMemory(rows,slot,raw,gearKey){
++  const usable=row=>row.slot===slot&&(!row.scope||row.scope===gearKey);
++  const exact=rows.find(row=>usable(row)&&row.term===raw);
++  if(exact)return exact.criteria;
++  const parsed=slot==="stat"||slot==="implicit"?teachingNumbers(raw):null;
++  if(!parsed||parsed.conflict||!parsed.core)return null;
++  const row=rows.find(entry=>usable(entry)&&entry.template&&entry.template.core===parsed.core&&entry.template.kind===parsed.kind);
++  const stat=row?.criteria?.stats?.[0];
++  if(!stat||row.criteria.stats.length!==1)return null;
++  const bounds=parsed.range?{min:parsed.min,max:parsed.max}:
++    parsed.upper||row.template.side==="high"&&stat.min===null?{min:null,max:parsed.min}:{min:parsed.min,max:null};
++  return {...row.criteria,stats:[{...stat,...bounds}]};
++}
++
+ async function teachingRows(env,realm,text){
+   try{
+     const {results}=await env.DB.prepare(`SELECT slot,term,rule FROM airoom_classified_terms
+@@ -173,7 +230,7 @@ async function studioTaughtQuick(env,task){
+       const [stat]=criteria.stats, n=Number(found[1]);
+       args={...criteria,stats:[{...stat,min:pattern.low?n:stat.min,max:pattern.high?n:stat.max}]};
+     }
+-    edits.push({start,end,args});
++    edits.push({start,end,args,scope:row.scope??""});
+   }
+   const selected=[];
+   const ambiguous=new Set();
+@@ -189,6 +246,7 @@ async function studioTaughtQuick(env,task){
+   for(const {start,end} of [...accepted].sort((a,b)=>b.start-a.start))rest=rest.slice(0,start)+"、"+rest.slice(end);
+   rest=rest.replace(/^[\s、,，;；]+|[\s、,，;；]+$/gu,"");
+   const parts=accepted.map(edit=>edit.args);
++  const scoped=accepted.map(edit=>edit.scope).filter(Boolean);
+   if(rest){
+     const state=RoomItems.marketStatus(rest), trace={};
+     const local=RoomCore.parse({...task,text:rest},[],trace);
+@@ -196,7 +254,9 @@ async function studioTaughtQuick(env,task){
+     if(trace.unknown||trace.statusConflict||!parsed||(!Object.keys(state.filters).length&&parsed.stats.length===0&&!parsed.item&&!parsed.category))return null;
+     parts.push(parsed);
+   }
+-  return teachingPlan(task,parts)?.result??null;
++  const planned=teachingPlan(task,parts);
++  if(planned&&scoped.length){const key=teachingGearKey(planned.result.args);if(scoped.some(scope=>scope!==key))return null;}
++  return planned?.result??null;
+ }
+ 
+ function studioTaughtReply(reply){
+@@ -267,18 +327,28 @@ async function studioClassify(env,input,key){
+   const text=Object.values(values).filter(Boolean).join("、");
+   if(!text)return json({error:"請至少填寫一格"},400);
+   let task;
+-  try{task=RoomCore.create(text,input.realm,input.league);}catch{return json({error:"伺服器或聯盟無效"},400);}
++  try{task=RoomCore.create(text,input.realm,input.league,input.id);}catch{return json({error:"伺服器或聯盟無效"},400);}
+   const knowledge=await studioRules(env,task);
+-  const confirmed={}, pending={}, usage=[];
++  const persist=input.persist!==false;   // 整句快查只讀記憶庫，不把還沒確認的東西寫進去
++  const confirmed={}, pending={}, usage=[], problems={}, noStore=new Set();
+   const remembered=await teachingRows(env,task.realm,text);
+   for(const slot of STUDIO_FIELDS){
+     const raw=values[slot];
+     if(!raw||ignore.includes(slot))continue;
+     const gear=confirmed.equipment?.criteria;
+-    // 查詢順序：玩家剛按下的選項 → 本機永久記憶庫（D1，同欄位同簡寫）→ 內建規則字典 → 才研究／追問
+-    let criteria=await teachingVerify(env,task,slot,raw,selections[slot])??
+-      remembered.find(row=>row.slot===slot&&row.term===raw)?.criteria??
++    // 瓦詞欄：同一句裡出現兩個以上的數字（20力量30%）一律追問，不挑一個、不靜默忽略
++    if(slot==="implicit"&&teachingClause(raw).some(clause=>teachingNumbers(clause)?.conflict)){
++      problems[slot]="這一格有兩個以上的數字，請只留一個數值（或用 10~20 表示區間）。";
++      pending[slot]=[];
++      continue;
++    }
++    const picked=await teachingVerify(env,task,slot,raw,selections[slot]);
++    const local=picked?teachingParse(task,slot,raw,gear,knowledge.rules):null;
++    // 查詢順序：玩家剛按下的選項 → 本機永久記憶庫 → 內建規則字典 → 才研究／追問
++    let criteria=picked??teachingMemory(remembered,slot,raw,teachingGearKey(gear))??
+       teachingParse(task,slot,raw,gear,knowledge.rules);
++    // 矛盾時的臨時選擇（例如瓦詞＋未瓦，選已瓦）只用在這一次，絕不寫進永久記憶
++    if(picked&&(teachingConflictFields(raw).length||local&&JSON.stringify(local)!==JSON.stringify(picked)))noStore.add(slot);
+     let options;
+     if(!criteria){
+       options=teachingOptions(task,slot,raw,gear,knowledge);
+@@ -300,14 +370,22 @@ async function studioClassify(env,input,key){
+       confirmed[slot]={criteria,ticket:await teachingTicket(env,task,slot,raw,criteria)};
+       continue;
+     }
++    // 矛盾追問只提供真正能解決這個矛盾的選項（沒有牽涉到的未複製、未鑑定不列）
++    const clash=new Set(slot==="status"?teachingConflictFields(raw):[]);
++    if(slot==="status"&&criteria){
++      const earlier=Object.assign({},...previous);
++      for(const key of Object.keys(criteria))if(key in earlier&&JSON.stringify(earlier[key])!==JSON.stringify(criteria[key]))clash.add(key);
++    }
+     pending[slot]=await Promise.all((options??teachingOptions(task,slot,raw,gear,knowledge))
++      .filter(option=>!clash.size||Object.keys(option.criteria).every(key=>clash.has(key)))
+       .filter(option=>teachingPlan(task,[...previous,option.criteria]))
+       .map(async ({label,criteria})=>({label,ticket:await teachingTicket(env,task,slot,raw,criteria)})));
+   }
+   const plan=teachingPlan(task,Object.values(confirmed).map(value=>value.criteria));
+-  if(plan&&Object.keys(confirmed).length){
++  if(persist&&plan&&Object.keys(confirmed).length){
+     await env.DB.prepare(teachingSchema).run();
+-    const entries=Object.entries(confirmed).flatMap(([slot,{criteria}])=>{
++    const gearKey=teachingGearKey(confirmed.equipment?.criteria);
++    const entries=Object.entries(confirmed).filter(([slot])=>!noStore.has(slot)).flatMap(([slot,{criteria}])=>{
+       const term=values[slot];
+       const clauses=slot==="status"?term.split(/[、,，;；\s]+/u):teachingClause(term);
+       const gear=confirmed.equipment?.criteria;
+@@ -316,13 +394,19 @@ async function studioClassify(env,input,key){
+         return args&&teachingPlan(task,[...(gear&&slot!=="equipment"?[gear]:[]),args])?[[slot,clause,args]]:[];
+       })];
+     });
+-    await env.DB.batch(entries.map(([slot,term,criteria])=>{
+-      const rule=teachingRecord(slot,term,criteria);
+-      // 同一個簡寫再記一次＝更新覆蓋（不產生重複列）
+-      return env.DB.prepare(`INSERT INTO airoom_classified_terms(realm,slot,term,anchor,rule,catalog_version)
+-        VALUES(?,?,?,?,?,?) ON CONFLICT(realm,slot,term,catalog_version) DO UPDATE SET anchor=excluded.anchor,rule=excluded.rule`).bind(task.realm,slot,term,rule.anchor,JSON.stringify(rule),STUDIO_CATALOG);
+-    }));
++    const writes=[];
++    for(const [slot,term,criteria] of entries){
++      const rule=teachingRecord(slot,term,criteria,slot==="stat"||slot==="implicit"?gearKey:"");
++      // 同一個樣板（同欄位、同語意核心、同數值類型、同上下文）只留一列：再教一次＝更新覆蓋
++      if(rule.template)writes.push(env.DB.prepare(`DELETE FROM airoom_classified_terms WHERE realm=? AND slot=? AND catalog_version=?
++        AND json_extract(rule,'$.template.core')=? AND json_extract(rule,'$.template.kind')=? AND COALESCE(json_extract(rule,'$.scope'),'')=?`)
++        .bind(task.realm,slot,STUDIO_CATALOG,rule.template.core,rule.template.kind,rule.scope??""));
++      writes.push(env.DB.prepare(`INSERT INTO airoom_classified_terms(realm,slot,term,anchor,rule,catalog_version)
++        VALUES(?,?,?,?,?,?) ON CONFLICT(realm,slot,term,catalog_version) DO UPDATE SET anchor=excluded.anchor,rule=excluded.rule`)
++        .bind(task.realm,slot,term,rule.anchor,JSON.stringify(rule),STUDIO_CATALOG));
++    }
++    await env.DB.batch(writes);
+   }
+   return json({task,confirmed:Object.fromEntries(Object.entries(confirmed).map(([slot,row])=>[slot,row.ticket])),
+-    pending,reply:plan?.result,plan:plan?.plan,inference:studioMergeUsage(usage)??{requests:0,costUsd:0}});
++    pending,problems,reply:plan?.result,plan:plan?.plan,inference:studioMergeUsage(usage)??{requests:0,costUsd:0}});
+ }
+diff --git a/airoom-review/v1.6/tests/memory.browser.cjs b/airoom-review/v1.6/tests/memory.browser.cjs
+index 967893a..7fa0885 100644
+--- a/airoom-review/v1.6/tests/memory.browser.cjs
++++ b/airoom-review/v1.6/tests/memory.browser.cjs
+@@ -122,6 +122,11 @@ async function test() {
+     // 4. (overwrite on re-teaching is covered in research.test.mjs 'Stage 3')
+     const rowsAfter = await rowsOf();
+     assert.equal(rowsAfter.length, 1);
++    // two numbers in one Vaal clause: the page says so instead of silently picking one
++    fields.equipment = ''; fields.implicit = '20力量30%';
++    const bad = await classifyOnce();
++    assert.ok(bad.problems.implicit);
++    await page.locator('#classifiedChoices').getByText(/兩個以上的數字/).waitFor();
+     assert.equal(modelCalls, 0);
+     assert.deepEqual(errors.filter(line => !/status of 400/u.test(line)), []);
+     writeFileSync(process.env.AIROOM_REPORT || '/dev/stdout', JSON.stringify({
+diff --git a/airoom-review/v1.6/tests/research.test.mjs b/airoom-review/v1.6/tests/research.test.mjs
+index 3ffd4f9..70b9f45 100644
+--- a/airoom-review/v1.6/tests/research.test.mjs
++++ b/airoom-review/v1.6/tests/research.test.mjs
+@@ -1153,3 +1153,66 @@ test('Stage 3: teach once (confirm → stored), second identical input hits memo
+   report.overwrite={rowsForTerm:rows().filter(r=>r.term==='召喚物+1').length,now:after.plan.query.stats[0].filters};
+   if(process.env.AIROOM_STAGE3_REPORT)(await import('node:fs')).writeFileSync(process.env.AIROOM_STAGE3_REPORT,JSON.stringify(report,null,1)+'\n');
+ });
++
++test('Stage 3 fixes: numeric generalization, isolation, contradiction never stored, no silent number dropping',async t=>{
++  const h=await harness(t,()=>assert.fail('no model in the memory loop'),geminiConfigured);
++  const report={};
++  const rows=()=>h.db.prepare('SELECT slot,term,anchor,rule FROM airoom_classified_terms').all().map(r=>({slot:r.slot,term:r.term,rule:JSON.parse(r.rule)}));
++  const ask=(fields,extra={})=>h.api('classify',{realm:'tw',league:'Standard',fields,...extra});
++  const filters=out=>out.plan?.query?.stats?.[0]?.filters??[];
++  // teach "召喚物+1" once (with 火袍)
++  const first=await ask({equipment:'火袍',implicit:'召喚物+1'});
++  const choice=first.pending.implicit.find(o=>o.label.includes('插槽'));
++  await ask({equipment:'火袍',implicit:'召喚物+1'},{selections:{...first.confirmed,implicit:choice.ticket}});
++  const stored=rows().filter(r=>r.slot==='implicit');
++  assert.equal(stored.length,1);
++  report.storedRule=stored[0];
++  assert.deepEqual(stored[0].rule.template,{core:'召喚物',kind:'flat',side:'low'});
++  assert.equal(stored[0].rule.scope,'烈炎之袍');
++  assert.equal(stored[0].rule.source,'player-confirmed');
++  assert.ok(!JSON.stringify(stored[0].rule.template).includes('1'),'the first number is not baked into the template');
++  // generalization: other numbers, other order, a range — all with zero model calls
++  for(const [input,min,max] of [['召喚物+2',2,undefined],['+3召喚物',3,undefined],['召喚物 +5 以上',5,undefined],['召喚物+10~20',10,20],['召喚物10-20',10,20]]){
++    const out=await ask({equipment:'火袍',implicit:input});
++    report['generalized:'+input]={pending:out.pending,requests:out.inference.requests,filters:filters(out)};
++    assert.deepEqual(out.pending,{},input);
++    assert.equal(out.inference.requests,0,input);
++    assert.deepEqual(filters(out),[{id:'implicit.stat_3604946673',value:max===undefined?{min}:{min,max}}],input);
++  }
++  assert.equal(rows().filter(r=>r.slot==='implicit').length,1,'generalized hits do not add rows');
++  // isolation: other equipment, other field, percent vs flat do not use this memory
++  const other=await ask({equipment:'紫晶戒指',implicit:'召喚物+2'});
++  assert.ok(other.pending.implicit,'a different equipment does not inherit the memory');
++  const crossField=await ask({equipment:'火袍',stat:'召喚物+2'});
++  assert.ok(!filters(crossField).some(row=>row.id==='implicit.stat_3604946673'),'another field never reads it');
++  const percent=await ask({equipment:'火袍',implicit:'召喚物+2%'});
++  assert.ok(!filters(percent).some(row=>row.id==='implicit.stat_3604946673'),'a percent is not the flat value');
++  // re-teaching the same shorthand with another number overwrites (one row per template)
++  const again=await ask({equipment:'火袍',implicit:'召喚物+4'},{selections:{...first.confirmed,implicit:choice.ticket}});
++  assert.equal(rows().filter(r=>r.slot==='implicit').length,1);
++  // contradictions: Vaal (corrupted) + 未瓦 → only the options that resolve it; the pick is never stored
++  const clash=await ask({implicit:'力量20%',status:'未瓦 未複製'.replace(' 未複製','')});
++  assert.deepEqual(Object.keys(clash.pending),['status']);
++  assert.deepEqual(clash.pending.status.map(o=>o.label),['已污染']);
++  const before=rows().length;
++  const resolved=await ask({implicit:'力量20%',status:'未瓦'},{selections:{...clash.confirmed,status:clash.pending.status[0].ticket}});
++  assert.deepEqual(resolved.pending,{});
++  const status=rows().filter(r=>r.slot==='status');
++  report.afterContradiction=rows();
++  assert.equal(status.length,0,'the temporary 已污染 choice is not written');
++  const plain=await ask({status:'未瓦'});
++  assert.deepEqual(plain.plan.query.filters.misc_filters.filters,{corrupted:{option:'false'}},'a plain 未瓦 still means 未瓦');
++  // an internal contradiction offers only the corrupted choices, not 未複製 / 未鑑定
++  const inner=await ask({status:'未瓦 已瓦'});
++  assert.deepEqual(inner.pending.status.map(o=>o.label).sort(),['已污染','未汙染']);
++  // two numbers in one Vaal clause: asked, never silently dropped
++  for(const text of ['20力量30%','力量20%30','召喚物+1+2']){
++    const bad=await ask({implicit:text});
++    report['numbers:'+text]={pending:bad.pending,problems:bad.problems,plan:bad.plan??null};
++    assert.deepEqual(bad.pending.implicit,[],text);
++    assert.ok(bad.problems.implicit,text);
++    assert.ok(!bad.plan,text);
++  }
++  if(process.env.AIROOM_STAGE3FIX_REPORT)(await import('node:fs')).writeFileSync(process.env.AIROOM_STAGE3FIX_REPORT,JSON.stringify(report,null,1)+'\n');
++});
++

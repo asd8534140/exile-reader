@@ -1,0 +1,212 @@
+{
+ "storedRule": {
+  "slot": "implicit",
+  "term": "召喚物+1",
+  "rule": {
+   "criteria": {
+    "stats": [
+     {
+      "id": "implicit.stat_3604946673",
+      "min": 1,
+      "max": null
+     }
+    ],
+    "corrupted": true
+   },
+   "anchor": "召喚物",
+   "pattern": {
+    "left": "召喚物+",
+    "right": "",
+    "low": true,
+    "high": false
+   },
+   "template": {
+    "core": "召喚物",
+    "kind": "flat",
+    "side": "low"
+   },
+   "scope": "烈炎之袍",
+   "source": "player-confirmed"
+  }
+ },
+ "generalized:召喚物+2": {
+  "pending": {},
+  "requests": 0,
+  "filters": [
+   {
+    "id": "implicit.stat_3604946673",
+    "value": {
+     "min": 2
+    }
+   }
+  ]
+ },
+ "generalized:+3召喚物": {
+  "pending": {},
+  "requests": 0,
+  "filters": [
+   {
+    "id": "implicit.stat_3604946673",
+    "value": {
+     "min": 3
+    }
+   }
+  ]
+ },
+ "generalized:召喚物 +5 以上": {
+  "pending": {},
+  "requests": 0,
+  "filters": [
+   {
+    "id": "implicit.stat_3604946673",
+    "value": {
+     "min": 5
+    }
+   }
+  ]
+ },
+ "generalized:召喚物+10~20": {
+  "pending": {},
+  "requests": 0,
+  "filters": [
+   {
+    "id": "implicit.stat_3604946673",
+    "value": {
+     "min": 10,
+     "max": 20
+    }
+   }
+  ]
+ },
+ "generalized:召喚物10-20": {
+  "pending": {},
+  "requests": 0,
+  "filters": [
+   {
+    "id": "implicit.stat_3604946673",
+    "value": {
+     "min": 10,
+     "max": 20
+    }
+   }
+  ]
+ },
+ "afterContradiction": [
+  {
+   "slot": "equipment",
+   "term": "火袍",
+   "rule": {
+    "criteria": {
+     "item": {
+      "name": "烈炎之袍",
+      "type": "學者之袍"
+     }
+    },
+    "anchor": "火袍",
+    "scope": "",
+    "source": "player-confirmed"
+   }
+  },
+  {
+   "slot": "equipment",
+   "term": "紫晶戒指",
+   "rule": {
+    "criteria": {
+     "item": {
+      "type": "紫晶戒指"
+     }
+    },
+    "anchor": "紫晶戒指",
+    "scope": "",
+    "source": "player-confirmed"
+   }
+  },
+  {
+   "slot": "implicit",
+   "term": "召喚物+4",
+   "rule": {
+    "criteria": {
+     "stats": [
+      {
+       "id": "implicit.stat_3604946673",
+       "min": 4,
+       "max": null
+      }
+     ],
+     "corrupted": true
+    },
+    "anchor": "召喚物",
+    "pattern": {
+     "left": "召喚物+",
+     "right": "",
+     "low": true,
+     "high": false
+    },
+    "template": {
+     "core": "召喚物",
+     "kind": "flat",
+     "side": "low"
+    },
+    "scope": "烈炎之袍",
+    "source": "player-confirmed"
+   }
+  },
+  {
+   "slot": "implicit",
+   "term": "力量20%",
+   "rule": {
+    "criteria": {
+     "stats": [
+      {
+       "id": "implicit.stat_734614379",
+       "min": 20,
+       "max": null
+      }
+     ],
+     "corrupted": true
+    },
+    "anchor": "力量",
+    "pattern": {
+     "left": "力量",
+     "right": "%",
+     "low": true,
+     "high": false
+    },
+    "template": {
+     "core": "力量",
+     "kind": "percent",
+     "side": "low"
+    },
+    "scope": "",
+    "source": "player-confirmed"
+   }
+  }
+ ],
+ "numbers:20力量30%": {
+  "pending": {
+   "implicit": []
+  },
+  "problems": {
+   "implicit": "這一格有兩個以上的數字，請只留一個數值（或用 10~20 表示區間）。"
+  },
+  "plan": null
+ },
+ "numbers:力量20%30": {
+  "pending": {
+   "implicit": []
+  },
+  "problems": {
+   "implicit": "這一格有兩個以上的數字，請只留一個數值（或用 10~20 表示區間）。"
+  },
+  "plan": null
+ },
+ "numbers:召喚物+1+2": {
+  "pending": {
+   "implicit": []
+  },
+  "problems": {
+   "implicit": "這一格有兩個以上的數字，請只留一個數值（或用 10~20 表示區間）。"
+  },
+  "plan": null
+ }
+}

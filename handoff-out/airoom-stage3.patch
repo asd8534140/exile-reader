@@ -1,0 +1,224 @@
+diff --git a/airoom-review/v1.6/classified.js b/airoom-review/v1.6/classified.js
+index 0ee89dc..b6e0df7 100644
+--- a/airoom-review/v1.6/classified.js
++++ b/airoom-review/v1.6/classified.js
+@@ -275,9 +275,10 @@ async function studioClassify(env,input,key){
+     const raw=values[slot];
+     if(!raw||ignore.includes(slot))continue;
+     const gear=confirmed.equipment?.criteria;
++    // 查詢順序：玩家剛按下的選項 → 本機永久記憶庫（D1，同欄位同簡寫）→ 內建規則字典 → 才研究／追問
+     let criteria=await teachingVerify(env,task,slot,raw,selections[slot])??
+-      teachingParse(task,slot,raw,gear,knowledge.rules)??
+-      remembered.find(row=>row.slot===slot&&row.term===raw)?.criteria;
++      remembered.find(row=>row.slot===slot&&row.term===raw)?.criteria??
++      teachingParse(task,slot,raw,gear,knowledge.rules);
+     let options;
+     if(!criteria){
+       options=teachingOptions(task,slot,raw,gear,knowledge);
+@@ -317,8 +318,9 @@ async function studioClassify(env,input,key){
+     });
+     await env.DB.batch(entries.map(([slot,term,criteria])=>{
+       const rule=teachingRecord(slot,term,criteria);
+-      return env.DB.prepare(`INSERT OR IGNORE INTO airoom_classified_terms(realm,slot,term,anchor,rule,catalog_version)
+-        VALUES(?,?,?,?,?,?)`).bind(task.realm,slot,term,rule.anchor,JSON.stringify(rule),STUDIO_CATALOG);
++      // 同一個簡寫再記一次＝更新覆蓋（不產生重複列）
++      return env.DB.prepare(`INSERT INTO airoom_classified_terms(realm,slot,term,anchor,rule,catalog_version)
++        VALUES(?,?,?,?,?,?) ON CONFLICT(realm,slot,term,catalog_version) DO UPDATE SET anchor=excluded.anchor,rule=excluded.rule`).bind(task.realm,slot,term,rule.anchor,JSON.stringify(rule),STUDIO_CATALOG);
+     }));
+   }
+   return json({task,confirmed:Object.fromEntries(Object.entries(confirmed).map(([slot,row])=>[slot,row.ticket])),
+diff --git a/airoom-review/v1.6/tests/memory.browser.cjs b/airoom-review/v1.6/tests/memory.browser.cjs
+new file mode 100644
+index 0000000..967893a
+--- /dev/null
++++ b/airoom-review/v1.6/tests/memory.browser.cjs
+@@ -0,0 +1,139 @@
++// 階段 3：本機永久記憶庫（D1）— 教一次、重新整理網頁後同一簡寫秒命中、零模型呼叫。
++// 用法：AIROOM_BUILD=<build dir> AIROOM_CHROME=<chrome> node tests/memory.browser.cjs
++const assert = require('node:assert/strict');
++const {readFileSync, writeFileSync} = require('node:fs');
++const {join} = require('node:path');
++const {chromium} = require('playwright-core');
++const build = process.env.AIROOM_BUILD;
++const origin = 'https://airoom.test';
++const code = 'offline-fixture';
++const outboundSearches = [];
++let modelCalls = 0;
++
++async function localWorker() {
++  const {Miniflare} = require('miniflare');
++  const worker = new Miniflare({
++    modules: ['worker-v1.5.mjs', 'teach-room-legacy.mjs'].map(path => ({type: 'ESModule', path, contents: readFileSync(join(build, path), 'utf8')})), compatibilityDate: '2026-08-06',
++    bindings: {ROOM_TOKEN: code}, d1Databases: ['DB'],
++    async outboundService(request) {
++      const url = new URL(request.url);
++      if (['pathofexile.tw', 'www.pathofexile.com'].includes(url.host)) {
++        if (url.pathname.includes('/search/')) {
++          const body = await request.json();
++          outboundSearches.push(body);
++          return Response.json({id: 'fixture-query', result: ['fixture-listing'], total: 1});
++        }
++        return Response.json({result: [{listing: {price: {type: '~b/o', amount: 9, currency: 'divine'}}}]});
++      }
++      modelCalls++;
++      return new Response('no model calls allowed in this test', {status: 500});
++    },
++  });
++  const db = await worker.getD1Database('DB');
++  global.memoryDb = db;
++  const schema = `CREATE TABLE rate(bucket TEXT PRIMARY KEY,n INTEGER);
++    CREATE TABLE rules(id INTEGER PRIMARY KEY,term TEXT,kind TEXT,value TEXT,status TEXT);
++    CREATE TABLE prices(key TEXT PRIMARY KEY,verified_on TEXT,source TEXT,in_per_mtok REAL,out_per_mtok REAL);
++    CREATE TABLE ledger(id INTEGER PRIMARY KEY,ts REAL,provider TEXT,model TEXT,amount REAL,state TEXT,note TEXT);\n` +
++    readFileSync(join(build, 'd1-v1.5.sql'), 'utf8');
++  await db.batch(schema.split(';').filter(s => s.trim()).map(s => db.prepare(s)));
++  return worker;
++}
++
++async function open(browser, worker, viewport, mobile) {
++  const page = await browser.newPage({viewport, isMobile: mobile, hasTouch: mobile});
++  page.setDefaultTimeout(12000);
++  const errors = [];
++  page.on('pageerror', error => errors.push('pageerror: ' + error.message));
++  page.on('console', message => { if (message.type() === 'error') errors.push('console: ' + message.text()); });
++  await page.route(origin + '/**', async route => {
++    const req = route.request();
++    const result = await worker.dispatchFetch(req.url(), {method: req.method(), headers: await req.allHeaders(), body: req.postDataBuffer()});
++    await route.fulfill({status: result.status, headers: Object.fromEntries(result.headers), body: Buffer.from(await result.arrayBuffer())});
++  });
++  await page.goto(origin + '/studio/');
++  const developer = page.locator('#developerPanel');
++  await developer.locator(':scope > summary').click();
++  await page.getByText('雲端工作室', {exact: true}).click();
++  await page.locator('#cloudCode').fill(code);
++  await page.getByRole('button', {name: '連線', exact: true}).click();
++  await page.getByText(/雲端已連線/).waitFor();
++  await developer.locator(':scope > summary').click();
++  return {page, errors};
++}
++
++async function submit(page, fields) {
++  const form = page.locator('#classified');
++  for (const [name, label] of [['equipment', '裝備 / 基底'], ['implicit', '瓦詞 / 隱性'], ['stat', '一般詞綴'], ['status', '其他 / 狀態']])
++    await form.getByLabel(label).fill(fields[name] ?? '');
++  const classify = page.waitForResponse(r => r.url() === origin + '/api/studio/classify' && r.request().method() === 'POST');
++  const buyout = page.waitForResponse(r => r.url() === origin + '/api/studio/buyout' && r.request().method() === 'POST', {timeout: 6000}).catch(() => null);
++  const before = outboundSearches.length;
++  await form.getByRole('button', {name: '分類查詢並記住'}).click();
++  const outcome = await (await classify).json();
++  const market = await buyout;
++  await page.waitForTimeout(300);
++  const shown = await page.locator('#buyoutQuery').count() ? JSON.parse(await page.locator('#buyoutQuery').first().textContent()) : null;
++  return {outcome, buyoutStatus: market ? (await market.json()).status : null, shown, outbound: outboundSearches.slice(before)};
++}
++
++
++async function test() {
++  const browser = await chromium.launch({executablePath: process.env.AIROOM_CHROME, args: ['--no-sandbox']});
++  const worker = await localWorker();
++  try {
++    const {page, errors} = await open(browser, worker, {width: 1100, height: 900}, false);
++    const fields = {equipment: '火袍', implicit: '召喚物+1'};
++    const form = page.locator('#classified');
++    const classifyOnce = async () => {
++      for (const [name, label] of [['equipment', '裝備 / 基底'], ['implicit', '瓦詞 / 隱性'], ['stat', '一般詞綴'], ['status', '其他 / 狀態']])
++        await form.getByLabel(label).fill(fields[name] ?? '');
++      const reply = page.waitForResponse(r => r.url() === origin + '/api/studio/classify' && r.request().method() === 'POST');
++      await form.getByRole('button', {name: '分類查詢並記住'}).click();
++      return (await reply).json();
++    };
++    // 1. first time: unknown shorthand → the page asks; nothing stored
++    const asked = await classifyOnce();
++    assert.deepEqual(Object.keys(asked.pending), ['implicit']);
++    const rowsOf = async () => (await memoryDb.prepare("SELECT slot,term,rule FROM airoom_classified_terms WHERE slot='implicit' AND term='召喚物+1'").all()).results;
++    assert.equal((await rowsOf()).length, 0);
++    // 2. the player confirms by clicking an option button → stored
++    const confirmed = page.waitForResponse(r => r.url() === origin + '/api/studio/classify' && r.request().method() === 'POST');
++    await page.locator('#classifiedChoices').getByRole('button', {name: /插槽/}).click();
++    const taught = await (await confirmed).json();
++    assert.deepEqual(taught.pending, {});
++    const stored = await rowsOf();
++    assert.equal(stored.length, 1);
++    // 3. refresh the page: the memory is in D1, not in the page
++    await page.reload();
++    await page.locator('#developerPanel > summary').click();
++    await page.getByText('雲端工作室', {exact: true}).click();
++    await page.getByText(/雲端已連線/).waitFor();   // the session survives a refresh: nothing to type again
++    await page.locator('#developerPanel > summary').click();
++    const searchesBefore = outboundSearches.length;
++    const again = await classifyOnce();
++    assert.deepEqual(again.pending, {}, 'no question the second time');
++    assert.equal(again.inference.requests, 0, 'zero model calls');
++    assert.deepEqual(again.plan.query.stats[0].filters, [{id: 'implicit.stat_3604946673', value: {min: 1}}]);
++    await page.waitForTimeout(500);
++    const shown = JSON.parse(await page.locator('#buyoutQuery').first().textContent());
++    assert.deepEqual(shown.query.stats[0].filters, [{id: 'implicit.stat_3604946673', value: {min: 1}}]);
++    assert.equal((await rowsOf()).length, 1, 'still one row after asking again');
++    // 4. (overwrite on re-teaching is covered in research.test.mjs 'Stage 3')
++    const rowsAfter = await rowsOf();
++    assert.equal(rowsAfter.length, 1);
++    assert.equal(modelCalls, 0);
++    assert.deepEqual(errors.filter(line => !/status of 400/u.test(line)), []);
++    writeFileSync(process.env.AIROOM_REPORT || '/dev/stdout', JSON.stringify({
++      firstAsk: {pending: asked.pending.implicit.map(o => o.label)},
++      storedRow: {term: stored[0].term, rule: JSON.parse(stored[0].rule)},
++      afterReload: {pending: again.pending, modelRequests: again.inference.requests, finalQuery: again.plan.query, shownOnPage: shown.query},
++      outboundSearchBodies: outboundSearches.slice(searchesBefore), modelCalls,
++    }, null, 1) + '\n');
++    console.log('PASS: memory loop in Chromium (ask → click option → stored → reload → same input hits, 0 model calls)');
++  } finally {
++    await browser.close();
++    await worker.dispose();
++  }
++}
++test().catch(error => { console.error(error); process.exit(1); });
+diff --git a/airoom-review/v1.6/tests/research.test.mjs b/airoom-review/v1.6/tests/research.test.mjs
+index 01feba9..3ffd4f9 100644
+--- a/airoom-review/v1.6/tests/research.test.mjs
++++ b/airoom-review/v1.6/tests/research.test.mjs
+@@ -1111,3 +1111,45 @@ test('Stage 2 fix: known contradictions are asked, never researched; unknown sta
+   await h.api('classify',{realm:'tw',league:'Standard',fields:{status:'亂碼黑話'}});
+   assert.equal(asked,1,'unknown slang is still handed to the researcher');
+ });
++
++test('Stage 3: teach once (confirm → stored), second identical input hits memory with zero model calls; re-teaching overwrites',async t=>{
++  const h=await harness(t,()=>assert.fail('no model in the memory loop'),geminiConfigured);
++  const report={};
++  const rows=()=>h.db.prepare("SELECT slot,term,anchor,rule FROM airoom_classified_terms WHERE slot='implicit'").all();
++  const call=fields=>h.api('classify',{realm:'tw',league:'Standard',fields,selections:currentSelections});
++  let currentSelections={};
++  const fields={equipment:'火袍',implicit:'召喚物+1'};
++  // 1st time: an unknown shorthand → asked (nothing is stored yet)
++  const first=await h.api('classify',{realm:'tw',league:'Standard',fields});
++  report.first={pending:Object.fromEntries(Object.entries(first.pending).map(([k,v])=>[k,v.map(o=>o.label)])),requests:first.inference.requests,stored:rows().length};
++  assert.deepEqual(Object.keys(first.pending),['implicit']);
++  assert.equal(first.pending.implicit.length,2);
++  assert.equal(rows().length,0);
++  // the player confirms one option → stored
++  const choice=first.pending.implicit.find(option=>option.label.includes('插槽'));
++  const taught=await h.api('classify',{realm:'tw',league:'Standard',fields,selections:{...first.confirmed,implicit:choice.ticket}});
++  assert.deepEqual(taught.pending,{});
++  report.taught={label:choice.label,requests:taught.inference.requests,stored:rows().map(r=>({slot:r.slot,term:r.term,rule:JSON.parse(r.rule).criteria}))};
++  assert.equal(rows().filter(r=>r.term==='召喚物+1').length,1);
++  // 2nd time, identical input: straight hit, no question, zero model calls, correct final JSON
++  const second=await h.api('classify',{realm:'tw',league:'Standard',fields});
++  report.second={pending:second.pending,requests:second.inference.requests,query:second.plan.query};
++  assert.deepEqual(second.pending,{});
++  assert.equal(second.inference.requests,0);
++  assert.deepEqual(second.plan.query.stats[0].filters,[{id:'implicit.stat_3604946673',value:{min:1}}]);
++  assert.equal(second.plan.query.name,'烈炎之袍');
++  // memory comes before the built-in dictionary: a term stored for a field wins over what the dictionary would say
++  h.db.prepare("UPDATE airoom_classified_terms SET rule=? WHERE slot='implicit' AND term='召喚物+1'")
++    .run(JSON.stringify({criteria:{stats:[{id:'implicit.stat_2162097452',min:1,max:null}],corrupted:true},anchor:'召喚物+1'}));
++  const preferred=await h.api('classify',{realm:'tw',league:'Standard',fields});
++  assert.equal(preferred.plan.query.stats[0].filters[0].id,'implicit.stat_2162097452');
++  // re-teaching the same shorthand with the other option overwrites (still one row)
++  const other=first.pending.implicit.find(option=>option!==choice);
++  const retaught=await h.api('classify',{realm:'tw',league:'Standard',fields,selections:{...first.confirmed,implicit:other.ticket}});
++  assert.deepEqual(retaught.pending,{});
++  assert.equal(rows().filter(r=>r.term==='召喚物+1').length,1,'no duplicate rows');
++  const after=await h.api('classify',{realm:'tw',league:'Standard',fields});
++  assert.equal(after.plan.query.stats[0].filters[0].id,JSON.parse(rows().find(r=>r.term==='召喚物+1').rule).criteria.stats[0].id);
++  report.overwrite={rowsForTerm:rows().filter(r=>r.term==='召喚物+1').length,now:after.plan.query.stats[0].filters};
++  if(process.env.AIROOM_STAGE3_REPORT)(await import('node:fs')).writeFileSync(process.env.AIROOM_STAGE3_REPORT,JSON.stringify(report,null,1)+'\n');
++});

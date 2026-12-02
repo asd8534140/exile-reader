@@ -1,0 +1,291 @@
+diff --git a/airoom-review/v1.6/build.py b/airoom-review/v1.6/build.py
+index d962ce9..0020f4e 100644
+--- a/airoom-review/v1.6/build.py
++++ b/airoom-review/v1.6/build.py
+@@ -517,6 +517,8 @@ for(const button of document.querySelectorAll('[data-realm]'))
+     script = splice(script, " const start=performance.now(),diagnosis={};",
+                     """ if(remembered?.reply){
+   applyResult(t,remembered.reply);t.trace=remembered.trace;t.modelRequests=0;
++  // 整句被自動拆進四格：把拆解結果填進下方分類欄位，方便玩家微調或教學
++  for(const [slot,value] of Object.entries(remembered.split??{}))if(teachingForm.elements[slot])teachingForm.elements[slot].value=value;
+   s.tasks.unshift(t);selected=t.id;clearDraft();return;
+  }
+  const start=performance.now(),diagnosis={};""")
+diff --git a/airoom-review/v1.6/classified.js b/airoom-review/v1.6/classified.js
+index d4d9486..dc066c7 100644
+--- a/airoom-review/v1.6/classified.js
++++ b/airoom-review/v1.6/classified.js
+@@ -263,12 +263,47 @@ function studioTaughtReply(reply){
+   return json({status:"local",reply,trace:{trade:reply.args,memory:true},inference:{requests:0,costUsd:0}});
+ }
+ 
++// 單一輸入框的整句：拆成四個分類（裝備／瓦詞／一般詞綴／狀態），每一塊都用「永久記憶庫 → 內建字典」認得才算數；
++// 只要有一塊不認得就整句放棄（交給原本的流程去研究或追問），不猜、不呼叫 AI。
++async function studioSplitSentence(env,task,input){
++  const tokens=teachingClean(input.text).split(/[\s、,，;；]+/u).filter(Boolean);
++  if(!tokens.length||tokens.length>12)return null;
++  const rows=await teachingRows(env,task.realm,input.text);
++  const knowledge=await studioRules(env,task);
++  const fields={equipment:[],implicit:[],stat:[],status:[]};
++  const rest=[];
++  for(const token of tokens){
++    if(teachingStatus(token)!==null)fields.status.push(token);
++    else if(teachingParse(task,"equipment",token,undefined,knowledge.rules)!==null)fields.equipment.push(token);
++    else rest.push(token);
++  }
++  if(fields.equipment.length>1)return null;
++  const gearCriteria=fields.equipment.length?teachingParse(task,"equipment",fields.equipment[0],undefined,knowledge.rules):undefined;
++  const gearKey=teachingGearKey(gearCriteria);
++  let usedMemory=false;
++  for(const token of rest){
++    const remembered=["implicit","stat"].find(slot=>teachingMemory(rows,slot,token,gearKey));
++    if(remembered){fields[remembered].push(token);usedMemory=true;continue;}
++    if(teachingVaalAlias(token)||/^(?:瓦出|瓦爾|[污汙]染|腐化|隱性)/u.test(token)&&teachingParse(task,"implicit",token,gearCriteria,knowledge.rules)){fields.implicit.push(token);continue;}
++    if(teachingParse(task,"stat",token,gearCriteria,knowledge.rules)){fields.stat.push(token);continue;}
++    return null;   // 不認得的黑話：整句交給原本的研究／追問流程
++  }
++  const joined=Object.fromEntries(Object.entries(fields).map(([slot,list])=>[slot,list.join("、")]));
++  const out=await (await studioClassify(env,{fields:joined,realm:input.realm,league:input.league,id:input.id,persist:false},null)).json();
++  if(!out.reply||Object.keys(out.pending??{}).length||Object.keys(out.problems??{}).length)return null;
++  return {reply:out.reply,fields:joined,memory:usedMemory};
++}
++
+ async function studioTeachingLookup(env,input){
+   let task;
+   try{task=RoomCore.create(input.text,input.realm,input.league,input.id);}
+   catch{return json({error:"快查格式無效"},400);}
+-  const result=RoomCore.moduleFor(task.text)==="poe1"?await studioTaughtQuick(env,task):null;
+-  return result?studioTaughtReply(result):json({status:"miss"});
++  if(RoomCore.moduleFor(task.text)!=="poe1")return json({status:"miss"});
++  const result=await studioTaughtQuick(env,task);
++  if(result)return studioTaughtReply(result);
++  const split=await studioSplitSentence(env,task,input);
++  return split?json({status:"local",reply:split.reply,split:split.fields,trace:{trade:split.reply.args,memory:split.memory,split:true},
++    inference:{requests:0,costUsd:0}}):json({status:"miss"});
+ }
+ 
+ async function teachingTicket(env,task,slot,raw,criteria){
+diff --git a/airoom-review/v1.6/mobile-studio.css b/airoom-review/v1.6/mobile-studio.css
+index 339f414..95739fe 100644
+--- a/airoom-review/v1.6/mobile-studio.css
++++ b/airoom-review/v1.6/mobile-studio.css
+@@ -13,8 +13,7 @@ header{flex-wrap:wrap}
+ #classifiedChoices strong{display:block;margin-bottom:.25rem}
+ #classifiedChoices button{margin:.2rem .35rem .2rem 0}
+ 
+-/* 階段 1：先隱藏最上方單一大輸入框與按鈕（程式碼保留，階段 4 再開啟） */
+-label[for=sentence],#sentence,#submit,#newSearch{display:none!important}
++/* 階段 4：單一大輸入框與按鈕已重新開啟（階段 1 曾暫時隱藏）。下方四格保留給教學與微調。 */
+ 
+ /* 四個分類欄位永遠橫向一排；螢幕太窄就在這一排裡左右滑動（不換成 2x2） */
+ #classifiedCells{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:.6rem;overflow-x:auto;padding-bottom:.4rem;-webkit-overflow-scrolling:touch}
+diff --git a/airoom-review/v1.6/tests/classified-fields.browser.cjs b/airoom-review/v1.6/tests/classified-fields.browser.cjs
+index 06ee2b9..cf01f3d 100644
+--- a/airoom-review/v1.6/tests/classified-fields.browser.cjs
++++ b/airoom-review/v1.6/tests/classified-fields.browser.cjs
+@@ -84,9 +84,9 @@ async function test() {
+     for (const [name, viewport, mobile] of [['desktop', {width: 1100, height: 900}, false], ['phone', {width: 390, height: 844}, true]]) {
+       const {page, errors} = await open(browser, worker, viewport, mobile);
+       // 1. the hidden single box: nothing of it is visible, and what is typed into it earlier is not read
+-      for (const selector of ['#sentence', '#submit', '#newSearch'])
+-        assert.equal(await page.locator(selector).isVisible(), false, selector + ' hidden');
+-      await page.evaluate(() => { document.getElementById('sentence').value = '殘留：戒指 血999'; });
++      // 階段 4：單一輸入框已重新開啟；四格查詢不讀它的內容
++      assert.equal(await page.locator('#sentence').isVisible(), true, 'single box is back');
++      await page.locator('#sentence').fill('殘留：戒指 血999');
+       // 5. four cells in one row, never 2x2; narrow screens scroll sideways
+       const boxes = await page.locator('#classifiedCells label').evaluateAll(labels => labels.map(l => { const r = l.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y), Math.round(r.width)]; }));
+       assert.equal(new Set(boxes.map(b => b[1])).size, 1, name + ': one row ' + JSON.stringify(boxes));
+diff --git a/airoom-review/v1.6/tests/follow-up.browser.cjs b/airoom-review/v1.6/tests/follow-up.browser.cjs
+index 4778f26..b2ca7f9 100644
+--- a/airoom-review/v1.6/tests/follow-up.browser.cjs
++++ b/airoom-review/v1.6/tests/follow-up.browser.cjs
+@@ -13,15 +13,12 @@ const browserKey = 'browser-offline-gemini-key';
+ assert.ok(code, 'The isolated browser test requires its own room code');
+ 
+ 
+-// 階段 1：單一輸入框與「解析需求／重新查詢」被 CSS 隱藏（程式保留）。Playwright 不能點隱藏元素，
+-// 這些輔助函式直接操作保留下來的控制項，驗證舊的句子解析流程沒被破壞；新版入口（四格）另有 tests/classified-fields.browser.cjs。
+-async function typeSentence(page, text) {
+-  await page.evaluate(value => { const box = document.getElementById('sentence'); box.value = value; box.dispatchEvent(new Event('input', {bubbles: true})); }, text);
+-}
+-const sentenceValue = page => page.evaluate(() => document.getElementById('sentence').value);
+-const pressSubmit = page => page.evaluate(() => document.getElementById('submit').click());
+-const pressNewSearch = page => page.evaluate(() => document.getElementById('newSearch').click());
+-const controlShown = (page, id) => page.evaluate(name => !document.getElementById(name).hidden, id);
++// 階段 4：單一輸入框與按鈕已重新開啟，回到一般操作（填字、點按鈕），不再用 DOM 直接觸發。
++async function typeSentence(page, text) { await page.locator('#sentence').fill(text); }
++const sentenceValue = page => page.locator('#sentence').inputValue();
++const pressSubmit = page => page.getByRole('button', {name: '解析需求'}).click();
++const pressNewSearch = page => page.getByRole('button', {name: '重新查詢'}).click();
++const controlShown = (page, id) => page.locator('#' + id).isVisible();
+ 
+ async function localWorker() {
+   if (!build) return null;
+diff --git a/airoom-review/v1.6/tests/research.test.mjs b/airoom-review/v1.6/tests/research.test.mjs
+index 70b9f45..2338123 100644
+--- a/airoom-review/v1.6/tests/research.test.mjs
++++ b/airoom-review/v1.6/tests/research.test.mjs
+@@ -1216,3 +1216,29 @@ test('Stage 3 fixes: numeric generalization, isolation, contradiction never stor
+   if(process.env.AIROOM_STAGE3FIX_REPORT)(await import('node:fs')).writeFileSync(process.env.AIROOM_STAGE3FIX_REPORT,JSON.stringify(report,null,1)+'\n');
+ });
+ 
++test('Stage 4: a whole sentence is split into the four slots (memory → dictionary) with no model call, unknown slang falls back',async t=>{
++  let asked=0;
++  const h=await harness(t,()=>{asked++;return null;},geminiConfigured);
++  const report={};
++  const memory=async text=>{const req=task(text);const out=await h.api('memory',req);report[text]=out;return out;};
++  const sentence=await memory('6L 魔血 力量20% 血100');
++  assert.equal(sentence.status,'local');
++  assert.deepEqual(sentence.split,{equipment:'魔血',implicit:'力量20%',stat:'血100',status:'6l'});
++  const q=sentence.reply.args;
++  assert.equal(q.item.name,'魔血');
++  assert.equal(q.links,6);
++  assert.deepEqual(q.stats.map(row=>[row.id,row.min]).sort(),[['implicit.stat_734614379',20],['pseudo.pseudo_total_life',100]]);
++  assert.equal(sentence.inference.requests,0);
++  const single=await memory('力量20%');
++  assert.equal(single.status,'local');
++  assert.deepEqual(single.reply.args.stats.map(row=>[row.id,row.min]),[['implicit.stat_734614379',20]]);
++  // unknown slang: not guessed, handed to the old flow (miss), still zero calls here
++  assert.deepEqual(await memory('6L 魔血 莫名其妙黑話'),{status:'miss'});
++  // a contradiction is not auto-resolved
++  assert.deepEqual(await memory('魔血 未瓦 已瓦'),{status:'miss'});
++  // the memory lookup reads D1 only: nothing was written
++  const written=h.db.prepare("SELECT name FROM sqlite_master WHERE name='airoom_classified_terms'").get();
++  assert.ok(!written||h.db.prepare("SELECT COUNT(*) AS n FROM airoom_classified_terms").get().n===0);
++  assert.equal(asked,0);
++  if(process.env.AIROOM_STAGE4_REPORT)(await import('node:fs')).writeFileSync(process.env.AIROOM_STAGE4_REPORT,JSON.stringify(report,null,1)+'\n');
++});
+diff --git a/airoom-review/v1.6/tests/single-box.browser.cjs b/airoom-review/v1.6/tests/single-box.browser.cjs
+new file mode 100644
+index 0000000..16303e8
+--- /dev/null
++++ b/airoom-review/v1.6/tests/single-box.browser.cjs
+@@ -0,0 +1,127 @@
++// 階段 4：重新開啟的單一輸入框 — 整句口語自動拆進四格，走 記憶庫 → 內建字典，零模型呼叫。
++// 用法：AIROOM_BUILD=<build dir> AIROOM_CHROME=<chrome> node tests/single-box.browser.cjs
++const assert = require('node:assert/strict');
++const {readFileSync, writeFileSync} = require('node:fs');
++const {join} = require('node:path');
++const {chromium} = require('playwright-core');
++const build = process.env.AIROOM_BUILD;
++const origin = 'https://airoom.test';
++const code = 'offline-fixture';
++const outboundSearches = [];
++let modelCalls = 0;
++
++async function localWorker() {
++  const {Miniflare} = require('miniflare');
++  const worker = new Miniflare({
++    modules: ['worker-v1.5.mjs', 'teach-room-legacy.mjs'].map(path => ({type: 'ESModule', path, contents: readFileSync(join(build, path), 'utf8')})), compatibilityDate: '2026-08-06',
++    bindings: {ROOM_TOKEN: code}, d1Databases: ['DB'],
++    async outboundService(request) {
++      const url = new URL(request.url);
++      if (['pathofexile.tw', 'www.pathofexile.com'].includes(url.host)) {
++        if (url.pathname.includes('/search/')) {
++          const body = await request.json();
++          outboundSearches.push(body);
++          return Response.json({id: 'fixture-query', result: ['fixture-listing'], total: 1});
++        }
++        return Response.json({result: [{listing: {price: {type: '~b/o', amount: 9, currency: 'divine'}}}]});
++      }
++      modelCalls++;
++      return new Response('no model calls allowed in this test', {status: 500});
++    },
++  });
++  const db = await worker.getD1Database('DB');
++  global.memoryDb = db;
++  const schema = `CREATE TABLE rate(bucket TEXT PRIMARY KEY,n INTEGER);
++    CREATE TABLE rules(id INTEGER PRIMARY KEY,term TEXT,kind TEXT,value TEXT,status TEXT);
++    CREATE TABLE prices(key TEXT PRIMARY KEY,verified_on TEXT,source TEXT,in_per_mtok REAL,out_per_mtok REAL);
++    CREATE TABLE ledger(id INTEGER PRIMARY KEY,ts REAL,provider TEXT,model TEXT,amount REAL,state TEXT,note TEXT);\n` +
++    readFileSync(join(build, 'd1-v1.5.sql'), 'utf8');
++  await db.batch(schema.split(';').filter(s => s.trim()).map(s => db.prepare(s)));
++  return worker;
++}
++
++async function open(browser, worker, viewport, mobile) {
++  const page = await browser.newPage({viewport, isMobile: mobile, hasTouch: mobile});
++  page.setDefaultTimeout(12000);
++  const errors = [];
++  page.on('pageerror', error => errors.push('pageerror: ' + error.message));
++  page.on('console', message => { if (message.type() === 'error') errors.push('console: ' + message.text()); });
++  await page.route(origin + '/**', async route => {
++    const req = route.request();
++    const result = await worker.dispatchFetch(req.url(), {method: req.method(), headers: await req.allHeaders(), body: req.postDataBuffer()});
++    await route.fulfill({status: result.status, headers: Object.fromEntries(result.headers), body: Buffer.from(await result.arrayBuffer())});
++  });
++  await page.goto(origin + '/studio/');
++  const developer = page.locator('#developerPanel');
++  await developer.locator(':scope > summary').click();
++  await page.getByText('雲端工作室', {exact: true}).click();
++  await page.locator('#cloudCode').fill(code);
++  await page.getByRole('button', {name: '連線', exact: true}).click();
++  await page.getByText(/雲端已連線/).waitFor();
++  await developer.locator(':scope > summary').click();
++  return {page, errors};
++}
++
++async function submit(page, fields) {
++  const form = page.locator('#classified');
++  for (const [name, label] of [['equipment', '裝備 / 基底'], ['implicit', '瓦詞 / 隱性'], ['stat', '一般詞綴'], ['status', '其他 / 狀態']])
++    await form.getByLabel(label).fill(fields[name] ?? '');
++  const classify = page.waitForResponse(r => r.url() === origin + '/api/studio/classify' && r.request().method() === 'POST');
++  const buyout = page.waitForResponse(r => r.url() === origin + '/api/studio/buyout' && r.request().method() === 'POST', {timeout: 6000}).catch(() => null);
++  const before = outboundSearches.length;
++  await form.getByRole('button', {name: '分類查詢並記住'}).click();
++  const outcome = await (await classify).json();
++  const market = await buyout;
++  await page.waitForTimeout(300);
++  const shown = await page.locator('#buyoutQuery').count() ? JSON.parse(await page.locator('#buyoutQuery').first().textContent()) : null;
++  return {outcome, buyoutStatus: market ? (await market.json()).status : null, shown, outbound: outboundSearches.slice(before)};
++}
++
++
++
++async function test() {
++  const browser = await chromium.launch({executablePath: process.env.AIROOM_CHROME, args: ['--no-sandbox']});
++  const worker = await localWorker();
++  const report = {};
++  try {
++    for (const [name, viewport, mobile] of [['desktop', {width: 1100, height: 900}, false], ['phone', {width: 390, height: 844}, true]]) {
++      const {page, errors} = await open(browser, worker, viewport, mobile);
++      assert.equal(await page.locator('#sentence').isVisible(), true);
++      for (const [sentence, expected] of [
++        ['力量20%', {stats: [['implicit.stat_734614379', 20]]}],
++        ['6L 魔血 力量20% 血100', {name: '魔血', stats: [['implicit.stat_734614379', 20], ['pseudo.pseudo_total_life', 100]], links: 6}],
++      ]) {
++        await page.locator('#sentence').fill(sentence);
++        const memory = page.waitForResponse(r => r.url() === origin + '/api/studio/memory' && r.request().method() === 'POST');
++        const buyout = page.waitForResponse(r => r.url() === origin + '/api/studio/buyout' && r.request().method() === 'POST', {timeout: 8000}).catch(() => null);
++        const before = outboundSearches.length;
++        await page.getByRole('button', {name: '解析需求'}).click();
++        const local = await (await memory).json();
++        assert.equal(local.status, 'local', sentence);
++        assert.equal(local.inference.requests, 0, sentence);
++        const args = local.reply.args;
++        assert.deepEqual(args.stats.map(row => [row.id, row.min]).sort(), expected.stats.slice().sort(), sentence);
++        if (expected.name) assert.equal(args.item.name, expected.name);
++        if (expected.links) assert.equal(args.links, expected.links);
++        await buyout;
++        await page.locator('#buyoutQuery').first().waitFor({state: 'attached'});
++        const shown = JSON.parse(await page.locator('#buyoutQuery').first().textContent()).query;
++        assert.ok(shown.stats[0].filters.some(row => row.id === 'implicit.stat_734614379' && row.value.min === 20), sentence);
++        // the split result fills the four cells for fine-tuning
++        const cells = await page.locator('#classified').evaluate(form => Object.fromEntries(['equipment', 'implicit', 'stat', 'status'].map(n => [n, form.elements[n].value])));
++        report[name + ':' + sentence] = {split: local.split, cells, finalQuery: shown, outboundSearchBodies: outboundSearches.slice(before)};
++        assert.equal(cells.implicit, '力量20%');
++        await page.getByRole('button', {name: '重新查詢'}).click();
++      }
++      assert.deepEqual(errors, [], name + ' javascript errors');
++      await page.close();
++    }
++    assert.equal(modelCalls, 0);
++    writeFileSync(process.env.AIROOM_REPORT || '/dev/stdout', JSON.stringify(report, null, 1) + '\n');
++    console.log('PASS: single input box (typed sentence → split into four slots → final trade JSON, zero model calls, desktop and phone)');
++  } finally {
++    await browser.close();
++    await worker.dispose();
++  }
++}
++test().catch(error => { console.error(error); process.exit(1); });

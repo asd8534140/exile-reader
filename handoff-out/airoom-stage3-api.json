@@ -1,0 +1,179 @@
+{
+ "api_level_loop": {
+  "first": {
+   "pending": {
+    "implicit": [
+     "全部召喚物技能寶石 +# 等級",
+     "此物品插槽中召喚物寶石等級 +#"
+    ]
+   },
+   "requests": 0,
+   "stored": 0
+  },
+  "taught": {
+   "label": "此物品插槽中召喚物寶石等級 +#",
+   "requests": 0,
+   "stored": [
+    {
+     "slot": "implicit",
+     "term": "召喚物+1",
+     "rule": {
+      "stats": [
+       {
+        "id": "implicit.stat_3604946673",
+        "min": 1,
+        "max": null
+       }
+      ],
+      "corrupted": true
+     }
+    }
+   ]
+  },
+  "second": {
+   "pending": {},
+   "requests": 0,
+   "query": {
+    "status": {
+     "option": "online"
+    },
+    "name": "烈炎之袍",
+    "type": "學者之袍",
+    "stats": [
+     {
+      "type": "and",
+      "filters": [
+       {
+        "id": "implicit.stat_3604946673",
+        "value": {
+         "min": 1
+        }
+       }
+      ]
+     }
+    ],
+    "filters": {
+     "misc_filters": {
+      "filters": {
+       "corrupted": {
+        "option": "true"
+       }
+      }
+     }
+    }
+   }
+  },
+  "overwrite": {
+   "rowsForTerm": 1,
+   "now": [
+    {
+     "id": "implicit.stat_2162097452",
+     "value": {
+      "min": 1
+     }
+    }
+   ]
+  }
+ },
+ "chromium_loop_with_page_reload": {
+  "firstAsk": {
+   "pending": [
+    "全部召喚物技能寶石 +# 等級",
+    "此物品插槽中召喚物寶石等級 +#"
+   ]
+  },
+  "storedRow": {
+   "term": "召喚物+1",
+   "rule": {
+    "criteria": {
+     "stats": [
+      {
+       "id": "implicit.stat_3604946673",
+       "min": 1,
+       "max": null
+      }
+     ],
+     "corrupted": true
+    },
+    "anchor": "召喚物",
+    "pattern": {
+     "left": "召喚物+",
+     "right": "",
+     "low": true,
+     "high": false
+    }
+   }
+  },
+  "afterReload": {
+   "pending": {},
+   "modelRequests": 0,
+   "finalQuery": {
+    "status": {
+     "option": "online"
+    },
+    "name": "烈炎之袍",
+    "type": "學者之袍",
+    "stats": [
+     {
+      "type": "and",
+      "filters": [
+       {
+        "id": "implicit.stat_3604946673",
+        "value": {
+         "min": 1
+        }
+       }
+      ]
+     }
+    ],
+    "filters": {
+     "misc_filters": {
+      "filters": {
+       "corrupted": {
+        "option": "true"
+       }
+      }
+     }
+    }
+   },
+   "shownOnPage": {
+    "status": {
+     "option": "securable"
+    },
+    "name": "烈炎之袍",
+    "type": "學者之袍",
+    "stats": [
+     {
+      "type": "and",
+      "filters": [
+       {
+        "id": "implicit.stat_3604946673",
+        "value": {
+         "min": 1
+        }
+       }
+      ]
+     }
+    ],
+    "filters": {
+     "misc_filters": {
+      "filters": {
+       "corrupted": {
+        "option": "true"
+       }
+      }
+     },
+     "trade_filters": {
+      "filters": {
+       "sale_type": {
+        "option": "priced"
+       }
+      }
+     }
+    }
+   }
+  },
+  "outboundSearchBodies": [],
+  "modelCalls": 0
+ }
+}

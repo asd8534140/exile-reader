@@ -1,0 +1,439 @@
+{
+ "unit_level_memory_lookup": {
+  "6L 魔血 力量20% 血100": {
+   "status": "local",
+   "reply": {
+    "v": 1,
+    "id": "ff5c1af5-f2ff-4c1a-b9e0-f6d539329586",
+    "realm": "tw",
+    "action": "trade_search",
+    "args": {
+     "stats": [
+      {
+       "id": "implicit.stat_734614379",
+       "min": 20,
+       "max": null
+      },
+      {
+       "id": "pseudo.pseudo_total_life",
+       "min": 100,
+       "max": null
+      }
+     ],
+     "item": {
+      "name": "魔血",
+      "type": "重革腰帶"
+     },
+     "corrupted": true,
+     "links": 6
+    }
+   },
+   "split": {
+    "equipment": "魔血",
+    "implicit": "力量20%",
+    "stat": "血100",
+    "status": "6l"
+   },
+   "trace": {
+    "trade": {
+     "stats": [
+      {
+       "id": "implicit.stat_734614379",
+       "min": 20,
+       "max": null
+      },
+      {
+       "id": "pseudo.pseudo_total_life",
+       "min": 100,
+       "max": null
+      }
+     ],
+     "item": {
+      "name": "魔血",
+      "type": "重革腰帶"
+     },
+     "corrupted": true,
+     "links": 6
+    },
+    "memory": false,
+    "split": true
+   },
+   "inference": {
+    "requests": 0,
+    "costUsd": 0
+   }
+  },
+  "力量20%": {
+   "status": "local",
+   "reply": {
+    "v": 1,
+    "id": "729b5c08-4f35-4341-a435-dcc20a671dc9",
+    "realm": "tw",
+    "action": "trade_search",
+    "args": {
+     "stats": [
+      {
+       "id": "implicit.stat_734614379",
+       "min": 20,
+       "max": null
+      }
+     ],
+     "corrupted": true
+    }
+   },
+   "split": {
+    "equipment": "",
+    "implicit": "力量20%",
+    "stat": "",
+    "status": ""
+   },
+   "trace": {
+    "trade": {
+     "stats": [
+      {
+       "id": "implicit.stat_734614379",
+       "min": 20,
+       "max": null
+      }
+     ],
+     "corrupted": true
+    },
+    "memory": false,
+    "split": true
+   },
+   "inference": {
+    "requests": 0,
+    "costUsd": 0
+   }
+  },
+  "6L 魔血 莫名其妙黑話": {
+   "status": "miss"
+  },
+  "魔血 未瓦 已瓦": {
+   "status": "miss"
+  }
+ },
+ "chromium_single_box": {
+  "desktop:力量20%": {
+   "split": {
+    "equipment": "",
+    "implicit": "力量20%",
+    "stat": "",
+    "status": ""
+   },
+   "cells": {
+    "equipment": "",
+    "implicit": "力量20%",
+    "stat": "",
+    "status": ""
+   },
+   "finalQuery": {
+    "status": {
+     "option": "securable"
+    },
+    "stats": [
+     {
+      "type": "and",
+      "filters": [
+       {
+        "id": "implicit.stat_734614379",
+        "value": {
+         "min": 20
+        }
+       }
+      ]
+     }
+    ],
+    "filters": {
+     "misc_filters": {
+      "filters": {
+       "corrupted": {
+        "option": "true"
+       }
+      }
+     },
+     "trade_filters": {
+      "filters": {
+       "sale_type": {
+        "option": "priced"
+       }
+      }
+     }
+    }
+   },
+   "outboundSearchBodies": [
+    {
+     "query": {
+      "status": {
+       "option": "securable"
+      },
+      "stats": [
+       {
+        "type": "and",
+        "filters": [
+         {
+          "id": "implicit.stat_734614379",
+          "value": {
+           "min": 20
+          }
+         }
+        ]
+       }
+      ],
+      "filters": {
+       "misc_filters": {
+        "filters": {
+         "corrupted": {
+          "option": "true"
+         }
+        }
+       },
+       "trade_filters": {
+        "filters": {
+         "sale_type": {
+          "option": "priced"
+         }
+        }
+       }
+      }
+     },
+     "sort": {
+      "price": "asc"
+     }
+    }
+   ]
+  },
+  "desktop:6L 魔血 力量20% 血100": {
+   "split": {
+    "equipment": "魔血",
+    "implicit": "力量20%",
+    "stat": "血100",
+    "status": "6l"
+   },
+   "cells": {
+    "equipment": "魔血",
+    "implicit": "力量20%",
+    "stat": "血100",
+    "status": "6l"
+   },
+   "finalQuery": {
+    "status": {
+     "option": "securable"
+    },
+    "name": "魔血",
+    "type": "重革腰帶",
+    "stats": [
+     {
+      "type": "and",
+      "filters": [
+       {
+        "id": "implicit.stat_734614379",
+        "value": {
+         "min": 20
+        }
+       },
+       {
+        "id": "pseudo.pseudo_total_life",
+        "value": {
+         "min": 100
+        }
+       }
+      ]
+     }
+    ],
+    "filters": {
+     "socket_filters": {
+      "filters": {
+       "links": {
+        "min": 6
+       }
+      }
+     },
+     "misc_filters": {
+      "filters": {
+       "corrupted": {
+        "option": "true"
+       }
+      }
+     },
+     "trade_filters": {
+      "filters": {
+       "sale_type": {
+        "option": "priced"
+       }
+      }
+     }
+    }
+   },
+   "outboundSearchBodies": [
+    {
+     "query": {
+      "status": {
+       "option": "securable"
+      },
+      "name": "魔血",
+      "type": "重革腰帶",
+      "stats": [
+       {
+        "type": "and",
+        "filters": [
+         {
+          "id": "implicit.stat_734614379",
+          "value": {
+           "min": 20
+          }
+         },
+         {
+          "id": "pseudo.pseudo_total_life",
+          "value": {
+           "min": 100
+          }
+         }
+        ]
+       }
+      ],
+      "filters": {
+       "socket_filters": {
+        "filters": {
+         "links": {
+          "min": 6
+         }
+        }
+       },
+       "misc_filters": {
+        "filters": {
+         "corrupted": {
+          "option": "true"
+         }
+        }
+       },
+       "trade_filters": {
+        "filters": {
+         "sale_type": {
+          "option": "priced"
+         }
+        }
+       }
+      }
+     },
+     "sort": {
+      "price": "asc"
+     }
+    }
+   ]
+  },
+  "phone:力量20%": {
+   "split": {
+    "equipment": "",
+    "implicit": "力量20%",
+    "stat": "",
+    "status": ""
+   },
+   "cells": {
+    "equipment": "",
+    "implicit": "力量20%",
+    "stat": "",
+    "status": ""
+   },
+   "finalQuery": {
+    "status": {
+     "option": "securable"
+    },
+    "stats": [
+     {
+      "type": "and",
+      "filters": [
+       {
+        "id": "implicit.stat_734614379",
+        "value": {
+         "min": 20
+        }
+       }
+      ]
+     }
+    ],
+    "filters": {
+     "misc_filters": {
+      "filters": {
+       "corrupted": {
+        "option": "true"
+       }
+      }
+     },
+     "trade_filters": {
+      "filters": {
+       "sale_type": {
+        "option": "priced"
+       }
+      }
+     }
+    }
+   },
+   "outboundSearchBodies": []
+  },
+  "phone:6L 魔血 力量20% 血100": {
+   "split": {
+    "equipment": "魔血",
+    "implicit": "力量20%",
+    "stat": "血100",
+    "status": "6l"
+   },
+   "cells": {
+    "equipment": "魔血",
+    "implicit": "力量20%",
+    "stat": "血100",
+    "status": "6l"
+   },
+   "finalQuery": {
+    "status": {
+     "option": "securable"
+    },
+    "name": "魔血",
+    "type": "重革腰帶",
+    "stats": [
+     {
+      "type": "and",
+      "filters": [
+       {
+        "id": "implicit.stat_734614379",
+        "value": {
+         "min": 20
+        }
+       },
+       {
+        "id": "pseudo.pseudo_total_life",
+        "value": {
+         "min": 100
+        }
+       }
+      ]
+     }
+    ],
+    "filters": {
+     "socket_filters": {
+      "filters": {
+       "links": {
+        "min": 6
+       }
+      }
+     },
+     "misc_filters": {
+      "filters": {
+       "corrupted": {
+        "option": "true"
+       }
+      }
+     },
+     "trade_filters": {
+      "filters": {
+       "sale_type": {
+        "option": "priced"
+       }
+      }
+     }
+    }
+   },
+   "outboundSearchBodies": []
+  }
+ }
+}
