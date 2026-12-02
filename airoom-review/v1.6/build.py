@@ -164,7 +164,7 @@ def restore_roll_resolution(source):
 def mount_item_names(source, catalogue):
     source = splice(source, "globalThis.RoomCore = (() => {", catalogue + "\n\nglobalThis.RoomCore = (() => {")
     source = splice(source, "      exact(a,[identity===undefined?'category':'item','stats',...(a?.price===undefined?[]:['price'])]);",
-                    """      const extras=['price','gem','corrupted','defences','pair'].filter(field=>a[field]!==undefined);
+                    """      const extras=['price','gem','corrupted','mirrored','defences','pair'].filter(field=>a[field]!==undefined);
       exact(a,[identity===undefined?'category':'item','stats',...extras]);
       if(a.defences!==undefined){
         const keys=Object.keys(a.defences??{});
@@ -181,7 +181,8 @@ def mount_item_names(source, catalogue):
           Object.entries(a.gem).every(([key,value])=>Number.isInteger(value)&&value>=Number(key==='level')&&value<=100),
           '寶石等級或品質無效');
       }
-      if(a.corrupted!==undefined)check(a.corrupted===true,'污染條件無效');""")
+      for(const field of ['corrupted','mirrored'])
+        if(a[field]!==undefined)check(typeof a[field]==='boolean','物品狀態條件無效');""")
     source = splice(source, "check(confirmed && confirmed[0] === (named ? 'unique':'base') && confirmed[1] === identity.type,",
                     """check(confirmed && confirmed[0] === (named ? 'unique':'base') && confirmed[1] === identity.type||
           RoomItems.verifies(identity,t.realm),""")
@@ -208,10 +209,11 @@ def mount_item_names(source, catalogue):
       [{type:'and',filters:r.args.stats.map(RoomItems.tradeStat)}]""")
     source = splice(source, "      ...(r.args.price?{trade_filters:",
                     """      ...(r.args.defences?{armour_filters:{filters:r.args.defences}}:{}),
-      ...(r.args.gem||r.args.corrupted?{misc_filters:{filters:{
+      ...(r.args.gem||r.args.corrupted!==undefined||r.args.mirrored!==undefined?{misc_filters:{filters:{
         ...Object.fromEntries(Object.entries(r.args.gem??{}).map(([key,value])=>
           [key==='level'?'gem_level':key,{min:value,max:value}])),
-        ...(r.args.corrupted?{corrupted:{option:'true'}}:{})
+        ...Object.fromEntries(['corrupted','mirrored'].filter(key=>r.args[key]!==undefined)
+          .map(key=>[key,{option:String(r.args[key])}]))
       }}}:{}),
       ...(r.args.price?{trade_filters:""")
     source = splice(source, "  function parse(t,rules=[],diagnosis={}) {",
@@ -320,10 +322,23 @@ def mount_item_names(source, catalogue):
       const leadingAmount=amountFirst(input);""")
     return splice(source, "  function clarification(t, diagnosis) {",
                   """  function parse(t,rules=[],diagnosis={}){
-    const local=parseLocal(t,[],diagnosis);
+    if(moduleFor(t.text)!=='poe1'||isItemText(t.text)||/^(編年史|資料)\\s*[:：]/u.test(t.text.trim()))
+      return parseLocal(t,rules,diagnosis);
+    const {filters,rest,conflict}=RoomItems.marketStatus(t.text.normalize('NFKC'));
+    const normalized={...t,text:RoomItems.socketShorthand(rest)};
+    const checkStatus=(result,trace)=>{
+      if(conflict||filters.corrupted===false&&(result?.args.corrupted||trace.known?.corrupted)){
+        trace.localMessage='查詢中的污染狀態互相衝突，請確認要查已污染或未污染的裝備。';
+        trace.unknown=t.text;
+        return null;
+      }
+      if(trace.known)trace.known={...trace.known,...filters};
+      return result?.action==='trade_search'?reply(t,'trade_search',{...result.args,...filters}):result;
+    };
+    const local=checkStatus(parseLocal(normalized,[],diagnosis),diagnosis);
     if(local||!rules.length||!diagnosis.unknown||diagnosis.localMessage)return local;
     const replay={};
-    const learned=parseLocal(t,rules,replay);
+    const learned=checkStatus(parseLocal(normalized,rules,replay),replay);
     const known=diagnosis.known??{stats:[]};
     const resolved=learned?.action==='trade_search'?learned.args:replay.known;
     if(!resolved||(diagnosis.itemCategory&&diagnosis.itemCategory!==replay.itemCategory)||

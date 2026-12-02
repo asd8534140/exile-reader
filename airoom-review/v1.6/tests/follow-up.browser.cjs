@@ -26,8 +26,8 @@ async function localWorker() {
       if(mockGemini&&url.host==='generativelanguage.googleapis.com'){
         assert.equal(url.pathname,'/v1beta/models/gemini-3.5-flash-lite:generateContent');
         assert.equal(request.headers.get('x-goog-api-key'),modelCalls===0?browserKey:workerKey);
-        const answer=++modelCalls===1?{q:'元氣額度是最大生命嗎？'}:
-          {m:[['s','元氣額度','pseudo.pseudo_total_life']]};
+        const answer=++modelCalls===1?{trade:{}}:
+          {trade:{stats:[['元氣額度','pseudo.pseudo_total_life',80,null]]}};
         return Response.json({candidates:[{content:{parts:[{text:JSON.stringify(answer)}]},finishReason:'STOP'}],
           usageMetadata:{promptTokenCount:120,candidatesTokenCount:60}});
       }
@@ -94,7 +94,7 @@ async function test() {
       await page.getByText('已儲存自訂金鑰。',{exact:true}).waitFor();
       await page.locator('#sentence').fill('戒指 元氣額度80');
       await page.getByRole('button',{name:'解析需求'}).click();
-      await result.getByText('元氣額度是最大生命嗎？').waitFor();
+      await result.getByRole('textbox',{name:'補充回答'}).waitFor();
       const diagnostic = (key,value)=>developer.getByText(key,{exact:true}).locator('..').getByText(value,{exact:true});
       await diagnostic('AI API 次數','1 次').waitFor();
       await diagnostic('D1 帳本','US$0.000000').waitFor();
@@ -175,6 +175,8 @@ async function test() {
       ['8天賦 大型星團珠寶 弓類傷害','巨型星團珠寶',undefined,[
         {id:'enchant.stat_3086156145',value:{min:8,max:8}},{id:'enchant.stat_3948993189',value:{option:4}}]],
       ['獵首 瓦出力量','皮革腰帶',{corrupted:{option:'true'}},[{id:'implicit.stat_734614379',value:{min:1}}]],
+      ['插槽內+1火袍','學者之袍',{corrupted:{option:'true'}},[{id:'implicit.stat_2843100721',value:{min:1}}]],
+      ['達拉的罪惡 未汙染 未複製','賢者之袍',{corrupted:{option:'false'},mirrored:{option:'false'}},[]],
       ['三球鞋','儀式短靴',undefined,[]],
       ['大CI','秘術長衣',undefined,[]],
     ]){
@@ -190,6 +192,8 @@ async function test() {
       if(text==='三項 憎恨基礎暴率 紀律擊回')assert.equal(query.name,'看守之眼');
       if(text==='三球鞋')assert.equal(query.name,'芮勒蓋許的急躁');
       if(text==='大CI')assert.equal(query.name,'薛朗的護身長袍');
+      if(text==='插槽內+1火袍')assert.equal(query.name,'烈炎之袍');
+      if(text==='達拉的罪惡 未汙染 未複製')assert.equal(query.name,'達拉的罪刑');
       if(text==='對碰 屍骨盟約')assert.equal(query.stats[0].type,'count');
       assert.deepEqual(query.filters.misc_filters?.filters,filters);
       assert.deepEqual(query.stats[0].filters,stats);

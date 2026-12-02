@@ -167,7 +167,7 @@ test('Gemini abstention opens a question and the manual retry uses the same task
   const opts={...query,autoResearch:true,noAI:false};
   assert.equal((await h.api('resolve',opts)).status,'running');
   const pending=await h.finish(query.id);
-  assert.equal(pending.reply.args.text,'元氣額度是最大生命嗎？');
+  assert.notEqual(pending.reply.args.text,'元氣額度是最大生命嗎？');
   assert.equal(pending.inference.requests,1);
   const click={id:query.id,questionId:pending.question.id};
   const auth={'X-AIROOM-Gemini-Key':customGeminiKey};
@@ -178,6 +178,53 @@ test('Gemini abstention opens a question and the manual retry uses the same task
   assert.equal(result.inference.requests,2);
   assert.equal(result.inference.costUsd,0);
   assert.equal(h.calls.length,2);
+});
+
+test('socket corruption shorthand and negative statuses compile directly in both realms',async t=>{
+  const h=await harness(t,()=>assert.fail('catalogued terms must stay local'),geminiConfigured);
+  for(const [text,realm,name,min,filters] of [
+    ['插槽內+1火袍','tw','烈炎之袍',1,{corrupted:{option:'true'}}],
+    ['火袍 未複製 插槽內＋2','international','Cloak of Flame',2,{corrupted:{option:'true'},mirrored:{option:'false'}}],
+    ['達拉的罪惡 未汙染','tw','達拉的罪刑',null,{corrupted:{option:'false'}}],
+    ['史瓦林 不要複製 不要汙染','tw','史瓦林',null,{mirrored:{option:'false'},corrupted:{option:'false'}}],
+  ]){
+    const req=task(text,realm);
+    const outcome=await h.api('resolve',{...req,autoResearch:true,noAI:false});
+    assert.equal(outcome.status,'local',text);
+    const {query}=RoomCore.compile(RoomCore.create(text,realm,req.league,req.id),outcome.reply);
+    assert.equal(query.name,name,text);
+    assert.deepEqual(query.stats[0].filters,min===null?[]:[{id:'implicit.stat_2843100721',value:{min}}],text);
+    assert.deepEqual(query.filters.misc_filters.filters,filters,text);
+    assert.equal(outcome.inference.requests,0);
+  }
+  const conflicting=await h.api('resolve',{...task('火袍 插槽內+1 未汙染'),noAI:true});
+  assert.equal(conflicting.status,'needs_input');
+  assert.match(conflicting.reply.args.text,/狀態互相衝突/);
+});
+
+test('Gemini structured names and affixes compile after replay, preserving the original bounds and statuses',async t=>{
+  const h=await harness(t,(_payload,_round,_url,body)=>{
+    const system=body.systemInstruction.parts[0].text;
+    for(const text of ['嚴禁反問','火袍','達拉','史瓦林','implicit.stat_2843100721','mirrored:false','corrupted:false'])
+      assert.ok(system.includes(text),text);
+    return {trade:{equipment:['灰衣','Cloak of Flame'],stats:[['寶階','implicit.stat_2843100721',2,null]],filters:{corrupted:true,mirrored:false}}};
+  },geminiConfigured);
+  const req=task('灰衣 寶階+2 不要複製');
+  assert.equal((await h.api('resolve',{...req,autoResearch:true,noAI:false})).status,'running');
+  const result=await h.finish(req.id);
+  assert.equal(result.status,'done');
+  assert.deepEqual(result.reply.args,{item:{name:'烈炎之袍',type:'學者之袍'},corrupted:true,mirrored:false,
+    stats:[{id:'implicit.stat_2843100721',min:2,max:null}]});
+});
+
+test('Gemini cannot inject a status or change the player’s numeric bounds through structured output',async t=>{
+  const h=await harness(t,payload=>({trade:{stats:[['元氣額度',life,payload.text.includes('甲')?80:81,null]],
+    ...(payload.text.includes('甲')?{filters:{mirrored:false}}:{})}}),geminiConfigured);
+  for(const text of ['紫晶戒指 元氣額度80','戒指 元氣額度80']){
+    const req=task(text);
+    assert.equal((await h.api('resolve',{...req,autoResearch:true,noAI:false})).status,'running');
+    assert.equal((await h.finish(req.id)).status,'needs_input');
+  }
 });
 
 test('missing Gemini config and a quota error never fall back to a paid vendor',async t=>{

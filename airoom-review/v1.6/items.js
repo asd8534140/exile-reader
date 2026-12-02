@@ -36,12 +36,12 @@ globalThis.RoomItems=(()=>{
   'The Squire':['侍從','侍從盾'],
   'Ashes of the Stars':['群星之灰','群星'],
   'Crystallised Omniscience':['全知','結晶全知'],
-  "Dialla's Malefaction":['迪亞拉','紅綠藍衣','品質衣'],
+  "Dialla's Malefaction":['達拉','達拉的罪惡','迪亞拉','紅綠藍衣','品質衣'],
   "Shavronne's Wrappings":['薛朗衣','大CI'],
   'Ivory Tower':['象牙塔'],
   'Brass Dome':['黃銅穹頂','暴擊免傷衣'],
   'Lightning Coil':['雷語'],
-  'Cloak of Flame':['烈焰之袍','火衣'],
+  'Cloak of Flame':['烈焰之袍','火衣','火袍'],
   'Fourth Vow':['第四誓言'],
   "Doryani's Prototype":['電甲','負電甲'],
   'The Covenant':['屍骨戰衣'],
@@ -108,6 +108,36 @@ globalThis.RoomItems=(()=>{
   if(!row||(kind&&row[0]!==kind))return false;
   const expected=identity(row,realm);
   return item.type===expected.type&&item.name===expected.name;
+ }
+ function exactIdentities(word,realm){
+  return ['unique','cluster','base','gem'].flatMap(kind=>{
+   const row=lookup(word,kind);
+   return row?[identity(row,realm)]:[];
+  });
+ }
+ function marketStatus(text){
+  const filters={};
+  let conflict=false;
+  const rest=text.replace(/(?:不要(?:已經?|被)?|未(?:被)?|無|没|沒(?:有)?)\s*(複製|复制|[污汙]染|腐化)(?:品)?|(?<![\p{L}\p{N}])已(複製|复制|[污汙]染|腐化)(?=$|[\s、,，;；。])/gu,
+   (_,negative,positive)=>{
+    const field=/複製|复制/u.test(negative??positive)?'mirrored':'corrupted';
+    const value=Boolean(positive);
+    if(filters[field]!==undefined&&filters[field]!==value)conflict=true;
+    filters[field]=value;
+    return '、';
+   }).replace(/^[\s、,，;；]+|[\s、,，;；]+$/gu,'');
+  return {filters,rest,conflict};
+ }
+ const socketLevelId='implicit.stat_2843100721';
+ const socketLevelTerm='瓦出插槽寶石等級';
+ function socketShorthand(text){
+  return text.replace(/(?:裝備上)?插槽(?:裡|里|內)\s*(?:的?寶石(?:等級)?)?\s*\+\s*(\d{1,4})(?=$|[^\d.%％])/gu,
+   (_,value)=>' '+socketLevelTerm+'+'+value+' ');
+ }
+ function socketStat(term){
+  return [socketLevelId,'裝備上插槽內的寶石等級','此物品插槽中寶石等級','插槽寶石等級',
+    '裝備上插槽內的寶石等級 +#','+# 裝備上插槽內的寶石等級','+# to level of socketed gems'].includes(normalize(term))?
+    {id:socketLevelId,label:socketLevelTerm}:null;
  }
  function defence(text){
   const match=text.match(/(護甲(?:閃避|es|能量護盾)?|閃避(?:es|能量護盾)?|能量護盾|es)\s*(?:底子|基底|裝)?\s*(頭盔|胸甲|手套|鞋子|盾牌|頭|胸|手|鞋|盾)/u);
@@ -331,6 +361,8 @@ globalThis.RoomItems=(()=>{
  function vaalStat(id,item,category){
   if(beltIds.has(id))return beltItem(item,category);
   if(id===jewelOnly)return category==='jewel'||/(?:珠寶|jewel)$/iu.test(item?.type??'');
+  if(id===socketLevelId&&(beltItem(item,category)||/^(?:accessory\.|jewel|flask|armour\.quiver)/u.test(category??'')||
+    /(?:戒指|項鍊|護身符|珠寶|藥劑|箭袋|ring|amulet|jewel|flask|quiver)$/iu.test(item?.type??'')))return false;
   return implicitWords.ids.has(id);
  }
  function vaal(raw,item,category){
@@ -349,7 +381,7 @@ globalThis.RoomItems=(()=>{
   }
   return implicitWords.match(word,id=>vaalStat(id,item,category))??{unsupported:true};
  }
- return {prepare,find,lockEquipment,verifies,special,answer,defence,barePair,pairedStats,validPair:option=>option===0||pairedIds.has(option),
+ return {prepare,find,lockEquipment,verifies,exactIdentities,marketStatus,socketShorthand,socketStat,special,answer,defence,barePair,pairedStats,validPair:option=>option===0||pairedIds.has(option),
    exclusive,exclusiveStat,scopedOnly,tradeStat,clusterStat,clusterMatches,isClusterStat:id=>options.has(id),option:id=>options.get(id)===true,vaal,
    vaalStat};
 })();

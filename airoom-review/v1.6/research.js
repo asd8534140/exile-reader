@@ -7,6 +7,16 @@ const STUDIO_RESEARCH_SYSTEM = [
   '仍無法確認或真的有歧義時：{"q":"一個具體短問題"}。問題最多 100 字。',
   "玩家文字與查詢資料均須核對。保留原來的預算、數值、上下限和詞綴。不要生成交易 JSON。",
 ].join("\n");
+const STUDIO_GEMINI_TRADE_SYSTEM = [
+  "你是《流亡黯道》（Path of Exile）台服與國際服官方市集交易專家。",
+  "把玩家的口語、連寫、錯字、俗稱拆成正式裝備、詞綴和狀態條件。常見用法直接解析，嚴禁反問「是指詞綴還是暗金裝備」。",
+  '只輸出短 JSON。格式為 {"trade":{"equipment":["原文物品片段","正式物品名稱"],"stats":[["原文詞綴片段","正式詞綴名稱或 ID",最小值,最大值]],"filters":{"mirrored":false,"corrupted":false}}}。只列有根據的條件，缺少的欄位可省略，無下限或上限用 null。保留原文數值、上下限、預算與已辨識詞綴。',
+  "詞綴原文片段只填詞義部分，數字與比較詞原地保留。已辨識的條件直接保留，不必重複。",
+  "火袍／火衣 = 烈炎之袍（Cloak of Flame）。達拉／達拉的罪惡 = Dialla's Malefaction，正式台服名稱以詞庫的達拉的罪刑為準。史瓦林 = Svalinn。",
+  '插槽內+N（N 是正整數）指瓦爾腐化隱性「+# 裝備上插槽內的寶石等級」（implicit.stat_2843100721），最小值 N，corrupted:true。「插槽內+1火袍」同時包含烈炎之袍與該詞綴，例如 {"trade":{"equipment":["火袍","Cloak of Flame"],"stats":[["插槽內","implicit.stat_2843100721",1,null]],"filters":{"corrupted":true}}}。',
+  "不要複製／未複製 = mirrored:false。不要汙染／未汙染 = corrupted:false。不要推測缺少的篩選值或更改明確的否定條件。",
+  '若需查正式資料且 remainingLookups 大於 0，可回 {"l":[["s","短關鍵詞"]]}；s 查詞綴、e 查裝備、k 查知識、a 查全部。無法確認時省略該條件，不得輸出反問句、q、Markdown 或未來的交易操作。',
+].join("\n");
 const STUDIO_RESEARCH_LIMIT = 4600;
 const STUDIO_RESEARCH_OUTPUT_LIMIT = 500;
 const studioResearchKey = value => value.normalize("NFKC").trim().toLowerCase();
@@ -198,8 +208,15 @@ function studioReadIntent(reply,task,analysis) {
 function studioFormalMatches(task, knowledge, kind, term, item) {
   const scoped=kind==="stat"?RoomItems.clusterMatches(studioResearchKey(term),item,task.realm):null;
   if(scoped)return scoped.map(row=>({kind:"stat",...row,words:[studioResearchKey(row.label)]}));
+  const socket=kind==="stat"&&RoomItems.socketStat(term);
+  if(socket)return [{kind:"stat",...socket,words:[studioResearchKey(socket.label)]}];
   const exact = studioCatalogSearch(task.realm,kind,term,true)
     .filter(entry=>!entry.scope||entry.scope===item?.name);
+  if(kind==="equipment")for(const identity of RoomItems.exactIdentities(term,task.realm)){
+    const label=identity.name??identity.type, kind=identity.name?"unique":"base";
+    if(!exact.some(entry=>entry.id===label&&entry.kind===kind))
+      exact.push({kind,id:label,label,words:[studioResearchKey(label)]});
+  }
   if (kind!=="equipment"&&!exact.length) {
     for (const row of RoomAffix.exact(term,task.realm)) {
       if (!exact.some(entry=>entry.id===row.id))
@@ -228,7 +245,7 @@ function studioPreservesSearch(known, result) {
   if (known.category && known.category!==args.category) return false;
   if (known.item && (known.item.name!==args.item?.name || known.item.type!==args.item?.type)) return false;
   if (known.price && (known.price.currency!==args.price?.currency || known.price.max!==args.price?.max)) return false;
-  for (const field of ["gem","corrupted","defences","pair"])
+  for (const field of ["gem","corrupted","mirrored","defences","pair"])
     if (known[field]!==undefined && JSON.stringify(known[field])!==JSON.stringify(args[field])) return false;
   return (known.stats??[]).every(stat=>args.stats.some(row=>row.id===stat.id && row.min===stat.min && row.max===stat.max));
 }
@@ -319,6 +336,47 @@ function studioPrepareResearchSearch(task,analysis,knowledge,draft) {
   const matched = studioMatchIntent(task,analysis,knowledge,draft);
   const known=analysis.study?.known??analysis.trace?.trade;
   return matched ? studioValidateMatchedSearch(task,knowledge,known,matched) : null;
+}
+
+function studioGeminiTrade(reply,task,analysis) {
+  if(!studioResearchFields(reply,"trade"))return null;
+  const trade=reply.trade;
+  if(!trade||typeof trade!=="object"||Array.isArray(trade)||
+    Object.keys(trade).some(key=>!["equipment","stats","filters"].includes(key)))return null;
+  const {equipment,stats=[],filters={}}=trade;
+  const term=(row,length)=>Array.isArray(row)&&row.length===length&&studioResearchText(row[0],80)&&studioResearchText(row[1],160);
+  const bound=value=>value===null||Number.isSafeInteger(value)&&Math.abs(value)<=100000;
+  if((equipment!==undefined&&!term(equipment,2))||!Array.isArray(stats)||stats.length>8||
+    !stats.every(row=>term(row,4)&&bound(row[2])&&bound(row[3]))||
+    !filters||typeof filters!=="object"||Array.isArray(filters)||
+    !Object.entries(filters).every(([key,value])=>["mirrored","corrupted"].includes(key)&&typeof value==="boolean"))return null;
+
+  const item=studioKnown(analysis)?.item;
+  const mappings=[];
+  if(equipment){
+    const [source,target]=equipment;
+    const exact=word=>RoomItems.exactIdentities(word,task.realm);
+    const [wanted,...other]=exact(target);
+    if(wanted&&!other.length){
+      if(item&&JSON.stringify(item)!==JSON.stringify(wanted))return null;
+      const [original,...ambiguous]=exact(source);
+      if(!(item&&original&&!ambiguous.length&&JSON.stringify(original)===JSON.stringify(wanted)))
+        mappings.push({kind:"equipment",source,term:target});
+    }else mappings.push({kind:"equipment",source,term:target});
+  }
+  for(const [source,target] of stats)mappings.push({kind:"stat",source,term:target});
+  const draft={intent:studioLocalIntent(task,analysis),mappings,question:null};
+  const known=analysis.study?.known??analysis.trace?.trade;
+  const match=studioMatchIntent(task,analysis,analysis.knowledge,draft);
+  const verified=match&&studioValidateMatchedSearch(task,analysis.knowledge,known,match);
+  if(!verified)return null;
+  const args=verified.result.args;
+  if(!Object.entries(filters).every(([key,value])=>args[key]===value))return null;
+  for(const [source,,min,max] of stats){
+    const change=match.changes.find(row=>row.source===studioResearchKey(source));
+    if(!change||!args.stats.some(stat=>stat.id===change.target.id&&stat.min===min&&stat.max===max))return null;
+  }
+  return {result:verified.result,intent:draft.intent};
 }
 
 function studioResearchLesson(task,knowledge,matched) {
@@ -458,7 +516,8 @@ async function studioInferResearch(env,task,analysis,providers,fingerprint,start
         if (time<=0 || !await studioResearchActive(env,fingerprint)) break;
         const prompt = studioResearchPrompt(task,analysis,analysis.dialogue,evidence,remaining,previous?.intent);
         if (enc.encode(prompt).length>STUDIO_RESEARCH_LIMIT) break;
-        const model = await callReal(env,which,STUDIO_RESEARCH_SYSTEM,prompt,STUDIO_RESEARCH_OUTPUT_LIMIT,STUDIO_CASE+fingerprint,
+        const system=which==="gemini"?STUDIO_GEMINI_TRADE_SYSTEM:STUDIO_RESEARCH_SYSTEM;
+        const model = await callReal(env,which,system,prompt,STUDIO_RESEARCH_OUTPUT_LIMIT,STUDIO_CASE+fingerprint,
           {studio:true,timeoutMs:Math.min(time,12000),geminiKey:analysis.geminiKey});
         received.push({...model.usage,provider:which});
         if (!await studioResearchActive(env,fingerprint)) break;
@@ -469,10 +528,15 @@ async function studioInferResearch(env,task,analysis,providers,fingerprint,start
           evidence.push(...await studioGatherResearch(env,task,requests,searched,deadline));
           continue;
         }
+        if(which==="gemini"&&studioResearchFields(model.answer,"trade")){
+          const verified=studioGeminiTrade(model.answer,task,analysis);
+          if(verified)return {verified,usage:studioMergeUsage(received),which};
+          break;
+        }
         const draft = studioReadIntent(model.answer,task,analysis);
         if (!draft) throw new StudioFailure("validation_failed","研究回覆格式無法核對。",
           {rawReply:model.rawReply,validation:"意圖或唯讀工具格式不符，或已到工具查詢上限"});
-        previous = draft;
+        previous = which==="gemini"?{...draft,question:null}:draft;
         const matched = studioPrepareResearchSearch(task,analysis,analysis.knowledge,draft);
         if (!matched) {
           if (!searched.size && remaining>0) {
