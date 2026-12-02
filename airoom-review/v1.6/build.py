@@ -502,8 +502,24 @@ for(const button of document.querySelectorAll('[data-realm]'))
     script = splice(script, "$('realm').onchange=()=>{$('league').value=$('realm').value==='tw'?'巫影密會':'Standard';};", "")
     script = splice(script, "async function begin(text=$('sentence').value){",
                     "async function begin(text=$('sentence').value,noAI=false){")
-    script = splice(script, "C.create(text,$('realm').value,$('league').value.trim())",
-                    "C.create(text,$('realm').value,RoomMarket.realm($('realm').value).league)")
+    script = splice(script, """ await write(s=>{
+ const t=C.create(text,$('realm').value,$('league').value.trim());""",
+                    """ const realm=$('realm').value;
+ const queryTask=C.create(text,realm,RoomMarket.realm(realm).league);
+ const remembered=cloudMode&&cloudConnected&&C.moduleFor(queryTask.text)==='poe1'
+  ? await cloud('memory',{id:queryTask.id,text:queryTask.text,realm,league:queryTask.league}).catch(()=>null)
+  : null;
+ if($('realm').value!==realm)return;
+ await write(s=>{
+ const t=queryTask;""")
+    script = splice(script, " if(existing){selected=existing.id;return;}",
+                    """ if(existing&&!remembered?.reply){selected=existing.id;return;}""")
+    script = splice(script, " const start=performance.now(),diagnosis={};",
+                    """ if(remembered?.reply){
+  applyResult(t,remembered.reply);t.trace=remembered.trace;t.modelRequests=0;
+  s.tasks.unshift(t);selected=t.id;clearDraft();return;
+ }
+ const start=performance.now(),diagnosis={};""")
     script = splice(script, "else if(t&&!t.result&&!t.tradePlan)await submitCloud(t);",
                     "else if(t&&!t.result&&!t.tradePlan)await submitCloud(t,false,undefined,noAI);")
     script = splice(script, "async function submitCloud(t,confirmAlias=false,answer){",
@@ -796,14 +812,14 @@ async function studioSemanticPlan(env,task,knowledge){
                     'if (op === "resolve") return studioResolve(env,ctx,data,studioGeminiKey(env,req));')
     source = splice(source, '  if (op === "knowledge") return studioKnowledge(env, data);',
                     '  if (op === "classify") return studioClassify(env,data,studioGeminiKey(env,req));\n'
+                    '  if (op === "memory") return studioTeachingLookup(env,data);\n'
                     '  if (op === "knowledge") return studioKnowledge(env, data);')
     source = splice(source, '  const local=RoomResolver.run({task,rules:[],scoped:[]});',
-                    '''  const local=RoomResolver.run({task,rules:[],scoped:[]});
-  if(!local.result&&RoomCore.moduleFor(task.text)==="poe1"){
+                    '''  if(RoomCore.moduleFor(task.text)==="poe1"){
     const remembered=await studioTaughtQuick(env,task);
-    if(remembered)return json({status:"local",reply:remembered,trace:{trade:remembered.args,memory:true},
-      inference:{requests:0,costUsd:0}});
-  }''')
+    if(remembered)return studioTaughtReply(remembered);
+  }
+  const local=RoomResolver.run({task,rules:[],scoped:[]});''')
     source = splice(source, '["cancel", "close", "get", "answer"].includes(op)',
                     '["cancel", "close", "get", "answer","research"].includes(op)')
     source = splice(source, '  if(op==="answer")return studioAnswer',

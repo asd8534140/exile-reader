@@ -175,6 +175,18 @@ async function studioTaughtQuick(env,task){
   return teachingPlan(task,parts)?.result??null;
 }
 
+function studioTaughtReply(reply){
+  return json({status:"local",reply,trace:{trade:reply.args,memory:true},inference:{requests:0,costUsd:0}});
+}
+
+async function studioTeachingLookup(env,input){
+  let task;
+  try{task=RoomCore.create(input.text,input.realm,input.league,input.id);}
+  catch{return json({error:"快查格式無效"},400);}
+  const result=RoomCore.moduleFor(task.text)==="poe1"?await studioTaughtQuick(env,task):null;
+  return result?studioTaughtReply(result):json({status:"miss"});
+}
+
 async function teachingTicket(env,task,slot,raw,criteria){
   const payload=JSON.stringify([task.realm,slot,raw,criteria,Date.now()+900000]);
   return [payload,await studioSignature(env.ROOM_TOKEN,"classified:"+payload)];
