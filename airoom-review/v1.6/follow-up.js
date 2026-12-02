@@ -37,7 +37,7 @@ function savedGeminiKey(){
  try{return localStorage.getItem(geminiStorageKey)||'';}catch{return '';}
 }
 function geminiHeaders(op,data){
- if(op!=='research'&&(op!=='resolve'||data.autoResearch!==true))return {};
+ if(op!=='research'&&op!=='classify'&&(op!=='resolve'||data.autoResearch!==true))return {};
  const key=savedGeminiKey();
  return key?{'X-AIROOM-Gemini-Key':key}:{};
 }

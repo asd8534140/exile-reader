@@ -5,3 +5,10 @@ header{flex-wrap:wrap}
 #developerPanel .mode{display:block;margin:8px 0}
 #result form button{margin-right:8px}
 @media(max-width:690px){#searchSettings{flex-basis:100%;margin:0}#searchSettings button{flex:1}}
+
+#classified{margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--line)}
+#classified h2{margin:.1rem 0 .75rem}
+#classified label{display:block;margin-bottom:.55rem}
+#classifiedChoices>div{margin:.65rem 0}
+#classifiedChoices strong{display:block;margin-bottom:.25rem}
+#classifiedChoices button{margin:.2rem .35rem .2rem 0}
