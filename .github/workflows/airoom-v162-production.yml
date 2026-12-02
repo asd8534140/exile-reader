@@ -54,7 +54,7 @@ jobs:
           path: ${{ runner.temp }}/airoom
           github-token: ${{ github.token }}
           run-id: '46774434214'
-      - name: Switch the same production website and verify it without model calls
+      - name: Promote the verified Gemini candidate from the current rollback deployment
         working-directory: release
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -133,8 +133,20 @@ def main():
                     "The receipt did not verify the pinned candidate in isolation")
     prod = release.Worker(release.PRODUCTION, account, token)
     baseline = prod.active()
-    release.require(baseline == receipt["production_baseline"] and prod.latest() == CANDIDATE_VERSION,
-                    "Production version changed since the verified rollback; no cutover")
+    latest = prod.latest()
+    if STAGE_RUN != os.environ["GITHUB_RUN_ID"] and baseline != receipt["production_baseline"]:
+        # Redeploying the previous Worker to roll back creates a new deployment
+        # ID for the same version. Keep the current ID as the compare-and-swap target.
+        release.require(baseline["version"] == receipt["production_baseline"]["version"]
+                        and latest == CANDIDATE_VERSION
+                        and release.config_hash(prod.config(baseline["version"])) == receipt["config_hash"]
+                        and release.config_hash(prod.routing_settings()) == receipt["routing_hash"],
+                        f"Recovery candidate differs from the receipt: active {baseline['version']}, latest {latest}")
+        receipt["production_baseline"] = baseline
+        (release.RECEIPT_DIR / "stage.json").write_text(json.dumps(receipt, indent=2) + "\n")
+        print(f"Reusing isolated acceptance after rollback to {baseline['version']}.", flush=True)
+    release.require(baseline == receipt["production_baseline"] and latest == CANDIDATE_VERSION,
+                    f"Production version changed before cutover: active {baseline['version']}, latest {latest}")
     stage = release.Worker("teach-room-stage", account, token)
     release.require(stage.active()["version"] == receipt["isolated_version"],
                     "The accepted isolated Worker version changed")
