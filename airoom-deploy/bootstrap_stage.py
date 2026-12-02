@@ -125,7 +125,7 @@ def wait_for_edge(path, label, key, expected):
 
 
 def main():
-    release.HTTP.addheaders = [("User-Agent", "AIROOM-Stage-Acceptance/1.6.8")]
+    release.HTTP.addheaders = [("User-Agent", "AIROOM-Stage-Acceptance/1.7.0")]
     configured = os.getenv("CLOUDFLARE_ACCOUNT_ID") or ACCOUNT
     token = os.getenv("CLOUDFLARE_API_TOKEN", "")
     release.require(configured == ACCOUNT and re.fullmatch(r"[A-Za-z0-9_-]{30,150}", token),
@@ -139,8 +139,8 @@ def main():
     if baseline["version"] != release.LIVE_BASELINE:
         # A dashboard binding change can create a new version of the same code.
         for asset, digest in (
-            ("core.js", "a00be865d0d41453a3f2e7e1cfab9ff8f7e0d3ee342922820c8b10e9de2ddbca"),
-            ("studio.js", "13c553f2e2a4e6b7b24f81afaaace251a7a4de32d1d7564cbc1e28e17b8a188a"),
+            ("core.js", "979205334c420fca73b43216af01584179d102c41ba72b53a8bc39a6a2534534"),
+            ("studio.js", "06b1674a3ee3cb4b5fd8c5537c6961a75b421813af592c76a590e96ab88fdaeb"),
         ):
             code, content = public("/studio/" + asset)
             release.require(code == 200 and release.sha256(content) == digest,
@@ -163,7 +163,7 @@ def main():
         deadline = time.monotonic() + 145
         last_response = None
         while time.monotonic() < deadline:
-            # The previous version can also report 1.6.8 while using an older
+            # The previous isolated deployment can use an older
             # isolated token. Verify the frozen code before authenticated tests.
             try:
                 code, core = public("/studio/core.js", origin=origin)

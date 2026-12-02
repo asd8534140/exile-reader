@@ -17,7 +17,7 @@ ACCOUNT = "845dbd356a34eede95ab8e63992fd186"
 PRODUCTION_URL = "https://teach-room.asd8534140.workers.dev"
 STAGE_RUN = os.getenv("STAGE_RUN_ID") or os.environ["GITHUB_RUN_ID"]
 ISOLATION_URL = "https://teach-room-stage.asd8534140.workers.dev"
-USER_AGENT = "AIROOM-Release-Acceptance/1.6.8"
+USER_AGENT = "AIROOM-Release-Acceptance/1.7.0"
 
 
 def public(path, *, no_ai_unauthenticated_probe=False, origin=PRODUCTION_URL):
@@ -192,7 +192,7 @@ def main():
         )) from None
 
     report = [
-        f"Production AIROOM v1.6.8: {CANDIDATE_VERSION} (100%)",
+        f"Production AIROOM v1.7.0: {CANDIDATE_VERSION} (100%)",
         f"Cloudflare deployment: {cutover['deployment']}",
         f"Rollback version: {baseline['version']}",
         "Production GEMINI_API_KEY: " + ("runtime confirmed" if gemini_loaded else "not configured"),
