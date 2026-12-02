@@ -1,0 +1,94 @@
+{
+ "250%以上的箭袋弓": {
+  "status": "local",
+  "requests": 0,
+  "args": {
+   "item": {
+    "type": "粗製弓",
+    "name": "鰥寡之托"
+   },
+   "stats": [
+    {
+     "id": "explicit.stat_1200678966",
+     "min": 250,
+     "max": null
+    }
+   ]
+  },
+  "officialQuery": {
+   "status": {
+    "option": "online"
+   },
+   "type": "粗製弓",
+   "name": "鰥寡之托",
+   "stats": [
+    {
+     "type": "and",
+     "filters": [
+      {
+       "id": "explicit.stat_1200678966",
+       "value": {
+        "min": 250
+       }
+      }
+     ]
+    }
+   ],
+   "filters": {}
+  }
+ },
+ "240到250%的箭袋弓": {
+  "status": "local",
+  "requests": 0,
+  "args": {
+   "item": {
+    "type": "粗製弓",
+    "name": "鰥寡之托"
+   },
+   "stats": [
+    {
+     "id": "explicit.stat_1200678966",
+     "min": 240,
+     "max": 250
+    }
+   ]
+  },
+  "officialQuery": {
+   "status": {
+    "option": "online"
+   },
+   "type": "粗製弓",
+   "name": "鰥寡之托",
+   "stats": [
+    {
+     "type": "and",
+     "filters": [
+      {
+       "id": "explicit.stat_1200678966",
+       "value": {
+        "min": 240,
+        "max": 250
+       }
+      }
+     ]
+    }
+   ],
+   "filters": {}
+  }
+ },
+ "+1藍球的魔符": {
+  "status": "local",
+  "requests": 0,
+  "args": {
+   "item": {
+    "type": "反芻鳥魔符"
+   },
+   "stats": []
+  }
+ },
+ "魔符 血100": {
+  "status": "needs_input",
+  "requests": 0,
+  "text": "「魔符」在官方市集沒有核實過的類別條件，我不會把它當成所有項鍊。請說明要找哪一種：例如「+1藍球的魔符」、「+1綠球的魔符」、「+1紅球的魔符」、「+1幽魂的魔符」，或直接寫出魔符的名稱。"
+ }
+}
