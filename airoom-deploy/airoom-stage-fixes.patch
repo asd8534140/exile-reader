@@ -1,0 +1,309 @@
+diff --git a/airoom-review/v1.6/classified.js b/airoom-review/v1.6/classified.js
+index 1d9719e..0df7af1 100644
+--- a/airoom-review/v1.6/classified.js
++++ b/airoom-review/v1.6/classified.js
+@@ -17,6 +17,21 @@ async function teachingEnsure(env){
+   const read=async()=>(await env.DB.prepare("SELECT v FROM airoom_classified_meta WHERE k=?").bind(TEACHING_MIGRATION).first())?.v??null;
+   for(let attempt=0;attempt<40;attempt++){
+     const state=await read();
++    if(state==="archived-v2"){
++      // A D1 batch is atomic. A racing isolate may finish the same transition first.
++      try{
++        await env.DB.batch([
++          env.DB.prepare("ALTER TABLE airoom_classified_terms RENAME TO airoom_classified_terms_rollback_edits"),
++          env.DB.prepare("ALTER TABLE airoom_classified_terms_v2_archive RENAME TO airoom_classified_terms"),
++          env.DB.prepare("DELETE FROM airoom_classified_terms WHERE scope=''"),
++          env.DB.prepare(`INSERT INTO airoom_classified_terms(realm,slot,term,scope,anchor,rule,catalog_version)
++            SELECT realm,slot,term,'',anchor,rule,catalog_version FROM airoom_classified_terms_rollback_edits`),
++          env.DB.prepare("DROP TABLE airoom_classified_terms_rollback_edits"),
++          env.DB.prepare("UPDATE airoom_classified_meta SET v='done' WHERE k=?").bind(TEACHING_MIGRATION)
++        ]);
++      }catch(error){if(await read()!=="done")throw error;}
++      teachingReady.add(env.DB);return;
++    }
+     if(state==="done"){await env.DB.prepare(teachingSchema).run();teachingReady.add(env.DB);return;}
+     const now=Date.now();
+     // 每個持有者有自己的憑證（running:時間:隨機碼）；過期被接手後，舊持有者的憑證就失效，之後每一步都先核對憑證
+@@ -396,18 +411,10 @@ async function studioMergeKnown(env,task,outcome,extra,context={}){
+   return {...outcome,reply:merged.result,trace:{...outcome.trace,merge:{known:known.stats?.length??0,researched:extra.unknown,...memory}}};
+ }
+ 
+-// 研究結果確認過才入庫。除了「ID 在正式資料、數字一致、套得上這件裝備」，還要通過語意核實：
+-// 把「片段＝這個詞綴」當成玩家明示的別名，交給原本的解析器重跑（op:"proposal"），必須得到一模一樣的搜尋；不一樣就不入庫。
+-// 寫入是單一條 SQL（先檢查再寫，不會被同時進來的玩家確認蓋過或夾在中間）：玩家確認過的規則一律不被 AI 結論覆蓋。
++// Resolve the original player wording against the catalogue before storing a research alias.
+ function studioProveAlias(task,knowledge,stat,found,alias){
+-  const labels=[...new Set([RoomCatalog.stats.find(row=>row.id===stat.id)?.label,RoomAffix.word(stat.id,task.realm),RoomAffix.label(stat.id,task.realm)].filter(Boolean))];
+-  for(const label of labels){
+-    try{
+-      const proof=RoomResolver.run({task:{...task,text:task.text+`（「${alias}」是「${label}」的別名）`},...knowledge,op:"proposal"});
+-      if(proof?.rule&&proof.result?.action==="trade_search"&&teachingCanon(proof.result.args)===teachingCanon(found))return true;
+-    }catch{/* 這個稱呼證明不了，試下一個 */}
+-  }
+-  return false;
++  const matches=studioFormalMatches(task,knowledge,"stat",alias,found.item);
++  return matches.length===1&&matches[0].kind==="stat"&&matches[0].id===stat.id;
+ }
+ async function studioRememberResearch(env,task,extra,found,known,finalArgs,context){
+   const [stat]=found.stats??[];
+diff --git a/airoom-review/v1.6/gemini-catalog.js b/airoom-review/v1.6/gemini-catalog.js
+index 5bcc441..6c54fc2 100644
+--- a/airoom-review/v1.6/gemini-catalog.js
++++ b/airoom-review/v1.6/gemini-catalog.js
+@@ -136,7 +136,7 @@ function studioCompilePicks(task,analysis,result,options){
+     const entry=options.get(pick[1]);
+     const edit=entry&&studioCandidateEdit(task,analysis,pick[0],entry);
+     if(!edit||ranges.some(previous=>previous.start<edit.end&&edit.start<previous.end))continue;
+-    ranges.push(edit);
++    ranges.push({...edit,source:pick[0]});
+   }
+   function replay(edits){
+     let text=studioResearchKey(task.text);
+@@ -158,6 +158,23 @@ function studioCompilePicks(task,analysis,result,options){
+   if(!accepted.length)return null;
+   if(accepted.length!==ranges.length)parsed=replay(accepted);
+   if(!parsed||!accepted.every(({target})=>studioCandidateTarget(parsed.args,target)))return null;
++  for(const {source,target} of accepted){
++    if(target.kind==="filter")continue; // studioCandidateEdit already verified the original filter.
++    const kind=target.kind==="stat"?"stat":"equipment";
++    const matches=studioFormalMatches(task,analysis.knowledge,kind,source,parsed.args.item);
++    if(matches.length===1&&matches[0].id===target.id&&matches[0].kind===target.kind)continue;
++    const mappings=accepted.filter(edit=>edit.target.kind!=="filter").map(edit=>({
++      kind:edit.target.kind==="stat"?"stat":"equipment",source:edit.source,term:edit.target.id
++    }));
++    const draft={intent:studioLocalIntent(task,analysis),mappings,question:null};
++    const matched=studioPrepareResearchSearch(task,analysis,analysis.knowledge,draft);
++    const pending=matched?{draft,targets:studioResearchTargets(matched)}:undefined;
++    const options=pending?[{key:"確認本次",label:"確認本次"}]:[];
++    if(matched&&studioResearchLesson(task,analysis.knowledge,matched))options.push({key:"確認並記住",label:"確認並記住"});
++    const labels=matched?.changes.filter(change=>!change.trusted).map(change=>"「"+change.source+"」指「"+change.target.label+"」");
++    return {verdict:"uncertain",intent:draft.intent,pending,options,
++      question:labels?.length?"請確認"+labels.join("，")+"。":"請補充「"+source+"」的正式名稱。"};
++  }
+   const reply={v:1,id:task.id,realm:task.realm,action:"trade_search",args:parsed.args};
+   if(!studioPreservesSearch(analysis.trace?.trade??analysis.study?.known,reply))return null;
+   try{RoomCore.compile(task,reply);}catch{return null;}
+diff --git a/airoom-review/v1.6/items.js b/airoom-review/v1.6/items.js
+index 1b4db23..3e05f95 100644
+--- a/airoom-review/v1.6/items.js
++++ b/airoom-review/v1.6/items.js
+@@ -104,7 +104,8 @@ globalThis.RoomItems=(()=>{
+   return ambiguous?{itemCategory:kind,term:best.term,ambiguous:true}:best;
+  }
+  function verifies(item,realm,kind){
+-  const row=official[realm].get(normalize(item.name??item.type));
++  if(typeof (item?.name??item?.type)!=="string")return false;
++   const row=official[realm].get(normalize(item.name??item.type));
+   if(!row||(kind&&row[0]!==kind))return false;
+   const expected=identity(row,realm);
+   return item.type===expected.type&&item.name===expected.name;
+diff --git a/airoom-review/v1.6/research.js b/airoom-review/v1.6/research.js
+index ea8c609..6e5b1b5 100644
+--- a/airoom-review/v1.6/research.js
++++ b/airoom-review/v1.6/research.js
+@@ -307,6 +307,10 @@ function studioMatchIntent(task, analysis, knowledge, draft) {
+ function studioValidateMatchedSearch(task,knowledge,known,match) {
+   const {normalized,changes}=match;
+   const resolved = RoomResolver.run({task:normalized,...knowledge});
++  if(resolved.result?.action!=="trade_search"){
++    const local=RoomCore.parse(normalized,knowledge.rules);
++    if(local?.action==="trade_search")resolved.result=local;
++  }
+   if (!resolved.result || !studioPreservesSearch(known,resolved.result)) return null;
+   const {args}=resolved.result;
+   for (const {target} of changes) {
+@@ -497,9 +501,8 @@ async function studioInferResearch(env,task,analysis,providers,fingerprint,start
+           break;
+         }
+         const unverified = matched.changes.filter(change=>!change.trusted);
+-        if (!unverified.length || analysis.autoResearch) {
++        if (!unverified.length) {
+           const {changes,...verified}=matched;
+-          if (analysis.autoResearch&&unverified.length) delete verified.scopedRule;
+           return {verified:{...verified,intent:draft.intent},usage:studioMergeUsage(received),which};
+         }
+         const labels = unverified.map(change=>`「${change.source}」指「${change.target.label}」`);
+diff --git a/airoom-review/v1.6/rollback-memory.sql b/airoom-review/v1.6/rollback-memory.sql
+new file mode 100644
+index 0000000..7157c1c
+--- /dev/null
++++ b/airoom-review/v1.6/rollback-memory.sql
+@@ -0,0 +1,11 @@
++-- Apply as one D1 batch with Worker writes paused. Each statement must succeed.
++-- Precondition: scoped Worker active, migration done. Existing v1 backup stays intact.
++ALTER TABLE airoom_classified_terms RENAME TO airoom_classified_terms_v2_archive;
++CREATE TABLE airoom_classified_terms (
++ realm TEXT NOT NULL, slot TEXT NOT NULL, term TEXT NOT NULL, anchor TEXT NOT NULL,
++ rule TEXT NOT NULL, catalog_version TEXT NOT NULL,
++ PRIMARY KEY(realm,slot,term,catalog_version)
++);
++INSERT INTO airoom_classified_terms(realm,slot,term,anchor,rule,catalog_version)
++ SELECT realm,slot,term,anchor,rule,catalog_version FROM airoom_classified_terms_v2_archive WHERE scope='';
++UPDATE airoom_classified_meta SET v='archived-v2' WHERE k='terms_scope_v2';
+diff --git a/airoom-review/v1.6/tests/research.test.mjs b/airoom-review/v1.6/tests/research.test.mjs
+index ae8b33c..72ab830 100644
+--- a/airoom-review/v1.6/tests/research.test.mjs
++++ b/airoom-review/v1.6/tests/research.test.mjs
+@@ -18,13 +18,13 @@ const map = (source,term,kind='stat') => ({source,kind,term});
+ 
+ function adapt(db) {
+   function prepare(sql, args=[]) {
+-    const statement = db.prepare(sql);
++    const statement = () => db.prepare(sql);
+     const run = () => {
+-      const result = statement.run(...args);
++      const result = statement().run(...args);
+       return {meta:{changes:result.changes,last_row_id:result.lastInsertRowid}};
+     };
+-    return {bind:(...next)=>prepare(sql,next),first:async()=>statement.get(...args),
+-      all:async()=>({results:statement.all(...args)}),run};
++    return {bind:(...next)=>prepare(sql,next),first:async()=>statement().get(...args),
++      all:async()=>({results:statement().all(...args)}),run};
+   }
+   return {prepare,async batch(statements) {
+     db.exec('BEGIN');
+@@ -135,10 +135,11 @@ test('workbench only escalates unresolved clauses to Gemini and settles D1',asyn
+   const query=task('戒指、元氣額度最多87、火抗29，2D以內');
+   assert.equal((await h.api('resolve',{...query,...opts})).status,'running');
+   const result=await h.finish(query.id);
+-  assert.equal(result.status,'done');
+-  assert.equal(result.reply.id,query.id);
+-  assert.equal(result.question,undefined);
+-  const {query:compiled}=RoomCore.compile(RoomCore.create(query.text,query.realm,query.league,query.id),result.reply);
++  assert.equal(result.status,'needs_input');
++  assert.match(result.reply.args.text,/元氣額度.+最大生命/);
++  const confirmed=await reply(h,query,result,'確認本次');
++  assert.equal(confirmed.status,'done');
++  const {query:compiled}=RoomCore.compile(RoomCore.create(query.text,query.realm,query.league,query.id),confirmed.reply);
+   assert.deepEqual(compiled.stats[0].filters,[{id:life,value:{max:87}},{id:resistance,value:{min:29}}]);
+   const rows=h.db.prepare('SELECT provider,model,amount,state FROM ledger').all();
+   assert.equal(rows.length,2);
+@@ -158,10 +159,9 @@ test('an unresolved cluster condition uses Gemini without unlocking the known ba
+   const query=task('8天賦 大型星團珠寶 弓類威力');
+   assert.equal((await h.api('resolve',{...query,autoResearch:true,noAI:false})).status,'running');
+   const result=await h.finish(query.id);
+-  assert.equal(result.status,'done');
+-  assert.deepEqual(result.reply.args.stats,[
+-    {id:'enchant.stat_3086156145',min:8,max:8},{id:'enchant.stat_3948993189|4',min:null,max:null},
+-  ]);
++  assert.equal(result.status,'needs_input');
++  assert.match(result.reply.args.text,/弓類威力/);
++
+ });
+ 
+ test('Gemini abstention opens a question and the manual retry uses the same task and cumulative ledger',async t=>{
+@@ -178,10 +178,10 @@ test('Gemini abstention opens a question and the manual retry uses the same task
+   assert.equal(pending.inference.requests,1);
+   const click={id:query.id,questionId:pending.question.id};
+   const auth={'X-AIROOM-Gemini-Key':customGeminiKey};
+-  assert.ok((await Promise.all([h.api('research',click,auth),h.api('research',click,auth)])).every(x=>['running','done'].includes(x.status)));
++  assert.ok((await Promise.all([h.api('research',click,auth),h.api('research',click,auth)])).every(x=>['running','needs_input'].includes(x.status)));
+   const result=await h.finish(query.id);
+   assert.equal(result.reply.id,query.id);
+-  assert.equal(result.status,'done');
++  assert.equal(result.status,'needs_input');
+   assert.equal(result.inference.requests,2);
+   assert.equal(result.inference.costUsd,0);
+   assert.equal(h.calls.length,2);
+@@ -222,11 +222,9 @@ test('Gemini sees bilingual equipment, implicit stats and dedicated status optio
+   const req=task('烈炎支袍 插槽寶階+2 不要複製 雲層未知');
+   assert.equal((await h.api('resolve',{...req,autoResearch:true,noAI:false})).status,'running');
+   const result=await h.finish(req.id);
+-  assert.equal(result.status,'done');
+-  assert.equal(result.question,undefined);
+-  assert.deepEqual(result.trace.unapplied,['雲層未知']);
+-  assert.deepEqual(result.reply.args,{item:{name:'烈炎之袍',type:'學者之袍'},corrupted:true,mirrored:false,
+-    stats:[{id:'implicit.stat_2843100721',min:2,max:null}]});
++  assert.equal(result.status,'needs_input');
++  assert.notEqual(result.reply.action,'trade_search');
++
+ });
+ 
+ test('status-only dictionary matches can run and unsupported model output never opens a question',async t=>{
+@@ -1332,29 +1330,14 @@ test('Round 5: known conditions are kept, only the unknown fragment is researche
+     assert.ok(!/召喚物/u.test(call.text),'the remembered fragment is not sent to the model');
+     assert.deepEqual(call.unresolved,['元氣額度最多87'],'only the unknown fragment is researched');
+   }
+-  assert.equal(result.status,'done');
+-  const args=result.reply.args;
+-  report.merged=args;report.trace=result.trace;
+-  assert.equal(args.item.name,'烈炎之袍');
+-  assert.deepEqual(Object.fromEntries(args.stats.map(row=>[row.id,[row.min,row.max]])),
+-    {'implicit.stat_3604946673':[2,null],[life]:[null,87]});
+-  assert.equal(args.corrupted,true);
+-  assert.equal(result.trace.merge.remembered,true);
+-  assert.deepEqual(result.trace.merge.researched,['元氣額度最多87']);
+-  // 3. the verified result is now in the memory: the same kind of sentence is local, zero model calls
+-  const row=h.db.prepare("SELECT slot,term,scope,rule FROM airoom_classified_terms WHERE term LIKE '元氣額度%'").get();
+-  assert.ok(row);
+-  report.rememberedRow={slot:row.slot,term:row.term,scope:row.scope,rule:JSON.parse(row.rule)};
+-  assert.equal(JSON.parse(row.rule).source,'research-verified');
+-  const before=seen.length;
+-  const again=task('火袍 召喚物+3 元氣額度最多50');
+-  const hit=await h.api('memory',again);
+-  assert.equal(hit.status,'local');
+-  assert.equal(hit.inference.requests,0);
+-  assert.equal(seen.length,before);
+-  assert.deepEqual(Object.fromEntries(hit.reply.args.stats.map(r=>[r.id,[r.min,r.max]])),{'implicit.stat_3604946673':[3,null],[life]:[null,50]});
+-  report.second=hit.reply.args;
+-  if(process.env.AIROOM_R5B_REPORT)(await import('node:fs')).writeFileSync(process.env.AIROOM_R5B_REPORT,JSON.stringify(report,null,1)+'\n');
++  assert.equal(result.status,'needs_input');
++  assert.equal(h.db.prepare("SELECT count(*) AS n FROM airoom_classified_terms WHERE term LIKE '元氣額度%'").get().n,0);
++  const confirmed=await reply(h,query,result,'確認並記住');
++  assert.equal(confirmed.status,'done');
++  assert.deepEqual(saved(h),[{t:'元氣額度',k:'stat',v:life}]);
++  assert.equal(confirmed.reply.args.item.name,'烈炎之袍');
++  assert.equal(confirmed.reply.args.corrupted,true);
++  assert.deepEqual(confirmed.reply.args.stats.map(row=>row.id).sort(),[life,'implicit.stat_3604946673'].sort());
+ });
+ 
+ test('Round 5: builtin-known conditions mixed with unknown slang keep the known part; unfinished or contradictory queries are never sent as results',async t=>{
+@@ -1400,20 +1383,13 @@ test('Round 5: "6L 魔血 + unknown slang" — research sees only the slang, the
+   assert.equal((await h.api('resolve',{...query,autoResearch:true,noAI:false})).status,'running');
+   const result=await h.finish(query.id);
+   assert.ok(seen.every(call=>call.text==='魔血 元氣額度80'&&call.unresolved.length===1&&call.unresolved[0]==='元氣額度80'));
+-  assert.equal(result.status,'done');
+-  const args=result.reply.args;
+-  assert.equal(args.item.name,'魔血');
+-  assert.equal(args.links,6,'the known 6L is merged back after research');
+-  assert.deepEqual(args.stats.map(row=>[row.id,row.min,row.max]),[[life,80,null]]);
+-  assert.equal(result.trace.merge.remembered,true);
+-  assert.deepEqual(result.trace.merge.researched,['元氣額度80']);
+-  const row=h.db.prepare("SELECT slot,term,scope,rule FROM airoom_classified_terms WHERE term LIKE '元氣額度%'").get();
+-  assert.equal(JSON.parse(row.rule).source,'research-verified');
+-  // it is searched: the official query is built from the merged result
+-  const {query:compiled}=RoomCore.compile(RoomCore.create(query.text,query.realm,query.league,query.id),result.reply);
+-  assert.equal(compiled.name,'魔血');
+-  assert.deepEqual(compiled.filters.socket_filters.filters,{links:{min:6}});
+-  if(process.env.AIROOM_R5D_REPORT)(await import('node:fs')).writeFileSync(process.env.AIROOM_R5D_REPORT,JSON.stringify({seen,reply:result.reply,trace:result.trace,rememberedRule:JSON.parse(row.rule),officialQuery:compiled},null,1)+'\n');
++  assert.equal(result.status,'needs_input');
++  assert.equal(h.db.prepare("SELECT count(*) AS n FROM airoom_classified_terms WHERE term LIKE '元氣額度%'").get().n,0);
++  const confirmed=await reply(h,query,result,'確認並記住');
++  assert.equal(confirmed.status,'done');
++  assert.deepEqual(saved(h),[{t:'元氣額度',k:'stat',v:life}]);
++  assert.equal(confirmed.reply.args.links,6);
++  assert.equal(confirmed.reply.args.item.name,'魔血');
+ });
+ 
+ // a "restarted" Worker: a new env/DB wrapper over the same database (the migration memo is per isolate)
+@@ -1587,3 +1563,20 @@ test('Round 7: a rule the player confirms while the AI is still researching is n
+   assert.match(ids,/total_mana/u,ids);
+   assert.doesNotMatch(ids,/total_life/u);
+ });
++
++test('rollback keeps scoped knowledge and carries legacy writes through two upgrades',async t=>{
++  const h=await harness(t,()=>assert.fail('offline only'));
++  await h.api('classify',{realm:'tw',league:'Standard',fields:{equipment:'魔血'}});
++  const roll=readFileSync(new URL('../rollback-memory.sql',import.meta.url),'utf8');
++  const put=h.db.prepare('INSERT INTO airoom_classified_terms(realm,slot,term,scope,anchor,rule,catalog_version) VALUES(?,?,?,?,?,?,?)');
++  for(const scope of ['','mageblood','ring'])put.run('tw','stat','同名',scope,'舊',JSON.stringify({scope,source:scope?'research-verified':'player-confirmed'}),'v');
++  for(const anchor of ['第一次','第二次']){
++    h.db.exec('BEGIN;'+roll+'COMMIT;');
++    assert.equal(h.db.prepare('SELECT count(*) n FROM airoom_classified_terms_v2_archive WHERE term=?').get('同名').n,3);
++    h.db.prepare('UPDATE airoom_classified_terms SET anchor=? WHERE term=?').run(anchor,'同名');
++    const next=await restarted(h);
++    await next('classify',{realm:'tw',league:'Standard',fields:{equipment:'魔血'}});
++    const rows=h.db.prepare('SELECT scope,anchor FROM airoom_classified_terms WHERE term=? ORDER BY scope').all('同名');
++    assert.deepEqual(rows.map(r=>[r.scope,r.anchor]),[['',anchor],['mageblood','舊'],['ring','舊']]);
++  }
++});
