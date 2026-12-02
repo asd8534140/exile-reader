@@ -4,6 +4,7 @@ import json
 import os
 import re
 import sys
+import sqlite3
 import tarfile
 import time
 import uuid
@@ -12,10 +13,10 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parent
-CANDIDATE = "096319a2416b954295029256e7cae8cde6f3821f"
+CANDIDATE = "26e13ad1f5754d093ab9481f00d9c8f4fa6e8746"
 PRODUCTION = "teach-room"
 MODULE_HASHES = {
-    "worker-v1.5.mjs": "9dc429d9dd62b3b9ee3f99dfe59e52951bda6d582148fda3cd5bbed6f5b4ab30",
+    "worker-v1.5.mjs": "af5ee9cf20b80ac6d4489d6972d8e4e8d3d91d4d71425eaebf4e1d8de5ed16e8",
     "teach-room-legacy.mjs": "26bd0d85328cf1444e53baec363c29cbc32f61dae6ee7cdde3aa0fe1c7419546",
 }
 UUID = re.compile(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")
@@ -124,7 +125,7 @@ class Worker:
 
 
 def frozen_modules():
-    with tarfile.open(ROOT / "096319a-workers.tar.gz", "r:gz") as archive:
+    with tarfile.open(ROOT / "80f1bee-stage-workers.tar.gz", "r:gz") as archive:
         require(archive.getnames() == list(MODULE_HASHES), "Frozen archive modules changed")
         modules = {}
         for name, expected in MODULE_HASHES.items():
@@ -234,7 +235,7 @@ def isolation_setup(prod_config, test_config, worker, account, token):
 
 def smoke(origin, room_token):
     state = api_json(origin + "/api/studio/status", "Isolated AIROOM status")
-    require(state.get("studioBuild") == "1.6" and state.get("claudeConfigured") is False
+    require(state.get("studioBuild") == "1.7.1" and state.get("claudeConfigured") is False
             and state.get("gptConfigured") is False, "Isolated v1.6 must report both paid providers disabled")
 
     def search(text):
@@ -264,18 +265,48 @@ def smoke(origin, room_token):
     print("Workers acceptance: v1.6, local compound search, clarification, 0 paid requests.")
 
 
+def backup_isolated_database(account, token, config):
+    database = d1_id(next(b for b in config["bindings"] if b["name"]=="DB"))
+    endpoint = f"https://api.cloudflare.com/client/v4/accounts/{account}/d1/database/{database}/export"
+    headers = {"Authorization": "Bearer " + token, "Content-Type": "application/json"}
+    payload = {"output_format": "polling"}
+    for _ in range(45):
+        result = api_json(endpoint, "Stage D1 export", headers, canonical(payload))["result"]
+        if result.get("status") == "complete":
+            url = result["result"]["signed_url"]
+            require(url.startswith("https://"), "Invalid D1 export URL")
+            with HTTP.open(url, timeout=30) as response:
+                dump = response.read()
+            with sqlite3.connect(":memory:") as db:
+                db.executescript(dump.decode())
+                require(db.execute("PRAGMA integrity_check").fetchone()==("ok",), "D1 restore check failed")
+            RECEIPT_DIR.mkdir(parents=True, exist_ok=True)
+            (RECEIPT_DIR / "stage-backup.sql").write_bytes(dump)
+            (RECEIPT_DIR / "stage-backup.sha256").write_text(sha256(dump)+"  stage-backup.sql\n")
+            return
+        require(result.get("status")!="error" and result.get("at_bookmark"), "D1 export failed")
+        payload["current_bookmark"]=result["at_bookmark"]
+        time.sleep(1)
+    raise ReleaseError("D1 export timed out")
+
+
 def stage(prod, account, token, modules):
     require(os.getenv("FREE_CONFIRMED") == "true", "Confirm the isolation account uses Workers Free before staging")
     prod_routing = prod.routing_settings()
     require(prod_routing["subdomain"].get("previews_enabled") is False,
             "Production version previews are enabled or unconfirmed; this workflow does not change them")
     base = prod.active()
-    require(prod.latest() == base["version"], "Existing production draft could change inherited bindings")
+    require(os.getenv("AIROOM_ISOLATION_WORKER") == "teach-room-stage", "Unexpected staging Worker")
     prod_config = prod.config(base["version"])
     stage_worker = Worker(os.getenv("AIROOM_ISOLATION_WORKER", ""), account, token)
     stage_base = stage_worker.active()
     stage_config = stage_worker.config(stage_base["version"])
     origin, room_token = isolation_setup(prod_config, stage_config, stage_worker, account, token)
+    if os.getenv("BACKUP_ONLY")=="1":
+        backup_isolated_database(account, token, stage_config)
+        return "Isolated database backup restored and checked locally."
+    backup=RECEIPT_DIR / "stage-backup.sql"
+    require(backup.is_file() and (RECEIPT_DIR / "stage-backup.sha256").read_text().split()[0]==sha256(backup.read_bytes()), "Missing verified stage backup")
     stage_version = upload(stage_worker, stage_base, stage_config, modules, "isolated acceptance")
     try:
         stage_worker.deploy(stage_version, stage_base, "AIROOM 1.6 isolated acceptance")
@@ -286,17 +317,13 @@ def stage(prod, account, token, modules):
             stage_worker.deploy(stage_base["version"], active, "AIROOM 1.6 restore isolated baseline after failure")
         raise
     require(prod.routing_settings() == prod_routing, "Production routing or Worker settings changed during acceptance")
-    version = upload(prod, base, prod_config, modules, "candidate after isolated acceptance")
-    require(prod.routing_settings() == prod_routing, "Production routing or Worker settings changed during upload")
-    receipt = {"candidate": CANDIDATE, "modules": MODULE_HASHES, "operation": "stage",
-               "run_id": os.environ["GITHUB_RUN_ID"], "target_hash": sha256(account.encode()),
-               "production": prod.name, "production_baseline": base, "production_candidate": version,
-               "config_hash": config_hash(prod_config), "routing_hash": config_hash(prod_routing),
-               "isolated_version": stage_version,
-               "free_confirmed": True, "free_checks_passed": True, "paid_requests": 0}
+    model = next((b.get("text") for b in prod_config["bindings"] if b["name"]=="ANTHROPIC_MODEL"), None)
+    receipt = {"candidate": CANDIDATE, "modules": MODULE_HASHES, "operation": "isolated-only",
+               "isolated_version": stage_version, "url": origin + "/studio/", "model": model,
+               "paid_requests": 0, "run_id": os.environ["GITHUB_RUN_ID"]}
     RECEIPT_DIR.mkdir(parents=True, exist_ok=True)
     (RECEIPT_DIR / "stage.json").write_text(json.dumps(receipt, indent=2) + "\n")
-    return f"Stage passed. Run ID: {receipt['run_id']}. Candidate: {version}. Production traffic unchanged."
+    return f"Isolated stage passed: {origin}/studio/. Production model binding: {model}."
 
 
 def apply_production(prod, account, operation):
@@ -325,7 +352,7 @@ def apply_production(prod, account, operation):
 
 def main():
     operation = os.environ["OPERATION"]
-    require(operation in {"stage", "promote", "rollback"}, "Unsupported operation")
+    require(operation == "stage", "This review branch only accepts isolated staging")
     account = os.getenv("CLOUDFLARE_ACCOUNT_ID", "")
     token = os.getenv("CLOUDFLARE_API_TOKEN", "")
     require(re.fullmatch(r"[a-f0-9]{32}", account) and re.fullmatch(r"[A-Za-z0-9_-]{30,150}", token),
