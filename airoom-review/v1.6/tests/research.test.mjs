@@ -958,6 +958,12 @@ test('classified fields teach validated criteria and quick search reuses clauses
   assert.deepEqual(classified.plan.query.filters.socket_filters.filters,{links:{min:6}});
   const cached=h.db.prepare('SELECT slot,term FROM airoom_classified_terms').all();
   assert.ok(cached.some(row=>row.slot==='stat'&&row.term==='火炕40'));
+  const known=task('火袍');
+  const direct=await h.api('memory',known);
+  assert.equal(direct.trace.memory,true);
+  assert.equal(direct.reply.id,known.id);
+  assert.equal((await h.api('resolve',known)).trace.memory,true);
+  assert.deepEqual(await h.api('memory',task('裂地裝備')), {status:'miss'});
   const req=task('火袍 插槽+2 血110 火炕45 最小紅球 6L 未複製');
   const result=await h.api('resolve',{...req,noAI:false,autoResearch:true});
   assert.equal(result.status,'local');
