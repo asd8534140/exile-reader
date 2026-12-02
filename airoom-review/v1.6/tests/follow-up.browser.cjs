@@ -6,7 +6,7 @@ const {chromium} = require('playwright-core');
 const build = process.env.AIROOM_BUILD;
 const origin = process.env.AIROOM_TEST_ORIGIN || 'https://airoom.test';
 const code = build ? 'offline-fixture' : process.env.AIROOM_TEST_CODE;
-const version = '1.7.0';
+const version = '1.7.1';
 const mockGemini = !!build && process.env.AIROOM_MOCK_GEMINI === '1';
 const workerKey = 'worker-offline-gemini-key';
 const browserKey = 'browser-offline-gemini-key';
@@ -212,6 +212,35 @@ async function test() {
     await page.getByRole('button', {name: '連線', exact: true}).click();
     await page.getByText(version + ' · 雲端已連線').waitFor();
     await developer.locator(':scope > summary').click();
+
+    const form=page.locator('#classified');
+    await form.getByLabel('裝備 / 基底').fill('火袍');
+    await form.getByLabel('瓦詞 / 隱性').fill('召喚物+1');
+    await form.getByLabel('一般詞綴').fill('火炕40、最小紅球');
+    await form.getByLabel('其他 / 狀態').fill('6L 未複製');
+    const startTeaching=response('classify');
+    await form.getByRole('button',{name:'分類查詢並記住'}).click();
+    const learned=await (await startTeaching).json();
+    assert.equal(learned.reply.args.item.name,'烈炎之袍');
+    if(learned.pending.implicit){
+      assert.equal(learned.pending.implicit.length,2);
+      const confirm=response('classify');
+      await form.getByRole('button',{name:/插槽.*召喚物/}).click();
+      const applied=await (await confirm).json();
+      assert.deepEqual(applied.pending,{});
+      assert.equal(applied.inference.requests,0);
+    }
+    await page.getByRole('button',{name:'重新查詢'}).click();
+    await page.locator('#sentence').fill('火袍 召喚物+2 火炕45 最小紅球 6L 未複製');
+    const replay=response('resolve');
+    await page.getByRole('button',{name:'解析需求'}).click();
+    const replayed=await (await replay).json();
+    assert.equal(replayed.trace.memory,true);
+    assert.equal(replayed.reply.args.stats.find(row=>row.id==='implicit.stat_3604946673').min,2);
+    assert.equal(replayed.inference.requests,0);
+    await result.getByRole('link',{name:'前往官方市集'}).waitFor();
+    await page.getByRole('button',{name:'重新查詢'}).click();
+    resolve.length=0;
 
     await page.locator('#sentence').fill('戒指 元氣額度80');
     const unavailableResponse=response('resolve');

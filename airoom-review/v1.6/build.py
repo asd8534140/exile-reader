@@ -9,7 +9,7 @@ from pathlib import Path
 from catalog import forbidden_options, gemini_postings, runtime_catalog, scoped_options
 
 HERE = Path(__file__).resolve().parent
-BUILD = "1.7.0"
+BUILD = "1.7.1"
 BASE = HERE.parent / "v1.5.3" / "candidate"
 ENTRY_HASH = "69f59afd4ab7b55e84a528b4fa4fc126b27b4a1a22eab9a705625ea8c3f7019f"
 DEPENDENCIES = {
@@ -164,10 +164,10 @@ def restore_roll_resolution(source):
 def mount_item_names(source, catalogue):
     source = splice(source, "globalThis.RoomCore = (() => {", catalogue + "\n\nglobalThis.RoomCore = (() => {")
     source = splice(source, "      exact(a,[identity===undefined?'category':'item','stats',...(a?.price===undefined?[]:['price'])]);",
-                    """      const extras=['price','gem','corrupted','mirrored','defences','pair'].filter(field=>a[field]!==undefined);
+                    """      const extras=['price','gem','corrupted','mirrored','identified','ilvl','links','defences','pair'].filter(field=>a[field]!==undefined);
       const scope=identity!==undefined?['item']:a.category!==undefined?['category']:[];
       exact(a,[...scope,'stats',...extras]);
-      check(scope.length||a.stats?.length||a.mirrored!==undefined||a.corrupted!==undefined,'缺少可核對的搜尋條件');
+      check(scope.length||a.stats?.length||['mirrored','corrupted','identified','ilvl','links'].some(key=>a[key]!==undefined),'缺少可核對的搜尋條件');
       if(a.defences!==undefined){
         const keys=Object.keys(a.defences??{});
         exact(a.defences,keys.filter(key=>['ar','ev','es'].includes(key)));
@@ -183,8 +183,10 @@ def mount_item_names(source, catalogue):
           Object.entries(a.gem).every(([key,value])=>Number.isInteger(value)&&value>=Number(key==='level')&&value<=100),
           '寶石等級或品質無效');
       }
-      for(const field of ['corrupted','mirrored'])
-        if(a[field]!==undefined)check(typeof a[field]==='boolean','物品狀態條件無效');""")
+      for(const field of ['corrupted','mirrored','identified'])
+        if(a[field]!==undefined)check(typeof a[field]==='boolean','物品狀態條件無效');
+      for(const [field,max] of [['ilvl',100],['links',6]])
+        if(a[field]!==undefined)check(Number.isInteger(a[field])&&a[field]>=1&&a[field]<=max,'物品數值篩選無效');""")
     source = splice(source, "if (identity === undefined) {\n        check(equipment()?.category",
                     "if (identity === undefined && a.category!==undefined) {\n        check(equipment()?.category")
     source = splice(source, "      } else {\n        exact(identity,",
@@ -215,11 +217,13 @@ def mount_item_names(source, catalogue):
       [{type:'and',filters:r.args.stats.map(RoomItems.tradeStat)}]""")
     source = splice(source, "      ...(r.args.price?{trade_filters:",
                     """      ...(r.args.defences?{armour_filters:{filters:r.args.defences}}:{}),
-      ...(r.args.gem||r.args.corrupted!==undefined||r.args.mirrored!==undefined?{misc_filters:{filters:{
+      ...(r.args.links!==undefined?{socket_filters:{filters:{links:{min:r.args.links}}}}:{}),
+      ...(r.args.gem||['corrupted','mirrored','identified','ilvl'].some(key=>r.args[key]!==undefined)?{misc_filters:{filters:{
         ...Object.fromEntries(Object.entries(r.args.gem??{}).map(([key,value])=>
           [key==='level'?'gem_level':key,{min:value,max:value}])),
-        ...Object.fromEntries(['corrupted','mirrored'].filter(key=>r.args[key]!==undefined)
-          .map(key=>[key,{option:String(r.args[key])}]))
+        ...Object.fromEntries(['corrupted','mirrored','identified'].filter(key=>r.args[key]!==undefined)
+          .map(key=>[key,{option:String(r.args[key])}])),
+        ...(r.args.ilvl!==undefined?{ilvl:{min:r.args.ilvl}}:{})
       }}}:{}),
       ...(r.args.price?{trade_filters:""")
     source = splice(source, "  function parse(t,rules=[],diagnosis={}) {",
@@ -428,6 +432,17 @@ def mobile_layout(assets):
                                + settings + '</div>') + page[mode_end:]
     page = splice(page, '</main>', '<details class="panel" id="developerPanel"><summary>開發者除錯面板</summary>'
                   + mode + controls + '<div id="taskDiagnostics" hidden></div></details></main>')
+    fields = (
+        '<form id="classified"><h2>分類查詢與教學</h2>'
+        '<label>裝備 / 基底<input name="equipment" maxlength="120" placeholder="例如：火袍"></label>'
+        '<label>瓦詞 / 隱性<input name="implicit" maxlength="120" placeholder="例如：插槽+1"></label>'
+        '<label>一般詞綴<input name="stat" maxlength="120" placeholder="例如：血100、火炕40"></label>'
+        '<label>其他 / 狀態<input name="status" maxlength="120" placeholder="例如：6L 未瓦 未複製"></label>'
+        '<button class="primary" type="submit">分類查詢並記住</button>'
+        '<div id="classifiedChoices" aria-live="polite"></div></form>'
+    )
+    page = splice(page, '<label for="sentence">想找什麼裝備？</label>', '<label for="sentence">單格快查</label>')
+    page = splice(page, '<div class="chips" id="appPair"', fields + '<div class="chips" id="appPair"')
     assets["index.html"] = page
     assets["studio.css"] += (HERE / "mobile-studio.css").read_text()
 
@@ -500,7 +515,7 @@ for(const button of document.querySelectorAll('[data-realm]'))
     script = splice(script, "已知條件優先用既有知識。未解片段由已啟用的 AI 核對。",
                     "先用本機資料核對。未辨識的條件會由 Gemini 接手。")
     script = splice(script, "'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(9000)",
-                    "'Content-Type':'application/json',...geminiHeaders(op,data)},body:JSON.stringify(data),redirect:'error',signal:AbortSignal.timeout(9000)")
+                    "'Content-Type':'application/json',...geminiHeaders(op,data)},body:JSON.stringify(data),redirect:'error',signal:AbortSignal.timeout(op==='classify'?30000:9000)")
     script = splice(script, "await resolveCenter(t,confirmAlias):",
                     "await resolveCenter(t,confirmAlias,noAI):")
     script = splice(script, "   started=true;\n   x.relay=true;",
@@ -520,7 +535,7 @@ for(const button of document.querySelectorAll('[data-realm]'))
                     """ if(t.relay&&!t.received)action(a,'取消',()=>finishTask(t,'cancelled'));
  if(cloudMode&&(!cloudConnected&&!t.result||t.received&&t.relayError))
    action(a,'交給 AI 解析',()=>researchCloud(t));""")
-    assets["studio.js"] = script
+    assets["studio.js"] = script + "\n" + (HERE / "classified-ui.js").read_text()
 
 
 def assemble(source, enable_r8=False):
@@ -554,6 +569,7 @@ def assemble(source, enable_r8=False):
         source,
         "function studioRange(task,range) {",
         (HERE / "research.js").read_text() + "\n" + (HERE / "gemini-catalog.js").read_text()
+        + "\n" + (HERE / "classified.js").read_text()
         + "\nfunction studioRange(task,range) {",
     )
     # Preserve the existing named/local shortcuts and general-game inference.
@@ -778,6 +794,16 @@ async function studioSemanticPlan(env,task,knowledge){
                     'async function studioResolve(env, ctx, input, geminiKey) {')
     source = splice(source, 'if (op === "resolve") return studioResolve(env, ctx, data);',
                     'if (op === "resolve") return studioResolve(env,ctx,data,studioGeminiKey(env,req));')
+    source = splice(source, '  if (op === "knowledge") return studioKnowledge(env, data);',
+                    '  if (op === "classify") return studioClassify(env,data,studioGeminiKey(env,req));\n'
+                    '  if (op === "knowledge") return studioKnowledge(env, data);')
+    source = splice(source, '  const local=RoomResolver.run({task,rules:[],scoped:[]});',
+                    '''  const local=RoomResolver.run({task,rules:[],scoped:[]});
+  if(!local.result&&RoomCore.moduleFor(task.text)==="poe1"){
+    const remembered=await studioTaughtQuick(env,task);
+    if(remembered)return json({status:"local",reply:remembered,trace:{trade:remembered.args,memory:true},
+      inference:{requests:0,costUsd:0}});
+  }''')
     source = splice(source, '["cancel", "close", "get", "answer"].includes(op)',
                     '["cancel", "close", "get", "answer","research"].includes(op)')
     source = splice(source, '  if(op==="answer")return studioAnswer',

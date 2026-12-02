@@ -945,3 +945,65 @@ test('every local Watcher aura stat can resolve by its official name in both lan
   }
   assert.deepEqual([...ids],[]);
 });
+
+test('classified fields teach validated criteria and quick search reuses clauses at new amounts',async t=>{
+  const h=await harness(t,()=>assert.fail('local teaching and learned quick search use no Gemini'),geminiConfigured);
+  const fields={equipment:'火袍',implicit:'插槽+1',stat:'血100、火炕40、最小紅球',status:'6L 未複製 未鑑定 85等'};
+  const classified=await h.api('classify',{realm:'tw',league:'Standard',fields});
+  assert.deepEqual(classified.pending,{});
+  assert.equal(classified.plan.query.name,'烈炎之袍');
+  assert.deepEqual(classified.plan.query.filters.misc_filters.filters,{
+    corrupted:{option:'true'},mirrored:{option:'false'},identified:{option:'false'},ilvl:{min:85},
+  });
+  assert.deepEqual(classified.plan.query.filters.socket_filters.filters,{links:{min:6}});
+  const cached=h.db.prepare('SELECT slot,term FROM airoom_classified_terms').all();
+  assert.ok(cached.some(row=>row.slot==='stat'&&row.term==='火炕40'));
+  const req=task('火袍 插槽+2 血110 火炕45 最小紅球 6L 未複製');
+  const result=await h.api('resolve',{...req,noAI:false,autoResearch:true});
+  assert.equal(result.status,'local');
+  assert.equal(result.trace.memory,true);
+  assert.deepEqual(Object.fromEntries(result.reply.args.stats.map(row=>[row.id,row.min])),{
+    'implicit.stat_2843100721':2,[life]:110,[resistance]:45,'explicit.stat_3706959521':1,
+  });
+  assert.equal(result.reply.args.mirrored,false);
+  assert.equal(result.inference.requests,0);
+});
+
+test('scope-specific ambiguous Vaal choices preserve the other fields and only confirmed choices are taught',async t=>{
+  const h=await harness(t,()=>assert.fail('known ambiguity must be offered for confirmation'),geminiConfigured);
+  const fields={equipment:'火袍',implicit:'召喚物+1',stat:'血80',status:'未複製'};
+  const req={realm:'tw',league:'Standard',fields};
+  const pending=await h.api('classify',req);
+  assert.equal(pending.plan.query.name,'烈炎之袍');
+  assert.deepEqual(Object.keys(pending.pending),['implicit']);
+  assert.equal(pending.pending.implicit.length,2);
+  assert.ok(pending.pending.implicit.every(option=>/召喚物/u.test(option.label)));
+  assert.equal(h.db.prepare("SELECT COUNT(*) AS n FROM airoom_classified_terms WHERE slot='implicit'").get().n,0);
+  const choice=pending.pending.implicit.find(option=>option.label.includes('插槽'));
+  const forged=[choice.ticket[0].replace('3604946673','0000000000'),choice.ticket[1]];
+  const rejected=await h.api('classify',{...req,selections:{...pending.confirmed,implicit:forged}});
+  assert.ok(rejected.pending.implicit);
+  const accepted=await h.api('classify',{...req,selections:{...pending.confirmed,implicit:choice.ticket}});
+  assert.deepEqual(accepted.pending,{});
+  assert.ok(accepted.reply.args.stats.some(row=>row.id==='implicit.stat_3604946673'));
+  const quick=await h.api('resolve',{...task('火袍 召喚物+2 未複製'),noAI:false,autoResearch:true});
+  assert.equal(quick.status,'local');
+  assert.ok(quick.reply.args.stats.some(row=>row.id==='implicit.stat_3604946673'&&row.min===2));
+  assert.equal(quick.inference.requests,0);
+});
+
+test('classification cannot borrow another slot and only offers the relevant dictionary to Gemini',async t=>{
+  const h=await harness(t,payload=>{
+    assert.deepEqual(Object.keys(payload),['slot','text','dictionary']);
+    assert.equal(payload.slot,'equipment');
+    assert.equal(payload.text,'烈炎支袍');
+    return payload.dictionary.find(row=>row.label==='烈炎之袍')?.id??null;
+  },geminiConfigured);
+  const accepted=await h.api('classify',{realm:'tw',league:'Standard',fields:{equipment:'烈炎支袍'}});
+  assert.equal(accepted.reply.args.item.name,'烈炎之袍');
+  assert.equal(h.calls.length,1);
+  const slots=await h.api('classify',{realm:'tw',league:'Standard',fields:{equipment:'火袍',stat:'未汙染',status:'6L'}});
+  assert.deepEqual(Object.keys(slots.pending),['stat']);
+  assert.ok(!slots.reply.args.corrupted);
+  assert.equal(slots.reply.args.links,6);
+});
