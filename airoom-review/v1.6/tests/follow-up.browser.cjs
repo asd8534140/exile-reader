@@ -6,7 +6,7 @@ const {chromium} = require('playwright-core');
 const build = process.env.AIROOM_BUILD;
 const origin = process.env.AIROOM_TEST_ORIGIN || 'https://airoom.test';
 const code = build ? 'offline-fixture' : process.env.AIROOM_TEST_CODE;
-const version = '1.6.8';
+const version = '1.7.0';
 const mockGemini = !!build && process.env.AIROOM_MOCK_GEMINI === '1';
 const workerKey = 'worker-offline-gemini-key';
 const browserKey = 'browser-offline-gemini-key';
@@ -26,8 +26,11 @@ async function localWorker() {
       if(mockGemini&&url.host==='generativelanguage.googleapis.com'){
         assert.equal(url.pathname,'/v1beta/models/gemini-3.5-flash-lite:generateContent');
         assert.equal(request.headers.get('x-goog-api-key'),modelCalls===0?browserKey:workerKey);
-        const answer=++modelCalls===1?{trade:{}}:
-          {trade:{stats:[['元氣額度','pseudo.pseudo_total_life',80,null]]}};
+        const body=await request.json();
+        const {dictionary}=JSON.parse(body.contents[0].parts[0].text);
+        const life=dictionary.find(row=>row.id==='pseudo.pseudo_total_life');
+        assert.ok(life,'Gemini prompt should include official life ID');
+        const answer=++modelCalls===1?null:{pick:[['元氣額度',life.key]]};
         return Response.json({candidates:[{content:{parts:[{text:JSON.stringify(answer)}]},finishReason:'STOP'}],
           usageMetadata:{promptTokenCount:120,candidatesTokenCount:60}});
       }
@@ -210,6 +213,19 @@ async function test() {
     await page.getByText(version + ' · 雲端已連線').waitFor();
     await developer.locator(':scope > summary').click();
 
+    await page.locator('#sentence').fill('戒指 元氣額度80');
+    const unavailableResponse=response('resolve');
+    await page.getByRole('button',{name:'解析需求'}).click();
+    const unavailable=await (await unavailableResponse).json();
+    assert.equal(unavailable.status,'failed');
+    assert.equal(unavailable.inference.code,'api_config');
+    assert.equal(await result.getByRole('textbox',{name:'補充回答'}).count(),0);
+    await page.getByRole('button',{name:'重新查詢'}).click();
+
+    // Verify the older opt-out/supplement flow on the same isolated Worker.
+    await page.route(origin+'/api/studio/resolve',route=>route.fallback({
+      postData:JSON.stringify({...route.request().postDataJSON(),noAI:true,autoResearch:false}),
+    }));
     await page.locator('#sentence').fill('獵首 瓦出撲殺');
     const rejectedResponse=response('resolve');
     await page.getByRole('button',{name:'解析需求'}).click();
@@ -241,8 +257,6 @@ async function test() {
     assert.deepEqual(await result.getByRole('button').allTextContents(), ['送出補答','交給 AI 解析','取消']);
     assert.equal(await field.inputValue(), '我是指剛好245%的意思');
     assert.equal(resolve.length, 1);
-    assert.equal(resolve[0].noAI,false);
-    assert.equal(resolve[0].autoResearch,true);
     const studyResponse=response('research');
     await result.getByRole('button',{name:'交給 AI 解析'}).click();
     const study=await studyResponse;

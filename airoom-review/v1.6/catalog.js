@@ -20,6 +20,11 @@ globalThis.RoomAffix = (() => {
   const clean = text => text.normalize('NFKC').toLowerCase().replace(/\+?#%?|\s+/gu,'');
   const label = (id,realm) => labels.get(id)?.[realm];
   const word = (id,realm) => label(id,realm)?.replace(/\+?\s*#%?\s*/u,'').trim();
+  function dictionaryEntry(index,realm){
+    const [id,tw,en,terms]=rows[index];
+    return {kind:'stat',id,label:label(id,realm),alternate:realm==='tw'?en:tw,
+      replay:word(id,realm),words:[tw,en,...terms]};
+  }
   const exact = (text,realm) => {
     const term=clean(text);
     const ids=labels.has(text)?[text]:ambiguous.has(term)?[]:index.get(term)??[];
@@ -73,5 +78,5 @@ globalThis.RoomAffix = (() => {
       return base && RoomHandoff.identity(base,realm) ? boundary+base : full;
     }
   }
-  return {label,word,exact,head,charge,forItem,fixedTalisman};
+  return {label,word,dictionaryEntry,exact,head,charge,forItem,fixedTalisman};
 })();

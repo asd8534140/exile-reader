@@ -1,6 +1,8 @@
 const quotes=new Map();
 function renderBuyout(parent,task,plan){
  const checked=RoomMarket.buyout(plan);
+ if(task.trace?.unapplied?.length)
+  el('p','尚未套用：'+task.trace.unapplied.map(part=>part.slice(0,80)).join('、'),parent);
  const price=el('p','正在查詢直購價…',parent);
  const market=link(parent,'前往官方市集',RoomMarket.url(task.realm,checked));
  const cacheKey=JSON.stringify([task.realm,checked]);

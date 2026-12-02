@@ -131,3 +131,25 @@ def scoped_options():
     if watcher.keys() != watcher_ids:
         raise ValueError("Watcher's Eye membership does not match the local catalogue")
     return list(watcher.values()), list(implicit.values())
+
+
+def gemini_postings(items, affixes, implicits):
+    """Index the exact packaged row offsets once, outside the Workers Free CPU budget."""
+    index = defaultdict(list)
+    for tag, rows in enumerate((items, affixes, implicits)):
+        for position, row in enumerate(rows):
+            if tag == 0:
+                _, en, tw, en_base, tw_base, aliases = row
+                names = (en, tw)
+                words = (*names, en_base, tw_base, *aliases)
+            else:
+                stat_id, tw, en, *aliases = row
+                names = (stat_id,)
+                words = (tw, en, *(aliases[0] if aliases else ()))
+            keys = {"@" + unicodedata.normalize("NFKC", value).lower() for value in names}
+            for value in filter(None, words):
+                word = unicodedata.normalize("NFKC", value).lower().strip()
+                keys.update(word[i:i + 2] for i in range(len(word) - 1))
+            for key in keys:
+                index[key].append(position * 3 + tag)
+    return json.dumps(index, ensure_ascii=False, separators=(",", ":"), sort_keys=True)

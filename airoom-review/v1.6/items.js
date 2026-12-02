@@ -115,6 +115,14 @@ globalThis.RoomItems=(()=>{
    return row?[identity(row,realm)]:[];
   });
  }
+ function dictionaryEntry(index,realm){
+   const row=rows[index];
+   const [kind,en,tw,enBase,twBase,aliases]=row;
+   const item=identity(row,realm),label=item.name??item.type;
+   const slang=uniqueSlang[en]??uniqueSlang[en.replace(/^The /u,'')]??[];
+   return {kind,id:label,label,alternate:realm==='tw'?en:tw,item,
+    words:[en,tw,enBase,twBase,...slang,...aliases.flatMap(alias=>alias.split(','))].filter(Boolean)};
+ }
  function marketStatus(text){
   const filters={};
   let conflict=false;
@@ -265,6 +273,11 @@ globalThis.RoomItems=(()=>{
   return (subject?[term,subject[1]+subject[2]]:[term]).map(phrase=>({id,size,term:phrase}));
  }));
  const applies=(id,size)=>clusterRows.some(([stat,scope])=>stat===id&&(!scope||scope===size));
+ function clusterDictionary(item,realm){
+  if(!item)return [];
+  return clusterRows.filter(([id])=>clusterStat(id,item,realm))
+   .map(([id,,words])=>({kind:'stat',id,label:words[0]??id,replay:id,words}));
+ }
 
  function clusterMatches(term,item,realm){
   if(!item||!verifies(item,realm,'cluster'))return null;
@@ -349,7 +362,8 @@ globalThis.RoomItems=(()=>{
  const beltItem=(item,category)=>category==='accessory.belt'||item&&/(?:腰帶|belt)$/iu.test(item.type);
  const beltIds=new Set(Object.values(beltAttributes));
  const jewelOnly='implicit.stat_1658498488';
- const implicitWords=scopedDictionary(__IMPLICIT_OPTIONS__,{
+ const implicitRows=__IMPLICIT_OPTIONS__;
+ const implicitWords=scopedDictionary(implicitRows,{
   [jewelOnly]:['免疫腐化之血','腐化之血免疫'],
   'implicit.stat_2843100721':['寶石等級','插槽寶石等級'],
   'implicit.stat_2901986750':['全抗','大抗','全元素抗性'],
@@ -358,6 +372,12 @@ globalThis.RoomItems=(()=>{
   'implicit.stat_4220027924':['冰抗'],
   'implicit.stat_1671376347':['電抗'],
  });
+ function implicitDictionaryEntry(index,realm){
+   const [id,tw,en]=implicitRows[index];
+   const label=realm==='tw'?tw:en;
+   return {kind:'stat',id,label,alternate:realm==='tw'?en:tw,replay:id===socketLevelId?socketLevelTerm:
+    '瓦出 '+label.replace(/[-+]?\s*#%?/gu,'').trim(),words:[tw,en]};
+ }
  function vaalStat(id,item,category){
   if(beltIds.has(id))return beltItem(item,category);
   if(id===jewelOnly)return category==='jewel'||/(?:珠寶|jewel)$/iu.test(item?.type??'');
@@ -381,7 +401,7 @@ globalThis.RoomItems=(()=>{
   }
   return implicitWords.match(word,id=>vaalStat(id,item,category))??{unsupported:true};
  }
- return {prepare,find,lockEquipment,verifies,exactIdentities,marketStatus,socketShorthand,socketStat,special,answer,defence,barePair,pairedStats,validPair:option=>option===0||pairedIds.has(option),
-   exclusive,exclusiveStat,scopedOnly,tradeStat,clusterStat,clusterMatches,isClusterStat:id=>options.has(id),option:id=>options.get(id)===true,vaal,
+ return {prepare,find,lockEquipment,verifies,exactIdentities,dictionaryEntry,implicitDictionaryEntry,marketStatus,socketShorthand,socketStat,special,answer,defence,barePair,pairedStats,validPair:option=>option===0||pairedIds.has(option),
+   exclusive,exclusiveStat,scopedOnly,tradeStat,clusterStat,clusterMatches,clusterDictionary,isClusterStat:id=>options.has(id),option:id=>options.get(id)===true,vaal,
    vaalStat};
 })();

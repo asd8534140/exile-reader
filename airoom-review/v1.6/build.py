@@ -6,10 +6,10 @@ import json
 import shutil
 from pathlib import Path
 
-from catalog import forbidden_options, runtime_catalog, scoped_options
+from catalog import forbidden_options, gemini_postings, runtime_catalog, scoped_options
 
 HERE = Path(__file__).resolve().parent
-BUILD = "1.6.8"
+BUILD = "1.7.0"
 BASE = HERE.parent / "v1.5.3" / "candidate"
 ENTRY_HASH = "69f59afd4ab7b55e84a528b4fa4fc126b27b4a1a22eab9a705625ea8c3f7019f"
 DEPENDENCIES = {
@@ -165,7 +165,9 @@ def mount_item_names(source, catalogue):
     source = splice(source, "globalThis.RoomCore = (() => {", catalogue + "\n\nglobalThis.RoomCore = (() => {")
     source = splice(source, "      exact(a,[identity===undefined?'category':'item','stats',...(a?.price===undefined?[]:['price'])]);",
                     """      const extras=['price','gem','corrupted','mirrored','defences','pair'].filter(field=>a[field]!==undefined);
-      exact(a,[identity===undefined?'category':'item','stats',...extras]);
+      const scope=identity!==undefined?['item']:a.category!==undefined?['category']:[];
+      exact(a,[...scope,'stats',...extras]);
+      check(scope.length||a.stats?.length||a.mirrored!==undefined||a.corrupted!==undefined,'缺少可核對的搜尋條件');
       if(a.defences!==undefined){
         const keys=Object.keys(a.defences??{});
         exact(a.defences,keys.filter(key=>['ar','ev','es'].includes(key)));
@@ -183,6 +185,10 @@ def mount_item_names(source, catalogue):
       }
       for(const field of ['corrupted','mirrored'])
         if(a[field]!==undefined)check(typeof a[field]==='boolean','物品狀態條件無效');""")
+    source = splice(source, "if (identity === undefined) {\n        check(equipment()?.category",
+                    "if (identity === undefined && a.category!==undefined) {\n        check(equipment()?.category")
+    source = splice(source, "      } else {\n        exact(identity,",
+                    "      } else if(identity!==undefined) {\n        exact(identity,")
     source = splice(source, "check(confirmed && confirmed[0] === (named ? 'unique':'base') && confirmed[1] === identity.type,",
                     """check(confirmed && confirmed[0] === (named ? 'unique':'base') && confirmed[1] === identity.type||
           RoomItems.verifies(identity,t.realm),""")
@@ -325,9 +331,11 @@ def mount_item_names(source, catalogue):
     if(moduleFor(t.text)!=='poe1'||isItemText(t.text)||/^(編年史|資料)\\s*[:：]/u.test(t.text.trim()))
       return parseLocal(t,rules,diagnosis);
     const {filters,rest,conflict}=RoomItems.marketStatus(t.text.normalize('NFKC'));
+    if(!rest&&!conflict&&Object.keys(filters).length)return reply(t,'trade_search',{stats:[],...filters});
     const normalized={...t,text:RoomItems.socketShorthand(rest)};
     const checkStatus=(result,trace)=>{
       if(conflict||filters.corrupted===false&&(result?.args.corrupted||trace.known?.corrupted)){
+        trace.statusConflict=true;
         trace.localMessage='查詢中的污染狀態互相衝突，請確認要查已污染或未污染的裝備。';
         trace.unknown=t.text;
         return null;
@@ -545,7 +553,8 @@ def assemble(source, enable_r8=False):
     source = splice(
         source,
         "function studioRange(task,range) {",
-        (HERE / "research.js").read_text() + "\nfunction studioRange(task,range) {",
+        (HERE / "research.js").read_text() + "\n" + (HERE / "gemini-catalog.js").read_text()
+        + "\nfunction studioRange(task,range) {",
     )
     # Preserve the existing named/local shortcuts and general-game inference.
     source = splice(
@@ -569,6 +578,7 @@ def assemble(source, enable_r8=False):
         "const {verified,which}=inferred;",
         """const {verified,which}=inferred;
     if(verified.intent)analysis.trace={...analysis.trace,intent:verified.intent};
+    if(verified.unapplied?.length)analysis.trace={...analysis.trace,unapplied:verified.unapplied};
     analysis.researchReply=verified;""",
     )
     source = splice(
@@ -706,7 +716,7 @@ async function studioSemanticPlan(env,task,knowledge){
     )
     # Retain the POE task and diagnostics so a truncated answer can be clarified.
     source = splice(source, 'if(code==="validation_failed"&&RoomCore.moduleFor(task.text)==="poe1"){',
-                    'if(["validation_failed","response_truncated"].includes(code)&&RoomCore.moduleFor(task.text)==="poe1"){')
+                    'if(!analysis.autoResearch&&["validation_failed","response_truncated"].includes(code)&&RoomCore.moduleFor(task.text)==="poe1"){')
     source = splice(source, '  const options=analysis.clarification?.choices?.map',
                     r'''  const unit=study?.currentRollBounds&&study.percentCount===1&&/^[+-]?\d{1,5}$/u.test(unknown??"");
   const options=analysis.clarification?.choices?.map''')
@@ -755,12 +765,13 @@ async function studioSemanticPlan(env,task,knowledge){
   const unitPending=''')
     source = splice(source, '  if(poe&&(analysis.noAI||!analysis.autoResearch&&(knownAmbiguity||unitPending)||!providers.length))',
                     '''  if(analysis.autoResearch&&poe&&!providers.length){
-    const outcome=studioQuestion(task,analysis,"api_config");
-    outcome.inference.error="尚未設定有效的 Gemini API Key。";
-    outcome.reply.args.text=outcome.inference.error+" "+outcome.reply.args.text;
-    return studioWaitForAnswer(env,task,outcome);
+    return studioWaitForAnswer(env,task,studioGeminiFailure(task,analysis,"api_config","尚未設定有效的 Gemini API Key。"));
   }
   if(poe&&(analysis.noAI||!analysis.autoResearch&&(knownAmbiguity||unitPending)||!providers.length))''')
+    source = splice(source, '  if(!prompt||enc.encode(prompt).length>(poe?STUDIO_RESEARCH_LIMIT:2400)){',
+                    '''  if(!prompt||enc.encode(prompt).length>(poe?STUDIO_RESEARCH_LIMIT:2400)){
+    if(poe&&analysis.autoResearch)return studioWaitForAnswer(env,task,
+      studioGeminiFailure(task,analysis,"request_too_long","查詢內容過長，請縮短後重試。"));''')
     source = splice(source, '...(poe?[STUDIO_BUILD]:[]),task.realm,task.league,task.text.normalize("NFKC")',
                     '...(poe?[STUDIO_BUILD]:[]),...(analysis.geminiKey?["gemini",STUDIO_GEMINI_MODEL,hex(await sha(JSON.stringify([env.ROOM_TOKEN,analysis.geminiKey])))]:[]),task.realm,task.league,task.text.normalize("NFKC")')
     source = splice(source, 'async function studioResolve(env, ctx, input) {',
@@ -814,11 +825,14 @@ async function studioSemanticPlan(env,task,knowledge){
     catalogue = runtime_catalog()
     body = restore_roll_resolution(mount_itemdb(body, catalogue))
     assets["core.js"] = mount_itemdb(assets["core.js"], catalogue)
+    item_rows = gzip.decompress((HERE / "catalog/item-names.json.gz").read_bytes()).decode()
     items = (HERE / "items.js").read_text().replace(
-        "__ITEM_IDENTITIES__", gzip.decompress((HERE / "catalog/item-names.json.gz").read_bytes()).decode()
+        "__ITEM_IDENTITIES__", item_rows
     ).replace("__CLUSTER_STATS__", (HERE / "catalog/cluster-trade.json").read_text().strip()).replace(
         "__FORBIDDEN_OPTIONS__", json.dumps(forbidden_options(),ensure_ascii=False,separators=(",",":")))
     watcher, implicit = scoped_options()
+    affix_rows, _ = json.JSONDecoder().raw_decode(catalogue.split("const rows = ", 1)[1])
+    body = body.replace("__STUDIO_GEMINI_POSTINGS__", gemini_postings(json.loads(item_rows), affix_rows, implicit))
     items = items.replace("__WATCHER_OPTIONS__", json.dumps(watcher, ensure_ascii=False, separators=(",", ":")))
     items = items.replace("__IMPLICIT_OPTIONS__", json.dumps(implicit, ensure_ascii=False, separators=(",", ":")))
     body = mount_item_names(body, items)
