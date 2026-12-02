@@ -505,12 +505,13 @@ for(const button of document.querySelectorAll('[data-realm]'))
     script = splice(script, """ await write(s=>{
  const t=C.create(text,$('realm').value,$('league').value.trim());""",
                     """ const realm=$('realm').value;
- const t=C.create(text,realm,RoomMarket.realm(realm).league);
- const remembered=cloudMode&&cloudConnected&&C.moduleFor(t.text)==='poe1'
-  ? await cloud('memory',{id:t.id,text:t.text,realm:t.realm,league:t.league}).catch(()=>null)
+ const queryTask=C.create(text,realm,RoomMarket.realm(realm).league);
+ const remembered=cloudMode&&cloudConnected&&C.moduleFor(queryTask.text)==='poe1'
+  ? await cloud('memory',{id:queryTask.id,text:queryTask.text,realm,league:queryTask.league}).catch(()=>null)
   : null;
  if($('realm').value!==realm)return;
- await write(s=>{""")
+ await write(s=>{
+ const t=queryTask;""")
     script = splice(script, " if(existing){selected=existing.id;return;}",
                     """ if(existing&&!remembered?.reply){selected=existing.id;return;}""")
     script = splice(script, " const start=performance.now(),diagnosis={};",

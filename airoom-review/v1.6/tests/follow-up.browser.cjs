@@ -240,6 +240,12 @@ async function test() {
     assert.equal(replayed.inference.requests,0);
     await result.getByRole('link',{name:'前往官方市集'}).waitFor();
     await page.getByRole('button',{name:'重新查詢'}).click();
+    await page.locator('#sentence').fill('火袍');
+    const knownReplay=response('memory');
+    await page.getByRole('button',{name:'解析需求'}).click();
+    assert.equal((await (await knownReplay).json()).trace.memory,true);
+    await page.getByRole('button',{name:'重新查詢'}).click();
+    console.log('Classification acceptance: scoped options, official trade result and D1 quick search at new amounts, zero model calls.');
     resolve.length=0;
 
     await page.locator('#sentence').fill('戒指 元氣額度80');
