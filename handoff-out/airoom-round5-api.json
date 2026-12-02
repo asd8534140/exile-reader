@@ -1,0 +1,379 @@
+{
+ "1_migration_and_two_equipment_scope_and_numbers_and_priority": {
+  "migration": {
+   "columns": [
+    "realm",
+    "slot",
+    "term",
+    "scope",
+    "anchor",
+    "rule",
+    "catalog_version"
+   ],
+   "keptRows": [
+    {
+     "term": "舊狀態",
+     "scope": ""
+    },
+    {
+     "term": "舊簡寫甲",
+     "scope": "烈炎之袍"
+    }
+   ]
+  },
+  "twoEquipment": {
+   "rows": [
+    {
+     "scope": "烈炎之袍",
+     "id": "implicit.stat_3604946673"
+    },
+    {
+     "scope": "紫晶戒指",
+     "id": "implicit.stat_2162097452"
+    }
+   ],
+   "robe": [
+    {
+     "id": "implicit.stat_3604946673",
+     "value": {
+      "min": 3
+     }
+    }
+   ],
+   "ring": [
+    {
+     "id": "implicit.stat_2162097452",
+     "value": {
+      "min": 3
+     }
+    }
+   ]
+  },
+  "numbers:召喚物20~10": {
+   "implicit": "區間的下限比上限大（例如 20~10），我不會替你對調，請確認要的是哪個範圍。"
+  },
+  "numbers:召喚物10~20以上": {
+   "implicit": "「以上」「以下」或區間互相矛盾，請只保留一種寫法。"
+  },
+  "numbers:召喚物+1以上以下": {
+   "implicit": "「以上」「以下」或區間互相矛盾，請只保留一種寫法。"
+  },
+  "priority": {
+   "specific": [
+    {
+     "id": "pseudo.pseudo_total_mana",
+     "value": {
+      "min": 5
+     }
+    }
+   ],
+   "general": [
+    {
+     "id": "pseudo.pseudo_total_life",
+     "value": {
+      "min": 5
+     }
+    }
+   ],
+   "ambiguousOptions": [
+    "最大生命",
+    "能量護盾"
+   ]
+  }
+ },
+ "3_memory_mixed_sentence_research_only_unknown_then_merge_and_remember": {
+  "sentence": "火袍 召喚物+2 元氣額度最多87",
+  "modelSawOnly": [
+   {
+    "round": 1,
+    "text": "火袍 元氣額度最多87",
+    "known": {
+     "item": {
+      "name": "烈炎之袍",
+      "type": "學者之袍"
+     },
+     "stats": []
+    },
+    "unresolved": [
+     "元氣額度最多87"
+    ]
+   },
+   {
+    "round": 2,
+    "text": "火袍 元氣額度最多87",
+    "known": {
+     "item": {
+      "name": "烈炎之袍",
+      "type": "學者之袍"
+     },
+     "stats": []
+    },
+    "unresolved": [
+     "元氣額度最多87"
+    ]
+   }
+  ],
+  "merged": {
+   "stats": [
+    {
+     "id": "pseudo.pseudo_total_life",
+     "min": null,
+     "max": 87
+    },
+    {
+     "id": "implicit.stat_3604946673",
+     "min": 2,
+     "max": null
+    }
+   ],
+   "item": {
+    "name": "烈炎之袍",
+    "type": "學者之袍"
+   },
+   "corrupted": true
+  },
+  "trace": {
+   "trade": {
+    "stats": [
+     {
+      "id": "pseudo.pseudo_total_life",
+      "min": null,
+      "max": 87
+     },
+     {
+      "id": "implicit.stat_3604946673",
+      "min": 2,
+      "max": null
+     }
+    ],
+    "item": {
+     "name": "烈炎之袍",
+     "type": "學者之袍"
+    },
+    "corrupted": true
+   },
+   "intent": {
+    "equipment": "烈炎之袍",
+    "conditions": [],
+    "request": "火袍 元氣額度最多87"
+   },
+   "merge": {
+    "known": 1,
+    "researched": [
+     "元氣額度最多87"
+    ],
+    "remembered": true
+   }
+  },
+  "rememberedRow": {
+   "slot": "stat",
+   "term": "元氣額度最多87",
+   "scope": "烈炎之袍",
+   "rule": {
+    "criteria": {
+     "stats": [
+      {
+       "id": "pseudo.pseudo_total_life",
+       "min": null,
+       "max": 87
+      }
+     ]
+    },
+    "anchor": "元氣額度",
+    "pattern": {
+     "left": "元氣額度最多",
+     "right": "",
+     "low": false,
+     "high": true
+    },
+    "template": {
+     "core": "元氣額度",
+     "kind": "flat",
+     "side": "high"
+    },
+    "scope": "烈炎之袍",
+    "source": "research-verified"
+   }
+  },
+  "second": {
+   "stats": [
+    {
+     "id": "pseudo.pseudo_total_life",
+     "min": null,
+     "max": 50
+    },
+    {
+     "id": "implicit.stat_3604946673",
+     "min": 3,
+     "max": null
+    }
+   ],
+   "corrupted": true,
+   "item": {
+    "name": "烈炎之袍",
+    "type": "學者之袍"
+   }
+  }
+ },
+ "3_builtin_mixed_sentence_6L_魔血_slang": {
+  "seen": [
+   {
+    "text": "魔血 元氣額度80",
+    "unresolved": [
+     "元氣額度80"
+    ]
+   },
+   {
+    "text": "魔血 元氣額度80",
+    "unresolved": [
+     "元氣額度80"
+    ]
+   }
+  ],
+  "reply": {
+   "v": 1,
+   "id": "0077c702-28ef-4637-8124-070ad33a609c",
+   "realm": "tw",
+   "action": "trade_search",
+   "args": {
+    "stats": [
+     {
+      "id": "pseudo.pseudo_total_life",
+      "min": 80,
+      "max": null
+     }
+    ],
+    "item": {
+     "type": "重革腰帶",
+     "name": "魔血"
+    },
+    "links": 6
+   }
+  },
+  "trace": {
+   "known": {
+    "item": "mageblood",
+    "variant": "normal"
+   },
+   "intent": {
+    "equipment": null,
+    "conditions": [],
+    "request": "魔血 元氣額度80"
+   },
+   "merge": {
+    "known": 0,
+    "researched": [
+     "元氣額度80"
+    ],
+    "remembered": true
+   },
+   "trade": {
+    "stats": [
+     {
+      "id": "pseudo.pseudo_total_life",
+      "min": 80,
+      "max": null
+     }
+    ],
+    "item": {
+     "type": "重革腰帶",
+     "name": "魔血"
+    },
+    "links": 6
+   }
+  },
+  "rememberedRule": {
+   "criteria": {
+    "stats": [
+     {
+      "id": "pseudo.pseudo_total_life",
+      "min": 80,
+      "max": null
+     }
+    ]
+   },
+   "anchor": "元氣額度",
+   "pattern": {
+    "left": "元氣額度",
+    "right": "",
+    "low": true,
+    "high": false
+   },
+   "template": {
+    "core": "元氣額度",
+    "kind": "flat",
+    "side": "low"
+   },
+   "scope": "魔血",
+   "source": "research-verified"
+  },
+  "officialQuery": {
+   "status": {
+    "option": "online"
+   },
+   "type": "重革腰帶",
+   "name": "魔血",
+   "stats": [
+    {
+     "type": "and",
+     "filters": [
+      {
+       "id": "pseudo.pseudo_total_life",
+       "value": {
+        "min": 80
+       }
+      }
+     ]
+    }
+   ],
+   "filters": {
+    "socket_filters": {
+     "filters": {
+      "links": {
+       "min": 6
+      }
+     }
+    }
+   }
+  }
+ },
+ "3_unfinished_or_contradictory_never_sent_as_results": {
+  "builtinMixed": {
+   "seen": [
+    {
+     "text": "魔血 莫名其妙黑話",
+     "known": {
+      "item": "mageblood",
+      "variant": "normal"
+     },
+     "unresolved": [
+      "莫名其妙黑話"
+     ]
+    },
+    {
+     "text": "火袍 召喚物+2 未瓦 莫名其妙黑話三號",
+     "known": {
+      "item": {
+       "name": "烈炎之袍",
+       "type": "學者之袍"
+      },
+      "stats": []
+     },
+     "unresolved": [
+      "召喚物+2 未瓦 莫名其妙黑話三號"
+     ]
+    }
+   ],
+   "status": "needs_input",
+   "action": "clarify"
+  },
+  "noAI": {
+   "status": "needs_input",
+   "action": "clarify"
+  },
+  "contradiction": {
+   "status": "needs_input",
+   "action": "clarify"
+  }
+ }
+}

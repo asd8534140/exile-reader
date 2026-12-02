@@ -1,0 +1,476 @@
+diff --git a/airoom-review/v1.6/build.py b/airoom-review/v1.6/build.py
+index 0020f4e..dfdcd3a 100644
+--- a/airoom-review/v1.6/build.py
++++ b/airoom-review/v1.6/build.py
+@@ -963,6 +963,46 @@ async function studioSemanticPlan(env,task,knowledge){
+  }
+  if(out?.action==='unique_trade'){""",
+     )
++    # 局部保留、只研究未知片段：用到記憶庫的混合句，已認得的條件先留著，研究只看未知片段，完成後自動合併
++    body = splice(body, """  const local=RoomResolver.run({task,rules:[],scoped:[]});
++  const knowledge=local.result?null:await studioRules(env,task);""",
++                    """  let extra=null;
++  if(RoomCore.moduleFor(task.text)==="poe1"){
++    const split=await studioSplitSentence(env,task,{...input,text:task.text});
++    if(split?.partial){
++      // 原本的解析會把已認得的片段（記憶庫裡的，或「6L」這種）也當成未知送去研究時，才由這裡局部保留；
++      // 原本就能保留已知條件的句子照舊
++      const probe=RoomResolver.run({task,...await studioRules(env,task)});
++      const wasted=!probe.result&&!probe.clarification&&!probe.itemSearch&&!probe.range&&(split.memory||split.partial.knownTokens.some(token=>studioUnresolved(probe).some(text=>String(text).toLowerCase().includes(token))));
++      if(wasted){
++      extra={known:split.partial.known,unknown:split.partial.unknown};
++      task=RoomCore.create([...split.partial.equipment,...split.partial.unknown].join(" "),input.realm,input.league,input.id,input.expires-1_800_000);
++      }
++    }
++  }
++  const local=RoomResolver.run({task,rules:[],scoped:[]});
++  const knowledge=local.result?null:await studioRules(env,task);""")
++    body = splice(body, '  analysis.noAI=RoomCore.moduleFor(task.text)==="poe1"?input.noAI!==false:input.noAI===true;',
++                    '  analysis.extra=extra;\n  analysis.noAI=RoomCore.moduleFor(task.text)==="poe1"?input.noAI!==false:input.noAI===true;')
++    body = splice(body, """  if (analysis.result) return json({ status: "local", reply: analysis.result, trace: studioResolvedTrace(analysis.trace,analysis.result),
++    inference: { requests: 0, costUsd: 0, elapsedMs: Date.now() - now } });""",
++                    """  if (analysis.result) {
++    const merged=await studioMergeKnown(env,task,{reply:analysis.result,trace:analysis.trace},analysis.extra);
++    return json({ status: "local", reply: merged.reply, trace: studioResolvedTrace(merged.trace,merged.reply),
++      inference: { requests: 0, costUsd: 0, elapsedMs: Date.now() - now } });
++  }""")
++    body = splice(body, "researchPending:research?.pending,intent:analysis.trace?.intent},",
++                    "researchPending:research?.pending,intent:analysis.trace?.intent,...(analysis.extra?{known:analysis.extra}:{})},")
++    body = splice(body, "    outcome={...outcome,trace:studioResolvedTrace(outcome.trace,outcome.reply),owner:task.id,inference:{...usage,",
++                    "    outcome=await studioMergeKnown(env,task,outcome,analysis.extra);\n    outcome={...outcome,trace:studioResolvedTrace(outcome.trace,outcome.reply),owner:task.id,inference:{...usage,")
++    body = splice(body, 'studioQuestion(next,{...nextAnalysis,dialogue:analysis.dialogue,noAI:analysis.noAI},"parse_failed")',
++                    'studioQuestion(next,{...nextAnalysis,dialogue:analysis.dialogue,noAI:analysis.noAI,extra:analysis.extra},"parse_failed")')
++    body = splice(body, "  const analysis=RoomResolver.run({task,...knowledge});\n  const pending=original.continuation.researchPending;",
++                    "  const analysis=RoomResolver.run({task,...knowledge});\n  analysis.extra=original.continuation.known??null;\n  const pending=original.continuation.researchPending;")
++    body = splice(body, "  outcome={...outcome,trace:studioResolvedTrace(outcome.trace,outcome.reply),owner:task.id,requestFingerprint,taskContext",
++                    "  outcome=await studioMergeKnown(env,task,outcome,analysis.extra);\n  outcome={...outcome,trace:studioResolvedTrace(outcome.trace,outcome.reply),owner:task.id,requestFingerprint,taskContext")
++    body = splice(body, 'studioQuestion(next,{...nextAnalysis,dialogue,noAI:analysis.noAI},"parse_failed")',
++                    'studioQuestion(next,{...nextAnalysis,dialogue,noAI:analysis.noAI,extra:analysis.extra},"parse_failed")')
+     assets["studio.js"] = mount_follow_up(assets["studio.js"])
+     mobile_layout(assets)
+     return body + "const STUDIO_ASSETS = " + json.dumps(assets, ensure_ascii=False) + ";\n"
+diff --git a/airoom-review/v1.6/classified.js b/airoom-review/v1.6/classified.js
+index dc066c7..e7db836 100644
+--- a/airoom-review/v1.6/classified.js
++++ b/airoom-review/v1.6/classified.js
+@@ -1,10 +1,26 @@
+ // Four separate parsers share the existing official catalogue and trade compiler.
+ const STUDIO_FIELDS=["equipment","implicit","stat","status"];
+ const teachingSchema=`CREATE TABLE IF NOT EXISTS airoom_classified_terms (
+-  realm TEXT NOT NULL, slot TEXT NOT NULL, term TEXT NOT NULL, anchor TEXT NOT NULL,
++  realm TEXT NOT NULL, slot TEXT NOT NULL, term TEXT NOT NULL, scope TEXT NOT NULL DEFAULT '', anchor TEXT NOT NULL,
+   rule TEXT NOT NULL, catalog_version TEXT NOT NULL,
+-  PRIMARY KEY(realm,slot,term,catalog_version)
++  PRIMARY KEY(realm,slot,term,scope,catalog_version)
+ )`;
++// 舊表（主鍵沒有 scope）→ 非破壞性遷移：舊表改名留作備份、不刪；新表把 scope 放進主鍵，逐列複製，scope 取自規則裡記的適用裝備
++const teachingReady=new WeakSet();
++async function teachingEnsure(env){
++  if(teachingReady.has(env.DB))return;
++  const columns=(await env.DB.prepare("PRAGMA table_info(airoom_classified_terms)").all()).results??[];
++  // 逐步執行（每一步都能重跑）：中途失敗下次會接著做，不會丟資料
++  if(columns.length&&!columns.some(column=>column.name==="scope"))
++    await env.DB.prepare("ALTER TABLE airoom_classified_terms RENAME TO airoom_classified_terms_v1_backup").run();
++  await env.DB.prepare(teachingSchema).run();
++  const backup=await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='airoom_classified_terms_v1_backup'").first();
++  if(backup)   // 只在新表還是空的時候複製一次，之後玩家刪掉或更新的列不會被舊資料蓋回來
++    await env.DB.prepare(`INSERT INTO airoom_classified_terms(realm,slot,term,scope,anchor,rule,catalog_version)
++      SELECT realm,slot,term,COALESCE(json_extract(rule,'$.scope'),''),anchor,rule,catalog_version FROM airoom_classified_terms_v1_backup
++      WHERE (SELECT COUNT(*) FROM airoom_classified_terms)=0`).run();
++  teachingReady.add(env.DB);
++}
+ const teachingClean=text=>text.normalize("NFKC").trim().toLowerCase();
+ const teachingEscape=text=>text.replace(/[.*+?^${}()|[\]\\]/gu,"\\$&");
+ const teachingClause=text=>text.split(/[、,，;；\n]+/u).map(part=>part.trim()).filter(Boolean);
+@@ -45,22 +61,30 @@ const teachingVaalShorthand={
+ // 把一句詞綴文字拆成「樣板（數字挖空）＋數值」。一個數字或一個區間才算數；多出來或互相衝突的數字回傳 conflict，絕不靜默忽略。
+ function teachingNumbers(raw){
+   const text=raw.normalize("NFKC").replace(/\s+/gu,"");
+-  const digits=text.match(/\d+(?:\.\d+)?/gu)??[];
++  // 負號算數字的一部分；緊接在數字後面的「-」是區間符號
++  const digits=text.match(/(?<!\d)-?\d+(?:\.\d+)?/gu)??[];
+   if(!digits.length)return null;
+-  const range=text.match(/(\d+(?:\.\d+)?)(?:~|-|到|至)(\d+(?:\.\d+)?)/u);
++  const range=text.match(/(-?\d+(?:\.\d+)?)(?:~|到|至|(?<=\d)-)(-?\d+(?:\.\d+)?)/u);
+   let min,max,rest;
+   if(range){
+-    if(digits.length!==2)return {conflict:true};
+-    [min,max]=[Number(range[1]),Number(range[2])].sort((a,b)=>a-b);
++    if(digits.length!==2)return {conflict:true,reason:"multiple"};
++    min=Number(range[1]);max=Number(range[2]);
++    if(min>max)return {conflict:true,reason:"reversed"};   // 20~10：不替玩家對調，直接追問
+     rest=text.replace(range[0],"");
+   }else{
+-    if(digits.length!==1)return {conflict:true};
++    if(digits.length!==1)return {conflict:true,reason:"multiple"};
+     min=Number(digits[0]);rest=text.replace(digits[0],"");
+   }
+-  const upper=/最多|不超過|不高於|以下/u.test(rest);
+-  const core=rest.replace(/以上|至少|最少|起|最多|不超過|不高於|以下|[+＋%％\-~]/gu,"").replace(/[\s、,，;；]/gu,"");
++  const upper=/最多|不超過|不高於|以下/u.test(rest), lower=/以上|至少|最少|起/u.test(rest);
++  if(upper&&lower||range&&(upper||lower))return {conflict:true,reason:"contradict"};
++  const core=rest.replace(/以上|至少|最少|起|最多|不超過|不高於|以下|[+＋%％~]/gu,"").replace(/[\s、,，;；]/gu,"");
+   return {core,kind:/[%％]/u.test(text)?"percent":"flat",range:Boolean(range),min,max:range?max:null,upper};
+ }
++const teachingNumberProblems={
++  multiple:"這一格有兩個以上的數字，請只留一個數值（或用 10~20 表示區間）。",
++  reversed:"區間的下限比上限大（例如 20~10），我不會替你對調，請確認要的是哪個範圍。",
++  contradict:"「以上」「以下」或區間互相矛盾，請只保留一種寫法。",
++};
+ // 「適用上下文」：教的時候有指定裝備，這條記憶就只用在那個裝備（名稱、基底或種類）
+ function teachingGearKey(gear){return gear?(gear.item?.name??gear.item?.type??gear.category??""):"";}
+ // 其他 / 狀態 裡自相矛盾的欄位（未瓦＋已瓦、未複製＋已複製）
+@@ -186,27 +210,37 @@ function teachingRecordBase(slot,term,criteria){
+   return {criteria,anchor:term};
+ }
+ 
+-// 本機永久記憶庫查詢：同欄位、適用上下文相符；完全相同的字優先，其次樣板（數字泛化，百分比與固定值不混用）
++// 本機永久記憶庫查詢：同欄位、適用上下文相符；完全相同的字優先，其次樣板（數字泛化，百分比與固定值不混用）。
++// 符合「當前裝備」的專屬規則一定優先於通用規則；同一層裡若有不同詞綴語意（不同 ID）就回傳 ambiguous，交給玩家確認，不挑第一筆。
+ function teachingMemory(rows,slot,raw,gearKey){
+-  const usable=row=>row.slot===slot&&(!row.scope||row.scope===gearKey);
+-  const exact=rows.find(row=>usable(row)&&row.term===raw);
+-  if(exact)return exact.criteria;
++  const fits=row=>row.slot===slot&&(!row.scope||row.scope===gearKey);
+   const parsed=slot==="stat"||slot==="implicit"?teachingNumbers(raw):null;
+-  if(!parsed||parsed.conflict||!parsed.core)return null;
+-  const row=rows.find(entry=>usable(entry)&&entry.template&&entry.template.core===parsed.core&&entry.template.kind===parsed.kind);
+-  const stat=row?.criteria?.stats?.[0];
+-  if(!stat||row.criteria.stats.length!==1)return null;
+-  const bounds=parsed.range?{min:parsed.min,max:parsed.max}:
+-    parsed.upper||row.template.side==="high"&&stat.min===null?{min:null,max:parsed.min}:{min:parsed.min,max:null};
+-  return {...row.criteria,stats:[{...stat,...bounds}]};
++  const hits=[];
++  for(const row of rows.filter(fits)){
++    if(row.term===raw){hits.push({row,criteria:row.criteria});continue;}
++    if(!parsed||parsed.conflict||!parsed.core||!row.template||row.template.core!==parsed.core||row.template.kind!==parsed.kind)continue;
++    const stat=row.criteria?.stats?.[0];
++    if(!stat||row.criteria.stats.length!==1)continue;
++    const bounds=parsed.range?{min:parsed.min,max:parsed.max}:
++      parsed.upper||row.template.side==="high"&&stat.min===null?{min:null,max:parsed.min}:{min:parsed.min,max:null};
++    hits.push({row,criteria:{...row.criteria,stats:[{...stat,...bounds}]}});
++  }
++  if(!hits.length)return null;
++  const tier=hits.filter(hit=>hit.row.scope);   // 有指定裝備的專屬規則
++  const chosen=tier.length?tier:hits;
++  const meaning=criteria=>JSON.stringify([(criteria.stats??[]).map(stat=>stat.id).sort(),
++    Object.fromEntries(Object.entries(criteria).filter(([key])=>key!=="stats"))]);
++  const distinct=[...new Map(chosen.map(hit=>[meaning(hit.criteria),hit.criteria])).values()];
++  return distinct.length===1?{criteria:distinct[0]}:{ambiguous:distinct};
+ }
+ 
+ async function teachingRows(env,realm,text){
+   try{
+-    const {results}=await env.DB.prepare(`SELECT slot,term,rule FROM airoom_classified_terms
++    await teachingEnsure(env);
++    const {results}=await env.DB.prepare(`SELECT slot,term,scope,rule FROM airoom_classified_terms
+       WHERE realm=? AND catalog_version=? AND instr(?,anchor)>0 ORDER BY length(term) DESC LIMIT 100`)
+       .bind(realm,STUDIO_CATALOG,teachingClean(text)).all();
+-    return results.flatMap(row=>{try{return [{slot:row.slot,term:row.term,...JSON.parse(row.rule)}];}catch{return [];}});
++    return results.flatMap(row=>{try{return [{...JSON.parse(row.rule),slot:row.slot,term:row.term,scope:row.scope}];}catch{return [];}});
+   }catch(error){
+     if(String(error).includes("no such table"))return [];
+     throw error;
+@@ -281,19 +315,51 @@ async function studioSplitSentence(env,task,input){
+   const gearCriteria=fields.equipment.length?teachingParse(task,"equipment",fields.equipment[0],undefined,knowledge.rules):undefined;
+   const gearKey=teachingGearKey(gearCriteria);
+   let usedMemory=false;
++  const unknown=[];
+   for(const token of rest){
+-    const remembered=["implicit","stat"].find(slot=>teachingMemory(rows,slot,token,gearKey));
+-    if(remembered){fields[remembered].push(token);usedMemory=true;continue;}
++    const hits=["implicit","stat"].map(slot=>[slot,teachingMemory(rows,slot,token,gearKey)]).filter(([,hit])=>hit);
++    if(hits.length>1||hits[0]?.[1].ambiguous)return null;   // 記憶有歧義：整句交回去問玩家
++    if(hits.length){fields[hits[0][0]].push(token);usedMemory=true;continue;}
+     if(teachingVaalAlias(token)||/^(?:瓦出|瓦爾|[污汙]染|腐化|隱性)/u.test(token)&&teachingParse(task,"implicit",token,gearCriteria,knowledge.rules)){fields.implicit.push(token);continue;}
+     if(teachingParse(task,"stat",token,gearCriteria,knowledge.rules)){fields.stat.push(token);continue;}
+-    return null;   // 不認得的黑話：整句交給原本的研究／追問流程
++    unknown.push(token);   // 不認得的黑話：只把這一段交給研究，其他已認得的條件原封不動保留
+   }
+   const joined=Object.fromEntries(Object.entries(fields).map(([slot,list])=>[slot,list.join("、")]));
++  if(unknown.length&&!Object.values(joined).some(Boolean))return null;
+   const out=await (await studioClassify(env,{fields:joined,realm:input.realm,league:input.league,id:input.id,persist:false},null)).json();
++  // 已認得的部分自己就矛盾或不完整：不送出、交回原本流程去追問
+   if(!out.reply||Object.keys(out.pending??{}).length||Object.keys(out.problems??{}).length)return null;
++  if(unknown.length)return {partial:{known:out.reply.args,unknown,equipment:fields.equipment,knownTokens:Object.values(fields).flat()},fields:joined,memory:usedMemory};
+   return {reply:out.reply,fields:joined,memory:usedMemory};
+ }
+ 
++// 研究完成後把「已認得的條件」併回去：研究只看未知片段，結果與先前條件合併、驗證，並把單一片段→單一詞綴的結論寫進記憶庫
++async function studioMergeKnown(env,task,outcome,extra){
++  if(!extra||outcome?.reply?.action!=="trade_search")return outcome;
++  const found=outcome.reply.args, known={...extra.known};
++  if(found.item||found.category){delete known.item;delete known.category;}
++  const merged=teachingPlan(task,[found,known]);
++  if(!merged)return {...outcome,status:"done",reply:studioReply(task,"研究出來的條件和你寫的其他條件互相衝突，請確認後重新查詢。"),
++    trace:{...outcome.trace,merge:{conflict:true,unknown:extra.unknown}}};
++  let remembered=false;
++  const [stat]=found.stats??[];
++  const budget=/預算|以內|以下預算|\d\s*[dc](?![a-z])|神聖|混沌石|div|chaos/iu;   // 預算不是詞綴別名，不寫進記憶庫
++  if(extra.unknown.length===1&&!budget.test(extra.unknown[0])&&found.stats?.length===1&&stat&&!(known.stats??[]).some(row=>row.id===stat.id)){
++    try{
++      await teachingEnsure(env);
++      const slot=stat.id.startsWith("implicit.")?"implicit":"stat";
++      const term=teachingClean(extra.unknown[0]);
++      const criteria={stats:[stat],...(slot==="implicit"?{corrupted:true}:{})};
++      const rule={...teachingRecord(slot,term,criteria,teachingGearKey(merged.result.args)),source:"research-verified"};
++      await env.DB.prepare(`INSERT INTO airoom_classified_terms(realm,slot,term,scope,anchor,rule,catalog_version)
++        VALUES(?,?,?,?,?,?,?) ON CONFLICT(realm,slot,term,scope,catalog_version) DO UPDATE SET anchor=excluded.anchor,rule=excluded.rule`)
++        .bind(task.realm,slot,term,rule.scope??"",rule.anchor,JSON.stringify(rule),STUDIO_CATALOG).run();
++      remembered=true;
++    }catch{/* 記憶庫寫入失敗不影響這次查詢 */}
++  }
++  return {...outcome,reply:merged.result,trace:{...outcome.trace,merge:{known:extra.known.stats?.length??0,researched:extra.unknown,remembered}}};
++}
++
+ async function studioTeachingLookup(env,input){
+   let task;
+   try{task=RoomCore.create(input.text,input.realm,input.league,input.id);}
+@@ -302,7 +368,7 @@ async function studioTeachingLookup(env,input){
+   const result=await studioTaughtQuick(env,task);
+   if(result)return studioTaughtReply(result);
+   const split=await studioSplitSentence(env,task,input);
+-  return split?json({status:"local",reply:split.reply,split:split.fields,trace:{trade:split.reply.args,memory:split.memory,split:true},
++  return split&&!split.partial?json({status:"local",reply:split.reply,split:split.fields,trace:{trade:split.reply.args,memory:split.memory,split:true},
+     inference:{requests:0,costUsd:0}}):json({status:"miss"});
+ }
+ 
+@@ -372,16 +438,25 @@ async function studioClassify(env,input,key){
+     if(!raw||ignore.includes(slot))continue;
+     const gear=confirmed.equipment?.criteria;
+     // 瓦詞欄：同一句裡出現兩個以上的數字（20力量30%）一律追問，不挑一個、不靜默忽略
+-    if(slot==="implicit"&&teachingClause(raw).some(clause=>teachingNumbers(clause)?.conflict)){
+-      problems[slot]="這一格有兩個以上的數字，請只留一個數值（或用 10~20 表示區間）。";
++    const numberProblem=(slot==="implicit"||slot==="stat")?teachingClause(raw).map(clause=>teachingNumbers(clause))
++      .find(parsed=>parsed?.conflict&&(slot==="implicit"||parsed.reason!=="multiple")):null;   // 一般詞綴一句裡本來就可能有好幾個條件，只查反向／矛盾
++    if(numberProblem){
++      problems[slot]=teachingNumberProblems[numberProblem.reason];
+       pending[slot]=[];
+       continue;
+     }
+     const picked=await teachingVerify(env,task,slot,raw,selections[slot]);
+     const local=picked?teachingParse(task,slot,raw,gear,knowledge.rules):null;
+     // 查詢順序：玩家剛按下的選項 → 本機永久記憶庫 → 內建規則字典 → 才研究／追問
+-    let criteria=picked??teachingMemory(remembered,slot,raw,teachingGearKey(gear))??
+-      teachingParse(task,slot,raw,gear,knowledge.rules);
++    const memory=picked?null:teachingMemory(remembered,slot,raw,teachingGearKey(gear));
++    if(memory?.ambiguous){   // 記憶庫裡同一個簡寫對到不同詞綴：不盲選，列出來讓玩家確認
++      const label=id=>RoomCatalog.stats.find(row=>row.id===id)?.label??RoomAffix.word(id,task.realm)??id;
++      pending[slot]=await Promise.all(memory.ambiguous.map(async candidate=>({
++        label:(candidate.stats??[]).map(stat=>label(stat.id)).join("、")||"（條件）",ticket:await teachingTicket(env,task,slot,raw,candidate)})));
++      problems[slot]="記憶庫裡「"+raw+"」有不同的意思，請選一個。";
++      continue;
++    }
++    let criteria=picked??memory?.criteria??teachingParse(task,slot,raw,gear,knowledge.rules);
+     // 矛盾時的臨時選擇（例如瓦詞＋未瓦，選已瓦）只用在這一次，絕不寫進永久記憶
+     if(picked&&(teachingConflictFields(raw).length||local&&JSON.stringify(local)!==JSON.stringify(picked)))noStore.add(slot);
+     let options;
+@@ -418,7 +493,7 @@ async function studioClassify(env,input,key){
+   }
+   const plan=teachingPlan(task,Object.values(confirmed).map(value=>value.criteria));
+   if(persist&&plan&&Object.keys(confirmed).length){
+-    await env.DB.prepare(teachingSchema).run();
++    await teachingEnsure(env);
+     const gearKey=teachingGearKey(confirmed.equipment?.criteria);
+     const entries=Object.entries(confirmed).filter(([slot])=>!noStore.has(slot)).flatMap(([slot,{criteria}])=>{
+       const term=values[slot];
+@@ -433,12 +508,12 @@ async function studioClassify(env,input,key){
+     for(const [slot,term,criteria] of entries){
+       const rule=teachingRecord(slot,term,criteria,slot==="stat"||slot==="implicit"?gearKey:"");
+       // 同一個樣板（同欄位、同語意核心、同數值類型、同上下文）只留一列：再教一次＝更新覆蓋
+-      if(rule.template)writes.push(env.DB.prepare(`DELETE FROM airoom_classified_terms WHERE realm=? AND slot=? AND catalog_version=?
+-        AND json_extract(rule,'$.template.core')=? AND json_extract(rule,'$.template.kind')=? AND COALESCE(json_extract(rule,'$.scope'),'')=?`)
+-        .bind(task.realm,slot,STUDIO_CATALOG,rule.template.core,rule.template.kind,rule.scope??""));
+-      writes.push(env.DB.prepare(`INSERT INTO airoom_classified_terms(realm,slot,term,anchor,rule,catalog_version)
+-        VALUES(?,?,?,?,?,?) ON CONFLICT(realm,slot,term,catalog_version) DO UPDATE SET anchor=excluded.anchor,rule=excluded.rule`)
+-        .bind(task.realm,slot,term,rule.anchor,JSON.stringify(rule),STUDIO_CATALOG));
++      if(rule.template)writes.push(env.DB.prepare(`DELETE FROM airoom_classified_terms WHERE realm=? AND slot=? AND catalog_version=? AND scope=?
++        AND json_extract(rule,'$.template.core')=? AND json_extract(rule,'$.template.kind')=?`)
++        .bind(task.realm,slot,STUDIO_CATALOG,rule.scope??"",rule.template.core,rule.template.kind));
++      writes.push(env.DB.prepare(`INSERT INTO airoom_classified_terms(realm,slot,term,scope,anchor,rule,catalog_version)
++        VALUES(?,?,?,?,?,?,?) ON CONFLICT(realm,slot,term,scope,catalog_version) DO UPDATE SET anchor=excluded.anchor,rule=excluded.rule`)
++        .bind(task.realm,slot,term,rule.scope??"",rule.anchor,JSON.stringify(rule),STUDIO_CATALOG));
+     }
+     await env.DB.batch(writes);
+   }
+diff --git a/airoom-review/v1.6/tests/research.test.mjs b/airoom-review/v1.6/tests/research.test.mjs
+index 2338123..46ba10c 100644
+--- a/airoom-review/v1.6/tests/research.test.mjs
++++ b/airoom-review/v1.6/tests/research.test.mjs
+@@ -1242,3 +1242,176 @@ test('Stage 4: a whole sentence is split into the four slots (memory → diction
+   assert.equal(asked,0);
+   if(process.env.AIROOM_STAGE4_REPORT)(await import('node:fs')).writeFileSync(process.env.AIROOM_STAGE4_REPORT,JSON.stringify(report,null,1)+'\n');
+ });
++
++test('Round 5 fixes: scope-keyed memory + migration, sign-safe numbers, scoped-first lookup and ambiguity',async t=>{
++  const h=await harness(t,()=>assert.fail('no model'),geminiConfigured);
++  const report={};
++  const ask=(fields,extra={})=>h.api('classify',{realm:'tw',league:'Standard',fields,...extra});
++  const filters=out=>out.plan?.query?.stats?.[0]?.filters??[];
++  const all=()=>h.db.prepare('SELECT slot,term,scope,rule,catalog_version FROM airoom_classified_terms ORDER BY scope,term').all();
++  // ---- 1. migration: an old table (primary key without scope) keeps every row
++  h.db.exec(`CREATE TABLE airoom_classified_terms (realm TEXT NOT NULL, slot TEXT NOT NULL, term TEXT NOT NULL, anchor TEXT NOT NULL,
++    rule TEXT NOT NULL, catalog_version TEXT NOT NULL, PRIMARY KEY(realm,slot,term,catalog_version));`);
++  const legacy=h.db.prepare('INSERT INTO airoom_classified_terms VALUES(?,?,?,?,?,?)');
++  legacy.run('tw','stat','舊簡寫甲','舊簡寫','{"criteria":{"stats":[{"id":"pseudo.pseudo_total_life","min":1,"max":null}]},"anchor":"舊簡寫","scope":"烈炎之袍"}','old-catalog');
++  legacy.run('tw','status','舊狀態','舊狀態','{"criteria":{"mirrored":false},"anchor":"舊狀態"}','old-catalog');
++  const first=await ask({equipment:'火袍',implicit:'召喚物+1'});
++  const migrated=h.db.prepare("SELECT name FROM pragma_table_info('airoom_classified_terms')").all().map(c=>c.name);
++  assert.ok(migrated.includes('scope'));
++  const kept=h.db.prepare("SELECT term,scope FROM airoom_classified_terms WHERE catalog_version='old-catalog' ORDER BY term").all();
++  assert.deepEqual(kept.map(r=>[r.term,r.scope]),[['舊狀態',''],['舊簡寫甲','烈炎之袍']]);
++  assert.equal(h.db.prepare('SELECT COUNT(*) AS n FROM airoom_classified_terms_v1_backup').get().n,2,'the old table stays as a backup');
++  report.migration={columns:migrated,keptRows:kept};
++  // ---- 1b. the same shorthand taught on two different equipment keeps both memories
++  const [slotOption,otherOption]=[first.pending.implicit.find(o=>o.label.includes('插槽')),first.pending.implicit.find(o=>!o.label.includes('插槽'))];
++  await ask({equipment:'火袍',implicit:'召喚物+1'},{selections:{...first.confirmed,implicit:slotOption.ticket}});
++  const ring=await ask({equipment:'紫晶戒指',implicit:'召喚物+1'});
++  await ask({equipment:'紫晶戒指',implicit:'召喚物+1'},{selections:{...ring.confirmed,implicit:ring.pending.implicit.find(o=>!o.label.includes('插槽')).ticket}});
++  const mine=all().filter(r=>r.slot==='implicit'&&r.term==='召喚物+1');
++  assert.deepEqual(mine.map(r=>r.scope).sort(),['烈炎之袍','紫晶戒指'],'two rows, neither overwrote the other');
++  const robe=await ask({equipment:'火袍',implicit:'召喚物+3'}), jewelry=await ask({equipment:'紫晶戒指',implicit:'召喚物+3'});
++  assert.equal(filters(robe)[0].id,'implicit.stat_3604946673');
++  assert.notEqual(filters(jewelry)[0].id,'implicit.stat_3604946673');
++  assert.equal(robe.inference.requests+jewelry.inference.requests,0);
++  report.twoEquipment={rows:mine.map(r=>({scope:r.scope,id:JSON.parse(r.rule).criteria.stats[0].id})),robe:filters(robe),ring:filters(jewelry)};
++  // ---- 2. numbers keep their sign; reversed / contradictory bounds are asked, never swapped
++  const negative=await ask({equipment:'火袍',implicit:'召喚物-5'});
++  assert.deepEqual(filters(negative)[0].value,{min:-5});
++  for(const [text,reason] of [['召喚物20~10','reversed'],['召喚物10~20以上','contradict'],['召喚物+1以上以下','contradict']]){
++    const bad=await ask({equipment:'火袍',implicit:text});
++    assert.deepEqual(bad.pending.implicit,[],text);
++    assert.equal(bad.problems.implicit,{reversed:'區間的下限比上限大（例如 20~10），我不會替你對調，請確認要的是哪個範圍。',
++      contradict:'「以上」「以下」或區間互相矛盾，請只保留一種寫法。'}[reason],text);
++    assert.ok(!bad.plan?.query?.stats?.[0]?.filters?.length,text);
++    report['numbers:'+text]=bad.problems;
++  }
++  const badStat=await ask({stat:'血100~50'});
++  assert.ok(badStat.problems.stat&&!badStat.plan?.query?.stats?.[0]?.filters?.length);
++  // ---- 4. priority: the rule for this equipment beats the general one; same-tier conflict is asked
++  const catalog=all()[0].catalog_version;
++  const put=(term,scope,id)=>h.db.prepare('INSERT OR REPLACE INTO airoom_classified_terms VALUES(?,?,?,?,?,?,?)').run('tw','stat',term,scope,'雷霆測',
++    JSON.stringify({criteria:{stats:[{id,min:1,max:null}]},anchor:'雷霆測',template:{core:'雷霆測',kind:'flat',side:'low'},scope,source:'player-confirmed'}),catalog);
++  put('雷霆測1','', 'pseudo.pseudo_total_life');
++  put('雷霆測2','烈炎之袍','pseudo.pseudo_total_mana');
++  const specific=await ask({equipment:'火袍',stat:'雷霆測5'}), general=await ask({equipment:'紫晶戒指',stat:'雷霆測5'});
++  assert.deepEqual(filters(specific),[{id:'pseudo.pseudo_total_mana',value:{min:5}}],'the rule for this equipment wins');
++  assert.deepEqual(filters(general),[{id:'pseudo.pseudo_total_life',value:{min:5}}],'other equipment falls back to the general rule');
++  put('雷霆測3','', 'pseudo.pseudo_total_energy_shield');
++  const clash=await ask({stat:'雷霆測7'});   // no equipment: only the general rules apply, and there are two
++  assert.equal(clash.pending.stat.length,2,'two meanings in the same tier → ask');
++  assert.ok(clash.problems.stat&&!filters(clash).length);
++  const decided=await ask({stat:'雷霆測7'},{selections:{...clash.confirmed,stat:clash.pending.stat[0].ticket}});
++  assert.deepEqual(decided.pending,{});
++  assert.equal(filters(decided).length,1);
++  report.priority={specific:filters(specific),general:filters(general),ambiguousOptions:clash.pending.stat.map(o=>o.label)};
++  if(process.env.AIROOM_R5_REPORT)(await import('node:fs')).writeFileSync(process.env.AIROOM_R5_REPORT,JSON.stringify(report,null,1)+'\n');
++});
++
++test('Round 5: known conditions are kept, only the unknown fragment is researched, the result is merged, remembered and searched',async t=>{
++  const seen=[];
++  const h=await harness(t,(payload,round)=>{
++    seen.push({round,text:payload.text,known:payload.known,unresolved:payload.unresolved?.map(part=>part.text)});
++    return round===1?{l:[['s','最大生命']]}:{pick:[pick(payload,'元氣額度',life)]};
++  },geminiConfigured);
++  const report={};
++  const opts={autoResearch:true,noAI:false};
++  // 1. the player taught "召喚物+1" for 火袍 earlier (memory)
++  const fields={equipment:'火袍',implicit:'召喚物+1'};
++  const first=await h.api('classify',{realm:'tw',league:'Standard',fields});
++  const choice=first.pending.implicit.find(option=>option.label.includes('插槽'));
++  await h.api('classify',{realm:'tw',league:'Standard',fields,selections:{...first.confirmed,implicit:choice.ticket}});
++  // 2. a sentence with a remembered fragment and an unknown one
++  const query=task('火袍 召喚物+2 元氣額度最多87');
++  assert.equal((await h.api('memory',query)).status,'miss','not complete locally: the memory route does not guess');
++  assert.equal((await h.api('resolve',{...query,...opts})).status,'running');
++  const result=await h.finish(query.id);
++  report.sentence=query.text;
++  report.modelSawOnly=seen;
++  assert.ok(seen.length>=1);
++  for(const call of seen){
++    assert.ok(!/召喚物/u.test(call.text),'the remembered fragment is not sent to the model');
++    assert.deepEqual(call.unresolved,['元氣額度最多87'],'only the unknown fragment is researched');
++  }
++  assert.equal(result.status,'done');
++  const args=result.reply.args;
++  report.merged=args;report.trace=result.trace;
++  assert.equal(args.item.name,'烈炎之袍');
++  assert.deepEqual(Object.fromEntries(args.stats.map(row=>[row.id,[row.min,row.max]])),
++    {'implicit.stat_3604946673':[2,null],[life]:[null,87]});
++  assert.equal(args.corrupted,true);
++  assert.equal(result.trace.merge.remembered,true);
++  assert.deepEqual(result.trace.merge.researched,['元氣額度最多87']);
++  // 3. the verified result is now in the memory: the same kind of sentence is local, zero model calls
++  const row=h.db.prepare("SELECT slot,term,scope,rule FROM airoom_classified_terms WHERE term LIKE '元氣額度%'").get();
++  assert.ok(row);
++  report.rememberedRow={slot:row.slot,term:row.term,scope:row.scope,rule:JSON.parse(row.rule)};
++  assert.equal(JSON.parse(row.rule).source,'research-verified');
++  const before=seen.length;
++  const again=task('火袍 召喚物+3 元氣額度最多50');
++  const hit=await h.api('memory',again);
++  assert.equal(hit.status,'local');
++  assert.equal(hit.inference.requests,0);
++  assert.equal(seen.length,before);
++  assert.deepEqual(Object.fromEntries(hit.reply.args.stats.map(r=>[r.id,[r.min,r.max]])),{'implicit.stat_3604946673':[3,null],[life]:[null,50]});
++  report.second=hit.reply.args;
++  if(process.env.AIROOM_R5B_REPORT)(await import('node:fs')).writeFileSync(process.env.AIROOM_R5B_REPORT,JSON.stringify(report,null,1)+'\n');
++});
++
++test('Round 5: builtin-known conditions mixed with unknown slang keep the known part; unfinished or contradictory queries are never sent as results',async t=>{
++  const seen=[];
++  const h=await harness(t,(payload,round)=>{seen.push({text:payload.text,known:payload.known,unresolved:payload.unresolved?.map(p=>p.text)});return null;},geminiConfigured);
++  const opts={autoResearch:true,noAI:false};
++  const report={};
++  const query=task('6L 魔血 莫名其妙黑話');
++  assert.equal((await h.api('resolve',{...query,...opts})).status,'running');
++  const result=await h.finish(query.id);
++  report.builtinMixed={seen,status:result.status,action:result.reply?.action};
++  assert.equal(seen.length,1);
++  assert.deepEqual(seen[0].unresolved,['莫名其妙黑話'],'only the slang is researched');
++  assert.equal(seen[0].known.item,'mageblood');
++  assert.equal(seen[0].text,'魔血 莫名其妙黑話','the known 6L is kept aside, not sent to be researched');
++  assert.equal(result.status,'needs_input');
++  assert.notEqual(result.reply.action,'trade_search','an unfinished query is a question, not a search');
++  // no AI at all: still a question, never a search
++  const offline=task('6L 魔血 莫名其妙黑話二號');
++  const asked=await h.api('resolve',{...offline,noAI:true,autoResearch:false});
++  assert.equal(asked.status,'needs_input');
++  assert.notEqual(asked.reply.action,'trade_search');
++  report.noAI={status:asked.status,action:asked.reply.action};
++  // contradictory known parts (remembered 召喚物 is a Vaal stat = corrupted, plus 未瓦) are not auto-resolved
++  const fields={equipment:'火袍',implicit:'召喚物+1'};
++  const first=await h.api('classify',{realm:'tw',league:'Standard',fields});
++  await h.api('classify',{realm:'tw',league:'Standard',fields,selections:{...first.confirmed,implicit:first.pending.implicit.find(o=>o.label.includes('插槽')).ticket}});
++  const clash=task('火袍 召喚物+2 未瓦 莫名其妙黑話三號');
++  const outcome=await h.api('resolve',{...clash,...opts});
++  const settled=outcome.status==='running'?await h.finish(clash.id):outcome;
++  report.contradiction={status:settled.status,action:settled.reply?.action};
++  assert.notEqual(settled.reply?.action,'trade_search');
++  if(process.env.AIROOM_R5C_REPORT)(await import('node:fs')).writeFileSync(process.env.AIROOM_R5C_REPORT,JSON.stringify(report,null,1)+'\n');
++});
++
++test('Round 5: "6L 魔血 + unknown slang" — research sees only the slang, the result is merged with 6L and the item and searched',async t=>{
++  const seen=[];
++  const h=await harness(t,(payload,round)=>{
++    seen.push({text:payload.text,unresolved:payload.unresolved?.map(part=>part.text)});
++    return round===1?{l:[['s','最大生命']]}:{pick:[pick(payload,'元氣額度',life)]};
++  },geminiConfigured);
++  const query=task('6L 魔血 元氣額度80');
++  assert.equal((await h.api('resolve',{...query,autoResearch:true,noAI:false})).status,'running');
++  const result=await h.finish(query.id);
++  assert.ok(seen.every(call=>call.text==='魔血 元氣額度80'&&call.unresolved.length===1&&call.unresolved[0]==='元氣額度80'));
++  assert.equal(result.status,'done');
++  const args=result.reply.args;
++  assert.equal(args.item.name,'魔血');
++  assert.equal(args.links,6,'the known 6L is merged back after research');
++  assert.deepEqual(args.stats.map(row=>[row.id,row.min,row.max]),[[life,80,null]]);
++  assert.equal(result.trace.merge.remembered,true);
++  assert.deepEqual(result.trace.merge.researched,['元氣額度80']);
++  const row=h.db.prepare("SELECT slot,term,scope,rule FROM airoom_classified_terms WHERE term LIKE '元氣額度%'").get();
++  assert.equal(JSON.parse(row.rule).source,'research-verified');
++  // it is searched: the official query is built from the merged result
++  const {query:compiled}=RoomCore.compile(RoomCore.create(query.text,query.realm,query.league,query.id),result.reply);
++  assert.equal(compiled.name,'魔血');
++  assert.deepEqual(compiled.filters.socket_filters.filters,{links:{min:6}});
++  if(process.env.AIROOM_R5D_REPORT)(await import('node:fs')).writeFileSync(process.env.AIROOM_R5D_REPORT,JSON.stringify({seen,reply:result.reply,trace:result.trace,rememberedRule:JSON.parse(row.rule),officialQuery:compiled},null,1)+'\n');
++});
