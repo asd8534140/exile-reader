@@ -1,0 +1,467 @@
+diff --git a/airoom-review/v1.6/build.py b/airoom-review/v1.6/build.py
+index ed7e865..d962ce9 100644
+--- a/airoom-review/v1.6/build.py
++++ b/airoom-review/v1.6/build.py
+@@ -433,11 +433,11 @@ def mobile_layout(assets):
+     page = splice(page, '</main>', '<details class="panel" id="developerPanel"><summary>開發者除錯面板</summary>'
+                   + mode + controls + '<div id="taskDiagnostics" hidden></div></details></main>')
+     fields = (
+-        '<form id="classified"><h2>分類查詢與教學</h2>'
++        '<form id="classified"><h2>分類查詢與教學</h2><div id="classifiedCells">'
+         '<label>裝備 / 基底<input name="equipment" maxlength="120" placeholder="例如：火袍"></label>'
+         '<label>瓦詞 / 隱性<input name="implicit" maxlength="120" placeholder="例如：插槽+1"></label>'
+         '<label>一般詞綴<input name="stat" maxlength="120" placeholder="例如：血100、火炕40"></label>'
+-        '<label>其他 / 狀態<input name="status" maxlength="120" placeholder="例如：6L 未瓦 未複製"></label>'
++        '<label>其他 / 狀態<input name="status" maxlength="120" placeholder="例如：6L 未瓦 未複製"></label></div>'
+         '<button class="primary" type="submit">分類查詢並記住</button>'
+         '<div id="classifiedChoices" aria-live="polite"></div></form>'
+     )
+diff --git a/airoom-review/v1.6/classified.js b/airoom-review/v1.6/classified.js
+index 1be5356..6e33024 100644
+--- a/airoom-review/v1.6/classified.js
++++ b/airoom-review/v1.6/classified.js
+@@ -34,7 +34,31 @@ function teachingStatus(text){
+   return Object.keys(fields).length?fields:null;
+ }
+ 
++// 瓦詞簡寫（只在「瓦詞 / 隱性」欄使用，一律指向 implicit.* 官方 ID）。ID 皆取自 catalog/implicit-trade.json。
++const teachingVaalShorthand={
++  '力量':{id:'implicit.stat_734614379',percent:true},'敏捷':{id:'implicit.stat_4139681126',percent:true},
++  '智慧':{id:'implicit.stat_656461285',percent:true},'智力':{id:'implicit.stat_656461285',percent:true},
++  '生命':{id:'implicit.stat_983749596',percent:true},
++  '插槽':{id:'implicit.stat_2843100721'},'範圍':{id:'implicit.stat_2551600084'},
++  '光環':{id:'implicit.stat_2452998583'},'投射物':{id:'implicit.stat_2176571093'},
++};
++function teachingVaalAlias(text){
++  const clean=text.normalize('NFKC').replace(/\s+/gu,'');
++  let word,number,percent=false;
++  let match=clean.match(/^\+?(\d+)?(%)?(力量|敏捷|智慧|智力|生命)(%)?(?:(\d+)(%)?)?$/u);
++  if(match){word=match[3];number=match[1]??match[5];percent=Boolean(match[2]||match[4]||match[6]);}
++  else if((match=clean.match(/^\+?(\d+)(插槽|範圍|光環|投射物)$/u)||clean.match(/^(插槽|範圍|光環|投射物)\+(\d+)$/u))){
++    word=/^\d/u.test(match[1])?match[2]:match[1];number=/^\d/u.test(match[1])?match[1]:match[2];
++  }
++  const row=word&&teachingVaalShorthand[word];
++  if(!row||(row.percent&&!percent))return undefined;
++  if(row.percent===undefined&&percent)return null;
++  return {id:row.id,min:Number(number??1),max:null};
++}
++
+ function teachingImplicit(task,text,gear){
++  const alias=teachingVaalAlias(text);
++  if(alias!==undefined)return alias;
+   const expanded=RoomItems.socketShorthand(text.replace(/插槽\s*(?=\+)/gu,"插槽內"));
+   let raw=expanded.trim();
+   if(!/^(?:瓦出|瓦爾|[污汙]染|腐化|隱性)/u.test(raw))raw="瓦出 "+raw;
+diff --git a/airoom-review/v1.6/items.js b/airoom-review/v1.6/items.js
+index a8cddbf..1b4db23 100644
+--- a/airoom-review/v1.6/items.js
++++ b/airoom-review/v1.6/items.js
+@@ -379,7 +379,7 @@ globalThis.RoomItems=(()=>{
+     '瓦出 '+label.replace(/[-+]?\s*#%?/gu,'').trim(),words:[tw,en]};
+  }
+  function vaalStat(id,item,category){
+-  if(beltIds.has(id))return beltItem(item,category);
++  if(beltIds.has(id))return true;   // 使用者指定了瓦詞就照送；腰帶限定尚未有資料證實，不替玩家限制裝備類型
+   if(id===jewelOnly)return category==='jewel'||/(?:珠寶|jewel)$/iu.test(item?.type??'');
+   if(id===socketLevelId&&(beltItem(item,category)||/^(?:accessory\.|jewel|flask|armour\.quiver)/u.test(category??'')||
+     /(?:戒指|項鍊|護身符|珠寶|藥劑|箭袋|ring|amulet|jewel|flask|quiver)$/iu.test(item?.type??'')))return false;
+diff --git a/airoom-review/v1.6/mobile-studio.css b/airoom-review/v1.6/mobile-studio.css
+index 75ad4c6..339f414 100644
+--- a/airoom-review/v1.6/mobile-studio.css
++++ b/airoom-review/v1.6/mobile-studio.css
+@@ -12,3 +12,11 @@ header{flex-wrap:wrap}
+ #classifiedChoices>div{margin:.65rem 0}
+ #classifiedChoices strong{display:block;margin-bottom:.25rem}
+ #classifiedChoices button{margin:.2rem .35rem .2rem 0}
++
++/* 階段 1：先隱藏最上方單一大輸入框與按鈕（程式碼保留，階段 4 再開啟） */
++label[for=sentence],#sentence,#submit,#newSearch{display:none!important}
++
++/* 四個分類欄位永遠橫向一排；螢幕太窄就在這一排裡左右滑動（不換成 2x2） */
++#classifiedCells{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:.6rem;overflow-x:auto;padding-bottom:.4rem;-webkit-overflow-scrolling:touch}
++#classified label{margin-bottom:0;min-width:0}
++#classified button[type=submit]{margin-top:.5rem}
+diff --git a/airoom-review/v1.6/tests/classified-fields.browser.cjs b/airoom-review/v1.6/tests/classified-fields.browser.cjs
+new file mode 100644
+index 0000000..06ee2b9
+--- /dev/null
++++ b/airoom-review/v1.6/tests/classified-fields.browser.cjs
+@@ -0,0 +1,134 @@
++// 階段 1 補測：四格分類查詢（單一輸入框已隱藏）。零付費 API：模型呼叫一律視為失敗。
++// 用法：AIROOM_BUILD=<build dir> AIROOM_CHROME=<chrome> node tests/classified-fields.browser.cjs
++const assert = require('node:assert/strict');
++const {readFileSync, writeFileSync} = require('node:fs');
++const {join} = require('node:path');
++const {chromium} = require('playwright-core');
++const build = process.env.AIROOM_BUILD;
++const origin = 'https://airoom.test';
++const code = 'offline-fixture';
++const outboundSearches = [];
++let modelCalls = 0;
++
++async function localWorker() {
++  const {Miniflare} = require('miniflare');
++  const worker = new Miniflare({
++    modules: ['worker-v1.5.mjs', 'teach-room-legacy.mjs'].map(path => ({type: 'ESModule', path, contents: readFileSync(join(build, path), 'utf8')})), compatibilityDate: '2026-08-06',
++    bindings: {ROOM_TOKEN: code}, d1Databases: ['DB'],
++    async outboundService(request) {
++      const url = new URL(request.url);
++      if (['pathofexile.tw', 'www.pathofexile.com'].includes(url.host)) {
++        if (url.pathname.includes('/search/')) {
++          const body = await request.json();
++          outboundSearches.push(body);
++          return Response.json({id: 'fixture-query', result: ['fixture-listing'], total: 1});
++        }
++        return Response.json({result: [{listing: {price: {type: '~b/o', amount: 9, currency: 'divine'}}}]});
++      }
++      modelCalls++;
++      return new Response('no model calls allowed in this test', {status: 500});
++    },
++  });
++  const db = await worker.getD1Database('DB');
++  const schema = `CREATE TABLE rate(bucket TEXT PRIMARY KEY,n INTEGER);
++    CREATE TABLE rules(id INTEGER PRIMARY KEY,term TEXT,kind TEXT,value TEXT,status TEXT);
++    CREATE TABLE prices(key TEXT PRIMARY KEY,verified_on TEXT,source TEXT,in_per_mtok REAL,out_per_mtok REAL);
++    CREATE TABLE ledger(id INTEGER PRIMARY KEY,ts REAL,provider TEXT,model TEXT,amount REAL,state TEXT,note TEXT);\n` +
++    readFileSync(join(build, 'd1-v1.5.sql'), 'utf8');
++  await db.batch(schema.split(';').filter(s => s.trim()).map(s => db.prepare(s)));
++  return worker;
++}
++
++async function open(browser, worker, viewport, mobile) {
++  const page = await browser.newPage({viewport, isMobile: mobile, hasTouch: mobile});
++  page.setDefaultTimeout(12000);
++  const errors = [];
++  page.on('pageerror', error => errors.push('pageerror: ' + error.message));
++  page.on('console', message => { if (message.type() === 'error') errors.push('console: ' + message.text()); });
++  await page.route(origin + '/**', async route => {
++    const req = route.request();
++    const result = await worker.dispatchFetch(req.url(), {method: req.method(), headers: await req.allHeaders(), body: req.postDataBuffer()});
++    await route.fulfill({status: result.status, headers: Object.fromEntries(result.headers), body: Buffer.from(await result.arrayBuffer())});
++  });
++  await page.goto(origin + '/studio/');
++  const developer = page.locator('#developerPanel');
++  await developer.locator(':scope > summary').click();
++  await page.getByText('雲端工作室', {exact: true}).click();
++  await page.locator('#cloudCode').fill(code);
++  await page.getByRole('button', {name: '連線', exact: true}).click();
++  await page.getByText(/雲端已連線/).waitFor();
++  await developer.locator(':scope > summary').click();
++  return {page, errors};
++}
++
++async function submit(page, fields) {
++  const form = page.locator('#classified');
++  for (const [name, label] of [['equipment', '裝備 / 基底'], ['implicit', '瓦詞 / 隱性'], ['stat', '一般詞綴'], ['status', '其他 / 狀態']])
++    await form.getByLabel(label).fill(fields[name] ?? '');
++  const classify = page.waitForResponse(r => r.url() === origin + '/api/studio/classify' && r.request().method() === 'POST');
++  const buyout = page.waitForResponse(r => r.url() === origin + '/api/studio/buyout' && r.request().method() === 'POST', {timeout: 6000}).catch(() => null);
++  const before = outboundSearches.length;
++  await form.getByRole('button', {name: '分類查詢並記住'}).click();
++  const outcome = await (await classify).json();
++  const market = await buyout;
++  await page.waitForTimeout(300);
++  const shown = await page.locator('#buyoutQuery').count() ? JSON.parse(await page.locator('#buyoutQuery').first().textContent()) : null;
++  return {outcome, buyoutStatus: market ? (await market.json()).status : null, shown, outbound: outboundSearches.slice(before)};
++}
++
++async function test() {
++  const browser = await chromium.launch({executablePath: process.env.AIROOM_CHROME, args: ['--no-sandbox']});
++  const worker = await localWorker();
++  const report = {};
++  try {
++    for (const [name, viewport, mobile] of [['desktop', {width: 1100, height: 900}, false], ['phone', {width: 390, height: 844}, true]]) {
++      const {page, errors} = await open(browser, worker, viewport, mobile);
++      // 1. the hidden single box: nothing of it is visible, and what is typed into it earlier is not read
++      for (const selector of ['#sentence', '#submit', '#newSearch'])
++        assert.equal(await page.locator(selector).isVisible(), false, selector + ' hidden');
++      await page.evaluate(() => { document.getElementById('sentence').value = '殘留：戒指 血999'; });
++      // 5. four cells in one row, never 2x2; narrow screens scroll sideways
++      const boxes = await page.locator('#classifiedCells label').evaluateAll(labels => labels.map(l => { const r = l.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y), Math.round(r.width)]; }));
++      assert.equal(new Set(boxes.map(b => b[1])).size, 1, name + ': one row ' + JSON.stringify(boxes));
++      const scroller = await page.locator('#classifiedCells').evaluate(n => ({scroll: n.scrollWidth, client: n.clientWidth}));
++      if (mobile) assert.ok(scroller.scroll > scroller.client, 'phone: the row scrolls sideways');
++      report[name] = {cells: boxes, scroller};
++
++      // 3 + 2: every field alone, the other three empty; the implicit one is 力量20%
++      const alone = {equipment: '火袍', implicit: '力量20%', stat: '血100', status: '6L 未複製'};
++      for (const [field, text] of Object.entries(alone)) {
++        const run = await submit(page, {[field]: text});
++        assert.deepEqual(run.outcome.pending, {}, `${name}/${field} pending`);
++        assert.ok(run.outcome.plan?.query, `${name}/${field} has a query`);
++        assert.equal(run.outcome.inference.requests, 0, `${name}/${field} no model`);
++        report[name + ':' + field] = {query: run.outcome.plan.query, shownOnPage: run.shown?.query ?? null, buyout: run.buyoutStatus, outboundSearchBodies: run.outbound};
++        if (field === 'implicit') {
++          const filters = run.outcome.plan.query.stats[0].filters;
++          assert.deepEqual(filters, [{id: 'implicit.stat_734614379', value: {min: 20}}]);
++          assert.deepEqual(run.outcome.plan.query.filters.misc_filters.filters.corrupted, {option: 'true'});
++          if (run.shown) assert.deepEqual(run.shown.query.stats[0].filters, filters);
++          for (const body of run.outbound) assert.deepEqual(body.query.stats[0].filters, filters);
++        }
++      }
++      // 1: clicking with every field empty reads nothing from the hidden box (no residue) and raises no script error
++      const empty = page.locator('#classified');
++      for (const label of ['裝備 / 基底', '瓦詞 / 隱性', '一般詞綴', '其他 / 狀態']) await empty.getByLabel(label).fill('');
++      const none = page.waitForResponse(r => r.url() === origin + '/api/studio/classify');
++      await empty.getByRole('button', {name: '分類查詢並記住'}).click();
++      const refused = await none;
++      assert.equal(refused.status(), 400);
++      assert.equal(await page.evaluate(() => document.getElementById('sentence').value), '殘留：戒指 血999');
++      // the only console line allowed is the browser's own note about the deliberate empty request (HTTP 400); no script error
++      assert.deepEqual(errors.filter(line => !/status of 400 \(Bad Request\)/u.test(line)), [], name + ' javascript errors');
++      assert.ok(errors.filter(line => line.startsWith('pageerror')).length === 0);
++      await page.close();
++    }
++    assert.equal(modelCalls, 0, 'no model call');
++    writeFileSync(process.env.AIROOM_REPORT || '/dev/stdout', JSON.stringify(report, null, 1) + '\n');
++    console.log('PASS: classified fields (hidden single box, one scrolling row, each field alone, 力量20% JSON, zero model calls)');
++  } finally {
++    await browser.close();
++    await worker.dispose();
++  }
++}
++test().catch(error => { console.error(error); process.exit(1); });
+diff --git a/airoom-review/v1.6/tests/follow-up.browser.cjs b/airoom-review/v1.6/tests/follow-up.browser.cjs
+index a224a51..4778f26 100644
+--- a/airoom-review/v1.6/tests/follow-up.browser.cjs
++++ b/airoom-review/v1.6/tests/follow-up.browser.cjs
+@@ -12,12 +12,23 @@ const workerKey = 'worker-offline-gemini-key';
+ const browserKey = 'browser-offline-gemini-key';
+ assert.ok(code, 'The isolated browser test requires its own room code');
+ 
++
++// 階段 1：單一輸入框與「解析需求／重新查詢」被 CSS 隱藏（程式保留）。Playwright 不能點隱藏元素，
++// 這些輔助函式直接操作保留下來的控制項，驗證舊的句子解析流程沒被破壞；新版入口（四格）另有 tests/classified-fields.browser.cjs。
++async function typeSentence(page, text) {
++  await page.evaluate(value => { const box = document.getElementById('sentence'); box.value = value; box.dispatchEvent(new Event('input', {bubbles: true})); }, text);
++}
++const sentenceValue = page => page.evaluate(() => document.getElementById('sentence').value);
++const pressSubmit = page => page.evaluate(() => document.getElementById('submit').click());
++const pressNewSearch = page => page.evaluate(() => document.getElementById('newSearch').click());
++const controlShown = (page, id) => page.evaluate(name => !document.getElementById(name).hidden, id);
++
+ async function localWorker() {
+   if (!build) return null;
+   const {Miniflare} = require('miniflare');
+   let modelCalls=0;
+   const worker = new Miniflare({
+-    modules: true, scriptPath: join(build, 'worker-v1.5.mjs'), compatibilityDate: '2026-08-06',
++    modules: ['worker-v1.5.mjs', 'teach-room-legacy.mjs'].map(path => ({type: 'ESModule', path, contents: readFileSync(join(build, path), 'utf8')})), compatibilityDate: '2026-08-06',
+     bindings: {ROOM_TOKEN: code,...(mockGemini?{
+       GEMINI_API_KEY:workerKey,
+     }:{})}, d1Databases: ['DB'],
+@@ -95,8 +106,8 @@ async function test() {
+       await page.getByText('雲端工作室',{exact:true}).click();
+       await page.getByText(version+' · 雲端已連線').waitFor();
+       await page.getByText('已儲存自訂金鑰。',{exact:true}).waitFor();
+-      await page.locator('#sentence').fill('戒指 元氣額度80');
+-      await page.getByRole('button',{name:'解析需求'}).click();
++      await typeSentence(page,'戒指 元氣額度80');
++      await pressSubmit(page);
+       await result.getByRole('textbox',{name:'補充回答'}).waitFor();
+       const diagnostic = (key,value)=>developer.getByText(key,{exact:true}).locator('..').getByText(value,{exact:true});
+       await diagnostic('AI API 次數','1 次').waitFor();
+@@ -124,7 +135,7 @@ async function test() {
+       assert.equal(query.status.option,'securable');
+       assert.equal(query.name,name);
+       assert.deepEqual(query.stats[0].filters,[{id:stat,value}]);
+-      await page.getByRole('button',{name:'重新查詢'}).waitFor();
++      await page.waitForFunction(()=>!document.getElementById('newSearch').hidden);
+     }
+     async function quote(selection) {
+       const responsePromise=response('buyout');
+@@ -139,8 +150,8 @@ async function test() {
+       assert.equal(await result.locator('pre').count(),0);
+       return {status:outcome.status,reason:outcome.reason,upstreamStatus:outcome.upstreamStatus};
+     }
+-    await page.locator('#sentence').fill('失落同心 最大爆球');
+-    const twQuote=await quote(()=>page.getByRole('button',{name:'解析需求'}).click());
++    await typeSentence(page,'失落同心 最大爆球');
++    const twQuote=await quote(()=>pressSubmit(page));
+     await trade('失落同心','implicit.stat_227523295',{min:1});
+     assert.match(await result.getByRole('link',{name:'前往官方市集'}).getAttribute('href'),/^https:\/\/pathofexile\.tw\/trade\/search\//);
+     const intQuote=await quote(()=>international.click());
+@@ -148,14 +159,14 @@ async function test() {
+     assert.equal(await international.getAttribute('aria-pressed'),'true');
+     assert.match(await result.getByRole('link',{name:'前往官方市集'}).getAttribute('href'),/^https:\/\/www\.pathofexile\.com\/trade\/search\/Covens(?:\/|\?)/);
+     assert.equal(resolve.length,0);
+-    await page.getByRole('button',{name:'重新查詢'}).click();
++    await pressNewSearch(page);
+     await tw.click();
+     const reference=await quote(async()=>{
+-      await page.locator('#sentence').fill('失落同心');
+-      await page.getByRole('button',{name:'解析需求'}).click();
++      await typeSentence(page,'失落同心');
++      await pressSubmit(page);
+     });
+-    await page.getByRole('button',{name:'重新查詢'}).click();
+-    assert.equal(await page.locator('#sentence').inputValue(),'');
++    await pressNewSearch(page);
++    assert.equal(await sentenceValue(page),'');
+     console.log(JSON.stringify({twQuote,intQuote,reference}));
+ 
+     for(const [text,type,filters,stats] of [
+@@ -183,8 +194,8 @@ async function test() {
+       ['三球鞋','儀式短靴',undefined,[]],
+       ['大CI','秘術長衣',undefined,[]],
+     ]){
+-      await page.locator('#sentence').fill(text);
+-      const summary=await quote(()=>page.getByRole('button',{name:'解析需求'}).click());
++      await typeSentence(page,text);
++      const summary=await quote(()=>pressSubmit(page));
+       const {query}=JSON.parse(await page.locator('#buyoutQuery').textContent());
+       assert.equal(query.type,type);
+       if(text==='法血 4水')assert.equal(query.name,'魔血');
+@@ -201,7 +212,7 @@ async function test() {
+       assert.deepEqual(query.filters.misc_filters?.filters,filters);
+       assert.deepEqual(query.stats[0].filters,stats);
+       assert.equal(await result.getByRole('textbox',{name:'補充回答'}).count(),0);
+-      await page.getByRole('button',{name:'重新查詢'}).click();
++      await pressNewSearch(page);
+       console.log(JSON.stringify({text,...summary}));
+     }
+     assert.equal(resolve.length,0);
+@@ -230,52 +241,52 @@ async function test() {
+       assert.deepEqual(applied.pending,{});
+       assert.equal(applied.inference.requests,0);
+     }
+-    await page.getByRole('button',{name:'重新查詢'}).click();
+-    await page.locator('#sentence').fill('火袍 召喚物+2 火炕45 最小紅球 6L 未複製');
++    await pressNewSearch(page);
++    await typeSentence(page,'火袍 召喚物+2 火炕45 最小紅球 6L 未複製');
+     const replay=response('memory');
+-    await page.getByRole('button',{name:'解析需求'}).click();
++    await pressSubmit(page);
+     const replayed=await (await replay).json();
+     assert.equal(replayed.trace.memory,true);
+     assert.equal(replayed.reply.args.stats.find(row=>row.id==='implicit.stat_3604946673').min,2);
+     assert.equal(replayed.inference.requests,0);
+     await result.getByRole('link',{name:'前往官方市集'}).waitFor();
+-    await page.getByRole('button',{name:'重新查詢'}).click();
+-    await page.locator('#sentence').fill('火袍');
++    await pressNewSearch(page);
++    await typeSentence(page,'火袍');
+     const knownReplay=response('memory');
+-    await page.getByRole('button',{name:'解析需求'}).click();
++    await pressSubmit(page);
+     assert.equal((await (await knownReplay).json()).trace.memory,true);
+-    await page.getByRole('button',{name:'重新查詢'}).click();
++    await pressNewSearch(page);
+     console.log('Classification acceptance: scoped options, official trade result and D1 quick search at new amounts, zero model calls.');
+     resolve.length=0;
+ 
+-    await page.locator('#sentence').fill('戒指 元氣額度80');
++    await typeSentence(page,'戒指 元氣額度80');
+     const unavailableResponse=response('resolve');
+-    await page.getByRole('button',{name:'解析需求'}).click();
++    await pressSubmit(page);
+     const unavailable=await (await unavailableResponse).json();
+     assert.equal(unavailable.status,'failed');
+     assert.equal(unavailable.inference.code,'api_config');
+     assert.equal(await result.getByRole('textbox',{name:'補充回答'}).count(),0);
+-    await page.getByRole('button',{name:'重新查詢'}).click();
++    await pressNewSearch(page);
+ 
+     // Verify the older opt-out/supplement flow on the same isolated Worker.
+     await page.route(origin+'/api/studio/resolve',route=>route.fallback({
+       postData:JSON.stringify({...route.request().postDataJSON(),noAI:true,autoResearch:false}),
+     }));
+-    await page.locator('#sentence').fill('獵首 瓦出撲殺');
++    await typeSentence(page,'獵首 瓦出撲殺');
+     const rejectedResponse=response('resolve');
+-    await page.getByRole('button',{name:'解析需求'}).click();
++    await pressSubmit(page);
+     const rejected=await (await rejectedResponse).json();
+     assert.equal(rejected.status,'needs_input');
+     assert.equal(rejected.inference.requests,0);
+     assert.equal(rejected.trace.trade.item.name,'獵首');
+     await result.getByText(/腰帶的瓦爾隱性詞綴池沒有撲殺/).waitFor();
+     await result.getByRole('button',{name:'取消',exact:true}).click();
+-    await page.getByRole('button',{name:'重新查詢'}).click();
++    await pressNewSearch(page);
+     resolve.length=0;
+ 
+-    await page.locator('#sentence').fill('245、箭袋弓');
++    await typeSentence(page,'245、箭袋弓');
+     const pendingResponse = response('resolve');
+-    await page.getByRole('button', {name: '解析需求'}).click();
++    await pressSubmit(page);
+     const pending = await (await pendingResponse).json();
+     assert.equal(pending.status, 'needs_input');
+     assert.equal(pending.inference.requests, 0);
+@@ -288,7 +299,7 @@ async function test() {
+     assert.ok((await prompt.boundingBox()).y < (await field.boundingBox()).y);
+     await field.fill('我是指剛好245%的意思');
+ 
+-    assert.equal(await page.locator('#submit').isVisible(), false);
++    assert.equal(await controlShown(page,'submit'), false);
+     assert.deepEqual(await result.getByRole('button').allTextContents(), ['送出補答','交給 AI 解析','取消']);
+     assert.equal(await field.inputValue(), '我是指剛好245%的意思');
+     assert.equal(resolve.length, 1);
+@@ -301,7 +312,7 @@ async function test() {
+     await field.fill('我是指剛好245%的意思');
+ 
+     const draft='草稿：下一筆裝備需求';
+-    await page.locator('#sentence').fill(draft);
++    await typeSentence(page,draft);
+     const completedResponse = response('answer');
+     await send.click();
+     const completed = await (await completedResponse).json();
+@@ -312,11 +323,11 @@ async function test() {
+     assert.deepEqual(answers, [{id: resolve[0].id, questionId: pending.question.id, answer: '我是指剛好245%的意思'}]);
+     assert.equal(resolve.length, 1);
+     await result.getByRole('link',{name:'前往官方市集'}).waitFor();
+-    assert.equal(await page.locator('#sentence').inputValue(),draft);
+-    assert.equal(await page.getByRole('button',{name:'解析需求'}).isVisible(),true);
++    assert.equal(await sentenceValue(page),draft);
++    assert.equal(await controlShown(page,'submit'),true);
+     await page.getByRole('button',{name:'任務紀錄',exact:true}).click();
+     await page.locator('#tasks').getByRole('button',{name:/21等 20品 啟蒙/}).click();
+-    assert.equal(await page.locator('#sentence').inputValue(),draft);
++    assert.equal(await sentenceValue(page),draft);
+     assert.equal(await field.count(), 0);
+     assert.equal(await developer.evaluate(node => node.open), false);
+     console.log('Mobile browser acceptance: gems, cluster jewels, Vaal implicits and drafts preserved during task updates, zero model calls.');
+diff --git a/airoom-review/v1.6/tests/research.test.mjs b/airoom-review/v1.6/tests/research.test.mjs
+index f083fee..d2b0735 100644
+--- a/airoom-review/v1.6/tests/research.test.mjs
++++ b/airoom-review/v1.6/tests/research.test.mjs
+@@ -1013,3 +1013,38 @@ test('classification cannot borrow another slot and only offers the relevant dic
+   assert.ok(!slots.reply.args.corrupted);
+   assert.equal(slots.reply.args.links,6);
+ });
++
++test('Vaal/implicit field: shorthand aliases resolve only to implicit IDs, with no model call',async t=>{
++  const h=await harness(t,()=>assert.fail('local implicit shorthand uses no model'),geminiConfigured);
++  const cases=[
++    ['力量%','implicit.stat_734614379',1],['敏捷%','implicit.stat_4139681126',1],['智慧%','implicit.stat_656461285',1],
++    ['生命%','implicit.stat_983749596',1],['+1插槽','implicit.stat_2843100721',1],['插槽+1','implicit.stat_2843100721',1],
++    ['+2範圍','implicit.stat_2551600084',2],['+2光環','implicit.stat_2452998583',2],['+2投射物','implicit.stat_2176571093',2],
++    ['力量20%','implicit.stat_734614379',20],
++  ];
++  for(const [term,id,min] of cases){
++    const out=await h.api('classify',{realm:'tw',league:'Standard',fields:{implicit:term}});
++    assert.deepEqual(out.pending,{},term);
++    const stat=out.plan?.query?.stats?.[0]?.filters?.[0];
++    console.log('ALIAS',term,'→',JSON.stringify(stat),'requests',out.inference?.requests??0);
++    assert.equal(stat.id,id,term);
++    assert.equal(stat.value.min,min,term);
++    assert.ok(stat.id.startsWith('implicit.'),term);
++    assert.equal(out.inference?.requests??0,0);
++  }
++  // not an implicit shorthand: no guessing
++  for(const term of ['+2持續']){
++    const out=await h.api('classify',{realm:'tw',league:'Standard',fields:{implicit:term}});
++    console.log('NOHIT',term,JSON.stringify(Object.keys(out.pending||{})),out.reply?'REPLY':'noreply');
++    assert.ok(!out.plan?.query?.stats?.length,term);
++  }
++  // no equipment restriction: the player picked an implicit, so the search is sent for any equipment (and for none)
++  const fresh=await harness(t,()=>assert.fail('no model'),geminiConfigured);
++  const other=await fresh.api('classify',{realm:'tw',league:'Standard',fields:{equipment:'火袍',implicit:'力量%'}});
++  assert.deepEqual(other.pending,{});
++  assert.equal(other.plan.query.name,'烈炎之袍');
++  assert.equal(other.plan.query.stats[0].filters[0].id,'implicit.stat_734614379');
++  const belt=await h.api('classify',{realm:'tw',league:'Standard',fields:{equipment:'皮革腰帶',implicit:'力量%'}});
++  console.log('BELT',JSON.stringify(belt.plan?.query?.stats?.[0]?.filters?.[0]),JSON.stringify(belt.pending));
++  assert.equal(belt.plan.query.stats[0].filters[0].id,'implicit.stat_734614379');
++});

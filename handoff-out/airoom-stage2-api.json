@@ -1,0 +1,592 @@
+{
+ "equipment:魔血": {
+  "fields": {
+   "equipment": "魔血"
+  },
+  "pending": {},
+  "requests": 0,
+  "query": {
+   "status": {
+    "option": "online"
+   },
+   "name": "魔血",
+   "type": "重革腰帶",
+   "stats": [
+    {
+     "type": "and",
+     "filters": []
+    }
+   ],
+   "filters": {}
+  }
+ },
+ "equipment:火袍": {
+  "fields": {
+   "equipment": "火袍"
+  },
+  "pending": {},
+  "requests": 0,
+  "query": {
+   "status": {
+    "option": "online"
+   },
+   "name": "烈炎之袍",
+   "type": "學者之袍",
+   "stats": [
+    {
+     "type": "and",
+     "filters": []
+    }
+   ],
+   "filters": {}
+  }
+ },
+ "equipment:紫晶戒指": {
+  "fields": {
+   "equipment": "紫晶戒指"
+  },
+  "pending": {},
+  "requests": 0,
+  "query": {
+   "status": {
+    "option": "online"
+   },
+   "type": "紫晶戒指",
+   "stats": [
+    {
+     "type": "and",
+     "filters": []
+    }
+   ],
+   "filters": {}
+  }
+ },
+ "stat:血100": {
+  "fields": {
+   "stat": "血100"
+  },
+  "pending": {},
+  "requests": 0,
+  "query": {
+   "status": {
+    "option": "online"
+   },
+   "stats": [
+    {
+     "type": "and",
+     "filters": [
+      {
+       "id": "pseudo.pseudo_total_life",
+       "value": {
+        "min": 100
+       }
+      }
+     ]
+    }
+   ],
+   "filters": {}
+  }
+ },
+ "stat:火抗40": {
+  "fields": {
+   "stat": "火抗40"
+  },
+  "pending": {},
+  "requests": 0,
+  "query": {
+   "status": {
+    "option": "online"
+   },
+   "stats": [
+    {
+     "type": "and",
+     "filters": [
+      {
+       "id": "pseudo.pseudo_total_fire_resistance",
+       "value": {
+        "min": 40
+       }
+      }
+     ]
+    }
+   ],
+   "filters": {}
+  }
+ },
+ "stat:混抗20": {
+  "fields": {
+   "stat": "混抗20"
+  },
+  "pending": {},
+  "requests": 0,
+  "query": {
+   "status": {
+    "option": "online"
+   },
+   "stats": [
+    {
+     "type": "and",
+     "filters": [
+      {
+       "id": "pseudo.pseudo_total_chaos_resistance",
+       "value": {
+        "min": 20
+       }
+      }
+     ]
+    }
+   ],
+   "filters": {}
+  }
+ },
+ "stat:全抗70": {
+  "fields": {
+   "stat": "全抗70"
+  },
+  "pending": {},
+  "requests": 0,
+  "query": {
+   "status": {
+    "option": "online"
+   },
+   "stats": [
+    {
+     "type": "and",
+     "filters": [
+      {
+       "id": "pseudo.pseudo_total_elemental_resistance",
+       "value": {
+        "min": 70
+       }
+      }
+     ]
+    }
+   ],
+   "filters": {}
+  }
+ },
+ "status:6L": {
+  "fields": {
+   "status": "6L"
+  },
+  "pending": {},
+  "requests": 0,
+  "query": {
+   "status": {
+    "option": "online"
+   },
+   "stats": [
+    {
+     "type": "and",
+     "filters": []
+    }
+   ],
+   "filters": {
+    "socket_filters": {
+     "filters": {
+      "links": {
+       "min": 6
+      }
+     }
+    }
+   }
+  }
+ },
+ "status:未瓦": {
+  "fields": {
+   "status": "未瓦"
+  },
+  "pending": {},
+  "requests": 0,
+  "query": {
+   "status": {
+    "option": "online"
+   },
+   "stats": [
+    {
+     "type": "and",
+     "filters": []
+    }
+   ],
+   "filters": {
+    "misc_filters": {
+     "filters": {
+      "corrupted": {
+       "option": "false"
+      }
+     }
+    }
+   }
+  }
+ },
+ "status:已瓦": {
+  "fields": {
+   "status": "已瓦"
+  },
+  "pending": {},
+  "requests": 0,
+  "query": {
+   "status": {
+    "option": "online"
+   },
+   "stats": [
+    {
+     "type": "and",
+     "filters": []
+    }
+   ],
+   "filters": {
+    "misc_filters": {
+     "filters": {
+      "corrupted": {
+       "option": "true"
+      }
+     }
+    }
+   }
+  }
+ },
+ "status:未複製": {
+  "fields": {
+   "status": "未複製"
+  },
+  "pending": {},
+  "requests": 0,
+  "query": {
+   "status": {
+    "option": "online"
+   },
+   "stats": [
+    {
+     "type": "and",
+     "filters": []
+    }
+   ],
+   "filters": {
+    "misc_filters": {
+     "filters": {
+      "mirrored": {
+       "option": "false"
+      }
+     }
+    }
+   }
+  }
+ },
+ "status:未鑑定": {
+  "fields": {
+   "status": "未鑑定"
+  },
+  "pending": {},
+  "requests": 0,
+  "query": {
+   "status": {
+    "option": "online"
+   },
+   "stats": [
+    {
+     "type": "and",
+     "filters": []
+    }
+   ],
+   "filters": {
+    "misc_filters": {
+     "filters": {
+      "identified": {
+       "option": "false"
+      }
+     }
+    }
+   }
+  }
+ },
+ "status-combo:6L 未瓦 未複製 未鑑定": {
+  "fields": {
+   "status": "6L 未瓦 未複製 未鑑定"
+  },
+  "pending": {},
+  "requests": 0,
+  "query": {
+   "status": {
+    "option": "online"
+   },
+   "stats": [
+    {
+     "type": "and",
+     "filters": []
+    }
+   ],
+   "filters": {
+    "socket_filters": {
+     "filters": {
+      "links": {
+       "min": 6
+      }
+     }
+    },
+    "misc_filters": {
+     "filters": {
+      "corrupted": {
+       "option": "false"
+      },
+      "mirrored": {
+       "option": "false"
+      },
+      "identified": {
+       "option": "false"
+      }
+     }
+    }
+   }
+  }
+ },
+ "status-combo:已瓦 未複製": {
+  "fields": {
+   "status": "已瓦 未複製"
+  },
+  "pending": {},
+  "requests": 0,
+  "query": {
+   "status": {
+    "option": "online"
+   },
+   "stats": [
+    {
+     "type": "and",
+     "filters": []
+    }
+   ],
+   "filters": {
+    "misc_filters": {
+     "filters": {
+      "corrupted": {
+       "option": "true"
+      },
+      "mirrored": {
+       "option": "false"
+      }
+     }
+    }
+   }
+  }
+ },
+ "status-combo:未瓦 已瓦": {
+  "fields": {
+   "status": "未瓦 已瓦"
+  },
+  "pending": {
+   "status": [
+    {
+     "label": "未汙染",
+     "ticket": [
+      "[\"tw\",\"status\",\"未瓦 已瓦\",{\"corrupted\":false},1796222021041]",
+      "aef6322054c8c56109abe22752e15cf13a9eef7810917f2292d3062d942334ee"
+     ]
+    },
+    {
+     "label": "已污染",
+     "ticket": [
+      "[\"tw\",\"status\",\"未瓦 已瓦\",{\"corrupted\":true},1796222021041]",
+      "74d25c212f22723a7a1d2ebe07c356cef6a5906e4a1eefb9519fe633d869a687"
+     ]
+    },
+    {
+     "label": "未複製",
+     "ticket": [
+      "[\"tw\",\"status\",\"未瓦 已瓦\",{\"mirrored\":false},1796222021041]",
+      "81fb1dc7df37f4f31f0078a3f27b18b4f0538687c1a9fddd5c5679671585a63b"
+     ]
+    },
+    {
+     "label": "未鑑定",
+     "ticket": [
+      "[\"tw\",\"status\",\"未瓦 已瓦\",{\"identified\":false},1796222021041]",
+      "18d696eea17d4d9cb01f9eb5b54409d4c7ae5aa9e50dea28aa99d2afb9b894d9"
+     ]
+    }
+   ]
+  },
+  "requests": 0,
+  "query": null
+ },
+ "combined:equipment+stat+status": {
+  "fields": {
+   "equipment": "紫晶戒指",
+   "stat": "血100、火抗40、混抗20、全抗70",
+   "status": "6L 未瓦 未複製 未鑑定"
+  },
+  "pending": {},
+  "requests": 0,
+  "query": {
+   "status": {
+    "option": "online"
+   },
+   "type": "紫晶戒指",
+   "stats": [
+    {
+     "type": "and",
+     "filters": [
+      {
+       "id": "pseudo.pseudo_total_life",
+       "value": {
+        "min": 100
+       }
+      },
+      {
+       "id": "pseudo.pseudo_total_fire_resistance",
+       "value": {
+        "min": 40
+       }
+      },
+      {
+       "id": "pseudo.pseudo_total_chaos_resistance",
+       "value": {
+        "min": 20
+       }
+      },
+      {
+       "id": "pseudo.pseudo_total_elemental_resistance",
+       "value": {
+        "min": 70
+       }
+      }
+     ]
+    }
+   ],
+   "filters": {
+    "socket_filters": {
+     "filters": {
+      "links": {
+       "min": 6
+      }
+     }
+    },
+    "misc_filters": {
+     "filters": {
+      "corrupted": {
+       "option": "false"
+      },
+      "mirrored": {
+       "option": "false"
+      },
+      "identified": {
+       "option": "false"
+      }
+     }
+    }
+   }
+  }
+ },
+ "combined:equipment+implicit+stat+status": {
+  "fields": {
+   "equipment": "紫晶戒指",
+   "implicit": "力量20%",
+   "stat": "血100、全抗70",
+   "status": "已瓦 未複製"
+  },
+  "pending": {},
+  "requests": 0,
+  "query": {
+   "status": {
+    "option": "online"
+   },
+   "type": "紫晶戒指",
+   "stats": [
+    {
+     "type": "and",
+     "filters": [
+      {
+       "id": "implicit.stat_734614379",
+       "value": {
+        "min": 20
+       }
+      },
+      {
+       "id": "pseudo.pseudo_total_life",
+       "value": {
+        "min": 100
+       }
+      },
+      {
+       "id": "pseudo.pseudo_total_elemental_resistance",
+       "value": {
+        "min": 70
+       }
+      }
+     ]
+    }
+   ],
+   "filters": {
+    "misc_filters": {
+     "filters": {
+      "corrupted": {
+       "option": "true"
+      },
+      "mirrored": {
+       "option": "false"
+      }
+     }
+    }
+   }
+  }
+ },
+ "conflict:implicit+未瓦": {
+  "fields": {
+   "implicit": "力量20%",
+   "status": "未瓦"
+  },
+  "pending": {
+   "status": [
+    {
+     "label": "已污染",
+     "ticket": [
+      "[\"tw\",\"status\",\"未瓦\",{\"corrupted\":true},1796222021051]",
+      "2ec5dd1f7cda3b36d1d9fff9bac51caa25c91e14872a9d5af9936940977e82d7"
+     ]
+    },
+    {
+     "label": "未複製",
+     "ticket": [
+      "[\"tw\",\"status\",\"未瓦\",{\"mirrored\":false},1796222021051]",
+      "385ecb2987ffb47bf35e998cb0fa8580401243cc16f1c3e03ef5c064524d78d8"
+     ]
+    },
+    {
+     "label": "未鑑定",
+     "ticket": [
+      "[\"tw\",\"status\",\"未瓦\",{\"identified\":false},1796222021051]",
+      "e294abf3d95a334b2d88841f96fba447ea3ca9c62f6a973f71fbc9e7d8359571"
+     ]
+    }
+   ]
+  },
+  "requests": 0,
+  "query": {
+   "status": {
+    "option": "online"
+   },
+   "stats": [
+    {
+     "type": "and",
+     "filters": [
+      {
+       "id": "implicit.stat_734614379",
+       "value": {
+        "min": 20
+       }
+      }
+     ]
+    }
+   ],
+   "filters": {
+    "misc_filters": {
+     "filters": {
+      "corrupted": {
+       "option": "true"
+      }
+     }
+    }
+   }
+  }
+ }
+}

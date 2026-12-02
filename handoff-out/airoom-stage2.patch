@@ -1,0 +1,86 @@
+diff --git a/airoom-review/v1.6/classified.js b/airoom-review/v1.6/classified.js
+index 6e33024..0ee89dc 100644
+--- a/airoom-review/v1.6/classified.js
++++ b/airoom-review/v1.6/classified.js
+@@ -282,7 +282,9 @@ async function studioClassify(env,input,key){
+     if(!criteria){
+       options=teachingOptions(task,slot,raw,gear,knowledge);
+       const ambiguous=slot==="implicit"&&/^召喚物\s*\+?\d+$/u.test(raw);
+-      if(key&&options.length&&!selections[slot]&&!ambiguous){
++      // 「其他 / 狀態」裡本機認得、但自相矛盾（未瓦＋已瓦）的條件直接追問玩家，不花 AI；真正不認得的黑話仍可交給 AI 研究
++      const contradiction=slot==="status"&&RoomItems.marketStatus(raw.replace(/未瓦/gu,"未汙染").replace(/已瓦/gu,"已汙染")).conflict;
++      if(key&&!contradiction&&options.length&&!selections[slot]&&!ambiguous){
+         const prompt=JSON.stringify({slot,text:raw,dictionary:options.map(({label},index)=>({id:index+1,label}))});
+         try{
+           const result=await callReal(env,"gemini","只在指定分類候選中選擇。僅回覆 JSON 整數編號，歧義或無匹配回 null。",prompt,30,
+diff --git a/airoom-review/v1.6/tests/research.test.mjs b/airoom-review/v1.6/tests/research.test.mjs
+index d2b0735..01feba9 100644
+--- a/airoom-review/v1.6/tests/research.test.mjs
++++ b/airoom-review/v1.6/tests/research.test.mjs
+@@ -1048,3 +1048,66 @@ test('Vaal/implicit field: shorthand aliases resolve only to implicit IDs, with
+   console.log('BELT',JSON.stringify(belt.plan?.query?.stats?.[0]?.filters?.[0]),JSON.stringify(belt.pending));
+   assert.equal(belt.plan.query.stats[0].filters[0].id,'implicit.stat_734614379');
+ });
++
++test('Stage 2: equipment, plain-stat and status fields resolve locally to the final trade JSON with no model call',async t=>{
++  const h=await harness(t,()=>assert.fail('local rules use no model'),geminiConfigured);
++  const report={};
++  const run=async(label,fields)=>{
++    const out=await h.api('classify',{realm:'tw',league:'Standard',fields});
++    report[label]={fields,pending:out.pending,requests:out.inference?.requests??0,query:out.plan?.query??null};
++    return out;
++  };
++  for(const [slot,terms] of Object.entries({
++    equipment:['魔血','火袍','紫晶戒指'],
++    stat:['血100','火抗40','混抗20','全抗70'],
++    status:['6L','未瓦','已瓦','未複製','未鑑定'],
++  })) for(const term of terms) await run(slot+':'+term,{[slot]:term});
++  // the three fields together do not disturb each other
++  for(const combo of ['6L 未瓦 未複製 未鑑定','已瓦 未複製','未瓦 已瓦']) await run('status-combo:'+combo,{status:combo});
++  // the fields together do not disturb each other
++  await run('combined:equipment+stat+status',{equipment:'紫晶戒指',stat:'血100、火抗40、混抗20、全抗70',status:'6L 未瓦 未複製 未鑑定'});
++  await run('combined:equipment+implicit+stat+status',{equipment:'紫晶戒指',implicit:'力量20%',stat:'血100、全抗70',status:'已瓦 未複製'});
++  // a contradiction between the Vaal field (corrupted) and the status field (未瓦) is never resolved silently
++  await run('conflict:implicit+未瓦',{implicit:'力量20%',status:'未瓦'});
++  const filtersOf=label=>report[label].query?.stats?.[0]?.filters??[];
++  const misc=label=>report[label].query?.filters?.misc_filters?.filters;
++  assert.equal(report['equipment:魔血'].query.name,'魔血');
++  assert.equal(report['equipment:火袍'].query.name,'烈炎之袍');
++  assert.equal(report['equipment:紫晶戒指'].query.type,'紫晶戒指');
++  assert.deepEqual(filtersOf('stat:血100'),[{id:'pseudo.pseudo_total_life',value:{min:100}}]);
++  assert.deepEqual(filtersOf('stat:火抗40'),[{id:'pseudo.pseudo_total_fire_resistance',value:{min:40}}]);
++  assert.deepEqual(filtersOf('stat:混抗20'),[{id:'pseudo.pseudo_total_chaos_resistance',value:{min:20}}]);
++  assert.deepEqual(filtersOf('stat:全抗70'),[{id:'pseudo.pseudo_total_elemental_resistance',value:{min:70}}]);
++  for(const label of Object.keys(report).filter(name=>name.startsWith('stat:')))assert.ok(filtersOf(label).every(row=>!row.id.startsWith('implicit.')),label);
++  assert.deepEqual(report['status:6L'].query.filters.socket_filters.filters,{links:{min:6}});
++  assert.deepEqual(misc('status:未瓦'),{corrupted:{option:'false'}});
++  assert.deepEqual(misc('status:已瓦'),{corrupted:{option:'true'}});
++  assert.deepEqual(misc('status:未複製'),{mirrored:{option:'false'}});
++  assert.deepEqual(misc('status:未鑑定'),{identified:{option:'false'}});
++  assert.deepEqual(Object.keys(report['status-combo:未瓦 已瓦'].pending),['status']);
++  const all=report['combined:equipment+stat+status'];
++  assert.deepEqual(all.pending,{});
++  assert.equal(all.query.type,'紫晶戒指');
++  assert.equal(filtersOf('combined:equipment+stat+status').length,4);
++  assert.deepEqual(all.query.filters.socket_filters.filters,{links:{min:6}});
++  assert.deepEqual(misc('combined:equipment+stat+status'),{corrupted:{option:'false'},mirrored:{option:'false'},identified:{option:'false'}});
++  const withVaal=filtersOf('combined:equipment+implicit+stat+status');
++  assert.deepEqual(withVaal.map(row=>row.id).sort(),['implicit.stat_734614379','pseudo.pseudo_total_elemental_resistance','pseudo.pseudo_total_life']);
++  assert.deepEqual(Object.keys(report['conflict:implicit+未瓦'].pending),['status']);
++  if(process.env.AIROOM_STAGE2_REPORT)(await import('node:fs')).writeFileSync(process.env.AIROOM_STAGE2_REPORT,JSON.stringify(report,null,1)+'\n');
++  for(const [label,row] of Object.entries(report)){
++    console.log('S2',label,JSON.stringify(row.pending),JSON.stringify(row.query)?.slice(0,260));
++    assert.equal(row.requests,0,label);
++  }
++});
++
++test('Stage 2 fix: known contradictions are asked, never researched; unknown status slang still may be',async t=>{
++  let asked=0;
++  const h=await harness(t,()=>{asked++;return null;},geminiConfigured);
++  const contradiction=await h.api('classify',{realm:'tw',league:'Standard',fields:{status:'未瓦 已瓦'}});
++  assert.deepEqual(Object.keys(contradiction.pending),['status']);
++  assert.equal(contradiction.inference.requests,0);
++  assert.equal(asked,0);
++  await h.api('classify',{realm:'tw',league:'Standard',fields:{status:'亂碼黑話'}});
++  assert.equal(asked,1,'unknown slang is still handed to the researcher');
++});
