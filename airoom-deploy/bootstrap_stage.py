@@ -96,16 +96,17 @@ def stage_setup(prod, stage, room_token):
     stage.deploy(initialized, previous, "AIROOM isolated database setup")
 
     wait_for_edge(INIT_PATH, "Isolated initializer", "setup", revision)
-    for attempt in range(3):
+    deadline = time.monotonic() + 115
+    while True:
         try:
             state = release.api_json(ORIGIN + INIT_PATH, "Initialize isolated D1",
                                      {"Authorization": "Bearer " + room_token, "Content-Type": "application/json"},
                                      b"{}")
             break
         except release.ReleaseError as error:
-            if attempt == 2 or not any(f"HTTP {code}" in str(error) for code in (401, 404)):
+            if time.monotonic() >= deadline or not any(f"HTTP {code}" in str(error) for code in (401, 404)):
                 raise
-            time.sleep(2)
+            time.sleep(4)
     release.require(state == {"ready": True, "ledgerRows": 0}, "Isolated D1 failed the empty-ledger check")
     print("Dedicated isolated database initialized; production D1 was not queried or modified.")
 
