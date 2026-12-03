@@ -108,22 +108,45 @@ final class GeminiSearch {
         return b.toString();
     }
 
-    /** @param learned 以前在「教詞」頁教過的詞（{寫法, 意思}），當作次要參考。 */
+    /** 每次最多附上幾條相關的記憶／教過的詞（瘦身：不再整包送出）。 */
+    static final int PROMPT_RULES = 40, PROMPT_LEARNED = 40;
+
+    /** 這條寫法跟這次的句子有關（整段出現，或有共同的兩個字：錯字、簡寫也抓得到）。 */
+    static boolean relevant(String sentence, String text) {
+        String a = squeeze(sentence), b = squeeze(text);
+        if (b.isEmpty() || a.isEmpty()) return false;
+        if (a.contains(b)) return true;
+        for (int i = 0; i + 2 <= b.length(); i++) if (a.contains(b.substring(i, i + 2))) return true;
+        return false;
+    }
+
+    private static String squeeze(String s) {
+        return s == null ? "" : s.toLowerCase(Locale.ROOT).replaceAll("[\\s0-9.+%#＋％，,。、:：()（）]", "");
+    }
+
+    /**
+     * @param learned 以前在「教詞」頁教過的詞（{寫法, 意思}），當作次要參考。
+     * 只附上和這次句子有關的（各最多 40 條），不送整本字典與全部規則。
+     */
     static String userPrompt(String sentence, List<SearchMemory.Rule> rules, List<String[]> learned) {
         StringBuilder b = new StringBuilder();
-        if (!rules.isEmpty()) {
+        List<SearchMemory.Rule> useful = new ArrayList<>();
+        for (SearchMemory.Rule r : rules) if (useful.size() < PROMPT_RULES && relevant(sentence, r.source)) useful.add(r);
+        if (!useful.isEmpty()) {
             b.append("個人記憶規則（最高優先）：\n");
-            for (int i = 0; i < rules.size() && i < 300; i++) {
-                SearchMemory.Rule r = rules.get(i);
+            for (SearchMemory.Rule r : useful) {
                 b.append("- ").append(r.source).append(" ＝ ").append(r.target)
                  .append(SearchMemory.Rule.ITEM.equals(r.kind) ? "（物品名稱）" : "（詞綴，type=" + (r.type.isEmpty() ? "explicit" : r.type) + "）")
                  .append('\n');
             }
             b.append('\n');
         }
-        if (learned != null && !learned.isEmpty()) {
+        List<String[]> words = new ArrayList<>();
+        for (int i = 0; learned != null && i < learned.size() && words.size() < PROMPT_LEARNED; i++)
+            if (relevant(sentence, learned.get(i)[0])) words.add(learned.get(i));
+        if (!words.isEmpty()) {
             b.append("玩家以前教過的詞（參考）：\n");
-            for (int i = 0; i < learned.size() && i < 200; i++) b.append("- ").append(learned.get(i)[0]).append(" ＝ ").append(learned.get(i)[1]).append('\n');
+            for (String[] w : words) b.append("- ").append(w[0]).append(" ＝ ").append(w[1]).append('\n');
             b.append('\n');
         }
         return b.append("玩家這次的句子：").append(sentence).toString();
@@ -153,13 +176,17 @@ final class GeminiSearch {
         return out.toString();
     }
 
-    /** 「測試連線」：送一句很短的話，成功就回傳實際用到的模型名稱，失敗丟出白話錯誤。 */
-    static String ping(String apiKey, String model) throws IOException, JSONException {
+    /** 「測試」：用選定的模型（不換備用）送一句很短的話，timeoutMs 內沒回應就中斷。成功回傳模型名稱，失敗丟出白話錯誤。 */
+    static String ping(String apiKey, String model, long timeoutMs) throws IOException, JSONException {
+        String name = model == null || model.trim().isEmpty() ? GeminiKey.DEFAULT_MODEL : model.trim();
         JSONObject body = new JSONObject()
             .put("contents", new JSONArray().put(new JSONObject().put("role", "user")
                 .put("parts", new JSONArray().put(new JSONObject().put("text", "請只回覆 OK")))))
             .put("generationConfig", new JSONObject().put("maxOutputTokens", 16));
-        return call(model, apiKey, body)[0];   // 和買裝解析走同一條路（同模型、同重試）
+        int[] status = new int[1];
+        String text = post(name, apiKey, bodyFor(name, body), status, timeoutMs);
+        if (status[0] != 200) throw new IOException(friendlyError(status[0], text));
+        return name;
     }
 
     /** 塞車（503／429／500）時先等這麼久再重試同一個模型。 */
@@ -177,21 +204,25 @@ final class GeminiSearch {
      * 塞車（503／429）等 1 秒重試一次，還是塞車就換備用模型再試一次。回傳 {實際用的模型, 回覆}。
      */
     static String[] call(String model, String apiKey, JSONObject body) throws IOException, JSONException {
+        return call(model, apiKey, body, ATTEMPT_MS);
+    }
+
+    static String[] call(String model, String apiKey, JSONObject body, long timeoutMs) throws IOException, JSONException {
         String name = model == null || model.trim().isEmpty() ? GeminiKey.DEFAULT_MODEL : model.trim();
         int[] status = new int[1];
-        String text = post(name, apiKey, bodyFor(name, body), status);
+        String text = post(name, apiKey, bodyFor(name, body), status, timeoutMs);
         if (status[0] == 404 && !name.equals(FALLBACK_MODEL)) {
             name = FALLBACK_MODEL;
-            text = post(name, apiKey, bodyFor(name, body), status);
+            text = post(name, apiKey, bodyFor(name, body), status, timeoutMs);
         }
         if (busy(status[0])) {
             try { Thread.sleep(busyWaitMs); } catch (InterruptedException stop) { Thread.currentThread().interrupt(); throw new IOException("已取消"); }
-            text = post(name, apiKey, bodyFor(name, body), status);
+            text = post(name, apiKey, bodyFor(name, body), status, timeoutMs);
         }
         if (busy(status[0])) {
             String backup = backupFor(name);
             int[] second = new int[1];
-            String other = post(backup, apiKey, bodyFor(backup, body), second);
+            String other = post(backup, apiKey, bodyFor(backup, body), second, timeoutMs);
             if (second[0] == 200) { name = backup; text = other; status[0] = 200; }
         }
         if (status[0] != 200) throw new IOException(friendlyError(status[0], text));
@@ -221,32 +252,14 @@ final class GeminiSearch {
         }
     }
 
-    private static String post(String model, String apiKey, String body, int[] status) throws IOException {
-        HttpURLConnection http = (HttpURLConnection) new URL(
-            "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent").openConnection();
-        try {
-            http.setConnectTimeout(15000);
-            http.setReadTimeout(60000);
-            http.setInstanceFollowRedirects(false);
-            http.setRequestMethod("POST");
-            http.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-            http.setRequestProperty("x-goog-api-key", apiKey.trim());
-            byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
-            http.setDoOutput(true);
-            http.setFixedLengthStreamingMode(bytes.length);
-            try (OutputStream out = http.getOutputStream()) { out.write(bytes); }
-            status[0] = http.getResponseCode();
-            try (InputStream in = status[0] >= 400 ? http.getErrorStream() : http.getInputStream()) {
-                if (in == null) return "";
-                ByteArrayOutputStream buf = new ByteArrayOutputStream();
-                byte[] chunk = new byte[16384];
-                for (int n; (n = in.read(chunk)) != -1; ) {
-                    buf.write(chunk, 0, n);
-                    if (buf.size() > 4_000_000) throw new IOException("回應過大");
-                }
-                return buf.toString("UTF-8");
-            }
-        } finally { http.disconnect(); }
+    /** 買裝每一次送出的時限（超過就中斷，由 {@link BuyAi} 重試一次）。 */
+    static final long ATTEMPT_MS = 8000;
+
+    static String post(String model, String apiKey, String body, int[] status, long timeoutMs) throws IOException {
+        java.util.Map<String, String> headers = new java.util.HashMap<>();
+        headers.put("x-goog-api-key", apiKey.trim());
+        return AiHttp.post("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent",
+            headers, body, timeoutMs, status);
     }
 
     // ================= ② 讀回覆、套記憶、對照字庫表 =================

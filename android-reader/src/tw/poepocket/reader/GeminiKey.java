@@ -12,27 +12,33 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
-/** 使用者自己的 Google Gemini（免費版）API 鑰匙：用 Android Keystore 加密存在手機，只送到 Google 官方。 */
+/**
+ * 買裝 AI 的 API 鑰匙與模型（Gemini／Claude／GPT 各一份，分開存，互不影響）：用 Android Keystore 加密存在手機，只送到各家官方。
+ * Gemini 沿用原本的 "gemini_search"；Claude、GPT 是 1.29.5 新增的獨立存檔。
+ */
 final class GeminiKey {
-    private static final String ALIAS = "poepocket.gemini.key";
-    /** 預設模型（Gemini 免費額度可用）；找不到時 GeminiSearch 會自動改用 gemini-flash-latest。 */
-    /** 買裝解析與「測試連線」共用的預設模型（1.29.2 起；穩定版）。 */
-    static final String DEFAULT_MODEL = "gemini-2.5-flash";
-    /** 舊版預設：存著這個的視為「用預設」，自動換成新的預設。 */
-    static final String OLD_DEFAULT = "gemini-3.5-flash-lite";
+    /** 買裝 Gemini 的預設模型（1.29.5 起；使用者指定，3.8 免費額度太容易塞車）。 */
+    static final String DEFAULT_MODEL = "gemini-3.5-flash-lite";
+    private final String alias, defaultModel;
     private final SharedPreferences prefs;
 
-    GeminiKey(Context context) { prefs = context.getSharedPreferences("gemini_search", Context.MODE_PRIVATE); }
+    GeminiKey(Context context) { this(context, "gemini_search", "poepocket.gemini.key", DEFAULT_MODEL); }
+
+    GeminiKey(Context context, String prefsName, String alias, String defaultModel) {
+        prefs = context.getSharedPreferences(prefsName, Context.MODE_PRIVATE);
+        this.alias = alias;
+        this.defaultModel = defaultModel;
+    }
 
     boolean configured() { return !prefs.getString("key", "").isEmpty(); }
+    /** 存什麼就用什麼（空白＝預設）。 */
     String model() {
         String m = prefs.getString("model", "").trim();
-        return m.isEmpty() || m.equals(OLD_DEFAULT) ? DEFAULT_MODEL : m;
+        return m.isEmpty() ? defaultModel : m;
     }
-    /** 填的是預設（或空白）就存空字串，之後預設更新會自動跟上。 */
+    /** 選的或打的模型名稱原樣存下（不再自動改回別的型號）。 */
     void setModel(String model) {
-        String m = model == null ? "" : model.trim();
-        prefs.edit().putString("model", m.equals(DEFAULT_MODEL) || m.equals(OLD_DEFAULT) ? "" : m).apply();
+        prefs.edit().putString("model", model == null ? "" : model.trim()).apply();
     }
     String masked() { String tail = prefs.getString("tail", ""); return tail.isEmpty() ? "未設定" : "已設定（…" + tail + "）"; }
 
@@ -57,14 +63,14 @@ final class GeminiKey {
 
     void clear() { prefs.edit().remove("key").remove("iv").remove("tail").apply(); }
 
-    private static SecretKey secret(boolean create) throws Exception {
+    private SecretKey secret(boolean create) throws Exception {
         KeyStore store = KeyStore.getInstance("AndroidKeyStore");
         store.load(null);
-        SecretKey existing = (SecretKey) store.getKey(ALIAS, null);
+        SecretKey existing = (SecretKey) store.getKey(alias, null);
         if (existing != null) return existing;
         if (!create) throw new java.security.KeyStoreException("Missing key");
         KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
-        generator.init(new KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+        generator.init(new KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
             .setKeySize(256).build());
         return generator.generateKey();

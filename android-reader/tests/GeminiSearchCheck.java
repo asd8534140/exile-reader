@@ -90,7 +90,27 @@ public final class GeminiSearchCheck {
         check(GeminiSearch.local("瓦免腐血的風暴壟罩", none, terms) == null, "沒記住的寫法 → 交給 Gemini");
 
         // 7. 模型與塞車重試
-        check(GeminiKey.DEFAULT_MODEL.equals("gemini-2.5-flash"), "預設模型 gemini-2.5-flash");
+        check(GeminiKey.DEFAULT_MODEL.equals("gemini-3.5-flash-lite"), "預設模型 gemini-3.5-flash-lite（1.29.5）");
+        check(BuyAi.defaultModel(BuyAi.GEMINI).equals("gemini-3.5-flash-lite") && BuyAi.defaultModel(BuyAi.CLAUDE).startsWith("claude-")
+            && BuyAi.defaultModel(BuyAi.GPT).startsWith("gpt-"), "三家各有預設模型");
+        check(java.util.Arrays.asList(BuyAi.quickModels(BuyAi.GEMINI)).equals(java.util.Arrays.asList("gemini-3.5-flash-lite", "gemini-2.5-flash"))
+            && java.util.Arrays.asList(BuyAi.quickModels(BuyAi.CLAUDE)).equals(java.util.Arrays.asList("claude-sonnet-4-5", "claude-haiku-4-5"))
+            && java.util.Arrays.asList(BuyAi.quickModels(BuyAi.GPT)).equals(java.util.Arrays.asList("gpt-4o-mini", "gpt-4.1-mini")), "常用型號快速選單");
+        check("{\"a\":1}".equals(BuyAi.replyText(BuyAi.CLAUDE, "{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"a\\\":1}\"}]}"))
+            && "{\"a\":1}".equals(BuyAi.replyText(BuyAi.GPT, "{\"choices\":[{\"message\":{\"content\":\"{\\\"a\\\":1}\"}}]}")),
+            "讀得懂 Claude／GPT 的回覆");
+        check(BuyAi.friendlyError(BuyAi.GPT, 401, "").contains("GPT") && BuyAi.friendlyError(BuyAi.CLAUDE, 404, "").contains("模型"), "各家錯誤白話說明");
+        boolean refused = false;
+        try { AiHttp.post("https://example.com/x", new java.util.HashMap<>(), "{}", 1000, new int[1]); } catch (java.io.IOException e) { refused = e.getMessage().contains("官方"); }
+        check(refused, "鑰匙只送官方網址");
+        check(GeminiSearch.ATTEMPT_MS == 8000 && BuyAi.TEST_TIMEOUT_MS == 5000, "買裝 8 秒、測試 5 秒時限");
+        List<SearchMemory.Rule> many = new ArrayList<>(rules);
+        for (int i = 0; i < 300; i++) many.add(new SearchMemory.Rule("無關寫法" + (char) ('甲' + i), "某詞綴" + i, SearchMemory.Rule.STAT, ""));
+        List<String[]> taught = new ArrayList<>();
+        for (int i = 0; i < 200; i++) taught.add(new String[]{"教過" + (char) ('乙' + i), "意思" + i});
+        taught.add(new String[]{"風暴", "風暴籠罩"});
+        String slim = GeminiSearch.userPrompt("瓦免腐血的風暴壟罩", many, taught);
+        check(slim.contains("免腐血 ＝") && slim.contains("風暴 ＝") && !slim.contains("無關寫法") && !slim.contains("- 教過"), "請求瘦身：只帶相關的記憶與教過的詞");
         check(GeminiSearch.bodyFor("gemini-2.5-flash", GeminiSearch.requestBody("x", none, new ArrayList<>())).contains("\"thinkingBudget\":0")
             && !GeminiSearch.bodyFor("gemini-flash-latest", GeminiSearch.requestBody("x", none, new ArrayList<>())).contains("thinkingBudget"),
             "2.5 Flash 關掉思考，其他模型不加");

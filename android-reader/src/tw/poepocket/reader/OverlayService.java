@@ -1483,7 +1483,7 @@ public final class OverlayService extends Service {
             case "build": expand(true);reader.openCharacter();break;   // back to the build from earlier in this session, if any
             case "reminders": openPetSettings("reminders");break;
             case "motions": openPetSettings("motions");break;
-            case "settings": startActivity(new Intent(this,SettingsHubActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));break;
+            case "settings": expand(true);reader.openSettings();break;   // 在懸浮視窗裡顯示設定，不開完整 App
             case "exit": closeEverything();break;
             default: break;
         }

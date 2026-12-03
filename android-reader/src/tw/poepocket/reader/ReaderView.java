@@ -421,6 +421,7 @@ final class ReaderView extends LinearLayout {
     private void deepPage(boolean deep) {if (chromeHider!=null) chromeHider.accept(deep);}
 
     private void clear() {
+        if (activeField!=null) endInput();   // 離開設定頁：交還鑰匙欄的鍵盤焦點
         deepPage(false);
         searchBackToTop();
         finderInput=false;
@@ -463,6 +464,12 @@ final class ReaderView extends LinearLayout {
     }
 
     void endInput() {
+        if (activeField!=null) {   // 浮窗設定頁的鑰匙／模型欄
+            EditText field=activeField;
+            activeField=null;
+            keyboard.disable(field);
+            field.clearFocus();
+        }
         if (!editing) return;
         if (craftTargetSearch!=null) {
             craftTargetSearch=null;
@@ -515,7 +522,8 @@ final class ReaderView extends LinearLayout {
             }
             TopicCatalog.Topic topic=tradeBox==null ? TopicCatalog.find(term) : null;
             if (topic!=null) {
-                suggestion(topic.title,()->fillQuery(term,topic.title));   // 填進搜尋框，不自動跳去編年史
+                if (chronicleMode) suggestion(topic.title,()->{endInput();query.setText(topic.title);showChronicle(topic.id,this::openChronicle);});   // 編年史：直接開本地資料
+                else suggestion(topic.title,()->fillQuery(term,topic.title));   // 主畫面／買裝：填進搜尋框，不自動跳去編年史
                 scroll.scrollTo(0,0);
                 syncPanels();
                 return;
@@ -528,6 +536,7 @@ final class ReaderView extends LinearLayout {
                 Poedb.Entry item=matches.get(i);
                 suggestion(item.name+(item.noteId==null?"":"  ·  自訂資料"),()->{
                     if (item.noteId!=null) {endInput();searchKeyword=term;openEntry(item,this::home);return;}
+                    if (chronicleMode) {endInput();query.setText(item.name);searchKeyword=term;openEntry(item,this::openChronicle);return;}   // 編年史：直接開，不經過 AI
                     fillQuery(term,item.name);   // 填進搜尋框，可以繼續補打詞綴；不自動跳去編年史
                 });
             }
@@ -581,7 +590,13 @@ final class ReaderView extends LinearLayout {
     }
 
     /** Desk pet → 編年史: the chronicle directory (same as the home button). */
-    void openChronicle() {endInput();open("Items",this::home);}
+    void openChronicle() {endInput();chronicleMode=true;open("Items",this::home);}
+
+    /**
+     * 編年史模式（按「📖 編年史」或看編年史內容時）：打字、送出、點建議都只查 App 內的編年史資料，絕不呼叫買裝 AI。
+     * 回主畫面、進買裝、設定、機體、查價就離開。
+     */
+    private boolean chronicleMode;
 
     // ---------------------------------------------------------------- 刷圖收益（FarmingSession）
 
@@ -591,6 +606,7 @@ final class ReaderView extends LinearLayout {
 
     /** 收益: stash snapshots drawn as a heart-rate style line. Each 「記錄倉庫」 is one stash valuation; income is the change between them. */
     private void income(Runnable back) {
+        chronicleMode=false;
         endInput();
         resetRequest();
         cancelLookup();
@@ -723,6 +739,7 @@ final class ReaderView extends LinearLayout {
     private static TradeFinder.Plan lastBuyPlan;
 
     void startFinder() {
+        chronicleMode=false;
         finderBack=null;
         if (lastBuySentence==null) lastBuySentence=preferences.getString("last_buy_sentence",null);   // App 重開：至少把文字放回去
         if (lastBuySentence!=null && lastBuyPlan!=null) {
@@ -782,6 +799,7 @@ final class ReaderView extends LinearLayout {
      * 每次都重新解析：不讀上一筆的條件，輸入框的文字也不會被清掉。
      */
     private void finder(String sentence,boolean auto) {
+        chronicleMode=false;
         resetRequest();
         cancelLookup();
         clear();
@@ -789,7 +807,8 @@ final class ReaderView extends LinearLayout {
         backBar(finderBack());
         addRow(content,label("幫我找",19,INK,true));
         addRow(content,label("「"+sentence+"」",14,MUTED,false));
-        GeminiKey gemini=new GeminiKey(getContext());
+        String provider=BuyAi.provider(getContext());
+        String providerName=BuyAi.label(provider);
         TextView status=label("解析中…",14,MUTED,false);
         addRow(content,status);
         int current=ticket;
@@ -815,19 +834,19 @@ final class ReaderView extends LinearLayout {
                     post(()->{if (!disposed && current==ticket) showGeminiPlan(sentence,plan);});
                     return;
                 }
-                if (!gemini.configured()) {
+                if (!BuyAi.configured(context,provider)) {
                     post(()->{
                         if (disposed || current!=ticket) return;
-                        status.setText("買裝改由 Google Gemini 讀句子。請先到「設定 → AI 設定」貼上 Gemini 免費版 API 鑰匙。");
+                        status.setText("買裝目前用 "+providerName+" 讀句子，但還沒有鑰匙。請先到「設定 → AI 設定」貼上 "+providerName+" 的 API 鑰匙（Gemini 有免費版）。");
                         status.setTextColor(GOLD);
                         addRow(content,action("前往 AI 設定",this::openAiSettings));
                     });
                     return;
                 }
-                post(()->{if (!disposed && current==ticket) status.setText("Gemini 解析中…");});
-                String key=gemini.read();
-                if (key==null) throw new java.io.IOException("讀不到 Gemini 鑰匙，請到「設定 → AI 設定」重新貼上。");
-                String reply=GeminiSearch.ask(key,gemini.model(),sentence,rules,learnedWords());
+                post(()->{if (!disposed && current==ticket) status.setText(providerName+" 解析中…（最多等 8 秒，沒回應會自動重試一次）");});
+                String key=BuyAi.readKey(context,provider);
+                if (key==null) throw new java.io.IOException("讀不到 "+providerName+" 鑰匙，請到「設定 → AI 設定」重新貼上。");
+                String reply=BuyAi.ask(provider,key,BuyAi.store(context,provider).model(),sentence,rules,learnedWords());
                 GeminiSearch.Reading reading=GeminiSearch.read(sentence,reply);
                 GeminiSearch.applyMemory(reading,rules);
                 GeminiSearch.applyBuiltIns(reading);
@@ -848,7 +867,84 @@ final class ReaderView extends LinearLayout {
     }
 
     private void openAiSettings() {
+        if (inOverlay()) {Runnable back=finderBack();openSettings(()->{finderBack=null;back.run();});return;}
         getContext().startActivity(new Intent(getContext(),AiSettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
+
+    /** 懸浮視窗（不是完整 App 的畫面）。 */
+    private boolean inOverlay() {return !(getContext() instanceof android.app.Activity);}
+
+    /** 正在打字的設定欄位（浮窗裡的鑰匙／模型欄）：收鍵盤時一起交還焦點。 */
+    private EditText activeField;
+
+    /** 「⚙️ 設定」：浮窗裡直接顯示設定（不開完整 App 蓋住遊戲）；完整 App 照舊開設定頁。 */
+    void openSettings() {openSettings(this::home);}
+
+    private void openSettings(Runnable back) {
+        if (!inOverlay()) {
+            getContext().startActivity(new Intent(getContext(),SettingsHubActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return;
+        }
+        endInput();
+        resetRequest();
+        cancelLookup();
+        clear();
+        chronicleMode=false;
+        backBar(back);
+        addRow(content,label("設定",19,INK,true));
+        AiSettingsPanel panel=new AiSettingsPanel(getContext(),new AiSettingsPanel.Host() {
+            public void focus(EditText field) {
+                if (editing) endInput();
+                if (activeField==field) return;
+                activeField=field;
+                field.setFocusableInTouchMode(true);
+                field.setFocusable(true);
+                keyboard.enable(field);
+            }
+            public void paste(java.util.function.Consumer<String> got) {readClipboard(got);}
+            public void openUrl(String url) {
+                getContext().startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            }
+        });
+        addRow(content,panel);
+
+        addRow(content,label("交易伺服器",19,GOLD,true));
+        String[] realms={"tw","intl"};
+        InlineMenu.Choice server=new InlineMenu.Choice(getContext(),java.util.Arrays.asList("台服","國際服"),realm().equals("tw")?0:1);
+        server.setTextColor(INK);
+        server.setBackground(shape(PANEL,GOLD,8));
+        server.onPick(i->CaptureOptions.prefs(getContext()).edit().putString("realm",realms[i]).apply());
+        addRow(content,server);
+
+        addRow(content,label("版本與更新",19,GOLD,true));
+        addRow(content,label("目前版本："+appVersion()+"\n"+RemoteRules.status(getContext()),13,MUTED,false));
+        TextView updateState=label("",13,GOLD,false);
+        addRow(content,action("檢查更新",()->{
+            updateState.setText("檢查中…");
+            new Thread(()->{
+                String text;
+                try {
+                    UpdateCheck.Release found=UpdateCheck.newest(UpdateCheck.releases(),appVersion());
+                    text=found==null?"已經是最新版 ✓":"有新版 "+found.versionText()+"：按下面「其他設定」→「版本與更新」下載安裝（安裝時系統會跳確認）。";
+                } catch (Exception error) {text="檢查失敗："+(error.getMessage()==null?error.getClass().getSimpleName():error.getMessage());}
+                String shown=text;
+                post(()->updateState.setText(shown));
+            },"update-check").start();
+        }));
+        addRow(content,updateState);
+
+        addRow(content,label("其他設定（會開啟完整 App）",19,GOLD,true));
+        Object[][] others={{"📘 新手教學",TutorialActivity.class},{"📷 截圖 AI 查價",ClaudeSettingsActivity.class},
+            {"🐾 桌寵設定",PetSettingsActivity.class},{"🩺 診斷中心",DiagnosticsActivity.class},{"⬆️ 版本與更新（下載安裝）",VersionActivity.class}};
+        for (Object[] o:others) {
+            Class<?> target=(Class<?>)o[1];
+            addRow(content,action((String)o[0],()->getContext().startActivity(new Intent(getContext(),target).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
+        }
+    }
+
+    private String appVersion() {
+        try {return getContext().getPackageManager().getPackageInfo(getContext().getPackageName(),0).versionName;}
+        catch (Exception error) {return "0.0.0";}
     }
 
     private static List<SearchMemory.Rule> memoryRules(Context context) {
@@ -1607,6 +1703,7 @@ final class ReaderView extends LinearLayout {
     // ---------------------------------------------------------------- 角色（PoB 分享碼）
 
     void startCharacter() {
+        chronicleMode=false;
         endInput();
         resetRequest();
         cancelLookup();
@@ -2606,6 +2703,7 @@ final class ReaderView extends LinearLayout {
     void openTradeHome() {openTradeWeb(tradeHome(),this::home);}
 
     private void home() {
+        chronicleMode=false;
         resetRequest();
         cancelLookup();
         clear();
@@ -2613,7 +2711,7 @@ final class ReaderView extends LinearLayout {
         setPriceMode(false);
         // the same six entries as the pet ring, so the app and the floating window match
         Runnable price=()->{if (compact && snapshotAction!=null) priceByScreenshot(); else enterPrice();};
-        Runnable settings=()->getContext().startActivity(new Intent(getContext(),SettingsHubActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        Runnable settings=this::openSettings;   // 浮窗：在視窗裡顯示設定
         Runnable motions=()->getContext().startActivity(new Intent(getContext(),PetSettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         String[][] entries={{"📖","編年史"},{"💰","查價"},{"🛒","買裝"},{"🎭","動作"},{"⚔️","機體"},{"⚙️","設定"}};
         Runnable[] runs={this::openChronicle,price,this::startFinder,motions,this::startCharacter,settings};
@@ -2716,11 +2814,10 @@ final class ReaderView extends LinearLayout {
         GuideDocument.Source guide=GuideDocument.source(term);
         if (guide!=null && guide.provider!=GuideDocument.Provider.POBBIN) {showGuide(guide,this::startCharacter);return;}
         if (PobSources.pageHost(term)) {endInput();openTradeWeb(term.trim(),this::startCharacter);return;}
-        if (TradeFinder.isFindRequest(term)) {endInput();finderBack=null;finder(term);return;}
+        if (!chronicleMode && TradeFinder.isFindRequest(term)) {endInput();finderBack=null;finder(term);return;}
         if (ReaderTerms.priceQuestion(term)) {enterPrice();return;}
-        // 打字送出一律是買裝（實機：按確認鍵常被帶去編年史）；只有在編年史頁裡搜尋，或按「編年史」按鈕才開編年史
-        boolean inChronicle=lookup!=null && lookup.panel!=null && lookup.panel.getParent()==content;
-        if (atlas==null && tradeBox==null && !inChronicle && !isArticleLink(term)) {endInput();finderBack=null;finder(term);return;}
+        // 主畫面／買裝：打字送出一律是買裝。編年史模式：只查本地編年史，絕不呼叫買裝 AI
+        if (!chronicleMode && atlas==null && tradeBox==null && !isArticleLink(term)) {endInput();finderBack=null;finder(term);return;}
         TopicCatalog.Topic topic=TopicCatalog.find(term);
         if (topic!=null && atlas==null && tradeBox==null) {
             endInput();
@@ -2745,6 +2842,7 @@ final class ReaderView extends LinearLayout {
     private void find(String term) {find(term,term);}
 
     private void find(String term,String keyword) {
+        chronicleMode=true;
         searchKeyword=keyword;
         resetRequest();
         cancelLookup();
@@ -2957,6 +3055,7 @@ final class ReaderView extends LinearLayout {
     }
 
     private void enterPrice() {
+        chronicleMode=false;
         if (!priceMode) {
             endInput();
             String draft=query.getText().toString();
@@ -4565,6 +4664,7 @@ final class ReaderView extends LinearLayout {
     }
 
     private void open(String slug, Runnable parent) {
+        chronicleMode=true;
         if (slug==null || slug.trim().isEmpty()) {
             Toast.makeText(getContext(),"這個項目沒有可開啟的條目。",Toast.LENGTH_SHORT).show();
             return;
@@ -4628,6 +4728,7 @@ final class ReaderView extends LinearLayout {
     }
 
     private void showChronicle(String id,Runnable parent) {
+        chronicleMode=true;
         String selected=ChronicleDirectory.CRAFTS.equals(id)?"獻祭獵譜":
             ChronicleDirectory.BEASTS.equals(id)?"Legendary 獸獵":null;
         if (selected!=null) {

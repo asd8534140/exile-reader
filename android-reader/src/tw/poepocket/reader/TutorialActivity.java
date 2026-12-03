@@ -40,8 +40,8 @@ public final class TutorialActivity extends Activity {
         form.addView(studio, new LinearLayout.LayoutParams(-1, dp(48)));
 
         step("3. 把鑰匙貼進 App 裡",
-            "・打開「流亡查閱器」→ 點右上角「設定 ▾」→「AI 設定（買裝 Gemini 鑰匙）」。\n"
-            + "・把剛剛複製的鑰匙貼上去按「儲存」，可以順便按「測試連線」確認有通。\n"
+            "・打開「流亡查閱器」→ 點右上角「設定 ▾」→「AI 設定」（供應商預設就是 Gemini）。在懸浮視窗裡按「⚙️ 設定」也能直接設定。\n"
+            + "・把剛剛複製的鑰匙貼上去按「儲存」，可以順便按「測試」確認有通（最多等 5 秒）。\n"
             + "・台服／國際服在首頁的「截圖設定」→「交易伺服器」切換；預設就是台服，玩台服不用動。");
         Button ai = button("前往 AI 設定");
         ai.setOnClickListener(v -> startActivity(new Intent(this, AiSettingsActivity.class)));

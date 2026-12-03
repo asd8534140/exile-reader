@@ -12,7 +12,7 @@ import android.widget.TextView;
 public final class SettingsHubActivity extends Activity {
     private static final Object[][] ENTRIES={
         {"📘","新手教學（安裝與免費啟用）",TutorialActivity.class},
-        {"🔑","AI 設定（買裝 Gemini 鑰匙）",AiSettingsActivity.class},
+        {"🔑","AI 設定（買裝：Gemini／Claude／GPT）",AiSettingsActivity.class},
         {"📷","截圖 AI 查價（Claude 金鑰）",ClaudeSettingsActivity.class},
         {"🐾","桌寵設定（含提醒、動作預覽）",PetSettingsActivity.class},
         {"🧠","換腦搜尋",BrainActivity.class},
