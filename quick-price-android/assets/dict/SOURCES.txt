@@ -1,0 +1,5 @@
+台服官方字庫表來源
+items.tsv、stats.tsv 由 tools/build_dictionary.py 從 ExileAppraiser（流亡鑑價）v0.3.13 的
+data/poe1/cmn-Hant/items.ndjson 與 stats.ndjson 產生（tag v0.3.13，commit 9c08051922e538780ddc0099a0374ab4808d36d7）。
+https://github.com/Hsiung-Shao/exile-appraiser  MIT 授權，見 ExileAppraiser-LICENSE.txt。
+遊戲資料版權屬 Grinding Gear Games。

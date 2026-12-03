@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application' version '8.7.3'
+}
+
+// 正式簽章：GitHub Actions 的 Secrets（POE_KEYSTORE_BASE64／POE_KEYSTORE_PASSWORD）會轉成這兩個環境變數。
+// 沒有設定時只能打出 debug 簽章的安裝檔。
+def signKeystore = System.getenv('POE_SIGN_KEYSTORE')
+def signPassword = System.getenv('POE_SIGN_PASSWORD')
+def canSignRelease = signKeystore && signPassword && file(signKeystore).exists()
+
+android {
+    namespace 'tw.poepocket.quickprice'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'tw.poepocket.quickprice'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '2.0.0'
+    }
+    signingConfigs {
+        if (canSignRelease) {
+            release {
+                storeFile file(signKeystore)
+                storeType 'pkcs12'
+                storePassword signPassword
+                keyAlias 'poe-reader'
+                keyPassword signPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig canSignRelease ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src']
+            res.srcDirs = ['res']
+            assets.srcDirs = ['assets']
+        }
+    }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}

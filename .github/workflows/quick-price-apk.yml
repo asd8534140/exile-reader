@@ -1,0 +1,107 @@
+name: 流亡查價 APK（簡潔版）
+
+# 推送 quick-price-android/ 的修改後自動：跑核心檢查 → 打包 APK → 發佈到 GitHub Releases（測試版）。
+# 也可以在 Actions 頁面手動按 Run workflow。
+# 簽章：沿用倉庫 Secrets 的 POE_KEYSTORE_BASE64／POE_KEYSTORE_PASSWORD（固定金鑰，之後更新可直接覆蓋安裝）。
+
+on:
+  push:
+    branches: ['main', 'ccr-91b85b83-2czs2d']
+    paths: ['quick-price-android/**', '.github/workflows/quick-price-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write   # 只用來建立 Release
+
+concurrency:
+  group: quick-price-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: quick-price-android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 核心檢查（字庫表對照、Gemini 回覆解析、永久記憶、市集條件）
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/json.jar" https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar
+          mkdir -p "$RUNNER_TEMP/checks"
+          javac -encoding UTF-8 -d "$RUNNER_TEMP/checks" -cp "$RUNNER_TEMP/json.jar" \
+            src/tw/poepocket/quickprice/{Dictionary,Plan,Rule,Gemini,Trade}.java tests/PlanCheck.java
+          java -Dstdout.encoding=UTF-8 -cp "$RUNNER_TEMP/checks:$RUNNER_TEMP/json.jar" tw.poepocket.quickprice.PlanCheck
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: 簽章金鑰（有設定 Secrets 才用正式金鑰）
+        env:
+          KEY_B64: ${{ secrets.POE_KEYSTORE_BASE64 }}
+          KEY_PASS: ${{ secrets.POE_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEY_B64" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+            echo "POE_SIGN_KEYSTORE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
+            echo "POE_SIGN_PASSWORD=$(printf %s "$KEY_PASS" | tr -d '\r\n')" >> "$GITHUB_ENV"
+            echo "SIGNED=permanent" >> "$GITHUB_ENV"
+          else
+            echo "沒有簽章 Secrets：改用 debug 簽章。"
+            echo "SIGNED=debug" >> "$GITHUB_ENV"
+          fi
+
+      - name: 打包 APK
+        run: |
+          gradle --no-daemon assembleRelease
+          ver=$(sed -n "s/.*versionName '\([^']*\)'.*/\1/p" build.gradle | head -1)
+          echo "VERSION=$ver" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/out"
+          cp build/outputs/apk/release/*.apk "$RUNNER_TEMP/out/QuickPrice-v$ver.apk"
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$bt/aapt" dump badging "$RUNNER_TEMP/out/QuickPrice-v$ver.apk" | head -2
+          "$bt/apksigner" verify --print-certs "$RUNNER_TEMP/out/QuickPrice-v$ver.apk" | head -2
+          unzip -l "$RUNNER_TEMP/out/QuickPrice-v$ver.apk" | grep -E 'assets/dict/(items|stats)\.tsv' || { echo "字庫表沒有打包進 APK"; exit 1; }
+          if [ "$SIGNED" = permanent ]; then
+            want=5cbd4786416aaea5b66177c15558c4e78216edc8874b38d17fe8b9446eadd910
+            got=$("$bt/apksigner" verify --print-certs "$RUNNER_TEMP/out/QuickPrice-v$ver.apk" | grep -m1 'SHA-256 digest' | sed 's/.*digest: //')
+            [ "$got" = "$want" ] || { echo "簽章不是固定金鑰（$got）"; exit 1; }
+          fi
+
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: QuickPrice-v${{ env.VERSION }}-apk
+          path: ${{ runner.temp }}/out/*.apk
+          retention-days: 7
+
+      - name: 發佈到 GitHub Releases（測試版）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse --short HEAD)
+          tag="quickprice-v$VERSION-$sha"
+          {
+            echo "流亡查價（簡潔版）v$VERSION"
+            echo "分支：$GITHUB_REF_NAME，commit：$(git rev-parse HEAD)"
+            if [ "$SIGNED" = permanent ]; then echo "簽章：固定金鑰，之後的版本可直接覆蓋安裝。"
+            else echo "簽章：debug（之後若改用正式金鑰，需要先解除安裝再裝）。"; fi
+            echo
+            echo "安裝：用手機下載下面的 APK → 點開 → 允許「安裝不明來源應用程式」→ 安裝。"
+            echo "這是新的獨立 App（套件 tw.poepocket.quickprice），不會覆蓋原本的流亡查閱器。"
+          } > "$RUNNER_TEMP/notes.md"
+          gh release delete "$tag" --yes 2>/dev/null || true
+          gh release create "$tag" "$RUNNER_TEMP"/out/*.apk --target "$GITHUB_SHA" --prerelease \
+            --title "流亡查價 v$VERSION（$sha）" --notes-file "$RUNNER_TEMP/notes.md"
