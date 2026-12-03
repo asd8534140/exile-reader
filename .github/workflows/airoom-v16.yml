@@ -66,6 +66,38 @@ jobs:
           attempt=$(jq -er '.run_attempt | select(type == "number")' <<<"$run")
           gh run download "$STAGE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
             --name "airoom-v16-stage-${attempt}" --dir "$RUNNER_TEMP/airoom"
+      - name: Resolve existing stage settings
+        id: target
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+          ORIGIN: ${{ vars.AIROOM_ISOLATION_URL }}
+          ROOM: ${{ secrets.AIROOM_ISOLATION_ROOM_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os,json,re,urllib.request
+          def get(path):
+              req=urllib.request.Request("https://api.cloudflare.com/client/v4/"+path,headers={"Authorization":"Bearer "+os.environ["TOKEN"]})
+              with urllib.request.urlopen(req,timeout=15) as r: data=json.load(r)
+              assert data["success"]
+              return data["result"]
+          account=os.environ.get("ACCOUNT")
+          if not account:
+              accounts=get("accounts?per_page=50")
+              if len(accounts)!=1: raise SystemExit("Cannot uniquely identify the account; set CLOUDFLARE_ACCOUNT_ID.")
+              account=accounts[0]["id"]
+          assert re.fullmatch("[a-f0-9]{32}",account)
+          print("::add-mask::"+account)
+          origin=os.environ.get("ORIGIN")
+          if not origin:
+              sub=get("accounts/"+account+"/workers/subdomain")["subdomain"]
+              assert re.fullmatch("[a-z0-9-]+",sub)
+              origin="https://teach-room-stage."+sub+".workers.dev"
+          assert re.fullmatch(r"https://teach-room-stage\.[a-z0-9-]+\.workers\.dev",origin)
+          print("Isolated target resolved.")
+          if not os.environ.get("ROOM"): raise SystemExit("Isolated target resolved; AIROOM_ISOLATION_ROOM_TOKEN is missing.")
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out: print("account="+account,"origin="+origin,sep="\n",file=out)
+          PY
       - name: Back up isolated D1
         env:
           BACKUP_ONLY: '1'
@@ -74,9 +106,9 @@ jobs:
           CONFIRMED: ${{ inputs.confirm_production_change }}
           STAGE_RUN_ID: ${{ inputs.stage_run_id }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          AIROOM_ISOLATION_WORKER: ${{ vars.AIROOM_ISOLATION_WORKER }}
-          AIROOM_ISOLATION_URL: ${{ vars.AIROOM_ISOLATION_URL }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ steps.target.outputs.account }}
+          AIROOM_ISOLATION_WORKER: teach-room-stage
+          AIROOM_ISOLATION_URL: ${{ steps.target.outputs.origin }}
           AIROOM_ISOLATION_ROOM_TOKEN: ${{ secrets.AIROOM_ISOLATION_ROOM_TOKEN }}
         run: python3 airoom-deploy/release.py
       - name: Preserve verified stage backup
@@ -93,9 +125,9 @@ jobs:
           CONFIRMED: ${{ inputs.confirm_production_change }}
           STAGE_RUN_ID: ${{ inputs.stage_run_id }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          AIROOM_ISOLATION_WORKER: ${{ vars.AIROOM_ISOLATION_WORKER }}
-          AIROOM_ISOLATION_URL: ${{ vars.AIROOM_ISOLATION_URL }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ steps.target.outputs.account }}
+          AIROOM_ISOLATION_WORKER: teach-room-stage
+          AIROOM_ISOLATION_URL: ${{ steps.target.outputs.origin }}
           AIROOM_ISOLATION_ROOM_TOKEN: ${{ secrets.AIROOM_ISOLATION_ROOM_TOKEN }}
         run: python3 airoom-deploy/release.py
       - name: Check mobile pages
