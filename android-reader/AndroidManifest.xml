@@ -24,6 +24,7 @@
         <activity android:name=".ClaudeSettingsActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".SettingsHubActivity" android:exported="false" />
+        <activity android:name=".TutorialActivity" android:exported="false" />
         <activity android:name=".TradeVerifyActivity" android:exported="false" />
         <activity android:name=".PetSettingsActivity" android:exported="false" />
         <activity android:name=".BrainActivity" android:process=":brains" android:exported="false" />

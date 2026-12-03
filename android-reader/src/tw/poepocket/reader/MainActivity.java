@@ -60,6 +60,10 @@ public final class MainActivity extends Activity {
         TextView description=label("進遊戲前開啟浮窗。點 Claude 桌寵（或「流」）開功能選單，拖曳可以移動。",15,ReaderView.INK);
         description.setPadding(0,dp(2),0,dp(9));
         chrome.addView(description);
+        TextView tutorial=label("📘 第一次用？看新手教學（安裝與免費啟用）",14,ReaderView.GOLD);
+        tutorial.setPadding(0,0,0,dp(9));
+        tutorial.setOnClickListener(view->startActivity(new Intent(this,TutorialActivity.class)));
+        chrome.addView(tutorial);
 
         permission=label("",13,ReaderView.MUTED);
         chrome.addView(permission);
