@@ -85,7 +85,7 @@ final class TradeFinder {
         String baseName, baseRef;
         final List<Condition> conditions=new ArrayList<>();
         /** 買裝（Gemini）：這份條件由 Gemini 解析；對照到的官方物品與玩家原文；預算上限。 */
-        boolean gemini;
+        boolean gemini, instant;   // instant：本地秒查（記憶／官方名稱整句命中，沒問 Gemini）
         OfficialTerms.Item official;
         String itemSource="";
         boolean itemApproximate, itemFromMemory;

@@ -33,7 +33,7 @@ final class StashCalibrationPanel extends LinearLayout {
     private final Map<String,String> displayNames;
     private final List<String> choices=new ArrayList<>();
     private final TextView notice;
-    private final Spinner name;
+    private final InlineMenu.Choice name;
     private final Selection picture;
     private final LinearLayout rows;
     private final Button scanButton;
@@ -64,16 +64,13 @@ final class StashCalibrationPanel extends LinearLayout {
             picture.invalidate();
         });
         addView(zoom);
-        name=new Spinner(context,Spinner.MODE_DROPDOWN);
         List<String> labels=new ArrayList<>();
         labels.add("選擇通貨品項");
         for (String ref:COMMON) if (names.containsKey(ref)) choices.add(ref);
         names.entrySet().stream().filter(entry->!COMMON.contains(entry.getKey()))
             .sorted(Map.Entry.comparingByValue()).forEach(entry->choices.add(entry.getKey()));
         for (String ref:choices) labels.add(names.get(ref)+" · "+ref);
-        ArrayAdapter<String> options=new ArrayAdapter<>(context,android.R.layout.simple_spinner_item,labels);
-        options.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        name.setAdapter(options);
+        name=new InlineMenu.Choice(context,labels,0);   // 版面內展開，不會點穿到背後網頁
         addView(name);
         notice=text("",13,ReaderView.GOLD);
         addView(button("儲存這一格",this::addSlot));

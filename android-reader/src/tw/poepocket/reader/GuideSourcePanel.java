@@ -58,14 +58,13 @@ final class GuideSourcePanel extends LinearLayout {
             choice.setAllCaps(false);
             choice.setText("切換攻略階段");
             choice.setOnClickListener(view->{
-                PopupMenu menu=new PopupMenu(getContext(),choice);
-                for (GuideAutoReader.Variant variant:read.variants) {
-                    menu.getMenu().add((variant.selected?"✓ ":"")+variant.title).setOnMenuItemClickListener(item->{
-                        if (!variant.selected) load(variant.target);
-                        return true;
-                    });
-                }
-                menu.show();
+                java.util.List<String> labels=new java.util.ArrayList<>();
+                int now=-1;
+                for (GuideAutoReader.Variant variant:read.variants) {if (variant.selected) now=labels.size();labels.add(variant.title);}
+                InlineMenu.show(choice,labels,now,i->{
+                    GuideAutoReader.Variant variant=read.variants.get(i);
+                    if (!variant.selected) load(variant.target);
+                });
             });
             addView(choice);
         }

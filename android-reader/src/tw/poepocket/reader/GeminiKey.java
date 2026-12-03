@@ -16,14 +16,24 @@ import javax.crypto.spec.GCMParameterSpec;
 final class GeminiKey {
     private static final String ALIAS = "poepocket.gemini.key";
     /** 預設模型（Gemini 免費額度可用）；找不到時 GeminiSearch 會自動改用 gemini-flash-latest。 */
-    static final String DEFAULT_MODEL = "gemini-3.5-flash-lite";
+    /** 買裝解析與「測試連線」共用的預設模型（1.29.2 起；穩定版）。 */
+    static final String DEFAULT_MODEL = "gemini-2.5-flash";
+    /** 舊版預設：存著這個的視為「用預設」，自動換成新的預設。 */
+    static final String OLD_DEFAULT = "gemini-3.5-flash-lite";
     private final SharedPreferences prefs;
 
     GeminiKey(Context context) { prefs = context.getSharedPreferences("gemini_search", Context.MODE_PRIVATE); }
 
     boolean configured() { return !prefs.getString("key", "").isEmpty(); }
-    String model() { String m = prefs.getString("model", "").trim(); return m.isEmpty() ? DEFAULT_MODEL : m; }
-    void setModel(String model) { prefs.edit().putString("model", model == null ? "" : model.trim()).apply(); }
+    String model() {
+        String m = prefs.getString("model", "").trim();
+        return m.isEmpty() || m.equals(OLD_DEFAULT) ? DEFAULT_MODEL : m;
+    }
+    /** 填的是預設（或空白）就存空字串，之後預設更新會自動跟上。 */
+    void setModel(String model) {
+        String m = model == null ? "" : model.trim();
+        prefs.edit().putString("model", m.equals(DEFAULT_MODEL) || m.equals(OLD_DEFAULT) ? "" : m).apply();
+    }
     String masked() { String tail = prefs.getString("tail", ""); return tail.isEmpty() ? "未設定" : "已設定（…" + tail + "）"; }
 
     void save(String key) throws Exception {

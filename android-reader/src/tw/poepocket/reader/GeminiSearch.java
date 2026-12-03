@@ -27,6 +27,8 @@ final class GeminiSearch {
     private GeminiSearch() {}
 
     static final String FALLBACK_MODEL = "gemini-flash-latest";
+    /** 主模型塞車時的備用。 */
+    static final String BUSY_BACKUP = "gemini-2.5-flash-lite";
     static final String[] TYPES = {"explicit", "implicit", "pseudo", "enchant", "fractured", "crafted"};
 
     /** 交易站物品類別（沒有指定物品名稱時使用）。 */
@@ -125,12 +127,7 @@ final class GeminiSearch {
     /** 送出並回傳 Gemini 的文字回覆（JSON）。 */
     static String ask(String apiKey, String model, String sentence, List<SearchMemory.Rule> rules, List<String[]> learned)
             throws IOException, JSONException {
-        String body = requestBody(sentence, rules, learned).toString();
-        String name = model == null || model.trim().isEmpty() ? GeminiKey.DEFAULT_MODEL : model.trim();
-        int[] status = new int[1];
-        String text = post(name, apiKey, body, status);
-        if (status[0] == 404 && !name.equals(FALLBACK_MODEL)) text = post(FALLBACK_MODEL, apiKey, body, status);
-        if (status[0] != 200) throw new IOException(friendlyError(status[0], text));
+        String text = call(model, apiKey, requestBody(sentence, rules, learned))[1];
         JSONArray candidates = new JSONObject(text).optJSONArray("candidates");
         JSONObject content = candidates == null || candidates.length() == 0 ? null : candidates.getJSONObject(0).optJSONObject("content");
         JSONArray parts = content == null ? null : content.optJSONArray("parts");
@@ -145,19 +142,58 @@ final class GeminiSearch {
 
     /** 「測試連線」：送一句很短的話，成功就回傳實際用到的模型名稱，失敗丟出白話錯誤。 */
     static String ping(String apiKey, String model) throws IOException, JSONException {
-        String body = new JSONObject()
+        JSONObject body = new JSONObject()
             .put("contents", new JSONArray().put(new JSONObject().put("role", "user")
                 .put("parts", new JSONArray().put(new JSONObject().put("text", "請只回覆 OK")))))
-            .put("generationConfig", new JSONObject().put("maxOutputTokens", 16)).toString();
+            .put("generationConfig", new JSONObject().put("maxOutputTokens", 16));
+        return call(model, apiKey, body)[0];   // 和買裝解析走同一條路（同模型、同重試）
+    }
+
+    /** 塞車（503／429／500）時先等這麼久再重試同一個模型。 */
+    static long busyWaitMs = 1000;
+
+    static boolean busy(int status) { return status == 503 || status == 429 || status == 500; }
+
+    /** 塞車時改用的備用模型（和主模型不同的就好）。 */
+    static String backupFor(String model) {
+        return model.equals(BUSY_BACKUP) ? FALLBACK_MODEL : BUSY_BACKUP;
+    }
+
+    /**
+     * 「測試連線」與「買裝解析」共用：送出 → 模型不存在（404）改用最新版 →
+     * 塞車（503／429）等 1 秒重試一次，還是塞車就換備用模型再試一次。回傳 {實際用的模型, 回覆}。
+     */
+    static String[] call(String model, String apiKey, JSONObject body) throws IOException, JSONException {
         String name = model == null || model.trim().isEmpty() ? GeminiKey.DEFAULT_MODEL : model.trim();
         int[] status = new int[1];
-        String text = post(name, apiKey, body, status);
+        String text = post(name, apiKey, bodyFor(name, body), status);
         if (status[0] == 404 && !name.equals(FALLBACK_MODEL)) {
             name = FALLBACK_MODEL;
-            text = post(name, apiKey, body, status);
+            text = post(name, apiKey, bodyFor(name, body), status);
+        }
+        if (busy(status[0])) {
+            try { Thread.sleep(busyWaitMs); } catch (InterruptedException stop) { Thread.currentThread().interrupt(); throw new IOException("已取消"); }
+            text = post(name, apiKey, bodyFor(name, body), status);
+        }
+        if (busy(status[0])) {
+            String backup = backupFor(name);
+            int[] second = new int[1];
+            String other = post(backup, apiKey, bodyFor(backup, body), second);
+            if (second[0] == 200) { name = backup; text = other; status[0] = 200; }
         }
         if (status[0] != 200) throw new IOException(friendlyError(status[0], text));
-        return name;
+        return new String[]{name, text};
+    }
+
+    /** 2.5 Flash 系列關掉「思考」，回得比較快（買裝只是翻名稱，不需要長考）；其他模型照原樣送。 */
+    static String bodyFor(String model, JSONObject body) throws JSONException {
+        JSONObject copy = new JSONObject(body.toString());
+        if (model.startsWith("gemini-2.5-flash")) {
+            JSONObject config = copy.optJSONObject("generationConfig");
+            if (config == null) { config = new JSONObject(); copy.put("generationConfig", config); }
+            config.put("thinkingConfig", new JSONObject().put("thinkingBudget", 0));
+        }
+        return copy.toString();
     }
 
     static String friendlyError(int status, String text) {
@@ -167,6 +203,7 @@ final class GeminiSearch {
             case 401: case 403: return "Gemini 鑰匙沒有權限，請確認鑰匙是否正確。";
             case 404: return "找不到設定的 Gemini 模型，請到「設定 → AI 設定」改模型名稱。";
             case 429: return "Gemini 免費額度暫時用完或查太快，請稍等一下再試。";
+            case 500: case 503: return "Gemini 伺服器正在塞車（已自動重試並換過備用模型），請過一下再試。";
             default: return "Gemini 暫時無法使用（" + status + "），請稍後再試。";
         }
     }
@@ -260,6 +297,67 @@ final class GeminiSearch {
         if (!o.has(key) || o.isNull(key)) return null;
         double v = o.optDouble(key, Double.NaN);
         return Double.isNaN(v) ? null : v;
+    }
+
+    /** 本地秒查時可以忽略的口語字（只在每一段的頭尾去掉，不會切到詞的中間）。 */
+    private static final String[] FILLERS = {"幫我找", "幫我買", "幫我查", "我要買", "我要找", "我想買", "我要", "想買", "要買",
+        "要找", "找", "買", "查", "要", "一件", "一個", "一把", "一頂", "一雙", "一條", "一只", "一隻", "一面", "的", "和", "跟", "與", "及", "加", "還有", "有", "帶"};
+
+    /**
+     * 本地秒查：整句都能用「買裝記住的寫法」或台服官方物品名稱一字不差對出來，就不用問 Gemini。
+     * 有數字（數值、預算、連線）或任何對不出來的字，都回 null，交給 Gemini。
+     */
+    static Reading local(String sentence, List<SearchMemory.Rule> rules, OfficialTerms terms) {
+        String rest = OfficialTerms.nameKey(sentence);
+        if (rest.isEmpty() || rest.matches(".*\\d.*")) return null;   // 有數字（數值、預算、連線）：交給 Gemini
+        Reading r = new Reading(sentence);
+        boolean any = false;
+        List<SearchMemory.Rule> longestFirst = new ArrayList<>(rules);
+        longestFirst.sort((a, b) -> b.key().length() - a.key().length());
+        for (SearchMemory.Rule rule : longestFirst) {   // 長的寫法先比對
+            String key = rule.key();
+            if (key.isEmpty() || !rest.contains(key)) continue;
+            if (SearchMemory.Rule.ITEM.equals(rule.kind)) {
+                if (r.itemName != null) continue;
+                r.itemName = rule.target; r.itemSource = rule.source; r.itemFromMemory = true;
+            } else {
+                Wanted w = new Wanted();
+                w.text = rule.target; w.source = rule.source; w.fromMemory = true;
+                if (!rule.type.isEmpty()) w.type = rule.type;
+                r.conditions.add(w);
+            }
+            rest = rest.replace(key, "|");
+            any = true;
+        }
+        for (String piece : rest.split("\\|")) {
+            if (piece.isEmpty()) continue;
+            OfficialTerms.Item item = r.itemName == null ? terms.exactItem(piece) : null;
+            String p = trimFillers(piece);
+            if (item == null && p.isEmpty()) continue;
+            if (item == null && (p.equals("瓦") || p.equals("瓦詞")) && hasImplicit(r)) continue;   // 「瓦」只是說瓦詞，記住的詞綴已經是瓦詞
+            if (item == null && r.itemName == null) item = terms.exactItem(p);
+            if (item == null) return null;   // 有一段對不出來：交給 Gemini
+            r.itemName = item.name; r.itemSource = piece;
+            any = true;
+        }
+        return any ? r : null;
+    }
+
+    private static boolean hasImplicit(Reading r) {
+        for (Wanted w : r.conditions) if ("implicit".equals(w.type)) return true;
+        return false;
+    }
+
+    static String trimFillers(String piece) {
+        String p = piece;
+        for (boolean changed = true; changed && !p.isEmpty(); ) {
+            changed = false;
+            for (String f : FILLERS) {
+                if (p.startsWith(f)) { p = p.substring(f.length()); changed = true; }
+                if (p.endsWith(f)) { p = p.substring(0, p.length() - f.length()); changed = true; }
+            }
+        }
+        return p;
     }
 
     /** 永久記憶優先：句子裡出現記住的寫法，就用記住的官方名稱（Gemini 漏掉的也補上）。 */

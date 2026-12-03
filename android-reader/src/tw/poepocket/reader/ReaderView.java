@@ -322,6 +322,15 @@ final class ReaderView extends LinearLayout {
 
     int dp(int size) { return Math.round(size * getResources().getDisplayMetrics().density); }
 
+    /** 浮窗內的下拉選單：在版面裡展開（{@link InlineMenu}），不用會點穿到背後網頁的系統彈出選單。 */
+    void dropdown(View anchor,List<String> labels,int checked,java.util.function.IntConsumer pick) {
+        if (InlineMenu.show(anchor,labels,checked,pick)) return;
+        android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),anchor);   // 找不到可放的版面時才用（不應發生）
+        for (int i=0;i<labels.size();i++) menu.getMenu().add(0,i,i,labels.get(i));
+        menu.setOnMenuItemClickListener(m->{pick.accept(m.getItemId());return true;});
+        menu.show();
+    }
+
     GradientDrawable shape(int fill, int stroke, int radius) {
         GradientDrawable background = new GradientDrawable();
         background.setColor(fill);
@@ -506,7 +515,7 @@ final class ReaderView extends LinearLayout {
             }
             TopicCatalog.Topic topic=tradeBox==null ? TopicCatalog.find(term) : null;
             if (topic!=null) {
-                suggestion(topic.title+" · 編年史",()->{endInput(); showChronicle(topic.id,this::home);});
+                suggestion(topic.title,()->fillQuery(term,topic.title));   // 填進搜尋框，不自動跳去編年史
                 scroll.scrollTo(0,0);
                 syncPanels();
                 return;
@@ -518,15 +527,30 @@ final class ReaderView extends LinearLayout {
             for (int i=0;i<Math.min(limit,matches.size());i++) {
                 Poedb.Entry item=matches.get(i);
                 suggestion(item.name+(item.noteId==null?"":"  ·  自訂資料"),()->{
-                    endInput();
-                    if (item.noteId!=null) {searchKeyword=term;openEntry(item,this::home);return;}
-                    query.setText(item.name);
-                    find(item.name,term);
+                    if (item.noteId!=null) {endInput();searchKeyword=term;openEntry(item,this::home);return;}
+                    fillQuery(term,item.name);   // 填進搜尋框，可以繼續補打詞綴；不自動跳去編年史
                 });
             }
             if (!matches.isEmpty()) scroll.scrollTo(0,0);
         }
         syncPanels();
+    }
+
+    /**
+     * 點關鍵字建議：把正在打的那一段換成建議的名稱（「瓦免腐血的風暴」→「瓦免腐血的風暴籠罩」），游標放最後、鍵盤不收，
+     * 可以繼續補打。
+     */
+    private void fillQuery(String typed,String name) {
+        String text=query.getText().toString();
+        String base=text.trim().equals(typed)?typed:text.trim();
+        String filled=name;
+        for (int k=Math.min(base.length(),name.length());k>=1;k--) {
+            String tail=base.substring(base.length()-k);
+            if (name.startsWith(tail) || name.contains(tail)) {filled=base.substring(0,base.length()-k)+name;break;}
+        }
+        query.setText(filled);
+        query.setSelection(query.getText().length());
+        query.requestFocus();
     }
 
     private void suggestion(String title,Runnable select) {
@@ -747,12 +771,8 @@ final class ReaderView extends LinearLayout {
         addRow(content,label("幫我找",19,INK,true));
         addRow(content,label("「"+sentence+"」",14,MUTED,false));
         GeminiKey gemini=new GeminiKey(getContext());
-        if (!gemini.configured()) {
-            addRow(content,label("買裝改由 Google Gemini 讀句子。請先到「設定 → AI 設定」貼上 Gemini 免費版 API 鑰匙。",14,GOLD,false));
-            addRow(content,action("前往 AI 設定",this::openAiSettings));
-            return;
-        }
-        addRow(content,label("Gemini 解析中…",14,MUTED,false));
+        TextView status=label("解析中…",14,MUTED,false);
+        addRow(content,status);
         int current=ticket;
         Context context=getContext();
         pending=io.submit(()->{
@@ -767,13 +787,31 @@ final class ReaderView extends LinearLayout {
                     post(()->{if (!disposed && current==ticket) showBuildOptions(sentence,found);});
                     return;
                 }
+                List<SearchMemory.Rule> rules=memoryRules(context);
+                OfficialTerms terms=OfficialTerms.get(context);
+                GeminiSearch.Reading instant=GeminiSearch.local(sentence,rules,terms);
+                if (instant!=null) {   // 整句都是記住的寫法／官方名稱：本地秒查，不連網
+                    TradeFinder.Plan plan=GeminiSearch.toPlan(instant,terms);
+                    plan.instant=true;
+                    post(()->{if (!disposed && current==ticket) showGeminiPlan(sentence,plan);});
+                    return;
+                }
+                if (!gemini.configured()) {
+                    post(()->{
+                        if (disposed || current!=ticket) return;
+                        status.setText("買裝改由 Google Gemini 讀句子。請先到「設定 → AI 設定」貼上 Gemini 免費版 API 鑰匙。");
+                        status.setTextColor(GOLD);
+                        addRow(content,action("前往 AI 設定",this::openAiSettings));
+                    });
+                    return;
+                }
+                post(()->{if (!disposed && current==ticket) status.setText("Gemini 解析中…");});
                 String key=gemini.read();
                 if (key==null) throw new java.io.IOException("讀不到 Gemini 鑰匙，請到「設定 → AI 設定」重新貼上。");
-                List<SearchMemory.Rule> rules=memoryRules(context);
                 String reply=GeminiSearch.ask(key,gemini.model(),sentence,rules,learnedWords());
                 GeminiSearch.Reading reading=GeminiSearch.read(sentence,reply);
                 GeminiSearch.applyMemory(reading,rules);
-                TradeFinder.Plan plan=GeminiSearch.toPlan(reading,OfficialTerms.get(context));
+                TradeFinder.Plan plan=GeminiSearch.toPlan(reading,terms);
                 post(()->{if (!disposed && current==ticket) showGeminiPlan(sentence,plan);});
             } catch (Exception error) {
                 String why=error.getMessage()==null?error.getClass().getSimpleName():error.getMessage();
@@ -862,6 +900,7 @@ final class ReaderView extends LinearLayout {
                 showItemText(new ItemText.Entry(text,"幫我找 · "+sentence,true));
             }));
         }
+        if (plan.instant) addRow(content,label("⚡ 本地秒查：整句都是記住的寫法或官方名稱，這次沒有連網問 Gemini。",12,GOLD,false));
         addRow(content,label("每次查詢都重新解析，不沿用上一筆。名稱不對就按「更正」，選好後會永久記住；記住的寫法在「設定 → AI 設定」可查看或刪除。",12,MUTED,false));
     }
 
@@ -933,10 +972,10 @@ final class ReaderView extends LinearLayout {
         if (!item) {
             Button kind=action("類型："+GeminiSearch.typeLabel(type)+" ▾",()->{});
             kind.setOnClickListener(view->{
-                android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),kind);
-                for (int i=0;i<GeminiSearch.TYPES.length;i++) menu.getMenu().add(0,i,i,GeminiSearch.typeLabel(GeminiSearch.TYPES[i]));
-                menu.setOnMenuItemClickListener(m->{correctGemini(sentence,plan,target,false,typed,GeminiSearch.TYPES[m.getItemId()]);return true;});
-                menu.show();
+                List<String> labels=new ArrayList<>();
+                int picked=-1;
+                for (int i=0;i<GeminiSearch.TYPES.length;i++) {labels.add(GeminiSearch.typeLabel(GeminiSearch.TYPES[i]));if (GeminiSearch.TYPES[i].equals(type)) picked=i;}
+                dropdown(kind,labels,picked,i->correctGemini(sentence,plan,target,false,typed,GeminiSearch.TYPES[i]));
             });
             addRow(content,kind);
         }
@@ -1136,15 +1175,13 @@ final class ReaderView extends LinearLayout {
         if (!TEACH_ENTRIES) return;   // 1.29.1：教學聊天室入口已隱藏
         Button more=action("更多 ▾",()->{});
         more.setOnClickListener(view->{
-            android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),more);
-            android.view.Menu m=menu.getMenu();
+            List<String> labels=new ArrayList<>();
             List<Runnable> picks=new ArrayList<>();
-            m.add(0,picks.size(),picks.size(),"丟到聊天室，讓小克驗證");picks.add(()->roomSubmit(sentence));
-            m.add(0,picks.size(),picks.size(),"同步規則包（從聊天室）");picks.add(()->roomSync(self));
+            labels.add("丟到聊天室，讓小克驗證");picks.add(()->roomSubmit(sentence));
+            labels.add("同步規則包（從聊天室）");picks.add(()->roomSync(self));
             int n=LearnedTerms.all().size();
-            m.add(0,picks.size(),picks.size(),n>0?"聊天室學到的詞（"+n+"）":"聊天室學到的詞");picks.add(()->learnedTermsPage(self));
-            menu.setOnMenuItemClickListener(item->{picks.get(item.getItemId()).run();return true;});
-            menu.show();
+            labels.add(n>0?"聊天室學到的詞（"+n+"）":"聊天室學到的詞");picks.add(()->learnedTermsPage(self));
+            dropdown(more,labels,-1,i->picks.get(i).run());
         });
         addRow(content,more);
     }
@@ -1175,19 +1212,17 @@ final class ReaderView extends LinearLayout {
         LinearLayout kinds=horizontal();
         Button rarity=action("稀有度 ▾",()->{});
         rarity.setOnClickListener(view->{
-            android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),rarity);
+            List<String> labels=new ArrayList<>();
             List<Runnable> picks=new ArrayList<>();
-            for (String[] r:TradeFinder.RARITIES) {menu.getMenu().add(0,picks.size(),picks.size(),r[1]);picks.add(()->learn(word,"rarity",r[0],r[1],sentence));}
-            menu.setOnMenuItemClickListener(item->{picks.get(item.getItemId()).run();return true;});
-            menu.show();
+            for (String[] r:TradeFinder.RARITIES) {labels.add(r[1]);picks.add(()->learn(word,"rarity",r[0],r[1],sentence));}
+            dropdown(rarity,labels,-1,i->picks.get(i).run());
         });
         Button category=action("物品種類 ▾",()->{});
         category.setOnClickListener(view->{
-            android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),category);
+            List<String> labels=new ArrayList<>();
             List<Runnable> picks=new ArrayList<>();
-            for (String[] k:TradeFinder.CATEGORIES) {menu.getMenu().add(0,picks.size(),picks.size(),k[1]);picks.add(()->learn(word,"category",k[0],k[1],sentence));}
-            menu.setOnMenuItemClickListener(item->{picks.get(item.getItemId()).run();return true;});
-            menu.show();
+            for (String[] k:TradeFinder.CATEGORIES) {labels.add(k[1]);picks.add(()->learn(word,"category",k[0],k[1],sentence));}
+            dropdown(category,labels,-1,i->picks.get(i).run());
         });
         kinds.addView(rarity,new LayoutParams(0,dp(40),1));
         kinds.addView(category,new LayoutParams(0,dp(40),1));
@@ -1711,8 +1746,22 @@ final class ReaderView extends LinearLayout {
 
     private String zhName(StashAppraiser.Index names,String english) {
         if (names==null) return english;
-        String[] hit=names.byEn.get(StashAppraiser.key(english));
+        String[] hit=byEnglish(names,english);
         return hit==null?english:hit[2]+"（"+english+"）";
+    }
+
+    /**
+     * 英文名稱 → 字庫列。PoB 的輔助寶石存的是「Combustion」，字庫是「Combustion Support」（實機：輔助寶石顯示英文、沒有圖示），
+     * 所以對不到時補上／去掉 Support 再找一次（大小寫與空白已由 key() 處理）。
+     */
+    static String[] byEnglish(StashAppraiser.Index names,String english) {
+        if (names==null || english==null || english.trim().isEmpty()) return null;
+        String name=english.trim();
+        String[] hit=names.byEn.get(StashAppraiser.key(name));
+        if (hit==null) hit=names.byEn.get(StashAppraiser.key(name+" Support"));
+        if (hit==null && name.toLowerCase(java.util.Locale.ROOT).endsWith(" support"))
+            hit=names.byEn.get(StashAppraiser.key(name.substring(0,name.length()-8)));
+        return hit;
     }
 
     /** tab: 0 天賦, 1 技能, 2 裝備, 3 筆記. */
@@ -1978,7 +2027,7 @@ final class ReaderView extends LinearLayout {
             }
             TreeMapView map=new TreeMapView(getContext(),TreeMapView.geometry(getContext()),new java.util.HashSet<>(current.nodes),current.jewels.keySet(),radii);
             TextView picked=label("拖曳／雙指縮放；點亮著的節點看名稱。"+(radii.isEmpty()?"":"金色圈＝珠寶作用範圍（同 PoB）。"),13,MUTED,false);
-            List<TreeExtras.Row> extras=TreeExtras.rows(current,masteryEffects(),PobZhPack.tree(getContext())::get);
+            List<TreeExtras.Row> extras=TreeExtras.rows(current,masteryEffects(),masteryZh());
             java.util.Map<Integer,TreeExtras.Row> extraAt=new java.util.HashMap<>();
             for (TreeExtras.Row r:extras) extraAt.put(r.nodeId,r);
             map.onPick(id->{
@@ -2009,6 +2058,23 @@ final class ReaderView extends LinearLayout {
     }
 
     private static java.util.Map<Integer,TreeExtras.Effect> masteryEffectTable;
+    private static java.util.Map<String,String> masteryZhTable;
+
+    /** 專精／紋身的繁中：先用匯入的 PoB 語言包，沒有再用內附的 assets/itemdb/mastery-zh.tsv（poedb 專精頁，英文逐字對照）。 */
+    private java.util.function.Function<String,String> masteryZh() {
+        java.util.Map<String,String> pack=PobZhPack.tree(getContext());
+        if (masteryZhTable==null) {
+            java.util.Map<String,String> table=new java.util.HashMap<>();
+            try (java.io.InputStream in=getContext().getAssets().open("itemdb/mastery-zh.tsv")) {table=TreeExtras.loadZh(in);}
+            catch (java.io.IOException ignored) {}
+            masteryZhTable=table;
+        }
+        java.util.Map<String,String> table=masteryZhTable;
+        return english->{
+            String z=pack.get(english);
+            return z!=null && !z.trim().isEmpty()?z:table.get(english.trim());
+        };
+    }
 
     /** Mastery effects of the pinned PoB tree (assets/itemdb/mastery-effects.tsv, ~30 KB), loaded once. */
     private java.util.Map<Integer,TreeExtras.Effect> masteryEffects() throws java.io.IOException {
@@ -2129,8 +2195,7 @@ final class ReaderView extends LinearLayout {
 
     /** The game's own picture for an item / gem name (the item data carries the image address), or null. */
     private static String iconUrl(StashAppraiser.Index names,String english) {
-        if (names==null || english==null || english.isEmpty()) return null;
-        String[] hit=names.byEn.get(StashAppraiser.key(english));
+        String[] hit=byEnglish(names,english);
         return hit!=null && hit.length>3 && !hit[3].isEmpty()?hit[3]:null;
     }
 
@@ -2815,19 +2880,17 @@ final class ReaderView extends LinearLayout {
     }
 
     private void chooseSearchMode(View anchor) {
-        android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),anchor);
-        for (int i=0;i<ReaderTerms.MODES.length;i++) menu.getMenu().add(0,i,i,ReaderTerms.MODES[i]);
-        menu.getMenu().add(0,10,4,"收藏清單");
-        menu.getMenu().add(0,11,5,"最近開過");
-        menu.setOnMenuItemClickListener(item->{
-            if (item.getItemId()==10) {favorites();return true;}
-            if (item.getItemId()==11) {recentPages();return true;}
-            preferences.edit().putInt("search_mode",item.getItemId()).apply();
+        List<String> labels=new ArrayList<>(java.util.Arrays.asList(ReaderTerms.MODES));
+        int modes=labels.size();
+        labels.add("收藏清單");
+        labels.add("最近開過");
+        dropdown(anchor,labels,searchMode(),i->{
+            if (i==modes) {favorites();return;}
+            if (i==modes+1) {recentPages();return;}
+            preferences.edit().putInt("search_mode",i).apply();
             if (lookup!=null && lookup.panel!=null && lookup.panel.getParent()==content) find(lookup.term,lookup.keyword);
-            else Toast.makeText(getContext(),ReaderTerms.MODES[item.getItemId()],Toast.LENGTH_SHORT).show();
-            return true;
+            else Toast.makeText(getContext(),ReaderTerms.MODES[i],Toast.LENGTH_SHORT).show();
         });
-        menu.show();
     }
 
     private void setPriceMode(boolean enabled) {
@@ -3319,7 +3382,8 @@ final class ReaderView extends LinearLayout {
                 if (itemEntry!=null) showItemText(itemEntry);
             });
             realmButton.setTextSize(11);
-            Button leagueButton=action((league().isEmpty()?"Standard":league())+" ▾",this::chooseLeague);
+            Button leagueButton=action((league().isEmpty()?"Standard":league())+" ▾",()->{});
+            leagueButton.setOnClickListener(this::chooseLeague);
             leagueButton.setTextSize(11);
             LayoutParams small=new LayoutParams(-2,dp(30));
             small.setMarginStart(dp(4));
@@ -3448,15 +3512,13 @@ final class ReaderView extends LinearLayout {
         if (item.filters.has("linkedSockets")) toggles.addView(toggle("連線",item.linksEnabled,v->item.linksEnabled=v));
         Button tradeMode=action("交易："+TradeStatus.label()+" ▾",()->{});
         tradeMode.setOnClickListener(view->{
-            android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),tradeMode);
-            for (int i=0;i<TradeStatus.OPTIONS.length;i++) menu.getMenu().add(0,i,i,TradeStatus.OPTIONS[i][1]);
-            menu.setOnMenuItemClickListener(pick->{
-                TradeStatus.set(getContext(),TradeStatus.OPTIONS[pick.getItemId()][0]);
+            List<String> labels=new ArrayList<>();
+            for (int i=0;i<TradeStatus.OPTIONS.length;i++) labels.add(TradeStatus.OPTIONS[i][1]);
+            dropdown(tradeMode,labels,-1,i->{
+                TradeStatus.set(getContext(),TradeStatus.OPTIONS[i][0]);
                 searchResult=null;
                 renderAppraisal();
-                return true;
             });
-            menu.show();
         });
         toggles.addView(tradeMode,new LayoutParams(-2,dp(36)));
         HorizontalScrollView toggleScroll=new HorizontalScrollView(getContext());
@@ -3605,24 +3667,23 @@ final class ReaderView extends LinearLayout {
 
     /** One dropdown per stat: T1 a~b, T2 a~b, …, at least the current value, any, custom. */
     private void chooseRange(View anchor,Appraisal.Row row) {
-        android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),anchor);
+        List<String> labels=new ArrayList<>();
         java.util.List<Runnable> picks=new java.util.ArrayList<>();
         for (AffixFilter.Band band:row.bands) {
             String label=(band.tier>0?"T"+band.tier+"  ":"合法範圍  ")+band.min+"~"+band.max+(band.tier>0&&band.tier==row.tier?"  ← 這件":"");
-            menu.getMenu().add(0,picks.size(),picks.size(),label);
+            labels.add(label);
             picks.add(()->{row.range.min=""+band.min;row.range.max=band.tier>0?"":""+band.max;});
         }
         if (!row.observed.isEmpty()) {
-            menu.getMenu().add(0,picks.size(),picks.size(),"≥ 目前數值 "+row.observed);
+            labels.add("≥ 目前數值 "+row.observed);
             picks.add(()->{row.range.min=row.observed;row.range.max="";});
         }
-        menu.getMenu().add(0,picks.size(),picks.size(),"不限");
+        labels.add("不限");
         picks.add(()->{row.range.min="";row.range.max="";});
         int custom=picks.size();
-        menu.getMenu().add(0,custom,custom,"自訂…");
+        labels.add("自訂…");
         picks.add(null);
-        menu.setOnMenuItemClickListener(item->{
-            int i=item.getItemId();
+        dropdown(anchor,labels,-1,i->{
             if (i==custom) {
                 LinearLayout host=new LinearLayout(getContext());
                 host.setOrientation(VERTICAL);
@@ -3638,15 +3699,13 @@ final class ReaderView extends LinearLayout {
                     bounds.addView(action("完成",()->{row.enabled=true;row.edited=true;renderAppraisal();}),new LayoutParams(dp(60),dp(34)));
                     host.addView(bounds);
                 });
-                return true;
+                return;
             }
             picks.get(i).run();
             row.enabled=!(row.range.min.isEmpty()&&row.range.max.isEmpty())||row.enabled;
             row.edited=true;
             renderAppraisal();
-            return true;
         });
-        menu.show();
     }
 
     private static String rangeCaption(Appraisal.Row row) {
@@ -3661,7 +3720,7 @@ final class ReaderView extends LinearLayout {
         return min+"～"+max;
     }
 
-    private void chooseLeague() {
+    private void chooseLeague(View anchor) {
         String stored=preferences.getString("trade_leagues_"+realm(),"");
         java.util.List<String> names=new java.util.ArrayList<>();
         try {
@@ -3674,20 +3733,17 @@ final class ReaderView extends LinearLayout {
             refreshLeague(()->{appraisalStatus="";renderAppraisal();});
             return;
         }
-        android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),this);
-        for (int i=0;i<names.size();i++) menu.getMenu().add(0,i,i,names.get(i));
-        menu.getMenu().add(0,names.size(),names.size(),"重新取得清單");
-        menu.setOnMenuItemClickListener(choice->{
-            if (choice.getItemId()==names.size()) {
+        List<String> labels=new ArrayList<>(names);
+        labels.add("重新取得清單");
+        dropdown(anchor,labels,names.indexOf(league()),i->{
+            if (i==names.size()) {
                 preferences.edit().remove("trade_leagues_"+realm()).apply();
-                chooseLeague();
+                chooseLeague(anchor);
             } else {
-                preferences.edit().putString("trade_league_"+realm(),names.get(choice.getItemId())).apply();
+                preferences.edit().putString("trade_league_"+realm(),names.get(i)).apply();
                 if (itemEntry!=null) showItemText(itemEntry);
             }
-            return true;
         });
-        menu.show();
     }
 
     private void runSearch() {
@@ -4141,12 +4197,8 @@ final class ReaderView extends LinearLayout {
         if (getContext() instanceof Activity) {
             Button transfer=action("匯入／匯出",()->{});
             transfer.setOnClickListener(anchor->{
-                android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),anchor);
-                menu.getMenu().add(0,NoteTransfer.IMPORT,0,"匯入 JSON／CSV");
-                menu.getMenu().add(0,NoteTransfer.EXPORT_JSON,1,"匯出 JSON");
-                menu.getMenu().add(0,NoteTransfer.EXPORT_CSV,2,"匯出 CSV");
-                menu.setOnMenuItemClickListener(option->{transferNotes(option.getItemId());return true;});
-                menu.show();
+                int[] codes={NoteTransfer.IMPORT,NoteTransfer.EXPORT_JSON,NoteTransfer.EXPORT_CSV};
+                dropdown(anchor,java.util.Arrays.asList("匯入 JSON／CSV","匯出 JSON","匯出 CSV"),-1,i->transferNotes(codes[i]));
             });
             addRow(content,transfer);
             addRow(content,label("匯入與匯出包含名稱、關鍵字和文字內容。",12,MUTED,false));

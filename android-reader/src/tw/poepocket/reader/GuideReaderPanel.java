@@ -55,22 +55,15 @@ final class GuideReaderPanel extends LinearLayout {
         if (document.stages.isEmpty()) {
             addView(text("可在原站查看完整攻略，或貼上要在這裡閱讀的文字。用 ## 標題分隔階段。",14,false));
         } else {
-            Spinner stages=new Spinner(context);
-            stages.setContentDescription("選擇攻略階段");
             List<String> labels=new ArrayList<>();
             for (GuideDocument.Stage stage:document.stages) labels.add(stage.heading);
-            ArrayAdapter<String> adapter=new ArrayAdapter<>(context,android.R.layout.simple_spinner_item,labels);
-            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-            stages.setAdapter(adapter);
-            stages.setSelection(selected);
-            stages.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
-                @Override public void onItemSelected(android.widget.AdapterView<?> parent,View item,int position,long id) {
-                    if (position==selected) return;
-                    selected=position;
-                    remember();
-                    showStage();
-                }
-                @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+            InlineMenu.Choice stages=new InlineMenu.Choice(context,labels,selected);   // 版面內展開，不會點穿到背後網頁
+            stages.setContentDescription("選擇攻略階段");
+            stages.onPick(position->{
+                if (position==selected) return;
+                selected=position;
+                remember();
+                showStage();
             });
             addView(stages);
         }

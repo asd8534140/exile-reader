@@ -42,6 +42,11 @@ final class PetView extends View {
     private Drawable custom;
     private boolean animating;
     private final Runnable redraw=this::invalidate;
+    /** 1.29.2：動作播放稍微加快（1.1 倍），切換動作的間隔縮短一點。 */
+    static final double PLAY_SPEED=1.1, GAP_SCALE=0.85;
+
+    /** 動畫用的時鐘：比真實時間快 PLAY_SPEED 倍（只給動作圖片用；姿勢計時、休眠仍用真實時間）。 */
+    private long spriteClock(long now) {return born+Math.round((now-born)*PLAY_SPEED);}
     private PetSprite sprite;
     private String shown="";
     private long lastActive=SystemClock.elapsedRealtime(), nextMotion;
@@ -120,7 +125,7 @@ final class PetView extends View {
         invalidate();
     }
 
-    private void scheduleMotion(long now) {nextMotion=now+motion.gapMillis(rotationSeconds);}
+    private void scheduleMotion(long now) {nextMotion=now+Math.round(motion.gapMillis(rotationSeconds)*GAP_SCALE);}
 
     void poke() {
         lastActive=SystemClock.elapsedRealtime();
@@ -256,7 +261,10 @@ final class PetView extends View {
         float breath=PetMath.breath(t);
         if (spriteActive()) {
             long wait=drawSprite(canvas,now,w,h);
-            if (animating && wait!=Long.MAX_VALUE) postDelayed(redraw,Math.max(16,Math.min(wait,1000)));
+            if (animating && wait!=Long.MAX_VALUE) {   // 跟著螢幕刷新（vsync）排下一格，不會忽快忽慢
+                if (wait<=16) postOnAnimation(redraw);
+                else postOnAnimationDelayed(redraw,Math.min(wait,1000)-8);
+            }
             return;
         }
         if (selectedClip!=null) finishClip();
@@ -269,7 +277,7 @@ final class PetView extends View {
             drawCharacter(canvas,t,breath);
             canvas.restore();
         }
-        if (animating) postDelayed(redraw,50);
+        if (animating) postOnAnimation(redraw);   // 內建畫的角色：每一次螢幕刷新都更新（原本每 50ms 一格）
     }
 
     private static String actionFor(Pose p) {
@@ -288,7 +296,7 @@ final class PetView extends View {
 
     private void startSprite(String id,boolean once) {
         shown=sprite.resolve(id);
-        sprite.play(shown,SystemClock.elapsedRealtime(),once,shortTap);
+        sprite.play(shown,spriteClock(SystemClock.elapsedRealtime()),once,shortTap);
     }
 
     private long drawSprite(Canvas canvas,long now,float w,float h) {
@@ -317,7 +325,8 @@ final class PetView extends View {
         float k=Math.min(w/sprite.manifest.tile,h/sprite.manifest.height);
         float dw=sprite.manifest.tile*k, dh=sprite.manifest.height*k;
         spriteDest.set((w-dw)/2f,h-dh,(w+dw)/2f,h);
-        long wait=sprite.draw(canvas,spriteDest,spritePaint,now);
+        long wait=sprite.draw(canvas,spriteDest,spritePaint,spriteClock(now));
+        if (wait!=Long.MAX_VALUE) wait=Math.round(wait/PLAY_SPEED);
         if (selectedClip!=null && sprite.finished()) finishClip();
         return poseUntil>0?Math.min(wait,Math.max(16,poseUntil-now)):wait;
     }

@@ -1,0 +1,440 @@
+# 天賦專精 英文→台服繁中（來源 poedb.tw 專精頁 tw／us 同一份資料，只收英文一字不差的配對）；tools/build-mastery-zh.py 產生
++0.3 metres to Melee Strike Range	+0.3 米近戰打擊距離
++0.3 metres to Melee Strike Range with Swords	使用劍時，+0.3 米近戰打擊距離
++1 Armour per 2 Strength	每 2 點力量 +1 護甲
++1 to Level of all Chaos Skill Gems	全部混沌技能寶石等級 +1
++1 to Level of all Cold Skill Gems	全部冰冷技能寶石等級 +1
++1% Chance to Block Attack Damage per 5% Chance to Block on Equipped Shield	每 5% 裝備盾牌上的格擋率，+1% 攻擊傷害格擋率
++1% Chance to Block Spell Damage per 5% Chance to Block Attack Damage	每 5% 攻擊傷害格擋率 +1% 法術傷害格擋率
++1% to Cold Damage over Time Multiplier for each 4% Overcapped Cold Resistance	每有 4% 超限冰冷抗性，+1% 冰冷持續傷害加成
++1% to Critical Strike Multiplier per 10 Maximum Energy Shield on Shield	盾牌上每 10 最大能量護盾 +1% 暴擊加成
++1% to Off Hand Critical Strike Chance while Dual Wielding	雙持時 +1% 副手暴擊率
++1% to all maximum Elemental Resistances if Equipped Helmet, Body Armour, Gloves, and Boots all have Armour	若裝備的頭盔、胸甲、手套和鞋子都有護甲，+1% 全部最大元素抗性
++1% to all maximum Elemental Resistances if you have Reserved Life and Mana	若你有保存生命和魔力，+1% 全部最大元素抗性
++1% to maximum Chaos Resistance	+1% 最大混沌抗性
++10% chance to Suppress Spell Damage for each Dagger you're Wielding	每個你裝備的匕首，+10% 壓抑法術傷害率
++10% to Damage over Time Multiplier if you've Killed Recently	若你近期有擊殺，+10% 持續傷害加成
++100% to Critical Strike Multiplier against Enemies that are on Full Life	對滿血的敵人增加 +100% 暴擊加成
++12% to Damage over Time Multiplier for Poison you inflict on Bleeding Enemies	對流血的敵人 +12% 你造成中毒的持續傷害加成
++12% to Fire Damage over Time Multiplier	+12% 火焰持續傷害加成
++15% Chance to Block Attack Damage if you have not Blocked Recently	若你近期沒有格擋，+15% 攻擊傷害格擋率
++15% chance to Suppress Spell Damage if Equipped Helmet, Body Armour, Gloves, and Boots all have Evasion Rating	若裝備的頭盔、胸甲、手套和鞋子都有閃避值，+15% 壓抑法術傷害率
++15% to Maximum Effect of Shock	+15% 最大感電效果
++2% to maximum Chance to Block Attack Damage	+2% 最大攻擊傷害格擋率
++2% to maximum Chance to Block Spell Damage	+2% 最大法術傷害格擋率
++20% Chance to Block Spell Damage while Dual Wielding	雙持時 +20% 法術傷害格擋率
++20% chance to Ignite, Freeze, Shock, and Poison Cursed Enemies	+20% 機率點燃、冰凍、感電和中毒被詛咒的敵人
++25% to Critical Strike Multiplier against Unique Enemies	對傳奇敵人 +25% 暴擊加成
++3 to Level of all Critical Support Gems	+3 全部暴擊輔助寶石的等級
++3% to Damage over Time Multiplier for Bleeding per Endurance Charge	每顆耐力球 +3% 流血持續傷害加成
++30 to maximum Life	+30 最大生命
++5 to Dexterity per Allocated Mastery Passive Skill	每個已配置的專精天賦 +5 敏捷
++5 to Intelligence per Allocated Mastery Passive Skill	每個已配置的專精天賦 +5 智慧
++5 to Strength per Allocated Mastery Passive Skill	每個已配置的專精天賦 +5 力量
++50% to Critical Strike Multiplier against Stunned Enemies	對暈眩的敵人 +50% 暴擊加成
++500 to Accuracy Rating	+500 命中值
++6% to Damage over Time Multiplier for Bleeding per Impale on Enemy	敵人身上每層穿刺 +6% 持續傷害加成
++60% to Critical Strike Multiplier if you haven't dealt a Critical Strike Recently	若近期沒有造成暴擊，+60% 暴擊加成
++7 to Maximum Rage	增加+7最大怒氣
++8% Chance to Block Attack Damage if you've Stunned an Enemy Recently	若你近期有暈眩敵人，+8% 攻擊傷害格擋率
++8% chance to Suppress Spell Damage while Phasing	迷蹤時，+8% 壓抑法術傷害率
+-2 to Accuracy Rating per Level	每級 -2 命中值
+-2% chance to Suppress Spell Damage per Hit Suppressed Recently	近期每個壓抑擊中，-2% 壓抑法術傷害率
+-20% to Critical Strike Multiplier with Swords	-20% 劍暴擊加成
+-3 to maximum Fortification	-3 最大護體
+-30% to Fire Resistance	-30% 火焰抗性
+0.5% of Attack Damage Leeched as Life	0.5% 攻擊傷害偷取生命
+0.5% of Attack Damage Leeched as Mana	0.5% 攻擊傷害偷取魔力
+1% increased Damage per 5 of your lowest Attribute	每 5 點你最低的能力值，增加 1% 傷害
+1% increased Evasion Rating per 10 Intelligence	每 10 點智慧增加 1% 閃避值
+1% increased Flask Charges gained per Mana Burn on you	你身上每層魔力灼燒，增加 1% 獲得的藥劑充能
+1% increased Movement Speed per 5 Rage	每 5 層盛怒增加 1% 移動速度
+1% increased Projectile Damage per 16 Dexterity	每 16 點敏捷增加 1% 投射物傷害
+1% of Physical Attack Damage dealt by your Totems is Leeched to you as Life	你圖騰造成的 1% 物理攻擊傷害，偷取為你的生命
+10% Chance to Inflict Cold Exposure on Hit with Cold Damage	冰冷傷害擊中時，有 10% 機率造成冰冷曝曬
+10% chance on Hitting an Enemy for all Impales on that Enemy to last for an additional Hit	擊中敵人有 10% 機率使他身上的穿刺持續額外 1 次擊中
+10% chance to Recover 10% of Mana when you use a Skill	當你使用技能時，有 10% 機率恢復 10% 魔力
+10% chance to gain a Frenzy Charge when you Hit your Marked Enemy	當你擊中被標記的敵人時，有 10% 機率獲得 1 顆狂怒球
+10% chance to gain a Power Charge on Critical Strike with Wands	使用法杖暴擊時有 10% 機率獲得 1 顆暴擊球
+10% chance when you use a Retaliation Skill for a different Retaliation Skill to become Usable	使用復仇技能時，有 10% 機率使不同的復仇技能變為可使用
+10% increased Movement Speed if you haven't taken Damage Recently	若你近期沒受到傷害，增加 10% 移動速度
+10% less Damage Taken from Damage over Time	承受 10% 更少持續傷害
+10% less Physical Damage Taken while on Full Energy Shield	滿能量護盾時，承受 10% 更少物理傷害
+10% less Skill Effect Duration	10% 更少技能效果持續時間
+10% more Damage with Hits and Ailments against Enemies that are on Low Life	對貧血敵人造成 10% 更多擊中和異常狀態傷害
+10% more Maximum Life if you have at least 6 Life Masteries allocated	若你至少配置 6 生命專精，有 10% 更多最大生命
+10% more Maximum Physical Attack Damage	有 10% 更多最大物理攻擊傷害
+10% more Skill Effect Duration	10% 更多技能效果持續時間
+10% of Damage taken Recouped as Mana	10% 的承受傷害補償為魔力
+10% of Life Leech is Instant per Equipped Claw	每個裝備的爪，10% 偷取為立即
+10% reduced Attack Speed	減少 10% 攻擊速度
+10% reduced Damage over Time Taken while you have at least 20 Fortification	你至少有 20 層護體時，減少承受 10% 持續傷害
+100% chance to Avoid Blind	100% 機率避免致盲
+100% increased Armour from Equipped Boots and Gloves	增加 100% 裝備的鞋子和手套的護甲
+100% increased Blind duration	增加 100% 致盲持續時間
+100% increased Charge Duration	增加 100% 能量球持續時間
+100% increased Cost Efficiency of Retaliation Skills	增加 100% 反擊技能的消耗效用
+100% increased Damage with Hits against Ignited Enemies	增加 100% 對被點燃敵人的擊中傷害
+100% increased Enemy Stun Threshold	增加 100% 敵人暈眩門檻
+100% increased Energy Shield from Equipped Helmet	增加 100% 裝備的頭盔的能量護盾
+100% increased Evasion Rating from Equipped Body Armour	增加 100% 你胸甲的閃避值
+100% increased Evasion Rating if Energy Shield Recharge has started in the past 2 seconds	若能量護盾在 2 秒內開始充能，增加 100% 閃避值
+100% increased Mirage Archer Duration	增加 100% 幻影射手持續時間
+100% increased total Recovery per second from Life, Mana, or Energy Shield Leech	增加 100% 生命、魔力或能量護盾偷取的每秒總恢復
+12% chance to deal Double Damage with Attacks if Attack Time is longer than 1 second	若攻擊時間超過 1 秒，攻擊有 12% 機率造成兩倍傷害
+12% increased Mana Reservation Efficiency of Skills	增加 12% 技能的魔力保留效用
+12% increased maximum Life and Mana if your equipped Staff has a Red and Blue Socket	若你裝備的長杖擁有一個紅色和藍色插槽，增加 12% 最大生命和魔力
+120% increased Critical Strike Chance with Swords	持劍時增加 120% 暴擊率
+15% increased Area of Effect while in Sand Stance	沙戮姿態時增加 15% 範圍效果
+15% increased Duration of Ailments on Enemies	增加 15% 敵人身上異常狀態時間
+15% increased Mana Cost Efficiency	增加 15% 魔力消耗效用
+15% increased Skill Effect Duration	增加 15% 技能效果持續時間
+15% increased maximum Life if there are no Life Modifiers on Equipped Body Armour	若裝備的胸甲沒有生命詞綴，增加 15% 最大生命
+15% less Projectile Speed	15% 更少投射物速度
+15% more Projectile Speed	15% 更多投射物速度
+15% more Stun Duration with Two Handed Weapons	雙手武器有 15% 更多暈眩持續時間
+150% increased Critical Strike Chance against Enemies that are on Full Life	對滿血的敵人增加 150% 暴擊率
+2% chance to Defend with 150% of Armour per 5% missing Energy Shield	每失去 5% 能量護盾，便有 2% 機率以 150% 護甲防禦
+2% increased Attack Damage per 75 Armour or Evasion Rating on Shield	盾牌上每 75 護甲或閃避值增加 2% 攻擊傷害
+2% reduced Duration of Ailments inflicted on you per Fortification	每層護體，減少 2% 你身上異常狀態的持續時間
+20 Life gained when you Block	當你格擋時獲得 20 生命
+20 Mana gained when you Block	當你格擋時獲得 20 魔力
+20% chance to Avoid Elemental Ailments while holding a Shield	持盾時，20% 機率避免元素異常狀態
+20% chance to Blind Enemies with Off Hand Hits	使用副手擊中時有 20% 機率致盲敵人
+20% chance to Defend with 200% of Armour	20% 機率使用 200% 護甲防禦
+20% chance to Impale Enemies on Hit with Attacks	攻擊擊中時有 20% 機率穿刺敵人
+20% chance to Maim Enemies with Main Hand Hits	使用主手擊中時有 20% 機率癱瘓敵人
+20% chance to gain Elusive when you Block while Dual Wielding	當你雙持格擋時，有 20% 機率獲得靈巧
+20% chance to gain an Endurance Charge when you Stun an Enemy with a Melee Hit	當你使用近戰擊中暈眩敵人時，有 20% 機率獲得 1 顆耐力球
+20% increased Area of Effect if you've dealt a Critical Strike Recently	若你近期有造成暴擊，增加 20% 範圍效果
+20% increased Area of Effect while wielding a Bow	持弓時增加 20% 範圍效果
+20% increased Armour for each different Retaliation Skill you've used in the past 10 seconds	你在過去 10 秒內使用的每種不同復仇技能，使護甲增加 20%
+20% increased Armour per second you've been stationary, up to a maximum of 100%	根據你站立的時間，每秒增加 20% 護甲，最多 100%
+20% increased Effect of Impales you inflict on non-Impaled Enemies	增加 20% 你對未被穿刺敵人造成穿刺的效果
+20% increased Energy Shield Recovery Rate if you haven't been Hit Recently	若你近期沒有被擊中，增加 20% 能量護盾恢復率
+20% increased Life Reservation Efficiency of Skills	增加 20% 技能的生命保留效用
+20% increased Maximum Energy Shield if both Equipped Left and Right Rings have an Explicit Evasion Modifier	若裝備中的 2 個戒指都有固定閃避詞綴，增加20% 最大能量護盾
+20% increased bonuses gained from Equipped Quiver	增加 20% 你箭袋詞綴的效果
+20% increased effect of Offerings	增加 20% 奉獻效果
+20% reduced Effect of Curses on you	減少在你身上的詛咒效果 20%
+20% reduced Elemental Ailment Duration on you	減少 20% 身上元素異常狀態時間
+200% increased Stun Duration on Enemies	增加 200% 敵人暈眩時間
+25% chance to Aggravate Bleeding on targets you Hit with Exerted Attacks	竭盡攻擊擊中時有 25% 機率加劇目標身上的流血
+25% chance to deal a Stunning Hit to Enemy Monsters within 6 metres when you're Stunned	當你被暈眩時，有 25% 機率暈眩 6 公尺內的敵人怪物
+25% chance to gain a Flask Charge when you deal a Critical Strike	暴擊時有 25% 機率獲得 1 點藥劑充能
+25% chance to open Chests within 6 metres when you Cast a Spell	當你施放法術時，有 25% 機率開啟 6 公尺內的寶箱
+25% increased Mana Reservation Efficiency of Skills Supported by Spellslinger	增加 25% 被法術回音輔助技能的魔力保留效用
+25% increased Maximum total Life Recovery per second from Leech while at maximum Rage	盛怒達到最大層數時，增加 25% 來自偷取的每秒最大總生命恢復
+25% increased Maximum total Life, Mana and Energy Shield Recovery per second from Leech	增加 25% 來自偷取的每秒最大總生命、魔力和能量護盾恢復
+25% more Damage with Hits against Enemies that cannot have Life Leeched from them	對不能生命偷取的敵人有 25% 更多擊中傷害
+25% of Damage taken Recouped as Life if Leech was removed by Filling Unreserved Life Recently	近期若偷取被填滿未保留生命移除，25% 承受傷害補償為生命
+3% chance for Hits to deal 300% of Physical Damage as Extra Damage of a random Element	擊中有 3% 機率造成 300% 物理傷害的額外 1 種隨機元素傷害
+3% chance to Recover all Life when you Kill an Enemy	當你擊殺敵人時，有 3% 機率恢復全部生命
+3% chance to deal Triple Damage	3% 機率造成 3 倍傷害
+3% increased Damage per Endurance, Frenzy or Power Charge	每顆狂怒、暴擊或耐力球增加 3% 傷害
+30% chance to Avoid Bleeding	30% 機率避免流血
+30% chance to Avoid being Impaled	30% 機率避免被穿刺
+30% chance to Avoid being Poisoned	30% 機率避免被中毒
+30% chance to Avoid being Stunned while holding a Shield	持盾時，30% 機率避免被暈眩
+30% increased Area of Effect of Aura Skills	增加光環技能 30% 範圍效果
+30% increased Damage while in Blood Stance	血腥姿態時增加 30% 傷害
+30% increased Defences while wielding a Staff	持長杖時，增加 30% 防禦
+30% increased Effect of Auras from Mines	增加 30% 來自地雷的光環效果
+30% increased Effect of Cruelty	增加 30% 殘酷的效果
+30% increased Evasion Rating while you have Energy Shield	你有能量護盾時，增加 30% 閃避值
+30% increased Evasion Rating while you have an active Tincture	你有生效的萃取物時，增加 30% 閃避值
+30% increased Light Radius	增加 30% 照亮範圍
+30% of Chaos Damage taken does not bypass Energy Shield	承受的 30% 混沌傷害不會無視能量護盾
+4% increased Stun and Block Recovery per Fortification	每層護體，增加 4% 暈眩和格擋恢復
+40% increased Armour and Evasion Rating while Leeching	偷取時，增加 40% 護甲和閃避值
+40% increased Armour if you haven't been Hit Recently	若你近期沒有被擊中，增加 40% 護甲
+40% increased Blind Effect	增加 40% 致盲效果
+40% increased Brand Attachment range	增加 40% 烙印附著距離
+40% increased Critical Strike Chance if you've Summoned a Totem Recently	如果你近期召喚了一根圖騰，增加40%暴擊率
+40% increased Damage with Hits against Rare and Unique Enemies	擊中稀有怪和傳奇怪增加 40% 傷害
+40% increased Effect of Onslaught on you	增加 40% 你身上的猛攻效果
+40% increased Energy Shield Recharge Rate if Equipped Amulet has an Explicit Evasion Modifier	若裝備中的項鍊有固定閃避詞綴，增加 40% 能量護盾充能率
+40% increased Evasion Rating if you have been Hit Recently	若近期內有被擊中，增加 40% 閃避值
+40% increased Physical Damage with Skills that Cost Life	增加 40% 消耗生命技能的物理傷害
+40% more Accuracy Rating against Unique Enemies	對傳奇敵人有 40% 更多命中值
+40% of Physical Damage Converted to Chaos Damage	40% 物理傷害轉換為混沌傷害
+40% of Physical Damage Converted to Cold Damage	40% 物理傷害轉換為冰冷傷害
+40% of Physical Damage Converted to Fire Damage	40% 物理傷害轉換為火焰傷害
+40% of Physical Damage Converted to Lightning Damage	40% 物理傷害轉換為閃電傷害
+5% chance to throw up to 4 additional Traps	5% 機率投擲最多 4 個額外陷阱
+5% chance when you inflict Withered to inflict up to 15 Withered Debuffs instead	當你造成凋零時有 5% 機率改為造成最多 15 凋零減益效果
+5% increased Attack Speed per Enemy in Close Range	每個近距離的敵人，增加 5% 攻擊速度
+5% increased Attributes	增加 5% 所有屬性
+5% more chance to Evade Melee Attacks	有 5% 更多機率避免近戰攻擊
+5% of Damage from Hits is taken from your nearest Totem's Life before you	被擊中時，承受的 5% 傷害由最靠近你的圖騰生命扣除
+5% of Leech is Instant	5% 偷取為立即
+50% chance to Aggravate Bleeding on targets you Stun with Attacks Hits	攻擊擊中造成擊暈時有 50% 機率加劇目標身上的流血
+50% increased Effect of non-Damaging Ailments you inflict with Critical Strikes	增加 50% 你暴擊所造成非傷害型異常狀態的效果
+50% increased Ignite Duration on you	增加 50% 你被點燃的持續時間
+50% increased Projectile Speed while wielding a Dagger	持匕首時，增加 50% 投射物速度
+50% increased Stealth if you've Hit With a Claw Recently	若你近期有使用爪擊中，增加 50% 隱身
+50% increased Stun Duration on Enemies	增加 50% 敵人暈眩時間
+50% more Accuracy Rating against Marked Enemy	對印記的敵人有 50% 更多命中值
+50% more Accuracy Rating at Close Range	在近距離有 50% 更多命中值
+50% of your Energy Shield is added to your Stun Threshold	你能量護盾的 50% 附加到你的暈眩門檻
+50% reduced Effect of Exposure on you	減少 50% 你身上的曝曬效果
+50% reduced Enemy Chance to Block Sword Attacks	減少 50% 敵人劍類攻擊格擋率
+6% increased Cast Speed for each different Non-Instant Spell you've Cast Recently	近期你施放每個不同的非立即法術，增加 6% 施放速度
+60% increased Critical Strike Chance against Blinded Enemies	對致盲的敵人增加 60% 暴擊率
+60% increased Critical Strike Chance against enemies with Lightning Exposure	對有閃電曝曬的敵人，增加 60% 暴擊率
+60% increased Damage while wielding two different Weapon Types	當持兩件不同武器類型時，增加 60% 傷害
+60% increased Damage with Claws against Enemies that are on Low Life	對貧血的敵人，增加 60% 爪的傷害
+60% increased Trap Trigger Area of Effect	增加 60% 陷阱觸發範圍
+8% Chance for Traps to Trigger an additional time	陷阱有 8% 機率額外觸發一次
+8% chance to gain a Frenzy Charge when you Hit a Unique Enemy	當你擊中傳奇敵人時，有 8% 機率獲得 1 顆狂怒球
+8% increased Armour per Endurance Charge	每顆耐力球增加 8% 護甲
+8% increased Damage for each of your Aura or Herald Skills affecting you	每個影響你的光環或捷技能，增加 8% 傷害
+8% increased Evasion Rating per Frenzy Charge	每個狂怒球增加 8% 閃避值
+8% more Damage with Hits and Ailments against Enemies affected by at least 5 Poisons	對至少有 5 層中毒的敵人，有 8% 更多擊中和異常狀態傷害
+80% increased Critical Strike Chance against Bleeding Enemies	對流血的敵人增加 80% 暴擊率
+80% increased Duration of Ailments inflicted by Retaliation Skills	增加 80% 復仇技能造成異常狀態的持續時間
+80% increased Stun and Block Recovery	增加 80% 暈眩恢復和格擋恢復
+Accuracy Mastery	命中專精
+All Damage with Maces and Sceptres inflicts Chill	錘和權杖的所有傷害可以造成冰緩
+Armour Mastery	護甲專精
+Armour and Energy Shield Mastery	護甲和能量護盾專精
+Armour and Evasion Mastery	護甲和閃避專精
+Arrows gain Critical Strike Chance as they travel farther, up to 100% increased Critical Strike Chance	隨著箭矢飛行越遠獲得暴擊率，最多增加 100% 暴擊率
+Attack Hits Aggravate any Bleeding on targets which is older than 4 seconds	攻擊擊中會加劇目標身上任何持續時間大於 4 秒的流血
+Attack Mastery	攻擊專精
+Attack Skills Cost Life instead of 20% of Mana Cost	攻擊技能 20% 的魔力消耗，改為消耗生命
+Attacks have 100% Arcane Might while wielding a Wand	持有法杖時，攻擊擁有 100% 秘能奇技
+Attacks with Two Handed Weapons deal 60% increased Damage with Hits and Ailments	使用雙手武器攻擊增加 60% 擊中和異常狀態傷害
+Attributes Mastery	能力專精
+Auras from your Skills have 10% increased Effect on you	來自你技能的光環增加 10% 你身上的效果
+Axe Mastery	斧專精
+Banner Mastery	鬥旗專精
+Bleeding Mastery	流血專精
+Bleeding you inflict deals Damage 15% Faster	你造成的流血傷害加速 15%
+Blind Mastery	致盲專精
+Blink Arrow and Mirror Arrow have 100% increased Cooldown Recovery Rate	閃現射擊和魅影射擊增加 100% 冷卻時間恢復率
+Block Mastery	格擋專精
+Bow Mastery	弓專精
+Brand Mastery	烙印專精
+Brand Recall has 50% increased Cooldown Recovery Rate	烙印呼喚增加 50% 冷卻時間恢復率
+Brands Attach to a new Enemy each time they Activate, no more than once every 0.3 seconds	每次烙印啟動時會附著至新的敵人，每 0.3 秒不超過 1 次
+Brands have 30% increased Area of Effect if 50% of Attached Duration expired	若烙印附著持續時間過去 50%，烙印增加 30% 範圍效果
+Burning Enemies you kill have a 3% chance to Explode, dealing a tenth of their maximum Life as Fire Damage	你擊殺燃燒的敵人有 3% 機率爆炸，造成十分之一它們最大生命的火焰傷害
+Call of Steel causes 10% increased Reflected Damage	鋼之呼喚使增加 10% 反射傷害
+Call of Steel deals Reflected Damage with 40% increased Area of Effect	鋼之呼喚造成的反射傷害增加 40% 範圍效果
+Call of Steel has +4 to maximum Steel Shards	鋼之呼喚 +4 鋼鐵碎片上限
+Call of Steel has 40% increased Use Speed	鋼之呼喚增加 40% 使用速度
+Can have up to 5 additional Traps placed at a time	同時最多可以放置 5 個額外陷阱
+Cannot be Chilled while at maximum Frenzy Charges	達到最大狂怒球時不能被冰緩
+Cannot be Ignited while at maximum Endurance Charges	達到最大耐力球時不能被點燃
+Cannot be Shocked while at maximum Power Charges	達到最大暴擊球時不能被感電
+Cannot be Stunned by Hits that deal only Physical Damage	不會被只有物裡傷害的擊中暈眩
+Cannot be Stunned if you haven't been Hit Recently	若你近期沒有被擊中則不能被暈眩
+Caster Mastery	法術專精
+Chance to Suppress Spell Damage is Lucky	壓抑法術傷害率很幸運
+Chaos Mastery	混沌專精
+Charge Mastery	充能專精
+Chills from your Hits always reduce Action Speed by at least 10%	你擊中造成的冰緩必定減少至少 10% 行動速度
+Claw Mastery	爪專精
+Cold Mastery	冰冷專精
+Convocation has 40% increased Cooldown Recovery Rate	號召增加 40% 冷卻時間恢復率
+Corrupted Blood cannot be inflicted on you	腐化之血對你沒有影響
+Critical Mastery	暴擊專精
+Critical Strikes against you do not inherently inflict Elemental Ailments	對你的暴擊不會造成元素異常狀態
+Critical Strikes do not inherently Ignite	暴擊不會造成點燃
+Critical Strikes have Culling Strike	你的暴擊擁有撲殺能力
+Crush Enemies on hit with Maces and Sceptres	錘和權杖擊中時壓碎敵人
+Curse Mastery	詛咒專精
+Dagger Mastery	匕首專精
+Damage Over Time Mastery	持續傷害專精
+Damaging Ailments Cannot Be inflicted on you while you already have one	你已經有傷害型異常狀態時，不會再對你造成傷害型異常狀態
+Deal 10% more Chaos Damage to enemies which have Energy Shield	對有能量護盾的敵人，造成 10% 更多混沌傷害
+Debuffs on you expire 15% faster	加速減益效果失效 15%
+Defend with 120% of Armour against Projectile Attacks	對投射物的攻擊，以 120% 護甲防禦
+Detonate Mines is Triggered while you are moving	當你移動時，引爆地雷會被觸發
+Dexterity provides no inherent bonus to Evasion Rating	敏捷對閃避值沒有固有加成
+Dexterity's Accuracy Bonus instead grants +3 to Accuracy Rating per Dexterity	敏捷的命中加成改為每點敏捷 +3 命中值
+Dual Wielding Mastery	雙持專精
+Dual Wielding does not inherently grant chance to Block Attack Damage	雙持時不會獲得固有的格擋攻擊傷害機率
+Duration Mastery	持續時間專精
+Each Mine applies 2% increased Damage taken to Enemies within 6 metres, up to 10%	每個地雷會使其對它 6 公尺內對它附近敵人增加 2% 承受傷害，最多 10%
+Each Mine applies 2% reduced Damage dealt to Enemies within 6 metres, up to 10%	每個地雷會使其對它 6 公尺內對它附近敵人減少 2% 造成傷害，最多 10%
+Elemental Mastery	元素專精
+Elusive also grants +40% to Critical Strike Multiplier for Skills Supported by Nightblade	靈巧同時 +40% 暴擊加成至被夜刃輔助的技能
+Enemies Killed by your Hits are destroyed	被你擊中擊殺的敵人被摧毀
+Enemies Poisoned by you cannot deal Critical Strikes	被你中毒的敵人不會造成暴擊
+Enemies in your Link Beams cannot apply Elemental Ailments	在你連結射線內的敵人不能套用元素異常狀態
+Enemies near your Banner are Maimed	在你鬥旗附近的敵人被癱瘓
+Enemies near your Banner take 8% increased Damage	在你鬥旗附近的敵人增加 8% 承受傷害
+Enemies near your Linked targets have Fire, Cold and Lightning Exposure	你連結目標 4 公尺內的敵人有火焰、冰冷和閃電曝曬
+Enemies near your Marked Enemy are Blinded	靠近被你印記敵人的敵人被致盲
+Enemies permanently take 5% increased Damage for each second they've ever been Frozen by you, up to a maximum of 50%	敵人根據被你冰凍的秒數，永久增加承受 5% 傷害，最多 50%
+Enemies within 6 metres are Intimidated while you have Rage	你有盛怒時，6 公尺內的敵人被威嚇
+Enemies within 6 metres cannot gain Power, Frenzy or Endurance Charges	6 公尺內的敵人不能獲得暴擊、狂怒或耐力球
+Enemies you Curse are Hindered, with 15% reduced Movement Speed	你詛咒的敵人被阻礙，減少 15% 移動速度
+Energy Shield Mastery	能量護盾專精
+Evasion Mastery	閃避專精
+Evasion and Energy Shield Mastery	閃避和能量護盾專精
+Every 3 seconds, Consume a Corpse within 5 metres to Recover 10% of Life	每 3 秒，消耗 5 公尺內的屍體恢復 10% 生命
+Every 4 seconds, Recover 1 Life for every 0.1 Life Recovery per second from Regeneration	每 4 秒，根據回復的每秒 0.1 生命恢復恢復 1 生命
+Every 4 seconds, Regenerate Energy Shield equal to 1% of Evasion Rating over 1 second	每 4 秒，1 秒內回復等同 1% 閃避值的能量護盾
+Every 4 seconds, Regenerate Life equal to 1% of Armour and Evasion Rating over 1 second	每 4 秒，在 1 秒內回復等同 1% 護甲和閃避值的生命
+Every Rage also grants 1% increased Stun Threshold	每層盛怒增加 1% 暈眩門檻
+Exposure you inflict applies at least -18% to the affected Resistance	你造成的曝曬至少套用 -18% 被影響的抗性
+Final Repeat of Spells has 40% increased Area of Effect	最終重複的法術增加 40% 範圍效果
+Fire Exposure you inflict applies an extra -5% to Fire Resistance	你造成的火焰曝曬套用額外 -5% 火焰抗性
+Fire Mastery	火焰專精
+Flask Mastery	藥劑專精
+Fortify Mastery	護體專精
+Gain 2 Rage on Hit with Axes	以斧擊中時獲得 2 層盛怒
+Gain 20 Fortification on Melee Kill against a Rare or Unique Enemy	近戰擊殺稀有或傳奇敵人時，獲得 20 護體
+Gain 25 Life per Enemy Hit with Main Hand Claw Attacks	主手爪攻擊每下擊中敵人，獲得 25 生命
+Gain 25 Mana per Enemy Hit with Off Hand Claw Attacks	副手爪攻擊每下擊中敵人，獲得 25 魔力
+Gain 5 Valour when you Warcry, if able	戰吼時，如果可以則獲得 5 勇氣
+Gain Accuracy Rating equal to your Intelligence	獲得等同你智慧的命中值
+Gain Adrenaline when Stunned, for 2 seconds per 100ms of Stun Duration	當暈眩時，每 0.1 秒暈眩持續時間，獲得腎上腺素 2 秒
+Gain Unholy Might on Block for 3 seconds	格擋獲得 3 秒不潔之力
+Gain a Power Charge each second while Channelling a Spell	在引導法術期間，每秒獲得 1 個暴擊球
+Hits against you Cannot be Critical Strikes if you've been Stunned Recently	若你近期有被暈眩，對你的擊中不會造成暴擊
+Hits have 15% chance to treat Enemy Monster Elemental Resistance values as inverted	擊中有 15% 機率將敵人怪物元素抗性的值視為顛倒
+Hits have 50% chance to ignore Enemy Physical Damage Reduction	擊中有 50% 機率無視敵人的物理傷害減免
+Hits that Stun Enemies have Culling Strike	造成敵人暈眩的攻擊和法術帶有撲殺效果
+Immune to Bleeding if Equipped Helmet has higher Armour than Evasion Rating	若裝備的頭盔的護甲高於閃避值，免疫流血
+Immune to Poison if Equipped Helmet has higher Evasion Rating than Armour	若裝備的頭盔的閃避值高於護甲，免疫中毒
+Impale Damage dealt to Enemies Impaled by you ignores Enemy Physical Damage Reduction	你對被你穿刺的敵人造成的穿刺傷害無視敵人的物理傷害減免
+Impale Mastery	穿刺專精
+Increases and Reductions to Projectile Speed also apply to Damage with Bows	增加和減少投射物速度同時套用至弓的傷害
+Increases and reductions to Maximum Mana also apply to Shock Effect at 30% of their value	增加和減少最大魔力同時以 30% 它們的值套用至感電效果
+Inflict Fire, Cold and Lightning Exposure on Enemies when you Suppress their Spell Damage	當你壓抑法術傷害時，對敵人造成火焰、冰冷和閃電曝曬
+Inherent Attack Speed bonus from Dual Wielding is doubled while wielding two Claws	雙持爪時，來自雙持固有的攻擊速度加成為 2 倍
+Inherent loss of Rage is 20% faster	失去固有的盛怒比平常快 20%
+Intelligence is added to Accuracy Rating with Wands	智慧增加至法杖的命中值
+Intimidate Enemies for 4 seconds on Block while holding a Shield	持盾格擋時，威嚇敵人 4 秒
+Knock Back Enemies if you get a Critical Strike with Projectile Damage	若你使用投射物傷害造成暴擊，擊退敵人
+Leech Mastery	偷取專精
+Life Mastery	生命專精
+Life Recoup Effects instead occur over 3 seconds	生命補償效果改為 3 秒內發生
+Life Recovery from Regeneration is not applied	不會套用至來自恢復的生命恢復
+Light Radius is based on Energy Shield instead of Life	基於能量護盾的照亮範圍
+Lightning Damage of Enemies Hitting you while you're Shocked is Unlucky	你被感電時，敵人的閃電傷害擊中你很不幸
+Lightning Mastery	閃電專精
+Link Mastery	連結專精
+Link Skills can target Damageable Minions	連結技能可以瞄準傷害型召喚物
+Linked targets share Endurance, Frenzy and Power Charges with you	連結的目標和你共享耐力、狂怒和暴擊球
+Links take twice as long to break	連結要 2 倍的時間才會破除
+Lose 10% of Life and Energy Shield when you use a Chaos Skill	當你使用混沌技能時，失去 10% 生命和能量護盾
+Mace Mastery	錘專精
+Mana Mastery	魔力專精
+Mark Mastery	印記專精
+Marked Enemy cannot Regenerate Life	被印記的敵人不會回復生命
+Marked Enemy cannot deal Critical Strikes	被印記的敵人不會造成暴擊
+Melee Hits Fortify	近戰擊中護體
+Mine Mastery	地雷專精
+Mines cannot be Damaged	地雷不能被傷害
+Minion Defence Mastery	召喚物防禦專精
+Minion Offence Mastery	召喚物侵略專精
+Minions Hits have 50% chance to ignore Enemy Physical Damage Reduction	召喚物擊中有 50% 機率無視敵人的物理傷害減免
+Minions Leech 1% of Damage as Life	召喚物偷取 1% 生命
+Minions Penetrate 8% of Cursed Enemies' Elemental Resistances	召喚物穿透 8% 被詛咒敵人的元素抗性
+Minions Recover 5% of Life on Minion Death	召喚物死亡時，召喚物恢復 5% 生命
+Minions have +8% to all maximum Elemental Resistances	召喚物 +8% 全部最大元素抗性
+Minions have 15% reduced Life Recovery rate	召喚物減少 15% 生命恢復率
+Minions have 20% increased Cooldown Recovery Rate	召喚物增加 20% 冷卻時間恢復率
+Minions have 25% chance to gain Unholy Might for 4 seconds on Kill	召喚物擊殺時有 25% 機率獲得不潔之力 4 秒
+Minions have 30% increased Area of Effect	召喚物增加 30% 範圍效果
+Minions have 30% increased maximum Life	召喚物增加 30% 最大生命
+Monsters cannot Block your Attacks	怪物不能格擋你的攻擊
+Moving while Bleeding doesn't cause you to take extra Damage	流血狀態下移動不再承受額外的傷害
+Nearby Enemies have 50% reduced Life Regeneration Rate	附近敵人減少 50% 生命回復率
+Non-Curse Aura Skills have 50% increased Duration	非詛咒光環技能增加 50% 持續時間
+Non-Cursed Enemies you inflict Non-Aura Curses on are Blinded for 4 seconds	你對未被詛咒的敵人造成非光環的詛咒時，使敵人被致盲 4 秒
+Non-Damaging Ailments Cannot Be inflicted on you while you already have one	你已經有非傷害型異常狀態時，不會再對你造成非傷害型異常狀態
+Off Hand Accuracy is equal to Main Hand Accuracy while wielding a Sword	持劍時，副手命中等同主手命中
+Physical Mastery	物理專精
+Plague Bearer has 20% increased Maximum Plague Value	病疫之難增加 20% 最大瘟疫值
+Poison Mastery	中毒專精
+Poisons you inflict deal Damage 20% Faster	你造成的中毒傷害加快20%
+Poisons you inflict on non-Poisoned Enemies deal 300% increased Damage	你對非中毒的敵人造成中毒，增加 300% 傷害
+Prevent +1% of Suppressed Spell Damage per Hit Suppressed Recently	近期每個擊中壓抑，防止 +1% 法術壓抑傷害
+Prevent +3% of Suppressed Spell Damage	阻止 +3% 的壓抑法術傷害
+Prevent +50% of Reflected Damage	避免 +50% 反射的傷害
+Prevent +60% of Reflected Elemental Damage	避免 +60% 反射的元素傷害
+Prevent +60% of Reflected Physical Damage	避免 +60% 反射的物理傷害
+Projectile Mastery	投射物專精
+Projectiles deal 20% increased Damage with Hits and Ailments for each Enemy Pierced	投射物根據每次穿透敵人，增加 20% 擊中和異常狀態傷害
+Projectiles deal 20% increased Damage with Hits and Ailments for each time they have Chained	投射物根據每次連鎖，增加 20% 擊中和異常狀態傷害
+Protection Mastery	保護專精
+Rage Mastery	盛怒專精
+Recover 1% of Life per Withered Debuff on each Enemy you Kill	你擊殺每個敵人身上的每層凋零，恢復 1% 生命
+Recover 1% of Life when you Curse a Non-Cursed Enemy	當你詛咒未被詛咒的敵人時，恢復 1% 生命
+Recover 1% of Mana when you Curse a Non-Cursed Enemy	當你詛咒未被詛咒的敵人時，恢復 1% 魔力
+Recover 10% of Mana over 1 second when you use a Guard Skill	當你使用守衛技能，在 1 秒內恢復 10% 魔力
+Recover 10% of Mana when a Brand expires while Attached	當烙印附著時失效，恢復 10% 魔力
+Recover 100 Life for each Fortification lost	每失去 1 層護體，恢復 100 生命
+Recover 15% of Life when you use a Warcry	當你使用戰吼時恢復 15% 生命
+Recover 2% of Energy Shield when you Block Spell Damage while wielding a Staff	當你持長杖格擋法術傷害時，恢復 2% 能量護盾
+Recover 2% of Life when you Block Attack Damage while wielding a Staff	當你持長杖格擋攻擊傷害時，恢復 2% 生命
+Recover 3% of Life on Killing a Poisoned Enemy	擊殺中毒敵人恢復 3% 生命
+Recover 3% of Life per 5 Valour consumed to place a Banner	每消耗 5 勇氣放置戰旗，恢復 3% 生命
+Recover 30 Life when your Trap is triggered by an Enemy	你的陷阱被敵人觸發時恢復 30 生命
+Recover 4% of Life when you use a Flask	當你使用藥劑時恢復 4% 生命
+Recover 5% of Energy Shield over 1 second when you take Physical Damage from an Enemy Hit	當你承受來自敵人擊中的物理傷害時，在 1 秒內恢復 5% 能量護盾
+Recovery Mastery	恢復專精
+Regenerate 1 Life per second for each 1% Uncapped Fire Resistance	每 1% 絕對火焰抗性，每秒回復 1 生命
+Regenerate 2% of Energy Shield per second	每秒回復 2% 能量護盾
+Regenerate 2.5% of Life per Second if you've Detonated a Mine Recently	若你近期有引爆地雷，每秒回復 2.5% 生命
+Regenerate 5 Mana per second	每秒 5 基本魔力回復
+Regenerate 50 Life per second	50 每秒生命回復
+Remove Damaging Ailments when you Change Stance	當你切換姿態時，移除傷害型異常狀態
+Remove a random Ailment on you when you consume at least 10 Valour to place a Banner	當你至少消耗 10 勇氣放置鬥旗時，移除你身上的 1 個隨機異常狀態
+Remove a random Elemental Ailment when you use a Mana Flask	當你使用魔力藥劑時，移除 1 個隨機元素異常狀態
+Remove a random Non-Elemental Ailment when you use a Life Flask	當你使用生命藥劑時，移除 1 個隨機非元素異常狀態
+Remove all Damaging Ailments when you Warcry	當你戰吼時，移除全部傷害型異常狀態
+Reservation Mastery	保留專精
+Retaliation Mastery	復仇專精
+Retaliation Skills Debilitate Enemies for 3 seconds on Hit	復仇技能擊中時，虛弱敵人 3 秒
+Ruthless Hits Intimidate Enemies for 4 seconds	殘暴之擊威嚇敵人 4 秒
+Shield Mastery	盾牌專精
+Shocks you inflict spread to other Enemies within 1 metre	你造成的感電擴散至 1 米內的其它敵人
+Skills Cost Life instead of 15% of Mana Cost	技能 15% 的魔力消耗，改為消耗生命
+Skills Supported by Nightblade have 40% increased Effect of Elusive	被夜刃輔助的技能增加 40% 靈巧的效果
+Skills supported by Unleash have +1 to maximum number of Seals	被釋放輔助的技能 +1 封印最大數量
+Skills that Summon a Totem have 30% chance to Summon two Totems instead of one	會召喚一個圖騰的技能有 30% 機率召喚兩個圖騰，而非一個
+Spell Suppression Mastery	法術壓抑專精
+Spells which can gain Intensity have +1 to maximum Intensity	可以獲得強化的法術 +1 最大強化
+Staff Mastery	長杖專精
+Stance Skills have +6 seconds to Cooldown	姿態技能冷卻時間 +6 秒
+Stun Mastery	暈眩專精
+Stuns from Critical Strikes have 100% increased Duration	暴擊造成的暈眩增加 100% 持續時間
+Suppressed Spell Damage cannot inflict Elemental Ailments on you	壓抑法術傷害不會對你造成元素異常狀態
+Sword Mastery	劍專精
+The first 6 Mana Burn applied to you have no effect	前 6 層施加在你身上的魔力灼燒沒有效果
+Tincture Mastery	萃取物專精
+Tinctures deactivate when you have 12 or more Mana Burn	當你帶有 12 層或更多的魔力灼燒時，便會停用萃取物。
+Totem Mastery	圖騰專精
+Totems' Action Speed cannot be modified to below Base Value	圖騰的行動速度不能被調整至基礎值之下
+Trap Mastery	陷阱專精
+Traps cannot be Damaged	陷阱不能被傷害
+Two Hand Mastery	雙手武器專精
+Wand Attacks fire an additional Projectile	法杖攻擊發射 1 個額外投射物
+Wand Mastery	法杖專精
+Warcries Debilitate Enemies for 1 second	戰吼使敵人虛弱 1 秒
+Warcries cannot Exert Travel Skills	戰吼不能竭盡快行技能
+Warcries grant 1 Rage per 5 Enemy Power, up to 5	每 5 敵人強度，戰吼給予 1 層盛怒，最多 5 層
+Warcries have 10% chance to Exert 3 additional Attacks	戰吼有 10% 機率竭盡 3 次額外攻擊
+Warcries have a minimum of 10 Power	戰吼最低有 10 強度
+Warcry Mastery	戰吼專精
+You can Cast 2 additional Brands	你可以施放 2 個額外烙印
+You cannot be Hindered	你不能被阻礙
+You cannot be Impaled	你不會被穿刺
+You cannot be Maimed	你不能被癱瘓
+You count as on Full Life while at 90% of maximum Life or above	你最大生命高於 90% 時，視為滿血
+You count as on Low Life while at 55% of maximum Life or below	你最大生命低於 55% 時，視為貧血
+You have Phasing if you have Suppressed Spell Damage Recently	若你近期有壓抑法術傷害，你有迷蹤效果
+You take 20% reduced Extra Damage from Critical Strikes	減少 20% 承受的暴擊傷害
+You take 30% reduced Extra Damage from Critical Strikes	減少 30% 承受的暴擊傷害
+You take 40% reduced Extra Damage from Critical Strikes by Cursed Enemies	你減少承受 40% 來自被詛咒敵人暴擊的額外傷害
+Your Curses have 20% increased Effect if 50% of Curse Duration expired	若詛咒持續時間過去 50%，你的詛咒增加 20% 效果
+Your Elemental Resistances cannot be lowered by Curses	你的元素抗性不會被詛咒降低
+Your Mark Transfers to another Enemy within 3 metres when Marked Enemy dies	當被印記的敵人死亡時，你的印記轉移至 3 公尺內的其他敵人
+Your Movement Speed is equal to the highest Movement Speed among Linked Players	你的移動速度等同你連結的玩家中最高的移動速度

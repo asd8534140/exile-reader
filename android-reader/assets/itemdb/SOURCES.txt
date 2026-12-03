@@ -33,3 +33,5 @@ src/TreeData/3_30/tree.lua (MIT, see LICENSE-PathOfBuilding.txt; commit 5606cc64
 tools/build_passives.py. 台服 names from ExileAppraiser v0.3.13 cmn-Hant stats (「配置 …」), keystone aliases, and
 tools/passives-zh-poedb.tsv (names read from poedb.tw/tw ascendancy and notable pages, 2026-11-25).
 mastery-effects.tsv (v1.28.21): mastery effect id → mastery name and English stat lines, from Path of Building Community TreeData/3_30/tree.lua pinned 5606cc64 (MIT; tools/build_masteries.py). No translation: Chinese only from a language pack the player imports (PobZhPack), kept in app-private storage.
+
+mastery-zh.tsv — 天賦專精名稱與效果 英文→台服繁中；來源 poedb.tw（流亡編年史）專精頁 /tw 與 /us 同一份資料，只收英文與 mastery-effects.tsv 一字不差的配對；由 android-reader/tools/build-mastery-zh.py 產生（2026-12-03）。

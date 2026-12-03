@@ -134,13 +134,14 @@ final class MapRegexPanel extends LinearLayout {
     }
 
     private void profiles(Button view) {
-        PopupMenu menu=new PopupMenu(getContext(),view);
+        java.util.List<String> labels=new java.util.ArrayList<>();
+        java.util.List<Runnable> picks=new java.util.ArrayList<>();
         for (int slot=1;slot<=5;slot++) {
             final String key="profile_"+slot;
-            menu.getMenu().add("儲存組合 "+slot).setOnMenuItemClickListener(item->{save(key);return true;});
-            if (saved.contains(key)) menu.getMenu().add("載入組合 "+slot).setOnMenuItemClickListener(item->{load(key);return true;});
+            labels.add("儲存組合 "+slot);picks.add(()->save(key));
+            if (saved.contains(key)) {labels.add("載入組合 "+slot);picks.add(()->load(key));}
         }
-        menu.show();
+        InlineMenu.show(view,labels,-1,i->picks.get(i).run());   // 版面內展開，不會點穿到背後網頁
     }
 
     private void save(String key) {

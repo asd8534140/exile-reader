@@ -1180,6 +1180,18 @@ public final class OverlayService extends Service {
         updateWindow();
     }
 
+    private boolean windowFramePending;
+    private final Runnable windowFrame=()->{windowFramePending=false;if (root!=null && !destroying) updateWindow();};
+
+    /**
+     * 拖曳時：手指一次滑動可能送來好幾個移動事件，每個都重排視窗會卡。改成跟著螢幕刷新，每一格最多更新一次（用最新的位置）。
+     */
+    private void updateWindowNextFrame() {
+        if (windowFramePending || root==null) return;
+        windowFramePending=true;
+        android.view.Choreographer.getInstance().postFrameCallback(frame->windowFrame.run());
+    }
+
     private void updateWindow() {
         if(destroying||root==null||layout==null||!root.isAttachedToWindow()) return;
         if(!Settings.canDrawOverlays(this)) { stopSelf(); return; }
@@ -1521,7 +1533,7 @@ public final class OverlayService extends Service {
                     if (moved && !longPressed) {
                         layout.x=fromX+Math.round(dx);
                         layout.y=fromY+Math.round(dy);
-                        updateWindow();
+                        updateWindowNextFrame();
                     }
                     return true;
                 case MotionEvent.ACTION_UP:
@@ -1564,7 +1576,7 @@ public final class OverlayService extends Service {
                     if(moved && !maximized) {
                         layout.x=fromX+Math.round(dx);
                         layout.y=fromY+Math.round(dy);
-                        updateWindow();
+                        updateWindowNextFrame();
                     }
                     return true;
                 case MotionEvent.ACTION_UP:

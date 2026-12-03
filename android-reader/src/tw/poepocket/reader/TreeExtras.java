@@ -92,6 +92,19 @@ final class TreeExtras {
         return z==null || z.trim().isEmpty()?null:z;
     }
 
+    /** assets/itemdb/mastery-zh.tsv：英文\t繁中（'#' 開頭是註解）。 */
+    static Map<String,String> loadZh(InputStream in) throws IOException {
+        Map<String,String> out=new HashMap<>();
+        try (BufferedReader r=new BufferedReader(new InputStreamReader(in,StandardCharsets.UTF_8))) {
+            for (String line;(line=r.readLine())!=null;) {
+                if (line.isEmpty() || line.startsWith("#")) continue;
+                int tab=line.indexOf('\t');
+                if (tab>0 && tab<line.length()-1) out.put(line.substring(0,tab).trim(),line.substring(tab+1).trim());
+            }
+        }
+        return out;
+    }
+
     /** 「專精 3 · 紋身 1 · 符文嫁接 1」, empty when there is none. */
     static String summary(List<Row> rows) {
         int[] n=new int[3];
