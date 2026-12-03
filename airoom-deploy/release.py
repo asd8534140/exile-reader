@@ -264,14 +264,14 @@ def smoke(origin, room_token):
             require("Claude 研究未啟用" in page.locator("#cloudState").text_content(),"Incorrect stage provider status")
             require(page.locator("#geminiSettings").count()==0,"Legacy Gemini settings still present")
             for name in ["風暴籠罩","風暴壟罩"]:
-                req={"id":str(uuid.uuid4()),"text":name+" 2D以內","realm":"tw","league":"巫影密會","noAI":True}
+                req={"id":str(uuid.uuid4()),"expires":int(time.time()*1000)+1700000,"text":name+" 2D以內","realm":"tw","league":"巫影密會","noAI":True}
                 reply=browser_json(origin+"/api/studio/resolve","Stage item lookup",{"Content-Type":"application/json"},canonical(req))
                 args=reply.get("reply",{}).get("args",{})
                 require(args.get("item",{}).get("name")=="風暴籠罩" and args.get("price",{}).get("max")==2 and reply["inference"]["requests"]==0,"Stage name lookup failed")
             payload={"fields":{"equipment":"風暴壟罩"},"realm":"tw","league":"巫影密會","persist":False}
             fields=browser_json(origin+"/api/studio/classify","Stage classified lookup",{"Content-Type":"application/json"},canonical(payload))
             require(fields["reply"]["args"]["item"]["name"]=="風暴籠罩" and fields["inference"]["requests"]==0,"Classified typo lookup failed")
-            req={"id":str(uuid.uuid4()),"text":"戒指 待確認黑話八九","realm":"tw","league":"巫影密會","autoResearch":True,"noAI":False}
+            req={"id":str(uuid.uuid4()),"expires":int(time.time()*1000)+1700000,"text":"戒指 待確認黑話八九","realm":"tw","league":"巫影密會","autoResearch":True,"noAI":False}
             unknown=browser_json(origin+"/api/studio/resolve","Stage local fallback",{"Content-Type":"application/json"},canonical(req))
             require(unknown["status"]=="needs_input" and unknown["inference"]["requests"]==0 and "Gemini" not in str(unknown),"Local fallback failed")
             print("Stage verified exact name, typo, classified lookup and Claude-disabled local clarification.")
@@ -375,7 +375,11 @@ def stage(prod, account, token, modules):
         return "Isolated database backup restored and checked locally."
     backup=RECEIPT_DIR / "stage-backup.sql"
     require(backup.is_file() and (RECEIPT_DIR / "stage-backup.sha256").read_text().split()[0]==sha256(backup.read_bytes()), "Missing verified stage backup")
-    stage_version = upload(stage_worker, stage_base, stage_config, modules, "isolated acceptance")
+    prior = "57498ab8-f191-41f9-9df6-c58e2b482f0d"
+    if stage_worker.latest()==prior and stage_worker.config(prior)==stage_config:
+        stage_version=prior
+    else:
+        stage_version = upload(stage_worker, stage_base, stage_config, modules, "isolated acceptance")
     try:
         stage_worker.deploy(stage_version, stage_base, "AIROOM 1.6 isolated acceptance")
         smoke(origin, room_token)
