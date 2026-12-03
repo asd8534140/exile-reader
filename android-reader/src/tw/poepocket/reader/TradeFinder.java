@@ -30,6 +30,9 @@ final class TradeFinder {
         boolean not;
         /** &gt;0: 「火抗或冰抗30」 — conditions sharing a group id are alternatives (trade "count" group, at least one). */
         int orGroup;
+        /** 買裝（Gemini）：玩家原文裡的寫法、詞綴類型（implicit＝瓦詞…）、近似比對、來自永久記憶。 */
+        String source="", statType="explicit";
+        boolean approximate, fromMemory;
         Condition(String id,String label) {this.id=id;this.label=label;}
         String describe() {
             String label=(orGroup>0?"其中之一：":"")+prettyLabel(this.label);
@@ -81,6 +84,13 @@ final class TradeFinder {
         /** A named base type (「紫晶戒指」): the trade query uses it as `type`, not just the item class. */
         String baseName, baseRef;
         final List<Condition> conditions=new ArrayList<>();
+        /** 買裝（Gemini）：這份條件由 Gemini 解析；對照到的官方物品與玩家原文；預算上限。 */
+        boolean gemini;
+        OfficialTerms.Item official;
+        String itemSource="";
+        boolean itemApproximate, itemFromMemory;
+        Double priceMax;
+        String priceCurrency;
         boolean understood() {return unique!=null || baseName!=null || other!=null || category!=null || !conditions.isEmpty() || links!=null || rarity!=null || corrupted!=null || question!=null;}
         /** Only "how much is X": goes to the normal price screen. */
         boolean priceOnly() {return (unique!=null || other!=null) && category==null && conditions.isEmpty() && links==null && rarity==null && corrupted==null && question==null;}
@@ -1491,6 +1501,8 @@ final class TradeFinder {
             if (miscF.length()>0) all.put("misc_filters",new JSONObject().put("filters",miscF));
             if (weaponF.length()>0) all.put("weapon_filters",new JSONObject().put("filters",weaponF));
             if (armour.length()>0) all.put("armour_filters",new JSONObject().put("filters",armour));
+            if (plan.priceMax!=null) all.put("trade_filters",new JSONObject().put("filters",new JSONObject().put("price",
+                new JSONObject().put("max",plan.priceMax).put("option",plan.priceCurrency==null?"chaos":plan.priceCurrency))));
             if (plan.links!=null) all.put("socket_filters",new JSONObject().put("filters",
                 new JSONObject().put("links",new JSONObject().put("min",plan.links))));
             query.put("filters",all);
@@ -1522,6 +1534,7 @@ final class TradeFinder {
         if (plan.links!=null) out.add("連線："+plan.links+" 連以上");
         if (plan.rarity!=null && plan.unique==null) out.add("稀有度："+plan.rarityLabel);
         if (plan.corrupted!=null) out.add(plan.corrupted?"腐化：是":"腐化：否");
+        if (plan.priceMax!=null) out.add("預算：最多 "+GeminiSearch.number(plan.priceMax)+" "+GeminiSearch.currencyLabel(plan.priceCurrency));
         if (plan.question!=null) out.add("待確認："+plan.question.text);
         return out;
     }

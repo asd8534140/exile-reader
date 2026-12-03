@@ -732,46 +732,263 @@ final class ReaderView extends LinearLayout {
             && TradeFinder.conflict(plan)==null && !plan.unsupportedQualifier;
     }
 
+    /**
+     * 買裝：句子＋永久記憶 → Google Gemini → 台服官方名稱 → 對照官方字庫表 → 條件頁（可更正）→ 開啟官方市集。
+     * 每次都重新解析：不讀上一筆的條件，輸入框的文字也不會被清掉。
+     */
     private void finder(String sentence,boolean auto) {
         resetRequest();
         cancelLookup();
         clear();
+        keepFinderInput();
         backBar(finderBack());
         addRow(content,label("幫我找",19,INK,true));
         addRow(content,label("「"+sentence+"」",14,MUTED,false));
-        addRow(content,label("解析中…",14,MUTED,false));
+        GeminiKey gemini=new GeminiKey(getContext());
+        if (!gemini.configured()) {
+            addRow(content,label("買裝改由 Google Gemini 讀句子。請先到「設定 → AI 設定」貼上 Gemini 免費版 API 鑰匙。",14,GOLD,false));
+            addRow(content,action("前往 AI 設定",this::openAiSettings));
+            return;
+        }
+        addRow(content,label("Gemini 解析中…",14,MUTED,false));
         int current=ticket;
+        Context context=getContext();
         pending=io.submit(()->{
             try {
-                loadSearchLexicon(getContext());   // first use right after launch: wait for the words instead of parsing without them
                 BuildShopping.Match build=null;
                 try {
                     BuildShopping shopping=buildShopping();
                     build=shopping==null?null:shopping.match(sentence);
-                } catch (RuntimeException bad) {build=null;}   // a data problem keeps the normal search
-                if (build!=null) {
+                } catch (RuntimeException bad) {build=null;}
+                if (build!=null) {   // 流派購裝（正火頭…）的本機方案照舊
                     BuildShopping.Match found=build;
                     post(()->{if (!disposed && current==ticket) showBuildOptions(sentence,found);});
                     return;
                 }
-                TradeFinder.Items items=finderItems();
-                TradeFinder.Plan plan=parseWithBrain(sentence,items);
-                post(()->{
-                    if (disposed || current!=ticket) return;
-                    if (auto && autoSearchReady(plan)) {
-                        String forRealm=plan.realm==null?realm():plan.realm;
-                        String priceText=plan.priceOnly()?TradeFinder.priceText(plan):null;
-                        if (priceText!=null) {   // a named item (魔血…): straight to its price (trade site + poe.ninja)
-                            switchRealmIfNeeded(forRealm);
-                            priceBack=this::home;
-                            showItemText(new ItemText.Entry(priceText,"幫我找 · "+sentence,true));
-                        } else runFinderSearch(sentence,plan,forRealm,finderBack());
-                    } else showPlan(sentence,plan,null);   // not understood: ask / remember (teach the word, send to the chat room)
-                });
+                String key=gemini.read();
+                if (key==null) throw new java.io.IOException("讀不到 Gemini 鑰匙，請到「設定 → AI 設定」重新貼上。");
+                List<SearchMemory.Rule> rules=memoryRules(context);
+                String reply=GeminiSearch.ask(key,gemini.model(),sentence,rules,learnedWords());
+                GeminiSearch.Reading reading=GeminiSearch.read(sentence,reply);
+                GeminiSearch.applyMemory(reading,rules);
+                TradeFinder.Plan plan=GeminiSearch.toPlan(reading,OfficialTerms.get(context));
+                post(()->{if (!disposed && current==ticket) showGeminiPlan(sentence,plan);});
             } catch (Exception error) {
-                post(()->{if (!disposed && current==ticket) failure("物品資料讀取失敗："+error.getClass().getSimpleName(),()->finder(sentence),this::home);});
+                String why=error.getMessage()==null?error.getClass().getSimpleName():error.getMessage();
+                Diagnostics.record(context,DiagnosticLog.Category.AI,false,0,DiagnosticLog.Code.INVALID_DATA,0);
+                post(()->{if (!disposed && current==ticket) failure("買裝解析失敗："+why,()->finder(sentence),this::home);});
             }
         });
+    }
+
+    /** 留在買裝模式：上方輸入框的文字保留，改字後再按一次就是一筆全新的查詢。 */
+    private void keepFinderInput() {
+        finderInput=true;
+        query.setHint("幫我找：瓦免腐血的風暴壟罩");
+    }
+
+    private void openAiSettings() {
+        getContext().startActivity(new Intent(getContext(),AiSettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
+
+    private static List<SearchMemory.Rule> memoryRules(Context context) {
+        SearchMemory memory=new SearchMemory(context);
+        try {return memory.all();} finally {memory.close();}
+    }
+
+    /** 以前在教詞頁教過的詞（寫法 → 意思），給 Gemini 當參考。 */
+    private static List<String[]> learnedWords() {
+        List<String[]> out=new ArrayList<>();
+        for (LearnedTerms.Term t:LearnedTerms.all().values()) {
+            if (LearnedTerms.OFF.equals(t.kind) || "ignore".equals(t.kind)) continue;
+            out.add(new String[]{t.text,t.label});
+        }
+        return out;
+    }
+
+    /** 買裝結果：辨識出的物品與詞綴（每條旁邊有「更正」），下面是「開啟市集」。 */
+    private void showGeminiPlan(String sentence,TradeFinder.Plan plan) {
+        clear();
+        keepFinderInput();
+        Runnable self=()->showGeminiPlan(sentence,plan);
+        backBar(finderBack());
+        addRow(content,label("幫我找",19,INK,true));
+        addRow(content,label("「"+sentence+"」 · Gemini 解析",14,MUTED,false));
+        String forRealm=realm();
+        LinearLayout box=new LinearLayout(getContext());
+        box.setOrientation(VERTICAL);
+        box.setBackground(shape(PANEL,LINE,9));
+        box.setPadding(dp(9),dp(5),dp(9),dp(8));
+        box.addView(label("辨識出的裝備與詞綴條件（"+("intl".equals(forRealm)?"國際服":"台服")+"）",13,MUTED,false));
+        if (plan.official!=null) {
+            box.addView(geminiRow("物品："+plan.official.describe(),geminiNote(plan.itemSource,plan.itemApproximate,plan.itemFromMemory),
+                ()->correctGemini(sentence,plan,null,true,"","explicit"),()->{GeminiSearch.clearItem(plan);self.run();}));
+        } else if (plan.categoryLabel!=null) {
+            box.addView(geminiRow("種類："+plan.categoryLabel,"",null,()->{plan.category=null;plan.categoryLabel=null;self.run();}));
+        }
+        for (TradeFinder.Condition c:new ArrayList<>(plan.conditions)) box.addView(geminiConditionRow(sentence,plan,c,self));
+        if (plan.rarityLabel!=null && plan.unique==null)
+            box.addView(geminiRow("稀有度："+plan.rarityLabel,"",null,()->{plan.rarity=null;plan.rarityLabel=null;self.run();}));
+        if (plan.links!=null) box.addView(geminiRow(plan.links+" 連以上","",null,()->{plan.links=null;self.run();}));
+        if (plan.corrupted!=null) box.addView(geminiRow(plan.corrupted?"已腐化":"未腐化","",null,()->{plan.corrupted=null;self.run();}));
+        if (plan.priceMax!=null) box.addView(geminiRow("預算：最多 "+GeminiSearch.number(plan.priceMax)+" "+GeminiSearch.currencyLabel(plan.priceCurrency),"",null,
+            ()->{plan.priceMax=null;plan.priceCurrency=null;self.run();}));
+        if (!plan.understood() && plan.priceMax==null)
+            box.addView(label("沒有辨識出條件。可以換個說法再查，或用下面的「＋」自己加。",14,GOLD,false));
+        LinearLayout add=horizontal();
+        if (plan.official==null) add.addView(action("＋ 物品",()->correctGemini(sentence,plan,null,true,"","explicit")),new LayoutParams(0,dp(38),1));
+        add.addView(action("＋ 詞綴",()->correctGemini(sentence,plan,null,false,"","explicit")),new LayoutParams(0,dp(38),1));
+        LayoutParams addParams=new LayoutParams(-1,-2);
+        addParams.topMargin=dp(6);
+        box.addView(add,addParams);
+        addRow(content,box);
+
+        String clash=TradeFinder.conflict(plan);
+        if (clash!=null) {addRow(content,label(clash,15,GOLD,true));return;}
+        if (plan.understood() || plan.priceMax!=null) {
+            Button go=action("開啟市集（官方交易網頁）",()->runFinderSearch(sentence,plan,forRealm,self));
+            go.setBackground(shape(GOLD,LINE,7));
+            go.setTextColor(BG);
+            go.setTextSize(15);
+            go.setMinHeight(dp(44));
+            go.setMinimumHeight(dp(44));
+            addRow(content,go);
+            String text=plan.priceOnly()?TradeFinder.priceText(plan):null;
+            if (text!=null) addRow(content,action("查價（交易站＋poe.ninja）",()->{
+                switchRealmIfNeeded(forRealm);
+                priceBack=self;
+                showItemText(new ItemText.Entry(text,"幫我找 · "+sentence,true));
+            }));
+        }
+        addRow(content,label("每次查詢都重新解析，不沿用上一筆。名稱不對就按「更正」，選好後會永久記住；記住的寫法在「設定 → AI 設定」可查看或刪除。",12,MUTED,false));
+    }
+
+    private static String geminiNote(String source,boolean approximate,boolean memory) {
+        StringBuilder b=new StringBuilder();
+        if (source!=null && !source.isEmpty()) b.append("原文：").append(source);
+        if (memory) b.append(b.length()>0?"　":"").append("✓ 套用記憶");
+        if (approximate) b.append(b.length()>0?"　":"").append("⚠ 字庫表沒有完全一樣的，這是最接近的，請確認或按更正");
+        return b.toString();
+    }
+
+    /** 一列結果：文字＋（顯眼的金色「更正」）＋✕。 */
+    private View geminiRow(String main,String note,Runnable fix,Runnable remove) {
+        LinearLayout row=horizontal();
+        LinearLayout texts=new LinearLayout(getContext());
+        texts.setOrientation(VERTICAL);
+        texts.addView(label(main,14,INK,false));
+        if (!note.isEmpty()) texts.addView(label(note,11,note.contains("⚠")?GOLD:MUTED,false));
+        row.addView(texts,new LayoutParams(0,LayoutParams.WRAP_CONTENT,1));
+        if (fix!=null) row.addView(fixButton(fix),new LayoutParams(dp(54),dp(36)));
+        row.addView(action("✕",remove),new LayoutParams(dp(40),dp(36)));
+        row.setPadding(0,dp(3),0,dp(3));
+        return row;
+    }
+
+    private Button fixButton(Runnable fix) {
+        Button b=action("更正",fix);
+        b.setBackground(shape(GOLD,LINE,7));
+        b.setTextColor(BG);
+        b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        return b;
+    }
+
+    /** 詞綴列：原本的 −／＋ 微調，再加「更正」與 ✕。 */
+    private View geminiConditionRow(String sentence,TradeFinder.Plan plan,TradeFinder.Condition c,Runnable refresh) {
+        LinearLayout row=horizontal();
+        LinearLayout texts=new LinearLayout(getContext());
+        texts.setOrientation(VERTICAL);
+        texts.addView(label(GeminiSearch.typeLabel(c.statType)+"："+c.describe(),14,INK,false));
+        String note=geminiNote(c.source,c.approximate,c.fromMemory);
+        if (!note.isEmpty()) texts.addView(label(note,11,note.contains("⚠")?GOLD:MUTED,false));
+        row.addView(texts,new LayoutParams(0,LayoutParams.WRAP_CONTENT,1));
+        if (c.min!=null) {
+            int step=c.min<10?1:c.min<100?5:10;
+            row.addView(action("−",()->{c.min=Math.max(0,c.min-step);refresh.run();}),new LayoutParams(dp(36),dp(36)));
+            row.addView(action("＋",()->{c.min=c.min+step;refresh.run();}),new LayoutParams(dp(36),dp(36)));
+        }
+        row.addView(fixButton(()->correctGemini(sentence,plan,c,false,"",c.statType)),new LayoutParams(dp(54),dp(36)));
+        row.addView(action("✕",()->{plan.conditions.remove(c);refresh.run();}),new LayoutParams(dp(40),dp(36)));
+        row.setPadding(0,dp(3),0,dp(3));
+        return row;
+    }
+
+    /**
+     * 更正頁：從台服官方字庫表搜尋並點選正確的物品／詞綴（上方搜尋框可打字找），點選後替換並永久記住
+     * 「原文寫法 ＝ 官方名稱」。target＝要換掉的詞綴（null＝新增）。
+     */
+    private void correctGemini(String sentence,TradeFinder.Plan plan,TradeFinder.Condition target,boolean item,String typed,String type) {
+        endInput();
+        resetRequest();
+        clear();
+        Runnable back=()->{query.setText(sentence);showGeminiPlan(sentence,plan);};
+        backBar(back);
+        String now=item?(plan.official==null?"":plan.official.name):(target==null?"":target.label);
+        String source=item?plan.itemSource:(target==null?"":target.source);
+        addRow(content,label(item?"更正物品":"更正詞綴",19,INK,true));
+        addRow(content,label(now.isEmpty()?"新增一條":"目前：「"+TradeFinder.prettyLabel(now)+"」",14,MUTED,false));
+        addRow(content,label(source.isEmpty()?"這條沒有原文寫法，選好後只替換、不記住。":"選好後會永久記住：「"+source+"」＝ 你選的官方名稱",12,GOLD,false));
+        if (!item) {
+            Button kind=action("類型："+GeminiSearch.typeLabel(type)+" ▾",()->{});
+            kind.setOnClickListener(view->{
+                android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),kind);
+                for (int i=0;i<GeminiSearch.TYPES.length;i++) menu.getMenu().add(0,i,i,GeminiSearch.typeLabel(GeminiSearch.TYPES[i]));
+                menu.setOnMenuItemClickListener(m->{correctGemini(sentence,plan,target,false,typed,GeminiSearch.TYPES[m.getItemId()]);return true;});
+                menu.show();
+            });
+            addRow(content,kind);
+        }
+        String search=!typed.isEmpty()?typed:!now.isEmpty()?TradeFinder.prettyLabel(now).replace("N","").trim():source;
+        addRow(content,action(typed.isEmpty()?"打字搜尋官方字庫表":"換個字搜尋（目前：「"+typed+"」）",()->{
+            craftTargetSearch=term->correctGemini(sentence,plan,target,item,term,type);
+            query.setHint(item?"打物品名稱，例如 風暴籠罩":"打詞綴，例如 腐化之血、最大生命");
+            query.setText(search);
+            beginInput();
+        }));
+        addRow(content,label(search.isEmpty()?"請按上面的按鈕打字搜尋。":"「"+search+"」找到的官方名稱（點一下替換）：",12,MUTED,false));
+        if (search.isEmpty()) return;
+        int current=ticket;
+        Context context=getContext();
+        lookupIo.execute(()->{
+            OfficialTerms terms;
+            try {terms=OfficialTerms.get(context);} catch (java.io.IOException bad) {terms=null;}
+            OfficialTerms found=terms;
+            List<OfficialTerms.Item> items=found==null||!item?new ArrayList<>():found.searchItems(search,30);
+            List<OfficialTerms.Stat> stats=found==null||item?new ArrayList<>():found.searchStats(search,30);
+            post(()->{
+                if (disposed || current!=ticket) return;
+                if (items.isEmpty() && stats.isEmpty()) {addRow(content,label("字庫表沒有相符的名稱，換個字搜尋看看。",13,MUTED,false));return;}
+                for (OfficialTerms.Item it:items) {
+                    Button pick=action(it.describe(),()->{
+                        GeminiSearch.setItem(plan,it,source,false,false);
+                        rememberGemini(new SearchMemory.Rule(source,it.name,SearchMemory.Rule.ITEM,""));
+                        back.run();
+                    });
+                    pick.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+                    addRow(content,pick);
+                }
+                for (OfficialTerms.Stat st:stats) {
+                    Button pick=action(TradeFinder.prettyLabel(st.text),()->{
+                        TradeFinder.Condition replaced=GeminiSearch.condition(st,type,source,
+                            target==null||target.min==null?null:(double)target.min,target==null||target.max==null?null:(double)target.max,false,false);
+                        int at=target==null?-1:plan.conditions.indexOf(target);
+                        if (at>=0) plan.conditions.set(at,replaced); else plan.conditions.add(replaced);
+                        rememberGemini(new SearchMemory.Rule(source,st.text,SearchMemory.Rule.STAT,type));
+                        back.run();
+                    });
+                    pick.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+                    addRow(content,pick);
+                }
+            });
+        });
+    }
+
+    /** 更正後自動永久記住（原文寫法空白就只替換）。 */
+    private void rememberGemini(SearchMemory.Rule rule) {
+        if (rule.key().isEmpty()) {Toast.makeText(getContext(),"已替換（這條沒有原文寫法，所以沒有記住）",Toast.LENGTH_SHORT).show();return;}
+        SearchMemory memory=new SearchMemory(getContext());
+        try {memory.save(rule);} finally {memory.close();}
+        Toast.makeText(getContext(),"已記住："+rule.source+" ＝ "+TradeFinder.prettyLabel(rule.target),Toast.LENGTH_LONG).show();
     }
 
     /** The chosen brain (小克／GPT) reads the sentence; the stock path is used while nothing was switched or on any problem. */

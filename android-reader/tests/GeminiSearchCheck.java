@@ -1,0 +1,82 @@
+package tw.poepocket.reader;
+
+import java.io.FileInputStream;
+import java.util.ArrayList;
+import java.util.List;
+import org.json.JSONObject;
+
+/**
+ * 買裝（Gemini 解析）的離線檢查：Gemini 回覆 → 永久記憶 → 台服官方字庫表 → 交易站查詢。
+ * 不連網路（Gemini 的回覆用固定文字代替）。參數：items.ndjson stats.ndjson
+ */
+public final class GeminiSearchCheck {
+    static int failures = 0;
+
+    static void check(boolean ok, String what) {
+        System.out.println((ok ? "PASS " : "FAIL ") + what);
+        if (!ok) failures++;
+    }
+
+    static TradeFinder.Plan plan(String sentence, String reply, List<SearchMemory.Rule> rules, OfficialTerms terms) throws Exception {
+        GeminiSearch.Reading r = GeminiSearch.read(sentence, reply);
+        GeminiSearch.applyMemory(r, rules);
+        return GeminiSearch.toPlan(r, terms);
+    }
+
+    public static void main(String[] args) throws Exception {
+        OfficialTerms terms = OfficialTerms.load(new FileInputStream(args[0]), new FileInputStream(args[1]));
+        check(terms.items.size() > 4000 && terms.stats.size() > 10000, "字庫表載入 " + terms.items.size() + " 名稱、" + terms.stats.size() + " 詞綴");
+        List<SearchMemory.Rule> none = new ArrayList<>();
+
+        // 1. 瓦免腐血的風暴壟罩
+        TradeFinder.Plan p = plan("瓦免腐血的風暴壟罩", "```json\n{\"item\":{\"name\":\"風暴籠罩\",\"source\":\"風暴壟罩\"},"
+            + "\"conditions\":[{\"type\":\"implicit\",\"text\":\"腐化之血對你沒有影響\",\"source\":\"瓦免腐血\"}],\"corrupted\":true}\n```", none, terms);
+        check(p.unique != null && p.unique.name.equals("風暴籠罩") && p.unique.baseName.equals("翠綠珠寶") && !p.itemApproximate, "物品 風暴籠罩（翠綠珠寶）");
+        check(p.conditions.size() == 1 && p.conditions.get(0).id.equals("implicit.stat_1658498488"), "瓦詞 → implicit.stat_1658498488");
+        JSONObject q = TradeFinder.request(p, "tw").getJSONObject("query");
+        check(q.getString("name").equals("風暴籠罩") && q.getString("type").equals("翠綠珠寶"), "台服查詢用中文名稱＋基底");
+        check(q.toString().contains("\"corrupted\":{\"option\":\"true\"}"), "已腐化");
+        JSONObject intl = TradeFinder.request(p, "intl").getJSONObject("query");
+        check(intl.getString("name").equals("Stormshroud") && intl.getString("type").equals("Viridian Jewel"), "國際服用英文名稱");
+
+        // 2. 數字、總計、連線、預算、類別
+        TradeFinder.Plan life = plan("80血 總抗100 六連 胸甲 1D內", "{\"item\":null,\"category\":\"armour.chest\",\"conditions\":["
+            + "{\"type\":\"explicit\",\"text\":\"+# 最大生命\",\"source\":\"80血\",\"min\":80},"
+            + "{\"type\":\"pseudo\",\"text\":\"+#% 總抗性\",\"source\":\"總抗100\",\"min\":100}],"
+            + "\"links\":6,\"maxPrice\":1,\"currency\":\"divine\"}", none, terms);
+        check(life.conditions.get(0).id.equals("explicit.stat_3299347043") && life.conditions.get(0).min == 80, "最大生命 ≥ 80");
+        check(life.conditions.get(1).id.equals("pseudo.pseudo_total_resistance"), "總抗性 → pseudo");
+        String s = TradeFinder.request(life, "tw").toString();
+        check(s.contains("\"links\":{\"min\":6}") && s.contains("armour.chest") && s.contains("\"price\":{\"max\":1") && s.contains("divine"),
+            "六連、胸甲、預算 1 神聖石");
+
+        // 3. 永久記憶優先於 Gemini，也會補上漏掉的
+        List<SearchMemory.Rule> rules = new ArrayList<>();
+        rules.add(new SearchMemory.Rule("免腐血", "腐化之血對你沒有影響", SearchMemory.Rule.STAT, "implicit"));
+        rules.add(new SearchMemory.Rule("風暴壟罩", "風暴籠罩", SearchMemory.Rule.ITEM, ""));
+        TradeFinder.Plan wrong = plan("瓦免腐血的風暴壟罩", "{\"item\":{\"name\":\"風暴之贈\",\"source\":\"風暴壟罩\"},"
+            + "\"conditions\":[{\"type\":\"explicit\",\"text\":\"免疫流血\",\"source\":\"瓦免腐血\"}]}", rules, terms);
+        check(wrong.itemFromMemory && wrong.unique.name.equals("風暴籠罩"), "記憶蓋過錯的物品");
+        check(wrong.conditions.size() == 1 && wrong.conditions.get(0).id.equals("implicit.stat_1658498488") && wrong.conditions.get(0).fromMemory,
+            "記憶蓋過錯的詞綴（不重複）");
+        TradeFinder.Plan missing = plan("免腐血", "{\"item\":null,\"conditions\":[]}", rules, terms);
+        check(missing.conditions.size() == 1 && missing.unique == null, "Gemini 漏掉時記憶補上");
+        String prompt = GeminiSearch.userPrompt("瓦免腐血的風暴壟罩", rules, new ArrayList<>());
+        check(prompt.contains("免腐血 ＝ 腐化之血對你沒有影響") && prompt.contains("最高優先"), "記憶規則一起送給 Gemini");
+
+        // 4. 每次獨立
+        TradeFinder.Plan second = plan("混沌石", "{\"item\":{\"name\":\"混沌石\",\"source\":\"混沌石\"},\"conditions\":[]}", rules, terms);
+        check(second.conditions.isEmpty() && second.corrupted == null && second.links == null && second.priceMax == null && second.unique == null,
+            "第二筆沒有殘留上一筆的條件");
+        check("混沌石".equals(TradeFinder.request(second, "tw").getJSONObject("query").optString("type")), "通貨用 type 查");
+
+        // 5. 近似比對要標示；更正用的搜尋
+        TradeFinder.Plan near = plan("x", "{\"item\":{\"name\":\"風暴壟罩\"},\"conditions\":[]}", none, terms);
+        check(near.itemApproximate && near.official != null, "找不到一字不差 → 標示近似（" + (near.official == null ? "" : near.official.name) + "）");
+        check(terms.searchItems("風暴籠", 5).get(0).name.equals("風暴籠罩"), "更正搜尋 風暴籠 → 風暴籠罩");
+        check(terms.searchStats("腐化之血", 10).stream().anyMatch(st -> st.text.equals("腐化之血對你沒有影響")), "更正搜尋 腐化之血");
+
+        if (failures > 0) { System.out.println(failures + " FAILED"); System.exit(1); }
+        System.out.println("GeminiSearchCheck OK");
+    }
+}

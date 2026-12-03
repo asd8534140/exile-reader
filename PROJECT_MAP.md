@@ -9,7 +9,7 @@ App：純 Java Android（`android-reader/`，package `tw.poepocket.reader`），
 | 本機 OCR | `FrameOcr.java`、`PaddleOcr.java`、`PaddleEvidence.java`、`assets/ocr/`、`assets/ppocr/` |
 | AI 截圖查價 | `ClaudeVision.java`（含寶石／名稱校正）、`ClaudeKey.java`、`ItemText.java`、`ItemEvidence.java` |
 | 查價核心 | `AppraiserEngine.java`（WebView 呼叫 `assets/appraiser/exile-core.js`）；原始碼 `appraiser/src/entry.ts`（只改這個）；上游 ExileAppraiser v0.3.13 不改 |
-| 幫我買 | `TradeFinder.java`（句子→條件→交易站查詢）、`AliasLearner.java` |
+| 幫我買（買裝） | 讀句子：`GeminiSearch.java`（句子＋記憶→Gemini→官方名稱→Plan）、`OfficialTerms.java`（台服官方字庫表＝`assets/appraiser/data/poe1/cmn-Hant/{items,stats}.ndjson`）、`SearchMemory.java`（更正後的永久記憶，SQLite）、`GeminiKey.java`（鑰匙）；畫面：`ReaderView.finder／showGeminiPlan／correctGemini`；交易條件與查詢：`TradeFinder.java`（`parse` 只剩 PoB／截圖查價使用） |
 | 編年史（PoEDB） | `Poedb.java`（解析、表格輔助）、`AffixCatalog.java`、`CardArt.java`、`DivinationDrops.java`、`ClusterEnchants.java`；顯示在 `ReaderView` |
 | 倉庫估價 | `StashAppraiser.java`、`OverlayService.stashQuick` |
 | 聊天 | `ChatSession.java`（首頁已隱藏，等桌寵點擊） |

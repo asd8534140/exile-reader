@@ -27,6 +27,61 @@ public final class AiSettingsActivity extends Activity {
         scroll.addView(form);
         setContentView(BackBar.wrap(this,scroll));
 
+        // ---- 買裝：Google Gemini 解析（放最上面）----
+        form.addView(label("買裝：Google Gemini 解析",23,ReaderView.GOLD));
+        GeminiKey gemini=new GeminiKey(this);
+        form.addView(label("「買裝／幫我找」的句子（錯字、簡寫也可以）交給 Gemini 翻成台服官方名稱，再對照本機官方字庫表開市集。用你自己的 Gemini 免費版鑰匙，只傳給 Google，鑰匙加密存在手機。",14,ReaderView.INK));
+        TextView howTo=label("免費申請：aistudio.google.com/apikey（點這行開啟）",13,ReaderView.GOLD);
+        howTo.setOnClickListener(view->startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+            android.net.Uri.parse("https://aistudio.google.com/apikey"))));
+        form.addView(howTo);
+        TextView geminiState=label("目前鑰匙："+gemini.masked(),14,ReaderView.MUTED);
+        form.addView(geminiState);
+        EditText geminiField=field("貼上 AIza 開頭的鑰匙",InputType.TYPE_TEXT_VARIATION_PASSWORD,200);
+        geminiField.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO);
+        form.addView(geminiField);
+        LinearLayout modelRow=new LinearLayout(this);
+        modelRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        TextView modelLabel=label("模型",13,ReaderView.MUTED);
+        modelLabel.setPadding(0,0,dp(8),0);
+        modelRow.addView(modelLabel);
+        EditText geminiModel=field(GeminiKey.DEFAULT_MODEL,0,80);
+        geminiModel.setText(gemini.model());
+        geminiModel.setTextSize(13);
+        modelRow.addView(geminiModel,new LinearLayout.LayoutParams(0,-2,1));
+        form.addView(modelRow);
+        TextView geminiFeedback=label("",14,ReaderView.GOLD);
+        LinearLayout geminiButtons=new LinearLayout(this);
+        Button saveGemini=new Button(this);
+        saveGemini.setAllCaps(false);
+        saveGemini.setText("儲存 Gemini 設定");
+        saveGemini.setOnClickListener(view->{
+            try {
+                String typed=geminiField.getText().toString().trim();
+                if (!typed.isEmpty()) gemini.save(typed);
+                gemini.setModel(geminiModel.getText().toString());
+                geminiModel.setText(gemini.model());
+                geminiField.setText("");
+                geminiState.setText("目前鑰匙："+gemini.masked());
+                geminiFeedback.setText(gemini.configured()?"已儲存。回浮窗按「買裝」試試看。":"請先貼上鑰匙");
+            } catch (IllegalArgumentException bad) {geminiFeedback.setText(bad.getMessage());}
+            catch (Exception error) {geminiFeedback.setText("儲存失敗："+error.getClass().getSimpleName());}
+        });
+        geminiButtons.addView(saveGemini,new LinearLayout.LayoutParams(0,-2,1));
+        Button removeGemini=new Button(this);
+        removeGemini.setAllCaps(false);
+        removeGemini.setText("刪除鑰匙");
+        removeGemini.setOnClickListener(view->{gemini.clear();geminiState.setText("目前鑰匙：未設定");geminiFeedback.setText("已刪除");});
+        geminiButtons.addView(removeGemini,new LinearLayout.LayoutParams(0,-2,1));
+        form.addView(geminiButtons);
+        form.addView(geminiFeedback);
+        form.addView(label("買裝記住的寫法",17,ReaderView.GOLD));
+        form.addView(label("在買裝結果按「更正」選好正確名稱後會自動記在這裡，之後每次查詢優先套用。",13,ReaderView.MUTED));
+        searchRules=new LinearLayout(this);
+        searchRules.setOrientation(LinearLayout.VERTICAL);
+        form.addView(searchRules);
+        showSearchRules();
+
         form.addView(label("截圖 AI 查價（推薦）",23,ReaderView.GOLD));
         ClaudeKey claude=new ClaudeKey(this);
         form.addView(label("按浮窗的「查」或「截一張」，AI 直接看截圖讀出物品，再自動查價。用你自己的 Anthropic 金鑰，只傳給 Anthropic 官方，金鑰加密存在手機。",14,ReaderView.INK));
@@ -159,6 +214,37 @@ public final class AiSettingsActivity extends Activity {
         clearRoom.setOnClickListener(view->{room.clear();roomUrl.setText("");roomState.setText("目前：未設定");roomFeedback.setText("已刪除（已匯入的規則包不會被刪，到「已教過的詞」可以管理）");});
         form.addView(clearRoom);
         form.addView(roomFeedback);
+    }
+
+    private LinearLayout searchRules;
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (searchRules!=null) showSearchRules();
+    }
+
+    /** 買裝的永久記憶清單（可刪除）。 */
+    private void showSearchRules() {
+        searchRules.removeAllViews();
+        SearchMemory memory=new SearchMemory(this);
+        java.util.List<SearchMemory.Rule> rules;
+        try {rules=memory.all();} finally {memory.close();}
+        if (rules.isEmpty()) {searchRules.addView(label("還沒有。",13,ReaderView.MUTED));return;}
+        for (SearchMemory.Rule rule:rules) {
+            LinearLayout line=new LinearLayout(this);
+            line.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            line.addView(label(TradeFinder.prettyLabel(rule.describe()),14,ReaderView.INK),new LinearLayout.LayoutParams(0,-2,1));
+            Button delete=new Button(this);
+            delete.setAllCaps(false);
+            delete.setText("刪除");
+            delete.setOnClickListener(view->{
+                SearchMemory m=new SearchMemory(this);
+                try {m.delete(rule);} finally {m.close();}
+                showSearchRules();
+            });
+            line.addView(delete,new LinearLayout.LayoutParams(-2,dp(40)));
+            searchRules.addView(line);
+        }
     }
 
     private void showLearned(LinearLayout list) {

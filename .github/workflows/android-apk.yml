@@ -13,7 +13,8 @@ name: Android APK
 on:
   push:
     # claude/** removed on purpose: every push there spent ~7 build minutes of the 2,000 free Actions minutes; build with workflow_dispatch (publish) instead
-    branches: ['main', 'master']
+    # ccr-91b85b83-2czs2d：使用者要求這條分支推送後自動打包並發布測試版（買裝 Gemini 改版）
+    branches: ['main', 'master', 'ccr-91b85b83-2czs2d']
     paths: ['android-reader/**', '.github/workflows/android-apk.yml']
   workflow_dispatch:
     inputs:
@@ -178,10 +179,10 @@ jobs:
       # checks above must have passed. test = pre-release (not "latest"); formal = /releases/latest,
       # only from main and only with the real signing key, so updates install over the old app.
       - name: Publish GitHub Release
-        if: github.event_name == 'workflow_dispatch' && inputs.publish
+        if: (github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && github.ref_name == 'ccr-91b85b83-2czs2d')
         env:
           GH_TOKEN: ${{ github.token }}
-          KIND: ${{ inputs.kind }}
+          KIND: ${{ inputs.kind || 'test' }}
         run: |
           apk=$(ls "$RUNNER_TEMP"/out/*.apk)
           sha=$(git rev-parse --short HEAD)
