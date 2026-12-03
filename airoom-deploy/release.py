@@ -316,7 +316,12 @@ def check_search(origin, room_token, api_json):
 
 def backup_isolated_database(account, token, config):
     database = d1_id(next(b for b in config["bindings"] if b["name"]=="DB"))
-    endpoint = f"https://api.cloudflare.com/client/v4/accounts/{account}/d1/database/{database}/export"
+    base_url = f"https://api.cloudflare.com/client/v4/accounts/{account}/d1/database/{database}"
+    bookmark = api_json(base_url+"/time_travel/bookmark","Stage D1 recovery point",{"Authorization":"Bearer "+token})["result"]["bookmark"]
+    require(isinstance(bookmark,str) and re.fullmatch(r"[A-Za-z0-9_:.\-]{1,256}",bookmark), "Invalid stage recovery point")
+    with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as summary:
+        summary.write(f"Stage D1 recovery bookmark before deployment: `{bookmark}`\n")
+    endpoint = base_url+"/export"
     headers = {"Authorization": "Bearer " + token, "Content-Type": "application/json"}
     payload = {"output_format": "polling"}
     for _ in range(45):

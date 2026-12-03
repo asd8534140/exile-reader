@@ -127,7 +127,8 @@ jobs:
           AIROOM_ISOLATION_URL: ${{ steps.target.outputs.origin }}
           AIROOM_ISOLATION_ROOM_TOKEN: ${{ secrets.AIROOM_ISOLATION_ROOM_TOKEN }}
         run: python3 airoom-deploy/release.py
-      - name: Preserve verified stage backup
+      - name: Preserve additional SQL copy (D1 recovery bookmark already recorded)
+        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: airoom-isolated-backup-${{ github.run_attempt }}
@@ -146,7 +147,10 @@ jobs:
           AIROOM_ISOLATION_URL: ${{ steps.target.outputs.origin }}
           AIROOM_ISOLATION_ROOM_TOKEN: ${{ secrets.AIROOM_ISOLATION_ROOM_TOKEN }}
         run: python3 airoom-deploy/release.py
-      - name: Save successful stage receipt
+      - name: Record stage receipt in run summary
+        run: cat "$RUNNER_TEMP/airoom/stage.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Save additional stage receipt artifact
+        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: airoom-v16-stage-${{ github.run_attempt }}
