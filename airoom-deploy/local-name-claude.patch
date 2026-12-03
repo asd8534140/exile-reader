@@ -1,0 +1,287 @@
+--- a/airoom-review/v1.6/items.js
++++ b/airoom-review/v1.6/items.js
+@@ -116,6 +116,37 @@
+    return row?[identity(row,realm)]:[];
+   });
+  }
++ // Chinese catalogue names only. Whole tokens prevent matching a suffix inside an affix.
++ function nearbyEquipment(term,realm){
++  const name=normalize(term);
++  if(!/^\p{Script=Han}{3,32}$/u.test(name))return [];
++  const matches=[];
++  for(const [candidate,row] of official.tw){
++   if(!row||row[0]==='gem'||Math.abs(candidate.length-name.length)>1||candidate===name)continue;
++   let i=0,j=0,edits=0;
++   while(i<name.length&&j<candidate.length){
++    if(name[i]===candidate[j]){i++;j++;continue;}
++    if(++edits>1)break;
++    if(name.length>=candidate.length)i++;
++    if(candidate.length>=name.length)j++;
++   }
++   if(edits+name.length-i+candidate.length-j===1)matches.push({item:identity(row,realm),itemCategory:row[0]});
++  }
++  return matches;
++ }
++ function nearbyLock(input,realm,knownWords){
++  const hits=[];
++  for(const match of input.matchAll(/[^\s、，,；;。]+/gu)){
++   const term=match[0];
++   if(knownWords.some(word=>word.t===term))continue;
++   const options=nearbyEquipment(term,realm);
++   if(options.length)hits.push({term,options,start:match.index});
++  }
++  if(hits.length!==1)return null;
++  const {term,options,start}=hits[0];
++  if(options.length>1||term.length<4)return {ambiguous:true,candidates:options.map(({item})=>item.name??item.type)};
++  return {...options[0],term,rest:(input.slice(0,start)+' '+input.slice(start+term.length)).replace(/^[\s、，,；;。]+|[\s、，,；;。]+$/gu,'')};
++ }
+  function dictionaryEntry(index,realm){
+    const row=rows[index];
+    const [kind,en,tw,enBase,twBase,aliases]=row;
+@@ -402,7 +433,7 @@
+   }
+   return implicitWords.match(word,id=>vaalStat(id,item,category))??{unsupported:true};
+  }
+- return {prepare,find,lockEquipment,verifies,exactIdentities,dictionaryEntry,implicitDictionaryEntry,marketStatus,socketShorthand,socketStat,special,answer,defence,barePair,pairedStats,validPair:option=>option===0||pairedIds.has(option),
++ return {prepare,find,lockEquipment,verifies,exactIdentities,nearbyLock,nearbyEquipment,dictionaryEntry,implicitDictionaryEntry,marketStatus,socketShorthand,socketStat,special,answer,defence,barePair,pairedStats,validPair:option=>option===0||pairedIds.has(option),
+    exclusive,exclusiveStat,scopedOnly,tradeStat,clusterStat,clusterMatches,clusterDictionary,isClusterStat:id=>options.has(id),option:id=>options.get(id)===true,vaal,
+    vaalStat};
+ })();
+--- a/airoom-review/v1.6/classified.js
++++ b/airoom-review/v1.6/classified.js
+@@ -177,7 +177,9 @@
+     const key=teachingClean(raw);
+     const exactCategories=[...new Set([...RoomCatalog.categories,...RoomHandoff.categories(task.realm)]
+       .filter(row=>row.words.some(word=>teachingClean(word)===key)).map(row=>row.id))];
+-    return exactCategories.length===1?{category:exactCategories[0]}:null;
++    if(exactCategories.length)return exactCategories.length===1?{category:exactCategories[0]}:null;
++    const nearby=RoomItems.nearbyEquipment(raw,task.realm);
++    return nearby.length===1&&key.length>=4?{item:nearby[0].item}:null;
+   }
+   const stats=[];
+   for(const term of teachingClause(raw)){
+@@ -480,6 +482,10 @@
+ function teachingOptions(task,slot,raw,gear,knowledge){
+   const term=raw.replace(/[+\d%]/gu,"").trim();
+   if(slot==="status")return ["未汙染","已污染","未複製","未鑑定"].map(label=>({label,criteria:teachingStatus(label)}));
++  if(slot==="equipment"){
++    const nearby=RoomItems.nearbyEquipment(raw,task.realm);
++    if(nearby.length)return nearby.slice(0,8).map(({item})=>({label:item.name??item.type,criteria:{item}}));
++  }
+   const kind=slot==="equipment"?"equipment":"stat";
+   const lookupTask=slot==="implicit"?{...task,text:"瓦爾 "+raw}:task;
+   const rows=studioDictionary(lookupTask,{trace:{trade:gear,unknown:term},knowledge},[{kind,query:term}])
+@@ -557,21 +563,11 @@
+     let criteria=picked??memory?.criteria??teachingParse(task,slot,raw,gear,knowledge.rules);
+     // 矛盾時的臨時選擇（例如瓦詞＋未瓦，選已瓦）只用在這一次，絕不寫進永久記憶
+     if(picked&&(teachingConflictFields(raw).length||local&&JSON.stringify(local)!==JSON.stringify(picked)))noStore.add(slot);
++    if(slot==="equipment"&&criteria?.item&&!picked&&!memory&&!RoomItems.exactIdentities(raw,task.realm).length)noStore.add(slot);
+     let options;
+     if(!criteria){
+       options=teachingOptions(task,slot,raw,gear,knowledge);
+-      const ambiguous=slot==="implicit"&&/^召喚物\s*\+?\d+$/u.test(raw);
+-      // 「其他 / 狀態」裡本機認得、但自相矛盾（未瓦＋已瓦）的條件直接追問玩家，不花 AI；真正不認得的黑話仍可交給 AI 研究
+-      const contradiction=slot==="status"&&RoomItems.marketStatus(raw.replace(/未瓦/gu,"未汙染").replace(/已瓦/gu,"已汙染")).conflict;
+-      if(key&&!contradiction&&options.length&&!selections[slot]&&!ambiguous){
+-        const prompt=JSON.stringify({slot,text:raw,dictionary:options.map(({label},index)=>({id:index+1,label}))});
+-        try{
+-          const result=await callReal(env,"gemini","只在指定分類候選中選擇。僅回覆 JSON 整數編號，歧義或無匹配回 null。",prompt,30,
+-            STUDIO_CASE+"classified:"+task.id,{studio:true,geminiKey:key,timeoutMs:5000});
+-          usage.push({...result.usage,provider:"gemini"});
+-          if(Number.isInteger(result.answer))criteria=options[result.answer-1]?.criteria;
+-        }catch(error){if(error.studioUsage)usage.push({...error.studioUsage,provider:"gemini"});}
+-      }
++
+     }
+     const previous=Object.values(confirmed).map(value=>value.criteria);
+     if(criteria&&teachingPlan(task,[...previous,criteria])){
+--- a/airoom-review/v1.6/build.py
++++ b/airoom-review/v1.6/build.py
+@@ -262,10 +262,11 @@
+     }
+     const categoryWord=itemName.split(/[\\s、，,；;。]+/u).some(term=>
+       words.some(word=>word.k==='category'&&word.t===term));
+-    const lock=nonGem??(!categoryWord&&!defence?RoomItems.find(prepared,t.realm,'gem'):null);
++    const lock=nonGem??(!categoryWord&&!defence?(RoomItems.find(prepared,t.realm,'gem')??RoomItems.nearbyLock(itemName,t.realm,words)):null);
+     diagnosis.itemCategory=lock?.itemCategory;
+     if(lock?.ambiguous){
+-      diagnosis.localMessage='符合多個正式物品名稱，請補充完整的物品名稱。';
++      diagnosis.nearbyNames=lock.candidates;
++      diagnosis.localMessage=lock.candidates?'請確認物品名稱：'+lock.candidates.slice(0,6).join('、'):'符合多個正式物品名稱，請補充完整的物品名稱。';
+       diagnosis.unknown=itemName;
+       return null;
+     }
+@@ -487,13 +488,6 @@
+     page = splice(page, '<button class="primary" id="submit">解析需求</button>',
+                   '<button class="primary" id="submit">解析需求</button>'
+                   '<button class="primary" id="newSearch" hidden>重新查詢</button>')
+-    page = splice(page, '<p id="cloudState" role="status"></p>',
+-                  '<p id="cloudState" role="status"></p>'
+-                  '<form id="geminiSettings"><label for="geminiKey">自訂 Gemini API Key</label>'
+-                  '<input id="geminiKey" type="password" autocomplete="off" maxlength="200" spellcheck="false">'
+-                  '<button type="submit">儲存在此瀏覽器</button><button id="geminiRemove" type="button">移除自訂金鑰</button>'
+-                  '<p id="geminiStatus" role="status"></p>'
+-                  '<small>請使用未啟用 Google Cloud Billing 的 Gemini 專案金鑰。</small></form>')
+     assets["index.html"] = page
+     script = splice(script, "if(!cloudConnected){$('cloudControls').open=true;return;}",
+                     "if(!cloudConnected){$('developerPanel').open=true;$('cloudControls').open=true;$('cloudCode').focus();return;}")
+@@ -530,10 +524,10 @@
+                     "function resolveCenter(t,confirmAlias=false,noAI=false){")
+     script = splice(script, "expires:t.expires,...(confirmAlias?",
+                     "expires:t.expires,...(cloudMode?{noAI,autoResearch:!noAI}:noAI?{noAI:true}:{}),...(confirmAlias?")
+-    script = splice(script, "已知條件優先用既有知識。未解片段由已啟用的 AI 核對。",
+-                    "先用本機資料核對。未辨識的條件會由 Gemini 接手。")
++    script = splice(script, "'已知條件優先用既有知識。未解片段由已啟用的 AI 核對。'",
++                    "(info.claudeConfigured?'本機查不到時由 Claude 研究。':'本機查詢已啟用，Claude 研究未啟用。')")
+     script = splice(script, "'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(9000)",
+-                    "'Content-Type':'application/json',...geminiHeaders(op,data)},body:JSON.stringify(data),redirect:'error',signal:AbortSignal.timeout(op==='classify'?30000:9000)")
++                    "'Content-Type':'application/json',},body:JSON.stringify(data),redirect:'error',signal:AbortSignal.timeout(op==='classify'?30000:9000)")
+     script = splice(script, "await resolveCenter(t,confirmAlias):",
+                     "await resolveCenter(t,confirmAlias,noAI):")
+     script = splice(script, "   started=true;\n   x.relay=true;",
+@@ -546,13 +540,14 @@
+     script = splice(script, "  addRow(log,providerNames.join(' → ')||'AI API',String(i.requests??0)+' 次');",
+                     """  addRow(log,'AI API 次數',String(i.requests??0)+' 次');
+   if(i.model)addRow(log,'AI 模型',i.model);
+-  if(i.provider==='gemini')el('small','D1 依 Gemini 免費方案記錄用量，Google 計費以專案設定為準。',log);
++  
+   if(i.error)addRow(log,'AI 狀態',i.error);""")
+     script = splice(script, "  const providerNames=(i.providers??(i.provider?[i.provider]:[])).map(model=>model==='openai'?'GPT':'Claude');\n","")
+     script = splice(script, " if(t.relay&&!t.received)action(a,'取消',()=>finishTask(t,'cancelled'));",
+                     """ if(t.relay&&!t.received)action(a,'取消',()=>finishTask(t,'cancelled'));
+  if(cloudMode&&(!cloudConnected&&!t.result||t.received&&t.relayError))
+    action(a,'交給 AI 解析',()=>researchCloud(t));""")
++    script = script.replace("addRow(r,'處理狀態',t.relayError)", "addRow(r,'處理狀態',studioErrorText(t.relayError))").replace("addRow(log,'AI 狀態',i.error)", "addRow(log,'AI 狀態',studioErrorText(i.error))")
+     assets["studio.js"] = script + "\n" + (HERE / "classified-ui.js").read_text()
+ 
+ 
+@@ -770,7 +765,7 @@
+   const analysis=knowledge?RoomResolver.run({task,...knowledge}):local;
+   analysis.noAI=RoomCore.moduleFor(task.text)==="poe1"?input.noAI!==false:input.noAI===true;
+   analysis.autoResearch=input.autoResearch===true&&!analysis.noAI;
+-  analysis.geminiKey=analysis.autoResearch?geminiKey:null;""")
++  """)
+     source = splice(source, "  if(!pending&&!verified&&analysis.study){",
+                     """  if(!pending&&!verified&&analysis.itemSearch)
+     verified=RoomItems.answer(task,analysis.itemSearch,spoken,knowledge.rules);
+@@ -792,14 +787,13 @@
+     analysis.study.parts.some(part=>!part.fixed&&/^[+-]?\d{1,5}$/u.test(part.raw));
+   if(poe&&(analysis.noAI||!analysis.autoResearch&&(knownAmbiguity||unitPending)||!providers.length))''')
+     source = splice(source, '  if(analysis.clarification)return studioWaitForAnswer',
+-                    '  if(analysis.clarification&&!analysis.autoResearch)return studioWaitForAnswer')
++                    '  if(analysis.clarification&&(!analysis.autoResearch||analysis.diagnosis?.nearbyNames))return studioWaitForAnswer')
+     source = splice(source, '  const providers=["anthropic","openai"].filter(which=>studioProvider(env,which));\n  const unitPending=',
+-                    '''  const providers=analysis.autoResearch?(analysis.geminiKey?["gemini"]:[]):
+-    ["anthropic","openai"].filter(which=>studioProvider(env,which));
++                    '''  const providers=(poe?["anthropic"]:["anthropic","openai"]).filter(which=>studioProvider(env,which));
+   const unitPending=''')
+     source = splice(source, '  if(poe&&(analysis.noAI||!analysis.autoResearch&&(knownAmbiguity||unitPending)||!providers.length))',
+                     '''  if(analysis.autoResearch&&poe&&!providers.length){
+-    return studioWaitForAnswer(env,task,studioGeminiFailure(task,analysis,"api_config","尚未設定有效的 Gemini API Key。"));
++    return studioWaitForAnswer(env,task,studioQuestion(task,analysis,"local_only"));
+   }
+   if(poe&&(analysis.noAI||!analysis.autoResearch&&(knownAmbiguity||unitPending)||!providers.length))''')
+     source = splice(source, '  if(!prompt||enc.encode(prompt).length>(poe?STUDIO_RESEARCH_LIMIT:2400)){',
+@@ -807,13 +801,13 @@
+     if(poe&&analysis.autoResearch)return studioWaitForAnswer(env,task,
+       studioGeminiFailure(task,analysis,"request_too_long","查詢內容過長，請縮短後重試。"));''')
+     source = splice(source, '...(poe?[STUDIO_BUILD]:[]),task.realm,task.league,task.text.normalize("NFKC")',
+-                    '...(poe?[STUDIO_BUILD]:[]),...(analysis.geminiKey?["gemini",STUDIO_GEMINI_MODEL,hex(await sha(JSON.stringify([env.ROOM_TOKEN,analysis.geminiKey])))]:[]),task.realm,task.league,task.text.normalize("NFKC")')
++                    '...(poe?[STUDIO_BUILD]:[]),...(analysis.autoResearch?["anthropic",env.ANTHROPIC_MODEL??"local-only"]:[]),task.realm,task.league,task.text.normalize("NFKC")')
+     source = splice(source, 'async function studioResolve(env, ctx, input) {',
+                     'async function studioResolve(env, ctx, input, geminiKey) {')
+     source = splice(source, 'if (op === "resolve") return studioResolve(env, ctx, data);',
+-                    'if (op === "resolve") return studioResolve(env,ctx,data,studioGeminiKey(env,req));')
++                    'if (op === "resolve") return studioResolve(env,ctx,data);')
+     source = splice(source, '  if (op === "knowledge") return studioKnowledge(env, data);',
+-                    '  if (op === "classify") return studioClassify(env,data,studioGeminiKey(env,req));\n'
++                    '  if (op === "classify") return studioClassify(env,data);\n'
+                     '  if (op === "memory") return studioTeachingLookup(env,data);\n'
+                     '  if (op === "knowledge") return studioKnowledge(env, data);')
+     source = splice(source, '  const local=RoomResolver.run({task,rules:[],scoped:[]});',
+@@ -825,9 +819,9 @@
+     source = splice(source, '["cancel", "close", "get", "answer"].includes(op)',
+                     '["cancel", "close", "get", "answer","research"].includes(op)')
+     source = splice(source, '  if(op==="answer")return studioAnswer',
+-                    '  if(op==="research")return studioRetryResearch(env,ctx,row,data,studioGeminiKey(env,req));\n  if(op==="answer")return studioAnswer')
++                    '  if(op==="research")return studioRetryResearch(env,ctx,row,data);\n  if(op==="answer")return studioAnswer')
+     source = splice(source, 'studioBuild:STUDIO_BUILD });',
+-                    'geminiConfigured:Boolean(env.GEMINI_API_KEY?.trim()),studioBuild:STUDIO_BUILD });')
++                    'studioBuild:STUDIO_BUILD });')
+     source = splice(source, ' if(clarification)return {clarification,diagnosis};',
+                     ' if(clarification)return {clarification,diagnosis,trace:{trade:diagnosis.known,unknown:diagnosis.unknown}};')
+     resolved = """function studioResolvedTrace(trace, reply) {
+--- a/airoom-review/v1.6/follow-up.js
++++ b/airoom-review/v1.6/follow-up.js
+@@ -32,34 +32,9 @@
+  return submitCloud(task,false,undefined,false,Boolean(task.question||task.received&&task.relayError));
+ }
+ 
+-const geminiStorageKey='airoom.gemini.apiKey';
+-function savedGeminiKey(){
+- try{return localStorage.getItem(geminiStorageKey)||'';}catch{return '';}
++function studioErrorText(text){
++ return typeof text==='string'&&text.includes('Gemini API Key')?'此筆研究當時未啟用。':text;
+ }
+-function geminiHeaders(op,data){
+- if(op!=='research'&&op!=='classify'&&(op!=='resolve'||data.autoResearch!==true))return {};
+- const key=savedGeminiKey();
+- return key?{'X-AIROOM-Gemini-Key':key}:{};
+-}
+-function showGeminiSetting(){
+- $('geminiStatus').textContent=savedGeminiKey()?'已儲存自訂金鑰。':'使用 Worker 環境金鑰。';
+-}
+-$('geminiSettings').onsubmit=guard(event=>{
+- event.preventDefault();
+- const input=$('geminiKey'),key=input.value.trim();
+- if(key&&!/^[A-Za-z0-9_-]{20,200}$/u.test(key))throw Error('Gemini API Key 格式不符');
+- if(key)localStorage.setItem(geminiStorageKey,key);
+- else localStorage.removeItem(geminiStorageKey);
+- input.value='';
+- showGeminiSetting();
+-});
+-$('geminiRemove').onclick=guard(()=>{
+- localStorage.removeItem(geminiStorageKey);
+- $('geminiKey').value='';
+- showGeminiSetting();
+-});
+-showGeminiSetting();
+-
+ function renderFollowUp(parent,task,draft){
+  const form=el('form','',parent);
+  const label=el('label','補充回答',form);
+--- a/airoom-review/v1.6/research.js
++++ b/airoom-review/v1.6/research.js
+@@ -427,7 +427,7 @@
+     stopReason:stopReason==="MAX_TOKENS"?"max_tokens":stopReason?.toLowerCase()??null};
+ }
+ 
+-async function studioRetryResearch(env,ctx,row,input,geminiKey) {
++async function studioRetryResearch(env,ctx,row,input) {
+   const original=JSON.parse(row.outcome??"null");
+   if(row.cancelled||row.expires<=Date.now()||row.status==="running"&&row.deadline>Date.now())
+     return json(studioOutcome(row,input.id,false));
+@@ -437,7 +437,7 @@
+   if(!saved || (original.question?.id??null)!==(input.questionId??null) ||
+     !["needs_input","failed"].includes(original.status))
+     return json(studioOutcome(row,input.id,false));
+-  if(!geminiKey)return json(studioOutcome(row,input.id,false));
++  if(!studioProvider(env,"anthropic"))return json(studioOutcome(row,input.id,false));
+   const task=RoomCore.create(saved.text,saved.realm,saved.league,input.id,row.expires-1_800_000);
+   const knowledge=await studioRules(env,task);
+   const analysis=RoomResolver.run({task,...knowledge});
+@@ -447,12 +447,12 @@
+   analysis.dialogue={...context?.dialogue,original:continuation?.initialText??context?.original??task.text,
+     question:original.reply?.args?.text,history,previousIntent:continuation?.intent??context?.dialogue?.previousIntent};
+   analysis.autoResearch=true;
+-  analysis.geminiKey=geminiKey;
++
+   const prompt=studioResearchPrompt(task,analysis,analysis.dialogue);
+   if(enc.encode(prompt).length>STUDIO_RESEARCH_LIMIT)return json(studioOutcome(row,input.id,false));
+   const fingerprint=hex(await sha(JSON.stringify([STUDIO_BUILD,"research",task.id,row.fingerprint])));
+   return studioQueueAnswer(env,ctx,row,task,{...analysis,priorInference:original.inference,
+-    requestFingerprint:original.requestFingerprint??row.fingerprint},knowledge,prompt,["gemini"],fingerprint);
++    requestFingerprint:original.requestFingerprint??row.fingerprint},knowledge,prompt,["anthropic"],fingerprint);
+ }
+ 
+ async function studioInferResearch(env,task,analysis,providers,fingerprint,started) {

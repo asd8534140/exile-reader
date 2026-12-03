@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent
 CANDIDATE = os.environ["GITHUB_SHA"]
 PRODUCTION = "teach-room"
 MODULE_HASHES = {
-    "worker-v1.5.mjs": "6fa87b60cb4172e05d212c2a5005967901f50a63847c085fe9adbe24decd7e36",
+    "worker-v1.5.mjs": "9823364a878d9a4bf6eebf45e716c6ec927afa92b6d87887505675947250328b",
     "teach-room-legacy.mjs": "26bd0d85328cf1444e53baec363c29cbc32f61dae6ee7cdde3aa0fe1c7419546",
 }
 UUID = re.compile(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")
@@ -261,6 +261,20 @@ def smoke(origin, room_token):
             page.locator("#cloudCode").fill(room_token)
             page.get_by_role("button",name="連線",exact=True).click()
             page.get_by_text(re.compile("雲端已連線")).first.wait_for()
+            require("Claude 研究未啟用" in page.locator("#cloudState").text_content(),"Incorrect stage provider status")
+            require(page.locator("#geminiSettings").count()==0,"Legacy Gemini settings still present")
+            for name in ["風暴籠罩","風暴壟罩"]:
+                req={"id":str(uuid.uuid4()),"text":name+" 2D以內","realm":"tw","league":"巫影密會","noAI":True}
+                reply=browser_json(origin+"/api/studio/resolve","Stage item lookup",{"Content-Type":"application/json"},canonical(req))
+                args=reply.get("reply",{}).get("args",{})
+                require(args.get("item",{}).get("name")=="風暴籠罩" and args.get("price",{}).get("max")==2 and reply["inference"]["requests"]==0,"Stage name lookup failed")
+            payload={"fields":{"equipment":"風暴壟罩"},"realm":"tw","league":"巫影密會","persist":False}
+            fields=browser_json(origin+"/api/studio/classify","Stage classified lookup",{"Content-Type":"application/json"},canonical(payload))
+            require(fields["reply"]["args"]["item"]["name"]=="風暴籠罩" and fields["inference"]["requests"]==0,"Classified typo lookup failed")
+            req={"id":str(uuid.uuid4()),"text":"戒指 待確認黑話八九","realm":"tw","league":"巫影密會","autoResearch":True,"noAI":False}
+            unknown=browser_json(origin+"/api/studio/resolve","Stage local fallback",{"Content-Type":"application/json"},canonical(req))
+            require(unknown["status"]=="needs_input" and unknown["inference"]["requests"]==0 and "Gemini" not in str(unknown),"Local fallback failed")
+            print("Stage verified exact name, typo, classified lookup and Claude-disabled local clarification.")
             panel.locator(":scope > summary").click()
             values={"#sentence":"失落同心", **{"#classified [name="+key+"]":value for key,value in
                     {"equipment":"火袍","implicit":"力量20%","stat":" 血100 ","status":"6L 未複製"}.items()}}
