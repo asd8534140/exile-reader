@@ -11,7 +11,8 @@ import android.widget.TextView;
 /** One settings list for both the app and the floating pet ring, so the two always show the same entries. */
 public final class SettingsHubActivity extends Activity {
     private static final Object[][] ENTRIES={
-        {"🔑","AI 設定／教學聊天室",AiSettingsActivity.class},
+        {"🔑","AI 設定（買裝 Gemini 鑰匙）",AiSettingsActivity.class},
+        {"📷","截圖 AI 查價（Claude 金鑰）",ClaudeSettingsActivity.class},
         {"🐾","桌寵設定（含提醒、動作預覽）",PetSettingsActivity.class},
         {"🧠","換腦搜尋",BrainActivity.class},
         {"🩺","診斷中心",DiagnosticsActivity.class},

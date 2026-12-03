@@ -41,6 +41,8 @@ final class ReaderView extends LinearLayout {
     static final int INK = Color.rgb(247,235,217);
     static final int MUTED = Color.rgb(200,182,155);
     static final int GOLD = Color.rgb(232,183,121);
+    /** 教學聊天室／教詞／問 AI 俗稱的入口（買裝改用 Gemini＋更正後不再顯示；舊資料仍保留並提供給 Gemini）。 */
+    static final boolean TEACH_ENTRIES = false;
     static final int LINE = Color.rgb(86,68,51);
     static final int WARN = Color.rgb(255,107,94);
 
@@ -575,7 +577,7 @@ final class ReaderView extends LinearLayout {
         addRow(content,label("開著倉庫頁按下面的鍵記一次；過一段時間再記一次，曲線就是資產變化。每次請用同一個倉庫頁（例如通貨頁），中間不要買賣，數字才準。",12,MUTED,false));
         Button record=action("📸  記錄倉庫",()->{
             if (stashAction!=null) stashAction.run();
-            else Toast.makeText(getContext(),"倉庫估價要在浮窗裡用（需要 AI 設定的金鑰）。",Toast.LENGTH_LONG).show();
+            else Toast.makeText(getContext(),"倉庫估價要在浮窗裡用（需要「設定 → 截圖 AI 查價」的金鑰）。",Toast.LENGTH_LONG).show();
         });
         record.setTextSize(19);
         record.setMinHeight(dp(64));
@@ -1065,8 +1067,7 @@ final class ReaderView extends LinearLayout {
         addRow(content,label("幫我找",19,INK,true));
         addRow(content,label("「"+sentence+"」",14,MUTED,false));
         if (!plan.understood()) {
-            addRow(content,label("看不懂這句要找什麼。可以寫成「血量100以上 混抗30 的戒指」「魔血國際服多少」，或丟到聊天室讓小克驗證。",14,INK,false));
-            addRow(content,action("丟到聊天室，讓小克驗證",()->roomSubmit(sentence)));
+            addRow(content,label("看不懂這句要找什麼。可以換個說法再查一次。",14,INK,false));
             moreMenu(self,sentence,plan,aiNote);
             return;
         }
@@ -1094,16 +1095,13 @@ final class ReaderView extends LinearLayout {
             return;
         }
         if (aiNote==null && plan.leftover.isEmpty() && plan.uncertain) {
-            addRow(content,label("有些詞綴是用相似度比對出來的，不是完全吻合；搜尋前可以丟到聊天室讓小克驗證。",12,MUTED,false));
-            addRow(content,action("丟到聊天室，讓小克驗證",()->roomSubmit(sentence)));
+            addRow(content,label("有些詞綴是用相似度比對出來的，不是完全吻合；搜尋前請確認上面的條件。",12,MUTED,false));
         }
         if (aiNote==null && !plan.leftover.isEmpty()) {
             // Typos / slang the local parser did not use: say so, offer corrections and learning, never drop silently.
             addRow(content,label("沒看懂：「"+plan.leftover+"」（沒放進搜尋）",14,GOLD,false));
-            if (plan.unsupportedQualifier) addRow(content,label("你提到召喚物／圖騰／敵人／武器這類限定，但這個詞綴我還不確定是哪一條，所以沒有拿玩家自己的詞綴去搜（那會搜錯）。可以改成完整的詞綴名，或按下方教我。",12,MUTED,false));
+            if (plan.unsupportedQualifier) addRow(content,label("你提到召喚物／圖騰／敵人／武器這類限定，但這個詞綴我還不確定是哪一條，所以沒有拿玩家自己的詞綴去搜（那會搜錯）。可以改成完整的詞綴名。",12,MUTED,false));
             for (String[] fix:TradeFinder.suggestions(plan.leftover,sentence)) addRow(content,action(fix[0],()->finder(fix[1])));
-            for (String word:TradeFinder.leftoverWords(sentence,plan.leftover)) addRow(content,action("記住「"+word+"」是什麼",()->teachWord(word,sentence)));
-            addRow(content,action("丟到聊天室，讓小克驗證",()->roomSubmit(sentence)));
         }
         String text=plan.priceOnly()?TradeFinder.priceText(plan):null;
         if (text!=null) {
@@ -1135,6 +1133,7 @@ final class ReaderView extends LinearLayout {
 
     /** One 「更多」 button instead of a stack of secondary buttons: AI second look, send to the chat room, learned words / rule packs. */
     private void moreMenu(Runnable self,String sentence,TradeFinder.Plan plan,String aiNote) {
+        if (!TEACH_ENTRIES) return;   // 1.29.1：教學聊天室入口已隱藏
         Button more=action("更多 ▾",()->{});
         more.setOnClickListener(view->{
             android.widget.PopupMenu menu=new android.widget.PopupMenu(getContext(),more);
@@ -1152,6 +1151,7 @@ final class ReaderView extends LinearLayout {
 
     /** 「已教過的詞」 entry (only when there are any). */
     private void learnedLink(Runnable back) {
+        if (!TEACH_ENTRIES) return;   // 1.29.1：已教過的詞入口已隱藏（資料保留給 Gemini 參考）
         int n=LearnedTerms.all().size();
         if (n>0) addRow(content,action("已教過的詞（"+n+"）",()->learnedTermsPage(back)));
         else addRow(content,action("已教過的詞／匯入規則包",()->learnedTermsPage(back)));
@@ -1403,7 +1403,7 @@ final class ReaderView extends LinearLayout {
                 ClaudeKey key=new ClaudeKey(context);
                 String apiKey;
                 try {apiKey=key.read();} catch (Exception bad) {apiKey=null;}
-                if (apiKey==null) throw new java.io.IOException("尚未設定 Anthropic 金鑰（主畫面「AI 設定」）");
+                if (apiKey==null) throw new java.io.IOException("尚未設定 Anthropic 金鑰（設定 → 截圖 AI 查價）");
                 loadSearchLexicon(context);
                 TradeFinder.Items items=finderItems();
                 List<Poedb.Entry> candidates=Poedb.fuzzyCandidates(sentence,30);
@@ -2429,7 +2429,7 @@ final class ReaderView extends LinearLayout {
         lastChat=session;
         backBar(this::home);
         addRow(content,label("和 Claude 聊天",19,INK,true));
-        addRow(content,label("用你的金鑰（Haiku，每句約 NT$0.01）。人格卡在主畫面「AI 設定」可以改。",12,MUTED,false));
+        addRow(content,label("用你的金鑰（Haiku，每句約 NT$0.01）。人格卡在「設定 → 截圖 AI 查價」可以改。",12,MUTED,false));
         chatList=new LinearLayout(getContext());
         chatList.setOrientation(VERTICAL);
         addRow(content,chatList);
@@ -2748,6 +2748,7 @@ final class ReaderView extends LinearLayout {
 
     /** 「問 AI 這是什麼」 under an empty search: never automatic unless the user turned that on. */
     private void aiGuess(Lookup state,LinearLayout panel) {
+        if (!TEACH_ENTRIES) return;   // 1.29.1：「問 AI 這是什麼（俗稱）」已隱藏
         Runnable back=()->showLookup(state);
         if (!state.aiAsked) {
             Button ask=action("問 AI 這是什麼（Haiku，約 NT$0.01）",()->askAi(state));
@@ -2933,7 +2934,7 @@ final class ReaderView extends LinearLayout {
             return;
         }
         addRow(content,label("裝備查價",18,INK,true));
-        addRow(content,label("在桌寵圈圈按「查價」截一張，AI 看圖後自動查價（金鑰在 設定→AI 設定）。",12,MUTED,false));
+        addRow(content,label("在桌寵圈圈按「查價」截一張，AI 看圖後自動查價（金鑰在 設定 → 截圖 AI 查價）。",12,MUTED,false));
         addRow(content,label("擷取辨識（備援）",14,INK,true));
         captureOptions();
         addRow(content,label(status,14,MUTED,false));

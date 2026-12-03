@@ -602,12 +602,12 @@ public final class OverlayService extends Service {
         ClaudeKey key=new ClaudeKey(this);
         if (!key.configured()) {
             if (!expanded) expand(true);
-            reader.showAiStatus("尚未設定 Anthropic 金鑰：主畫面「AI 設定」→ 截圖 AI 查價，貼上金鑰後按「儲存截圖 AI 設定」。");
+            reader.showAiStatus("尚未設定 Anthropic 金鑰：「設定 → 截圖 AI 查價」，貼上金鑰後按「儲存截圖 AI 設定」。");
             return true;
         }
         if (!key.enabled()) {
             if (!expanded) expand(true);
-            reader.showAiStatus("截圖 AI 查價已暫停：到「AI 設定」勾選「啟用截圖 AI 查價」。");
+            reader.showAiStatus("截圖 AI 查價已暫停：到「設定 → 截圖 AI 查價」勾選「啟用截圖 AI 查價」。");
             return true;
         }
         if (busy) {
@@ -779,7 +779,7 @@ public final class OverlayService extends Service {
         ClaudeKey key=new ClaudeKey(this);
         if (!key.configured()) {
             if (!expanded) expand(true);
-            reader.showAiStatus("倉庫估價要用 AI 看圖：先到主畫面「AI 設定」貼上 Anthropic 金鑰。");
+            reader.showAiStatus("倉庫估價要用 AI 看圖：先到「設定 → 截圖 AI 查價」貼上 Anthropic 金鑰。");
             return;
         }
         if (busy) {petSay("等我一下","上一次還在處理中…",3000);return;}

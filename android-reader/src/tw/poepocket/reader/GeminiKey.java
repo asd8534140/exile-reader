@@ -24,17 +24,17 @@ final class GeminiKey {
     boolean configured() { return !prefs.getString("key", "").isEmpty(); }
     String model() { String m = prefs.getString("model", "").trim(); return m.isEmpty() ? DEFAULT_MODEL : m; }
     void setModel(String model) { prefs.edit().putString("model", model == null ? "" : model.trim()).apply(); }
-    String masked() { String tail = prefs.getString("tail", ""); return tail.isEmpty() ? "未設定" : "AIza…" + tail; }
+    String masked() { String tail = prefs.getString("tail", ""); return tail.isEmpty() ? "未設定" : "已設定（…" + tail + "）"; }
 
     void save(String key) throws Exception {
-        key = key.trim();
-        if (!key.matches("[A-Za-z0-9_\\-]{20,200}")) throw new IllegalArgumentException("鑰匙格式不對，應該是 AIza 開頭的一長串英數字");
+        key = key.trim();   // 不限開頭（新鑰匙是 AQ. 開頭，舊的是 AIza），只要不是空白就收
+        if (key.isEmpty()) throw new IllegalArgumentException("請先貼上鑰匙");
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
         cipher.init(Cipher.ENCRYPT_MODE, secret(true));
         byte[] encrypted = cipher.doFinal(key.getBytes(StandardCharsets.UTF_8));
         prefs.edit().putString("key", Base64.encodeToString(encrypted, Base64.NO_WRAP))
             .putString("iv", Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP))
-            .putString("tail", key.substring(key.length() - 4)).apply();
+            .putString("tail", key.substring(Math.max(0, key.length() - 4))).apply();
     }
 
     String read() throws Exception {

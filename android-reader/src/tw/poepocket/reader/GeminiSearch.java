@@ -143,9 +143,26 @@ final class GeminiSearch {
         return out.toString();
     }
 
+    /** 「測試連線」：送一句很短的話，成功就回傳實際用到的模型名稱，失敗丟出白話錯誤。 */
+    static String ping(String apiKey, String model) throws IOException, JSONException {
+        String body = new JSONObject()
+            .put("contents", new JSONArray().put(new JSONObject().put("role", "user")
+                .put("parts", new JSONArray().put(new JSONObject().put("text", "請只回覆 OK")))))
+            .put("generationConfig", new JSONObject().put("maxOutputTokens", 16)).toString();
+        String name = model == null || model.trim().isEmpty() ? GeminiKey.DEFAULT_MODEL : model.trim();
+        int[] status = new int[1];
+        String text = post(name, apiKey, body, status);
+        if (status[0] == 404 && !name.equals(FALLBACK_MODEL)) {
+            name = FALLBACK_MODEL;
+            text = post(name, apiKey, body, status);
+        }
+        if (status[0] != 200) throw new IOException(friendlyError(status[0], text));
+        return name;
+    }
+
     static String friendlyError(int status, String text) {
         switch (status) {
-            case 400: return text != null && (text.contains("API_KEY") || text.contains("API key"))
+            case 400: return text != null && (text.contains("API_KEY") || text.contains("API key") || text.contains("api key"))
                 ? "Gemini 鑰匙無效，請到「設定 → AI 設定」重新貼上。" : "Gemini 不接受這次的請求（400）。";
             case 401: case 403: return "Gemini 鑰匙沒有權限，請確認鑰匙是否正確。";
             case 404: return "找不到設定的 Gemini 模型，請到「設定 → AI 設定」改模型名稱。";

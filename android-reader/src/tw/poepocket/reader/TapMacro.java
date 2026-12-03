@@ -135,13 +135,13 @@ final class TapMacro {
         boolean sonnet=key.model().equals(ClaudeKey.SONNET);
         android.widget.PopupMenu menu=new android.widget.PopupMenu(context,anchor);
         menu.getMenu().add(0,1,0,"模型："+(sonnet?"Sonnet（較準）":"Haiku（便宜）")+" → 切換");
-        menu.getMenu().add(0,2,1,"開啟 AI 設定");
+        menu.getMenu().add(0,2,1,"開啟截圖 AI 查價設定");
         menu.setOnMenuItemClickListener(item->{
             if (item.getItemId()==1) {
                 key.setModel(sonnet?ClaudeKey.HAIKU:ClaudeKey.SONNET);
                 Toast.makeText(context,"已改用 "+(sonnet?"Haiku":"Sonnet"),Toast.LENGTH_SHORT).show();
             } else {
-                context.startActivity(new Intent(context,AiSettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                context.startActivity(new Intent(context,ClaudeSettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             }
             return true;
         });
