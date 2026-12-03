@@ -1,5 +1,16 @@
 --- a/airoom-review/v1.6/follow-up.js
 +++ b/airoom-review/v1.6/follow-up.js
+@@ -8,8 +8,8 @@
+  const active=task?.state==='pending'&&task.expires>Date.now();
+  const waiting=active&&(task.question||task.relay&&!task.received&&!task.relayError);
+  const draft=$('sentence').value.trim();
+- const complete=searchComplete(task)&&(!draft||draft===task.text.trim());
+- $('submit').hidden=Boolean(waiting||complete);
++ const complete=searchComplete(task);
++ $('submit').hidden=Boolean(waiting||complete&&(!draft||draft===task.text.trim()));
+  $('newSearch').hidden=Boolean(waiting||!complete);
+ }
+ 
 @@ -19,7 +19,7 @@
  }
  
@@ -31,3 +42,34 @@
      console.log(JSON.stringify({twQuote,intQuote,reference}));
  
      for(const [text,type,filters,stats] of [
+@@ -226,6 +226,8 @@
+     await form.getByLabel('瓦詞 / 隱性').fill('召喚物+1');
+     await form.getByLabel('一般詞綴').fill('火炕40、最小紅球');
+     await form.getByLabel('其他 / 狀態').fill('6L 未複製');
++    const initialFields=await form.locator('[name]').evaluateAll(nodes=>nodes.map(node=>node.value));
++    const assertFields=async()=>assert.deepEqual(await form.locator('[name]').evaluateAll(nodes=>nodes.map(node=>node.value)),initialFields);
+     const startTeaching=response('classify');
+     await form.getByRole('button',{name:'分類查詢並記住'}).click();
+     const learned=await (await startTeaching).json();
+@@ -239,6 +241,8 @@
+       assert.equal(applied.inference.requests,0);
+     }
+     await pressNewSearch(page);
++    await assertFields();
++    assert.equal(await sentenceValue(page),'大CI');
+     await typeSentence(page,'火袍 召喚物+2 火炕45 最小紅球 6L 未複製');
+     const replay=response('memory');
+     await pressSubmit(page);
+@@ -320,10 +324,12 @@
+     assert.deepEqual(answers, [{id: resolve[0].id, questionId: pending.question.id, answer: '我是指剛好245%的意思'}]);
+     assert.equal(resolve.length, 1);
+     await result.getByRole('link',{name:'前往官方市集'}).waitFor();
++    await assertFields();
+     assert.equal(await sentenceValue(page),draft);
+     assert.equal(await controlShown(page,'submit'),true);
+     await page.getByRole('button',{name:'任務紀錄',exact:true}).click();
+     await page.locator('#tasks').getByRole('button',{name:/21等 20品 啟蒙/}).click();
++    await assertFields();
+     assert.equal(await sentenceValue(page),draft);
+     assert.equal(await field.count(), 0);
+     assert.equal(await developer.evaluate(node => node.open), false);

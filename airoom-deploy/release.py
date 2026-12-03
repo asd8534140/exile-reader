@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent
 CANDIDATE = os.environ["GITHUB_SHA"]
 PRODUCTION = "teach-room"
 MODULE_HASHES = {
-    "worker-v1.5.mjs": "ea5bbddb379be4eb1b5b4497ea312caea328dbb7ef42343019efdeb7b91fb6b8",
+    "worker-v1.5.mjs": "6fa87b60cb4172e05d212c2a5005967901f50a63847c085fe9adbe24decd7e36",
     "teach-room-legacy.mjs": "26bd0d85328cf1444e53baec363c29cbc32f61dae6ee7cdde3aa0fe1c7419546",
 }
 UUID = re.compile(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")
