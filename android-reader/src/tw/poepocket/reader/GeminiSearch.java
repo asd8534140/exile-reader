@@ -97,7 +97,15 @@ final class GeminiSearch {
             "10. 戰亂／永恆珠寶（輝煌的虛榮、激進的信仰、致命的驕傲、優雅的高傲、殘酷的紀律、英勇的悲劇）：將領名＋編號，"
                 + "例「多里亞尼 1234」→ item=輝煌的虛榮，條件 text=「浸泡在以多里亞尼之名獻祭的#條生命中」、min=1234、max=1234（編號最小值與最大值都填同一個數字）。",
             "11. 帶選項的特殊詞綴（例如逃脫不能：「天賦樹中在範圍XX內未連結的天賦仍然可以配置」，XX 是核心天賦的台服名稱，例「移形換影」「異靈之體」）"
-                + "要把選項名稱直接寫進 text，一字不差。");
+                + "要把選項名稱直接寫進 text，一字不差。") + extraPrompt();
+    }
+
+    /** 買裝規則檔裡額外的規則（可免重裝同步）。 */
+    private static String extraPrompt() {
+        StringBuilder b = new StringBuilder();
+        int n = 12;
+        for (String line : BuyRules.current().prompt) b.append('\n').append(n++).append(". ").append(line);
+        return b.toString();
     }
 
     /** @param learned 以前在「教詞」頁教過的詞（{寫法, 意思}），當作次要參考。 */
@@ -306,10 +314,6 @@ final class GeminiSearch {
         return Double.isNaN(v) ? null : v;
     }
 
-    /** 本地秒查時可以忽略的口語字（只在每一段的頭尾去掉，不會切到詞的中間）。 */
-    private static final String[] FILLERS = {"幫我找", "幫我買", "幫我查", "我要買", "我要找", "我想買", "我要", "想買", "要買",
-        "要找", "找", "買", "查", "要", "一件", "一個", "一把", "一頂", "一雙", "一條", "一只", "一隻", "一面", "的", "和", "跟", "與", "及", "加", "還有", "有", "帶"};
-
     /**
      * 本地秒查：整句都能用「買裝記住的寫法」（加上跟在後面的數字）、內建規則（全抗／三抗）或台服官方物品名稱對出來，
      * 就不用問 Gemini。戰亂／永恆珠寶（將領名＋編號）也在這裡直接對。有任何對不出來的字或多出來的數字就回 null，交給 Gemini。
@@ -377,7 +381,7 @@ final class GeminiSearch {
     /** 內建規則：「全抗XX」「三抗XX」一律是「總計：+#% 全部元素抗性」。 */
     static List<SearchMemory.Rule> builtInRules() {
         List<SearchMemory.Rule> out = new ArrayList<>();
-        for (String word : new String[]{"全抗", "三抗"}) out.add(new SearchMemory.Rule(word, "@" + ALL_ELEMENTAL_RES, SearchMemory.Rule.STAT, "pseudo"));
+        for (String word : BuyRules.current().allElementalWords) out.add(new SearchMemory.Rule(word, "@" + ALL_ELEMENTAL_RES, SearchMemory.Rule.STAT, "pseudo"));
         return out;
     }
 
@@ -415,21 +419,8 @@ final class GeminiSearch {
 
     // ---------------- 戰亂／永恆珠寶 ----------------
 
-    /** {將領代碼, 傳奇珠寶英文名稱（沒有就空白）, 寫法…}。將領代碼對應交易站 explicit.pseudo_timeless_jewel_<代碼>。 */
-    static final String[][] TIMELESS = {
-        {"ahuana", "Glorious Vanity", "阿呼阿娜", "Ahuana"}, {"doryani", "Glorious Vanity", "多里亞尼", "Doryani"},
-        {"xibaqua", "Glorious Vanity", "賽巴昆", "Xibaqua"},
-        {"avarius", "Militant Faith", "伊爾莉斯", "Avarius"}, {"dominus", "Militant Faith", "神主", "Dominus"},
-        {"maxarius", "Militant Faith", "瑪薩里歐斯", "Maxarius"},
-        {"akoya", "Lethal Pride", "艾古亞", "Akoya"}, {"kaom", "Lethal Pride", "岡姆", "Kaom"}, {"rakiata", "Lethal Pride", "萊基亞塔", "Rakiata"},
-        {"cadiro", "Elegant Hubris", "卡迪羅", "Cadiro"}, {"caspiro", "Elegant Hubris", "卡斯皮羅", "Caspiro"},
-        {"victario", "Elegant Hubris", "維多里奧", "Victario"},
-        {"asenath", "Brutal Restraint", "安賽娜絲", "Asenath"}, {"balbala", "Brutal Restraint", "貝爾巴拉", "巴拉巴", "巴爾巴拉", "Balbala"},
-        {"nasima", "Brutal Restraint", "納西瑪", "Nasima"},
-        {"medved", "Heroic Tragedy", "梅德偉", "Medved"}, {"uhtred", "Heroic Tragedy", "烏特雷", "Uhtred"}, {"vorana", "Heroic Tragedy", "沃拉娜", "Vorana"},
-        {"zorath", "", "澤洛斯", "Zorath"}, {"amanamu", "", "阿姆那姆", "Amanamu"}, {"kurgal", "", "柯戈", "Kurgal"},
-        {"tecrod", "", "特克羅德", "Tecrod"}, {"ulaman", "", "烏拉曼", "Ulaman"},
-    };
+    /** {將領代碼, 傳奇珠寶英文名稱（沒有就空白）, 寫法…}：來自買裝規則檔（可免重裝同步，見 {@link BuyRules}）。 */
+    static String[][] timelessTable() { return BuyRules.current().timeless; }
 
     /**
      * 戰亂／永恆珠寶：句子裡有將領名（例如「光彩奪目 多里亞尼 1234」）→ 對應的傳奇珠寶＋將領詞綴，
@@ -437,7 +428,7 @@ final class GeminiSearch {
      */
     static Reading timeless(String sentence, OfficialTerms terms) {
         String said = OfficialTerms.nameKey(sentence);
-        for (String[] row : TIMELESS) {
+        for (String[] row : timelessTable()) {
             String alias = null;
             for (int i = 2; i < row.length && alias == null; i++) if (said.contains(OfficialTerms.nameKey(row[i]))) alias = row[i];
             if (alias == null) continue;
@@ -467,7 +458,7 @@ final class GeminiSearch {
         String p = piece;
         for (boolean changed = true; changed && !p.isEmpty(); ) {
             changed = false;
-            for (String f : FILLERS) {
+            for (String f : BuyRules.current().fillers) {
                 if (p.startsWith(f)) { p = p.substring(f.length()); changed = true; }
                 if (p.endsWith(f)) { p = p.substring(0, p.length() - f.length()); changed = true; }
             }

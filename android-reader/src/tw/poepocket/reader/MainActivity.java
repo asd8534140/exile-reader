@@ -36,6 +36,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        RemoteRules.start(this);   // 買裝規則與詞庫：背景檢查公開倉庫有沒有新的（免重裝）
         getWindow().setStatusBarColor(ReaderView.BG);
         getWindow().setNavigationBarColor(ReaderView.BG);
         LinearLayout screen=new LinearLayout(this);

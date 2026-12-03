@@ -21,7 +21,7 @@ import org.json.JSONObject;
 /**
  * 設定 → 版本與更新。顯示 App／核心／資料版本；按「檢查更新」讀 GitHub 倉庫 asd8534140/exile-reader 的發布版（含測試版），
  * 有新版就「下載並安裝」：App 自己下載 APK，交給 Android 系統的安裝畫面（系統會驗證簽章，簽章不同的 APK 無法覆蓋安裝）。
- * 倉庫是私人的：沒有 GitHub 唯讀權杖時改用「在瀏覽器開啟發布頁」（手機瀏覽器有登入 GitHub 就能下載）。不背景輪詢、不自動安裝。
+ * 倉庫是公開的，不需要權杖。只有使用者按「檢查更新」才查；安裝前一定由系統跳出確認畫面。
  */
 public final class VersionActivity extends Activity {
     static final String INSTALL_STATUS = "tw.poepocket.reader.INSTALL_STATUS";
@@ -62,33 +62,9 @@ public final class VersionActivity extends Activity {
         form.addView(actions);
         check.setOnClickListener(v->check());
 
-        // GitHub 唯讀權杖（私人倉庫才需要）
-        GithubToken token=new GithubToken(this);
-        add("GitHub 讀取權杖（選填）",17,ReaderView.GOLD).setPadding(0,dp(24),0,dp(4));
-        add("倉庫是私人的，App 要有權杖才能自己下載更新。到 GitHub → Settings → Developer settings → Fine-grained tokens 建一把，"
-            +"只勾這個倉庫、Contents 選 Read-only。權杖加密存在手機，只送到 GitHub。沒有也沒關係：可以用「在瀏覽器開啟發布頁」下載。",12,ReaderView.MUTED);
-        TextView tokenState=add("目前權杖："+token.masked(),13,ReaderView.MUTED);
-        android.widget.EditText field=new android.widget.EditText(this);
-        field.setHint("貼上 github_pat_… 權杖");
-        field.setTextColor(ReaderView.INK);
-        field.setHintTextColor(ReaderView.MUTED);
-        field.setSingleLine(true);
-        field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        field.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO);
-        form.addView(field);
-        LinearLayout row=new LinearLayout(this);
-        Button save=button("儲存權杖");
-        save.setOnClickListener(v->{
-            try {token.save(field.getText().toString());field.setText("");tokenState.setText("目前權杖："+token.masked());check();}
-            catch (IllegalArgumentException bad) {tokenState.setText(bad.getMessage());}
-            catch (Exception error) {tokenState.setText("儲存失敗："+error.getClass().getSimpleName());}
-        });
-        Button remove=button("刪除權杖");
-        remove.setOnClickListener(v->{token.clear();tokenState.setText("目前權杖：未設定");});
-        row.addView(save,new LinearLayout.LayoutParams(0,dp(48),1));
-        row.addView(remove,new LinearLayout.LayoutParams(0,dp(48),1));
-        form.addView(row);
-        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        add("按「檢查更新」會看 GitHub 上 asd8534140/exile-reader 最新的版本（含測試版），有新版就能一鍵下載並安裝。"
+            +"買裝規則與詞庫平常會在 App 啟動時自動同步，不用為了它們重裝。",12,ReaderView.MUTED);
+        add(RemoteRules.status(this),12,ReaderView.MUTED);
         if (INSTALL_STATUS.equals(getIntent().getAction())) installStatus(getIntent());
     }
 
@@ -106,42 +82,29 @@ public final class VersionActivity extends Activity {
         new Thread(()->{
             String message;
             UpdateCheck.Release found=null;
-            boolean noAccess=false;
-            String token=null;
             try {
-                try {token=new GithubToken(this).read();} catch (Exception unreadable) {token=null;}
-                found=UpdateCheck.newest(UpdateCheck.releases(token),mineName);
+                found=UpdateCheck.newest(UpdateCheck.releases(),mineName);
                 message=found==null?"目前已是最新版（"+mineName+"）。"
                     :"有新版 "+found.versionText()+(found.prerelease?"（測試版）":"")+"\n"+found.assetName
                         +(found.size>0?"　"+(found.size/1048576)+" MB":"")
                         +"\n下載後由 Android 系統驗證簽章並安裝；簽章不同會安裝失敗，舊版與資料不受影響。";
-            } catch (UpdateCheck.NoAccess denied) {
-                noAccess=true;
-                message=denied.getMessage()+"\n可以按下面的按鈕，用已登入 GitHub 的瀏覽器開發布頁下載；或在下方貼上 GitHub 權杖，之後就能一鍵下載安裝。";
             } catch (Exception error) {
                 message="檢查失敗（保留目前版本）："+(error.getMessage()==null?error.getClass().getSimpleName():error.getMessage());
             }
-            String shown=message, key=token;
+            String shown=message;
             UpdateCheck.Release release=found;
-            boolean browser=noAccess || found!=null;
             runOnUiThread(()->{
                 result.setText(shown);
-                if (release!=null && key!=null) {
+                if (release!=null) {
                     Button install=button("下載並安裝 "+release.versionText());
-                    install.setOnClickListener(v->downloadAndInstall(release,key,install));
+                    install.setOnClickListener(v->downloadAndInstall(release,install));
                     actions.addView(install,new LinearLayout.LayoutParams(-1,dp(52)));
-                }
-                if (browser) {
-                    Button open=button("在瀏覽器開啟發布頁");
-                    String url=release!=null && key==null && !release.browserUrl.isEmpty()?release.browserUrl:UpdateCheck.RELEASES_PAGE;
-                    open.setOnClickListener(v->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url))));
-                    actions.addView(open,new LinearLayout.LayoutParams(-1,dp(52)));
                 }
             });
         }).start();
     }
 
-    private void downloadAndInstall(UpdateCheck.Release release,String token,Button button) {
+    private void downloadAndInstall(UpdateCheck.Release release,Button button) {
         if (android.os.Build.VERSION.SDK_INT>=26 && !getPackageManager().canRequestPackageInstalls()) {
             result.setText("請先允許「流亡查閱器」安裝應用程式，開好後回來再按一次「下載並安裝」。");
             startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName())));
@@ -152,7 +115,7 @@ public final class VersionActivity extends Activity {
         new Thread(()->{
             java.io.File apk=new java.io.File(getCacheDir(),"update.apk");
             try {
-                UpdateCheck.download(release,token,apk,done->{
+                UpdateCheck.download(release,apk,done->{
                     if (release.size>0) {int pct=(int)(done*100/release.size);runOnUiThread(()->result.setText("下載中… "+pct+"%"));}
                 });
                 runOnUiThread(()->result.setText("下載完成，準備安裝…"));

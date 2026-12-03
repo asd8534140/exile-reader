@@ -806,7 +806,7 @@ final class ReaderView extends LinearLayout {
                     post(()->{if (!disposed && current==ticket) showBuildOptions(sentence,found);});
                     return;
                 }
-                List<SearchMemory.Rule> rules=memoryRules(context);
+                List<SearchMemory.Rule> rules=BuyRules.current().withShared(memoryRules(context));   // 個人記憶優先，再加上倉庫同步的共用寫法
                 OfficialTerms terms=OfficialTerms.get(context);
                 GeminiSearch.Reading instant=GeminiSearch.local(sentence,rules,terms);
                 if (instant!=null) {   // 整句都是記住的寫法／官方名稱：本地秒查，不連網

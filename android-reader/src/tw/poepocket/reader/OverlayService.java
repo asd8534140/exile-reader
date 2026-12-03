@@ -117,6 +117,7 @@ public final class OverlayService extends Service {
 
     @SuppressWarnings("deprecation")
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        RemoteRules.start(this);   // 浮窗直接被開啟（沒經過首頁）時也同步；每次啟動只查一次
         if (intent!=null && SNAPSHOT.equals(intent.getAction())) {
             if (root!=null) ui.postDelayed(()->{if (root!=null && !destroying) {expand(true);reader.priceByScreenshot();}},1000);
             return START_NOT_STICKY;

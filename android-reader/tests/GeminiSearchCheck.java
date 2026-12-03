@@ -160,14 +160,37 @@ public final class GeminiSearchCheck {
         String ieQuery = TradeFinder.request(iePlan, "tw").toString();
         check(ieQuery.contains("\"id\":\"explicit.stat_2422708892\"") && ieQuery.contains("\"option\":54307"), "市集查詢拆成 id＋option");
 
-        // 12. 檢查更新：挑出最新的查閱器 APK（含測試版，不算 PobBench）
+        // 12. 檢查更新（公開倉庫）：挑出最新的查閱器 APK（含測試版，不算 PobBench）
         org.json.JSONArray rel = new org.json.JSONArray("[{\"tag_name\":\"pobbench-1\",\"assets\":[{\"name\":\"PobBench.apk\",\"id\":1}]},"
-            + "{\"tag_name\":\"v1.29.3-test.abc\",\"prerelease\":true,\"assets\":[{\"name\":\"POE-Reader-Float-v1.29.3-test.apk\",\"id\":7,\"size\":10}]},"
+            + "{\"tag_name\":\"v1.29.5-test.abc\",\"prerelease\":true,\"assets\":[{\"name\":\"POE-Reader-Float-v1.29.5-test.apk\",\"id\":7,\"size\":10,"
+            + "\"browser_download_url\":\"https://github.com/asd8534140/exile-reader/releases/download/v1.29.5-test.abc/POE-Reader-Float-v1.29.5-test.apk\"}]},"
             + "{\"tag_name\":\"v1.29.2-test.96f\",\"prerelease\":true,\"assets\":[{\"name\":\"POE-Reader-Float-v1.29.2-test.apk\",\"id\":6}]},"
             + "{\"tag_name\":\"quickprice-v2.0.0\",\"assets\":[{\"name\":\"x.apk\",\"id\":5}]}]");
-        UpdateCheck.Release up = UpdateCheck.newest(rel, "1.29.2");
-        check(up != null && up.assetId == 7 && up.versionText().equals("1.29.3") && up.prerelease, "1.29.2 → 找到測試版 1.29.3");
-        check(UpdateCheck.newest(rel, "1.29.3") == null && UpdateCheck.newest(rel, "1.30.0") == null, "已是最新／比清單新 → 沒有更新");
+        UpdateCheck.Release up = UpdateCheck.newest(rel, "1.29.4");
+        check(up != null && up.assetId == 7 && up.versionText().equals("1.29.5") && up.prerelease && up.browserUrl.startsWith("https://github.com/"),
+            "1.29.4 → 找到測試版 1.29.5（公開下載網址）");
+        check(UpdateCheck.newest(rel, "1.29.5") == null && UpdateCheck.newest(rel, "1.30.0") == null, "已是最新／比清單新 → 沒有更新");
+
+        // 13. 買裝規則檔（免重裝同步）
+        String rulesJson = new String(java.nio.file.Files.readAllBytes(new java.io.File(assets, "remote/buy-rules.json").toPath()), "UTF-8");
+        BuyRules synced = BuyRules.parse(rulesJson);
+        check(synced.timeless.length == 23 && synced.fillers.contains("幫我找") && synced.allElementalWords.contains("全抗") && !synced.rules.isEmpty(),
+            "內附規則檔讀得懂（將領 " + synced.timeless.length + "、口語字 " + synced.fillers.size() + "、共用寫法 " + synced.rules.size() + "）");
+        boolean badRejected = false;
+        try { BuyRules.parse("{\"schema\":99,\"version\":\"1\"}"); } catch (org.json.JSONException expected) { badRejected = true; }
+        check(badRejected, "格式不對的規則檔不採用");
+        check(BuyRules.compareVersion("2026-12-03.10", "2026-12-03.9") > 0 && BuyRules.compareVersion("2026-12-03.1", "2026-12-03.1") == 0, "規則版本比較");
+        BuyRules.use(BuyRules.parse(rulesJson.replace("\"prompt\": []", "\"prompt\": [\"測試用額外規則\"]")
+            .replace("\"三抗\"", "\"三抗\", \"抗性全\"")));
+        check(GeminiSearch.systemPrompt().contains("測試用額外規則"), "規則檔的額外規則會交給 Gemini");
+        GeminiSearch.Reading syncedRes = GeminiSearch.local("抗性全50", none, terms);
+        check(syncedRes != null && syncedRes.conditions.size() == 1 && "pseudo.pseudo_total_all_elemental_resistances".equals(syncedRes.conditions.get(0).id),
+            "同步來的新寫法（抗性全）不用重裝就能秒查");
+        List<SearchMemory.Rule> mine = new ArrayList<>();
+        mine.add(new SearchMemory.Rule("免腐血", "我的寫法", SearchMemory.Rule.STAT, ""));
+        List<SearchMemory.Rule> merged = synced.withShared(mine);
+        check(merged.size() == mine.size() + synced.rules.size() - 1 && merged.get(0).target.equals("我的寫法"), "個人記憶優先於共用寫法");
+        BuyRules.use(BuyRules.defaults());
 
         if (failures > 0) { System.out.println(failures + " FAILED"); System.exit(1); }
         System.out.println("GeminiSearchCheck OK");

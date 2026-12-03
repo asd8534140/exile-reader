@@ -17,7 +17,7 @@ import org.json.JSONObject;
 /**
  * 「設定 → 版本與更新 → 檢查更新」：讀 GitHub 倉庫 asd8534140/exile-reader 的發布版（含測試版），
  * 找出比目前新的查閱器 APK（POE-Reader-Float-*.apk；PobBench 的不算）。
- * 倉庫是私人的：沒有權杖時 GitHub 回 404，畫面改成「用瀏覽器開發布頁」。權杖只送到 api.github.com。
+ * 倉庫是公開的（2026-12-03 起），不需要任何權杖：清單讀 api.github.com，APK 從公開的下載網址抓。
  */
 final class UpdateCheck {
     static final String REPO = "asd8534140/exile-reader";
@@ -31,11 +31,6 @@ final class UpdateCheck {
         boolean prerelease;
         int[] version;
         String versionText() { return join(version); }
-    }
-
-    /** 沒有權限（私人倉庫、權杖不對）。 */
-    static final class NoAccess extends IOException {
-        NoAccess(String message) { super(message); }
     }
 
     private UpdateCheck() {}
@@ -86,31 +81,25 @@ final class UpdateCheck {
     }
 
     /** 讀發布清單（最近 30 筆）。 */
-    static JSONArray releases(String token) throws IOException, JSONException {
-        HttpURLConnection c = open(API + "/releases?per_page=30", token, "application/vnd.github+json");
+    static JSONArray releases() throws IOException, JSONException {
+        HttpURLConnection c = open(API + "/releases?per_page=30", "application/vnd.github+json");
         try {
             int code = c.getResponseCode();
-            if (code == 404 || code == 401 || code == 403) throw new NoAccess(token == null || token.isEmpty()
-                ? "倉庫是私人的，App 沒有讀取權限。" : "GitHub 權杖沒有權限或已失效（" + code + "）。");
+            if (code == 403 || code == 429) throw new IOException("GitHub 暫時不讓查（每小時次數有限），請過一陣子再試。");
             if (code != 200) throw new IOException("GitHub 回應 " + code);
             return new JSONArray(read(c.getInputStream(), 3_000_000));
         } finally { c.disconnect(); }
     }
 
-    /** 下載 APK 到 dest（有權杖走 API；GitHub 會轉到一次性的下載網址，那一段不帶權杖）。 */
-    static void download(Release release, String token, File dest, java.util.function.LongConsumer progress) throws IOException {
-        HttpURLConnection c = open(API + "/releases/assets/" + release.assetId, token, "application/octet-stream");
-        c.setInstanceFollowRedirects(false);
-        int code = c.getResponseCode();
-        if (code == 301 || code == 302 || code == 307) {
-            String next = c.getHeaderField("Location");
-            c.disconnect();
-            if (next == null || !next.startsWith("https://")) throw new IOException("下載網址不對");
-            c = (HttpURLConnection) new URL(next).openConnection();
-            c.setConnectTimeout(15000); c.setReadTimeout(60000);
-            code = c.getResponseCode();
-        }
-        if (code == 404 || code == 401 || code == 403) { c.disconnect(); throw new NoAccess("沒有下載權限（" + code + "）。"); }
+    /** 下載 APK 到 dest（公開的下載網址；只接受 github.com 開頭的 https）。 */
+    static void download(Release release, File dest, java.util.function.LongConsumer progress) throws IOException {
+        if (release.browserUrl == null || !release.browserUrl.startsWith("https://github.com/" + REPO + "/releases/download/"))
+            throw new IOException("下載網址不對");
+        HttpURLConnection c = (HttpURLConnection) new URL(release.browserUrl).openConnection();
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(60000);
+        c.setRequestProperty("User-Agent", "PoeReader-update/2.0");
+        int code = c.getResponseCode();   // GitHub 會轉到下載伺服器（https → https，自動跟過去）
         if (code != 200) { c.disconnect(); throw new IOException("下載失敗（" + code + "）"); }
         try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(dest)) {
             byte[] buf = new byte[65536];
@@ -125,14 +114,13 @@ final class UpdateCheck {
         if (release.size > 0 && dest.length() != release.size) throw new IOException("下載不完整，請再試一次");
     }
 
-    private static HttpURLConnection open(String url, String token, String accept) throws IOException {
+    private static HttpURLConnection open(String url, String accept) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(10000);
         c.setReadTimeout(30000);
         c.setRequestProperty("Accept", accept);
         c.setRequestProperty("User-Agent", "PoeReader-update/2.0");
         c.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
-        if (token != null && !token.isEmpty()) c.setRequestProperty("Authorization", "Bearer " + token.trim());
         return c;
     }
 

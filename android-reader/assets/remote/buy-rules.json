@@ -1,0 +1,194 @@
+{
+ "schema": 1,
+ "version": "2026-12-03.1",
+ "說明": "買裝規則與詞庫（公開倉庫，App 啟動時自動同步，不用重裝）。改完把 version 改大一點再推上去。rules：大家共用的寫法（個人「更正」記住的優先）；allElementalWords：當作「總計：+#% 全部元素抗性」的字；timeless：[將領代碼, 傳奇珠寶英文名, 寫法…]；fillers：本地秒查可忽略的口語字；prompt：額外交給 Gemini 的規則。",
+ "allElementalWords": [
+  "全抗",
+  "三抗"
+ ],
+ "rules": [
+  {
+   "source": "免腐血",
+   "target": "腐化之血對你沒有影響",
+   "kind": "stat",
+   "type": "implicit"
+  }
+ ],
+ "timeless": [
+  [
+   "ahuana",
+   "Glorious Vanity",
+   "阿呼阿娜",
+   "Ahuana"
+  ],
+  [
+   "doryani",
+   "Glorious Vanity",
+   "多里亞尼",
+   "Doryani"
+  ],
+  [
+   "xibaqua",
+   "Glorious Vanity",
+   "賽巴昆",
+   "Xibaqua"
+  ],
+  [
+   "avarius",
+   "Militant Faith",
+   "伊爾莉斯",
+   "Avarius"
+  ],
+  [
+   "dominus",
+   "Militant Faith",
+   "神主",
+   "Dominus"
+  ],
+  [
+   "maxarius",
+   "Militant Faith",
+   "瑪薩里歐斯",
+   "Maxarius"
+  ],
+  [
+   "akoya",
+   "Lethal Pride",
+   "艾古亞",
+   "Akoya"
+  ],
+  [
+   "kaom",
+   "Lethal Pride",
+   "岡姆",
+   "Kaom"
+  ],
+  [
+   "rakiata",
+   "Lethal Pride",
+   "萊基亞塔",
+   "Rakiata"
+  ],
+  [
+   "cadiro",
+   "Elegant Hubris",
+   "卡迪羅",
+   "Cadiro"
+  ],
+  [
+   "caspiro",
+   "Elegant Hubris",
+   "卡斯皮羅",
+   "Caspiro"
+  ],
+  [
+   "victario",
+   "Elegant Hubris",
+   "維多里奧",
+   "Victario"
+  ],
+  [
+   "asenath",
+   "Brutal Restraint",
+   "安賽娜絲",
+   "Asenath"
+  ],
+  [
+   "balbala",
+   "Brutal Restraint",
+   "貝爾巴拉",
+   "巴拉巴",
+   "巴爾巴拉",
+   "Balbala"
+  ],
+  [
+   "nasima",
+   "Brutal Restraint",
+   "納西瑪",
+   "Nasima"
+  ],
+  [
+   "medved",
+   "Heroic Tragedy",
+   "梅德偉",
+   "Medved"
+  ],
+  [
+   "uhtred",
+   "Heroic Tragedy",
+   "烏特雷",
+   "Uhtred"
+  ],
+  [
+   "vorana",
+   "Heroic Tragedy",
+   "沃拉娜",
+   "Vorana"
+  ],
+  [
+   "zorath",
+   "",
+   "澤洛斯",
+   "Zorath"
+  ],
+  [
+   "amanamu",
+   "",
+   "阿姆那姆",
+   "Amanamu"
+  ],
+  [
+   "kurgal",
+   "",
+   "柯戈",
+   "Kurgal"
+  ],
+  [
+   "tecrod",
+   "",
+   "特克羅德",
+   "Tecrod"
+  ],
+  [
+   "ulaman",
+   "",
+   "烏拉曼",
+   "Ulaman"
+  ]
+ ],
+ "fillers": [
+  "幫我找",
+  "幫我買",
+  "幫我查",
+  "我要買",
+  "我要找",
+  "我想買",
+  "我要",
+  "想買",
+  "要買",
+  "要找",
+  "找",
+  "買",
+  "查",
+  "要",
+  "一件",
+  "一個",
+  "一把",
+  "一頂",
+  "一雙",
+  "一條",
+  "一只",
+  "一隻",
+  "一面",
+  "的",
+  "和",
+  "跟",
+  "與",
+  "及",
+  "加",
+  "還有",
+  "有",
+  "帶"
+ ],
+ "prompt": []
+}
