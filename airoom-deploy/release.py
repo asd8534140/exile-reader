@@ -234,6 +234,31 @@ def isolation_setup(prod_config, test_config, worker, account, token):
 
 
 def smoke(origin, room_token):
+    from playwright.sync_api import sync_playwright
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(channel="chrome")
+            page = browser.new_page(viewport={"width": 412, "height": 915})
+            def navigate(path):
+                res = page.goto(origin+path, wait_until="domcontentloaded", timeout=20000)
+                ray = res.headers.get("cf-ray","unknown") if res else "unknown"
+                require(res and res.ok and page.url.startswith(origin+"/"), f"Stage {path}: HTTP {res.status if res else 'unknown'} Ray {ray}")
+                print("Verified",origin+path)
+            navigate("/")
+            navigate("/studio/")
+            page.locator("#sentence").wait_for(state="attached")
+            def browser_json(url, description, headers=None, data=None):
+                result = page.evaluate("""async ({url,headers,body})=>{
+                    const r=await fetch(url,{method:body?'POST':'GET',headers,body,redirect:'error'});
+                    return {ok:r.ok,status:r.status,ray:r.headers.get('cf-ray'),value:r.ok?await r.json():null};
+                }""",{"url":url,"headers":headers or {},"body":data.decode() if data else None})
+                require(result["ok"], f"{description}: HTTP {result['status']} Ray {result['ray']}")
+                return result["value"]
+            check_search(origin,room_token,browser_json)
+    except Exception as error:
+        raise ReleaseError(str(error)) from None
+
+def check_search(origin, room_token, api_json):
     state = api_json(origin + "/api/studio/status", "Isolated AIROOM status")
     require(state.get("studioBuild") == "1.7.1" and state.get("claudeConfigured") is False
             and state.get("gptConfigured") is False, "Isolated v1.6 must report both paid providers disabled")

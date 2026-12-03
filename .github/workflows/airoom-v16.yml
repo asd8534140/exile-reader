@@ -44,7 +44,7 @@ jobs:
       - name: Checkout workflow and frozen modules
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: 19a62651abc78f52a3060b2299283df49feab531
+          ref: ${{ github.sha }}
           persist-credentials: false
       - name: Read successful stage receipt
         if: inputs.operation == 'promote' || inputs.operation == 'rollback'
@@ -98,6 +98,8 @@ jobs:
           if not os.environ.get("ROOM"): raise SystemExit("Isolated target resolved; AIROOM_ISOLATION_ROOM_TOKEN is missing.")
           with open(os.environ["GITHUB_OUTPUT"],"a") as out: print("account="+account,"origin="+origin,sep="\n",file=out)
           PY
+      - name: Prepare browser acceptance
+        run: python3 -m pip install --quiet playwright==1.55.0 && google-chrome --version
       - name: Back up isolated D1
         env:
           BACKUP_ONLY: '1'
@@ -130,20 +132,6 @@ jobs:
           AIROOM_ISOLATION_URL: ${{ steps.target.outputs.origin }}
           AIROOM_ISOLATION_ROOM_TOKEN: ${{ secrets.AIROOM_ISOLATION_ROOM_TOKEN }}
         run: python3 airoom-deploy/release.py
-      - name: Check mobile pages
-        run: |
-          python - <<'PY'
-          import json, os, pathlib, urllib.request
-          url=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"airoom/stage.json").read_text())["url"]
-          from urllib.parse import urlsplit
-          host=urlsplit(url).netloc
-          assert host.startswith("teach-room-stage.")
-          for address in ["https://"+host+"/",url]:
-              with urllib.request.urlopen(address,timeout=15) as response:
-                  assert response.status==200 and urlsplit(response.url).netloc==host and "text/html" in response.headers.get("Content-Type","")
-                  assert response.read().strip()
-              print("Verified",address)
-          PY
       - name: Save successful stage receipt
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
