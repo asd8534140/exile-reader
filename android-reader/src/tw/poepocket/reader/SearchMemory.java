@@ -18,16 +18,30 @@ final class SearchMemory extends SQLiteOpenHelper {
     static final class Rule {
         static final String ITEM = "item", STAT = "stat";
         final String source, target, kind, type;
+        /** 存進來時的原文（舊版可能帶數字，刪除時要用）。 */
+        final String raw;
         Rule(String source, String target, String kind, String type) {
-            this.source = source == null ? "" : source.trim();
+            this.raw = source == null ? "" : source.trim();
+            this.source = withoutNumbers(raw);
             this.target = target;
             this.kind = kind;
             this.type = type == null ? "" : type;
         }
+        /** 比對用：去掉數字（「全抗70」與「全抗 45」都是「全抗」）。 */
         String key() { return OfficialTerms.nameKey(source); }
         String describe() {
             return source + " ＝ " + target + "（" + (ITEM.equals(kind) ? "物品" : GeminiSearch.typeLabel(type)) + "）";
         }
+    }
+
+    /**
+     * 記憶只記關鍵詞：去掉數字和跟著數字的「以上／%／+」（「全抗70」→「全抗」、「生命100以上」→「生命」），
+     * 以後輸入任何數字都能套用。整段都是數字就原樣保留。
+     */
+    static String withoutNumbers(String text) {
+        String s = text == null ? "" : text.trim();
+        String out = s.replaceAll("[+＋]?[0-9０-９]+(?:[.．][0-9０-９]+)?\\s*(?:以上|以下|％|%|點|\\+)?", "").replaceAll("\\s+", " ").trim();
+        return out.isEmpty() ? s : out;
     }
 
     SearchMemory(Context context) {
@@ -55,7 +69,7 @@ final class SearchMemory extends SQLiteOpenHelper {
     }
 
     void delete(Rule rule) {
-        getWritableDatabase().delete("rules", "skey = ?", new String[]{rule.key()});
+        getWritableDatabase().delete("rules", "skey = ? OR skey = ?", new String[]{rule.key(), OfficialTerms.nameKey(rule.raw)});
     }
 
     /** 全部規則；寫法較長的排前面（「瓦免腐血」先於「腐血」）。 */

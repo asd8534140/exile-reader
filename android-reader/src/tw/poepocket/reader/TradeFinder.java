@@ -21,6 +21,24 @@ import java.util.regex.Pattern;
 final class TradeFinder {
     private TradeFinder() {}
 
+    /**
+     * 一條詞綴的交易篩選。帶下拉選項的詞綴代碼是「詞綴代碼|選項」（逃脫不能的核心天賦、塗油天賦…；三段的取最後一段），
+     * 送出時拆成 id＋value.option。
+     */
+    static JSONObject statFilter(Condition c) throws org.json.JSONException {
+        String id=c.id;
+        JSONObject value=new JSONObject();
+        int bar=id.indexOf('|');
+        if (bar>0) {
+            String option=id.substring(id.lastIndexOf('|')+1);
+            id=id.substring(0,bar);
+            try {value.put("option",Integer.parseInt(option));} catch (NumberFormatException text) {value.put("option",option);}
+        }
+        if (c.min!=null) value.put("min",c.min);
+        if (c.max!=null) value.put("max",c.max);
+        return new JSONObject().put("id",id).put("value",value).put("disabled",false);
+    }
+
     static final class Condition {
         final String id, label;
         Integer min, max;
@@ -1462,7 +1480,7 @@ final class TradeFinder {
                     (c.id.startsWith("misc.")?miscF:weaponF).put(c.id.substring(c.id.indexOf('.')+1),range);
                     continue;
                 }
-                if (c.not) {notFilters.put(new JSONObject().put("id",c.id).put("disabled",false));continue;}
+                if (c.not) {JSONObject no=statFilter(c);if (!no.getJSONObject("value").has("option")) no.remove("value");notFilters.put(no);continue;}
                 if (c.orGroup>0 && !c.id.startsWith("armour.")) continue;   // sent in its own "count" group below
                 if (c.id.startsWith("armour.")) {
                     JSONObject range=new JSONObject();
@@ -1471,19 +1489,13 @@ final class TradeFinder {
                     armour.put(c.id.substring(7),range);
                     continue;
                 }
-                JSONObject value=new JSONObject();
-                if (c.min!=null) value.put("min",c.min);
-                if (c.max!=null) value.put("max",c.max);
-                filters.put(new JSONObject().put("id",c.id).put("value",value).put("disabled",false));
+                filters.put(statFilter(c));
             }
             JSONArray groups=new JSONArray().put(new JSONObject().put("type","and").put("filters",filters));
             java.util.Map<Integer,JSONArray> anyOf=new java.util.TreeMap<>();
             for (Condition c:plan.conditions) {
                 if (c.not || c.orGroup==0 || c.id.startsWith("armour.")) continue;
-                JSONObject value=new JSONObject();
-                if (c.min!=null) value.put("min",c.min);
-                if (c.max!=null) value.put("max",c.max);
-                anyOf.computeIfAbsent(c.orGroup,k->new JSONArray()).put(new JSONObject().put("id",c.id).put("value",value).put("disabled",false));
+                anyOf.computeIfAbsent(c.orGroup,k->new JSONArray()).put(statFilter(c));
             }
             for (JSONArray alternatives:anyOf.values()) groups.put(new JSONObject().put("type","count").put("filters",alternatives).put("value",new JSONObject().put("min",1)));
             if (notFilters.length()>0) groups.put(new JSONObject().put("type","not").put("filters",notFilters));

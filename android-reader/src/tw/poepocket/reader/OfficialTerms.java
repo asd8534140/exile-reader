@@ -52,6 +52,12 @@ final class OfficialTerms {
             key = statKey(text);
         }
         /** 依類型（implicit＝瓦詞／隱性、explicit、pseudo…）挑代碼；沒有就退回一般詞綴，再退回第一個。 */
+        /** 帶「下拉選項」的詞綴（逃脫不能的核心天賦、塗油的天賦…）：代碼是「詞綴代碼|選項編號」。 */
+        boolean hasOption() { return ids.get(0).indexOf('|') > 0; }
+        /** 同一組選項共用的詞綴代碼（「|」前面）。 */
+        String baseId() { String id = ids.get(0); int bar = id.indexOf('|'); return bar < 0 ? id : id.substring(0, bar); }
+        /** 第一行（有些詞綴官方文字有兩行，玩家通常只打第一行）。 */
+        String firstLine() { int nl = text.indexOf('\n'); return nl < 0 ? text : text.substring(0, nl); }
         String idFor(String type) {
             for (String id : ids) if (id.startsWith(type + ".")) return id;
             for (String id : ids) if (id.startsWith("explicit.")) return id;
@@ -63,6 +69,42 @@ final class OfficialTerms {
     final List<Stat> stats = new ArrayList<>();
     private final Map<String, Item> itemByKey = new HashMap<>();
     private final Map<String, List<Stat>> statByKey = new HashMap<>();
+    private final Map<String, Stat> statById = new HashMap<>();
+
+    Stat statById(String id) { return statById.get(id); }
+
+    /** 同一組下拉選項的所有詞綴（例如逃脫不能 48 個核心天賦），依官方文字排序；不是選項詞綴就只有自己。 */
+    List<Stat> family(Stat stat) {
+        List<Stat> out = new ArrayList<>();
+        if (!stat.hasOption()) { out.add(stat); return out; }
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        String base = stat.baseId();
+        for (Stat s : stats) if (s.hasOption() && s.baseId().equals(base) && seen.add(s.ids.get(0))) out.add(s);
+        return out;
+    }
+
+    /** 選項詞綴裡「會變的那一段」（核心天賦名稱…）：去掉整組共同的開頭與結尾。 */
+    static String optionLabel(Stat stat, List<Stat> family) {
+        String me = stat.firstLine();
+        if (family.size() < 2) return me;
+        int head = me.length(), tail = me.length();
+        for (Stat other : family) {
+            String o = other.firstLine();
+            if (o.equals(me)) continue;
+            int h = 0; while (h < Math.min(me.length(), o.length()) && me.charAt(h) == o.charAt(h)) h++;
+            int t = 0; while (t < Math.min(me.length(), o.length()) - h && me.charAt(me.length() - 1 - t) == o.charAt(o.length() - 1 - t)) t++;
+            head = Math.min(head, h); tail = Math.min(tail, t);
+        }
+        String mid = me.substring(head, Math.max(head, me.length() - tail)).trim();
+        return mid.isEmpty() ? me : mid;
+    }
+
+    /** 選項詞綴的樣板：會變的那段換成「〔選項〕」。 */
+    static String optionTemplate(Stat stat, List<Stat> family) {
+        String label = optionLabel(stat, family), line = stat.firstLine();
+        int at = line.indexOf(label);
+        return family.size() < 2 || at < 0 ? line : line.substring(0, at) + "〔選項〕" + line.substring(at + label.length());
+    }
 
     private static volatile OfficialTerms shared;
 
@@ -137,6 +179,12 @@ final class OfficialTerms {
             }
             if (!texts.isEmpty()) t.statByKey.computeIfAbsent(statKey(ref), k -> new ArrayList<>()).add(new Stat(texts.get(0), ref, ids));
         }
+        // 兩行的官方文字：只打第一行也要一字不差對得到（第一行沒有和別的詞綴重複時）
+        Map<String, List<Stat>> firstLines = new HashMap<>();
+        for (Stat stat : t.stats) if (stat.text.indexOf('\n') > 0) firstLines.computeIfAbsent(statKey(stat.firstLine()), k -> new ArrayList<>()).add(stat);
+        for (Map.Entry<String, List<Stat>> e : firstLines.entrySet())
+            if (!t.statByKey.containsKey(e.getKey())) t.statByKey.put(e.getKey(), e.getValue());
+        for (Stat stat : t.stats) for (String id : stat.ids) t.statById.putIfAbsent(id, stat);
         return t;
     }
 

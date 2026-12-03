@@ -718,13 +718,32 @@ final class ReaderView extends LinearLayout {
     /** 買裝 (app home): the box is 「幫我找：」 only; what is typed is the sentence, sent straight to the trade site. */
     private boolean finderInput;
 
+    /** 最後一次買裝（文字＋辨識結果）：關掉、縮小或切到別頁再回來「買裝」時原樣顯示，直到按查詢送出新的文字。 */
+    private static String lastBuySentence;
+    private static TradeFinder.Plan lastBuyPlan;
+
     void startFinder() {
         finderBack=null;
+        if (lastBuySentence==null) lastBuySentence=preferences.getString("last_buy_sentence",null);   // App 重開：至少把文字放回去
+        if (lastBuySentence!=null && lastBuyPlan!=null) {
+            String sentence=lastBuySentence;
+            showGeminiPlan(sentence,lastBuyPlan);
+            query.setText(sentence);
+            query.setSelection(query.getText().length());
+            return;
+        }
         home();
         finderInput=true;
-        query.setText("");
+        query.setText(lastBuySentence==null?"":lastBuySentence);
+        query.setSelection(query.getText().length());
         query.setHint("幫我找：混抗30 生命70 戒指");
         beginInput();
+    }
+
+    private void rememberBuy(String sentence,TradeFinder.Plan plan) {
+        lastBuySentence=sentence;
+        lastBuyPlan=plan;
+        preferences.edit().putString("last_buy_sentence",sentence).apply();
     }
 
     private static volatile TradeFinder.Items finderItems;
@@ -811,6 +830,7 @@ final class ReaderView extends LinearLayout {
                 String reply=GeminiSearch.ask(key,gemini.model(),sentence,rules,learnedWords());
                 GeminiSearch.Reading reading=GeminiSearch.read(sentence,reply);
                 GeminiSearch.applyMemory(reading,rules);
+                GeminiSearch.applyBuiltIns(reading);
                 TradeFinder.Plan plan=GeminiSearch.toPlan(reading,terms);
                 post(()->{if (!disposed && current==ticket) showGeminiPlan(sentence,plan);});
             } catch (Exception error) {
@@ -850,6 +870,7 @@ final class ReaderView extends LinearLayout {
     private void showGeminiPlan(String sentence,TradeFinder.Plan plan) {
         clear();
         keepFinderInput();
+        rememberBuy(sentence,plan);
         Runnable self=()->showGeminiPlan(sentence,plan);
         backBar(finderBack());
         addRow(content,label("幫我找",19,INK,true));
@@ -900,6 +921,7 @@ final class ReaderView extends LinearLayout {
                 showItemText(new ItemText.Entry(text,"幫我找 · "+sentence,true));
             }));
         }
+        addRow(content,action("📖 改到編年史查「"+sentence+"」",()->{endInput();find(sentence);}));   // 只有按這顆才開編年史
         if (plan.instant) addRow(content,label("⚡ 本地秒查：整句都是記住的寫法或官方名稱，這次沒有連網問 Gemini。",12,GOLD,false));
         addRow(content,label("每次查詢都重新解析，不沿用上一筆。名稱不對就按「更正」，選好後會永久記住；記住的寫法在「設定 → AI 設定」可查看或刪除。",12,MUTED,false));
     }
@@ -982,7 +1004,7 @@ final class ReaderView extends LinearLayout {
         String search=!typed.isEmpty()?typed:!now.isEmpty()?TradeFinder.prettyLabel(now).replace("N","").trim():source;
         addRow(content,action(typed.isEmpty()?"打字搜尋官方字庫表":"換個字搜尋（目前：「"+typed+"」）",()->{
             craftTargetSearch=term->correctGemini(sentence,plan,target,item,term,type);
-            query.setHint(item?"打物品名稱，例如 風暴籠罩":"打詞綴，例如 腐化之血、最大生命");
+            query.setHint(item?"打物品名稱，例如 風暴籠罩":"打詞綴，例如 腐化之血、最大生命、未連結（逃脫不能）、多里亞尼（永恆珠寶）");
             query.setText(search);
             beginInput();
         }));
@@ -1008,15 +1030,29 @@ final class ReaderView extends LinearLayout {
                     pick.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
                     addRow(content,pick);
                 }
+                java.util.function.Consumer<OfficialTerms.Stat> choose=st->{
+                    TradeFinder.Condition replaced=GeminiSearch.condition(st,type,source,
+                        target==null||target.min==null?null:(double)target.min,target==null||target.max==null?null:(double)target.max,false,false);
+                    int at=target==null?-1:plan.conditions.indexOf(target);
+                    if (at>=0) plan.conditions.set(at,replaced); else plan.conditions.add(replaced);
+                    rememberGemini(new SearchMemory.Rule(source,st.text,SearchMemory.Rule.STAT,type));
+                    back.run();
+                };
+                java.util.Set<String> families=new java.util.HashSet<>();
                 for (OfficialTerms.Stat st:stats) {
-                    Button pick=action(TradeFinder.prettyLabel(st.text),()->{
-                        TradeFinder.Condition replaced=GeminiSearch.condition(st,type,source,
-                            target==null||target.min==null?null:(double)target.min,target==null||target.max==null?null:(double)target.max,false,false);
-                        int at=target==null?-1:plan.conditions.indexOf(target);
-                        if (at>=0) plan.conditions.set(at,replaced); else plan.conditions.add(replaced);
-                        rememberGemini(new SearchMemory.Rule(source,st.text,SearchMemory.Rule.STAT,type));
-                        back.run();
-                    });
+                    if (st.hasOption()) {
+                        // 帶下拉選項的詞綴（逃脫不能的核心天賦…）：同一組只列一次，點了在版面內展開選項
+                        if (!families.add(st.baseId())) continue;
+                        List<OfficialTerms.Stat> family=found.family(st);
+                        List<String> options=new ArrayList<>();
+                        for (OfficialTerms.Stat member:family) options.add(OfficialTerms.optionLabel(member,family));
+                        Button pick=action(TradeFinder.prettyLabel(OfficialTerms.optionTemplate(st,family))+"（"+family.size()+" 個選項 ▾）",()->{});
+                        pick.setOnClickListener(view->dropdown(pick,options,family.indexOf(st),i->choose.accept(family.get(i))));
+                        pick.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+                        addRow(content,pick);
+                        continue;
+                    }
+                    Button pick=action(TradeFinder.prettyLabel(st.text),()->choose.accept(st));
                     pick.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
                     addRow(content,pick);
                 }
@@ -2682,6 +2718,9 @@ final class ReaderView extends LinearLayout {
         if (PobSources.pageHost(term)) {endInput();openTradeWeb(term.trim(),this::startCharacter);return;}
         if (TradeFinder.isFindRequest(term)) {endInput();finderBack=null;finder(term);return;}
         if (ReaderTerms.priceQuestion(term)) {enterPrice();return;}
+        // 打字送出一律是買裝（實機：按確認鍵常被帶去編年史）；只有在編年史頁裡搜尋，或按「編年史」按鈕才開編年史
+        boolean inChronicle=lookup!=null && lookup.panel!=null && lookup.panel.getParent()==content;
+        if (atlas==null && tradeBox==null && !inChronicle && !isArticleLink(term)) {endInput();finderBack=null;finder(term);return;}
         TopicCatalog.Topic topic=TopicCatalog.find(term);
         if (topic!=null && atlas==null && tradeBox==null) {
             endInput();

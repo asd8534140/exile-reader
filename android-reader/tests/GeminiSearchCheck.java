@@ -104,6 +104,71 @@ public final class GeminiSearchCheck {
             && "40% 物理傷害轉換為閃電傷害".equals(mastery.get("40% of Physical Damage Converted to Lightning Damage")) && mastery.size() > 400,
             "專精名稱與效果繁中（" + mastery.size() + " 條）");
 
+        // 9. 戰亂／永恆珠寶：將領名＋編號，最小＝最大
+        GeminiSearch.Reading gv = GeminiSearch.local("光彩奪目 多里亞尼 1234", none, terms);
+        TradeFinder.Plan gvPlan = gv == null ? null : GeminiSearch.toPlan(gv, terms);
+        check(gvPlan != null && gvPlan.unique != null && gvPlan.unique.name.equals("輝煌的虛榮") && gvPlan.conditions.size() == 1
+            && gvPlan.conditions.get(0).id.equals("explicit.pseudo_timeless_jewel_doryani")
+            && Integer.valueOf(1234).equals(gvPlan.conditions.get(0).min) && Integer.valueOf(1234).equals(gvPlan.conditions.get(0).max),
+            "光彩奪目 多里亞尼 1234 → 輝煌的虛榮＋多里亞尼 1234～1234");
+        String gvQuery = gvPlan == null ? "" : TradeFinder.request(gvPlan, "tw").toString();
+        check(gvQuery.contains("\"min\":1234") && gvQuery.contains("\"max\":1234"), "市集查詢最小值與最大值都是編號");
+        GeminiSearch.Reading br = GeminiSearch.local("殘酷的約束 巴拉巴 5678", none, terms);
+        TradeFinder.Plan brPlan = br == null ? null : GeminiSearch.toPlan(br, terms);
+        check(brPlan != null && brPlan.unique != null && brPlan.unique.name.equals("殘酷的紀律")
+            && brPlan.conditions.get(0).id.equals("explicit.pseudo_timeless_jewel_balbala") && Integer.valueOf(5678).equals(brPlan.conditions.get(0).max),
+            "殘酷的約束 巴拉巴 5678 → 殘酷的紀律＋貝爾巴拉 5678～5678");
+        TradeFinder.Plan fromGemini = plan("x", "{\"item\":{\"name\":\"輝煌的虛榮\"},\"conditions\":[{\"type\":\"explicit\","
+            + "\"text\":\"浸泡在以多里亞尼之名獻祭的#條生命中\",\"min\":4321}]}", none, terms);
+        check(fromGemini.conditions.size() == 1 && Integer.valueOf(4321).equals(fromGemini.conditions.get(0).max), "Gemini 只給最小值時自動補最大值");
+
+        // 10. 記憶去數字、全抗、數字跟著關鍵詞
+        check(SearchMemory.withoutNumbers("全抗70").equals("全抗") && SearchMemory.withoutNumbers("生命 100以上").equals("生命")
+            && new SearchMemory.Rule("全抗70", "x", SearchMemory.Rule.STAT, "").key().equals("全抗"), "記憶自動去掉數字");
+        List<SearchMemory.Rule> lifeRules = new ArrayList<>();
+        lifeRules.add(new SearchMemory.Rule("生命100", "+# 最大生命", SearchMemory.Rule.STAT, "explicit"));
+        GeminiSearch.Reading res = GeminiSearch.local("全抗70生命120的戒指", lifeRules, terms);
+        TradeFinder.Plan resPlan = res == null ? null : GeminiSearch.toPlan(res, terms);
+        boolean allRes = false, lifeOk = false;
+        for (TradeFinder.Condition c : resPlan == null ? new ArrayList<TradeFinder.Condition>() : resPlan.conditions) {
+            if (c.id.equals("pseudo.pseudo_total_all_elemental_resistances") && Integer.valueOf(70).equals(c.min) && c.label.contains("全部元素抗性")) allRes = true;
+            if (c.label.contains("最大生命") && Integer.valueOf(120).equals(c.min)) lifeOk = true;
+        }
+        check(res != null && "accessory.ring".equals(res.category) && res.itemName == null, "「的戒指」→ 物品種類＝戒指（不是叫戒指的底材）");
+        check(GeminiSearch.local("全抗70生命120的奇怪戒指", lifeRules, terms) == null, "有對不出來的字 → 交給 Gemini（不亂猜）");
+        GeminiSearch.Reading res2 = GeminiSearch.local("全抗70生命120", lifeRules, terms);
+        TradeFinder.Plan resPlan2 = res2 == null ? null : GeminiSearch.toPlan(res2, terms);
+        for (TradeFinder.Condition c : resPlan2 == null ? new ArrayList<TradeFinder.Condition>() : resPlan2.conditions) {
+            if (c.id.equals("pseudo.pseudo_total_all_elemental_resistances") && Integer.valueOf(70).equals(c.min) && c.label.contains("全部元素抗性")) allRes = true;
+            if (c.label.contains("最大生命") && Integer.valueOf(120).equals(c.min)) lifeOk = true;
+        }
+        check(allRes && lifeOk, "全抗70生命120 → 總計全部元素抗性≥70、最大生命≥120（秒查，數字可換）");
+        GeminiSearch.Reading wrongRes = GeminiSearch.read("三抗40的戒指", "{\"conditions\":[{\"type\":\"explicit\",\"text\":\"+#% 火焰抗性\",\"source\":\"三抗40\",\"min\":40}]}");
+        GeminiSearch.applyBuiltIns(wrongRes);
+        TradeFinder.Plan fixed = GeminiSearch.toPlan(wrongRes, terms);
+        check(fixed.conditions.size() == 1 && fixed.conditions.get(0).id.equals("pseudo.pseudo_total_all_elemental_resistances")
+            && Integer.valueOf(40).equals(fixed.conditions.get(0).min), "Gemini 對錯的三抗也改成總計全部元素抗性");
+
+        // 11. 帶下拉選項的詞綴（逃脫不能）
+        OfficialTerms.Stat ie = terms.exactStat("天賦樹中在範圍移形換影內未連結的天賦仍然可以配置", "explicit");
+        check(ie != null && ie.hasOption() && ie.ids.get(0).equals("explicit.stat_2422708892|54307"), "只打第一行也對得到逃脫不能（移形換影）");
+        java.util.List<OfficialTerms.Stat> fam = ie == null ? new ArrayList<>() : terms.family(ie);
+        check(fam.size() >= 40 && OfficialTerms.optionLabel(ie, fam).equals("移形換影")
+            && OfficialTerms.optionTemplate(ie, fam).equals("天賦樹中在範圍〔選項〕內未連結的天賦仍然可以配置"), "選項清單 " + fam.size() + " 個核心天賦，選項名稱「移形換影」");
+        TradeFinder.Plan iePlan = new TradeFinder.Plan();
+        if (ie != null) iePlan.conditions.add(GeminiSearch.condition(ie, "explicit", "", null, null, false, false));
+        String ieQuery = TradeFinder.request(iePlan, "tw").toString();
+        check(ieQuery.contains("\"id\":\"explicit.stat_2422708892\"") && ieQuery.contains("\"option\":54307"), "市集查詢拆成 id＋option");
+
+        // 12. 檢查更新：挑出最新的查閱器 APK（含測試版，不算 PobBench）
+        org.json.JSONArray rel = new org.json.JSONArray("[{\"tag_name\":\"pobbench-1\",\"assets\":[{\"name\":\"PobBench.apk\",\"id\":1}]},"
+            + "{\"tag_name\":\"v1.29.3-test.abc\",\"prerelease\":true,\"assets\":[{\"name\":\"POE-Reader-Float-v1.29.3-test.apk\",\"id\":7,\"size\":10}]},"
+            + "{\"tag_name\":\"v1.29.2-test.96f\",\"prerelease\":true,\"assets\":[{\"name\":\"POE-Reader-Float-v1.29.2-test.apk\",\"id\":6}]},"
+            + "{\"tag_name\":\"quickprice-v2.0.0\",\"assets\":[{\"name\":\"x.apk\",\"id\":5}]}]");
+        UpdateCheck.Release up = UpdateCheck.newest(rel, "1.29.2");
+        check(up != null && up.assetId == 7 && up.versionText().equals("1.29.3") && up.prerelease, "1.29.2 → 找到測試版 1.29.3");
+        check(UpdateCheck.newest(rel, "1.29.3") == null && UpdateCheck.newest(rel, "1.30.0") == null, "已是最新／比清單新 → 沒有更新");
+
         if (failures > 0) { System.out.println(failures + " FAILED"); System.exit(1); }
         System.out.println("GeminiSearchCheck OK");
     }

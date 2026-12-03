@@ -92,7 +92,12 @@ final class GeminiSearch {
             "5. 「六連」「6L」→links=6。「1D」「1神聖」→maxPrice=1,currency=divine；「C」「混沌」→chaos；「E」「崇高」→exalted。「已腐化」→corrupted=true；「未腐化」→corrupted=false。",
             "6. 沒有指定物品名稱時，可用 category 指定類別（只能用這些代碼）：" + cats,
             "7. 個人記憶規則的優先順序最高：玩家原文出現規則左邊的寫法時，一定要使用右邊的官方名稱。",
-            "8. 只根據這一次的句子判斷，不要沿用任何先前的查詢或條件。看不懂的部分就省略，不要自己編造。");
+            "8. 只根據這一次的句子判斷，不要沿用任何先前的查詢或條件。看不懂的部分就省略，不要自己編造。",
+            "9. 「全抗XX」「三抗XX」= type=pseudo、text=「+#% 元素抗性」、min=XX（交易站的「總計：+#% 全部元素抗性」）。",
+            "10. 戰亂／永恆珠寶（輝煌的虛榮、激進的信仰、致命的驕傲、優雅的高傲、殘酷的紀律、英勇的悲劇）：將領名＋編號，"
+                + "例「多里亞尼 1234」→ item=輝煌的虛榮，條件 text=「浸泡在以多里亞尼之名獻祭的#條生命中」、min=1234、max=1234（編號最小值與最大值都填同一個數字）。",
+            "11. 帶選項的特殊詞綴（例如逃脫不能：「天賦樹中在範圍XX內未連結的天賦仍然可以配置」，XX 是核心天賦的台服名稱，例「移形換影」「異靈之體」）"
+                + "要把選項名稱直接寫進 text，一字不差。");
     }
 
     /** @param learned 以前在「教詞」頁教過的詞（{寫法, 意思}），當作次要參考。 */
@@ -241,6 +246,8 @@ final class GeminiSearch {
     /** Gemini 讀出的一條詞綴（還沒對照字庫表）。 */
     static final class Wanted {
         String type = "explicit", text = "", source = "";
+        /** 直接指定的交易代碼與顯示文字（內建規則、永恆珠寶用；官方文字有重複時才不會對錯）。 */
+        String id, label;
         Double min, max;
         boolean fromMemory;
     }
@@ -304,35 +311,47 @@ final class GeminiSearch {
         "要找", "找", "買", "查", "要", "一件", "一個", "一把", "一頂", "一雙", "一條", "一只", "一隻", "一面", "的", "和", "跟", "與", "及", "加", "還有", "有", "帶"};
 
     /**
-     * 本地秒查：整句都能用「買裝記住的寫法」或台服官方物品名稱一字不差對出來，就不用問 Gemini。
-     * 有數字（數值、預算、連線）或任何對不出來的字，都回 null，交給 Gemini。
+     * 本地秒查：整句都能用「買裝記住的寫法」（加上跟在後面的數字）、內建規則（全抗／三抗）或台服官方物品名稱對出來，
+     * 就不用問 Gemini。戰亂／永恆珠寶（將領名＋編號）也在這裡直接對。有任何對不出來的字或多出來的數字就回 null，交給 Gemini。
      */
     static Reading local(String sentence, List<SearchMemory.Rule> rules, OfficialTerms terms) {
+        Reading timeless = timeless(sentence, terms);
+        if (timeless != null) return timeless;
         String rest = OfficialTerms.nameKey(sentence);
-        if (rest.isEmpty() || rest.matches(".*\\d.*")) return null;   // 有數字（數值、預算、連線）：交給 Gemini
+        if (rest.isEmpty()) return null;
         Reading r = new Reading(sentence);
         boolean any = false;
         List<SearchMemory.Rule> longestFirst = new ArrayList<>(rules);
+        longestFirst.addAll(builtInRules());
         longestFirst.sort((a, b) -> b.key().length() - a.key().length());
         for (SearchMemory.Rule rule : longestFirst) {   // 長的寫法先比對
             String key = rule.key();
-            if (key.isEmpty() || !rest.contains(key)) continue;
-            if (SearchMemory.Rule.ITEM.equals(rule.kind)) {
-                if (r.itemName != null) continue;
-                r.itemName = rule.target; r.itemSource = rule.source; r.itemFromMemory = true;
-            } else {
-                Wanted w = new Wanted();
-                w.text = rule.target; w.source = rule.source; w.fromMemory = true;
-                if (!rule.type.isEmpty()) w.type = rule.type;
-                r.conditions.add(w);
+            if (key.isEmpty()) continue;
+            for (int at = rest.indexOf(key); at >= 0; at = rest.indexOf(key)) {
+                int end = at + key.length();
+                Double value = null;
+                java.util.regex.Matcher after = NUMBER_AFTER.matcher(rest.substring(end));
+                if (after.find()) { value = Double.parseDouble(after.group(1)); end += after.end(); }
+                if (SearchMemory.Rule.ITEM.equals(rule.kind)) {
+                    if (r.itemName != null) return null;   // 兩個物品：交給 Gemini
+                    r.itemName = rule.target; r.itemSource = rule.source; r.itemFromMemory = true;
+                    if (value != null) return null;
+                } else {
+                    Wanted w = wanted(rule);
+                    w.min = value;
+                    r.conditions.add(w);
+                }
+                rest = rest.substring(0, at) + "|" + rest.substring(end);
+                any = true;
             }
-            rest = rest.replace(key, "|");
-            any = true;
         }
         for (String piece : rest.split("\\|")) {
             if (piece.isEmpty()) continue;
-            OfficialTerms.Item item = r.itemName == null ? terms.exactItem(piece) : null;
+            if (piece.matches(".*\\d.*")) return null;   // 多出來的數字（預算、連線…）：交給 Gemini
             String p = trimFillers(piece);
+            String category = categoryOf(p);
+            if (category != null && r.category == null) { r.category = category; any = true; continue; }   // 「戒指」是種類，不是叫「戒指」的底材
+            OfficialTerms.Item item = r.itemName == null ? terms.exactItem(piece) : null;
             if (item == null && p.isEmpty()) continue;
             if (item == null && (p.equals("瓦") || p.equals("瓦詞")) && hasImplicit(r)) continue;   // 「瓦」只是說瓦詞，記住的詞綴已經是瓦詞
             if (item == null && r.itemName == null) item = terms.exactItem(p);
@@ -341,6 +360,102 @@ final class GeminiSearch {
             any = true;
         }
         return any ? r : null;
+    }
+
+    /** 物品種類的中文（戒指、胸甲…）→ 代碼；不是種類回 null。 */
+    static String categoryOf(String word) {
+        for (Map.Entry<String, String> c : CATEGORIES.entrySet()) if (c.getValue().equals(word)) return c.getKey();
+        return null;
+    }
+
+    private static final java.util.regex.Pattern NUMBER_AFTER = java.util.regex.Pattern.compile("^(\\d+)(?:以上|%|\\+|點)?");
+
+    /** 總計：+#% 全部元素抗性（交易站 pseudo）。 */
+    static final String ALL_ELEMENTAL_RES = "pseudo.pseudo_total_all_elemental_resistances";
+    static final String ALL_ELEMENTAL_RES_LABEL = "總計：+#% 全部元素抗性";
+
+    /** 內建規則：「全抗XX」「三抗XX」一律是「總計：+#% 全部元素抗性」。 */
+    static List<SearchMemory.Rule> builtInRules() {
+        List<SearchMemory.Rule> out = new ArrayList<>();
+        for (String word : new String[]{"全抗", "三抗"}) out.add(new SearchMemory.Rule(word, "@" + ALL_ELEMENTAL_RES, SearchMemory.Rule.STAT, "pseudo"));
+        return out;
+    }
+
+    /** 記憶規則 → 一條條件（目標以 @ 開頭的是直接指定代碼的內建規則）。 */
+    private static Wanted wanted(SearchMemory.Rule rule) {
+        Wanted w = new Wanted();
+        w.source = rule.source; w.fromMemory = !rule.target.startsWith("@");
+        if (rule.target.startsWith("@")) {
+            w.id = rule.target.substring(1);
+            w.label = ALL_ELEMENTAL_RES.equals(w.id) ? ALL_ELEMENTAL_RES_LABEL : null;
+            w.text = w.label == null ? "" : w.label;
+        } else w.text = rule.target;
+        if (!rule.type.isEmpty()) w.type = rule.type;
+        return w;
+    }
+
+    /** Gemini 讀完後：「全抗／三抗」一律改成總計全部元素抗性（Gemini 常對成單一抗性或一般詞綴）。 */
+    static void applyBuiltIns(Reading r) {
+        String said = OfficialTerms.nameKey(r.sentence);
+        for (SearchMemory.Rule rule : builtInRules()) {
+            if (!said.contains(rule.key())) continue;
+            Wanted hit = null;
+            for (Wanted w : r.conditions) if (OfficialTerms.nameKey(w.source).contains(rule.key())) { hit = w; break; }
+            if (hit == null) {
+                hit = new Wanted();
+                hit.source = rule.source;
+                java.util.regex.Matcher m = NUMBER_AFTER.matcher(said.substring(said.indexOf(rule.key()) + rule.key().length()));
+                if (m.find()) hit.min = Double.parseDouble(m.group(1));
+                r.conditions.add(hit);
+            }
+            Wanted forced = wanted(rule);
+            hit.id = forced.id; hit.label = forced.label; hit.text = forced.text; hit.type = "pseudo";
+        }
+    }
+
+    // ---------------- 戰亂／永恆珠寶 ----------------
+
+    /** {將領代碼, 傳奇珠寶英文名稱（沒有就空白）, 寫法…}。將領代碼對應交易站 explicit.pseudo_timeless_jewel_<代碼>。 */
+    static final String[][] TIMELESS = {
+        {"ahuana", "Glorious Vanity", "阿呼阿娜", "Ahuana"}, {"doryani", "Glorious Vanity", "多里亞尼", "Doryani"},
+        {"xibaqua", "Glorious Vanity", "賽巴昆", "Xibaqua"},
+        {"avarius", "Militant Faith", "伊爾莉斯", "Avarius"}, {"dominus", "Militant Faith", "神主", "Dominus"},
+        {"maxarius", "Militant Faith", "瑪薩里歐斯", "Maxarius"},
+        {"akoya", "Lethal Pride", "艾古亞", "Akoya"}, {"kaom", "Lethal Pride", "岡姆", "Kaom"}, {"rakiata", "Lethal Pride", "萊基亞塔", "Rakiata"},
+        {"cadiro", "Elegant Hubris", "卡迪羅", "Cadiro"}, {"caspiro", "Elegant Hubris", "卡斯皮羅", "Caspiro"},
+        {"victario", "Elegant Hubris", "維多里奧", "Victario"},
+        {"asenath", "Brutal Restraint", "安賽娜絲", "Asenath"}, {"balbala", "Brutal Restraint", "貝爾巴拉", "巴拉巴", "巴爾巴拉", "Balbala"},
+        {"nasima", "Brutal Restraint", "納西瑪", "Nasima"},
+        {"medved", "Heroic Tragedy", "梅德偉", "Medved"}, {"uhtred", "Heroic Tragedy", "烏特雷", "Uhtred"}, {"vorana", "Heroic Tragedy", "沃拉娜", "Vorana"},
+        {"zorath", "", "澤洛斯", "Zorath"}, {"amanamu", "", "阿姆那姆", "Amanamu"}, {"kurgal", "", "柯戈", "Kurgal"},
+        {"tecrod", "", "特克羅德", "Tecrod"}, {"ulaman", "", "烏拉曼", "Ulaman"},
+    };
+
+    /**
+     * 戰亂／永恆珠寶：句子裡有將領名（例如「光彩奪目 多里亞尼 1234」）→ 對應的傳奇珠寶＋將領詞綴，
+     * 編號同時填最小值與最大值（精準搜那一個編號）。沒有將領名回 null。
+     */
+    static Reading timeless(String sentence, OfficialTerms terms) {
+        String said = OfficialTerms.nameKey(sentence);
+        for (String[] row : TIMELESS) {
+            String alias = null;
+            for (int i = 2; i < row.length && alias == null; i++) if (said.contains(OfficialTerms.nameKey(row[i]))) alias = row[i];
+            if (alias == null) continue;
+            OfficialTerms.Stat stat = terms.statById("explicit.pseudo_timeless_jewel_" + row[0]);
+            if (stat == null) return null;
+            Reading r = new Reading(sentence);
+            OfficialTerms.Item jewel = row[1].isEmpty() ? null : terms.exactItem(row[1]);
+            if (jewel != null) { r.itemName = jewel.name; r.itemSource = ""; }
+            Wanted w = new Wanted();
+            w.id = stat.ids.get(0); w.text = stat.text; w.source = alias;
+            Double seed = null;
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\d+").matcher(said);
+            while (m.find()) { double v = Double.parseDouble(m.group()); if (seed == null || v > seed) seed = v; }
+            w.min = seed; w.max = seed;
+            r.conditions.add(w);
+            return r;
+        }
+        return null;
     }
 
     private static boolean hasImplicit(Reading r) {
@@ -379,8 +494,14 @@ final class GeminiSearch {
             }
             if (hit == null) for (Wanted w : r.conditions)
                 if (OfficialTerms.statKey(w.text).equals(OfficialTerms.statKey(rule.target))) { hit = w; break; }
-            if (hit == null) { hit = new Wanted(); r.conditions.add(hit); }
+            if (hit == null) {
+                hit = new Wanted();
+                r.conditions.add(hit);
+                java.util.regex.Matcher m = NUMBER_AFTER.matcher(said.substring(said.indexOf(key) + key.length()));
+                if (m.find()) hit.min = Double.parseDouble(m.group(1));
+            }
             hit.text = rule.target;
+            hit.id = null; hit.label = null;
             hit.source = rule.source;
             if (!rule.type.isEmpty()) hit.type = rule.type;
             hit.fromMemory = true;
@@ -410,14 +531,19 @@ final class GeminiSearch {
             for (String[] row : TradeFinder.RARITIES) if (row[0].equals(r.rarity)) plan.rarityLabel = row[1];
         }
         for (Wanted w : r.conditions) {
-            OfficialTerms.Stat stat = terms.exactStat(w.text, w.type);
+            OfficialTerms.Stat stat = w.id == null ? terms.exactStat(w.text, w.type) : terms.statById(w.id);
             boolean exact = stat != null;
+            if (stat != null && stat.ids.get(0).contains("timeless_jewel")) {   // 永恆珠寶編號：最小＝最大，精準搜那一個
+                if (w.min != null && w.max == null) w.max = w.min;
+                if (w.max != null && w.min == null) w.min = w.max;
+            }
             if (stat == null) {
                 List<OfficialTerms.Stat> near = terms.searchStats(w.text, 1);
                 stat = near.isEmpty() ? null : near.get(0);
             }
             if (stat == null) continue;
-            plan.conditions.add(condition(stat, w.type, w.source, w.min, w.max, !exact, w.fromMemory));
+            TradeFinder.Condition c = condition(stat, w.id != null ? w.id : null, w.label, w.type, w.source, w.min, w.max, !exact, w.fromMemory);
+            plan.conditions.add(c);
         }
         plan.corrupted = r.corrupted;
         plan.links = r.links;
@@ -454,8 +580,14 @@ final class GeminiSearch {
     /** 一條交易條件（官方文字＋代碼＋原文）。 */
     static TradeFinder.Condition condition(OfficialTerms.Stat stat, String type, String source, Double min, Double max,
                                            boolean approximate, boolean fromMemory) {
-        String id = stat.idFor(type);
-        TradeFinder.Condition c = new TradeFinder.Condition(id, stat.text);
+        return condition(stat, null, null, type, source, min, max, approximate, fromMemory);
+    }
+
+    /** @param forcedId 直接指定代碼（null＝依類型挑）；@param label 顯示文字（null＝官方文字） */
+    static TradeFinder.Condition condition(OfficialTerms.Stat stat, String forcedId, String label, String type, String source, Double min, Double max,
+                                           boolean approximate, boolean fromMemory) {
+        String id = forcedId != null ? forcedId : stat.idFor(type);
+        TradeFinder.Condition c = new TradeFinder.Condition(id, label != null ? label : stat.text);
         c.min = min == null ? null : (int) Math.floor(min);
         c.max = max == null ? null : (int) Math.ceil(max);
         c.source = source == null ? "" : source;
