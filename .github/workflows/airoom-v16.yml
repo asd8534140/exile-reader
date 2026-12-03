@@ -36,8 +36,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  cleanup:
+    if: github.event_name == 'push' && github.event.head_commit.message == 'Preserve five search drafts and prune historical Actions storage'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: python3 airoom-deploy/prune-actions.py
+        env:
+          GH_TOKEN: ${{ github.token }}
   deployment:
-    if: github.event.repository.private && github.event_name == 'push' && github.ref == 'refs/heads/work/launch-stage-19a6265' && github.repository == 'asd8534140/exile-reader'
+    needs: cleanup
+    if: always() && !cancelled() && github.event.repository.private && github.event_name == 'push' && github.ref == 'refs/heads/work/launch-stage-19a6265' && github.repository == 'asd8534140/exile-reader'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -119,7 +133,7 @@ jobs:
           name: airoom-isolated-backup-${{ github.run_attempt }}
           path: ${{ runner.temp }}/airoom/stage-backup.*
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
       - name: Apply selected operation
         env:
           OPERATION: stage
@@ -137,5 +151,5 @@ jobs:
         with:
           name: airoom-v16-stage-${{ github.run_attempt }}
           path: ${{ runner.temp }}/airoom/stage.json
-          retention-days: 30
+          retention-days: 1
           if-no-files-found: error

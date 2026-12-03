@@ -13,10 +13,10 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parent
-CANDIDATE = "26e13ad1f5754d093ab9481f00d9c8f4fa6e8746"
+CANDIDATE = os.environ["GITHUB_SHA"]
 PRODUCTION = "teach-room"
 MODULE_HASHES = {
-    "worker-v1.5.mjs": "af5ee9cf20b80ac6d4489d6972d8e4e8d3d91d4d71425eaebf4e1d8de5ed16e8",
+    "worker-v1.5.mjs": "ea5bbddb379be4eb1b5b4497ea312caea328dbb7ef42343019efdeb7b91fb6b8",
     "teach-room-legacy.mjs": "26bd0d85328cf1444e53baec363c29cbc32f61dae6ee7cdde3aa0fe1c7419546",
 }
 UUID = re.compile(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")
@@ -255,6 +255,30 @@ def smoke(origin, room_token):
                 require(result["ok"], f"{description}: HTTP {result['status']} Ray {result['ray']}")
                 return result["value"]
             check_search(origin,room_token,browser_json)
+            panel=page.locator("#developerPanel")
+            panel.locator(":scope > summary").click()
+            page.get_by_text("雲端工作室",exact=True).click()
+            page.locator("#cloudCode").fill(room_token)
+            page.get_by_role("button",name="連線",exact=True).click()
+            page.get_by_text(re.compile("雲端已連線")).first.wait_for()
+            panel.locator(":scope > summary").click()
+            values={"#sentence":"失落同心", **{"#classified [name="+key+"]":value for key,value in
+                    {"equipment":"火袍","implicit":"力量20%","stat":" 血100 ","status":"6L 未複製"}.items()}}
+            for selector,value in values.items(): page.locator(selector).fill(value)
+            def drafts():
+                for selector,value in values.items():
+                    require(page.locator(selector).input_value()==value,"Changed draft: "+selector)
+            page.locator("#submit").click()
+            page.locator("#newSearch").wait_for()
+            drafts()
+            page.locator("#newSearch").click()
+            drafts()
+            with page.expect_response(lambda r:r.url==origin+"/api/studio/classify" and r.request.method=="POST") as res:
+                page.locator("#classified [type=submit]").click()
+            require(res.value.ok,"Stage classified request failed")
+            page.wait_for_function("!document.querySelector('#classified [type=submit]').disabled")
+            drafts()
+            print("Five drafts preserved after quick search, reset, classified response and render.")
     except Exception as error:
         raise ReleaseError(str(error)) from None
 
@@ -332,13 +356,7 @@ def stage(prod, account, token, modules):
         return "Isolated database backup restored and checked locally."
     backup=RECEIPT_DIR / "stage-backup.sql"
     require(backup.is_file() and (RECEIPT_DIR / "stage-backup.sha256").read_text().split()[0]==sha256(backup.read_bytes()), "Missing verified stage backup")
-    prior = "cb56f46c-b0fa-49ea-9ceb-4222cb6194b4"
-    if stage_worker.latest() == prior:
-        require(stage_worker.active() == stage_base and stage_worker.config(prior)==stage_config,
-                "Verified prior candidate bindings differ from active stage")
-        stage_version = prior
-    else:
-        stage_version = upload(stage_worker, stage_base, stage_config, modules, "isolated acceptance")
+    stage_version = upload(stage_worker, stage_base, stage_config, modules, "isolated acceptance")
     try:
         stage_worker.deploy(stage_version, stage_base, "AIROOM 1.6 isolated acceptance")
         smoke(origin, room_token)

@@ -1,0 +1,33 @@
+--- a/airoom-review/v1.6/follow-up.js
++++ b/airoom-review/v1.6/follow-up.js
+@@ -19,7 +19,7 @@
+ }
+ 
+ function resetSearch(){
+- selected='';clearDraft();$('sentence').value='';render();$('sentence').focus();
++ selected='';clearDraft();render();$('sentence').focus();
+ }
+ 
+ function readFollowUp(){
+--- a/airoom-review/v1.6/build.py
++++ b/airoom-review/v1.6/build.py
+@@ -518,7 +518,7 @@
+                     """ if(remembered?.reply){
+   applyResult(t,remembered.reply);t.trace=remembered.trace;t.modelRequests=0;
+   // 整句被自動拆進四格：把拆解結果填進下方分類欄位，方便玩家微調或教學
+-  for(const [slot,value] of Object.entries(remembered.split??{}))if(teachingForm.elements[slot])teachingForm.elements[slot].value=value;
++  for(const [slot,value] of Object.entries(remembered.split??{}))if(teachingForm.elements[slot]?.value==='' && value)teachingForm.elements[slot].value=value;
+   s.tasks.unshift(t);selected=t.id;clearDraft();return;
+  }
+  const start=performance.now(),diagnosis={};""")
+--- a/airoom-review/v1.6/tests/follow-up.browser.cjs
++++ b/airoom-review/v1.6/tests/follow-up.browser.cjs
+@@ -163,7 +163,7 @@
+       await pressSubmit(page);
+     });
+     await pressNewSearch(page);
+-    assert.equal(await sentenceValue(page),'');
++    assert.equal(await sentenceValue(page),'失落同心');
+     console.log(JSON.stringify({twQuote,intQuote,reference}));
+ 
+     for(const [text,type,filters,stats] of [
