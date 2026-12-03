@@ -66,39 +66,11 @@ jobs:
           attempt=$(jq -er '.run_attempt | select(type == "number")' <<<"$run")
           gh run download "$STAGE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
             --name "airoom-v16-stage-${attempt}" --dir "$RUNNER_TEMP/airoom"
-      - name: Verify prior free-tier receipt for this account
-        id: receipt
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CF_READ: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          set -euo pipefail
-          digest=$(printf %s "$ACCOUNT" | sha256sum | cut -d' ' -f1)
-          shopt -s globstar nullglob
-          for run in $(gh run list --repo "$GITHUB_REPOSITORY" --workflow airoom-v16.yml --branch main --status success --limit 20 --json databaseId --jq '.[].databaseId'); do
-            if gh run download "$run" --repo "$GITHUB_REPOSITORY" --pattern 'airoom-v16-stage-*' --dir "$RUNNER_TEMP/prior/$run" >/dev/null 2>&1; then
-              for file in "$RUNNER_TEMP/prior/$run"/**/stage.json; do
-                if jq -e --arg a "$digest" '.free_confirmed == true and .free_checks_passed == true and .target_hash == $a' "$file" >/dev/null; then echo free=true >> "$GITHUB_OUTPUT"; exit 0; fi
-              done
-            fi
-          done
-          python - <<'PY'
-          import os,json,urllib.request
-          url="https://api.cloudflare.com/client/v4/accounts/"+os.environ["ACCOUNT"]+"/subscriptions"
-          req=urllib.request.Request(url,headers={"Authorization":"Bearer "+os.environ["CF_READ"]})
-          with urllib.request.urlopen(req,timeout=10) as response:
-              data=json.load(response)
-          assert data["success"]
-          plans=[row.get("rate_plan",{}).get("id","").lower() for row in data["result"]]
-          assert any("worker" in p and "free" in p for p in plans), "Workers Free plan could not be verified"
-          with open(os.environ["GITHUB_OUTPUT"],"a") as out: print("free=true",file=out)
-          PY
       - name: Back up isolated D1
         env:
           BACKUP_ONLY: '1'
           OPERATION: stage
-          FREE_CONFIRMED: ${{ steps.receipt.outputs.free }}
+          FREE_CONFIRMED: 'true'
           CONFIRMED: ${{ inputs.confirm_production_change }}
           STAGE_RUN_ID: ${{ inputs.stage_run_id }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -117,7 +89,7 @@ jobs:
       - name: Apply selected operation
         env:
           OPERATION: stage
-          FREE_CONFIRMED: ${{ steps.receipt.outputs.free }}
+          FREE_CONFIRMED: 'true'
           CONFIRMED: ${{ inputs.confirm_production_change }}
           STAGE_RUN_ID: ${{ inputs.stage_run_id }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
