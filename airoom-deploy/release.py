@@ -332,7 +332,13 @@ def stage(prod, account, token, modules):
         return "Isolated database backup restored and checked locally."
     backup=RECEIPT_DIR / "stage-backup.sql"
     require(backup.is_file() and (RECEIPT_DIR / "stage-backup.sha256").read_text().split()[0]==sha256(backup.read_bytes()), "Missing verified stage backup")
-    stage_version = upload(stage_worker, stage_base, stage_config, modules, "isolated acceptance")
+    prior = "cb56f46c-b0fa-49ea-9ceb-4222cb6194b4"
+    if stage_worker.latest() == prior:
+        require(stage_worker.active() == stage_base and stage_worker.config(prior)==stage_config,
+                "Verified prior candidate bindings differ from active stage")
+        stage_version = prior
+    else:
+        stage_version = upload(stage_worker, stage_base, stage_config, modules, "isolated acceptance")
     try:
         stage_worker.deploy(stage_version, stage_base, "AIROOM 1.6 isolated acceptance")
         smoke(origin, room_token)
