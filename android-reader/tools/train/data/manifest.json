@@ -1,0 +1,51 @@
+{
+ "files": {
+  "raw-aliases.jsonl": {
+   "lines": 27,
+   "sha256": "040b7998719374024ed142e5baf29ecbb68c6ed18e67b8d198af8e445f45c3e3"
+  },
+  "raw-aliases2.jsonl": {
+   "lines": 1764,
+   "sha256": "bd14be43549c981161d04148375141229d6cd0c451f6283a921b1c174f152bc7"
+  },
+  "raw-compound.jsonl": {
+   "lines": 300,
+   "sha256": "1bb69843d02892e989896a7e7cb87ab7eb2f1928ca1e873d7dbf6cecefbf0dda"
+  },
+  "raw-hybrid-train.jsonl": {
+   "lines": 763,
+   "sha256": "0f368a38b3c73e3829601962dec43ebf3621fe32b6fc3da761c5472e58ecb8f4"
+  },
+  "raw-verb-dev.jsonl": {
+   "lines": 800,
+   "sha256": "419379e52d06948d575ffb2078ee376b29279c325fa2ea4f072d17a8e8bde01b"
+  },
+  "raw-verb-train.jsonl": {
+   "lines": 3000,
+   "sha256": "f9c13d8e8b2aa65a4a373d0ac9cfcbd084fa1fbfdb56f9fbe971936134aec827"
+  },
+  "raw-verify-train.jsonl": {
+   "lines": 640,
+   "sha256": "2bf554fdf0e9931714672dc29f786044516e6d195988541050c3370446768c79"
+  },
+  "selftest.jsonl": {
+   "lines": 1,
+   "sha256": "d10f1f9daf50458a0154b1df2a187b77fc64a03acb1a43aebc1c7e69af6994fb"
+  },
+  "specs-dev.jsonl": {
+   "lines": 800,
+   "sha256": "83590806640331c8550242e3ffe87d81b15ba810f9d045a30c1247031c8c9b3f"
+  },
+  "specs-train.jsonl": {
+   "lines": 3000,
+   "sha256": "fb8a31c8576d5c5c44a0d7e8e08d93db375b863b95e4008eba3b570174e0ade7"
+  },
+  "usage.jsonl": {
+   "lines": 7197,
+   "sha256": "34493b9de564750d379aed35b45249eaac6a3682ebd94676683290d89db284c0"
+  }
+ },
+ "ids_sha256": "8ce8017b7d958b5eca6aca251d07ce896ea68d1326fcd1899a78251f3a87c4b9",
+ "n_ids": 7294,
+ "usd": 5.300201
+}

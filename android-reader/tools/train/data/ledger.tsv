@@ -1,0 +1,2 @@
+lost	45722749520	0.2656	compound run cancelled by the 60-minute job timeout before its results were saved (160 requests; counted so the total stays honest)
+lost	45741577950	2.5249	aliases2 run #10: 1,644 replies ($2.7076 run total minus 120 saved) lost when the in-job git checkpoint failed and the final step saw a clean tree

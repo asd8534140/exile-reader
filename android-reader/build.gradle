@@ -1,0 +1,84 @@
+plugins {
+    id 'com.android.application' version '8.7.3'
+}
+
+// The source manifest keeps package/uses-sdk for the SDK-less aapt build (tools/build-apk-nosdk.sh).
+// AGP takes those from this file instead, so Gradle builds a copy without them.
+def gradleManifest = file("$buildDir/gradle-manifest/AndroidManifest.xml")
+gradleManifest.parentFile.mkdirs()
+gradleManifest.text = file('AndroidManifest.xml').text
+    .replaceFirst(/\s+package="[^"]*"/, '')
+    .replaceFirst(/\s+android:versionCode="[^"]*"/, '')
+    .replaceFirst(/\s+android:versionName="[^"]*"/, '')
+    .replaceFirst(/\s*<uses-sdk[^>]*\/>/, '')
+
+// Release signing from environment (GitHub Actions secrets); otherwise only debug builds are signed.
+def signKeystore = System.getenv('POE_SIGN_KEYSTORE')
+def signPassword = System.getenv('POE_SIGN_PASSWORD')
+def canSignRelease = signKeystore && signPassword && file(signKeystore).exists()
+
+android {
+    namespace 'tw.poepocket.reader'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'tw.poepocket.reader'
+        minSdk 26
+        targetSdk 34
+        versionCode 99
+        versionName '1.28.21'
+        ndk {
+            // Phones only; the x86 ONNX Runtime libraries are for emulators (~40 MB).
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
+    }
+    signingConfigs {
+        if (canSignRelease) {
+            release {
+                storeFile file(signKeystore)
+                storeType 'pkcs12'
+                storePassword signPassword
+                keyAlias 'poe-reader'
+                keyPassword signPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (canSignRelease) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets {
+        main {
+            manifest.srcFile gradleManifest
+            java.srcDirs = ['src']
+            res.srcDirs = ['res']
+            assets.srcDirs = ['assets']
+        }
+    }
+    packaging {
+        jniLibs.useLegacyPackaging = true
+    }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.20.0'
+    implementation 'org.jsoup:jsoup:1.19.1'
+    implementation 'org.luaj:luaj-jse:3.0.1'   // Path of Building's calculator (MIT), PobLua
+}
+
+tasks.register('verifyHandoffAssets', Exec) {
+    commandLine 'python3', 'tools/restore-assets.py', '--check', '--lock', 'tools/assets-v1.8.0.lock.json'
+}
+tasks.named('preBuild').configure {
+    dependsOn 'verifyHandoffAssets'
+}

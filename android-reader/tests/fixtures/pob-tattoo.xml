@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PoB 2.69 / 3.30 save shape (PassiveSpec:Save): masteryEffects attribute and <Overrides> with the tattoo / runegraft lines PoB writes.
+     Names and lines are copied from pinned PoB 5606cc64 Data/TattooPassives.lua and TreeData/3_30/tree.lua (MIT). -->
+<PathOfBuilding>
+<Build level="90" className="Witch" ascendClassName="Elementalist" mainSocketGroup="1"/>
+<Tree activeSpec="1"><Spec title="test" treeVersion="3_30" classId="3" ascendClassId="2" nodes="10141,63453" masteryEffects="{10141,19002},{4436,99999}">
+<Sockets/>
+<Overrides>
+<Override nodeId="26196" icon="Art/2DArt/SkillIcons/passives/EnergyShieldNode.png" activeEffectImage="x.png" dn="Tattoo of the Hinekora Warrior">
+3% increased maximum Energy Shield
+</Override>
+<Override nodeId="44298" icon="Art/2DArt/SkillIcons/passives/WarcryMastery.png" activeEffectImage="y.png" dn="Runegraft of Bellows">
+100% increased Warcry Speed if you have not Warcried Recently
+Limited to 1 Runegraft of Bellows
+</Override>
+<Override nodeId="12345" icon="i.png" activeEffectImage="z.png" dn="">
+ignored without a name
+</Override>
+</Overrides>
+</Spec></Tree>
+<Skills/><Items/>
+</PathOfBuilding>

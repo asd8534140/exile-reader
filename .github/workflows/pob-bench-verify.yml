@@ -1,0 +1,48 @@
+name: PoB bench APK verify
+
+# Downloads a published PobBench.apk pre-release asset and prints its signature / alignment / manifest facts into the log.
+# Optionally deletes an older bench pre-release (only tags that start with "pobbench-"). No secrets, no app changes.
+on:
+  push:
+    paths: ['.github/workflows/pob-bench-verify.yml']   # registers the workflow
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'release tag to verify (pobbench-...)'
+        required: true
+      delete_tag:
+        description: 'old bench release tag to delete (optional, must start with pobbench-)'
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download and verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          case "$TAG" in pobbench-*) ;; *) echo "tag must start with pobbench-"; exit 1;; esac
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern PobBench.apk --dir dl
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          ls -la dl
+          echo "SHA256: $(sha256sum dl/PobBench.apk)"
+          echo "--- apksigner verify"; "$BT/apksigner" verify --verbose --print-certs dl/PobBench.apk 2>&1 | grep -v '^WARNING' | head -20
+          echo "--- zipalign -c -P 16"; "$BT/zipalign" -c -P 16 -v 4 dl/PobBench.apk 2>&1 | tail -3
+          echo "--- aapt badging"; "$BT/aapt" dump badging dl/PobBench.apk 2>&1 | grep -E "^package|sdkVersion|targetSdk|native-code|launchable|uses-permission" | head -12
+          echo "--- entries (largest 12)"; unzip -l dl/PobBench.apk | sort -k1 -n -r | head -12
+          echo "--- lib/ and dex entries"; unzip -l dl/PobBench.apk | grep -E " (lib/|classes[0-9]*\.dex|AndroidManifest)" | head
+          echo "--- manifest (activity / lib name)"; "$BT/aapt" dump xmltree dl/PobBench.apk AndroidManifest.xml 2>&1 | grep -E "lib_name|android.app.lib_name|hasCode|activity|orientation|value=" | head -12
+      - name: Delete the old bench pre-release (own bench builds only)
+        if: inputs.delete_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OLD: ${{ inputs.delete_tag }}
+        run: |
+          case "$OLD" in pobbench-*) gh release delete "$OLD" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes ;; *) echo "refusing to delete $OLD"; exit 1;; esac

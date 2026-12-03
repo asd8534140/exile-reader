@@ -1,0 +1,5972 @@
+{
+  "schema_version": 1,
+  "id": "exile_reader_orange_maid",
+  "tile_px": [
+    192,
+    192
+  ],
+  "anchor_px": [
+    96,
+    180
+  ],
+  "alpha": "RGBA",
+  "fallback": "idle",
+  "actions": {
+    "idle": {
+      "mode": "loop",
+      "duration_ms": 3300,
+      "pages": [
+        {
+          "file": "idle-0.webp",
+          "width": 1152,
+          "height": 768
+        },
+        {
+          "file": "idle-1.webp",
+          "width": 1152,
+          "height": 192
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 1,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 1,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 1,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 1,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 1,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 1,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        }
+      ],
+      "source": "v2 original frames"
+    },
+    "breathe": {
+      "mode": "loop",
+      "duration_ms": 2640,
+      "pages": [
+        {
+          "file": "breathe-0.webp",
+          "width": 1152,
+          "height": 768
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        }
+      ],
+      "source": "v2 original frames"
+    },
+    "blink": {
+      "mode": "once",
+      "duration_ms": 800,
+      "pages": [
+        {
+          "file": "blink-0.webp",
+          "width": 1152,
+          "height": 192
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 50
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 50
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 50
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 50
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 50
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 50
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 50
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 50
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 50
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 50
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 50
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 50
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 50
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 50
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 50
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 50
+        }
+      ],
+      "source": "v2 original frames"
+    },
+    "sleep": {
+      "mode": "loop",
+      "duration_ms": 3600,
+      "pages": [
+        {
+          "file": "sleep-0.webp",
+          "width": 1152,
+          "height": 768
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        }
+      ],
+      "source": "v2 original frames"
+    },
+    "coax": {
+      "mode": "once",
+      "duration_ms": 2520,
+      "pages": [
+        {
+          "file": "coax-0.webp",
+          "width": 1152,
+          "height": 768
+        },
+        {
+          "file": "coax-1.webp",
+          "width": 768,
+          "height": 192
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 1,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 1,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 1,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 1,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        }
+      ],
+      "source": "v2 original frames"
+    },
+    "shy": {
+      "mode": "once",
+      "duration_ms": 2800,
+      "pages": [
+        {
+          "file": "shy-0.webp",
+          "width": 1152,
+          "height": 576
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        }
+      ],
+      "source": "v2 original frames"
+    },
+    "think": {
+      "mode": "loop",
+      "duration_ms": 1870,
+      "pages": [
+        {
+          "file": "think-0.webp",
+          "width": 1152,
+          "height": 576
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        }
+      ],
+      "source": "v2 original frames"
+    },
+    "happy": {
+      "mode": "once",
+      "duration_ms": 2310,
+      "pages": [
+        {
+          "file": "happy-0.webp",
+          "width": 1152,
+          "height": 768
+        },
+        {
+          "file": "happy-1.webp",
+          "width": 576,
+          "height": 192
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 1,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 1,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 1,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 70
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 120
+        }
+      ],
+      "source": "v2 original frames"
+    },
+    "angry": {
+      "mode": "once",
+      "duration_ms": 2280,
+      "pages": [
+        {
+          "file": "angry-0.webp",
+          "width": 1152,
+          "height": 768
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 120
+        }
+      ],
+      "source": "v2 original frames"
+    },
+    "tea": {
+      "mode": "once",
+      "duration_ms": 3405,
+      "pages": [
+        {
+          "file": "tea-0.webp",
+          "width": 1152,
+          "height": 768
+        },
+        {
+          "file": "tea-1.webp",
+          "width": 1152,
+          "height": 384
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 145
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 145
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 145
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 1,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 1,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 1,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 1,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 1,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 1,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 1,
+          "rect": [
+            0,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 1,
+          "rect": [
+            192,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 1,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 1,
+          "rect": [
+            576,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 1,
+          "rect": [
+            768,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 1,
+          "rect": [
+            960,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        }
+      ],
+      "source": "v2 original frames"
+    },
+    "talk": {
+      "mode": "once",
+      "duration_ms": 3000,
+      "pages": [
+        {
+          "file": "talk-0.webp",
+          "width": 1152,
+          "height": 768
+        },
+        {
+          "file": "talk-1.webp",
+          "width": 768,
+          "height": 192
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 1,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 1,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 1,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 1,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 120
+        }
+      ],
+      "source": "v2 original frames"
+    },
+    "sit_spin": {
+      "mode": "once",
+      "duration_ms": 2560,
+      "pages": [
+        {
+          "file": "sit_spin-0.webp",
+          "width": 1152,
+          "height": 768
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        }
+      ],
+      "source": "v2 original frames"
+    },
+    "lean_dance": {
+      "mode": "once",
+      "duration_ms": 5600,
+      "pages": [
+        {
+          "file": "lean_dance-0.webp",
+          "width": 1152,
+          "height": 768
+        },
+        {
+          "file": "lean_dance-1.webp",
+          "width": 1152,
+          "height": 768
+        },
+        {
+          "file": "lean_dance-2.webp",
+          "width": 768,
+          "height": 192
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            0,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            192,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            576,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            768,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            960,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            0,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            192,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            384,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            576,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            768,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            960,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            0,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            192,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            384,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            576,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            768,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 1,
+          "rect": [
+            960,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 2,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 2,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 2,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 2,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        }
+      ],
+      "source": "v2 original frames"
+    },
+    "wave": {
+      "mode": "once",
+      "duration_ms": 3812,
+      "pages": [
+        {
+          "file": "wave-0.webp",
+          "width": 1152,
+          "height": 768
+        },
+        {
+          "file": "wave-1.webp",
+          "width": 1152,
+          "height": 768
+        },
+        {
+          "file": "wave-2.webp",
+          "width": 1152,
+          "height": 576
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 1,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 1,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 1,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 1,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 1,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 1,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 1,
+          "rect": [
+            0,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 1,
+          "rect": [
+            192,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 1,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 1,
+          "rect": [
+            576,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 1,
+          "rect": [
+            768,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 1,
+          "rect": [
+            960,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 1,
+          "rect": [
+            0,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 1,
+          "rect": [
+            192,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 1,
+          "rect": [
+            384,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 1,
+          "rect": [
+            576,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 1,
+          "rect": [
+            768,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 1,
+          "rect": [
+            960,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 1,
+          "rect": [
+            0,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 1,
+          "rect": [
+            192,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 1,
+          "rect": [
+            384,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 1,
+          "rect": [
+            576,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 1,
+          "rect": [
+            768,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 1,
+          "rect": [
+            960,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 2,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 2,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 2,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 2,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 2,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 2,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 2,
+          "rect": [
+            0,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 2,
+          "rect": [
+            192,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 2,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 2,
+          "rect": [
+            576,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 2,
+          "rect": [
+            768,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 63
+        },
+        {
+          "page": 2,
+          "rect": [
+            960,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        },
+        {
+          "page": 2,
+          "rect": [
+            0,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 62
+        }
+      ],
+      "source": "Dreamina Seedance 2.0 Mini selected original frames"
+    },
+    "jelly_bounce": {
+      "mode": "loop",
+      "duration_ms": 4000,
+      "pages": [
+        {
+          "file": "jelly_bounce-0.webp",
+          "width": 1152,
+          "height": 768
+        },
+        {
+          "file": "jelly_bounce-1.webp",
+          "width": 1152,
+          "height": 768
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 84
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 84
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 84
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 84
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 84
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 84
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 84
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 84
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 1,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 1,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 84
+        },
+        {
+          "page": 1,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 1,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 1,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 84
+        },
+        {
+          "page": 1,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 1,
+          "rect": [
+            0,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 1,
+          "rect": [
+            192,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 84
+        },
+        {
+          "page": 1,
+          "rect": [
+            384,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 1,
+          "rect": [
+            576,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 1,
+          "rect": [
+            768,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 84
+        },
+        {
+          "page": 1,
+          "rect": [
+            960,
+            192,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 1,
+          "rect": [
+            0,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 1,
+          "rect": [
+            192,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 84
+        },
+        {
+          "page": 1,
+          "rect": [
+            384,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 1,
+          "rect": [
+            576,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 1,
+          "rect": [
+            768,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 84
+        },
+        {
+          "page": 1,
+          "rect": [
+            960,
+            384,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 1,
+          "rect": [
+            0,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 1,
+          "rect": [
+            192,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 84
+        },
+        {
+          "page": 1,
+          "rect": [
+            384,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 1,
+          "rect": [
+            576,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        },
+        {
+          "page": 1,
+          "rect": [
+            768,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 84
+        },
+        {
+          "page": 1,
+          "rect": [
+            960,
+            576,
+            192,
+            192
+          ],
+          "duration_ms": 83
+        }
+      ],
+      "source": "Dreamina Seedance 1.0 Fast corrected source, keyed and sampled"
+    },
+    "reading": {
+      "mode": "loop",
+      "duration_ms": 1880,
+      "pages": [
+        {
+          "file": "reading-0.webp",
+          "width": 384,
+          "height": 192
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 1000
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 220
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 660
+        }
+      ],
+      "source": "original redrawn keyframes"
+    },
+    "searching": {
+      "mode": "loop",
+      "duration_ms": 1370,
+      "pages": [
+        {
+          "file": "searching-0.webp",
+          "width": 384,
+          "height": 192
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 770
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 460
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 140
+        }
+      ],
+      "source": "original redrawn keyframes"
+    },
+    "busy": {
+      "mode": "loop",
+      "duration_ms": 970,
+      "pages": [
+        {
+          "file": "busy-0.webp",
+          "width": 384,
+          "height": 192
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 300
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 120
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 330
+        }
+      ],
+      "source": "original redrawn keyframes"
+    },
+    "asking": {
+      "mode": "hold",
+      "duration_ms": 590,
+      "pages": [
+        {
+          "file": "asking-0.webp",
+          "width": 576,
+          "height": 192
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 85
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 155
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 350
+        }
+      ],
+      "source": "original redrawn keyframes"
+    },
+    "error": {
+      "mode": "once",
+      "duration_ms": 1110,
+      "pages": [
+        {
+          "file": "error-0.webp",
+          "width": 576,
+          "height": 192
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 220
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 520
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 170
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        }
+      ],
+      "source": "original redrawn keyframes"
+    },
+    "drag": {
+      "mode": "hold",
+      "duration_ms": 340,
+      "pages": [
+        {
+          "file": "drag-0.webp",
+          "width": 384,
+          "height": 192
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 240
+        }
+      ],
+      "source": "original redrawn keyframes"
+    },
+    "land": {
+      "mode": "once",
+      "duration_ms": 570,
+      "pages": [
+        {
+          "file": "land-0.webp",
+          "width": 960,
+          "height": 192
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 75
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 95
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 155
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 135
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        }
+      ],
+      "source": "original redrawn keyframes"
+    },
+    "listening": {
+      "mode": "hold",
+      "duration_ms": 610,
+      "pages": [
+        {
+          "file": "listening-0.webp",
+          "width": 576,
+          "height": 192
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 170
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 340
+        }
+      ],
+      "source": "original redrawn keyframes"
+    },
+    "sleep_enter": {
+      "mode": "once",
+      "duration_ms": 910,
+      "pages": [
+        {
+          "file": "sleep_enter-0.webp",
+          "width": 960,
+          "height": 192
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 240
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 210
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 210
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 160
+        }
+      ],
+      "source": "original redrawn keyframes"
+    },
+    "wake": {
+      "mode": "once",
+      "duration_ms": 1305,
+      "pages": [
+        {
+          "file": "wake-0.webp",
+          "width": 1152,
+          "height": 192
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 140
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 230
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 175
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            768,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 350
+        },
+        {
+          "page": 0,
+          "rect": [
+            576,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 160
+        },
+        {
+          "page": 0,
+          "rect": [
+            960,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 100
+        }
+      ],
+      "source": "original redrawn keyframes"
+    },
+    "look_around": {
+      "mode": "once",
+      "duration_ms": 1060,
+      "pages": [
+        {
+          "file": "look_around-0.webp",
+          "width": 576,
+          "height": 192
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 80
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 360
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 150
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 360
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        }
+      ],
+      "source": "original redrawn keyframes"
+    },
+    "yawn": {
+      "mode": "once",
+      "duration_ms": 1180,
+      "pages": [
+        {
+          "file": "yawn-0.webp",
+          "width": 576,
+          "height": 192
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 90
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 220
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 580
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 180
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        }
+      ],
+      "source": "original redrawn keyframes"
+    },
+    "stretch": {
+      "mode": "once",
+      "duration_ms": 1065,
+      "pages": [
+        {
+          "file": "stretch-0.webp",
+          "width": 576,
+          "height": 192
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 85
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 165
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 530
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 175
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        }
+      ],
+      "source": "original redrawn keyframes"
+    },
+    "startled": {
+      "mode": "once",
+      "duration_ms": 565,
+      "pages": [
+        {
+          "file": "startled-0.webp",
+          "width": 576,
+          "height": 192
+        }
+      ],
+      "frames": [
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 75
+        },
+        {
+          "page": 0,
+          "rect": [
+            192,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 190
+        },
+        {
+          "page": 0,
+          "rect": [
+            384,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 190
+        },
+        {
+          "page": 0,
+          "rect": [
+            0,
+            0,
+            192,
+            192
+          ],
+          "duration_ms": 110
+        }
+      ],
+      "source": "original redrawn keyframes"
+    }
+  }
+}

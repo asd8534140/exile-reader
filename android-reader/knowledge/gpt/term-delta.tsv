@@ -1,0 +1,609 @@
+# kind	alias	target	canonical	usage
+unique	adorned jewel	The Adorned	朝氣之靈	
+unique	aegis shield	Aegis Aurora	幻芒聖盾	
+base	agate neck	Agate Amulet	瑪瑙護身符	
+item	alteration currency	Orb of Alteration	改造石	
+base	amethyst base ring	Amethyst Ring	紫晶戒指	
+unique	annihilating light staff	The Annihilating Light	毀滅白光	
+item	annul currency	Orb of Annulment	無效石	
+unique	arakaali dagger	Arakaali's Fang	艾爾卡莉之牙	
+base	archdemon helm base	Archdemon Crown	罪魔邪冠	
+build	archmage	Archmage		先詢問技能和版本。
+build	armor stacker	Armour Stacker		先確認通關階段和流派方向。
+build	armour stacker	Armour Stacker		先確認通關階段和流派方向。
+unique	ashes amulet	Ashes of the Stars	星塵	
+base	assassin chest base	Assassin's Garb	刺殺者之裝	
+base	astral chest base	Astral Plate	星芒戰鎧	
+item	awakener orb	Awakener's Orb	喚醒者之玉	
+unique	badge amulet	Badge of the Brotherhood	激情之章	
+build	BAMA	Blink Arrow / Mirror Arrow		先區分中毒、元素、鮮肉等版本。
+craft-context	bench crafting	Bench craft		區別工藝、附魔、天然詞綴。
+unique	berek ignite ring	Berek's Respite	貝雷克的火與雷之樂	
+unique	blackflame ring	Blackflame	黯炎	
+build	bleed bow	Bleeding/Bleed Bow		流派名稱不等同單一詞綴。
+base	blizzard helm base	Blizzard Crown	暴雪之冠	
+base	bone base ring	Bone Ring	骸骨之戒	
+base	bone helm base	Bone Helmet	喚骨頭盔	
+unique	brass dome chest	The Brass Dome	堅銅戰罩	
+unique	brutal restraint jewel	Brutal Restraint	殘酷的紀律	
+build	cast on crit	Cast on Critical Strike		先區分觸發法術、武器和冷卻門檻。
+build	cast when damage taken	Cast when Damage Taken		先確認等級與觸發門檻。
+build	cast when stunned	Cast when Stunned		與受傷時施放分開。
+base	cerulean base ring	Cerulean Ring	碧藍戒指	
+build	cf champion	Corrupting Fever		與普通流血分開。
+item	chromatic currency	Chromatic Orb	幻色石	
+unique	cip dagger	Cold Iron Point	寒鋼之刃	
+base	citrine neck	Citrine Amulet	黃晶護身符	
+unique	cloak of flame chest	Cloak of Flame	烈炎之袍	
+build	COC	Cast on Critical Strike		先區分觸發法術、武器和冷卻門檻。
+craft-context	conqueror slam	Influence slam		先選勢力以及底材條件。
+base	convoking wand base	Convoking Wand	召喚法杖	
+build	corrupting fever	Corrupting Fever		與普通流血分開。
+unique	cospri sword	Cospri's Malice	卡斯普里的怨恨	
+unique	covenant chest	The Covenant	血誓	
+unique	crown of eyes helmet	Crown of Eyes	邪眼之冠	
+base	crystal base belt	Crystal Belt	水晶腰帶	
+build	CWDT	Cast when Damage Taken		先確認等級與觸發門檻。
+build	CWS	Cast when Stunned		與受傷時施放分開。
+unique	dawnbreaker shield	Dawnbreaker	破曉	
+build	dd ignite	Detonate Dead		屍爆流和擊殺爆炸衣詞綴分開。
+unique	death oath chest	Death's Oath	冥使之體	
+unique	defiance amulet	Defiance of Destiny	拒絕命運	
+base	despot axe base	Despot Axe	霸主巨斧	
+build	detonate dead	Detonate Dead		屍爆流和擊殺爆炸衣詞綴分開。
+unique	diadem helmet	The Devouring Diadem	吞噬之冠	
+unique	dialla chest	Dialla's Malefaction	達拉的罪刑	
+item	divine currency	Divine Orb	神聖石	
+item	dominance orb	Orb of Dominance	支配之玉	
+craft-context	double corrupt	Double corruption		不預設兩條特定瓦爾固定詞綴。
+craft-context	double corruption	Double corruption		不預設兩條特定瓦爾固定詞綴。
+unique	dyadian belt	Dyadian Dawn	戴亞迪安的晨曦	
+unique	dying sun flask	Dying Sun	滅日	
+build	ea ballista	Explosive Arrow		先區分擊中或點燃。
+build	EDC	Essence Drain / Contagion		技能源與持續傷害；不等同所有毒流。
+build	ed contagion	Essence Drain / Contagion		技能源與持續傷害；不等同所有毒流。
+craft-context	eldritch currency	Eldritch currency		確認主導勢力和實際交易條件。
+unique	elegant hubris jewel	Elegant Hubris	優雅的高傲	
+craft-context	essence spam	Essence rolling		先確認精髓類型與要保留的底材。
+item	exalted currency	Exalted Orb	崇高石	
+build	explosive arrow	Explosive Arrow		先區分擊中或點燃。
+base	ezomyte axe base	Ezomyte Axe	艾茲麥巨斧	
+unique	faith flask	Bottled Faith	瓶中信仰	
+build	flicker	Flicker Strike		要確認綠球來源。
+build	flicker strike	Flicker Strike		要確認綠球來源。
+build	forbidden rite	Forbidden Rite		區分自施放、觸發、圖騰等。
+craft-context	fossil craft	Fossil crafting		先確認化石、共振器、等級及詞綴池。
+craft-context	fracture crafting	Fracturing		確認要查破裂裝、破裂石、或指定被破裂的詞綴。
+craft-context	fracture gamble	Fracturing		確認要查破裂裝、破裂石、或指定被破裂的詞綴。
+item	fracture orb	Fracturing Orb	破裂石	
+build	fr coc	Forbidden Rite		區分自施放、觸發、圖騰等。
+item	fusing currency	Orb of Fusing	鏈結石	
+base	gemini claw base	Gemini Claw	雙子戰爪	
+unique	ghostwrithe chest	Ghostwrithe	鬧鬼	
+unique	glorious vanity jewel	Glorious Vanity	輝煌的虛榮	
+unique	goldrim helmet	Goldrim	金縷帽	
+base	harmonic shield base	Harmonic Spirit Shield	和諧魔盾	
+craft-context	harvest reforge	Harvest reforge		再詢問指定類型及是否允許改動前後綴。
+unique	headhunter belt	Headhunter	獵首	
+unique	heatshiver helmet	Heatshiver	寒焰	
+build	hexblast mines	Hexblast Mines		先確認詛咒來源。
+item	hinekoras lock currency	Hinekora's Lock	悉妮蔻拉的髮絲	
+build	holy relic of conviction	Holy Relic		先確認變異技能及冷卻。
+base	hubris helm base	Hubris Circlet	靈主之環	
+craft-context	ilvl	Item level		對應交易物品等級欄位，不當成角色需求等級。
+base	imbued wand base	Imbued Wand	魔性法杖	
+unique	immortal flesh belt	Immortal Flesh	永生	
+build	impending doom	Impending Doom		先確認詛咒觸發機制。
+base	imperial bow base	Imperial Bow	帝國之弓	
+base	imperial claw base	Imperial Claw	帝國戰爪	
+unique	impossible escape jewel	Impossible Escape	逃脫不能	
+craft-context	influence base	Influenced item		需確認勢力種類。
+craft-context	influenced item	Influenced item		需確認勢力種類。
+craft-context	influence slam	Influence slam		先選勢力以及底材條件。
+unique	inpulsa chest	Inpulsa's Broken Heart	印卜薩的心碎	
+build	intelligence stacker	Intelligence Stacker		與單純找智慧詞綴分開。
+build	int stacker	Intelligence Stacker		與單純找智慧詞綴分開。
+unique	inward eye helmet	Crown of the Inward Eye	暗眼之冠	
+base	iolite base ring	Iolite Ring	混青石戒指	
+unique	iron fortress chest	The Iron Fortress	鋼鐵壁壘	
+craft-context	item level	Item level		對應交易物品等級欄位，不當成角色需求等級。
+craft-context	item quality	Quality		品質、底材防禦百分位與詞綴數值分開。
+unique	ivory tower chest	The Ivory Tower	象牙塔	
+base	jewelled foil base	Jewelled Foil	寶飾細劍	
+unique	kalandra mirror ring	Kalandra's Touch	卡蘭德之觸	
+base	karui axe base	Karui Chopper	卡魯巨斧	
+build	LA Deadeye	Lightning Arrow		先區分元素弓與物轉。
+unique	legacy fury boots	Legacy of Fury	傳承憤怒	
+unique	lethal pride jewel	Lethal Pride	致命的驕傲	
+build	lightning arrow	Lightning Arrow		先區分元素弓與物轉。
+unique	lightning coil chest	Lightning Coil	雷語	
+build	lightning strike	Lightning Strike		先確認近戰擊中與投射物條件。
+unique	lord skin chest	Skin of the Lords	君主之膚	
+unique	loyal skin chest	Skin of the Loyal	忠誠之膚	
+build	ls slayer	Lightning Strike		先確認近戰擊中與投射物條件。
+unique	mageblood belt	Mageblood	魔血	
+unique	mb belt	Mageblood	魔血	
+unique	melding jewel	Melding of the Flesh	血肉融合	
+craft-context	meta craft	Meta crafting		詢問是否找現成工藝、空詞綴或製作方式。
+unique	militant faith jewel	Militant Faith	激進的信仰	
+item	mirror currency	Mirror of Kalandra	卡蘭德的魔鏡	
+unique	mjolner mace	Mjölner	沉默之雷	
+craft-context	multimod	Meta crafting		詢問是否找現成工藝、空詞綴或製作方式。
+unique	nimis ring	Nimis	尼米斯	
+unique	obliteration wand	Obliteration	抹滅	
+unique	omni amulet	Crystallised Omniscience	晶化全知	
+base	onyx neck	Onyx Amulet	黑曜護身符	
+base	opal base ring	Opal Ring	蛋白石戒指	
+base	opal sceptre base	Opal Sceptre	靈石權杖	
+base	opal wand base	Opal Wand	靈石法杖	
+unique	oriath flask	Oriath's End	奧瑞亞之終	
+unique	perseverance belt	Perseverance	恆毅意志	
+unique	phoenix rf shield	Rise of the Phoenix	烈炎之翼	
+base	pinnacle shield base	Pinnacle Tower Shield	堅毅塔盾	
+build	pohx正火	Righteous Fire		技能或流派，不能推定裝備與預算。
+build	poison holy relic	Holy Relic		先確認變異技能及冷卻。
+build	poison srs	Summon Raging Spirit		先區分中毒與元素。
+unique	praxis ring	Praxis	普拉克斯	
+craft-context	prefixes cannot be changed	Lock prefixes		製作操作；只有玩家明確要求該已存在工藝時才當詞綴查。
+unique	prism guardian shield	Prism Guardian	元素的庇護	
+base	profane wand base	Profane Wand	褻瀆法杖	
+unique	progenesis flask	Progenesis	生育	
+craft-context	quality craft	Quality		品質、底材防禦百分位與詞綴數值分開。
+unique	ralakesh boots	Ralakesh's Impatience	芮勒蓋許的急躁	
+unique	rathpith shield	Rathpith Globe	獻祭之心	
+craft-context	recombination crafting	Recombination		不把重組推定為單一條交易詞綴。
+craft-context	recombinator	Recombination		不把重組推定為單一條交易詞綴。
+item	regal currency	Regal Orb	富豪石	
+unique	replica dragonfang amulet	Replica Dragonfang's Flight	贗品．龍牙翱翔	
+craft-context	resonator craft	Fossil crafting		先確認化石、共振器、等級及詞綴池。
+build	rf	Righteous Fire		技能或流派，不能推定裝備與預算。
+build	rf chieftain	Righteous Fire		技能或流派，不能推定裝備與預算。
+unique	rumi flask	Rumi's Concoction	魯米的靈藥	
+item	sacred currency	Sacred Orb	聖玉	
+base	sadist chest base	Sadist Garb	狂虐者束衣	
+item	scouring currency	Orb of Scouring	重鑄石	
+unique	seven league boots	Seven-League Step	盟誓之跡	
+unique	shavs chest	Shavronne's Wrappings	薛朗的護身長袍	
+build	shockwave totem	Shockwave Totem		先區分冷轉與其他版本。
+build	siege ballista	Siege Ballista		先確認技能和能力堆疊。
+base	slink boot base	Slink Boots	迷蹤短靴	
+base	sorcerer boot base	Sorcerer Boots	術士長靴	
+unique	soulwrest staff	Soulwrest	鑄影	
+base	spiked glove base	Spiked Gloves	釦釘手套	
+base	spine bow base	Spine Bow	脊弓	
+unique	squire shield	The Squire	大地主	
+build	srs	Summon Raging Spirit		先區分中毒與元素。
+item	stacked deck currency	Stacked Deck	豐裕牌組	
+unique	stormshroud jewel	Stormshroud	風暴籠罩	
+build	strength stacker	Strength Stacker		與單純找力量詞綴分開。
+build	str stacker	Strength Stacker		與單純找力量詞綴分開。
+base	stygian base belt	Stygian Vise	冥河腰帶	
+craft-context	suffixes cannot be changed	Lock suffixes		製作操作；保留操作語意。
+build	summon bama	Blink Arrow / Mirror Arrow		先區分中毒、元素、鮮肉等版本。
+unique	svalinn shield	Svalinn	史瓦林	
+build	swt	Shockwave Totem		先區分冷轉與其他版本。
+unique	tabula chest	Tabula Rasa	無盡之衣	
+unique	taming ring	The Taming	元素之章	
+unique	taste of hate flask	Taste of Hate	恨意	
+base	thicket bow base	Thicket Bow	林野獵弓	
+base	titanium shield base	Titanium Spirit Shield	巨人魔盾	
+build	tornado shot	Tornado Shot		先確認使用技能版本。
+build	toxic rain	Toxic Rain		先區分自射或弩炮。
+base	transfer attuned shield base	Transfer-attuned Spirit Shield	調和魔盾	
+build	tr ballista	Toxic Rain		先區分自射或弩炮。
+build	ts deadeye	Tornado Shot		先確認使用技能版本。
+base	turquoise neck	Turquoise Amulet	青玉護身符	
+base	two stone base ring	Two-Stone Ring	雙玉戒指	
+unique	united dream sword	United in Dream	合流夢寐	
+base	unset base ring	Unset Ring	潛能之戒	
+craft-context	unveil craft	Unveil		區別已揭露結果、隱匿狀態與工具。
+item	vaal currency	Vaal Orb	瓦爾寶珠	
+base	vaal regalia base	Vaal Regalia	瓦爾法衣	
+craft-context	veiled craft	Unveil		區別已揭露結果、隱匿狀態與工具。
+item	veiled ex currency	Veiled Exalted Orb	隱匿崇高石	
+unique	vertex helmet	The Vertex	謎容	
+unique	viridi helmet	Viridi's Veil	維里迪的薄紗	
+unique	voices cluster	Voices	嗓音	
+unique	void battery wand	Void Battery	潛能魔棒	
+base	void sceptre base	Void Sceptre	虛影權杖	
+unique	wanderlust boots	Wanderlust	苦行之履	
+build	ward loop	Heartbound Loop		先確認承受傷害及防禦配置。
+unique	watchers eye jewel	Watcher's Eye	看守之眼	
+unique	widowhail bow	Widowhail	鰥寡之托	
+unique	三倍元素長杖	The Annihilating Light	毀滅白光	
+unique	三抗上限融合珠寶	Melding of the Flesh	血肉融合	
+unique	三球鞋	Ralakesh's Impatience	芮勒蓋許的急躁	
+item	上隱匿崇高石	Veiled Exalted Orb	隱匿崇高石	
+base	亵渎杖底	Profane Wand	褻瀆法杖	
+craft-context	保前	Lock prefixes		製作操作；只有玩家明確要求該已存在工藝時才當詞綴查。
+craft-context	保後	Lock suffixes		製作操作；保留操作語意。
+unique	信仰硫磺瓶	Bottled Faith	瓶中信仰	
+unique	信仰藥水	Bottled Faith	瓶中信仰	
+unique	传承愤怒鞋	Legacy of Fury	傳承憤怒	
+unique	傳承憤怒鞋	Legacy of Fury	傳承憤怒	
+build	傳送箭矢分身	Blink Arrow / Mirror Arrow		先區分中毒、元素、鮮肉等版本。
+build	傷害觸發	Cast when Damage Taken		先確認等級與觸發門檻。
+unique	優雅珠寶	Elegant Hubris	優雅的高傲	
+unique	優雅軍團珠寶	Elegant Hubris	優雅的高傲	
+unique	元素之章戒	The Taming	元素之章	
+unique	元素庇護盾	Prism Guardian	元素的庇護	
+unique	元素異常元素之章	The Taming	元素之章	
+unique	兄弟徽章	Badge of the Brotherhood	激情之章	
+unique	光環血保留盾	Prism Guardian	元素的庇護	
+unique	內眼冠	Crown of the Inward Eye	暗眼之冠	
+unique	全知链	Crystallised Omniscience	晶化全知	
+unique	全知項鍊	Crystallised Omniscience	晶化全知	
+unique	冥使衣	Death's Oath	冥使之體	
+base	冥河底腰	Stygian Vise	冥河腰帶	
+unique	冰劍coc	Cospri's Malice	卡斯普里的怨恨	
+build	冰新星大法師	Archmage		先詢問技能和版本。
+base	刺客束衣底	Assassin's Garb	刺殺者之裝	
+base	刺殺衣底	Assassin's Garb	刺殺者之裝	
+craft-context	前綴不可改變	Lock prefixes		製作操作；只有玩家明確要求該已存在工藝時才當詞綴查。
+build	力量人	Strength Stacker		與單純找力量詞綴分開。
+build	力量堆叠	Strength Stacker		與單純找力量詞綴分開。
+build	力量堆疊	Strength Stacker		與單純找力量詞綴分開。
+unique	加投射物火瓶	Dying Sun	滅日	
+craft-context	势力底	Influenced item		需確認勢力種類。
+item	勢力升階之玉	Orb of Dominance	支配之玉	
+craft-context	勢力崇高製作	Influence slam		先選勢力以及底材條件。
+craft-context	勢力崇高點裝	Influence slam		先選勢力以及底材條件。
+craft-context	勢力底	Influenced item		需確認勢力種類。
+craft-context	勢力底子	Influenced item		需確認勢力種類。
+craft-context	化石洗裝	Fossil crafting		先確認化石、共振器、等級及詞綴池。
+craft-context	化石製作	Fossil crafting		先確認化石、共振器、等級及詞綴池。
+item	升稀有富豪石	Regal Orb	富豪石	
+unique	卡斯普里冰劍	Cospri's Malice	卡斯普里的怨恨	
+unique	卡蘭德戒	Kalandra's Touch	卡蘭德之觸	
+unique	卡蘭德鏡像戒	Kalandra's Touch	卡蘭德之觸	
+item	卡蘭德鏡子	Mirror of Kalandra	卡蘭德的魔鏡	
+base	卡魯斧底	Karui Chopper	卡魯巨斧	
+unique	印卜薩爆炸衣	Inpulsa's Broken Heart	印卜薩的心碎	
+unique	印卜薩衣	Inpulsa's Broken Heart	印卜薩的心碎	
+build	受傷施放	Cast when Damage Taken		先確認等級與觸發門檻。
+build	受晕施放	Cast when Stunned		與受傷時施放分開。
+build	受暈施放	Cast when Stunned		與受傷時施放分開。
+base	召喚喚骨頭	Bone Helmet	喚骨頭盔	
+base	召喚杖底	Convoking Wand	召喚法杖	
+base	召喚骨戒	Bone Ring	骸骨之戒	
+unique	史瓦林盾	Svalinn	史瓦林	
+item	合成雙勢力玉	Awakener's Orb	喚醒者之玉	
+unique	合流中毒劍	United in Dream	合流夢寐	
+unique	合流夢寐劍	United in Dream	合流夢寐	
+unique	君主衣	Skin of the Lords	君主之膚	
+unique	吞噬冠冕	The Devouring Diadem	吞噬之冠	
+unique	吞噬頭	The Devouring Diadem	吞噬之冠	
+build	吸取傳染	Essence Drain / Contagion		技能源與持續傷害；不等同所有毒流。
+base	和諧盾底	Harmonic Spirit Shield	和諧魔盾	
+build	咒術枯萎地雷	Hexblast Mines		先確認詛咒來源。
+item	喚醒者玉	Awakener's Orb	喚醒者之玉	
+base	喚靈杖底	Convoking Wand	召喚法杖	
+base	喚骨頭底	Bone Helmet	喚骨頭盔	
+base	單洞潛能戒	Unset Ring	潛能之戒	
+unique	嗓音星團	Voices	嗓音	
+unique	嗓音珠寶	Voices	嗓音	
+unique	地主盾	The Squire	大地主	
+base	堅毅塔盾底	Pinnacle Tower Shield	堅毅塔盾	
+craft-context	多大師	Meta crafting		詢問是否找現成工藝、空詞綴或製作方式。
+unique	大地主盾	The Squire	大地主	
+build	大法師冰霜新星	Archmage		先詢問技能和版本。
+build	大法師流	Archmage		先詢問技能和版本。
+unique	奧瑞亞爆炸水	Oriath's End	奧瑞亞之終	
+unique	奧瑞亞藥劑	Oriath's End	奧瑞亞之終	
+unique	守望之眼	Watcher's Eye	看守之眼	
+unique	寒焰頭	Heatshiver	寒焰	
+unique	寒焰頭盔	Heatshiver	寒焰	
+unique	寒鋼刀	Cold Iron Point	寒鋼之刃	
+unique	寒鋼匕首	Cold Iron Point	寒鋼之刃	
+unique	寒鐵之鋒	Cold Iron Point	寒鋼之刃	
+unique	寡妇弓	Widowhail	鰥寡之托	
+unique	寡婦弓	Widowhail	鰥寡之托	
+base	寶飾劍底	Jewelled Foil	寶飾細劍	
+base	寶飾細劍底	Jewelled Foil	寶飾細劍	
+build	尸爆流	Detonate Dead		屍爆流和擊殺爆炸衣詞綴分開。
+unique	尼米斯戒	Nimis	尼米斯	
+build	屍爆流	Detonate Dead		屍爆流和擊殺爆炸衣詞綴分開。
+item	崇高寶珠	Exalted Orb	崇高石	
+item	崇高通貨	Exalted Orb	崇高石	
+craft-context	工作台上詞	Bench craft		區別工藝、附魔、天然詞綴。
+craft-context	工作臺製作	Bench craft		區別工藝、附魔、天然詞綴。
+craft-context	工藝補詞	Bench craft		區別工藝、附魔、天然詞綴。
+base	巨人盾底	Titanium Spirit Shield	巨人魔盾	
+base	巨人魔盾底	Titanium Spirit Shield	巨人魔盾	
+base	帝國弓底	Imperial Bow	帝國之弓	
+base	帝國爪底	Imperial Claw	帝國戰爪	
+unique	幸運格擋盾	Svalinn	史瓦林	
+unique	幻芒盾	Aegis Aurora	幻芒聖盾	
+unique	幻芒聖盾牌	Aegis Aurora	幻芒聖盾	
+craft-context	底子物等	Item level		對應交易物品等級欄位，不當成角色需求等級。
+craft-context	底材物等	Item level		對應交易物品等級欄位，不當成角色需求等級。
+craft-context	後綴不可改變	Lock suffixes		製作操作；保留操作語意。
+unique	忠誠衣	Skin of the Loyal	忠誠之膚	
+unique	恆毅猛攻腰	Perseverance	恆毅意志	
+unique	恆毅腰	Perseverance	恆毅意志	
+unique	恨意水	Taste of Hate	恨意	
+unique	恨意藥劑	Taste of Hate	恨意	
+item	悉妮髮絲	Hinekora's Lock	悉妮蔻拉的髮絲	
+unique	憤怒正火鞋	Legacy of Fury	傳承憤怒	
+build	憤怒狂靈流	Summon Raging Spirit		先區分中毒與元素。
+unique	戴亞迪安皮帶	Dyadian Dawn	戴亞迪安的晨曦	
+unique	戴亞迪安點燃腰	Dyadian Dawn	戴亞迪安的晨曦	
+unique	打獵者腰帶	Headhunter	獵首	
+craft-context	打破裂	Fracturing		確認要查破裂裝、破裂石、或指定被破裂的詞綴。
+unique	承傷轉火袍	Cloak of Flame	烈炎之袍	
+unique	承傷轉電衣	Lightning Coil	雷語	
+unique	抗性金帽	Goldrim	金縷帽	
+unique	抹滅法杖	Obliteration	抹滅	
+unique	拒命項鍊	Defiance of Destiny	拒絕命運	
+unique	拒絕命運項鍊	Defiance of Destiny	拒絕命運	
+unique	拒绝命运项链	Defiance of Destiny	拒絕命運	
+unique	招蜘蛛匕首	Arakaali's Fang	艾爾卡莉之牙	
+craft-context	揭隱匿	Unveil		區別已揭露結果、隱匿狀態與工具。
+craft-context	揭露詞綴	Unveil		區別已揭露結果、隱匿狀態與工具。
+item	支配升階玉	Orb of Dominance	支配之玉	
+item	改色石	Chromatic Orb	幻色石	
+build	攻城弩炮	Siege Ballista		先確認技能和能力堆疊。
+build	攻城弩砲	Siege Ballista		先確認技能和能力堆疊。
+build	敏捷堆疊弩砲	Siege Ballista		先確認技能和能力堆疊。
+build	昏迷觸發流	Cast when Stunned		與受傷時施放分開。
+unique	星塵項鍊	Ashes of the Stars	星塵	
+unique	星尘项链	Ashes of the Stars	星塵	
+base	星芒甲	Astral Plate	星芒戰鎧	
+base	星芒盔甲	Astral Plate	星芒戰鎧	
+unique	星辰項鏈	Ashes of the Stars	星塵	
+unique	普拉克斯戒	Praxis	普拉克斯	
+unique	晶化全知項鍊	Crystallised Omniscience	晶化全知	
+build	智慧堆叠	Intelligence Stacker		與單純找智慧詞綴分開。
+build	智慧堆疊	Intelligence Stacker		與單純找智慧詞綴分開。
+unique	暗炎戒	Blackflame	黯炎	
+unique	暗眼頭	Crown of the Inward Eye	暗眼之冠	
+build	暴擊施放流	Cast on Critical Strike		先區分觸發法術、武器和冷卻門檻。
+base	暴雪頭底	Blizzard Crown	暴雪之冠	
+base	暴雪頭盔	Blizzard Crown	暴雪之冠	
+unique	朝氣之靈珠寶	The Adorned	朝氣之靈	
+unique	朝氣腐化珠寶	The Adorned	朝氣之靈	
+build	末日之駭	Impending Doom		先確認詛咒觸發機制。
+build	末日將至	Impending Doom		先確認詛咒觸發機制。
+build	末日毒咒	Impending Doom		先確認詛咒觸發機制。
+base	林野弓底	Thicket Bow	林野獵弓	
+unique	極光盾	Aegis Aurora	幻芒聖盾	
+build	正火	Righteous Fire		技能或流派，不能推定裝備與預算。
+build	正火酋長	Righteous Fire		技能或流派，不能推定裝備與預算。
+build	正火酋长	Righteous Fire		技能或流派，不能推定裝備與預算。
+build	正義火	Righteous Fire		技能或流派，不能推定裝備與預算。
+craft-context	武器品質	Quality		品質、底材防禦百分位與詞綴數值分開。
+unique	死亡光環衣	Death's Oath	冥使之體	
+unique	死亡誓言衣	Death's Oath	冥使之體	
+unique	殘酷紀律珠寶	Brutal Restraint	殘酷的紀律	
+unique	殘酷軍團珠寶	Brutal Restraint	殘酷的紀律	
+build	毒火靈	Summon Raging Spirit		先區分中毒與元素。
+build	毒雨	Toxic Rain		先區分自射或弩炮。
+base	水晶腰底	Crystal Belt	水晶腰帶	
+unique	永生腰	Immortal Flesh	永生	
+unique	永生腰帶	Immortal Flesh	永生	
+unique	沉默之雷錘	Mjölner	沉默之雷	
+item	洗底材防禦聖玉	Sacred Orb	聖玉	
+item	洗洞色石	Chromatic Orb	幻色石	
+item	洗白重鑄石	Orb of Scouring	重鑄石	
+item	洗藍裝改造石	Orb of Alteration	改造石	
+item	洗連線鏈結石	Orb of Fusing	鏈結石	
+build	流血弓	Bleeding/Bleed Bow		流派名稱不等同單一詞綴。
+build	流血破空斬	Bleeding/Bleed Bow		流派名稱不等同單一詞綴。
+build	流血角鬥士	Bleeding/Bleed Bow		流派名稱不等同單一詞綴。
+item	消詞綴無效石	Orb of Annulment	無效石	
+base	深淵孔冥河腰	Stygian Vise	冥河腰帶	
+unique	混沌爆炸杖	Obliteration	抹滅	
+unique	混沌點傷血誓衣	The Covenant	血誓	
+base	混青戒底	Iolite Ring	混青石戒指	
+base	混青石戒底	Iolite Ring	混青石戒指	
+unique	減魔耗普拉克斯	Praxis	普拉克斯	
+unique	滅日水	Dying Sun	滅日	
+unique	滅日藥劑	Dying Sun	滅日	
+unique	滿球鞋	Ralakesh's Impatience	芮勒蓋許的急躁	
+base	潛能戒底	Unset Ring	潛能之戒	
+unique	潛能棒	Void Battery	潛能魔棒	
+unique	激情項鍊	Badge of the Brotherhood	激情之章	
+unique	激進信仰珠寶	Militant Faith	激進的信仰	
+unique	火焰斗篷	Cloak of Flame	烈炎之袍	
+build	火靈流	Summon Raging Spirit		先區分中毒與元素。
+unique	烈炎之翼盾	Rise of the Phoenix	烈炎之翼	
+unique	烈炎袍	Cloak of Flame	烈炎之袍	
+build	爆擊觸發流	Cast on Critical Strike		先區分觸發法術、武器和冷卻門檻。
+build	爆炸弩炮	Explosive Arrow		先區分擊中或點燃。
+build	爆炸弩砲	Explosive Arrow		先區分擊中或點燃。
+build	爆炸箭	Explosive Arrow		先區分擊中或點燃。
+base	狂虐束衣	Sadist Garb	狂虐者束衣	
+base	狂虐衣底	Sadist Garb	狂虐者束衣	
+unique	猎首腰	Headhunter	獵首	
+unique	獵首腰	Headhunter	獵首	
+unique	獻祭之心盾	Rathpith Globe	獻祭之心	
+unique	獻祭盾	Rathpith Globe	獻祭之心	
+base	玛瑙项链	Agate Amulet	瑪瑙護身符	
+base	瑪瑙鏈	Agate Amulet	瑪瑙護身符	
+base	瑪瑙項鍊	Agate Amulet	瑪瑙護身符	
+base	瓦爾能盾衣底	Vaal Regalia	瓦爾法衣	
+item	瓦爾腐化玉	Vaal Orb	瓦爾寶珠	
+base	瓦爾衣底	Vaal Regalia	瓦爾法衣	
+build	瓦爾閃電打擊	Lightning Strike		先確認近戰擊中與投射物條件。
+unique	瓶中信仰藥劑	Bottled Faith	瓶中信仰	
+unique	生育水	Progenesis	生育	
+unique	生育紫晶藥劑	Progenesis	生育	
+build	疊甲流	Armour Stacker		先確認通關階段和流派方向。
+unique	白光杖	The Annihilating Light	毀滅白光	
+unique	白袍六連	Tabula Rasa	無盡之衣	
+unique	白袍開荒衣	Tabula Rasa	無盡之衣	
+unique	盟誓鞋	Seven-League Step	盟誓之跡	
+item	盲抽命運卡牌組	Stacked Deck	豐裕牌組	
+unique	看守光環珠寶	Watcher's Eye	看守之眼	
+unique	看守珠寶	Watcher's Eye	看守之眼	
+unique	眼冠頭	Crown of Eyes	邪眼之冠	
+unique	破晓盾	Dawnbreaker	破曉	
+unique	破曉盾	Dawnbreaker	破曉	
+item	破碎石	Fracturing Orb	破裂石	
+craft-context	破裂製作	Fracturing		確認要查破裂裝、破裂石、或指定被破裂的詞綴。
+base	碧藍戒底	Cerulean Ring	碧藍戒指	
+item	神聖寶珠	Divine Orb	神聖石	
+item	神聖通貨	Divine Orb	神聖石	
+build	禁忌仪式	Forbidden Rite		區分自施放、觸發、圖騰等。
+build	禁忌儀式	Forbidden Rite		區分自施放、觸發、圖騰等。
+unique	空電池法杖	Void Battery	潛能魔棒	
+craft-context	精华洗装	Essence rolling		先確認精髓類型與要保留的底材。
+craft-context	精髓洗裝	Essence rolling		先確認精髓類型與要保留的底材。
+craft-context	精髓連點	Essence rolling		先確認精髓類型與要保留的底材。
+craft-context	紅藍王固定詞綴	Eldritch currency		確認主導勢力和實際交易條件。
+craft-context	紅藍王通貨	Eldritch currency		確認主導勢力和實際交易條件。
+craft-context	紅藍王隱詞	Eldritch currency		確認主導勢力和實際交易條件。
+base	紫晶底戒	Amethyst Ring	紫晶戒指	
+base	紫晶戒底	Amethyst Ring	紫晶戒指	
+base	紫晶環	Amethyst Ring	紫晶戒指	
+build	綠球閃打	Flicker Strike		要確認綠球來源。
+unique	維里迪頭	Viridi's Veil	維里迪的薄紗	
+base	罪魔頭	Archdemon Crown	罪魔邪冠	
+base	罪魔頭底	Archdemon Crown	罪魔邪冠	
+build	聖物毒召	Holy Relic		先確認變異技能及冷卻。
+build	聖物流	Holy Relic		先確認變異技能及冷卻。
+base	脊弓底	Spine Bow	脊弓	
+base	脊骨弓底	Spine Bow	脊弓	
+build	腐化熱瘟	Corrupting Fever		與普通流血分開。
+item	腐化球通貨	Vaal Orb	瓦爾寶珠	
+build	腐血流	Corrupting Fever		與普通流血分開。
+build	自傷循環	Heartbound Loop		先確認承受傷害及防禦配置。
+unique	致命軍團珠寶	Lethal Pride	致命的驕傲	
+unique	致命驕傲珠寶	Lethal Pride	致命的驕傲	
+base	艾茲麥斧底	Ezomyte Axe	艾茲麥巨斧	
+unique	芮勒蓋許鞋	Ralakesh's Impatience	芮勒蓋許的急躁	
+craft-context	花园重铸	Harvest reforge		再詢問指定類型及是否允許改動前後綴。
+craft-context	花園重鑄	Harvest reforge		再詢問指定類型及是否允許改動前後綴。
+unique	苦行開荒鞋	Wanderlust	苦行之履	
+unique	苦行鞋	Wanderlust	苦行之履	
+unique	薄紗頭	Viridi's Veil	維里迪的薄紗	
+unique	薛朗衣	Shavronne's Wrappings	薛朗的護身長袍	
+unique	薛朗護盾衣	Shavronne's Wrappings	薛朗的護身長袍	
+base	虛影權杖底	Void Sceptre	虛影權杖	
+unique	虛榮軍團珠寶	Glorious Vanity	輝煌的虛榮	
+base	蛋白戒底	Opal Ring	蛋白石戒指	
+base	蛋白石戒底	Opal Ring	蛋白石戒指	
+unique	蜘蛛刀	Arakaali's Fang	艾爾卡莉之牙	
+unique	蜘蛛匕首	Arakaali's Fang	艾爾卡莉之牙	
+unique	融合珠寶	Melding of the Flesh	血肉融合	
+unique	血肉融合珠寶	Melding of the Flesh	血肉融合	
+unique	血誓衣	The Covenant	血誓	
+base	術士鞋底	Sorcerer Boots	術士長靴	
+craft-context	装备品质	Quality		品質、底材防禦百分位與詞綴數值分開。
+craft-context	裝備品質	Quality		品質、底材防禦百分位與詞綴數值分開。
+craft-context	裝備物品等級	Item level		對應交易物品等級欄位，不當成角色需求等級。
+craft-context	裝等	Item level		對應交易物品等級欄位，不當成角色需求等級。
+item	複刻魔鏡	Mirror of Kalandra	卡蘭德的魔鏡	
+craft-context	複數工藝	Meta crafting		詢問是否找現成工藝、空詞綴或製作方式。
+unique	複製龍牙項鍊	Replica Dragonfang's Flight	贗品．龍牙翱翔	
+base	褻瀆杖底	Profane Wand	褻瀆法杖	
+item	覺醒者寶珠	Awakener's Orb	喚醒者之玉	
+base	調和盾底	Transfer-attuned Spirit Shield	調和魔盾	
+unique	謎容頭	The Vertex	謎容	
+craft-context	護甲品質	Quality		品質、底材防禦百分位與詞綴數值分開。
+build	护甲堆叠	Armour Stacker		先確認通關階段和流派方向。
+build	護甲堆疊	Armour Stacker		先確認通關階段和流派方向。
+craft-context	豐收重洗	Harvest reforge		再詢問指定類型及是否允許改動前後綴。
+item	豐裕盲抽包	Stacked Deck	豐裕牌組	
+unique	象牙塔衣	The Ivory Tower	象牙塔	
+unique	貝雷克擴散戒	Berek's Respite	貝雷克的火與雷之樂	
+unique	貝雷克火雷戒	Berek's Respite	貝雷克的火與雷之樂	
+unique	贗品龍牙項鍊	Replica Dragonfang's Flight	贗品．龍牙翱翔	
+unique	軍團激進珠寶	Militant Faith	激進的信仰	
+unique	輝煌珠寶	Glorious Vanity	輝煌的虛榮	
+unique	返回尼米斯戒	Nimis	尼米斯	
+base	迷蹤鞋底	Slink Boots	迷蹤短靴	
+unique	逃不掉珠寶	Impossible Escape	逃脫不能	
+unique	逃脫不能珠寶	Impossible Escape	逃脫不能	
+item	連洞石	Orb of Fusing	鏈結石	
+unique	達拉的寶石衣	Dialla's Malefaction	達拉的罪刑	
+unique	達拉衣	Dialla's Malefaction	達拉的罪刑	
+unique	邪眼頭	Crown of Eyes	邪眼之冠	
+craft-context	重組機製作	Recombination		不把重組推定為單一條交易詞綴。
+craft-context	重組裝備	Recombination		不把重組推定為單一條交易詞綴。
+craft-context	重组器	Recombination		不把重組推定為單一條交易詞綴。
+unique	金縷帽子	Goldrim	金縷帽	
+base	釘刺手套底	Spiked Gloves	釦釘手套	
+base	釦釘手底	Spiked Gloves	釦釘手套	
+unique	銅罩戰甲	The Brass Dome	堅銅戰罩	
+unique	銅罩衣	The Brass Dome	堅銅戰罩	
+unique	鋼鐵壁壘衣	The Iron Fortress	鋼鐵壁壘	
+craft-context	鎖前	Lock prefixes		製作操作；只有玩家明確要求該已存在工藝時才當詞綴查。
+craft-context	鎖後	Lock suffixes		製作操作；保留操作語意。
+item	鎖破裂珠	Fracturing Orb	破裂石	
+build	鏡像射手雙分身	Blink Arrow / Mirror Arrow		先區分中毒、元素、鮮肉等版本。
+unique	鐵堡胸甲	The Iron Fortress	鋼鐵壁壘	
+unique	鑄影幻影杖	Soulwrest	鑄影	
+unique	鑄影杖	Soulwrest	鑄影	
+craft-context	锁前	Lock prefixes		製作操作；只有玩家明確要求該已存在工藝時才當詞綴查。
+craft-context	锁后	Lock suffixes		製作操作；保留操作語意。
+build	閃打	Flicker Strike		要確認綠球來源。
+build	閃現箭雨分身	Blink Arrow / Mirror Arrow		先區分中毒、元素、鮮肉等版本。
+build	閃電打擊	Lightning Strike		先確認近戰擊中與投射物條件。
+build	閃電箭	Lightning Arrow		先區分元素弓與物轉。
+unique	開荒跑速盟誓鞋	Seven-League Step	盟誓之跡	
+item	隱匿崇高寶珠	Veiled Exalted Orb	隱匿崇高石	
+base	雙子爪底	Gemini Claw	雙子戰爪	
+base	雙玉戒底	Two-Stone Ring	雙玉戒指	
+craft-context	雙瓦	Double corruption		不預設兩條特定瓦爾固定詞綴。
+craft-context	雙腐化	Double corruption		不預設兩條特定瓦爾固定詞綴。
+unique	雷語衣	Lightning Coil	雷語	
+unique	雷语衣	Lightning Coil	雷語	
+unique	雷錘	Mjölner	沉默之雷	
+unique	雷锤	Mjölner	沉默之雷	
+build	電箭	Lightning Arrow		先區分元素弓與物轉。
+build	震波图腾	Shockwave Totem		先區分冷轉與其他版本。
+build	震波圖騰	Shockwave Totem		先區分冷轉與其他版本。
+base	霸主巨斧底	Despot Axe	霸主巨斧	
+base	霸主斧底	Despot Axe	霸主巨斧	
+base	靈主頭底	Hubris Circlet	靈主之環	
+base	靈主頭環	Hubris Circlet	靈主之環	
+base	靈石杖底	Opal Wand	靈石法杖	
+base	靈石權杖底	Opal Sceptre	靈石權杖	
+build	靈魂吸取瘟疫	Essence Drain / Contagion		技能源與持續傷害；不等同所有毒流。
+base	青玉鏈	Turquoise Amulet	青玉護身符	
+base	青玉項鍊	Turquoise Amulet	青玉護身符	
+unique	風暴免疫珠寶	Stormshroud	風暴籠罩	
+unique	風暴籠罩珠寶	Stormshroud	風暴籠罩	
+build	骷髏自殘循環	Heartbound Loop		先確認承受傷害及防禦配置。
+base	骸骨戒底	Bone Ring	骸骨之戒	
+base	骸骨戒指	Bone Ring	骸骨之戒	
+build	高智流	Intelligence Stacker		與單純找智慧詞綴分開。
+item	髮絲鎖	Hinekora's Lock	悉妮蔻拉的髮絲	
+unique	鬧鬼衣	Ghostwrithe	鬧鬼	
+unique	鬼衣	Ghostwrithe	鬧鬼	
+build	魔力流	Archmage		先詢問技能和版本。
+base	魔性杖底	Imbued Wand	魔性法杖	
+unique	魔血傳奇腰帶	Mageblood	魔血	
+unique	魔血腰	Mageblood	魔血	
+unique	魯米格擋水	Rumi's Concoction	魯米的靈藥	
+unique	魯米盾藥	Rumi's Concoction	魯米的靈藥	
+unique	鰥寡弓	Widowhail	鰥寡之托	
+unique	鳳凰正火盾	Rise of the Phoenix	烈炎之翼	
+unique	鳳凰盾	Rise of the Phoenix	烈炎之翼	
+base	黃晶鏈	Citrine Amulet	黃晶護身符	
+base	黃晶項鍊	Citrine Amulet	黃晶護身符	
+base	黑曜鏈	Onyx Amulet	黑曜護身符	
+base	黑曜項鍊	Onyx Amulet	黑曜護身符	
+unique	黑炎戒	Blackflame	黯炎	
+unique	黑焰戒	Blackflame	黯炎	
+build	點燃屍爆	Detonate Dead		屍爆流和擊殺爆炸衣詞綴分開。
+build	龙卷箭	Tornado Shot		先確認使用技能版本。
+build	龍捲射擊	Tornado Shot		先確認使用技能版本。
+build	龍捲箭	Tornado Shot		先確認使用技能版本。
+unique	龙牙仿品	Replica Dragonfang's Flight	贗品．龍牙翱翔	
+compound	火冰雙抗	火抗|冰抗	and_each	同一數值約束各自套用。
+compound	火電雙抗	火抗|電抗	and_each	同一數值約束各自套用。
+compound	冰電雙抗	冰抗|電抗	and_each	同一數值約束各自套用。
+compound	火混雙抗	火抗|混抗	and_each	同一數值約束各自套用。
+compound	冰混雙抗	冰抗|混抗	and_each	同一數值約束各自套用。
+compound	電混雙抗	電抗|混抗	and_each	同一數值約束各自套用。
+compound	每項三元素抗	火抗|冰抗|電抗	and_each	逐項門檻，與元素抗性總和分開。
+compound	三色元素抗	火抗|冰抗|電抗	and_each	只接受明示各自；一般「三抗」仍用原解析。
+compound	生命魔力雙池	生命|魔力	and_each	對兩個最大值分別套用。
+compound	力量敏捷雙屬	力量|敏捷	and_each	對兩個總能力分別套用。
+compound	敏捷智慧雙屬	敏捷|智慧	and_each	對兩個總能力分別套用。
+compound	力量智慧雙屬	力量|智慧	and_each	對兩個總能力分別套用。
+compound	fire and cold dual res	火抗|冰抗	and_each	必須有各自或 each。
+compound	fire and lightning dual res	火抗|電抗	and_each	必須有各自或 each。
+compound	cold and lightning dual res	冰抗|電抗	and_each	必須有各自或 each。

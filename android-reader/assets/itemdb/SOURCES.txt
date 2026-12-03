@@ -1,0 +1,35 @@
+Normalized subset (names, base cross-references, stat text templates and ID metadata) of ExileAppraiser v0.3.13 data/poe1/cmn-Hant and en, tag 9c08051922e538780ddc0099a0374ab4808d36d7.
+https://github.com/Hsiung-Shao/exile-appraiser/tree/v0.3.13/data/poe1
+Includes the upstream MIT attribution. Underlying Path of Exile game data belongs to Grinding Gear Games.
+No icon or art files. This index does not contain complete per-base affix roll ranges or rank tables.
+Documented normal Cloak of Flame rolls used for conservative validation:
+https://www.poewiki.net/wiki/Cloak_of_Flame
+https://poedb.tw/us/Cloak_of_Flame
+
+base-categories.tsv: ExileAppraiser v0.3.13, data/poe1/en/items.ndjson, craftable.category.
+unique-fingerprints.tsv: Path of Building Community pin 0d3691db2f99f415a249d2ea3dc362d8af2b68db, Data/Uniques. The generator retains only matching base names, unambiguous dictionary entries, simple normal/current variants, and separately recorded manual overrides for two items (unique-manual.tsv). Mod lines absent from the bilingual index are omitted by default. PoB copyright notice in LICENSE-PathOfBuilding.txt; no PoB executable, updater or images included.
+https://github.com/PathOfBuildingCommunity/PathOfBuilding/tree/0d3691db2f99f415a249d2ea3dc362d8af2b68db/src/Data/Uniques
+rare-roll-bands.tsv: Path of Building Community dev Data/ModExplicit.lua, single-range stats with an explicit positive category spawn weight and corresponding trade hash. Contextual checks only; the subset does not cover crafted, fractured, influence, all base tags, special sources or all stat groups.
+https://github.com/PathOfBuildingCommunity/PathOfBuilding/blob/dev/src/Data/ModExplicit.lua
+
+gem-catalog.tsv is the GEM name/refName subset of the same ExileAppraiser 3.30 bilingual items index.
+Unique fingerprint files carry separate source labels based on the source PoB Implicits header and modifier metadata.
+
+v1.8.0 regeneration (the v1.7.9 Lite hand-off omitted these files):
+- base-categories.tsv, gem-catalog.tsv: tools/build_itemdb.py from ExileAppraiser v0.3.13 data/poe1; byte-identical to the v1.7.9 lock.
+- poe1-330.tsv.gz: tools/build_itemdb.py (same source). Reconstructed from the row format read by ItemEvidence.java; not byte-identical to v1.7.9.
+- unique-fingerprints.tsv: tools/build_unique_fingerprints.py with PoB pin 0d3691db Data/Uniques, then unique-manual.tsv overrides (--manual). Not byte-identical to v1.7.9.
+- rare-roll-bands.tsv, tier-ladders.tsv.gz: tools/build_tier_ladders.py from PoB pin 0d3691db Data/ModExplicit.lua + Data/Bases. Natural single-stat prefix/suffix only; tier 1 = highest level mod of a group that can spawn on the base's tag set. Influence, essence, delve, veiled, jewel (ModJewel) and hybrid mods are not ranked.
+https://github.com/PathOfBuildingCommunity/PathOfBuilding/tree/0d3691db2f99f415a249d2ea3dc362d8af2b68db/src/Data
+- unique-ranges.tsv (v1.9.8): tools/build_unique_ranges.py from the same Path of Building Community Data/Uniques files. English stat templates with one (a-b) range; ranges of all variants are merged. Used only to flag AI-misread numbers.
+- cluster-enchants.tsv (v1.10.0): tools/build_cluster_cards.py from Path of Building Community (dev branch, fetched 2026-11-25) src/Data/ClusterJewels.lua and src/Data/ModJewelCluster.lua (enchants, notable weights, levels); Chinese text from ExileAppraiser v0.3.13 data/poe1 stats.ndjson.
+- divination-drops.tsv (v1.10.0): same script from deathbeam/maps-of-exile (MIT, master, fetched 2026-11-25) site/src/data/cards.json + maps.json (map drop areas, stack sizes, card art URLs on poewiki/poecdn); Chinese card names from ExileAppraiser data/poe1 items.ndjson. 440 of 466 3.30 cards have data; card art is loaded on the phone at view time.
+- cluster-notables.tsv (v1.10.2): tools/NotableEffects.java (runs the app's own PoEDB parser on each notable's poedb.tw/tw page, one request per ~0.6 s, 2026-11-25): English name, PoEDB 中文天賦名, effect lines. 268/268 notables.
+- cluster-mods.tsv (v1.10.3): tools/build_cluster_cards.py, every mod each enchant can roll (PoB ModJewelCluster.lua weightKey/weightVal: first key the jewel has among enchant tag, size tag, default), with Chinese text from ExileAppraiser stats.ndjson templates. Spot-checked against PoEDB weights.
+- aliases.tsv (v1.12.0): tools/build_aliases.py — PoEDB tw and cn index pages (Unique_item, Skill_Gems, Support_Gems, Transfigured_Gems, Divination_Cards, Currency, Maps, Cluster_Jewel, Ascendancy, Keystone, Atlas_passive_skill, Pinnacle_boss, League, Essence, Fossil, Oil, Omen; fetched 2026-11-25, ~1 request / 1.5 s) paired by page slug, plus tools/aliases-manual.tsv (player abbreviations, each slug verified). 4708 entries, 4253 with a 國服 name.
+
+passives.tsv (v1.21.0): passive tree nodes (notables, keystones, ascendancy nodes, class starts) from Path of Building Community
+src/TreeData/3_30/tree.lua (MIT, see LICENSE-PathOfBuilding.txt; commit 5606cc64fa9f15694e69001a52b90aa968d01a86), built with
+tools/build_passives.py. 台服 names from ExileAppraiser v0.3.13 cmn-Hant stats (「配置 …」), keystone aliases, and
+tools/passives-zh-poedb.tsv (names read from poedb.tw/tw ascendancy and notable pages, 2026-11-25).
+mastery-effects.tsv (v1.28.21): mastery effect id → mastery name and English stat lines, from Path of Building Community TreeData/3_30/tree.lua pinned 5606cc64 (MIT; tools/build_masteries.py). No translation: Chinese only from a language pack the player imports (PobZhPack), kept in app-private storage.

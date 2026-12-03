@@ -1,0 +1,307 @@
+name: PoB Android feasibility (rusty-path-of-building)
+
+# Issue #32 research (user-authorized in the Hub, 2026-11-26): step 1 of the minimal Android benchmark. Can the MIT-licensed
+# rusty-path-of-building runtime (Rust + LuaJIT + wgpu) be cross-compiled for aarch64-linux-android with the stock NDK?
+# The build log is the result. Nothing is released or signed; no secrets, no paid API, no change to the app.
+on:
+  push:
+    paths: ['.github/workflows/pob-android-bench.yml']   # registers the workflow
+  workflow_dispatch:
+    inputs:
+      features:
+        description: 'cargo features'
+        default: 'vendored-lua'
+
+permissions:
+  contents: write   # only to attach the benchmark APK to a pre-release
+
+jobs:
+  compile:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Fetch the runtime (pinned commit, MIT)
+        run: |
+          git clone -q https://github.com/meehl/rusty-path-of-building rusty
+          git -C rusty checkout -q 67cc995f786c12a9f81275f01412d2155debfd3e
+          git -C rusty log -1 --format='%H %cd'
+      - name: Toolchain
+        run: |
+          rustup target add aarch64-linux-android
+          cargo install cargo-ndk --locked 2>&1 | tail -2
+          echo "NDK=$ANDROID_NDK_LATEST_HOME"
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/exile-appraiser-android-59eiil
+          path: app
+      - name: PoB data zip (Lua + images, pinned commit, MIT) - published ONCE as its own release, NOT inside the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DATA_TAG=pobdata-5606cc64-v3
+          echo "DATA_TAG=$DATA_TAG" >> "$GITHUB_ENV"
+          git init -q pob && cd pob
+          git remote add origin https://github.com/PathOfBuildingCommunity/PathOfBuilding
+          git sparse-checkout set src runtime
+          git fetch -q --depth 1 --filter=blob:none origin 5606cc64fa9f15694e69001a52b90aa968d01a86
+          git checkout -q FETCH_HEAD
+          # same layout as rusty's installer: src/* + runtime/lua -> src/lua + root files next to Launch.lua
+          cp -r runtime/lua src/lua
+          cp manifest.xml help.txt changelog.txt LICENSE.md src/
+          cp LICENSE.md src/LICENSE-PathOfBuilding.md
+          test -f src/lua/xml.lua && test -f src/Launch.lua && test -f src/manifest.xml
+          # Android: when an edit box gets focus, ask the host (global AndroidTextInput, only defined in the Android build) to open a text dialog
+          python3 - <<'PYEOF'
+          p = "src/Classes/EditControl.lua"
+          s = open(p, encoding="utf-8").read()
+          a = "function EditClass:OnFocusGained()\n\tself.blinkStart = GetTime()\n"
+          assert a in s, "EditControl OnFocusGained not found"
+          s = s.replace(a, a + "\tif AndroidTextInput and self.IsShown and self:IsShown() then local ex, ey = self:GetPos(); local ew, eh = self:GetSize(); AndroidTextInput(self.buf or \"\", self.lineHeight ~= nil, ex, ey, ew, eh) end\n", 1)
+          # also ask on every click of an already-focused box (after cancelling the dialog the box keeps focus, so OnFocusGained would not fire again)
+          k = "function EditClass:OnKeyDown(key, doubleClick)"
+          assert k in s, "EditControl OnKeyDown not found"
+          kb = "\tif key == \"LEFTBUTTON\" then\n\t\tif not self.Object:IsMouseOver() then\n\t\t\treturn\n\t\tend\n"
+          i = s.index(k)
+          j = s.index(kb, i)
+          s = s[:j] + kb + "\t\tif AndroidTextInput and self.IsShown and self:IsShown() then local ex, ey = self:GetPos(); local ew, eh = self:GetSize(); AndroidTextInput(self.buf or \"\", self.lineHeight ~= nil, ex, ey, ew, eh) end\n" + s[j+len(kb):]
+          # character import: add the Taiwan server (pathofexile.tw serves the same /character-window API) next to PC / Xbox / Sony
+          ip = "src/Classes/ImportTab.lua"
+          its = open(ip, encoding="utf-8").read()
+          ia = '\t{ label = "Sony",    id = "SONY", realmCode = "sony", hostName = "https://www.pathofexile.com/", profileURL = "account/view-profile/" },\n'
+          assert ia in its, "ImportTab realmList Sony row not found"
+          its = its.replace(ia, ia + '\t{ label = "TW",      id = "PC",   realmCode = "pc",   hostName = "https://pathofexile.tw/", profileURL = "account/view-profile/" },\n', 1)
+          # character import crashed with "PassiveSpec.lua:52 attempt to index field 'tree' (nil)": for an ascendancy missing from the newest tree PoB asks for
+          # "<latest>_alternate", which does not exist for this PoB version. Fall back to the plain latest tree when the requested version is unknown.
+          ib = "\t\tlatestTreeVersion .. ruthlessSuffix .. phreciaSuffix\n"
+          assert ib in its, "ImportTab tree version expression not found"
+          its = its.replace(ib, "\t\t(isValueInTable(treeVersionList, latestTreeVersion .. ruthlessSuffix .. phreciaSuffix) and (latestTreeVersion .. ruthlessSuffix .. phreciaSuffix) or (latestTreeVersion .. ruthlessSuffix))\n", 1)
+          open(ip, "w", encoding="utf-8").write(its)
+          # one-finger pan-scroll must not fight scroll bar knobs / sliders: they tell the host a real drag started
+          for cls, fn in (("ScrollBarControl", "ScrollBarClass"), ("SliderControl", "SliderClass")):
+              cp = "src/Classes/%s.lua" % cls
+              cs = open(cp, encoding="utf-8").read()
+              k = "function %s:OnKeyDown(key)" % fn
+              assert k in cs, k
+              kb = "\tif key == \"LEFTBUTTON\" then\n\t\tlocal mOver, mOverComp = self:IsMouseOver()\n\t\tif not mOver then\n\t\t\treturn\n\t\tend\n"
+              i = cs.index(k); j = cs.index(kb, i)
+              cs = cs[:j] + kb + "\t\tif AndroidNoPan then AndroidNoPan() end\n" + cs[j+len(kb):]
+              open(cp, "w", encoding="utf-8").write(cs)
+          # phone screen: the jewel-socket tree preview (Items tab) is far too big at 308x280, and scroll bars are too thin to hit with a finger
+          sp = "src/Classes/ItemSlotControl.lua"
+          ss = open(sp, encoding="utf-8").read()
+          sa = "\t\tlocal width = 308\n\t\tlocal height = 280\n"
+          assert sa in ss, "ItemSlotControl jewel viewer size not found"
+          ss = ss.replace(sa, "\t\tlocal width = 200\n\t\tlocal height = 170\n", 1)
+          open(sp, "w", encoding="utf-8").write(ss)
+          bp = "src/Classes/ScrollBarControl.lua"
+          bs = open(bp, encoding="utf-8").read()
+          ba = "\tself:Control(anchor, rect)\n\tself.step = step or self.width * 2\n"
+          assert ba in bs, "ScrollBarControl constructor not found"
+          bs = bs.replace(ba, "\tself:Control(anchor, rect)\n\tif type(self.width) == \"number\" and type(self.height) == \"number\" then if (dir or \"VERTICAL\") == \"HORIZONTAL\" then self.height = math.max(self.height, 24) else self.width = math.max(self.width, 24) end end\n\tself.step = step or self.width * 2\n", 1)
+          open(bp, "w", encoding="utf-8").write(bs)
+          # hover/tap tooltips (items, passive nodes, gems) cover too much of a phone screen: draw their text at ~75% size
+          tp2 = "src/Classes/Tooltip.lua"
+          t2 = open(tp2, encoding="utf-8").read()
+          for sig in ("function TooltipClass:AddLine(size, text, font, modLine, background)\n", "function TooltipClass:AddSeparator(size)\n"):
+              assert sig in t2, sig
+              t2 = t2.replace(sig, sig + "\tif AndroidNoPan and size then size = math.max(11, math.floor(size * 0.75)) end\n", 1)
+          open(tp2, "w", encoding="utf-8").write(t2)
+          # the passive tree view reports its on-screen rectangle every frame, so touch gestures can tell tree (pinch = tree zoom) from other screens (pinch = UI zoom)
+          tp = "src/Classes/PassiveTreeView.lua"
+          ts = open(tp, encoding="utf-8").read()
+          ta = "function PassiveTreeViewClass:Draw(build, viewPort, inputEvents)\n"
+          assert ta in ts, "PassiveTreeView:Draw not found"
+          ts = ts.replace(ta, ta + "\tif AndroidTreeRect then AndroidTreeRect(viewPort.x, viewPort.y, viewPort.width, viewPort.height) end\n", 1)
+          open(tp, "w", encoding="utf-8").write(ts)
+          # every drawn edit box tells the host where it is, so a long press only pastes on an edit box
+          da = "function EditClass:Draw(viewPort, noTooltip)\n\tlocal x, y = self:GetPos()\n\tlocal width, height = self:GetSize()\n"
+          assert da in s, "EditControl Draw not found"
+          s = s.replace(da, da + "\tif AndroidEditSeen then AndroidEditSeen(x, y, width, height) end\n", 1)
+          b = "\tlocal ctrl =  IsKeyDown(\"CTRL\")\n"
+          assert b in s, "OnKeyDown ctrl line not found"
+          s = s.replace(b, b + "\tif AndroidTrace and (key == \"v\" or key == \"a\") then AndroidTrace(\"EditControl key \" .. key .. \" ctrl=\" .. tostring(ctrl) .. \" buflen=\" .. #self.buf) end\n", 1)
+          # user-typed text must never go through the display translation: mark every string drawn/measured by EditControl (byte 1)
+          shadow = r"""local _DS, _DSW, _DSC = DrawString, DrawStringWidth, DrawStringCursorIndex
+          local function DrawString(l, t, a, h, f, s) return _DS(l, t, a, h, f, "\1" .. s) end
+          local function DrawStringWidth(h, f, s) return _DSW(h, f, "\1" .. s) end
+          local function DrawStringCursorIndex(h, f, s, x, y) return _DSC(h, f, "\1" .. s, x, y) end
+          """
+          s = shadow + s
+          open(p, "w", encoding="utf-8").write(s)
+          PYEOF
+          grep -n "AndroidTextInput" src/Classes/EditControl.lua
+          # core = code/data/text (small, goes INSIDE the APK: the repo is private, so the phone cannot download release assets)
+          zip -qr9 ../pob-core.zip src -x 'src/Data/TimelessJewelData/*.zip.part*' -x '*.png' -x '*.PNG' -x '*.jpg' -x '*.jpeg' -x '*.dds' -x '*.webp' -x '*.tga' -x '*.bmp'
+          find src -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.dds' -o -iname '*.webp' -o -iname '*.tga' -o -iname '*.bmp' \) > ../img.lst
+          zip -q9 ../pob-images.zip -@ < ../img.lst
+          # minimal image set that ships INSIDE the APK: every non-tree-version image + the two newest plain tree versions
+          echo "tree versions:"; ls src/TreeData | head -50
+          NEWEST=$(ls src/TreeData | grep -E '^[0-9]+_[0-9]+$' | sort -V | tail -2)
+          echo "newest tree versions kept: $NEWEST"
+          grep -vE '^src/TreeData/[0-9]+_[0-9]+[^/]*/' ../img.lst > ../img-min.lst || true
+          for v in $NEWEST; do grep -E "^src/TreeData/$v/" ../img.lst >> ../img-min.lst || true; done
+          zip -q9 ../pob-images-min.zip -@ < ../img-min.lst
+          { echo '### PoB image sizes'; echo '```'; ls -la ../pob-images.zip ../pob-images-min.zip; du -sm src/TreeData/* 2>/dev/null | sort -rn | head -12; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$(stat -c %s ../pob-images-min.zip)" -lt 209715200 ]
+          cd ..; ls -la pob-core.zip pob-images.zip; sha256sum pob-core.zip
+          unzip -l pob-core.zip | grep -E "lua/xml.lua|src/Launch.lua|manifest.xml|LegionTradeIds"
+          unzip -l pob-core.zip | grep -q 'TimelessJewelData/LegionTradeIds.lua'
+          mkdir -p rusty/assets-bench && cp pob-core.zip rusty/assets-bench/pob-core.zip && sha256sum pob-core.zip | cut -c1-16 > rusty/assets-bench/pob-core.id && cp pob-images-min.zip rusty/assets-bench/pob-images-min.zip
+          # images are kept as a release asset only (download through a logged-in browser; the app cannot reach a private repo)
+          if ! gh release view "$DATA_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$DATA_TAG" pob-core.zip pob-images.zip --repo "$GITHUB_REPOSITORY" --prerelease \
+              --title "PoB 資料包 v3（核心＋圖片；PoB 社群版 5606cc64，MIT；PobBench 專用）" \
+              --notes "pob-core.zip：Lua／資料／文字（已內建進 APK）。pob-images.zip：所有圖片。不含永恆珠寶資料。"
+          fi
+      - name: Language pack (GPT/Work zh-Hant-TW) and CJK font (Noto Sans TC subset, SIL OFL)
+        run: |
+          set -e
+          pip install -q fonttools certifi
+          cp "$(python3 -c 'import certifi;print(certifi.where())')" rusty/assets-bench/lang/cacert.pem 2>/dev/null || { mkdir -p rusty/assets-bench/lang; cp "$(python3 -c 'import certifi;print(certifi.where())')" rusty/assets-bench/lang/cacert.pem; }
+          mkdir -p rusty/assets-bench/lang
+          cp app/android-reader/pob-bench/lang/zh-Hant-TW/ui.json app/android-reader/pob-bench/lang/zh-Hant-TW/calculations.json rusty/assets-bench/lang/
+          # font and its license from the same pinned release tag (Sans2.004), checked by SHA-256
+          curl -fsSL -o NotoSansTC-Regular.otf https://raw.githubusercontent.com/notofonts/noto-cjk/Sans2.004/Sans/SubsetOTF/TC/NotoSansTC-Regular.otf
+          curl -fsSL -o rusty/assets-bench/lang/OFL.txt https://raw.githubusercontent.com/notofonts/noto-cjk/Sans2.004/LICENSE
+          echo "5bab0cb3c1cf89dde07c4a95a4054b195afbcfe784d69d75c340780712237537  NotoSansTC-Regular.otf" | sha256sum -c -
+          echo "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2  rusty/assets-bench/lang/OFL.txt" | sha256sum -c -
+          python3 - <<'PYEOF'
+          from fontTools import subset, ttLib
+          # whole CJK ideograph block + punctuation/fullwidth forms: the user's private language pack (imported on the phone) is not known at build time
+          text = open("app/android-reader/pob-bench/lang/zh-Hant-TW/glyphs.txt", encoding="utf-8").read().strip()
+          uni = list(range(0x20, 0x7F)) + list(range(0xA0, 0x100)) + list(range(0x2000, 0x2070)) + list(range(0x2190, 0x2200)) + list(range(0x2460, 0x2500)) + list(range(0x25A0, 0x2600)) + list(range(0x3000, 0x3040)) + list(range(0x3100, 0x3130)) + list(range(0x3400, 0x4DC0)) + list(range(0x4E00, 0xA000)) + list(range(0xFE30, 0xFE50)) + list(range(0xFF00, 0xFFF0))
+          opts = subset.Options(); opts.layout_features = ["*"]; opts.name_IDs = ["*"]; opts.notdef_outline = True
+          f = subset.load_font("NotoSansTC-Regular.otf", opts)
+          sub = subset.Subsetter(opts); sub.populate(text=text, unicodes=uni); sub.subset(f)
+          subset.save_font(f, "rusty/assets-bench/lang/zh-font.otf", opts)
+          name = ttLib.TTFont("rusty/assets-bench/lang/zh-font.otf")["name"].getDebugName(1)
+          open("rusty/assets-bench/lang/zh-font.name", "w", encoding="utf-8").write(name)
+          print("CJK font family:", name)
+          PYEOF
+          ls -la rusty/assets-bench/lang
+      - name: Patch the checked-out copy for Android (benchmark only)
+        run: python3 app/android-reader/pob-bench/patch_rusty.py rusty
+      - name: Cross-compile for arm64 Android (fails the job when it fails)
+        working-directory: rusty
+        run: |
+          set -o pipefail
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" ANDROID_NDK_ROOT="$ANDROID_NDK_LATEST_HOME"
+          cargo ndk -t arm64-v8a build --release --lib --features "${{ inputs.features }}" 2>&1 | tee ../build.log
+          ls -la target/aarch64-linux-android/release/librusty_pob.so
+      - name: Package a benchmark APK by hand (aapt2 + zip + zipalign -P 16 + apksigner v1/v2/v3; own package and throw-away key)
+        env:
+          KEY_B64: ${{ secrets.POE_KEYSTORE_BASE64 }}
+          KEY_PASS: ${{ secrets.POE_KEYSTORE_PASSWORD }}
+        working-directory: rusty
+        run: |
+          set -e
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); PLAT=$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)
+          echo "build-tools: $BT  platform: $PLAT"
+          SO=target/aarch64-linux-android/release/librusty_pob.so
+          ls -la "$SO"
+          cat > ../AndroidManifest.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tw.poepocket.pobbench" android:versionCode="${{ github.run_number }}" android:versionName="0.4.${{ github.run_number }}-bench">
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
+            <uses-feature android:name="android.hardware.vulkan.level" android:required="false"/>
+            <application android:label="Path of Building" android:icon="@mipmap/ic_launcher" android:hasCode="true" android:extractNativeLibs="false" android:allowBackup="false">
+              <activity android:name="tw.poepocket.pobbench.Diag" android:label="Path of Building" android:exported="true">
+                <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+              </activity>
+              <activity android:name="tw.poepocket.pobbench.PobActivity" android:label="Path of Building" android:exported="false" android:process=":pob"
+                  android:screenOrientation="sensorLandscape" android:launchMode="singleTask"
+                  android:configChanges="orientation|keyboardHidden|keyboard|screenSize|screenLayout|smallestScreenSize|uiMode|navigation">
+                <meta-data android:name="android.app.lib_name" android:value="rusty_pob"/>
+              </activity>
+            </application>
+          </manifest>
+          XML
+          sed -i 's/^          //' ../AndroidManifest.xml
+          # launcher icon: Path of Building Community's own PathOfBuilding.ico (MIT), see android-reader/pob-bench/ICON-SOURCE.md
+          "$BT/aapt2" compile --dir ../app/android-reader/pob-bench/res -o ../pobres.zip
+          "$BT/aapt2" link -o ../base.apk -I "$PLAT/android.jar" ../pobres.zip --manifest ../AndroidManifest.xml --min-sdk-version 28 --target-sdk-version 34 --version-code ${{ github.run_number }} --version-name 0.4.${{ github.run_number }}-bench
+          rm -rf ../tree && mkdir -p ../tree/lib/arm64-v8a ../tree/assets
+          mkdir -p ../diagout && javac -source 8 -target 8 -cp "$PLAT/android.jar" -d ../diagout ../app/android-reader/pob-bench/diag/tw/poepocket/pobbench/Diag.java ../app/android-reader/pob-bench/diag/tw/poepocket/pobbench/PobActivity.java
+          "$BT/d8" --release --min-api 28 --lib "$PLAT/android.jar" --output ../tree $(find ../diagout -name '*.class')
+          ls -la ../tree/classes.dex
+          cp "$SO" ../tree/lib/arm64-v8a/librusty_pob.so && cp assets-bench/pob-core.zip ../tree/assets/pob-core.zip && cp assets-bench/pob-core.id ../tree/assets/pob-core.id && mkdir -p ../tree/assets/lang && cp assets-bench/lang/* ../tree/assets/lang/ && cp assets-bench/pob-images-min.zip ../tree/assets/pob-images-min.zip
+          (cd ../tree && zip -0 -r ../base.apk lib assets classes.dex)
+          mkdir -p ../out
+          if [ -n "$KEY_B64" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEY_B64" | base64 -d > ../release.p12
+            printf %s "$KEY_PASS" | tr -d '\r\n' > ../keypass.txt
+            SIGN_ARGS="--ks ../release.p12 --ks-type PKCS12 --ks-pass file:../keypass.txt"
+            echo "signing: permanent key (same fingerprint every build, so updates overwrite)"
+          else
+            # fail closed: a throw-away key would produce an APK that cannot update an installed copy
+            echo "No permanent signing key (POE_KEYSTORE_*): refusing to publish a throw-away-signed APK"; exit 1
+          fi
+          "$BT/zipalign" -f -P 16 -v 4 ../base.apk ../aligned.apk | tail -2
+          "$BT/apksigner" sign $SIGN_ARGS --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out ../out/PobBench.apk ../aligned.apk
+          want=5cbd4786416aaea5b66177c15558c4e78216edc8874b38d17fe8b9446eadd910
+          got=$("$BT/apksigner" verify --print-certs ../out/PobBench.apk | grep -m1 'SHA-256 digest' | sed 's/.*digest: //')
+          [ "$got" = "$want" ] || { echo "Signing key is NOT the permanent one ($got)"; exit 1; }
+          {
+            echo '### ELF checks'; echo '```'
+            readelf -lW "$SO" | grep -E "LOAD|GNU_RELRO"
+            readelf -dW "$SO" | grep -E "NEEDED|SONAME"
+            readelf --dyn-syms -W "$SO" | grep -E "ANativeActivity_onCreate|android_main" || true
+            echo '--- undefined symbols (each must exist in bionic)'
+            readelf --dyn-syms -W "$SO" | awk '$7=="UND" && $8!="" {print $8}' | sed 's/@.*//' | sort -u | tr '\n' ' '
+            echo
+            echo '--- __clear_cache defined here?'; readelf --dyn-syms -W "$SO" | grep __clear_cache || true
+            echo '```'
+          } | tee ../elf.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          {
+            echo '### APK checks'; echo '```'
+            "$BT/apksigner" verify --verbose --print-certs ../out/PobBench.apk 2>&1 | grep -v '^WARNING' | head -12
+            "$BT/zipalign" -c -P 16 -v 4 ../out/PobBench.apk 2>&1 | tail -3
+            "$BT/aapt" dump badging ../out/PobBench.apk 2>&1 | grep -E "^package|sdkVersion|targetSdk|native-code|application-label:|application-icon-|launchable-activity" | head -20
+            unzip -l ../out/PobBench.apk | grep -E "lib/|classes.dex|pob-core|AndroidManifest"
+            sha256sum ../out/PobBench.apk
+            echo '```'
+          } | tee ../verify.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          "$BT/aapt" dump badging ../out/PobBench.apk 2>&1 | grep -q "application-label:'Path of Building'" || { echo "label missing"; exit 1; }
+          "$BT/aapt" dump badging ../out/PobBench.apk 2>&1 | grep -q "application-icon-.*ic_launcher.png" || { echo "launcher icon missing"; exit 1; }
+      - name: Every non-weak undefined symbol must be exported by an NDK system library (fails the job)
+        run: |
+          set -e
+          cd rusty
+          NDK="${ANDROID_NDK_HOME:-$ANDROID_NDK_LATEST_HOME}"; [ -d "$NDK" ] || NDK=$(ls -d "$ANDROID_HOME"/ndk/* | sort -V | tail -1)
+          LLVM="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"; SYS="$NDK/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/28"
+          SO=target/aarch64-linux-android/release/librusty_pob.so
+          for l in libc libm libdl liblog libz libandroid; do "$LLVM/llvm-nm" -D --defined-only "$SYS/$l.so" | awk '{print $3}'; done | sed 's/@.*//' | sort -u > ../sysexports.txt
+          "$LLVM/llvm-nm" -D --undefined-only "$SO" > ../und_all.txt
+          # weak undefined symbols are allowed to stay unresolved; global ones are not
+          grep -v '^ *w ' ../und_all.txt | awk '{print $2}' | sed 's/@.*//' | sort -u > ../und_global.txt
+          comm -23 ../und_global.txt ../sysexports.txt > ../missing.txt
+          { echo '### missing non-weak symbols (must be empty)'; echo '```'; cat ../missing.txt; echo '```'; echo "weak: $(grep -c '^ *w ' ../und_all.txt)"; } | tee -a "$GITHUB_STEP_SUMMARY" | tee ../missing_report.txt
+          [ ! -s ../missing.txt ]
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true   # artifact storage may be full: never block the release because of it
+        with:
+          retention-days: 3
+          name: rusty-android-build-log
+          path: |
+            build.log
+            verify.txt
+            elf.txt
+            missing_report.txt
+      # (no APK artifact on purpose: the pre-release below is the only copy, so Actions storage is not used for 100 MB files)
+      - name: Publish the benchmark APK as a pre-release (test build, own package tw.poepocket.pobbench)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="pobbench-$(git -C app rev-parse --short HEAD)-r${{ github.run_number }}"
+          gh release create "$tag" out/PobBench.apk --repo "$GITHUB_REPOSITORY" --prerelease \
+            --title "PoB Android 基準測試 $tag" \
+            --notes "rusty-path-of-building（MIT）＋原版 PoB 社群版（MIT，commit 5606cc64）＋LuaJIT，Android arm64 原型。獨立套件 tw.poepocket.pobbench，可與流亡查閱器並存。永久金鑰簽章（與上一版相同，可直接覆蓋安裝）。僅供手機實機測試（Issue #32）。"
+          echo "release: $tag" >> "$GITHUB_STEP_SUMMARY"
+          # the uploaded asset must be byte-identical to the checked file
+          mkdir -p dl && gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern PobBench.apk --dir dl
+          sha256sum out/PobBench.apk dl/PobBench.apk | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$(sha256sum < out/PobBench.apk)" = "$(sha256sum < dl/PobBench.apk)" ] && echo "asset matches build" | tee -a "$GITHUB_STEP_SUMMARY"

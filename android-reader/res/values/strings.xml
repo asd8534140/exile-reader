@@ -1,0 +1,3 @@
+<resources>
+    <string name="screenshot_service_description">只在你按下流亡查閱器的「截一張」時擷取畫面。服務不讀取視窗內容或監聽操作。</string>
+</resources>

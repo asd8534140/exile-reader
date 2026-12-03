@@ -1,0 +1,31 @@
+{
+  "id": "price-recognition-unique-jewel-to-currency",
+  "source": "user report, no raw screenshot, AI response, or submitted body attached",
+  "input_observation": {
+    "name_tw": "意涵之光",
+    "base_tw": "三相珠寶",
+    "radius": "大",
+    "modifier_tw": "範圍內的天賦同時增加6%混沌傷害"
+  },
+  "reported_actual": {
+    "rarity": "通貨",
+    "modifier_carried_into_search": false,
+    "listing_total": 4883,
+    "suggested_price_chaos": 6,
+    "submitted_body": null
+  },
+  "verified_reference": {
+    "namespace": "UNIQUE",
+    "name_en": "The Light of Meaning",
+    "base_en": "Prismatic Jewel",
+    "trade_stat_id": "explicit.stat_1313763128",
+    "modifier_value": 6,
+    "trade_data_commit": "ff69740a98a7aedf579a598deac757500a41e958"
+  },
+  "expected_behavior": {
+    "route": "unique item search",
+    "stat_enabled": true,
+    "requires_clarification_if_conflicting_evidence": true,
+    "exact_radius_filter": "only if present in that realm's official filter schema"
+  }
+}

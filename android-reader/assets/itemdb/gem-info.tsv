@@ -1,0 +1,837 @@
+# PoB Data/Gems.lua (MIT, Path of Building Community); name	colour	kind	tags	maxLevel
+Absolution	R	A	Spell,Minion,Duration,Physical,Lightning,AoE	20
+Absolution of Inspiring	R	A	Spell,Minion,Duration,Physical,Lightning,AoE	20
+Alchemist's Mark	G	A	Spell,Curse,Mark,AoE,Duration,Fire,Chaos	20
+Ambush	G	A	Critical,Spell,Movement,Duration,Travel	20
+Ancestral Cry	R	A	Warcry,AoE,Duration	20
+Anger	R	A	Aura,Spell,AoE,Fire	20
+Animate Guardian	R	A	Spell,Minion	20
+Animate Guardian of Smiting	R	A	Spell,Minion,Lightning	20
+Animate Weapon	G	A	Duration,Minion,Spell,Physical	20
+Animate Weapon of Self Reflection	G	A	Duration,Minion,Spell	20
+Animate Weapon of Ranged Arms	G	A	Duration,Minion,Spell,Physical	20
+Arc	B	A	Spell,Chaining,Lightning	20
+Arc of Surging	B	A	Spell,Lightning	20
+Arc of Oscillating	B	A	Spell,Chaining,Lightning	20
+Arcane Cloak	B	A	Spell,Duration,Guard,Lightning,Arcane	20
+Arcane Link	B	A	Spell,Duration,Link,Lightning,Arcane	20
+Arctic Armour	G	A	Spell,Duration,Cold	20
+Armageddon Brand	B	A	Spell,AoE,Fire,Duration,Brand	20
+Armageddon Brand of Volatility	B	A	Spell,AoE,Fire,Duration,Brand	20
+Armageddon Brand of Recall	B	A	Spell,AoE,Fire,Duration,Brand	20
+Artillery Ballista	G	A	Attack,Totem,AoE,Fire,Projectile,Bow	20
+Artillery Ballista of Cross Strafe	G	A	Attack,Totem,AoE,Fire,Projectile,Bow	20
+Artillery Ballista of Focus Fire	G	A	Attack,Totem,AoE,Fire,Projectile,Bow	20
+Assassin's Mark	B	A	Critical,Spell,Curse,Mark	20
+Autoexertion	R	A	Warcry,Trigger,Spell	20
+Automation	B	A	Trigger,Spell	20
+Ball Lightning	B	A	Spell,Projectile,AoE,Lightning	20
+Ball Lightning of Orbiting	B	A	Spell,Projectile,AoE,Lightning	20
+Ball Lightning of Static	B	A	Spell,AoE,Lightning,Orb	20
+Bane	B	A	Chaos,Trigger,Spell,AoE,Duration,Hex	20
+Bane of Condemnation	B	A	Chaos,Trigger,Spell,AoE,Duration,Hex	20
+Barrage	G	A	Attack,Projectile,Bow	20
+Barrage of Volley Fire	G	A	Attack,Projectile,Bow	20
+Battlemage's Cry	R	A	Warcry,Critical,Trigger,AoE,Duration	20
+Bear Trap	G	A	Trap,Spell,Duration,Physical	20
+Bear Trap of Skewers	G	A	Trap,Spell,Duration,Physical	20
+Berserk	R	A	Spell	20
+Blade Blast	G	A	Spell,AoE,Physical	20
+Blade Blast of Unloading	G	A	Spell,AoE,Physical,Nova	20
+Blade Blast of Dagger Detonation	G	A	Spell,AoE,Physical,Nova	20
+Blade Flurry	G	A	Attack,AoE,Channelling,Melee	20
+Blade Flurry of Incision	G	A	Critical,Attack,AoE,Channelling,Melee	20
+Blade Trap	G	A	Trap,Attack,AoE	20
+Blade Trap of Greatswords	G	A	Trap,Attack,AoE,Duration	20
+Blade Trap of Laceration	G	A	Trap,Attack,AoE,Physical	20
+Blade Vortex	G	A	Spell,AoE,Duration,Physical	20
+Blade Vortex of the Scythe	G	A	Spell,AoE,Duration,Physical	20
+Bladefall	G	A	Spell,AoE,Physical,Duration	20
+Bladefall of Volleys	G	A	Critical,Spell,AoE,Physical	20
+Bladefall of Impaling	G	A	Critical,Spell,AoE,Physical	20
+Bladefall of Trarthus	G	A	Spell,AoE,Physical,Arcane,Duration	20
+Bladestorm	R	A	Attack,Melee,AoE,Duration	20
+Bladestorm of Uncertainty	R	A	Attack,Melee,AoE,Duration	20
+Blast Rain	G	A	Fire,Attack,AoE,Projectile,Bow	20
+Blast Rain of Trarthus	G	A	Fire,Attack,AoE,Projectile,Duration,Bow	20
+Blazing Salvo	B	A	Spell,AoE,Fire,Projectile	20
+Blight	B	A	Spell,Chaos,AoE,Channelling,Duration	20
+Blight of Contagion	B	A	Spell,Chaos,AoE,Channelling,Duration	20
+Blight of Atrophy	B	A	Spell,Chaos,AoE,Channelling,Duration	20
+Blink Arrow	G	A	Attack,Minion,Duration,Movement,Travel,Bow	20
+Blink Arrow of Bombarding Clones	G	A	Attack,Minion,Duration,Movement,Travel,Bow	20
+Blink Arrow of Prismatic Clones	G	A	Attack,Minion,Duration,Movement,Travel,Prismatic,Bow	20
+Blood and Sand	R	A	Spell,Stance	6
+Blood Rage	G	A	Spell,Duration,Physical	20
+Bodyswap	B	A	Movement,Spell,AoE,Fire,Travel	20
+Bodyswap of Sacrifice	B	A	Movement,Spell,AoE,Fire,Travel,Minion	20
+Bone Offering	B	A	Minion,Spell,Duration	20
+Boneshatter	R	A	Attack,Melee,Strike,AoE,Duration,Physical	20
+Boneshatter of Complex Trauma	R	A	Attack,Melee,Strike,AoE,Duration,Physical	20
+Boneshatter of Carnage	R	A	Attack,Melee,Strike,AoE	20
+Brand Recall	B	A	Brand,Spell	6
+Arcanist Brand	B	A	Trigger,Spell,Duration,Brand	20
+Burning Arrow	G	A	Attack,Projectile,Fire,Bow	20
+Burning Arrow of Vigour	G	A	Attack,Projectile,Fire,Bow	20
+Caustic Arrow	G	A	Attack,Projectile,AoE,Duration,Chaos,Bow	20
+Caustic Arrow of Poison	G	A	Attack,Projectile,AoE,Chaos,Bow	20
+Chain Hook	R	A	Attack,AoE,Movement,Melee	20
+Chain Hook of Angling	R	A	Attack,Melee	20
+Chain Hook of Trarthus	R	A	Attack,AoE,Melee	20
+Charged Dash	G	A	Movement,AoE,Channelling,Attack,Melee,Lightning	20
+Charged Dash of Projection	G	A	AoE,Channelling,Attack,Melee,Lightning	20
+Clarity	B	A	Aura,Spell,AoE	20
+Cleave	R	A	Attack,AoE,Melee	20
+Cleave of Rage	R	A	Attack,AoE,Melee	20
+Cobra Lash	G	A	Attack,Projectile,Chaos	20
+Cold Snap	B	A	Spell,AoE,Cold,Duration	20
+Cold Snap of Power	B	A	Critical,Spell,AoE,Cold	20
+Conductivity	B	A	Spell,AoE,Duration,Lightning,Curse,Hex	20
+Conflagration	G	A	Attack,Fire,AoE,Projectile,Duration,Bow	20
+Consecrated Path	R	A	Fire,Melee,Attack,AoE,Movement,Duration,Slam	20
+Consecrated Path of Endurance	R	A	Fire,Melee,Attack,AoE,Movement,Duration,Slam	20
+Contagion	B	A	Spell,AoE,Duration,Chaos	20
+Contagion of Subsiding	B	A	Spell,AoE,Duration,Chaos	20
+Contagion of Transference	B	A	Spell,AoE,Duration,Chaos	20
+Conversion Trap	B	A	Trap,Spell,Duration	20
+Convocation	W	A	Spell,Duration,Minion	1
+Corrupting Fever	R	A	Spell,Duration,Physical	20
+Crackling Lance	B	A	Spell,AoE,Lightning	20
+Crackling Lance of Branching	B	A	Spell,AoE,Lightning	20
+Crackling Lance of Disintegration	B	A	Spell,AoE,Lightning	20
+Creeping Frost	B	A	Spell,Projectile,Duration,AoE,Cold	20
+Creeping Frost of Floes	B	A	Spell,Projectile,Duration,AoE,Cold	20
+Cremation	G	A	Spell,AoE,Fire,Duration,Projectile,Orb	20
+Cremation of Exhuming	G	A	Spell,AoE,Fire,Duration,Projectile,Orb	20
+Cremation of the Volcano	G	A	Spell,AoE,Fire,Duration,Projectile,Orb	20
+Crushing Fist	R	A	Attack,Melee,Slam,AoE,Retaliation	20
+Cyclone	G	A	Attack,AoE,Melee,Movement,Channelling	20
+Cyclone of Tumult	G	A	Attack,AoE,Melee,Movement,Channelling	20
+Dark Bargain	B	A	Minion,Spell,AoE,Chaining,Chaos,Nova	20
+Dark Bargain of Trarthus	B	A	Spell,AoE,Chaos,Nova	20
+Dash	G	A	Spell,Movement,Travel,Blink	20
+Decoy Totem	R	A	Totem,Spell,AoE	20
+Defiance Banner	R	A	AoE,Spell,Duration,Aura	20
+Desecrate	G	A	Spell,AoE,Duration,Chaos	20
+Despair	B	A	Spell,AoE,Duration,Chaos,Curse,Hex	20
+Destructive Link	B	A	Critical,Spell,Duration,Link	20
+Determination	R	A	Aura,Spell,AoE,Physical	20
+Detonate Dead	G	A	Spell,AoE,Fire	20
+Detonate Dead of Scavenging	G	A	Spell,AoE,Fire	20
+Detonate Dead of Chain Reaction	G	A	Spell,AoE,Fire	20
+Devouring Totem	R	A	Totem,Spell	20
+Discharge	B	A	Spell,AoE,Fire,Cold,Lightning,Nova	20
+Discharge of Misery	B	A	Spell,AoE,Fire,Cold,Lightning,Nova	20
+Discipline	B	A	Aura,Spell,AoE	20
+Divine Blast	R	A	AoE,Attack,Physical,Duration,Fire	20
+Divine Blast of Radiance	R	A	AoE,Attack,Physical,Duration,Fire,Orb	20
+Divine Ire	B	A	Lightning,Spell,AoE,Channelling,Physical	20
+Divine Ire of Holy Lightning	B	A	Lightning,Spell,AoE,Channelling,Physical	20
+Divine Ire of Disintegration	B	A	Lightning,Spell,AoE,Channelling,Physical	20
+Divine Retribution	B	A	Spell,AoE,Lightning,Physical,Retaliation	20
+Dominating Blow	R	A	Attack,Minion,Duration,Melee,Strike	20
+Dominating Blow of Inspiring	R	A	Attack,Minion,Duration,Melee,Strike	20
+Double Strike	G	A	Attack,Melee,Strike,Physical	20
+Double Strike of Impaling	G	A	Attack,Melee,Strike,Physical	20
+Double Strike of Momentum	G	A	Attack,Melee,Strike	20
+Dread Banner	R	A	AoE,Spell,Duration,Aura	20
+Dual Strike	G	A	Critical,Attack,Melee,Strike	20
+Dual Strike of Ambidexterity	G	A	Attack,Melee,Strike	20
+Earthquake	R	A	Attack,AoE,Melee,Duration,Slam	20
+Earthquake of Amplification	R	A	Attack,AoE,Melee,Duration,Slam	20
+Earthshatter	R	A	Attack,AoE,Melee,Slam,Duration	20
+Earthshatter of Fragility	R	A	Attack,AoE,Melee,Slam,Duration	20
+Earthshatter of Prominence	R	A	Attack,AoE,Melee,Slam,Duration	20
+Elemental Hit	G	A	Attack,Melee,Strike,Fire,Cold,Lightning,AoE,Prismatic	20
+Elemental Hit of the Spectrum	G	A	Attack,Projectile,Fire,Cold,Lightning,AoE,Bow	20
+Elemental Weakness	B	A	Spell,AoE,Duration,Curse,Hex	20
+Enduring Cry	R	A	Warcry,AoE,Duration	20
+Energy Blade	B	A	Spell,Lightning	20
+Enfeeble	B	A	Spell,AoE,Duration,Curse,Hex	20
+Ensnaring Arrow	G	A	Attack,Projectile,AoE,Bow	20
+Essence Drain	B	A	Spell,Projectile,Duration,Chaos,AoE	20
+Essence Drain of Desperation	B	A	Spell,Projectile,Duration,Chaos,AoE	20
+Essence Drain of Wickedness	B	A	Spell,Projectile,Duration,Chaos,AoE	20
+Ethereal Knives	G	A	Spell,Projectile,Physical	20
+Ethereal Knives of Lingering Blades	G	A	Spell,Projectile,Physical,Duration	20
+Ethereal Knives of the Massacre	G	A	Spell,Projectile,Physical	20
+Eviscerate	R	A	Attack,Melee,AoE,Retaliation,Physical	20
+Explosive Arrow	G	A	Attack,Projectile,AoE,Duration,Fire,Bow	20
+Explosive Concoction	G	A	Attack,AoE,Fire,Cold,Lightning,Projectile	20
+Explosive Concoction of Destruction	G	A	Critical,Attack,AoE,Fire,Cold,Lightning,Projectile	20
+Explosive Trap	G	A	Trap,Spell,AoE,Fire,Physical	20
+Explosive Trap of Shrapnel	G	A	Trap,Spell,AoE,Fire,Physical	20
+Explosive Trap of Magnitude	G	A	Trap,Spell,AoE,Physical	20
+Exsanguinate	R	A	Spell,Chaining,Physical,Duration	20
+Exsanguinate of Transmission	R	A	Spell,Chaining,Physical,Duration	20
+Eye of Winter	B	A	Spell,Projectile,Cold	20
+Eye of Winter of Finality	B	A	Spell,Projectile,Cold	20
+Eye of Winter of Transience	B	A	Spell,Projectile,Cold	20
+Fire Trap	G	A	Trap,Spell,Duration,AoE,Fire	20
+Fire Trap of Blasting	G	A	Trap,Spell,Duration,AoE,Fire	20
+Fireball	B	A	Projectile,Spell,AoE,Fire	20
+Fireball of Radiation	B	A	Projectile,Spell,AoE,Duration,Fire	20
+Firestorm	B	A	Spell,AoE,Duration,Fire	20
+Firestorm of Meteors	B	A	Spell,AoE,Fire	20
+Firestorm of Pelting	B	A	Spell,AoE,Duration,Fire	20
+Flame Dash	B	A	Spell,Movement,Duration,Fire,Travel,Blink	20
+Flame Dash of Return	B	A	Spell,Movement,Duration,Fire	20
+Flame Link	R	A	Spell,Duration,Link,Fire	20
+Flame Surge	B	A	Spell,AoE,Fire,Duration	20
+Flame Surge of Combusting	B	A	Spell,AoE,Fire,Duration	20
+Flame Wall	B	A	Spell,AoE,Duration,Fire	20
+Flameblast	B	A	Spell,AoE,Fire,Channelling	20
+Flameblast of Celerity	B	A	Spell,AoE,Fire,Channelling	20
+Flameblast of Contraction	B	A	Spell,AoE,Fire,Channelling	20
+Flamethrower Trap	G	A	Trap,Spell,Duration,AoE,Fire	20
+Flamethrower Trap of Stability	G	A	Trap,Spell,Duration,AoE,Fire	20
+Flammability	B	A	Spell,AoE,Duration,Fire,Curse,Hex	20
+Flesh and Stone	R	A	Spell,Aura,AoE,Stance,Physical	20
+Flesh Offering	B	A	Minion,Spell,Duration	20
+Flicker Strike	G	A	Attack,Melee,Strike,Movement,Duration	20
+Flicker Strike of Power	G	A	Critical,Attack,Melee,Strike,Movement,Duration	20
+Forbidden Rite	B	A	Spell,AoE,Chaos,Projectile	20
+Forbidden Rite of Soul Sacrifice	B	A	Spell,AoE,Chaos,Projectile	20
+Freezing Pulse	B	A	Spell,Projectile,Cold	20
+Frenzy	G	A	Attack,Projectile,Bow	20
+Frenzy of Onslaught	G	A	Attack,Melee,Strike	20
+Frost Blades	G	A	Attack,Projectile,Melee,Strike,Cold	20
+Frost Blades of Katabasis	G	A	Attack,Melee,Strike,Cold,AoE,Duration	20
+Frostbolt	B	A	Spell,Projectile,Cold	20
+Frost Bomb	B	A	Spell,AoE,Duration,Cold,Orb	20
+Frost Bomb of Instability	B	A	Spell,AoE,Duration,Cold	20
+Frost Bomb of Forthcoming	B	A	Spell,AoE,Duration,Cold	20
+Frost Shield	B	A	Critical,Spell,AoE,Duration,Cold	20
+Frost Wall	B	A	Spell,Duration,Cold	20
+Frostbite	B	A	Spell,AoE,Duration,Cold,Curse,Hex	20
+Frostblink	B	A	Spell,Movement,Duration,Cold,Travel,Blink,AoE	20
+Frostblink of Wintry Blast	B	A	Spell,Movement,Cold,Travel,AoE	20
+Frozen Legion	R	A	Spell,Cold,Attack,Melee,AoE	20
+Frozen Legion of Rallying	R	A	Spell,Cold,Attack,Melee,AoE	20
+Galvanic Arrow	G	A	Lightning,Attack,Projectile,AoE,Bow	20
+Galvanic Arrow of Energy	G	A	Lightning,Attack,AoE,Bow	20
+Galvanic Arrow of Surging	G	A	Lightning,Attack,Projectile,AoE,Bow	20
+Galvanic Field	B	A	Spell,AoE,Duration,Lightning,Chaining,Orb	20
+Galvanic Field of Intensity	B	A	Spell,AoE,Duration,Lightning,Chaining,Orb	20
+Detonate Mines	B	A	Mine,Spell	1
+General's Cry	R	A	Warcry,AoE,Duration	20
+Glacial Cascade	B	A	Spell,AoE,Cold,Physical	20
+Glacial Cascade of the Fissure	B	A	Spell,AoE,Cold,Physical	20
+Glacial Hammer	R	A	Attack,Melee,Strike,Cold	20
+Glacial Hammer of Shattering	R	A	Critical,Attack,Melee,Strike,Cold	20
+Glacial Shield Swipe	G	A	Attack,Melee,AoE,Cold,Physical,Retaliation	20
+Grace	G	A	Aura,Spell,AoE	20
+Ground Slam	R	A	Attack,AoE,Melee,Slam	20
+Ground Slam of Earthshaking	R	A	Attack,AoE,Melee,Slam	20
+Haste	G	A	Aura,Spell,AoE	20
+Hatred	G	A	Aura,Spell,AoE,Cold	20
+Heavy Strike	R	A	Attack,Melee,Strike	20
+Heavy Strike of Trarthus	R	A	Attack,Melee,Strike	20
+Herald of Agony	G	A	Spell,Herald,Minion,Chaos,Physical	20
+Herald of Ash	R	A	Spell,AoE,Fire,Herald,Duration	20
+Herald of Ice	G	A	Spell,AoE,Cold,Herald	20
+Herald of Purity	R	A	Spell,Herald,Minion,Duration,Physical	20
+Herald of Thunder	B	A	Spell,AoE,Duration,Lightning,Herald	20
+Hexblast	B	A	Spell,AoE,Chaos,Hex	20
+Hexblast of Contradiction	B	A	Spell,AoE,Chaos,Hex	20
+Hexblast of Havoc	B	A	Spell,AoE,Chaos,Hex	20
+Holy Flame Totem	R	A	Totem,Spell,Projectile,Fire,Channelling,Physical,AoE	20
+Holy Flame Totem of Ire	R	A	Totem,Spell,Projectile,Fire,Channelling,Physical,AoE	20
+Holy Hammers	R	A	Attack,Slam,Melee,AoE,Lightning	20
+Holy Hammers of Spirals	R	A	Attack,Slam,Melee,AoE,Lightning	20
+Holy Strike	R	A	Minion,Attack,Melee,Strike,Lightning,Duration	20
+Hydrosphere	B	A	Spell,AoE,Duration,Cold,Orb,Lightning,Physical	20
+Ice Crash	R	A	Attack,AoE,Melee,Cold,Slam	20
+Ice Crash of Cadence	R	A	Attack,AoE,Melee,Cold,Slam	20
+Ice Nova	B	A	Spell,AoE,Cold,Nova	20
+Ice Nova of Frostbolts	B	A	Spell,AoE,Cold,Nova	20
+Ice Nova of Deep Freeze	B	A	Spell,AoE,Cold,Nova	20
+Ice Shot	G	A	Attack,Projectile,AoE,Cold,Bow	20
+Ice Shot of Penetration	G	A	Attack,Projectile,AoE,Cold,Bow	20
+Ice Spear	B	A	Critical,Spell,Projectile,Cold	20
+Ice Spear of Splitting	B	A	Spell,Projectile,Cold	20
+Ice Trap	G	A	Trap,Spell,AoE,Cold	20
+Ice Trap of Hollowness	G	A	Trap,Spell,AoE,Cold	20
+Icicle Mine	B	A	Mine,Critical,Spell,Projectile,Cold,Aura,AoE	20
+Icicle Mine of Fanning	B	A	Mine,Critical,Spell,Projectile,Cold,Aura,AoE	20
+Icicle Mine of Sabotage	B	A	Mine,Critical,Spell,Projectile,Cold,Aura,AoE	20
+Immortal Call	R	A	Spell,Duration,Guard	20
+Incinerate	B	A	Spell,Fire,Channelling,AoE	20
+Incinerate of Expanse	B	A	Spell,Fire,Channelling,AoE	20
+Incinerate of Venting	B	A	Spell,Fire,Channelling,AoE	20
+Infernal Blow	R	A	Attack,AoE,Melee,Strike,Fire,Duration	20
+Infernal Blow of Immolation	R	A	Attack,AoE,Melee,Strike,Fire,Duration	20
+Infernal Cry	R	A	Warcry,AoE,Duration,Fire,Attack,Melee,Trigger	20
+Intimidating Cry	R	A	Warcry,AoE,Duration,Physical	20
+Intuitive Link	G	A	Trigger,Spell,Duration,Link	20
+Kinetic Blast	B	A	Attack,Projectile,AoE	20
+Kinetic Blast of Clustering	B	A	Attack,Projectile,AoE,Physical	20
+Kinetic Bolt	B	A	Attack,Projectile	20
+Kinetic Bolt of Fragmentation	B	A	Attack,Projectile	20
+Kinetic Fusillade	B	A	Attack,Projectile,Duration,AoE	20
+Kinetic Fusillade of Detonation	B	A	Attack,Projectile,Duration,AoE	20
+Kinetic Rain	B	A	Attack,AoE,Projectile,Duration,Trigger	20
+Kinetic Rain of Impact	B	A	Attack,AoE,Projectile	20
+Lacerate	G	A	Attack,AoE,Melee,Physical	20
+Lacerate of Butchering	G	A	Attack,AoE,Melee	20
+Lacerate of Haemorrhage	G	A	Attack,AoE,Melee,Physical	20
+Lancing Steel	G	A	Attack,Projectile,Physical	20
+Lancing Steel of Spraying	G	A	Attack,Projectile	20
+Leap Slam	R	A	Attack,AoE,Melee,Movement,Travel,Slam	20
+Leap Slam of Groundbreaking	R	A	Attack,AoE,Melee,Movement,Travel,Slam	20
+Lightning Arrow	G	A	Attack,AoE,Projectile,Lightning,Bow	20
+Lightning Arrow of Electrocution	G	A	Attack,Projectile,Lightning,Bow	20
+Lightning Conduit	B	A	Spell,AoE,Lightning	20
+Lightning Conduit of the Heavens	B	A	Spell,AoE,Lightning	20
+Lightning Spire Trap	B	A	Trap,Critical,Spell,Duration,AoE,Lightning	20
+Lightning Spire Trap of Zapping	B	A	Trap,Spell,Duration,AoE,Lightning	20
+Lightning Spire Trap of Overloading	B	A	Trap,Spell,Duration,AoE,Lightning	20
+Lightning Strike	G	A	Attack,Projectile,Melee,Strike,Lightning	20
+Lightning Strike of Arcing	G	A	Attack,Projectile,Melee,Strike,Lightning,Chaining	20
+Lightning Tendrils	B	A	Critical,Spell,AoE,Lightning,Channelling	20
+Lightning Tendrils of Eccentricity	B	A	Critical,Spell,AoE,Lightning,Channelling	20
+Lightning Tendrils of Escalation	B	A	Spell,AoE,Lightning,Channelling	20
+Lightning Trap	B	A	Trap,Critical,Spell,Projectile,Lightning	20
+Lightning Trap of Sparking	B	A	Trap,Critical,Spell,Projectile,Lightning	20
+Lightning Warp	B	A	Spell,AoE,Duration,Movement,Lightning,Travel	20
+Malevolence	B	A	Aura,Spell,AoE	20
+Mana-Infused Staff	B	A	Arcane,Spell,AoE,Duration,Lightning	20
+Manabond	B	A	Spell,AoE,Lightning,Arcane	20
+Mirror Arrow	G	A	Attack,Minion,Duration,Movement,Travel,Bow	20
+Mirror Arrow of Bombarding Clones	G	A	Attack,Minion,Duration,Movement,Travel,Bow	20
+Mirror Arrow of Prismatic Clones	G	A	Attack,Minion,Duration,Movement,Travel,Prismatic,Bow	20
+Molten Shell	R	A	Spell,AoE,Duration,Fire,Physical,Guard	20
+Molten Strike	R	A	Attack,Projectile,AoE,Melee,Strike,Fire	20
+Molten Strike of the Zenith	R	A	Attack,Projectile,AoE,Melee,Strike,Fire	20
+Orb of Storms	B	A	Lightning,Spell,AoE,Chaining,Orb	20
+Orb of Storms of Squalls	B	A	Lightning,Spell,AoE,Chaining,Orb	20
+Pact of Beidat	W	A	Exceptional,Projectile,Chaining,AoE,Spell,Pact	20
+Pact of Ghorr	W	A	Exceptional,Spell,Pact,AoE,Duration,Projectile,Physical,Trigger	20
+Pact of K'Tash	W	A	Exceptional,Spell,Pact	20
+Pact of Lycia	W	A	Exceptional,Channelling,Spell,Pact,Lightning,AoE,Trigger	20
+Penance Brand	B	A	Spell,AoE,Physical,Lightning,Duration,Brand	20
+Penance Brand of Dissipation	B	A	Spell,AoE,Physical,Lightning,Duration,Brand	20
+Penance Brand of Conduction	B	A	Spell,AoE,Physical,Lightning,Duration,Brand	20
+Perforate	R	A	Attack,AoE,Melee,Slam	20
+Perforate of Duality	R	A	Attack,AoE,Melee,Slam	20
+Perforate of Bloodshed	R	A	Physical,Attack,AoE,Melee,Slam	20
+Pestilent Strike	G	A	Attack,Melee,Strike,AoE,Duration,Chaos	20
+Petrified Blood	R	A	Spell	20
+Phase Run	G	A	Spell,Duration,Movement,Physical,Travel	20
+Plague Bearer	G	A	Spell,Chaos,AoE	20
+Poacher's Mark	G	A	Physical,Spell,Curse,Mark	20
+Poisonous Concoction	G	A	Attack,AoE,Chaos,Projectile	20
+Poisonous Concoction of Bouncing	G	A	Attack,AoE,Chaos,Projectile,Chaining	20
+Portal	B	A	Spell	1
+Power Siphon	B	A	Critical,Attack,Projectile	20
+Power Siphon of the Archmage	B	A	Attack,Projectile,Lightning	20
+Precision	G	A	Aura,Critical,Spell,AoE	20
+Pride	R	A	Spell,AoE,Aura,Physical	20
+Protective Link	R	A	Spell,Duration,Link	20
+Puncture	G	A	Attack,Projectile,Duration,Physical,Bow	20
+Puncture of Shanking	G	A	Attack,Melee,Strike,Duration,Physical	20
+Punishment	R	A	Spell,AoE,Duration,Curse,Hex	20
+Purifying Flame	B	A	Fire,Spell,AoE,Duration,Physical	20
+Purifying Flame of Revelations	B	A	Fire,Spell,AoE,Duration,Physical	20
+Purity of Elements	B	A	Aura,Spell,AoE	20
+Purity of Fire	R	A	Aura,Spell,AoE,Fire	20
+Purity of Ice	G	A	Aura,Spell,AoE,Cold	20
+Purity of Lightning	B	A	Aura,Spell,AoE,Lightning	20
+Pyroclast Mine	B	A	Mine,Spell,Projectile,Fire,AoE,Aura,Nova	20
+Pyroclast Mine of Sabotage	B	A	Mine,Spell,Projectile,Fire,AoE,Aura,Nova	20
+Steelskin	R	A	Spell,Duration,Guard	20
+Quickstep	W	A	Spell,Movement,Travel,Blink	1
+Rage Vortex	R	A	Attack,Melee,AoE,Duration	20
+Rage Vortex of Berserking	R	A	Attack,Melee,AoE	20
+Rain of Arrows	G	A	Attack,AoE,Projectile,Bow	20
+Rain of Arrows of Artillery	G	A	Attack,AoE,Projectile,Bow	20
+Rain of Arrows of Saturation	G	A	Attack,AoE,Projectile,Bow	20
+Raise Spectre	B	A	Spell,Minion	20
+Raise Spectre of Transience	B	A	Spell,Minion,Duration	20
+Raise Zombie	B	A	Spell,Minion	20
+Raise Zombie of Slamming	B	A	Spell,Minion	20
+Raise Zombie of Falling	B	A	Spell,Minion	20
+Rallying Cry	R	A	Warcry,AoE,Duration	20
+Reap	R	A	Spell,Physical,AoE,Duration	20
+Reap of Butchery	R	A	Spell,Physical,AoE,Duration	20
+Reave	G	A	Attack,AoE,Melee	20
+Reave of Refraction	G	A	Attack,AoE,Melee	20
+Rejuvenation Totem	R	A	Totem,Aura,Spell,AoE	20
+Righteous Fire	B	A	Spell,AoE,Fire	20
+Righteous Fire of Arcane Devotion	B	A	Spell,AoE,Fire	20
+Rolling Magma	B	A	Spell,AoE,Fire,Projectile,Chaining	20
+Scorching Ray	B	A	Spell,Fire,Duration,Channelling	20
+Scorching Ray of Immolation	B	A	Spell,Fire,Duration,Channelling	20
+Scourge Arrow	G	A	Attack,Projectile,Channelling,Chaos,Bow	20
+Scourge Arrow of Menace	G	A	Attack,Projectile,Chaos,Bow	20
+Searing Bond	R	A	Spell,Totem,Fire	20
+Searing Bond of Detonation	R	A	Spell,Totem,Fire,AoE,Duration	20
+Seismic Cry	R	A	Warcry,AoE,Duration	20
+Seismic Trap	G	A	Trap,Spell,Duration,AoE,Physical	20
+Seismic Trap of Swells	G	A	Trap,Spell,AoE,Physical	20
+Shattering Steel	G	A	Attack,Projectile,AoE,Physical	20
+Shattering Steel of Ammunition	G	A	Attack,Projectile,AoE,Physical,Duration	20
+Shield Charge	R	A	Attack,Melee,AoE,Movement,Travel,Physical	20
+Shield Crush	R	A	Attack,Melee,AoE,Physical	20
+Shield Crush of the Chieftain	R	A	Attack,Melee,AoE,Fire	20
+Shield of Light	R	A	Attack,Melee,AoE,Lightning,Physical,Retaliation	20
+Shock Nova	B	A	Spell,AoE,Lightning,Nova	20
+Shock Nova of Procession	B	A	Spell,AoE,Lightning,Nova	20
+Shockwave Totem	R	A	Totem,Spell,AoE,Physical,Nova	20
+Shockwave Totem of Authority	R	A	Totem,Spell,AoE,Physical,Nova	20
+Shrapnel Ballista	G	A	Attack,Projectile,Totem,Bow	20
+Shrapnel Ballista of Steel	G	A	Attack,Projectile,Totem,Physical,Bow	20
+Siege Ballista	G	A	Attack,Projectile,Totem,Bow	20
+Siege Ballista of Splintering	G	A	Attack,Projectile,Totem,Bow	20
+Siege Ballista of Trarthus	G	A	Attack,Projectile,Totem,Bow	20
+Sigil of Power	B	A	Spell,AoE,Duration,Lightning,Arcane	20
+Siphoning Trap	B	A	Trap,Spell,Duration,AoE,Cold	20
+Siphoning Trap of Pain	B	A	Trap,Spell,Duration,AoE,Cold	20
+Smite	R	A	Lightning,Melee,Attack,AoE,Duration,Strike,Aura	20
+Smite of Divine Judgement	R	A	Lightning,Melee,Attack,AoE,Strike	20
+Smoke Mine	G	A	Mine,Spell,AoE,Duration,Movement,Travel,Blink	20
+Snipe	G	A	Attack,Projectile,Channelling,Physical,Bow	20
+Sniper's Mark	G	A	Spell,Curse,Mark	20
+Somatic Shell	B	A	Duration,Physical,Attack,AoE,Projectile	20
+Soul Link	B	A	Spell,Duration,Link	20
+Soulrend	B	A	Chaos,Spell,AoE,Duration,Projectile	20
+Soulrend of Reaping	B	A	Chaos,Spell,Projectile	20
+Soulrend of the Spiral	B	A	Chaos,Spell,AoE,Duration,Projectile	20
+Spark	B	A	Spell,Projectile,Duration,Lightning	20
+Spark of the Nova	B	A	Spell,Projectile,Duration,Lightning	20
+Spark of Unpredictability	B	A	Spell,Projectile,Duration,Lightning	20
+Spectral Helix	G	A	Attack,Projectile	20
+Spectral Helix of Trarthus	G	A	Trap,Attack,Projectile	20
+Spectral Shield Throw	G	A	Attack,Projectile,Physical	20
+Spectral Shield Throw of Shattering	G	A	Attack,Projectile,Cold	20
+Spectral Shield Throw of Trarthus	G	A	Attack,Projectile,Physical	20
+Spectral Throw	G	A	Attack,Projectile	20
+Spectral Throw of Materialising	G	A	Attack,Projectile	20
+Spectral Throw of Trarthus	G	A	Trap,Attack,Projectile	20
+Spellslinger	B	A	Trigger,Spell	20
+Spirit Offering	B	A	Minion,Spell,Duration	20
+Split Arrow	G	A	Attack,Projectile,Bow	20
+Split Arrow of Splitting	G	A	Attack,Projectile,Bow	20
+Splitting Steel	G	A	Attack,Projectile,AoE,Physical	20
+Splitting Steel of Ammunition	G	A	Attack,Projectile,AoE,Physical	20
+Static Strike	R	A	Attack,Melee,Strike,AoE,Duration,Lightning,Chaining	20
+Static Strike of Gathering Lightning	R	A	Attack,Melee,Strike,Duration,Lightning,Chaining	20
+Stormbind	B	A	Spell,AoE,Channelling,Lightning,Duration,Arcane	20
+Stormbind of Teleportation	B	A	Spell,AoE,Channelling,Lightning,Duration,Arcane,Movement,Travel,Blink	20
+Storm Brand	B	A	Lightning,Spell,AoE,Chaining,Duration,Brand	20
+Storm Brand of Indecision	B	A	Lightning,Spell,AoE,Chaining,Duration,Brand	20
+Storm Burst	B	A	AoE,Spell,Lightning,Channelling,Duration,Physical	20
+Storm Burst of Repulsion	B	A	AoE,Spell,Lightning,Channelling,Duration,Physical	20
+Storm Call	B	A	Spell,AoE,Duration,Lightning	20
+Storm Call of Trarthus	B	A	Spell,AoE,Duration,Physical	20
+Storm Rain	G	A	Attack,AoE,Lightning,Projectile,Bow	20
+Storm Rain of the Conduit	G	A	Attack,AoE,Lightning,Projectile,Bow	20
+Storm Rain of the Fence	G	A	Attack,AoE,Lightning,Projectile,Bow	20
+Stormblast Mine	B	A	Mine,Spell,AoE,Lightning,Aura,Nova	20
+Summon Carrion Golem	B	A	Physical,Minion,Spell,Golem	20
+Summon Carrion Golem of Hordes	B	A	Physical,Minion,Spell,Golem	20
+Summon Carrion Golem of Scavenging	B	A	Physical,Minion,Spell,Golem	20
+Summon Chaos Golem	B	A	Chaos,Minion,Spell,Golem	20
+Summon Chaos Golem of Hordes	B	A	Chaos,Minion,Spell,Golem	20
+Summon Chaos Golem of the Maelström	B	A	Chaos,Minion,Spell,Golem	20
+Summon Flame Golem	R	A	Fire,Minion,Spell,Golem	20
+Summon Flame Golem of Hordes	R	A	Fire,Minion,Spell,Golem	20
+Summon Flame Golem of the Meteor	R	A	Fire,Minion,Spell,Golem	20
+Summon Holy Relic	B	A	Minion,Spell	20
+Summon Holy Relic of Conviction	B	A	Minion,Spell	20
+Summon Ice Golem	G	A	Critical,Cold,Minion,Spell,Golem	20
+Summon Ice Golem of Hordes	G	A	Cold,Minion,Spell,Golem	20
+Summon Ice Golem of Shattering	G	A	Cold,Minion,Spell,Golem	20
+Summon Lightning Golem	B	A	Lightning,Minion,Spell,Golem	20
+Summon Lightning Golem of Hordes	B	A	Lightning,Minion,Spell,Golem	20
+Summon Raging Spirit	B	A	Spell,Minion,Duration,Fire	20
+Summon Raging Spirit of Enormity	B	A	Spell,Minion,Duration,Fire	20
+Summon Reaper	B	A	Physical,Minion,Spell	20
+Summon Reaper of Revenants	B	A	Minion,Spell	20
+Summon Reaper of Eviscerating	B	A	Physical,Minion,Spell	20
+Summon Skeletons	B	A	Spell,Minion,Duration	20
+Summon Skeletons of Archers	B	A	Spell,Minion,Duration	20
+Summon Skeletons of Mages	B	A	Spell,Minion,Duration,Prismatic	20
+Summon Skitterbots	B	A	Trap,Mine,Spell,Minion,Cold,Lightning,AoE,Aura	20
+Summon Stone Golem	R	A	Minion,Spell,Golem,Physical	20
+Summon Stone Golem of Hordes	R	A	Minion,Spell,Golem,Physical	20
+Summon Stone Golem of Safeguarding	R	A	Minion,Spell,Golem,Physical	20
+Sunder	R	A	Attack,AoE,Melee,Slam	20
+Sunder of Earthbreaking	R	A	Attack,AoE,Melee,Slam	20
+Sunder of Trarthus	R	A	Attack,AoE,Melee,Slam	20
+Added Chaos Damage	B	S	Chaos,Support	20
+Added Cold Damage	G	S	Cold,Support	20
+Added Fire Damage	R	S	Fire,Physical,Support	20
+Added Lightning Damage	B	S	Lightning,Support	20
+Additional Accuracy	G	S	Attack,Support	20
+Advanced Traps	G	S	Trap,Support	20
+Ancestral Call	R	S	Support,Melee,Attack,Strike	20
+Annihilation	R	S	Exceptional,AoE,Support	3
+Arcane Surge	B	S	Arcane,Support,Spell,Duration	20
+Archmage	B	S	Lightning,Arcane,Support,Spell	20
+Arrogance	R	S	Aura,Support	20
+Arrow Nova	G	S	Bow,Attack,Support,Projectile	20
+Awakened Added Chaos Damage	B	S	Chaos,Support	5
+Awakened Added Cold Damage	G	S	Cold,Support	5
+Awakened Added Fire Damage	R	S	Fire,Physical,Support	5
+Awakened Added Lightning Damage	B	S	Lightning,Support	5
+Awakened Ancestral Call	R	S	Support,Melee,Attack,Strike	5
+Awakened Arrow Nova	G	S	Bow,Attack,Support,Projectile	5
+Awakened Blasphemy	B	S	Support,Hex,Aura	5
+Awakened Brutality	R	S	Physical,Support	5
+Awakened Burning Damage	R	S	Fire,Support	5
+Awakened Cast On Critical Strike	G	S	Critical,Support,Spell,Trigger	5
+Awakened Cast While Channelling	B	S	Support,Channelling,Spell,Trigger	5
+Awakened Chain	G	S	Support,Chaining,Projectile	5
+Awakened Cold Penetration	G	S	Cold,Support	5
+Awakened Controlled Destruction	B	S	Spell,Critical,Support	5
+Awakened Deadly Ailments	G	S	Support	5
+Awakened Elemental Damage with Attacks	R	S	Attack,Support	5
+Awakened Elemental Focus	B	S	Support	5
+Awakened Empower	R	S	Exceptional,Support	4
+Awakened Enhance	G	S	Exceptional,Support	4
+Awakened Enlighten	B	S	Exceptional,Support	4
+Awakened Fire Penetration	R	S	Fire,Support	5
+Awakened Fork	G	S	Support,Projectile	5
+Awakened Generosity	R	S	Support,Aura	5
+Awakened Greater Multiple Projectiles	G	S	Support,Projectile	5
+Awakened Hextouch	B	S	Support,Hex,Trigger	5
+Awakened Increased Area of Effect	B	S	Support,AoE	5
+Awakened Lightning Penetration	B	S	Lightning,Support	5
+Awakened Melee Physical Damage	R	S	Melee,Physical,Support,Attack	5
+Awakened Melee Splash	R	S	Support,Melee,Attack,Strike,AoE	5
+Awakened Minion Damage	B	S	Support,Minion	5
+Awakened Multistrike	R	S	Attack,Melee,Support	5
+Awakened Spell Cascade	B	S	AoE,Spell,Support	5
+Awakened Spell Echo	B	S	Spell,Support	5
+Awakened Swift Affliction	G	S	Support,Duration	5
+Awakened Unbound Ailments	B	S	Support	5
+Awakened Unleash	B	S	Spell,Support	5
+Awakened Vicious Projectiles	G	S	Projectile,Attack,Physical,Chaos,Support	5
+Awakened Void Manipulation	G	S	Chaos,Support	5
+Ballista Totem	R	S	Bow,Projectile,Support,Totem	20
+Barrage Support	G	S	Bow,Attack,Support,Projectile	20
+Behead	R	S	Support,Melee,Attack,Strike	20
+Blasphemy	B	S	Support,Hex,Aura	20
+Blastchain Mine	B	S	Support,Mine	20
+Blessed Call	R	S	Support,Warcry,Duration	20
+Blind	G	S	Support	20
+Block Chance Reduction	G	S	Support,Duration	20
+Bloodlust	R	S	Attack,Physical,Support,Melee	20
+Bloodsoaked Banner	R	S	Exceptional,Physical,Support,Duration	3
+Bloodthirst	R	S	Attack,Physical,Support	20
+Bonechill	B	S	Cold,Support	20
+Bonespire	R	S	Exceptional,Warcry,Support,Attack,AoE,Physical,Trigger,Melee	3
+Brutality	R	S	Physical,Support	20
+Burning Damage	R	S	Fire,Support	20
+Cast On Critical Strike	G	S	Critical,Support,Spell,Trigger	20
+Cast on Death	G	S	Support,Spell,Trigger	20
+Cast on Ward Break	G	S	Exceptional,Support,Spell,Trigger	3
+Cast when Damage Taken	R	S	Support,Spell,Trigger	20
+Cast when Stunned	B	S	Support,Spell,Trigger	20
+Cast while Channelling	B	S	Support,Channelling,Spell,Trigger	20
+Cast on Melee Kill	R	S	Support,Melee,Attack,Spell,Trigger	20
+Chain	G	S	Support,Chaining,Projectile	20
+Chance to Bleed	R	S	Attack,Physical,Support	20
+Chance to Flee	G	S	Support	20
+Chance to Poison	G	S	Chaos,Support	20
+Charged Mines	B	S	Critical,Support,Mine	20
+Charged Traps	G	S	Critical,Support,Trap	20
+Close Combat	G	S	Support,Melee,Attack,Duration	20
+Cluster Traps	G	S	Trap,Support	20
+Cold Penetration	G	S	Cold,Support	20
+Cold to Fire	R	S	Cold,Fire,Support	20
+Combustion	B	S	Fire,Support	20
+Companionship	G	S	Exceptional,Support,Minion	3
+Concentrated Effect	B	S	Support,AoE	20
+Congregation	B	S	Exceptional,Support,Minion	3
+Constriction	W	S	Support	1
+Controlled Blaze	R	S	Fire,Support,Melee,Attack	20
+Controlled Destruction	B	S	Spell,Critical,Support	20
+Cooldown Recovery	B	S	Exceptional,Support	3
+Corrupting Cry	R	S	AoE,Physical,Support,Warcry,Duration	20
+Critical Strike Affliction	G	S	Critical,Support	20
+Cruelty	R	S	Support,Duration	20
+Coursing Current	B	S	Exceptional,Cold,Lightning,Support	3
+Crystalfall	R	S	Exceptional,Attack,Support,Slam,AoE,Melee	3
+Cull the Weak	G	S	Exceptional,Support	3
+Culling Strike	G	S	Support	20
+Cursed Ground	B	S	AoE,Duration,Support,Hex	20
+Damage on Full Life	R	S	Attack,Support	20
+Deadly Ailments	G	S	Support	20
+Decay	B	S	Chaos,Support	20
+Destitution	W	S	Support	1
+Devour	B	S	Support	20
+Diminishment	W	S	Support	1
+Disempower	W	S	Support	1
+Divine Blessing	R	S	Support,Aura,Duration,Blessing	20
+Divine Sentinel	R	S	Exceptional,AoE,Support,Minion	3
+Earthbreaker	R	S	Attack,Melee,Slam,AoE,Support,Totem	20
+Eclipse	W	S	Exceptional,Support	3
+Efficacy	B	S	Support,Duration	20
+Eldritch Blasphemy	B	S	Exceptional,Support,Hex,Aura	3
+Elemental Army	B	S	Support,Minion	20
+Elemental Damage with Attacks	R	S	Attack,Support	20
+Elemental Focus	B	S	Support	20
+Elemental Penetration	B	S	Support	20
+Elemental Proliferation	B	S	Cold,Fire,Lightning,Support,AoE	20
+Empower	R	S	Exceptional,Support	3
+Encumbrance	W	S	Support	1
+Endurance Charge on Melee Stun	R	S	Support,Melee,Attack	20
+Energy Leech	B	S	Support	20
+Enhance	G	S	Exceptional,Support	3
+Enlighten	B	S	Exceptional,Support	3
+Eternal Blessing	R	S	Support,Aura,Blessing	20
+Excommunicate	R	S	Lightning,Fire,Physical,Support,Melee,Attack,Duration	20
+Exemplar	B	S	Critical,Support,Minion	20
+Expert Retaliation	R	S	Retaliation,Support	20
+Faster Attacks	G	S	Attack,Support	20
+Faster Casting	B	S	Support,Spell	20
+Faster Projectiles	G	S	Support,Projectile	20
+Feeding Frenzy	B	S	Support,Minion,Duration	20
+Fire Penetration	R	S	Fire,Support	20
+Fissure	R	S	Exceptional,Support,Attack,AoE,Melee,Slam,Fire,Trigger	3
+Fist of War	R	S	Slam,Attack,Melee,AoE,Support	20
+Flamewood	R	S	Support,Totem,Spell,AoE,Fire,Projectile,Trigger	20
+Focused Ballista	G	S	Projectile,Support,Totem	20
+Focused Channelling	B	S	Channelling,Spell,Support	20
+Fork	G	S	Support,Projectile	20
+Fortify	R	S	Attack,Support,Melee	20
+Foulgrasp	B	S	Exceptional,Brand,Support,AoE,Spell,Lightning,Trigger	3
+Fresh Meat	B	S	Critical,Support,Minion	20
+Frigid Bond	B	S	Cold,Support,Link,Duration	20
+Frostmage	B	S	Exceptional,Cold,Arcane,Support,Spell	3
+Generosity	R	S	Support,Aura	20
+Gluttony	B	S	Exceptional,Support,Projectile,Spell,Duration	3
+Greater Ancestral Call	R	S	Exceptional,Support,Melee,Attack,Strike	3
+Greater Chain	G	S	Exceptional,Support,Chaining,Projectile	3
+Greater Devour	B	S	Exceptional,Support	3
+Greater Fork	G	S	Exceptional,Support,Projectile	3
+Greater Kinetic Instability	B	S	Exceptional,Critical,Support,AoE,Trigger,Attack,Duration	3
+Greater Multiple Projectiles	G	S	Support,Projectile	20
+Greater Multistrike	R	S	Exceptional,Attack,Melee,Support	3
+Greater Spell Cascade	B	S	AoE,Spell,Exceptional,Support	3
+Greater Spell Echo	B	S	Exceptional,Spell,AoE,Support	3
+Greater Unleash	B	S	Exceptional,Spell,Support	3
+Greater Volley	G	S	Support,Projectile	20
+Guardian's Blessing	R	S	Support,Aura,Blessing,Minion	20
+Hallow	R	S	Physical,Fire,Support,Melee,Attack	20
+Hex Bloom	B	S	Support,Hex	20
+Hexpass	B	S	Exceptional,Support,Hex	3
+Hextoad	B	S	Exceptional,AoE,Duration,Support,Hex,Spell,Chaos	3
+Hextouch	B	S	Support,Hex,Trigger	20
+High-Impact Mine	B	S	Mine,Support,AoE,Aura	20
+Hiveborn	B	S	Exceptional,Minion,Cold,Support,Spell,Trigger	3
+Hypothermia	G	S	Cold,Support	20
+Ice Bite	G	S	Cold,Support	20
+Ignite Proliferation	B	S	Fire,Support,AoE	20
+Immolate	B	S	Fire,Support	20
+Impale	G	S	Attack,Physical,Support	20
+Impending Doom	B	S	Support,Hex,Spell,AoE,Chaos,Trigger	20
+Impotence	W	S	Support	1
+Increased Area of Effect	B	S	Support,AoE	20
+Increased Critical Damage	B	S	Critical,Support	20
+Increased Critical Strikes	B	S	Critical,Support	20
+Infernal Legion	B	S	Fire,AoE,Support,Minion	20
+Infused Channelling	B	S	Support,Channelling	20
+Innervate	B	S	Lightning,Support,Duration	20
+Inspiration	R	S	Critical,Support	20
+Intensify	B	S	AoE,Spell,Support	20
+Invention	G	S	Exceptional,Support,Trap,Mine	3
+Invert the Rules	B	S	Exceptional,Support	3
+Iron Grip	R	S	Projectile,Physical,Support	20
+Iron Will	R	S	Spell,Support	20
+Item Quantity	R	S	Support	20
+Item Rarity	B	S	Support	20
+Kinetic Instability	B	S	Support,AoE,Trigger,Attack,Duration	20
+Knockback	R	S	Support	20
+Less Duration	R	S	Support,Duration	20
+Multiple Projectiles	G	S	Support,Projectile	20
+Lethal Dose	G	S	Exceptional,Chaos,Support	3
+Lethargy	W	S	Support	1
+Life Gain on Hit	R	S	Attack,Support	20
+Life Leech	R	S	Support	20
+Lifetap	R	S	Support,Duration	20
+Lightning Penetration	B	S	Lightning,Support	20
+Living Lightning	B	S	Lightning,Support,Spell,Minion,Duration,Trigger	20
+Locus Mine	G	S	Bow,Attack,Support,Projectile,Mine	20
+Machinations	G	S	Exceptional,Physical,Chaos,Support	3
+Maim	R	S	Attack,Physical,Support	20
+Mana Leech	G	S	Support	20
+Manaforged Arrows	G	S	Bow,Support,Trigger	20
+Mark On Hit	G	S	Support,Mark,Trigger	20
+Meat Shield	B	S	Support,Minion	20
+Mediocrity	W	S	Support	1
+Melee Physical Damage	R	S	Melee,Physical,Support,Attack	20
+Melee Splash	R	S	Support,Melee,Attack,Strike,AoE	20
+Minefield	B	S	Support,Mine	20
+Minion Damage	B	S	Support,Minion	20
+Minion Life	B	S	Support,Minion	20
+Communion	B	S	Exceptional,Spell,Minion,Physical,Support	3
+Minion Speed	B	S	Movement,Support,Minion	20
+Mirage Archer	G	S	Bow,Attack,Support,Duration	20
+Momentum	G	S	Attack,Support,Duration	20
+More Duration	R	S	Support,Duration	20
+Multiple Totems	R	S	Totem,Support	20
+Multiple Traps	G	S	Support,Trap	20
+Multistrike	R	S	Attack,Melee,Support	20
+Nightblade	G	S	Attack,Critical,Support	20
+Nullification	W	S	Support	1
+Overcharge	B	S	Lightning,Support	20
+Overexertion	R	S	Warcry,Support,Melee,Attack	20
+Overheat	R	S	Exceptional,Support,Melee,Attack	3
+Overloaded Intensity	B	S	Exceptional,Spell,Critical,Support	3
+Pacifism	G	S	Exceptional,Support	3
+Penance	W	S	Support	1
+Physical to Lightning	B	S	Lightning,Physical,Support	20
+Pierce	G	S	Support,Projectile	20
+Pinpoint	B	S	Support,Projectile,Spell	20
+Point Blank	G	S	Projectile,Attack,Support	20
+Poverty	W	S	Support	1
+Power Charge On Critical	B	S	Critical,Support	20
+Predator	B	S	Support,Minion,Spell,Duration	20
+Prismatic Burst	B	S	Support,Spell,AoE,Fire,Cold,Lightning,Prismatic,Trigger	20
+Pulverise	R	S	AoE,Support,Melee,Attack	20
+Pyre	R	S	Exceptional,Support,Melee,Attack,Fire,AoE,Trigger	3
+Rage	R	S	Support,Melee,Attack	20
+Returning Projectiles	G	S	Support,Projectile	20
+Rupture	G	S	Attack,Physical,Critical,Support	20
+Ruthless	R	S	Slam,Support,Melee,Attack,Strike	20
+Sacred Wisps	B	S	Attack,Support,Trigger,Duration,Spell	20
+Sacrifice	B	S	Chaos,Support,Spell	20
+Sadism	G	S	Support	20
+Scornful Herald	B	S	Exceptional,Critical,Support,Herald	3
+Second Wind	G	S	Support	20
+Shockwave	R	S	Support,Melee,Attack,AoE	20
+Slower Projectiles	G	S	Support,Projectile	20
+Spell Cascade	B	S	AoE,Spell,Support	20
+Spell Echo	B	S	Spell,Support	20
+Spell Totem	R	S	Support,Spell,Totem	20
+Spellblade	B	S	Support,Spell	20
+Stun	R	S	Support	20
+Summon Phantasm	B	S	Support,Minion	20
+Swift Affliction	G	S	Support,Duration	20
+Swift Assembly	G	S	Support,Trap,Mine	20
+Swiftbrand	B	S	Brand,Support	20
+Taxation	W	S	Support	1
+Transfusion	R	S	Exceptional,Spell,Minion,Support	3
+Trap	G	S	Support,Trap	20
+Trap and Mine Damage	G	S	Support,Trap,Mine	20
+Trauma	R	S	Physical,Support,Melee,Attack,Strike,Duration	20
+Trinity	B	S	Support	20
+Unbound Ailments	B	S	Support	20
+Unholy Trinity	G	S	Exceptional,Physical,Chaos,Lightning,Support	3
+Unleash	B	S	Spell,Support	20
+Urgent Orders	R	S	Warcry,Support	20
+Vaal Sacrifice	B	S	Exceptional,Spell,Support,Vaal	3
+Vaal Temptation	R	S	Exceptional,Support,Vaal	3
+Vicious Projectiles	G	S	Projectile,Attack,Physical,Chaos,Support	20
+Vile Toxins	G	S	Support	20
+Void Manipulation	G	S	Chaos,Support	20
+Void Shockwave	R	S	Exceptional,Support,Melee,Attack,AoE	3
+Voidstorm	G	S	Exceptional,Support,Attack,AoE,Duration,Bow	3
+Volatility	R	S	Attack,Support	20
+Volley	G	S	Support,Projectile	20
+Windburst	G	S	Support,Attack,Projectile,Trigger,AoE,Duration,Bow	20
+Withering Touch	G	S	Chaos,Physical,Attack,Support,Duration	20
+Holy Sweep	R	A	Attack,AoE,Melee,Lightning	20
+Holy Sweep of Hammerfalls	R	A	Attack,AoE,Melee,Lightning,Duration	20
+Swordstorm	R	A	Attack,Melee,AoE,Retaliation	20
+Tectonic Slam	R	A	Fire,Attack,AoE,Melee,Slam	20
+Tectonic Slam of Cataclysm	R	A	Fire,Attack,AoE,Melee,Slam	20
+Tempest Shield	B	A	Spell,Lightning,Chaining	20
+Temporal Chains	G	A	Spell,AoE,Duration,Curse,Hex	20
+Temporal Rift	G	A	Spell	20
+Thunderstorm	G	A	Attack,AoE,Duration,Lightning,Bow,Projectile,Trigger	20
+Tornado	G	A	Spell,Duration,Physical,AoE,Orb	20
+Tornado of Elemental Turbulence	G	A	Spell,Duration,Physical,AoE,Orb,Fire,Cold,Lightning,Prismatic	20
+Tornado Shot	G	A	Attack,Projectile,Bow	20
+Tornado Shot of Cloudburst	G	A	Attack,Projectile,Bow	20
+Toxic Rain	G	A	Attack,AoE,Chaos,Duration,Projectile,Bow	20
+Toxic Rain of Sporeburst	G	A	Attack,AoE,Chaos,Duration,Projectile,Bow	20
+Toxic Rain of Withering	G	A	Attack,AoE,Chaos,Duration,Projectile,Bow	20
+Unearth	G	A	Spell,Projectile,AoE,Physical	20
+Vaal Absolution	R	A	Spell,Minion,Duration,Physical,Lightning,Vaal,AoE	20
+Vaal Animate Weapon	G	A	Duration,Minion,Spell,Vaal,Physical	20
+Vaal Arc	B	A	Spell,Chaining,Vaal,Lightning,Duration	20
+Vaal Arctic Armour	G	A	Spell,Duration,Cold,Vaal	20
+Vaal Blade Flurry	G	A	Attack,AoE,Channelling,Melee,Vaal	20
+Vaal Blade Vortex	G	A	Critical,Spell,AoE,Duration,Vaal,Physical	20
+Vaal Blight	B	A	Spell,Chaos,AoE,Duration,Vaal,Nova,Channelling	20
+Vaal Burning Arrow	G	A	Attack,Projectile,AoE,Vaal,Fire,Bow	20
+Vaal Caustic Arrow	G	A	Attack,Projectile,AoE,Duration,Chaos,Vaal,Bow	20
+Vaal Clarity	B	A	Aura,Spell,AoE,Duration,Vaal	20
+Vaal Cleave	R	A	Attack,AoE,Melee,Vaal,Duration	20
+Vaal Cold Snap	B	A	Spell,AoE,Duration,Vaal,Cold	20
+Vaal Cyclone	G	A	Attack,AoE,Melee,Duration,Vaal,Movement,Channelling	20
+Vaal Detonate Dead	G	A	Spell,AoE,Vaal,Fire	20
+Vaal Discipline	B	A	Aura,Spell,AoE,Duration,Vaal	20
+Vaal Domination	R	A	Spell,Minion,Duration,Vaal,Attack,Melee,Strike	20
+Vaal Double Strike	G	A	Attack,Melee,Strike,Duration,Vaal,Physical	20
+Vaal Earthquake	R	A	Attack,AoE,Melee,Duration,Vaal,Slam	20
+Vaal Fireball	B	A	Projectile,Spell,AoE,Vaal,Fire	20
+Vaal Firestorm	B	A	Spell,AoE,Duration,Fire,Vaal	20
+Vaal Flameblast	B	A	Spell,AoE,Vaal,Fire,Channelling	20
+Vaal Flicker Strike	G	A	Attack,Melee,Strike,Movement,Vaal,Duration	20
+Vaal Glacial Hammer	R	A	Attack,Melee,Strike,Duration,AoE,Vaal,Cold	20
+Vaal Grace	G	A	Aura,Spell,AoE,Duration,Vaal	20
+Vaal Ground Slam	R	A	Attack,AoE,Melee,Vaal,Slam	20
+Vaal Haste	G	A	Aura,Spell,AoE,Duration,Vaal	20
+Vaal Ice Nova	B	A	Spell,AoE,Vaal,Cold,Nova	20
+Vaal Ice Shot	G	A	Attack,Projectile,AoE,Cold,Vaal,Duration,Bow	20
+Vaal Immortal Call	R	A	Spell,Duration,Vaal,Guard	20
+Vaal Impurity of Fire	R	A	Aura,Spell,AoE,Duration,Vaal,Fire	20
+Vaal Impurity of Ice	G	A	Aura,Spell,AoE,Duration,Vaal,Cold	20
+Vaal Impurity of Lightning	B	A	Aura,Spell,AoE,Duration,Vaal,Lightning	20
+Vaal Lightning Arrow	G	A	Attack,AoE,Projectile,Lightning,Vaal,Bow	20
+Vaal Lightning Strike	G	A	Attack,Melee,Strike,Duration,Vaal,Lightning,Projectile	20
+Vaal Lightning Trap	B	A	Trap,Critical,Spell,Projectile,Duration,Vaal,Lightning	20
+Vaal Lightning Warp	B	A	Spell,AoE,Duration,Vaal,Lightning,Movement,Travel	20
+Vaal Molten Shell	R	A	Spell,AoE,Duration,Fire,Physical,Vaal,Guard	20
+Vaal Molten Strike	R	A	Attack,Projectile,AoE,Melee,Strike,Fire,Chaining,Vaal	20
+Vaal Breach	B	A	Spell,Vaal	1
+Vaal Power Siphon	B	A	Critical,Attack,Projectile,Vaal	20
+Vaal Rain of Arrows	G	A	Attack,AoE,Projectile,Vaal,Bow	20
+Vaal Reap	R	A	Spell,Physical,AoE,Duration,Vaal	20
+Vaal Reave	G	A	Attack,AoE,Melee,Vaal	20
+Vaal Rejuvenation Totem	R	A	Totem,Aura,Spell,AoE,Vaal	20
+Vaal Righteous Fire	B	A	Spell,AoE,Fire,Vaal,Duration	20
+Vaal Smite	R	A	Lightning,Melee,Attack,AoE,Duration,Strike,Aura,Vaal	20
+Vaal Spark	B	A	Spell,Projectile,Duration,Vaal,Lightning	20
+Vaal Spectral Throw	G	A	Attack,Projectile,Vaal	20
+Vaal Storm Call	B	A	Spell,AoE,Duration,Vaal,Lightning	20
+Vaal Summon Skeletons	B	A	Spell,Minion,Duration,Vaal	20
+Vaal Venom Gyre	G	A	Attack,Projectile,Chaos,Duration,Vaal	20
+Vaal Volcanic Fissure	R	A	Melee,Attack,Projectile,AoE,Slam,Fire,Vaal	20
+Vampiric Link	G	A	Spell,Duration,Link	20
+Vengeful Cry	R	A	Warcry,AoE,Duration,Retaliation	20
+Venom Gyre	G	A	Attack,Projectile,Chaos,Duration	20
+Vigilant Strike	R	A	Attack,Melee,Strike	20
+Viper Strike	G	A	Attack,Duration,Melee,Strike,Chaos	20
+Viper Strike of the Mamba	G	A	Attack,Duration,Melee,Strike,Chaos	20
+Vitality	R	A	Aura,Spell,AoE	20
+Void Sphere	B	A	Spell,AoE,Duration,Physical,Chaos,Orb	20
+Void Sphere of Rending	B	A	Spell,AoE,Duration,Physical,Chaos,Orb	20
+Volatile Dead	G	A	Spell,AoE,Fire	20
+Volatile Dead of Confinement	G	A	Spell,AoE,Fire,Duration	20
+Volatile Dead of Seething	G	A	Spell,AoE,Fire	20
+Volcanic Fissure	R	A	Melee,Attack,Projectile,AoE,Slam,Fire	20
+Volcanic Fissure of Snaking	R	A	Melee,Attack,AoE,Slam,Fire	20
+Voltaxic Burst	B	A	Spell,AoE,Chaos,Lightning,Nova,Duration	20
+Vortex	B	A	Spell,AoE,Cold,Duration,Nova	20
+Vortex of Projection	B	A	Spell,AoE,Cold,Duration,Nova	20
+Vulnerability	R	A	Spell,AoE,Duration,Curse,Physical,Hex	20
+Wall of Force	B	A	Spell,Duration	20
+War Banner	R	A	AoE,Spell,Duration,Aura,Physical	20
+Warlord's Mark	R	A	Spell,Curse,Mark	20
+Wave of Conviction	B	A	Spell,AoE,Duration,Fire,Lightning,Physical	20
+Wave of Conviction of Trarthus	B	A	Spell,AoE,Duration,Physical,Fire,Nova	20
+Whirling Blades	G	A	Attack,Melee,Movement,Travel	20
+Wild Strike	G	A	Attack,Melee,Strike,Lightning,Cold,Fire,Projectile,AoE,Chaining,Prismatic	20
+Wild Strike of Extremes	G	A	Attack,Melee,Strike,Lightning,Cold,Fire,Projectile,AoE,Chaining,Prismatic	20
+Winter Orb	B	A	Cold,Spell,Channelling,AoE,Duration,Projectile,Orb	20
+Wintertide Brand	B	A	Spell,AoE,Cold,Duration,Brand	20
+Wither	B	A	Spell,AoE,Duration,Chaos,Channelling	20
+Withering Step	G	A	Travel,AoE,Chaos,Movement,Blink,Spell,Duration	20
+Wrath	B	A	Aura,Spell,AoE,Lightning	20
+Zealotry	B	A	Aura,Critical,Spell,AoE	20

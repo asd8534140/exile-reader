@@ -1,0 +1,44 @@
+name: Verify trade queries
+
+# Smart-search acceptance (Issue #32): sends the parser's search bodies (data/trade-verify-input.jsonl) to the real
+# Taiwan and international trade sites and records whether each was accepted. No API key, no cost.
+on:
+  push:
+    paths: ['.github/workflows/trade-verify.yml']   # registers the workflow (and runs one small check)
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'how many bodies (0 = all)'
+        default: '120'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trade-verify
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/exile-appraiser-android-59eiil
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Send the bodies
+        run: |
+          set -o pipefail
+          python3 android-reader/tools/train/trade_verify.py --limit "${{ inputs.limit || 100 }}" | tee "$GITHUB_STEP_SUMMARY"
+      - name: Save the answers
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android-reader/tools/train/data/trade-verify-result.jsonl
+          git diff --cached --quiet && exit 0
+          git commit -m "Trade query verification results"
+          for i in 1 2 3 4; do git pull --rebase -q origin claude/exile-appraiser-android-59eiil && git push -q origin HEAD:claude/exile-appraiser-android-59eiil && break; sleep 5; done

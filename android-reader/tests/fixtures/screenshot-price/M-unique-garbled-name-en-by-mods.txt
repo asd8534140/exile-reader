@@ -1,0 +1,10 @@
+物品種類: 爪
+稀有度: 傳奇
+Anguish Touch
+帝國戰爪
+--------
+Grants 46 Life per Enemy Hit
+--------
+30% increased Cold Damage
+20% chance to gain a Frenzy Charge on Killing a Frozen Enemy
+Critical Strikes do not inherently Freeze

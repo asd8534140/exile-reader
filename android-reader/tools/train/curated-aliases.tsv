@@ -1,0 +1,332 @@
+# alias	id	label — hand-curated player words (weight 100); the single source of truth (export_lexicon no longer re-reads its own output). 紅球=耐力球, 綠球=狂怒球, 藍球=暴擊球.
+dot	explicit.stat_3988349707	持續傷害加成
+dot乘數	explicit.stat_3988349707	持續傷害加成
+dot倍率	explicit.stat_3988349707	持續傷害加成
+dot加成	explicit.stat_3988349707	持續傷害加成
+dot多重	explicit.stat_3988349707	持續傷害加成
+es充能率	explicit.stat_2339757871	能量護盾充能率
+es回充	explicit.stat_2339757871	能量護盾充能率
+es增加	explicit.stat_4015621042	增加能量護盾
+flask充能	explicit.stat_1452809865	藥劑充能獲取
+maxendurance	explicit.stat_1515657623	+# 最大耐力球
+maxendurancecharge	explicit.stat_1515657623	+# 最大耐力球
+maxendurancecharges	explicit.stat_1515657623	+# 最大耐力球
+maxfrenzy	explicit.stat_4078695	+# 最大狂怒球
+maxfrenzycharge	explicit.stat_4078695	+# 最大狂怒球
+maxfrenzycharges	explicit.stat_4078695	+# 最大狂怒球
+maximumendurancecharge	explicit.stat_1515657623	+# 最大耐力球
+maximumendurancecharges	explicit.stat_1515657623	+# 最大耐力球
+maximumfrenzycharge	explicit.stat_4078695	+# 最大狂怒球
+maximumfrenzycharges	explicit.stat_4078695	+# 最大狂怒球
+maximumpowercharge	explicit.stat_227523295	+# 最大暴擊球
+maximumpowercharges	explicit.stat_227523295	+# 最大暴擊球
+maxpower	explicit.stat_227523295	+# 最大暴擊球
+maxpowercharge	explicit.stat_227523295	+# 最大暴擊球
+maxpowercharges	explicit.stat_227523295	+# 最大暴擊球
+mf	explicit.stat_3917489142	物品稀有度
+minendurance	explicit.stat_3706959521	+# 最小耐力球
+minendurancecharge	explicit.stat_3706959521	+# 最小耐力球
+minendurancecharges	explicit.stat_3706959521	+# 最小耐力球
+minfrenzy	explicit.stat_658456881	+# 最小狂怒球
+minfrenzycharge	explicit.stat_658456881	+# 最小狂怒球
+minfrenzycharges	explicit.stat_658456881	+# 最小狂怒球
+minimumendurancecharge	explicit.stat_3706959521	+# 最小耐力球
+minimumendurancecharges	explicit.stat_3706959521	+# 最小耐力球
+minimumfrenzycharge	explicit.stat_658456881	+# 最小狂怒球
+minimumfrenzycharges	explicit.stat_658456881	+# 最小狂怒球
+minimumpowercharge	explicit.stat_1999711879	+# 最小暴擊球
+minimumpowercharges	explicit.stat_1999711879	+# 最小暴擊球
+minpower	explicit.stat_1999711879	+# 最小暴擊球
+minpowercharge	explicit.stat_1999711879	+# 最小暴擊球
+minpowercharges	explicit.stat_1999711879	+# 最小暴擊球
+regen	explicit.stat_3325883026	每秒生命回復
+ward加成	explicit.stat_830161081	增加保護
+ward回復	explicit.stat_1130670241	保護回復加速
+三甲	explicit.stat_3523867985	增加護甲閃避與能量護盾
+三色最小球	implicit.stat_66303477	+# 最小耐力、狂怒和暴擊球
+作用於藥劑效果	explicit.stat_114734841	藥劑效果
+保回速	explicit.stat_1130670241	保護回復加速
+保護回復	explicit.stat_1130670241	保護回復加速
+保護回復加速	explicit.stat_1130670241	保護回復加速
+保護回復速度	explicit.stat_1130670241	保護回復加速
+保護增加	explicit.stat_830161081	增加保護
+全域暴傷	explicit.stat_3556824919	全域暴擊加成
+全域暴擊傷害	explicit.stat_3556824919	全域暴擊加成
+全域暴擊加成	explicit.stat_3556824919	全域暴擊加成
+全域暴擊率	explicit.stat_587431675	全域暴擊率
+全域爆率	explicit.stat_587431675	全域暴擊率
+全局暴傷	explicit.stat_3556824919	全域暴擊加成
+全局暴擊加成	explicit.stat_3556824919	全域暴擊加成
+全局暴擊率	explicit.stat_587431675	全域暴擊率
+全局爆率	explicit.stat_587431675	全域暴擊率
+全屬	pseudo.pseudo_total_all_attributes	全能力
+全屬性	pseudo.pseudo_total_all_attributes	全能力
+全暴	explicit.stat_3556824919	全域暴擊加成
+全能	pseudo.pseudo_total_all_attributes	全能力
+全能力值	pseudo.pseudo_total_all_attributes	全能力
+全防	explicit.stat_3523867985	增加護甲閃避與能量護盾
+冰dot	explicit.stat_1950806024	冰冷持續傷害加成
+冰傷dot	explicit.stat_1950806024	冰冷持續傷害加成
+冰傷加成	explicit.stat_1950806024	冰冷持續傷害加成
+冰冷dot	explicit.stat_1950806024	冰冷持續傷害加成
+冰冷持續傷害	explicit.stat_1950806024	冰冷持續傷害加成
+冰冷阻性	pseudo.pseudo_total_cold_resistance	冰冷抗性
+冰冷阻抗	pseudo.pseudo_total_cold_resistance	冰冷抗性
+冰持	explicit.stat_1950806024	冰冷持續傷害加成
+冰持傷	explicit.stat_1950806024	冰冷持續傷害加成
+冰阻	pseudo.pseudo_total_cold_resistance	冰冷抗性
+冷dot	explicit.stat_1950806024	冰冷持續傷害加成
+加藍	pseudo.pseudo_total_mana	最大魔力
+加魔	pseudo.pseudo_total_mana	最大魔力
+喝藥效果	explicit.stat_114734841	藥劑效果
+回血	explicit.stat_3325883026	每秒生命回復
+增加es	explicit.stat_4015621042	增加能量護盾
+增加ward	explicit.stat_830161081	增加保護
+增加保護	explicit.stat_830161081	增加保護
+增加暈眩時間	explicit.stat_2517001139	敵人暈眩時間
+增加物理傷害	explicit.stat_1509134228	增加物理傷害
+增加能量護盾	explicit.stat_4015621042	增加能量護盾
+增加藥劑充能	explicit.stat_1452809865	藥劑充能獲取
+壓制	explicit.stat_3680664274	壓抑法術傷害率
+壓抑	explicit.stat_3680664274	壓抑法術傷害率
+壓抑法術	explicit.stat_3680664274	壓抑法術傷害率
+感電	explicit.stat_1538773178	機率感電
+感電機率	explicit.stat_1538773178	機率感電
+持傷	explicit.stat_3988349707	持續傷害加成
+持傷加成	explicit.stat_3988349707	持續傷害加成
+持續傷害	explicit.stat_3988349707	持續傷害加成
+持續傷害加成	explicit.stat_3988349707	持續傷害加成
+擊中回血	explicit.stat_821021828	每擊中一個敵人獲得生命
+擊殺回血	explicit.stat_3695891184	每擊殺一個敵人獲得生命
+擊殺回魔	explicit.stat_1368271171	每擊殺一個敵人獲得魔力
+攻擊回命	explicit.stat_2797971005	每用攻擊擊中一個敵人獲得生命
+攻擊擊中回命	explicit.stat_2797971005	每用攻擊擊中一個敵人獲得生命
+攻擊擊中回血	explicit.stat_2797971005	每用攻擊擊中一個敵人獲得生命
+敵人暈眩	explicit.stat_2517001139	敵人暈眩時間
+敵人暈眩時間	explicit.stat_2517001139	敵人暈眩時間
+敵人暈眩門檻	explicit.stat_1443060084	敵人暈眩門檻
+暈眩和格擋恢復	explicit.stat_2511217560	暈眩恢復和格擋恢復
+暈眩恢復	explicit.stat_2511217560	暈眩恢復和格擋恢復
+暈眩時間	explicit.stat_2517001139	敵人暈眩時間
+暈眩格擋恢復	explicit.stat_2511217560	暈眩恢復和格擋恢復
+暈眩門檻	explicit.stat_1443060084	敵人暈眩門檻
+暴擊球最大	explicit.stat_227523295	+# 最大暴擊球
+暴擊球最小	explicit.stat_1999711879	+# 最小暴擊球
+暴率	explicit.stat_587431675	全域暴擊率
+最大暴擊	explicit.stat_227523295	+# 最大暴擊球
+最大暴擊球	explicit.stat_227523295	+# 最大暴擊球
+最大暴擊球數量	explicit.stat_227523295	+# 最大暴擊球
+最大暴擊耐力球	implicit.stat_4138979329	+# 最大暴擊球和耐力球數量
+最大狂怒	explicit.stat_4078695	+# 最大狂怒球
+最大狂怒球	explicit.stat_4078695	+# 最大狂怒球
+最大狂怒球數量	explicit.stat_4078695	+# 最大狂怒球
+最大紅球	explicit.stat_1515657623	+# 最大耐力球
+最大紅球上限	explicit.stat_1515657623	+# 最大耐力球
+最大紅球數量	explicit.stat_1515657623	+# 最大耐力球
+最大綠球	explicit.stat_4078695	+# 最大狂怒球
+最大綠球上限	explicit.stat_4078695	+# 最大狂怒球
+最大綠球數量	explicit.stat_4078695	+# 最大狂怒球
+最大耐力	explicit.stat_1515657623	+# 最大耐力球
+最大耐力球	explicit.stat_1515657623	+# 最大耐力球
+最大耐力球數量	explicit.stat_1515657623	+# 最大耐力球
+最大藍	pseudo.pseudo_total_mana	最大魔力
+最大藍球	explicit.stat_227523295	+# 最大暴擊球
+最大藍球上限	explicit.stat_227523295	+# 最大暴擊球
+最大藍球數量	explicit.stat_227523295	+# 最大暴擊球
+最大藍紅球	implicit.stat_4138979329	+# 最大暴擊球和耐力球數量
+最小三球	implicit.stat_66303477	+# 最小耐力、狂怒和暴擊球
+最小暴擊	explicit.stat_1999711879	+# 最小暴擊球
+最小暴擊球	explicit.stat_1999711879	+# 最小暴擊球
+最小暴擊球數量	explicit.stat_1999711879	+# 最小暴擊球
+最小狂怒	explicit.stat_658456881	+# 最小狂怒球
+最小狂怒球	explicit.stat_658456881	+# 最小狂怒球
+最小狂怒球數量	explicit.stat_658456881	+# 最小狂怒球
+最小球三種	implicit.stat_66303477	+# 最小耐力、狂怒和暴擊球
+最小紅球	explicit.stat_3706959521	+# 最小耐力球
+最小紅球下限	explicit.stat_3706959521	+# 最小耐力球
+最小紅球數量	explicit.stat_3706959521	+# 最小耐力球
+最小綠球	explicit.stat_658456881	+# 最小狂怒球
+最小綠球下限	explicit.stat_658456881	+# 最小狂怒球
+最小綠球數量	explicit.stat_658456881	+# 最小狂怒球
+最小耐力	explicit.stat_3706959521	+# 最小耐力球
+最小耐力狂怒暴擊球	implicit.stat_66303477	+# 最小耐力、狂怒和暴擊球
+最小耐力球	explicit.stat_3706959521	+# 最小耐力球
+最小耐力球數量	explicit.stat_3706959521	+# 最小耐力球
+最小藍球	explicit.stat_1999711879	+# 最小暴擊球
+最小藍球下限	explicit.stat_1999711879	+# 最小暴擊球
+最小藍球數量	explicit.stat_1999711879	+# 最小暴擊球
+機率感電	explicit.stat_1538773178	機率感電
+殺怪回血	explicit.stat_3695891184	每擊殺一個敵人獲得生命
+每擊中一個敵人獲得生命	explicit.stat_821021828	每擊中一個敵人獲得生命
+每擊中回命	explicit.stat_821021828	每擊中一個敵人獲得生命
+每擊中回血	explicit.stat_821021828	每擊中一個敵人獲得生命
+每擊中敵人獲得生命	explicit.stat_821021828	每擊中一個敵人獲得生命
+每擊中獲得生命	explicit.stat_821021828	每擊中一個敵人獲得生命
+每擊回命	explicit.stat_821021828	每擊中一個敵人獲得生命
+每擊回血	explicit.stat_821021828	每擊中一個敵人獲得生命
+每擊殺回血	explicit.stat_3695891184	每擊殺一個敵人獲得生命
+每殺回命	explicit.stat_3695891184	每擊殺一個敵人獲得生命
+每殺回藍	explicit.stat_1368271171	每擊殺一個敵人獲得魔力
+每殺回血	explicit.stat_3695891184	每擊殺一個敵人獲得生命
+每殺回魔	explicit.stat_1368271171	每擊殺一個敵人獲得魔力
+每殺回魔力	explicit.stat_1368271171	每擊殺一個敵人獲得魔力
+每殺獲得生命	explicit.stat_3695891184	每擊殺一個敵人獲得生命
+每用攻擊擊中獲得生命	explicit.stat_2797971005	每用攻擊擊中一個敵人獲得生命
+每秒回復	explicit.stat_3325883026	每秒生命回復
+每秒回血	explicit.stat_3325883026	每秒生命回復
+每秒生命回復	explicit.stat_3325883026	每秒生命回復
+法壓	explicit.stat_3680664274	壓抑法術傷害率
+法術壓制	explicit.stat_3680664274	壓抑法術傷害率
+法術壓抑	explicit.stat_3680664274	壓抑法術傷害率
+混沌阻性	pseudo.pseudo_total_chaos_resistance	混沌抗性
+混沌阻抗	pseudo.pseudo_total_chaos_resistance	混沌抗性
+混阻	pseudo.pseudo_total_chaos_resistance	混沌抗性
+減傷	explicit.stat_3771516363	額外物理傷害減免
+減少暈眩門檻	explicit.stat_1443060084	敵人暈眩門檻
+火焰阻性	pseudo.pseudo_total_fire_resistance	火焰抗性
+火焰阻抗	pseudo.pseudo_total_fire_resistance	火焰抗性
+火阻	pseudo.pseudo_total_fire_resistance	火焰抗性
+爆傷	explicit.stat_3556824919	全域暴擊加成
+物傷	explicit.stat_1509134228	增加物理傷害
+物理傷害	explicit.stat_1509134228	增加物理傷害
+物理增傷	explicit.stat_1509134228	增加物理傷害
+物理減傷	explicit.stat_3771516363	額外物理傷害減免
+狂怒球最大	explicit.stat_4078695	+# 最大狂怒球
+狂怒球最小	explicit.stat_658456881	+# 最小狂怒球
+瓶充	explicit.stat_1452809865	藥劑充能獲取
+生命再生	explicit.stat_3325883026	每秒生命回復
+生命回復	explicit.stat_3325883026	每秒生命回復
+異常避免	explicit.stat_3005472710	避免元素異常狀態
+省藥劑充能	explicit.stat_644456512	藥劑充能使用減少
+眩暈恢復	explicit.stat_2511217560	暈眩恢復和格擋恢復
+節省藥劑充能	explicit.stat_644456512	藥劑充能使用減少
+紅球最大	explicit.stat_1515657623	+# 最大耐力球
+紅球最大值	explicit.stat_1515657623	+# 最大耐力球
+紅球最小	explicit.stat_3706959521	+# 最小耐力球
+紅球最小值	explicit.stat_3706959521	+# 最小耐力球
+綠球最大	explicit.stat_4078695	+# 最大狂怒球
+綠球最大值	explicit.stat_4078695	+# 最大狂怒球
+綠球最小	explicit.stat_658456881	+# 最小狂怒球
+綠球最小值	explicit.stat_658456881	+# 最小狂怒球
+耐力球最大	explicit.stat_1515657623	+# 最大耐力球
+耐力球最小	explicit.stat_3706959521	+# 最小耐力球
+能增	explicit.stat_4015621042	增加能量護盾
+能護	explicit.stat_4015621042	增加能量護盾
+能護充能	explicit.stat_2339757871	能量護盾充能率
+能量護盾充能率	explicit.stat_2339757871	能量護盾充能率
+能量護盾增加	explicit.stat_4015621042	增加能量護盾
+藍球最大	explicit.stat_227523295	+# 最大暴擊球
+藍球最大值	explicit.stat_227523295	+# 最大暴擊球
+藍球最小	explicit.stat_1999711879	+# 最小暴擊球
+藍球最小值	explicit.stat_1999711879	+# 最小暴擊球
+藥充	explicit.stat_1452809865	藥劑充能獲取
+藥充能降低	explicit.stat_644456512	藥劑充能使用減少
+藥劑充能使用	explicit.stat_644456512	藥劑充能使用減少
+藥劑充能使用減少	explicit.stat_644456512	藥劑充能使用減少
+藥劑充能增加	explicit.stat_1452809865	藥劑充能獲取
+藥劑充能減少	explicit.stat_644456512	藥劑充能使用減少
+藥劑充能獲取	explicit.stat_1452809865	藥劑充能獲取
+藥劑回藍	explicit.stat_1412217137	藥劑魔力恢復率
+藥劑回魔	explicit.stat_1412217137	藥劑魔力恢復率
+藥劑持續	explicit.stat_3741323227	藥劑效果持續時間
+藥劑持續時間	explicit.stat_3741323227	藥劑效果持續時間
+藥劑效果	explicit.stat_114734841	藥劑效果
+藥劑效果加成	explicit.stat_114734841	藥劑效果
+藥劑效果持續	explicit.stat_3741323227	藥劑效果持續時間
+藥劑效果持續時間	explicit.stat_3741323227	藥劑效果持續時間
+藥劑節省充能	explicit.stat_644456512	藥劑充能使用減少
+藥劑魔力回復	explicit.stat_1412217137	藥劑魔力恢復率
+藥劑魔力恢復	explicit.stat_1412217137	藥劑魔力恢復率
+藥持續時間	explicit.stat_3741323227	藥劑效果持續時間
+藥效	explicit.stat_114734841	藥劑效果
+藥效加成	explicit.stat_114734841	藥劑效果
+藥水充能獲取	explicit.stat_1452809865	藥劑充能獲取
+藥水回藍	explicit.stat_1412217137	藥劑魔力恢復率
+藥水回魔	explicit.stat_1412217137	藥劑魔力恢復率
+藥水魔回	explicit.stat_1412217137	藥劑魔力恢復率
+護甲es	explicit.stat_3321629045	增加護甲與能量護盾
+護甲加es	explicit.stat_3321629045	增加護甲與能量護盾
+護甲加閃避	explicit.stat_2451402625	增加護甲與閃避
+護甲和能量護盾	explicit.stat_3321629045	增加護甲與能量護盾
+護甲和閃避	explicit.stat_2451402625	增加護甲與閃避
+護甲能護	explicit.stat_3321629045	增加護甲與能量護盾
+護甲與能量護盾	explicit.stat_3321629045	增加護甲與能量護盾
+護甲與閃避	explicit.stat_2451402625	增加護甲與閃避
+護甲閃避	explicit.stat_2451402625	增加護甲與閃避
+護甲閃避es	explicit.stat_3523867985	增加護甲閃避與能量護盾
+護甲閃避能量護盾	explicit.stat_3523867985	增加護甲閃避與能量護盾
+護盾充能率	explicit.stat_2339757871	能量護盾充能率
+護能	explicit.stat_3321629045	增加護甲與能量護盾
+護閃	explicit.stat_2451402625	增加護甲與閃避
+避免元素異常	explicit.stat_3005472710	避免元素異常狀態
+避免元素異常機率	explicit.stat_3005472710	避免元素異常狀態
+避免元素異常狀態	explicit.stat_3005472710	避免元素異常狀態
+避免異常	explicit.stat_3005472710	避免元素異常狀態
+避免異常狀態	explicit.stat_3005472710	避免元素異常狀態
+避異常	explicit.stat_3005472710	避免元素異常狀態
+閃es	explicit.stat_1999113824	增加閃避與能量護盾
+閃傷	explicit.stat_2231156303	增加閃電傷害
+閃能	explicit.stat_1999113824	增加閃避與能量護盾
+閃避加es	explicit.stat_1999113824	增加閃避與能量護盾
+閃避和能量護盾	explicit.stat_1999113824	增加閃避與能量護盾
+閃避能護	explicit.stat_1999113824	增加閃避與能量護盾
+閃避與能量護盾	explicit.stat_1999113824	增加閃避與能量護盾
+閃阻	pseudo.pseudo_total_lightning_resistance	閃電抗性
+閃電傷	explicit.stat_2231156303	增加閃電傷害
+閃電傷害	explicit.stat_2231156303	增加閃電傷害
+閃電阻性	pseudo.pseudo_total_lightning_resistance	閃電抗性
+雷傷	explicit.stat_2231156303	增加閃電傷害
+雷抗	pseudo.pseudo_total_lightning_resistance	閃電抗性
+雷阻	pseudo.pseudo_total_lightning_resistance	閃電抗性
+電傷	explicit.stat_2231156303	增加閃電傷害
+電擊機率	explicit.stat_1538773178	機率感電
+電阻	pseudo.pseudo_total_lightning_resistance	閃電抗性
+額外減傷	explicit.stat_3771516363	額外物理傷害減免
+額外物傷減免	explicit.stat_3771516363	額外物理傷害減免
+額外物理傷害減免	explicit.stat_3771516363	額外物理傷害減免
+魔力上限	pseudo.pseudo_total_mana	最大魔力
+minimum endurance charge	explicit.stat_3706959521	+# 最小耐力球
+minimum endurance charges	explicit.stat_3706959521	+# 最小耐力球
+min endurance charge	explicit.stat_3706959521	+# 最小耐力球
+min endurance charges	explicit.stat_3706959521	+# 最小耐力球
+min endurance	explicit.stat_3706959521	+# 最小耐力球
+maximum endurance charge	explicit.stat_1515657623	+# 最大耐力球
+maximum endurance charges	explicit.stat_1515657623	+# 最大耐力球
+max endurance charge	explicit.stat_1515657623	+# 最大耐力球
+max endurance charges	explicit.stat_1515657623	+# 最大耐力球
+max endurance	explicit.stat_1515657623	+# 最大耐力球
+minimum frenzy charge	explicit.stat_658456881	+# 最小狂怒球
+minimum frenzy charges	explicit.stat_658456881	+# 最小狂怒球
+min frenzy charge	explicit.stat_658456881	+# 最小狂怒球
+min frenzy charges	explicit.stat_658456881	+# 最小狂怒球
+min frenzy	explicit.stat_658456881	+# 最小狂怒球
+maximum frenzy charge	explicit.stat_4078695	+# 最大狂怒球
+maximum frenzy charges	explicit.stat_4078695	+# 最大狂怒球
+max frenzy charge	explicit.stat_4078695	+# 最大狂怒球
+max frenzy charges	explicit.stat_4078695	+# 最大狂怒球
+max frenzy	explicit.stat_4078695	+# 最大狂怒球
+minimum power charge	explicit.stat_1999711879	+# 最小暴擊球
+minimum power charges	explicit.stat_1999711879	+# 最小暴擊球
+min power charge	explicit.stat_1999711879	+# 最小暴擊球
+min power charges	explicit.stat_1999711879	+# 最小暴擊球
+min power	explicit.stat_1999711879	+# 最小暴擊球
+maximum power charge	explicit.stat_227523295	+# 最大暴擊球
+maximum power charges	explicit.stat_227523295	+# 最大暴擊球
+max power charge	explicit.stat_227523295	+# 最大暴擊球
+max power charges	explicit.stat_227523295	+# 最大暴擊球
+max power	explicit.stat_227523295	+# 最大暴擊球
+紅球下限	explicit.stat_3706959521	+# 最小耐力球
+紅球低標	explicit.stat_3706959521	+# 最小耐力球
+紅球下限值	explicit.stat_3706959521	+# 最小耐力球
+紅球上限	explicit.stat_1515657623	+# 最大耐力球
+紅球上限值	explicit.stat_1515657623	+# 最大耐力球
+綠球下限	explicit.stat_658456881	+# 最小狂怒球
+綠球低標	explicit.stat_658456881	+# 最小狂怒球
+綠球下限值	explicit.stat_658456881	+# 最小狂怒球
+綠球上限	explicit.stat_4078695	+# 最大狂怒球
+綠球上限值	explicit.stat_4078695	+# 最大狂怒球
+藍球下限	explicit.stat_1999711879	+# 最小暴擊球
+藍球低標	explicit.stat_1999711879	+# 最小暴擊球
+藍球下限值	explicit.stat_1999711879	+# 最小暴擊球
+藍球上限	explicit.stat_227523295	+# 最大暴擊球
+藍球上限值	explicit.stat_227523295	+# 最大暴擊球

@@ -1,0 +1,21 @@
+Chained offline inference over the user's original screenshot pixels: PP-OCRv4 mobile detector, horizontal bounding boxes, PP-OCRv4 recognizer, standard CTC decoding.
+
+PaddleOCR: https://github.com/PaddlePaddle/PaddleOCR (Apache-2.0).
+Model files are the exact ONNX exports bundled in rapidocr-onnxruntime 1.4.4:
+https://pypi.org/project/rapidocr-onnxruntime/1.4.4/
+https://github.com/RapidAI/RapidOCR (Apache-2.0). Character table from the recognizer model metadata plus its trailing space added by the adapter. No OCR training datasets or project web services are bundled.
+d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9  ch_PP-OCRv4_det_infer.onnx
+48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b  ch_PP-OCRv4_rec_infer.onnx
+
+Android runtime: microsoft/onnxruntime 1.20.0 official Maven AAR, verified in build-apk.sh.
+https://github.com/microsoft/onnxruntime (MIT). Runtime notices are included.
+
+PP-OCRv6_rec_small.onnx: PaddleOCR PP-OCRv6 small, RapidAI v3.9.2 ONNX export.
+Upstream registry: https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.9.2/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
+The locally benchmarked mirror distribution matches the published SHA-256:
+6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884
+v6-characters.txt comes from the model's embedded character metadata. See PaddleOCR-LICENSE.txt and RapidOCR-LICENSE.txt.
+
+v1.8.0: ch_PP-OCRv4_{det,rec}_infer.onnx re-extracted from rapidocr_onnxruntime-1.4.4-py3-none-any.whl (PyPI); SHA-256 match the lines above.
+PP-OCRv6_rec_small.onnx: downloaded by the GitHub Actions workflow (.github/workflows/android-apk.yml) from the
+ModelScope RapidAI v3.9.2 URL above, SHA-256 checked (6f327246…, identical to the v1.7.9 lock) and committed back.

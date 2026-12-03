@@ -1,0 +1,93 @@
+# family	stat_id	aliases separated by |
+defence	explicit.stat_3680664274	法術傷害壓抑率|壓抑法術傷害機率|抑制法術傷害率|法術壓抑率|法術抑制率|法術壓制率|法術壓制機率|法術壓制几率|spell supp chance|spell suppression chance|suppression %
+defence	explicit.stat_283649372	免疫冰緩|免冰緩|不受冰緩|chill immunity|chill immune
+defence	explicit.stat_876831634	免疫冰凍|免冰凍|免被凍住|不會被冰凍|不會結冰|freeze immunity|freeze immune
+defence	explicit.stat_491899612	免疫感電|免被感電|不會感電|shock immunity|shock immune
+defence	explicit.stat_628032624	移動中免冰緩冰凍|跑動時免冰緩冰凍|chill and freeze immune while moving
+defence	explicit.stat_3592330380	移動中免感電點燃|跑動時免感電點燃|shock and ignite immune while moving
+defence	explicit.stat_1004468512	承受物傷轉火傷|受到物傷轉火|承傷物轉火|承受物理轉火|物理承傷轉火|physical taken as fire|phys taken as fire
+defence	explicit.stat_2094299742	最大護體層數|護體上限層數|護體層數上限|fortification cap
+defence	explicit.stat_2266636761	持續傷害混抗|對持續傷害的混抗|混抗僅限持續傷害|chaos res against dot
+recovery	pseudo.pseudo_total_life_regen	每秒生命秒回|秒回固定生命|生命每秒回復點數|固定生命每秒再生|flat life regen per second|flat life regeneration
+recovery	explicit.stat_988575597	能盾回復速率|護盾回復速率|能量護盾恢復率|es recovery rate
+recovery	explicit.stat_51994685	藥水回生命速率|生命藥水回復速率|生命藥劑恢復率|flask life recovery rate
+recovery	explicit.stat_1412217137	藥水回魔速率|魔力藥水回復速率|魔力藥劑恢復率|flask mana recovery rate
+recovery	explicit.stat_2690790844	活力光環影響時生命恢復率|受到活力時的生命回復率|life recovery rate with vitality
+damage	explicit.stat_3988349707	傷害持續加成|持續傷害倍數|持續傷害加成倍率|通用持續傷害倍率|dot multiplier|generic dot multi|damage over time multi
+damage	explicit.stat_3382807662	火持續傷害倍率|火焰持續加成|火持續倍率|火焰持續倍率|火焰持傷加成|火焰dot倍率|fire dot multiplier|fire dot multi|fire degen multi
+damage	explicit.stat_4055307827	混沌持續傷害倍率|混沌持續倍率|混沌持傷倍率|混沌持傷加成|混沌dot倍率|chaos dot multiplier|chaos dot multi
+damage	explicit.stat_1950806024	冰持續傷害倍率|冰冷持續加成|冰持續倍率|冰冷持續倍率|冰冷持傷加成|冰冷dot倍率|cold dot multiplier|cold dot multi
+damage	explicit.stat_1314617696	物理持續傷害倍率|物理持傷加成|物理持續倍率|物理dot倍率|phys dot multiplier|phys dot multi
+damage	explicit.stat_1423749435	流血持續倍率|流血持傷加成|流血持傷倍率|bleed dot multiplier|bleed multi
+damage	explicit.stat_1290399200	中毒傷害提高|中毒增傷|增加毒傷|毒傷%增加|increased poison damage
+damage	explicit.stat_3867887711	暴擊點燃持續倍率|暴擊造成點燃的持傷加成|ignite dot multi from crits
+damage	explicit.stat_274716455	法術傷害暴擊倍率|法術暴傷倍率|法術爆傷|spell crit multi|crit multi for spells
+damage	pseudo.pseudo_global_critical_strike_multiplier	總全域暴傷|全域爆傷倍率|全域暴傷合計|全域暴擊傷害倍率|global crit multi total
+damage	pseudo.pseudo_global_critical_strike_chance	總全域暴率|全域暴擊機率合計|全域爆率合計|global crit chance total
+damage	explicit.stat_1909401378	基礎暴擊率增加點數|暴擊率直接加點|絕對暴擊率|flat crit chance
+damage	explicit.stat_1220361974	擊殺物理屍爆|擊殺物爆|殺敵物理爆炸|physical explode on kill
+charge	explicit.stat_1515657623	耐力球最大上限|最大紅色耐力球|紅球容量|最大耐球|endurance charge cap
+charge	explicit.stat_4078695	狂怒球最大上限|最大綠色狂怒球|綠球容量|最大狂球|frenzy charge cap
+charge	explicit.stat_227523295	暴擊球最大上限|最大藍色暴擊球|藍球容量|最大暴球|power charge cap
+charge	explicit.stat_3706959521	耐力球最少保有數|耐力球固定最低數|紅球保底數|紅球保底|minimum endurance charge floor
+charge	explicit.stat_658456881	狂怒球最少保有數|狂怒球固定最低數|綠球保底數|綠球保底|minimum frenzy charge floor
+charge	explicit.stat_1999711879	暴擊球最少保有數|暴擊球固定最低數|藍球保底數|藍球保底|minimum power charge floor
+charge	explicit.stat_1090017486	視同滿紅球|算作滿耐力球|視為滿紅球|always count as max endurance charges
+charge	explicit.stat_2046300872	視同滿綠球|算作滿狂怒球|視為滿綠球|always count as max frenzy charges
+charge	explicit.stat_800091665	視同滿藍球|算作滿暴擊球|視為滿藍球|always count as max power charges
+charge	explicit.stat_2323242761	打中機率給綠球|命中拿狂怒球機率|擊中機率綠球|gain frenzy charge on hit chance
+charge	explicit.stat_1453197917	打中機率給藍球|命中拿暴擊球機率|擊中機率藍球|gain power charge on hit chance
+charge	explicit.stat_1054322244	打死機率給紅球|擊殺機率給耐力球|殺怪機率紅球|endurance on kill chance
+charge	explicit.stat_1826802197	打死機率給綠球|擊殺機率給狂怒球|殺怪機率綠球|frenzy on kill chance
+charge	explicit.stat_2483795307	打死機率給藍球|擊殺機率給暴擊球|殺怪機率藍球|power on kill chance
+charge	explicit.stat_1514657588	挨打機率給紅球|被打機率紅球|受擊回紅球機率|endurance when hit chance
+buff	explicit.stat_2453026567	擊殺機率猛攻|殺怪取得猛攻機率|on kill onslaught chance
+buff	explicit.stat_2896192589	暴擊觸發靈巧機率|暴擊時拿靈巧機率|elusive on crit chance
+buff	explicit.stat_2918708827	擊殺機率迷蹤|殺敵給迷蹤機率|phasing on kill chance
+buff	explicit.stat_1085545682	近期暴擊時順風|近期暴擊獲得尾流|tailwind if crit recently
+buff	explicit.stat_3602667353	命中火曝機率|擊中火曝機率|命中火曝曬機率|fire exposure proc on hit
+buff	explicit.stat_2630708439	命中冰曝機率|擊中冰曝機率|命中冰曝曬機率|cold exposure proc on hit
+buff	explicit.stat_4265906483	命中電曝機率|擊中電曝機率|命中閃電曝曬機率|lightning exposure proc on hit
+summon	explicit.stat_125218179	召喚幽魂上限|幽魂數量上限|幽魂最大隻數|spectre count cap
+summon	explicit.stat_966747987	殭屍數量上限|殭屍最大隻數|殭屍上限數|zombie count cap
+summon	explicit.stat_1225383362	骷髏數量上限|骷髏最大隻數|骷髏上限數|skeleton count cap
+summon	explicit.stat_3143579606	火靈數量上限|憤怒狂靈最大隻數|srs count cap
+summon	explicit.stat_2821079699	魔像數量上限|魔像最大隻數|golem count cap
+summon	explicit.stat_2056575682	聖物數量上限|聖物最大隻數|holy relic count cap
+summon	explicit.stat_429867172	圖騰數量上限|總召喚圖騰上限|totem count cap
+mana	explicit.stat_4237190083	全技能魔力保留效率|通用魔力保留效用|魔力保留效率提高|技能魔力保留效率|generic mana res efficiency|skill mana reservation efficiency
+mana	explicit.stat_635485889	全技能生命保留效率|通用生命保留效用|生命保留效率提高|generic life res efficiency
+mana	explicit.stat_3078295401	捷光環保留效用|捷技能魔力保留效率|herald mana reservation efficiency
+mana	explicit.stat_2265342288	地雷魔力保留效用|地雷技能魔力保留效率|mine mana reservation efficiency
+mana	explicit.stat_325889252	堅定光環保留效用|堅定光環魔力保留效率|determination mana reservation efficiency
+mana	explicit.stat_2081344089	紀律光環保留效用|紀律光環魔力保留效率|discipline mana reservation efficiency
+mana	explicit.stat_2421446548	引導技能魔耗固定值|引導技能魔力消耗固定值|flat channeling mana cost|flat channelling mana cost
+craft	pseudo.pseudo_number_of_empty_affix_mods	有幾條空詞綴|空詞綴格數|可用詞綴格數|詞綴空位數|empty affix count
+craft	pseudo.pseudo_number_of_empty_prefix_mods	前綴空格數|可用前綴格數|空前綴位置數|free prefix count|open prefixes count
+craft	pseudo.pseudo_number_of_empty_suffix_mods	後綴空格數|可用後綴格數|空後綴位置數|free suffix count|open suffixes count
+craft	pseudo.pseudo_number_of_crafted_mods	工作台工藝條數|工作台詞綴數量|工藝詞綴條數|bench crafts count
+craft	pseudo.pseudo_number_of_fractured_mods	破碎詞綴數量|破裂詞綴條數|破裂條數|fracture count|fractured affix count
+craft	pseudo.pseudo_number_of_implicit_mods	固定詞綴條數|固定詞綴個數|implicit mod count
+craft	pseudo.pseudo_base_defence_percentile	底子防禦百分位|底材防禦百分位|基底防禦百分位|defence base percentile
+craft	pseudo.pseudo_has_hunter_influence	狩獵者底材|狩獵者底子|hunter influenced base
+craft	pseudo.pseudo_has_elder_influence	尊師底材|尊師底子|elder influenced base
+craft	pseudo.pseudo_has_shaper_influence	塑者底材|塑界者底子|shaper influenced base
+craft	pseudo.pseudo_has_warlord_influence	總督軍底材|督軍底子|warlord influenced base
+craft	pseudo.pseudo_has_redeemer_influence	救贖者底材|救贖者底子|redeemer influenced base
+craft	pseudo.pseudo_has_crusader_influence	聖戰軍王底材|聖戰軍王底子|crusader influenced base
+craft	pseudo.pseudo_has_influence_count	勢力詞綴來源數|影響勢力種類數|雙勢力計數|influence count
+charge	explicit.stat_1181501418	盛怒最大層數|盛怒上限層數|怒氣層數上限|rage cap
+speed	explicit.stat_4159248054	戰吼冷卻恢復速度|戰吼冷卻回復率|warcry cdr
+speed	explicit.stat_1124980805	移動技能冷卻恢復率|移動技冷卻回復速度|movement skill cdr
+speed	explicit.stat_2308278768	旅行技能冷卻恢復率|旅行技冷卻回復速度|travel skill cdr
+speed	explicit.stat_3417757416	投擲陷阱冷卻回復率|投陷阱冷卻回復速度|trap throwing cdr
+typo	pseudo.pseudo_total_life	生名值|生名上限|最大生名|maximun life|maximun life total
+typo	pseudo.pseudo_total_mana	最大模力|魔立上限|最大藍良|maximun mana
+typo	pseudo.pseudo_total_chaos_resistance	混沌坑性|混沌抗姓|chaos ress|chaos resistence
+typo	pseudo.pseudo_total_fire_resistance	火焰坑性|fire resistence|fire resitance
+typo	pseudo.pseudo_total_cold_resistance	冰冷坑性|cold resistence|cold resitance
+typo	pseudo.pseudo_total_lightning_resistance	閃電坑性|lightning resistence|lightning resitance
+typo	explicit.stat_3680664274	法術壓仰率|法術傷害抑至機率|spell supression chance
+typo	explicit.stat_3706959521	最少耐立球|最小耐立球|minumum endurance charges
+typo	explicit.stat_658456881	最小狂努球|最少狂努球|minumum frenzy charges
+typo	explicit.stat_1999711879	最小爆擊囚|最低暴擊囚|minumum power charges

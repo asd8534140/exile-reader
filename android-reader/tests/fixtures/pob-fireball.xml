@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding>
+<Build level="90" targetVersion="3_0" className="Witch" ascendClassName="Elementalist" mainSocketGroup="1" bandit="None"/>
+<Tree activeSpec="1"><Spec title="test" treeVersion="3_30" classId="3" ascendClassId="2" nodes=""/></Tree>
+<Skills activeSkillSet="1"><SkillSet id="1">
+<Skill enabled="true" slot="Body Armour" mainActiveSkill="1">
+<Gem skillId="Fireball" gemId="Metadata/Items/Gems/SkillGemFireball" nameSpec="Fireball" level="20" quality="20" enabled="true"/>
+<Gem skillId="SupportSpellEcho" gemId="Metadata/Items/Gems/SupportGemSpellEcho" nameSpec="Spell Echo" level="20" quality="0" enabled="true"/>
+<Gem skillId="SupportElementalFocus" gemId="Metadata/Items/Gems/SupportGemElementalFocus" nameSpec="Elemental Focus" level="20" quality="0" enabled="true"/>
+</Skill></SkillSet></Skills>
+<Items activeItemSet="1">
+<Item id="1">
+Rarity: RARE
+Test Shell
+Vaal Regalia
+Item Level: 86
+Sockets: B-B-B-B-B-B
+Implicits: 0
++90 to maximum Life
++40% to Fire Resistance
++35% to Cold Resistance
++30% to Lightning Resistance
++80 to maximum Energy Shield
+</Item>
+<ItemSet id="1"><Slot name="Body Armour" itemId="1"/></ItemSet>
+</Items>
+<Config><Input name="enemyIsBoss" string="None"/></Config>
+</PathOfBuilding>

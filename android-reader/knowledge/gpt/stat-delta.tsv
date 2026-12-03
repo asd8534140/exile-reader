@@ -1,0 +1,350 @@
+# alias	id	label	weight
+always count as max endurance charges	explicit.stat_1090017486	視為擁有最大數量的耐力球	100
+always count as max frenzy charges	explicit.stat_2046300872	視為擁有最大數量的狂怒球	100
+always count as max power charges	explicit.stat_800091665	視為擁有最大數量的暴擊球	100
+bench crafts count	pseudo.pseudo_number_of_crafted_mods	# 工藝詞綴	100
+bleed dot multiplier	explicit.stat_1423749435	流血 #% 持續傷害加成	100
+bleed multi	explicit.stat_1423749435	流血 #% 持續傷害加成	100
+chaos dot multi	explicit.stat_4055307827	#% 混沌持續傷害加成	100
+chaos dot multiplier	explicit.stat_4055307827	#% 混沌持續傷害加成	100
+chaos res against dot	explicit.stat_2266636761	對持續傷害有 #% 混沌抗性	100
+chaos resistence	pseudo.pseudo_total_chaos_resistance	+#% 總混沌抗性	100
+chaos ress	pseudo.pseudo_total_chaos_resistance	+#% 總混沌抗性	100
+chill and freeze immune while moving	explicit.stat_628032624	移動時不能被冰緩或冰凍	100
+chill immune	explicit.stat_283649372	不能被冰緩	100
+chill immunity	explicit.stat_283649372	不能被冰緩	100
+cold dot multi	explicit.stat_1950806024	#% 冰冷持續傷害加成	100
+cold dot multiplier	explicit.stat_1950806024	#% 冰冷持續傷害加成	100
+cold exposure proc on hit	explicit.stat_2630708439	擊中時有 #% 機率造成冰冷曝曬	100
+cold resistence	pseudo.pseudo_total_cold_resistance	+#% 冰冷抗性	100
+cold resitance	pseudo.pseudo_total_cold_resistance	+#% 冰冷抗性	100
+crit multi for spells	explicit.stat_274716455	#% 法術傷害的暴擊加成	100
+crusader influenced base	pseudo.pseudo_has_crusader_influence	有聖戰軍王勢力	100
+damage over time multi	explicit.stat_3988349707	#% 持續傷害加成	100
+defence base percentile	pseudo.pseudo_base_defence_percentile	#% 基礎防禦百分比	100
+determination mana reservation efficiency	explicit.stat_325889252	堅定增加 #% 魔力保留效用	100
+discipline mana reservation efficiency	explicit.stat_2081344089	紀律增加 #% 魔力保留效用	100
+dot multiplier	explicit.stat_3988349707	#% 持續傷害加成	100
+elder influenced base	pseudo.pseudo_has_elder_influence	有尊師勢力	100
+elusive on crit chance	explicit.stat_2896192589	暴擊時有 #% 機率獲得靈巧	100
+empty affix count	pseudo.pseudo_number_of_empty_affix_mods	# 空詞綴	100
+endurance charge cap	explicit.stat_1515657623	# 最大耐力球	100
+endurance on kill chance	explicit.stat_1054322244	#% 機率擊殺時獲得 1 顆耐力球	100
+endurance when hit chance	explicit.stat_1514657588	被擊中時 #% 機率獲得耐力球	100
+es recovery rate	explicit.stat_988575597	增加 #% 能量護盾恢復率	100
+fire degen multi	explicit.stat_3382807662	#% 火焰持續傷害加成	100
+fire dot multi	explicit.stat_3382807662	#% 火焰持續傷害加成	100
+fire dot multiplier	explicit.stat_3382807662	#% 火焰持續傷害加成	100
+fire exposure proc on hit	explicit.stat_3602667353	擊中時有 #% 機率造成火焰曝曬	100
+fire resistence	pseudo.pseudo_total_fire_resistance	+#% 火焰抗性	100
+fire resitance	pseudo.pseudo_total_fire_resistance	+#% 火焰抗性	100
+flat channeling mana cost	explicit.stat_2421446548	# 引導施放技能的總魔力消耗	100
+flat channelling mana cost	explicit.stat_2421446548	# 引導施放技能的總魔力消耗	100
+flat crit chance	explicit.stat_1909401378	#% 暴擊率	100
+flat life regeneration	pseudo.pseudo_total_life_regen	# 每秒生命回復	100
+flat life regen per second	pseudo.pseudo_total_life_regen	# 每秒生命回復	100
+fortification cap	explicit.stat_2094299742	# 最大護體	100
+fracture count	pseudo.pseudo_number_of_fractured_mods	# 破裂詞綴	100
+fractured affix count	pseudo.pseudo_number_of_fractured_mods	# 破裂詞綴	100
+free prefix count	pseudo.pseudo_number_of_empty_prefix_mods	# 空前綴	100
+free suffix count	pseudo.pseudo_number_of_empty_suffix_mods	# 空後綴	100
+freeze immune	explicit.stat_876831634	不能被冰凍	100
+freeze immunity	explicit.stat_876831634	不能被冰凍	100
+frenzy charge cap	explicit.stat_4078695	# 最大狂怒球	100
+frenzy on kill chance	explicit.stat_1826802197	擊殺時有 #% 機率獲得 1 顆狂怒球	100
+gain frenzy charge on hit chance	explicit.stat_2323242761	擊中時有 #% 機率獲得 1 顆狂怒球	100
+gain power charge on hit chance	explicit.stat_1453197917	擊中時有 #% 機率獲得 1 顆暴擊球	100
+generic dot multi	explicit.stat_3988349707	#% 持續傷害加成	100
+generic life res efficiency	explicit.stat_635485889	增加 #% 技能的生命保留效用	100
+generic mana res efficiency	explicit.stat_4237190083	增加 #% 技能的魔力保留效用	100
+golem count cap	explicit.stat_2821079699	# 魔像最大上限	100
+herald mana reservation efficiency	explicit.stat_3078295401	增加 #% 捷技能的魔力保留效用	100
+holy relic count cap	explicit.stat_2056575682	# 召喚聖物最大數量	100
+hunter influenced base	pseudo.pseudo_has_hunter_influence	有狩獵者勢力	100
+ignite dot multi from crits	explicit.stat_3867887711	來自暴擊的點燃 #% 持續傷害加成	100
+implicit mod count	pseudo.pseudo_number_of_implicit_mods	# 固定詞綴	100
+increased poison damage	explicit.stat_1290399200	增加 #% 中毒傷害	100
+influence count	pseudo.pseudo_has_influence_count	有 # 勢力	100
+life recovery rate with vitality	explicit.stat_2690790844	被活力影響時，增加 #% 生命恢復率	100
+lightning exposure proc on hit	explicit.stat_4265906483	擊中時有 #% 機率造成閃電曝曬	100
+lightning resistence	pseudo.pseudo_total_lightning_resistance	+#% 閃電抗性	100
+lightning resitance	pseudo.pseudo_total_lightning_resistance	+#% 閃電抗性	100
+maximun life	pseudo.pseudo_total_life	+# 最大生命	100
+maximun life total	pseudo.pseudo_total_life	+# 最大生命	100
+maximun mana	pseudo.pseudo_total_mana	+# 最大魔力	100
+mine mana reservation efficiency	explicit.stat_2265342288	增加 #% 投擲地雷技能的魔力保留效用	100
+minimum endurance charge floor	explicit.stat_3706959521	# 最小耐力球	100
+minimum frenzy charge floor	explicit.stat_658456881	# 最小狂怒球	100
+minimum power charge floor	explicit.stat_1999711879	# 最小暴擊球	100
+minumum endurance charges	explicit.stat_3706959521	# 最小耐力球	100
+minumum frenzy charges	explicit.stat_658456881	# 最小狂怒球	100
+minumum power charges	explicit.stat_1999711879	# 最小暴擊球	100
+movement skill cdr	explicit.stat_1124980805	增加 #% 位移技能的冷卻時間恢復率	100
+on kill onslaught chance	explicit.stat_2453026567	擊殺時有 #% 機率獲得猛攻 10 秒	100
+open prefixes count	pseudo.pseudo_number_of_empty_prefix_mods	# 空前綴	100
+open suffixes count	pseudo.pseudo_number_of_empty_suffix_mods	# 空後綴	100
+phasing on kill chance	explicit.stat_2918708827	擊殺時有 #% 機率獲得 4 秒迷蹤效果	100
+phys dot multi	explicit.stat_1314617696	#% 物理持續傷害加成	100
+phys dot multiplier	explicit.stat_1314617696	#% 物理持續傷害加成	100
+physical explode on kill	explicit.stat_1220361974	被你擊殺的敵人會爆炸，造成 #% 它們生命的物理傷害	100
+physical taken as fire	explicit.stat_1004468512	#% 的物理傷害承受為火焰傷害	100
+phys taken as fire	explicit.stat_1004468512	#% 的物理傷害承受為火焰傷害	100
+power charge cap	explicit.stat_227523295	# 最大暴擊球	100
+power on kill chance	explicit.stat_2483795307	擊殺時有 #% 機率獲得 1 顆暴擊球	100
+rage cap	explicit.stat_1181501418	增加#最大怒氣	100
+redeemer influenced base	pseudo.pseudo_has_redeemer_influence	有救贖者勢力	100
+shaper influenced base	pseudo.pseudo_has_shaper_influence	有塑者勢力	100
+shock and ignite immune while moving	explicit.stat_3592330380	移動時不能被感電或點燃	100
+shock immune	explicit.stat_491899612	不能被感電	100
+shock immunity	explicit.stat_491899612	不能被感電	100
+skeleton count cap	explicit.stat_1225383362	# 最大骷髏數量	100
+skill mana reservation efficiency	explicit.stat_4237190083	增加 #% 技能的魔力保留效用	100
+spectre count cap	explicit.stat_125218179	# 最大幽魂數量	100
+spell crit multi	explicit.stat_274716455	#% 法術傷害的暴擊加成	100
+spell supp chance	explicit.stat_3680664274	#% 壓抑法術傷害率	100
+spell suppression chance	explicit.stat_3680664274	#% 壓抑法術傷害率	100
+spell supression chance	explicit.stat_3680664274	#% 壓抑法術傷害率	100
+srs count cap	explicit.stat_3143579606	# 最大憤怒狂靈數量	100
+suppression %	explicit.stat_3680664274	#% 壓抑法術傷害率	100
+tailwind if crit recently	explicit.stat_1085545682	若你近期有造成暴擊，你獲得流順之風	100
+totem count cap	explicit.stat_429867172	# 召喚圖騰的最大數量	100
+trap throwing cdr	explicit.stat_3417757416	增加 #% 陷阱冷卻時間恢復率	100
+travel skill cdr	explicit.stat_2308278768	增加 #% 快行技能冷卻時間恢復率	100
+warlord influenced base	pseudo.pseudo_has_warlord_influence	有總督軍勢力	100
+zombie count cap	explicit.stat_966747987	# 最大殭屍數量	100
+不會感電	explicit.stat_491899612	不能被感電	100
+不會結冰	explicit.stat_876831634	不能被冰凍	100
+不會被冰凍	explicit.stat_876831634	不能被冰凍	100
+中毒傷害提高	explicit.stat_1290399200	增加 #% 中毒傷害	100
+傷害持續加成	explicit.stat_3988349707	#% 持續傷害加成	100
+免被凍住	explicit.stat_876831634	不能被冰凍	100
+免被感電	explicit.stat_491899612	不能被感電	100
+全域暴傷合計	pseudo.pseudo_global_critical_strike_multiplier	+#% Global Critical Strike Multiplier	100
+全域暴擊傷害倍率	pseudo.pseudo_global_critical_strike_multiplier	+#% Global Critical Strike Multiplier	100
+全域暴擊機率合計	pseudo.pseudo_global_critical_strike_chance	+#% Global Critical Strike Chance	100
+全域爆傷倍率	pseudo.pseudo_global_critical_strike_multiplier	+#% Global Critical Strike Multiplier	100
+全域爆率合計	pseudo.pseudo_global_critical_strike_chance	+#% Global Critical Strike Chance	100
+全技能生命保留效率	explicit.stat_635485889	增加 #% 技能的生命保留效用	100
+全技能魔力保留效率	explicit.stat_4237190083	增加 #% 技能的魔力保留效用	100
+冰冷dot倍率	explicit.stat_1950806024	#% 冰冷持續傷害加成	100
+冰冷坑性	pseudo.pseudo_total_cold_resistance	+#% 冰冷抗性	100
+冰冷持傷加成	explicit.stat_1950806024	#% 冰冷持續傷害加成	100
+冰冷持續倍率	explicit.stat_1950806024	#% 冰冷持續傷害加成	100
+冰冷持續加成	explicit.stat_1950806024	#% 冰冷持續傷害加成	100
+冰持續倍率	explicit.stat_1950806024	#% 冰冷持續傷害加成	100
+冰持續傷害倍率	explicit.stat_1950806024	#% 冰冷持續傷害加成	100
+勢力詞綴來源數	pseudo.pseudo_has_influence_count	有 # 勢力	100
+受到活力時的生命回復率	explicit.stat_2690790844	被活力影響時，增加 #% 生命恢復率	100
+受到物傷轉火	explicit.stat_1004468512	#% 的物理傷害承受為火焰傷害	100
+受擊回紅球機率	explicit.stat_1514657588	被擊中時 #% 機率獲得耐力球	100
+可用前綴格數	pseudo.pseudo_number_of_empty_prefix_mods	# 空前綴	100
+可用後綴格數	pseudo.pseudo_number_of_empty_suffix_mods	# 空後綴	100
+可用詞綴格數	pseudo.pseudo_number_of_empty_affix_mods	# 空詞綴	100
+命中冰曝曬機率	explicit.stat_2630708439	擊中時有 #% 機率造成冰冷曝曬	100
+命中冰曝機率	explicit.stat_2630708439	擊中時有 #% 機率造成冰冷曝曬	100
+命中拿暴擊球機率	explicit.stat_1453197917	擊中時有 #% 機率獲得 1 顆暴擊球	100
+命中拿狂怒球機率	explicit.stat_2323242761	擊中時有 #% 機率獲得 1 顆狂怒球	100
+命中火曝曬機率	explicit.stat_3602667353	擊中時有 #% 機率造成火焰曝曬	100
+命中火曝機率	explicit.stat_3602667353	擊中時有 #% 機率造成火焰曝曬	100
+命中閃電曝曬機率	explicit.stat_4265906483	擊中時有 #% 機率造成閃電曝曬	100
+命中電曝機率	explicit.stat_4265906483	擊中時有 #% 機率造成閃電曝曬	100
+固定生命每秒再生	pseudo.pseudo_total_life_regen	# 每秒生命回復	100
+圖騰數量上限	explicit.stat_429867172	# 召喚圖騰的最大數量	100
+地雷技能魔力保留效率	explicit.stat_2265342288	增加 #% 投擲地雷技能的魔力保留效用	100
+地雷魔力保留效用	explicit.stat_2265342288	增加 #% 投擲地雷技能的魔力保留效用	100
+基底防禦百分位	pseudo.pseudo_base_defence_percentile	#% 基礎防禦百分比	100
+基礎暴擊率增加點數	explicit.stat_1909401378	#% 暴擊率	100
+堅定光環保留效用	explicit.stat_325889252	堅定增加 #% 魔力保留效用	100
+堅定光環魔力保留效率	explicit.stat_325889252	堅定增加 #% 魔力保留效用	100
+塑界者底子	pseudo.pseudo_has_shaper_influence	有塑者勢力	100
+塑者底材	pseudo.pseudo_has_shaper_influence	有塑者勢力	100
+增加毒傷	explicit.stat_1290399200	增加 #% 中毒傷害	100
+壓抑法術傷害機率	explicit.stat_3680664274	#% 壓抑法術傷害率	100
+尊師底子	pseudo.pseudo_has_elder_influence	有尊師勢力	100
+尊師底材	pseudo.pseudo_has_elder_influence	有尊師勢力	100
+對持續傷害的混抗	explicit.stat_2266636761	對持續傷害有 #% 混沌抗性	100
+工作台工藝條數	pseudo.pseudo_number_of_crafted_mods	# 工藝詞綴	100
+工作台詞綴數量	pseudo.pseudo_number_of_crafted_mods	# 工藝詞綴	100
+工藝詞綴條數	pseudo.pseudo_number_of_crafted_mods	# 工藝詞綴	100
+幽魂數量上限	explicit.stat_125218179	# 最大幽魂數量	100
+幽魂最大隻數	explicit.stat_125218179	# 最大幽魂數量	100
+底子防禦百分位	pseudo.pseudo_base_defence_percentile	#% 基礎防禦百分比	100
+底材防禦百分位	pseudo.pseudo_base_defence_percentile	#% 基礎防禦百分比	100
+引導技能魔力消耗固定值	explicit.stat_2421446548	# 引導施放技能的總魔力消耗	100
+引導技能魔耗固定值	explicit.stat_2421446548	# 引導施放技能的總魔力消耗	100
+影響勢力種類數	pseudo.pseudo_has_influence_count	有 # 勢力	100
+怒氣層數上限	explicit.stat_1181501418	增加#最大怒氣	100
+憤怒狂靈最大隻數	explicit.stat_3143579606	# 最大憤怒狂靈數量	100
+戰吼冷卻回復率	explicit.stat_4159248054	增加 #% 戰吼冷卻時間恢復率	100
+戰吼冷卻恢復速度	explicit.stat_4159248054	增加 #% 戰吼冷卻時間恢復率	100
+打中機率給綠球	explicit.stat_2323242761	擊中時有 #% 機率獲得 1 顆狂怒球	100
+打中機率給藍球	explicit.stat_1453197917	擊中時有 #% 機率獲得 1 顆暴擊球	100
+打死機率給紅球	explicit.stat_1054322244	#% 機率擊殺時獲得 1 顆耐力球	100
+打死機率給綠球	explicit.stat_1826802197	擊殺時有 #% 機率獲得 1 顆狂怒球	100
+打死機率給藍球	explicit.stat_2483795307	擊殺時有 #% 機率獲得 1 顆暴擊球	100
+承受物傷轉火傷	explicit.stat_1004468512	#% 的物理傷害承受為火焰傷害	100
+抑制法術傷害率	explicit.stat_3680664274	#% 壓抑法術傷害率	100
+投擲陷阱冷卻回復率	explicit.stat_3417757416	增加 #% 陷阱冷卻時間恢復率	100
+投陷阱冷卻回復速度	explicit.stat_3417757416	增加 #% 陷阱冷卻時間恢復率	100
+持續傷害倍數	explicit.stat_3988349707	#% 持續傷害加成	100
+持續傷害加成倍率	explicit.stat_3988349707	#% 持續傷害加成	100
+挨打機率給紅球	explicit.stat_1514657588	被擊中時 #% 機率獲得耐力球	100
+捷光環保留效用	explicit.stat_3078295401	增加 #% 捷技能的魔力保留效用	100
+捷技能魔力保留效率	explicit.stat_3078295401	增加 #% 捷技能的魔力保留效用	100
+擊中冰曝機率	explicit.stat_2630708439	擊中時有 #% 機率造成冰冷曝曬	100
+擊中機率綠球	explicit.stat_2323242761	擊中時有 #% 機率獲得 1 顆狂怒球	100
+擊中機率藍球	explicit.stat_1453197917	擊中時有 #% 機率獲得 1 顆暴擊球	100
+擊中火曝機率	explicit.stat_3602667353	擊中時有 #% 機率造成火焰曝曬	100
+擊中電曝機率	explicit.stat_4265906483	擊中時有 #% 機率造成閃電曝曬	100
+擊殺機率給暴擊球	explicit.stat_2483795307	擊殺時有 #% 機率獲得 1 顆暴擊球	100
+擊殺機率給狂怒球	explicit.stat_1826802197	擊殺時有 #% 機率獲得 1 顆狂怒球	100
+擊殺機率給耐力球	explicit.stat_1054322244	#% 機率擊殺時獲得 1 顆耐力球	100
+擊殺機率迷蹤	explicit.stat_2918708827	擊殺時有 #% 機率獲得 4 秒迷蹤效果	100
+擊殺物爆	explicit.stat_1220361974	被你擊殺的敵人會爆炸，造成 #% 它們生命的物理傷害	100
+擊殺物理屍爆	explicit.stat_1220361974	被你擊殺的敵人會爆炸，造成 #% 它們生命的物理傷害	100
+救贖者底材	pseudo.pseudo_has_redeemer_influence	有救贖者勢力	100
+旅行技冷卻回復速度	explicit.stat_2308278768	增加 #% 快行技能冷卻時間恢復率	100
+旅行技能冷卻恢復率	explicit.stat_2308278768	增加 #% 快行技能冷卻時間恢復率	100
+暴擊時拿靈巧機率	explicit.stat_2896192589	暴擊時有 #% 機率獲得靈巧	100
+暴擊率直接加點	explicit.stat_1909401378	#% 暴擊率	100
+暴擊球固定最低數	explicit.stat_1999711879	# 最小暴擊球	100
+暴擊球最大上限	explicit.stat_227523295	# 最大暴擊球	100
+暴擊球最少保有數	explicit.stat_1999711879	# 最小暴擊球	100
+暴擊觸發靈巧機率	explicit.stat_2896192589	暴擊時有 #% 機率獲得靈巧	100
+暴擊造成點燃的持傷加成	explicit.stat_3867887711	來自暴擊的點燃 #% 持續傷害加成	100
+暴擊點燃持續倍率	explicit.stat_3867887711	來自暴擊的點燃 #% 持續傷害加成	100
+最低暴擊囚	explicit.stat_1999711879	# 最小暴擊球	100
+最大暴球	explicit.stat_227523295	# 最大暴擊球	100
+最大模力	pseudo.pseudo_total_mana	+# 最大魔力	100
+最大狂球	explicit.stat_4078695	# 最大狂怒球	100
+最大生名	pseudo.pseudo_total_life	+# 最大生命	100
+最大紅色耐力球	explicit.stat_1515657623	# 最大耐力球	100
+最大綠色狂怒球	explicit.stat_4078695	# 最大狂怒球	100
+最大耐球	explicit.stat_1515657623	# 最大耐力球	100
+最大藍良	pseudo.pseudo_total_mana	+# 最大魔力	100
+最大藍色暴擊球	explicit.stat_227523295	# 最大暴擊球	100
+最大護體層數	explicit.stat_2094299742	# 最大護體	100
+最小爆擊囚	explicit.stat_1999711879	# 最小暴擊球	100
+最小狂努球	explicit.stat_658456881	# 最小狂怒球	100
+最小耐立球	explicit.stat_3706959521	# 最小耐力球	100
+最少狂努球	explicit.stat_658456881	# 最小狂怒球	100
+最少耐立球	explicit.stat_3706959521	# 最小耐力球	100
+殭屍上限數	explicit.stat_966747987	# 最大殭屍數量	100
+殭屍最大隻數	explicit.stat_966747987	# 最大殭屍數量	100
+殺怪取得猛攻機率	explicit.stat_2453026567	擊殺時有 #% 機率獲得猛攻 10 秒	100
+殺怪機率紅球	explicit.stat_1054322244	#% 機率擊殺時獲得 1 顆耐力球	100
+殺怪機率綠球	explicit.stat_1826802197	擊殺時有 #% 機率獲得 1 顆狂怒球	100
+殺怪機率藍球	explicit.stat_2483795307	擊殺時有 #% 機率獲得 1 顆暴擊球	100
+殺敵物理爆炸	explicit.stat_1220361974	被你擊殺的敵人會爆炸，造成 #% 它們生命的物理傷害	100
+殺敵給迷蹤機率	explicit.stat_2918708827	擊殺時有 #% 機率獲得 4 秒迷蹤效果	100
+每秒生命秒回	pseudo.pseudo_total_life_regen	# 每秒生命回復	100
+法術傷害壓抑率	explicit.stat_3680664274	#% 壓抑法術傷害率	100
+法術傷害抑至機率	explicit.stat_3680664274	#% 壓抑法術傷害率	100
+法術傷害暴擊倍率	explicit.stat_274716455	#% 法術傷害的暴擊加成	100
+法術壓仰率	explicit.stat_3680664274	#% 壓抑法術傷害率	100
+法術壓制几率	explicit.stat_3680664274	#% 壓抑法術傷害率	100
+法術壓制機率	explicit.stat_3680664274	#% 壓抑法術傷害率	100
+法術壓制率	explicit.stat_3680664274	#% 壓抑法術傷害率	100
+法術壓抑率	explicit.stat_3680664274	#% 壓抑法術傷害率	100
+法術抑制率	explicit.stat_3680664274	#% 壓抑法術傷害率	100
+法術暴傷倍率	explicit.stat_274716455	#% 法術傷害的暴擊加成	100
+活力光環影響時生命恢復率	explicit.stat_2690790844	被活力影響時，增加 #% 生命恢復率	100
+流血持傷倍率	explicit.stat_1423749435	流血 #% 持續傷害加成	100
+流血持傷加成	explicit.stat_1423749435	流血 #% 持續傷害加成	100
+流血持續倍率	explicit.stat_1423749435	流血 #% 持續傷害加成	100
+混抗僅限持續傷害	explicit.stat_2266636761	對持續傷害有 #% 混沌抗性	100
+混沌dot倍率	explicit.stat_4055307827	#% 混沌持續傷害加成	100
+混沌坑性	pseudo.pseudo_total_chaos_resistance	+#% 總混沌抗性	100
+混沌抗姓	pseudo.pseudo_total_chaos_resistance	+#% 總混沌抗性	100
+混沌持傷倍率	explicit.stat_4055307827	#% 混沌持續傷害加成	100
+混沌持傷加成	explicit.stat_4055307827	#% 混沌持續傷害加成	100
+混沌持續倍率	explicit.stat_4055307827	#% 混沌持續傷害加成	100
+混沌持續傷害倍率	explicit.stat_4055307827	#% 混沌持續傷害加成	100
+火持續倍率	explicit.stat_3382807662	#% 火焰持續傷害加成	100
+火持續傷害倍率	explicit.stat_3382807662	#% 火焰持續傷害加成	100
+火焰dot倍率	explicit.stat_3382807662	#% 火焰持續傷害加成	100
+火焰坑性	pseudo.pseudo_total_fire_resistance	+#% 火焰抗性	100
+火焰持傷加成	explicit.stat_3382807662	#% 火焰持續傷害加成	100
+火焰持續倍率	explicit.stat_3382807662	#% 火焰持續傷害加成	100
+火焰持續加成	explicit.stat_3382807662	#% 火焰持續傷害加成	100
+火靈數量上限	explicit.stat_3143579606	# 最大憤怒狂靈數量	100
+物理承傷轉火	explicit.stat_1004468512	#% 的物理傷害承受為火焰傷害	100
+物理持傷加成	explicit.stat_1314617696	#% 物理持續傷害加成	100
+物理持續倍率	explicit.stat_1314617696	#% 物理持續傷害加成	100
+物理持續傷害倍率	explicit.stat_1314617696	#% 物理持續傷害加成	100
+狂怒球固定最低數	explicit.stat_658456881	# 最小狂怒球	100
+狂怒球最大上限	explicit.stat_4078695	# 最大狂怒球	100
+狂怒球最少保有數	explicit.stat_658456881	# 最小狂怒球	100
+狩獵者底子	pseudo.pseudo_has_hunter_influence	有狩獵者勢力	100
+狩獵者底材	pseudo.pseudo_has_hunter_influence	有狩獵者勢力	100
+生名上限	pseudo.pseudo_total_life	+# 最大生命	100
+生命保留效率提高	explicit.stat_635485889	增加 #% 技能的生命保留效用	100
+生命每秒回復點數	pseudo.pseudo_total_life_regen	# 每秒生命回復	100
+生命藥劑恢復率	explicit.stat_51994685	增加 #% 藥劑生命恢復率	100
+生命藥水回復速率	explicit.stat_51994685	增加 #% 藥劑生命恢復率	100
+盛怒上限層數	explicit.stat_1181501418	增加#最大怒氣	100
+盛怒最大層數	explicit.stat_1181501418	增加#最大怒氣	100
+督軍底子	pseudo.pseudo_has_warlord_influence	有總督軍勢力	100
+破碎詞綴數量	pseudo.pseudo_number_of_fractured_mods	# 破裂詞綴	100
+破裂條數	pseudo.pseudo_number_of_fractured_mods	# 破裂詞綴	100
+破裂詞綴條數	pseudo.pseudo_number_of_fractured_mods	# 破裂詞綴	100
+秒回固定生命	pseudo.pseudo_total_life_regen	# 每秒生命回復	100
+移動中免冰緩冰凍	explicit.stat_628032624	移動時不能被冰緩或冰凍	100
+移動中免感電點燃	explicit.stat_3592330380	移動時不能被感電或點燃	100
+移動技冷卻回復速度	explicit.stat_1124980805	增加 #% 位移技能的冷卻時間恢復率	100
+移動技能冷卻恢復率	explicit.stat_1124980805	增加 #% 位移技能的冷卻時間恢復率	100
+算作滿暴擊球	explicit.stat_800091665	視為擁有最大數量的暴擊球	100
+算作滿狂怒球	explicit.stat_2046300872	視為擁有最大數量的狂怒球	100
+算作滿耐力球	explicit.stat_1090017486	視為擁有最大數量的耐力球	100
+紀律光環保留效用	explicit.stat_2081344089	紀律增加 #% 魔力保留效用	100
+紀律光環魔力保留效率	explicit.stat_2081344089	紀律增加 #% 魔力保留效用	100
+紅球保底	explicit.stat_3706959521	# 最小耐力球	100
+紅球保底數	explicit.stat_3706959521	# 最小耐力球	100
+紅球容量	explicit.stat_1515657623	# 最大耐力球	100
+絕對暴擊率	explicit.stat_1909401378	#% 暴擊率	100
+綠球保底	explicit.stat_658456881	# 最小狂怒球	100
+綠球保底數	explicit.stat_658456881	# 最小狂怒球	100
+綠球容量	explicit.stat_4078695	# 最大狂怒球	100
+總全域暴傷	pseudo.pseudo_global_critical_strike_multiplier	+#% Global Critical Strike Multiplier	100
+總全域暴率	pseudo.pseudo_global_critical_strike_chance	+#% Global Critical Strike Chance	100
+總召喚圖騰上限	explicit.stat_429867172	# 召喚圖騰的最大數量	100
+總督軍底材	pseudo.pseudo_has_warlord_influence	有總督軍勢力	100
+耐力球固定最低數	explicit.stat_3706959521	# 最小耐力球	100
+耐力球最大上限	explicit.stat_1515657623	# 最大耐力球	100
+耐力球最少保有數	explicit.stat_3706959521	# 最小耐力球	100
+聖戰軍王底子	pseudo.pseudo_has_crusader_influence	有聖戰軍王勢力	100
+聖戰軍王底材	pseudo.pseudo_has_crusader_influence	有聖戰軍王勢力	100
+聖物數量上限	explicit.stat_2056575682	# 召喚聖物最大數量	100
+聖物最大隻數	explicit.stat_2056575682	# 召喚聖物最大數量	100
+能盾回復速率	explicit.stat_988575597	增加 #% 能量護盾恢復率	100
+藍球保底	explicit.stat_1999711879	# 最小暴擊球	100
+藍球保底數	explicit.stat_1999711879	# 最小暴擊球	100
+藍球容量	explicit.stat_227523295	# 最大暴擊球	100
+藥水回生命速率	explicit.stat_51994685	增加 #% 藥劑生命恢復率	100
+藥水回魔速率	explicit.stat_1412217137	增加 #% 藥劑魔力恢復率	100
+被打機率紅球	explicit.stat_1514657588	被擊中時 #% 機率獲得耐力球	100
+視同滿紅球	explicit.stat_1090017486	視為擁有最大數量的耐力球	100
+視同滿綠球	explicit.stat_2046300872	視為擁有最大數量的狂怒球	100
+視同滿藍球	explicit.stat_800091665	視為擁有最大數量的暴擊球	100
+視為滿紅球	explicit.stat_1090017486	視為擁有最大數量的耐力球	100
+視為滿綠球	explicit.stat_2046300872	視為擁有最大數量的狂怒球	100
+視為滿藍球	explicit.stat_800091665	視為擁有最大數量的暴擊球	100
+護盾回復速率	explicit.stat_988575597	增加 #% 能量護盾恢復率	100
+護體上限層數	explicit.stat_2094299742	# 最大護體	100
+護體層數上限	explicit.stat_2094299742	# 最大護體	100
+跑動時免冰緩冰凍	explicit.stat_628032624	移動時不能被冰緩或冰凍	100
+跑動時免感電點燃	explicit.stat_3592330380	移動時不能被感電或點燃	100
+近期暴擊時順風	explicit.stat_1085545682	若你近期有造成暴擊，你獲得流順之風	100
+近期暴擊獲得尾流	explicit.stat_1085545682	若你近期有造成暴擊，你獲得流順之風	100
+通用持續傷害倍率	explicit.stat_3988349707	#% 持續傷害加成	100
+通用生命保留效用	explicit.stat_635485889	增加 #% 技能的生命保留效用	100
+通用魔力保留效用	explicit.stat_4237190083	增加 #% 技能的魔力保留效用	100
+閃電坑性	pseudo.pseudo_total_lightning_resistance	+#% 閃電抗性	100
+雙勢力計數	pseudo.pseudo_has_influence_count	有 # 勢力	100
+骷髏上限數	explicit.stat_1225383362	# 最大骷髏數量	100
+骷髏最大隻數	explicit.stat_1225383362	# 最大骷髏數量	100
+魔像最大隻數	explicit.stat_2821079699	# 魔像最大上限	100
+魔力保留效率提高	explicit.stat_4237190083	增加 #% 技能的魔力保留效用	100
+魔力藥劑恢復率	explicit.stat_1412217137	增加 #% 藥劑魔力恢復率	100
+魔力藥水回復速率	explicit.stat_1412217137	增加 #% 藥劑魔力恢復率	100
+魔立上限	pseudo.pseudo_total_mana	+# 最大魔力	100

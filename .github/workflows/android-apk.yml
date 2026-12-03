@@ -1,0 +1,209 @@
+name: Android APK
+
+# Builds 流亡查閱器 with the official Android SDK + Gradle (AGP 8.7.3), restores the PP-OCRv6
+# model that the development container could not download, reruns the offline checks and
+# uploads an installable APK as a workflow artifact.
+#
+# Optional repository secrets (Settings → Secrets and variables → Actions):
+#   POE_KEYSTORE_BASE64  base64 of poe-reader-release.p12 (signing kit v1.8.0)
+#   POE_KEYSTORE_PASSWORD  contents of password.txt
+# With both set, a release APK signed like the v1.8.0 release is built (installs over it).
+# Without them, a debug-signed APK is built (must uninstall other builds first).
+
+on:
+  push:
+    # claude/** removed on purpose: every push there spent ~7 build minutes of the 2,000 free Actions minutes; build with workflow_dispatch (publish) instead
+    branches: ['main', 'master']
+    paths: ['android-reader/**', '.github/workflows/android-apk.yml']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish a GitHub Release after a successful build (打包)'
+        type: boolean
+        default: false
+      kind:
+        description: 'test = pre-release (any branch); formal = latest release (main only, needs the real signing key)'
+        type: choice
+        options: [test, formal]
+        default: test
+
+permissions:
+  contents: write   # only used to commit the SHA-pinned PP-OCRv6 model back when it is missing
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Restore PP-OCRv6 rec small (ModelScope, SHA-256 pinned)
+        id: v6
+        continue-on-error: true
+        working-directory: android-reader
+        run: |
+          url=https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.9.2/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
+          curl -fL --retry 3 --max-time 300 -o /tmp/v6.onnx "$url"
+          echo "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884  /tmp/v6.onnx" | sha256sum -c -
+          mv /tmp/v6.onnx assets/ppocr/PP-OCRv6_rec_small.onnx
+          python3 -I tools/restore-assets.py --check --lock tools/assets-v1.7.9.lock.json || true
+
+      - name: Upstream ExileAppraiser v0.3.13 checkout
+        uses: actions/checkout@v4
+        with:
+          repository: Hsiung-Shao/exile-appraiser
+          ref: v0.3.13
+          path: upstream
+          lfs: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Path of Building calculator package (PoB Community, MIT, pinned commit)
+        run: |
+          git init -q "$RUNNER_TEMP/pob" && cd "$RUNNER_TEMP/pob"
+          git remote add origin https://github.com/PathOfBuildingCommunity/PathOfBuilding
+          git sparse-checkout set src runtime
+          git fetch -q --depth 1 --filter=blob:none origin 5606cc64fa9f15694e69001a52b90aa968d01a86
+          git checkout -q FETCH_HEAD
+          cd "$GITHUB_WORKSPACE" && android-reader/tools/pack_pob.sh "$RUNNER_TEMP/pob" android-reader/assets/pob/pob.zip
+
+      - name: Offline checks (upstream tests, bundle, golden queries, JVM)
+        run: |
+          sudo apt-get install -y -q luajit   # real LuaJIT: reference for the PoB parity check
+          (cd upstream && npm ci --ignore-scripts --no-audit --no-fund --workspace=poe1 --workspace=core)
+          tools=$RUNNER_TEMP/tools; mkdir -p "$tools"
+          curl -fsSL -o "$tools/json.jar" https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar
+          curl -fsSL -o "$tools/jsoup.jar" https://repo.maven.apache.org/maven2/org/jsoup/jsoup/1.19.1/jsoup-1.19.1.jar
+          curl -fsSL -o "$tools/luaj.jar" https://repo.maven.apache.org/maven2/org/luaj/luaj-jse/3.0.1/luaj-jse-3.0.1.jar
+          curl -fsSL -o "$tools/ort.aar" https://repo.maven.apache.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.20.0/onnxruntime-android-1.20.0.aar
+          unzip -p "$tools/ort.aar" classes.jar > "$tools/ort.jar"
+          sdkm=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes | "$sdkm" "platforms;android-35" > /dev/null
+          python3 -I - "$ANDROID_HOME/platforms/android-35/android.jar" "$tools/android-compile.jar" <<'PY'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as s, zipfile.ZipFile(sys.argv[2], 'w') as o:
+              for e in s.infolist():
+                  if e.filename.endswith('.class') and not e.filename.startswith(('java/', 'javax/', 'org/w3c/', 'org/xml/sax/')):
+                      o.writestr(e, s.read(e))
+          PY
+          mkdir -p "$RUNNER_TEMP/pobpack" && unzip -q android-reader/assets/pob/pob.zip -d "$RUNNER_TEMP/pobpack"
+          UPSTREAM="$PWD/upstream" TOOLS="$tools" POB_PACK="$RUNNER_TEMP/pobpack" SKIP_BROWSER=1 android-reader/tools/run-checks.sh
+
+      - name: Signing key (optional secrets)
+        env:
+          KEY_B64: ${{ secrets.POE_KEYSTORE_BASE64 }}
+          KEY_PASS: ${{ secrets.POE_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEY_B64" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+            echo "POE_SIGN_KEYSTORE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
+            echo "POE_SIGN_PASSWORD=$(printf %s "$KEY_PASS" | tr -d '\r\n')" >> "$GITHUB_ENV"
+            echo "VARIANT=release" >> "$GITHUB_ENV"
+          else
+            echo "No signing secrets: building a debug-signed APK."
+            echo "VARIANT=debug" >> "$GITHUB_ENV"
+          fi
+
+      - name: Gradle build
+        working-directory: android-reader
+        run: |
+          task=assemble$(echo "${VARIANT:0:1}" | tr a-z A-Z)${VARIANT:1}
+          gradle --no-daemon "$task"
+          apk=$(find build/outputs/apk -name '*.apk' | head -1)
+          mkdir -p "$RUNNER_TEMP/out"
+          ver=$(sed -n "s/.*versionName '\([^']*\)'.*/\1/p" build.gradle | head -1)
+          echo "VERSION=$ver" >> "$GITHUB_ENV"
+          cp "$apk" "$RUNNER_TEMP/out/POE-Reader-Float-v$ver-$VARIANT-ci.apk"
+          sha256sum "$RUNNER_TEMP/out/"*.apk
+          ls -la "$RUNNER_TEMP/out"
+
+      - name: Inspect APK
+        run: |
+          apk=$(ls "$RUNNER_TEMP"/out/*.apk)
+          unzip -l "$apk" | grep -E 'ppocr/|itemdb/.*gz|ocr/.*gz|lib/|appraiser/exile-core' || true
+          # Gradle stores assets/*.gz un-gzipped without ".gz" (AssetStreams reads both); the item database must be there.
+          unzip -l "$apk" | grep -E 'assets/itemdb/(poe1-330|tier-ladders)\.tsv|assets/ocr/chi_tra' || { echo "item database missing from APK"; exit 1; }
+          echo "v6 in APK: $(unzip -p "$apk" assets/ppocr/PP-OCRv6_rec_small.onnx 2>/dev/null | sha256sum)"
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$bt/aapt" dump badging "$apk" | head -3
+          "$bt/apksigner" verify --print-certs "$apk" | head -2
+          # The permanent signing key chosen on 2026-11-25 (replaces the lost v1.8.0 key). Its certificate
+          # fingerprint is pinned here: a release-signed build with any other key fails.
+          want=5cbd4786416aaea5b66177c15558c4e78216edc8874b38d17fe8b9446eadd910
+          got=$("$bt/apksigner" verify --print-certs "$apk" | grep -m1 'SHA-256 digest' | sed 's/.*digest: //')
+          if [ "$VARIANT" = release ] && [ "$got" != "$want" ]; then echo "Signing key is NOT the permanent one ($got)"; exit 1; fi
+          # Same package, and a versionCode that agrees between manifest and gradle.
+          pkg=$("$bt/aapt" dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          [ "$pkg" = tw.poepocket.reader ] || { echo "package changed: $pkg"; exit 1; }
+          mc=$(sed -n 's/.*android:versionCode="\([0-9]*\)".*/\1/p' android-reader/AndroidManifest.xml | head -1)
+          gc=$(sed -n 's/.*versionCode \([0-9]*\).*/\1/p' android-reader/build.gradle | head -1)
+          [ "$mc" = "$gc" ] || { echo "versionCode differs: manifest $mc, gradle $gc"; exit 1; }
+          [ "$VARIANT" = release ] && echo "Signed with the permanent key: OK"
+
+      - name: Commit restored PP-OCRv6 model to this branch (once)
+        if: steps.v6.outcome == 'success' && github.event_name == 'push'
+        run: |
+          f=android-reader/assets/ppocr/PP-OCRv6_rec_small.onnx
+          if git ls-files --error-unmatch "$f" >/dev/null 2>&1; then echo "already committed"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$f"
+          git commit -m "Restore PP-OCRv6_rec_small.onnx (RapidAI v3.9.2, sha256 6f327246…, Apache-2.0)"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true   # Actions storage may be full: the Release below is the permanent copy
+        with:
+          name: POE-Reader-Float-v${{ env.VERSION }}-apk
+          path: ${{ runner.temp }}/out/*.apk
+          retention-days: 3
+
+      # ---- GitHub Releases (only when asked: Actions → Run workflow → publish) ----
+      # Never runs on push, so development branches cannot overwrite a release. The build and all
+      # checks above must have passed. test = pre-release (not "latest"); formal = /releases/latest,
+      # only from main and only with the real signing key, so updates install over the old app.
+      - name: Publish GitHub Release
+        if: github.event_name == 'workflow_dispatch' && inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KIND: ${{ inputs.kind }}
+        run: |
+          apk=$(ls "$RUNNER_TEMP"/out/*.apk)
+          sha=$(git rev-parse --short HEAD)
+          # Every release (test or formal) must carry the permanent key, so updates install over each other.
+          [ "$VARIANT" = release ] || { echo "no signing secrets (POE_KEYSTORE_BASE64 / POE_KEYSTORE_PASSWORD): refusing to publish a debug-signed APK"; exit 1; }
+          if [ "$KIND" = formal ]; then
+            [ "$GITHUB_REF_NAME" = main ] || { echo "formal releases come from main only"; exit 1; }
+            tag="v$VERSION"; flags="--latest"; title="流亡查閱器 v$VERSION"
+          else
+            tag="v$VERSION-test.$sha"; flags="--prerelease"; title="測試版 v$VERSION ($sha)"
+          fi
+          cp "$apk" "$RUNNER_TEMP/POE-Reader-Float-v$VERSION-$KIND.apk"
+          {
+            echo "版本：v$VERSION（$KIND）"
+            echo "commit：$(git rev-parse HEAD)（分支 $GITHUB_REF_NAME）"
+            echo "簽章：固定簽章金鑰（CI 已驗證憑證指紋），可直接覆蓋安裝，資料會保留。"
+            echo
+            echo "## 修改紀錄"
+            awk -v v="$VERSION" '$0 ~ "^## "v"（" {on=1; next} on && /^## / {exit} on' android-reader/CHANGES-v1.9.md
+            echo
+            echo "## 已知問題"
+            if [ -f PROJECT_STATUS.md ]; then awk '/^## 已知問題/ {on=1; next} on && /^## / {exit} on' PROJECT_STATUS.md; fi
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" "$RUNNER_TEMP/POE-Reader-Float-v$VERSION-$KIND.apk" \
+            --target "$GITHUB_SHA" --title "$title" --notes-file "$RUNNER_TEMP/notes.md" $flags

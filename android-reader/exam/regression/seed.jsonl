@@ -1,0 +1,6 @@
+{"id":"seed-amethyst","sentence":"幫我找 最小耐力球 生命70以上 混抗30 的紫晶戒指","expect":{"base":"紫晶戒指","category":"accessory.ring","leftover_empty":true,"needs_confirmation":false,"conditions":[{"id":"explicit.stat_3706959521"},{"id":"pseudo.pseudo_total_life","min":70},{"id":"pseudo.pseudo_total_chaos_resistance","min":30}]}}
+{"id":"seed-ring","sentence":"幫我找 最小耐力球 生命70以上 混抗30的戒指","expect":{"base":null,"category":"accessory.ring","leftover_empty":true,"needs_confirmation":false}}
+{"id":"seed-junk","sentence":"幫我找 生命70 混抗30 的戒指 啊啊嗚嗚","expect":{"leftover_contains":"啊啊嗚嗚","needs_confirmation":true}}
+{"id":"seed-total-vs-ele","sentence":"找 混抗30 總抗50 最小耐力球的戒指","expect":{"category":"accessory.ring","leftover_empty":true,"conditions":[{"id":"pseudo.pseudo_total_chaos_resistance","min":30},{"id":"pseudo.pseudo_total_resistance","min":50},{"id":"explicit.stat_3706959521"}]}}
+{"id":"seed-rf-head","sentence":"我要買正火頭","expect":{"build_options":3}}
+{"id":"seed-rf-end","sentence":"正火畢業頭","expect":{"build_options":2}}

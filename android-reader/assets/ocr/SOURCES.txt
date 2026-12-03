@@ -1,0 +1,20 @@
+Tesseract.js and Tesseract.js Core
+https://github.com/naptha/tesseract.js
+https://github.com/naptha/tesseract.js-core
+Apache-2.0. Licensing files accompany the bundled scripts.
+
+Traditional Chinese traineddata
+https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0
+Apache-2.0. The English traineddata is from the Debian Tesseract English language package.
+
+The item index contains item names and equipment categories matched by the PoEDB Unique Item page links.
+https://poedb.tw/tw/Unique_item
+https://poedb.tw/us/Unique_item
+Retrieved November 24, 2026.
+
+v1.8.0 restore (all SHA-256 match tools/assets-v1.7.9.lock.json):
+- tesseract.min.js, worker.min.js: npm tesseract.js 7.0.0 dist/
+- tesseract-core-lstm.wasm.js: npm tesseract.js-core 7.0.0
+- chi_tra.traineddata.gz: tessdata_fast tag 4.1.0 chi_tra.traineddata, `gzip -6 -n`
+- eng.traineddata.gz: Ubuntu tesseract-ocr-eng 4.1.0-2 eng.traineddata, `gzip -6 -n`
+unique-items.tsv (v1.7.9 lock) is not referenced by any v1.7.9 code path and was not regenerated.

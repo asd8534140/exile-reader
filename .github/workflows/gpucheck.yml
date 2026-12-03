@@ -1,0 +1,50 @@
+name: PoB GPU check (tiny test APK)
+
+# A <1 MB APK that only reports the phone's GPU / Vulkan level / texture-compression support, small enough for Discord (10 MB).
+on:
+  workflow_dispatch:
+  push:                      # a new workflow file can only be dispatched once it is on the default branch, so it also runs on a push of its own files
+    branches: ['claude/**']
+    paths: ['android-reader/pob-bench/gpucheck/**', '.github/workflows/gpucheck.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, sign and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); PLAT=$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)
+          mkdir -p build/classes build/out
+          cat > build/AndroidManifest.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tw.poepocket.gpucheck" android:versionCode="1" android:versionName="1.0">
+            <application android:label="GPU 檢查" android:hasCode="true" android:allowBackup="false">
+              <activity android:name="tw.poepocket.gpucheck.GpuCheck" android:exported="true">
+                <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          XML
+          sed -i 's/^          //' build/AndroidManifest.xml
+          "$BT/aapt2" link -o build/base.apk -I "$PLAT/android.jar" --manifest build/AndroidManifest.xml --min-sdk-version 24 --target-sdk-version 34 --version-code 1 --version-name 1.0
+          javac -source 8 -target 8 -cp "$PLAT/android.jar" -d build/classes android-reader/pob-bench/gpucheck/GpuCheck.java
+          "$BT/d8" --release --min-api 24 --lib "$PLAT/android.jar" --output build $(find build/classes -name '*.class')
+          (cd build && zip -j base.apk classes.dex)
+          keytool -genkey -v -keystore build/k.jks -alias k -keyalg RSA -keysize 2048 -validity 3650 -storepass gpucheck -keypass gpucheck -dname "CN=gpucheck" >/dev/null 2>&1
+          "$BT/zipalign" -f 4 build/base.apk build/aligned.apk
+          "$BT/apksigner" sign --ks build/k.jks --ks-pass pass:gpucheck --key-pass pass:gpucheck --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out build/out/GpuCheck.apk build/aligned.apk
+          "$BT/apksigner" verify build/out/GpuCheck.apk
+          ls -la build/out/GpuCheck.apk
+          tag="gpucheck-$(git rev-parse --short HEAD)-r${{ github.run_number }}"
+          gh release create "$tag" build/out/GpuCheck.apk --prerelease --title "GPU 檢查（朋友手機測試用，約 0.1 MB）" \
+            --notes "只回報手機的 GPU／Vulkan／貼圖壓縮支援，無網路權限，無原生程式。套件 tw.poepocket.gpucheck。"
+          echo "release: $tag" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,10 @@
+aliases proposed 1281  accepted (>= 2 votes) 198  dropped as ambiguous 104
+sentences checked 1296  accepted cases 3311
+rejected: compound: category/rarity not allowed × 287
+rejected: alias collides with a built-in word of another stat × 85
+rejected: compound: condition number/op × 69
+rejected: alias already built-in × 67
+rejected: alias shape × 24
+rejected: sentence number not in text / out of range × 12
+rejected: compound: id both wanted and excluded × 6
+rejected: compound: unknown or unshown id × 5

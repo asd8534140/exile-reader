@@ -1,0 +1,143 @@
+name: Train search knowledge
+
+# Smart-search training (Issue #13). Manual only. Uses a repository secret holding the user's own Anthropic key:
+# the first non-empty of ANTHROPIC_API_KEY / CLAUDE_API_KEY / ANTHROPIC_KEY / CLAUDE_KEY. The value is never
+# printed (masked), never written to a file, and only the training script sees it; it only talks to api.anthropic.com.
+# The spend cap is a TOTAL across runs: gen_cases.py reads the saved usage in tools/train/data and stops before
+# going over. "check" costs nothing: it only says whether a key secret exists.
+on:
+  push:
+    paths: ['.github/workflows/train-search.yml']   # only registers the workflow; a push is always the free key check
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: 'check = only look for the key (free); aliases2 | specs | verify | all-free'
+        type: choice
+        options: [check, aliases2, specs, verify, hybrid]
+        default: check
+      cap_usd:
+        description: 'TOTAL cap in USD over everything ever spent (user decision 2026-11-26: 30)'
+        default: '30'
+      args:
+        description: 'extra arguments for the phase script (e.g. --rounds 3  /  --split train --n 2000)'
+        default: ''
+
+concurrency:
+  group: train-search            # one paid run at a time: the budget check reads the saved log
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      PHASE: ${{ github.event_name == 'workflow_dispatch' && inputs.phase || 'check' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/exile-appraiser-android-59eiil
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Find the Anthropic key secret (value is never shown)
+        id: key
+        env:
+          K1: ${{ secrets.ANTHROPIC_API_KEY }}
+          K2: ${{ secrets.CLAUDE_API_KEY }}
+          K3: ${{ secrets.ANTHROPIC_KEY }}
+          K4: ${{ secrets.CLAUDE_KEY }}
+        run: |
+          found=""
+          for pair in "ANTHROPIC_API_KEY:$K1" "CLAUDE_API_KEY:$K2" "ANTHROPIC_KEY:$K3" "CLAUDE_KEY:$K4"; do
+            name=${pair%%:*}; value=${pair#*:}
+            if [ -n "$value" ]; then echo "secret $name: set"; [ -z "$found" ] && { found=$name; echo "::add-mask::$value"; echo "ANTHROPIC_API_KEY=$value" >> "$GITHUB_ENV"; }
+            else echo "secret $name: not set"; fi
+          done
+          echo "found=$found" >> "$GITHUB_OUTPUT"
+          if [ -z "$found" ]; then echo "No Anthropic key secret. Add one named ANTHROPIC_API_KEY in Settings → Secrets and variables → Actions."; fi
+      - name: Stat index (free)
+        if: env.PHASE != 'check' && steps.key.outputs.found != ''
+        run: python3 -I android-reader/tools/train/build_index.py
+      - name: Restore the done-set from the verified data branch (refuses a branch whose manifest does not match its files)
+        if: env.PHASE != 'check' && steps.key.outputs.found != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 android-reader/tools/train/checkpoint.py --restore
+      - name: Checkpoint self-test (must pass before any paid call)
+        if: env.PHASE != 'check' && steps.key.outputs.found != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 android-reader/tools/train/checkpoint.py --selftest
+      - name: Generate (paid, capped by the shared budget in tools/train/common.py)
+        if: env.PHASE != 'check' && steps.key.outputs.found != ''
+        env:
+          CHECKPOINT: '1'
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          if float("${{ inputs.cap_usd }}") > 30.0: raise SystemExit("the cap is 30 USD in total")
+          PY
+          pip install -q anthropic
+          cd android-reader/tools/train
+          python3 build_catalog.py
+          case "$PHASE" in
+            aliases2) python3 gen_aliases.py --run --cap "${{ inputs.cap_usd }}" ${{ inputs.args }} ;;
+            specs)    python3 gen_specs.py --run --cap "${{ inputs.cap_usd }}" ${{ inputs.args }} ;;
+            verify)   python3 gen_specs.py --verify --run --cap "${{ inputs.cap_usd }}" ${{ inputs.args }} ;;
+            hybrid)   python3 gen_hybrid.py --run --cap "${{ inputs.cap_usd }}" ${{ inputs.args }} ;;
+          esac
+      - name: Final save, verified against the remote branch (fails the job if it cannot be verified)
+        if: always() && env.PHASE != 'check' && steps.key.outputs.found != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 android-reader/tools/train/checkpoint.py --final
+      - name: Keep a copy as a build artifact too (belt and braces)
+        if: always() && env.PHASE != 'check' && steps.key.outputs.found != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: training-data-${{ github.run_id }}
+          path: |
+            android-reader/tools/train/data
+            android-reader/tools/train/out/emergency
+          retention-days: 30
+          if-no-files-found: ignore
+
+  restore-check:
+    # Proves the second backup can actually be restored: download this run's artifact and compare it, file by file,
+    # with what the verified data branch holds (SHA-256, request-id set, money).
+    needs: train
+    if: always() && needs.train.result != 'skipped' && (github.event_name == 'workflow_dispatch' && inputs.phase != 'check')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/exile-appraiser-android-59eiil
+      - uses: actions/download-artifact@v4
+        with:
+          name: training-data-${{ github.run_id }}
+          path: restored
+      - name: Compare the artifact with the data branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY' | tee "$GITHUB_STEP_SUMMARY"
+          import json, os, subprocess, sys, tempfile, shutil
+          sys.path.insert(0, "android-reader/tools/train")
+          import checkpoint as ck
+          art = "restored/android-reader/tools/train/data" if os.path.isdir("restored/android-reader/tools/train/data") else "restored/data"
+          if not os.path.isdir(art):
+              art = [r for r, d, f in os.walk("restored") if "usage.jsonl" in f and "emergency" not in r][0]
+          mine = ck.manifest(art)
+          d = ck._clone(ck.DATA_BRANCH)
+          try:
+              remote = ck.manifest(os.path.join(d, ck.REL))
+          finally:
+              shutil.rmtree(d, ignore_errors=True)
+          ok = mine == remote
+          print(f"artifact restore check: {'IDENTICAL to the data branch' if ok else 'DIFFERENT'} · files {len(mine['files'])} · request ids {mine['n_ids']} · ${mine['usd']:.4f} · ids sha {mine['ids_sha256'][:12]}")
+          if not ok:
+              print("artifact:", mine); print("remote:", remote); sys.exit(1)
+          PY

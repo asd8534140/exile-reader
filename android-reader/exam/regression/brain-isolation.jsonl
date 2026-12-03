@@ -1,0 +1,5 @@
+{"id":"iso-mageblood-zh","sentence":"魔血","expect":{"unique":"魔血","conditions":[],"leftover_empty":true}}
+{"id":"iso-mageblood-en","sentence":"Mageblood","expect":{"unique":"魔血","conditions":[],"leftover_empty":true}}
+{"id":"iso-unique-with-realm","sentence":"魔血 國際服","expect":{"unique":"魔血","conditions":[],"leftover_empty":true}}
+{"id":"iso-slang-unknown-asks","sentence":"油鞋","expect":{"category":"armour.boots","leftover_contains":"油","needs_confirmation":true}}
+{"id":"iso-vague-base-asks","sentence":"6L的高護甲底子","expect":{"leftover_contains":"高護甲","needs_confirmation":true}}

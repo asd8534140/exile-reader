@@ -1,0 +1,31 @@
+{"id":"r001-010","sentence":"武器 最大生命至少70","expect":{"category":"weapon","leftover_empty":true,"needs_confirmation":false,"conditions":[{"id":"pseudo.pseudo_total_life","min":70}]}}
+{"id":"r001-020","sentence":"找武器 血70以上 火抗30","expect":{"category":"weapon","leftover_empty":true,"needs_confirmation":false,"conditions":[{"id":"pseudo.pseudo_total_life","min":70},{"id":"pseudo.pseudo_total_fire_resistance","min":30}]}}
+{"id":"r001-030","sentence":"武器 冰抗35 電抗30","expect":{"category":"weapon","leftover_empty":true,"needs_confirmation":false,"conditions":[{"id":"pseudo.pseudo_total_cold_resistance","min":35},{"id":"pseudo.pseudo_total_lightning_resistance","min":30}]}}
+{"id":"r001-040","sentence":"混抗30以上 武器 生命80","expect":{"category":"weapon","leftover_empty":true,"needs_confirmation":false,"conditions":[{"id":"pseudo.pseudo_total_chaos_resistance","min":30},{"id":"pseudo.pseudo_total_life","min":80}]}}
+{"id":"r001-041","sentence":"紫晶戒指 血量60到90","expect":{"category":"accessory.ring","leftover_empty":true,"needs_confirmation":false,"conditions":[{"id":"pseudo.pseudo_total_life","min":60,"max":90}],"base":"紫晶戒指"}}
+{"id":"r001-042","sentence":"戒指 血量60到90","expect":{"category":"accessory.ring","leftover_empty":true,"needs_confirmation":false,"conditions":[{"id":"pseudo.pseudo_total_life","min":60,"max":90}]}}
+{"id":"r001-043","sentence":"項鍊 血量60到90","expect":{"category":"accessory.amulet","leftover_empty":true,"needs_confirmation":false,"conditions":[{"id":"pseudo.pseudo_total_life","min":60,"max":90}]}}
+{"id":"r001-044","sentence":"腰帶 血量60到90","expect":{"category":"accessory.belt","leftover_empty":true,"needs_confirmation":false,"conditions":[{"id":"pseudo.pseudo_total_life","min":60,"max":90}]}}
+{"id":"r001-045","sentence":"頭盔 血量60到90","expect":{"category":"armour.helmet","leftover_empty":true,"needs_confirmation":false,"conditions":[{"id":"pseudo.pseudo_total_life","min":60,"max":90}]}}
+{"id":"r001-046","sentence":"手套 血量60到90","expect":{"category":"armour.gloves","leftover_empty":true,"needs_confirmation":false,"conditions":[{"id":"pseudo.pseudo_total_life","min":60,"max":90}]}}
+{"id":"r001-047","sentence":"鞋子 血量60到90","expect":{"category":"armour.boots","leftover_empty":true,"needs_confirmation":false,"conditions":[{"id":"pseudo.pseudo_total_life","min":60,"max":90}]}}
+{"id":"r001-048","sentence":"胸甲 血量60到90","expect":{"category":"armour.chest","leftover_empty":true,"needs_confirmation":false,"conditions":[{"id":"pseudo.pseudo_total_life","min":60,"max":90}]}}
+{"id":"r001-049","sentence":"盾牌 血量60到90","expect":{"category":"armour.shield","leftover_empty":true,"needs_confirmation":false,"conditions":[{"id":"pseudo.pseudo_total_life","min":60,"max":90}]}}
+{"id":"r001-050","sentence":"武器 血量60到90","expect":{"category":"weapon","leftover_empty":true,"needs_confirmation":false,"conditions":[{"id":"pseudo.pseudo_total_life","min":60,"max":90}]}}
+{"id":"r001-060","sentence":"武器 生命70 啊啊嗚嗚","expect":{"category":"weapon","leftover_contains":"啊啊嗚嗚","needs_confirmation":true,"conditions":[{"id":"pseudo.pseudo_total_life","min":70}]}}
+{"id":"r001-070","sentence":"武器 不要腐化 生命70","expect":{"category":"weapon","corrupted":false,"leftover_empty":true,"needs_confirmation":false,"conditions":[{"id":"pseudo.pseudo_total_life","min":70}]}}
+{"id":"r001-073","sentence":"戒指 紅球下限加一","expect":{"category":"accessory.ring","leftover_empty":true,"needs_confirmation":false,"conditions":[{"id":"explicit.stat_3706959521","min":1}]}}
+{"id":"r001-076","sentence":"紫晶戒指 血70 混抗30 紅球下限","expect":{"base":"紫晶戒指","category":"accessory.ring","leftover_empty":true,"needs_confirmation":false,"conditions":[{"id":"pseudo.pseudo_total_life","min":70},{"id":"pseudo.pseudo_total_chaos_resistance","min":30},{"id":"explicit.stat_3706959521"}]}}
+{"id":"r001-083","sentence":"正火用的盾牌","expect":{"build_options":0,"build_choices":["盾牌","正火頭"],"build_blocks_plain":true}}
+{"id":"r001-084","sentence":"正火鞋 跑速30","expect":{"build_options":0,"build_choices":["鞋 跑速30","正火頭"],"build_fallback_conditions":[{"id":"pseudo.pseudo_increased_movement_speed","min":30}]}}
+{"id":"r001-085","sentence":"正火戒指 血70 混抗30","expect":{"build_options":0,"build_choices":["戒指 血70 混抗30","正火頭"],"build_fallback_conditions":[{"id":"pseudo.pseudo_total_life","min":70},{"id":"pseudo.pseudo_total_chaos_resistance","min":30}]}}
+{"id":"r001-086","sentence":"正火頭 不要腐化","expect":{"build_options":3,"build_corrupted":false}}
+{"id":"r001-087","sentence":"正火裝備","expect":{"build_options":0,"build_choices":["正火頭"],"build_blocks_plain":true}}
+{"id":"r001-093","sentence":"紫晶戒指 血七十","expect":{"base":"紫晶戒指","category":"accessory.ring","leftover_empty":true,"needs_confirmation":false,"conditions":[{"id":"pseudo.pseudo_total_life","min":70}]}}
+{"id":"r001-094","sentence":"紫晶戒指 混坑30","expect":{"leftover_contains":"混坑","needs_confirmation":true,"suggest_contains":"混抗"}}
+{"id":"r001-095","sentence":"紫晶戒指 生名70","expect":{"leftover_contains":"生名","needs_confirmation":true,"suggest_contains":"生命"}}
+{"id":"r001-096","sentence":"戒指 生命70以上又低於50","expect":{"conflict":true,"needs_confirmation":true}}
+{"id":"r001-097","sentence":"戒指 火抗或冰抗30","expect":{"category":"accessory.ring","leftover_empty":true,"needs_confirmation":false,"conditions":[{"id":"pseudo.pseudo_total_fire_resistance","min":30,"or":true},{"id":"pseudo.pseudo_total_cold_resistance","min":30,"or":true}]}}
+{"id":"r001-098","sentence":"戒指 生命70 70","expect":{"question":true,"leftover_contains":"70","needs_confirmation":true}}
+{"id":"r001-099","sentence":"戒指 生命70 不要生命","expect":{"conflict":true,"needs_confirmation":true}}
+{"id":"r001-100","sentence":"找個好用的戒指","expect":{"question":true,"needs_confirmation":true}}
