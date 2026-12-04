@@ -1,0 +1,109 @@
+package tw.poepocket.reader;
+
+import java.io.FileInputStream;
+import java.util.ArrayList;
+import org.json.JSONObject;
+
+/** 截圖查價（全新獨立流程）：AI 看圖結果 → 依種類分流 → 交易站查詢內容。離線、不連網、不花 API。 */
+public final class ScreenshotPriceCheck {
+    private static int failed;
+
+    private static void check(boolean ok, String name) {
+        System.out.println((ok ? "PASS " : "FAIL ") + name);
+        if (!ok) failed++;
+    }
+
+    private static ScreenshotVision.Reading read(String json) throws Exception {
+        return ScreenshotVision.parse(json);
+    }
+
+    public static void main(String[] args) throws Exception {
+        String data = args.length > 0 ? args[0] : "assets/appraiser/data/poe1/";
+        OfficialTerms zh = OfficialTerms.load(new FileInputStream(data + "cmn-Hant/items.ndjson"), new FileInputStream(data + "cmn-Hant/stats.ndjson"));
+        OfficialTerms en = OfficialTerms.load(new FileInputStream(data + "en/items.ndjson"), new FileInputStream(data + "en/stats.ndjson"));
+
+        // 讀 AI 回覆：容許 ``` 包起來；沒有說明框 → found=false
+        check(!read("{\"found\":false}").found, "AI 說沒有說明框 → 不查");
+        ScreenshotVision.Reading fenced = read("```json\n{\"found\":true,\"kind\":\"rare\",\"name\":\"Doom Grip\",\"base\":\"Imperial Claw\",\"itemLevel\":\"84\","
+            + "\"mods\":{\"explicit\":[\"Adds 10 to 20 Physical Damage\",\"+20 to Strength\"],\"crafted\":[\"+30 to maximum Life\"]}}\n```");
+        check(fenced.found && fenced.itemLevel == 84 && fenced.mods.size() == 3 && fenced.mods.get(2)[0].equals("crafted"), "讀得懂 ``` 包起來的 JSON、數字字串、詞綴顏色分類");
+        boolean bad = false;
+        try { read("我看不到"); } catch (org.json.JSONException e) { bad = true; }
+        check(bad, "AI 回一般文字 → 丟出錯誤（畫面顯示白話原因，不閃退）");
+
+        // 稀有裝：武器上的「附加 # 至 # 物理傷害」要用武器本地詞（不是飾品上的全域詞）
+        ScreenshotPrice.Result rare = ScreenshotPrice.build(fenced, zh, en, new ArrayList<>());
+        check(rare.kind.equals(ScreenshotPrice.RARE) && rare.category != null && rare.category.startsWith("weapon."), "稀有爪 → 種類 " + rare.category);
+        ScreenshotPrice.Row phys = null, craft = null;
+        for (ScreenshotPrice.Row r : rare.rows) {
+            if (r.condition.source != null && r.condition.source.contains("Physical")) phys = r;
+            if ("crafted".equals(r.group)) craft = r;
+        }
+        check(phys != null && phys.condition.id.contains("local") || phys != null && !phys.condition.id.equals("explicit.stat_960081730"),
+            "武器的物理傷害 → 武器本地詞代碼（" + (phys == null ? "沒對到" : phys.condition.id) + "）");
+        check(phys != null && phys.condition.min != null && phys.condition.min == 13, "10 至 20 取平均 15 再降一成 → 13");
+        check(craft != null && !craft.on, "工藝詞預設不勾");
+        JSONObject rb = ScreenshotPrice.body(rare, "tw", "online");
+        JSONObject tf = rb.getJSONObject("query").getJSONObject("filters").getJSONObject("type_filters").getJSONObject("filters");
+        check(tf.getJSONObject("rarity").getString("option").equals("nonunique") && tf.has("category"), "稀有裝查詢：非傳奇＋部位");
+
+        // 傳奇：名稱＋基底；6 連要勾；一般詞綴預設不篩
+        ScreenshotPrice.Result tabula = ScreenshotPrice.build(read("{\"found\":true,\"kind\":\"rare\",\"name\":\"Tabula Rasa\",\"base\":\"Simple Robe\",\"links\":6,"
+            + "\"corrupted\":false,\"mods\":{\"explicit\":[\"Item has no level requirement and Energy Shield\"]}}"), zh, en, new ArrayList<>());
+        check(tabula.kind.equals(ScreenshotPrice.UNIQUE), "字庫比 AI 準：AI 說稀有、名稱對到傳奇 → 傳奇");
+        check(tabula.nameZh != null && tabula.nameZh.matches(".*[\\u3400-\\u9fff].*") && "Tabula Rasa".equals(tabula.nameEn), "英文原文 → 台服名稱 " + tabula.nameZh);
+        JSONObject tb = ScreenshotPrice.body(tabula, "tw", "online").getJSONObject("query");
+        check(tb.getString("name").equals(tabula.nameZh) && tb.getJSONObject("filters").getJSONObject("socket_filters").getJSONObject("filters")
+            .getJSONObject("links").getInt("min") == 6, "台服用中文名稱查、6 連");
+        check(ScreenshotPrice.body(tabula, "intl", "online").getJSONObject("query").getString("name").equals("Tabula Rasa"), "國際服用英文名稱");
+        check(tb.getJSONObject("filters").getJSONObject("misc_filters").getJSONObject("filters").getJSONObject("corrupted").getString("option").equals("false"), "未汙染要篩");
+
+        // 戰亂之碑：特殊詞（編號）要勾，最小＝最大
+        ScreenshotPrice.Result lethal = ScreenshotPrice.build(read("{\"found\":true,\"kind\":\"unique\",\"name\":\"Lethal Pride\",\"base\":\"Timeless Jewel\","
+            + "\"mods\":{\"explicit\":[\"Commanded leadership over 10500 warriors under Kaom\",\"Passives in radius are Conquered by the Karui\"]}}"), zh, en, new ArrayList<>());
+        ScreenshotPrice.Row seed = null;
+        for (ScreenshotPrice.Row r : lethal.rows) if (r.on && r.condition.id.contains("timeless")) seed = r;
+        check(seed != null && seed.condition.min != null && seed.condition.min == 10500 && seed.condition.max != null && seed.condition.max == 10500,
+            "戰亂珠寶編號 10500 → 最小＝最大＝10500，預設勾");
+
+        // 寶石：變異寶石用「原版名＋discriminator」
+        ScreenshotPrice.Result gem = ScreenshotPrice.build(read("{\"found\":true,\"kind\":\"gem\",\"name\":\"Arc of Oscillating\",\"gemLevel\":20,\"quality\":20,\"corrupted\":true}"),
+            zh, en, new ArrayList<>());
+        JSONObject gq = ScreenshotPrice.body(gem, "intl", "online").getJSONObject("query");
+        check(gem.kind.equals(ScreenshotPrice.GEM) && gq.get("type") instanceof JSONObject
+            && gq.getJSONObject("type").getString("option").equals("Arc") && gq.getJSONObject("type").getString("discriminator").equals("alt_y"),
+            "變異寶石 Arc of Oscillating → type Arc + alt_y");
+        JSONObject gm = gq.getJSONObject("filters").getJSONObject("misc_filters").getJSONObject("filters");
+        check(gm.getJSONObject("gem_level").getInt("min") == 20 && gm.getJSONObject("quality").getInt("min") == 20
+            && gm.getJSONObject("corrupted").getString("option").equals("true"), "寶石：等級、品質、汙染");
+        check(gq.getJSONArray("stats").getJSONObject(0).getJSONArray("filters").length() == 0, "寶石不帶詞綴");
+        ScreenshotPrice.Result plainGem = ScreenshotPrice.build(read("{\"found\":true,\"kind\":\"gem\",\"name\":\"Arc\",\"gemLevel\":21}"), zh, en, new ArrayList<>());
+        check(plainGem.typeDisc == null && ScreenshotPrice.body(plainGem, "tw", "online").getJSONObject("query").get("type") instanceof String, "一般寶石 → 一般 type");
+
+        // 地圖：階級、凋落；怪物詞綴不篩
+        ScreenshotPrice.Result map = ScreenshotPrice.build(read("{\"found\":true,\"kind\":\"rare\",\"name\":\"Strand Map\",\"mapTier\":16,\"blighted\":true,\"mapModCount\":8,\"corrupted\":true,"
+            + "\"mods\":{\"explicit\":[\"Monsters deal 100% extra Physical Damage as Fire\"]}}"), zh, en, new ArrayList<>());
+        JSONObject mq = ScreenshotPrice.body(map, "intl", "online").getJSONObject("query");
+        JSONObject mf = mq.getJSONObject("filters").getJSONObject("map_filters").getJSONObject("filters");
+        check(map.kind.equals(ScreenshotPrice.MAP) && mf.getJSONObject("map_tier").getInt("min") == 16 && mf.has("map_blighted"), "地圖：T16、凋落");
+        check(mq.getJSONArray("stats").getJSONObject(0).getJSONArray("filters").length() == 0 && map.rows.isEmpty(), "地圖怪物詞綴不篩");
+
+        // 通貨：只用名稱
+        ScreenshotPrice.Result chaos = ScreenshotPrice.build(read("{\"found\":true,\"kind\":\"currency\",\"name\":\"Chaos Orb\"}"), zh, en, new ArrayList<>());
+        JSONObject cq = ScreenshotPrice.body(chaos, "tw", "online").getJSONObject("query");
+        check(chaos.kind.equals(ScreenshotPrice.CURRENCY) && cq.getString("type").matches(".*[\\u3400-\\u9fff].*") && !cq.has("name"), "通貨：只用台服名稱 " + cq.optString("type"));
+
+        // 中文客戶端：中文原文照樣秒對
+        ScreenshotPrice.Result zhRare = ScreenshotPrice.build(read("{\"found\":true,\"kind\":\"rare\",\"name\":\"末日 之握\",\"base\":\"\",\"itemClass\":\"戒指\","
+            + "\"mods\":{\"explicit\":[\"+101 最大生命\",\"這行是亂碼 xyz\"]}}"), zh, en, new ArrayList<>());
+        boolean life = false;
+        for (ScreenshotPrice.Row r : zhRare.rows) if (r.on && r.condition.min != null && r.condition.min == 90) life = true;
+        check(life, "中文詞綴 +101 最大生命 → 下限 90");
+        ScreenshotPrice.settle(zhRare);
+        check(zhRare.missing.isEmpty() && zhRare.unmatched.size() == 1, "對不到的放到最下面「對不到」清單，不硬對");
+        check(!ScreenshotPrice.body(zhRare, "tw", "online").toString().contains("亂碼"), "對不到的不送出");
+
+        System.out.println(failed == 0 ? "ScreenshotPriceCheck OK" : failed + " FAILED");
+        if (failed > 0) System.exit(1);
+    }
+}

@@ -11,7 +11,7 @@ import android.widget.ScrollView;
 
 /**
  * 完整 App 的「設定 → AI 設定」：買裝用的 AI 供應商、各家鑰匙與模型、記住的寫法（內容見 {@link AiSettingsPanel}，懸浮視窗裡也是同一塊）。
- * 截圖 AI 查價的 Claude 金鑰在「設定 → 截圖 AI 查價」（ClaudeSettingsActivity）。
+ * 截圖查價、幫我買、桌寵聊天都共用這裡的三家 AI 鑰匙。
  */
 public final class AiSettingsActivity extends Activity {
     private AiSettingsPanel panel;

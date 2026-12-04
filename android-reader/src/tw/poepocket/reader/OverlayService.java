@@ -58,9 +58,6 @@ public final class OverlayService extends Service {
     private SnapshotOverlay preview;
     private Bitmap lastSnapshot;
     private Rect snapshotRegion;
-    private Rect cachedRegion;
-    private String cachedLanguage="";
-    private ItemEvidence.Result cachedRecognition;
     private long captureStarted, captureMillis;
     private Rect lastScreen;
     private int lastRotation;
@@ -316,7 +313,9 @@ public final class OverlayService extends Service {
         ui.postDelayed(()->{
             if (destroying || reader==null) return;
             reader.warmUpAppraiser();
-            new Thread(()->{try {catalog();} catch (Exception ignored) {}},"poe-warmup").start();
+            new Thread(()->{   // 截圖查價用的中英文官方字庫先讀好（失敗也不影響其他功能）
+                try {OfficialTerms.get(this);OfficialTerms.english(this);} catch (Throwable ignored) {}
+            },"poe-warmup").start();
         },1500);
         reader.setVisibility(View.GONE);
         root.addView(reader,new LinearLayout.LayoutParams(-1,0,1));
@@ -346,6 +345,7 @@ public final class OverlayService extends Service {
             }
             updateWindow();
         });
+        macro.onSettings(()->{if (destroying || reader==null) return;if (!expanded) expand(true);reader.openSettings();});
         if (!petMode) try {macro.show();} catch (RuntimeException error) {Log.w(TAG,"Macro button unavailable",error);}
         applyPetSettings();
         watchScreen();
@@ -507,7 +507,7 @@ public final class OverlayService extends Service {
                 }
                 if (frame==null) {captureFailed(error);return;}
                 openCurtain();
-                if (stashGridNext) {stashGridNext=false;stashGridSnapshot(frame);} else if (stashNext) {stashNext=false;stashSnapshot(frame);} else if (new ClaudeKey(this).enabled()) aiSnapshot(frame); else acceptSnapshot(frame);
+                if (stashGridNext) {stashGridNext=false;stashGridSnapshot(frame);} else if (stashNext) {stashNext=false;stashSnapshot(frame);} else aiSnapshot(frame);
             });
         },180);
         ui.postDelayed(()->{
@@ -545,70 +545,22 @@ public final class OverlayService extends Service {
                     return;
                 }
                 if (region==null) {
-                    if (stashGridNext) {stashGridNext=false;stashGridSnapshot(crop);} else if (stashNext) {stashNext=false;stashSnapshot(crop);} else if (new ClaudeKey(this).enabled()) aiSnapshot(crop); else acceptSnapshot(crop);
+                    if (stashGridNext) {stashGridNext=false;stashGridSnapshot(crop);} else if (stashNext) {stashNext=false;stashSnapshot(crop);} else aiSnapshot(crop);
                 } else {
                     captureMillis=android.os.SystemClock.elapsedRealtime()-captureStarted;
-                    recognize(crop,0,null,"");
+                    sendToVision(crop,"框選範圍");
                 }
             });
         },180);
     }
 
     private long busySince;
-    private static ItemEvidence catalogCache;
-
-    /** Item database for AI heading correction (loaded once, off the UI thread). */
-    private ItemEvidence catalog() throws java.io.IOException {
-        synchronized (OverlayService.class) {
-            if (catalogCache==null) catalogCache=new ItemEvidence(AssetStreams.open(getAssets(),"itemdb/poe1-330.tsv.gz"));
-            return catalogCache;
-        }
-    }
-
-    private static java.util.Set<String> gemNamesCache;
-    private static UniqueFingerprints fingerprintsCache;
-
-    /** 傳奇詞綴指紋（截圖文字名稱不明時用詞綴認傳奇）；讀不到就是 null（校正照舊、不認傳奇）。 */
-    private UniqueFingerprints fingerprints() {
-        synchronized (OverlayService.class) {
-            if (fingerprintsCache==null) {
-                try (java.io.InputStream in=getAssets().open("itemdb/unique-fingerprints.tsv")) {fingerprintsCache=new UniqueFingerprints(in);}
-                catch (java.io.IOException ignored) {}
-            }
-            return fingerprintsCache;
-        }
-    }
-
-    /** Chinese gem names (itemdb/gem-catalog.tsv) for the AI gem name check; empty if unreadable. */
-    private java.util.Set<String> gemNames() {
-        synchronized (OverlayService.class) {
-            if (gemNamesCache==null) {
-                java.util.Set<String> names=new java.util.HashSet<>();
-                try (java.io.BufferedReader in=new java.io.BufferedReader(new java.io.InputStreamReader(
-                        getAssets().open("itemdb/gem-catalog.tsv"),java.nio.charset.StandardCharsets.UTF_8))) {
-                    for (String row;(row=in.readLine())!=null;) {
-                        String[] f=row.split("\t",-1);
-                        if (f.length==3 && f[0].equals("cmn-Hant")) names.add(f[1]);
-                    }
-                } catch (java.io.IOException ignored) {}
-                gemNamesCache=names;
-            }
-            return gemNamesCache;
-        }
-    }
-
     /** 「查」: always shows a status in the panel, never fails silently. */
     private boolean aiQuick() {
         if (destroying || reader==null) return true;
-        ClaudeKey key=new ClaudeKey(this);
-        if (!key.configured()) {
+        if (!BuyAi.anyConfigured(this)) {
             if (!expanded) expand(true);
-            reader.showAiStatus("尚未設定 Anthropic 金鑰：「設定 → 截圖 AI 查價」，貼上金鑰後按「儲存截圖 AI 設定」。");
-            return true;
-        }
-        if (!key.enabled()) {
-            if (!expanded) expand(true);
-            reader.showAiStatus("截圖 AI 查價已暫停：到「設定 → 截圖 AI 查價」勾選「啟用截圖 AI 查價」。");
+            reader.showAiStatus("還沒有 AI 鑰匙：按「⚙️ 設定」→ AI 設定，貼上 Gemini（免費）、Claude 或 GPT 的鑰匙後按「儲存」。");
             return true;
         }
         if (busy) {
@@ -633,52 +585,14 @@ public final class OverlayService extends Service {
         return true;
     }
 
-    /**
-     * 單鍵查價：乾淨截圖 → 本機找出唯一可信的物品說明框（PaddleOcr.detect＋TooltipLocator）→ 只把那塊送 Claude。
-     * 找不到、或有兩個以上的說明框：不送任何東西，開這張截圖讓玩家框選後按「AI 精準辨識」確認（GPT #7246914655 Q3）。
-     * 不傳整張畫面、不多叫一次 AI；原圖只留在手機（「回看截圖」）。
-     */
+    /** 單鍵查價：整張截圖直接交給「AI 設定」選的 AI 看圖（不再用手機上的說明框偵測）。原圖只留在手機（「回看截圖」）。 */
     private void aiSnapshot(Bitmap frame) {
-        if (lastSnapshot!=null) lastSnapshot.recycle();
+        if (lastSnapshot!=null && lastSnapshot!=frame) lastSnapshot.recycle();
         lastSnapshot=frame;
         snapshotRegion=null;
         reader.snapshotAvailable(frame.getWidth(),frame.getHeight());
         if (!expanded && !petMode) expand(true);
-        reader.showAiStatus("在手機上找物品說明框…");
-        if (petShowing()) {
-            petView.setPose(PetView.Pose.THINK,0);
-            petSay("我看看…","先在手機上找說明框",0);
-        }
-        if (ocr==null) ocr=new FrameOcr(root);
-        FrameOcr engine=ocr;
-        int width=frame.getWidth(), height=frame.getHeight();
-        busy=true;
-        busySince=android.os.SystemClock.elapsedRealtime();
-        new Thread(()->{
-            long started=android.os.SystemClock.elapsedRealtime();
-            TooltipLocator.Result found;
-            try {
-                int[] pixels=new int[width*height];
-                if (frame.isRecycled()) throw new IllegalStateException("screenshot gone");
-                frame.getPixels(pixels,0,width,0,0,width,height);
-                found=TooltipLocator.locate(engine.paddleSession().detect(pixels,width,height,240),pixels,width,height);
-            } catch (Exception | LinkageError | OutOfMemoryError error) {
-                found=new TooltipLocator.Result(null,0,"手機上的文字偵測無法使用（"+error.getClass().getSimpleName()+"）");
-            }
-            TooltipLocator.Result result=found;
-            long millis=android.os.SystemClock.elapsedRealtime()-started;
-            ui.post(()->{
-                busy=false;
-                if (destroying || lastSnapshot!=frame) return;
-                Diagnostics.technical("說明框定位："+(result.crop==null?"沒有定位（"+result.reason+"）"
-                    :"裁切 "+(result.crop[2]-result.crop[0])+"×"+(result.crop[3]-result.crop[1])+" / 整張 "+width+"×"+height)
-                    +" · "+result.lines+" 行 · "+millis+" ms");
-                if (result.crop!=null) {
-                    snapshotRegion=new Rect(result.crop[0],result.crop[1],result.crop[2],result.crop[3]);
-                    aiCrop(new Rect(snapshotRegion),"本機定位");
-                } else askToFrame(result.reason);
-            });
-        },"poe-tooltip-locate").start();
+        sendToVision(frame,"整張截圖");
     }
 
     /** No single trustworthy tooltip: nothing is sent; the player frames it on this screenshot (or goes back). */
@@ -699,75 +613,37 @@ public final class OverlayService extends Service {
         sendToVision(crop,how+" "+bounds.width()+"×"+bounds.height());
     }
 
-    /** The located or framed tooltip (not the whole screenshot) → Claude reads it → item text → normal price check. */
+    /** 截圖（整張或框選）→ 縮小成 JPEG → 交給查閱器的新截圖查價流程（AI 看圖、分流、字庫比對）。任何錯誤都只顯示原因。 */
     private void sendToVision(Bitmap picture,String how) {
-        ClaudeKey key=new ClaudeKey(this);
-        String first=key.model();
-        reader.showAiStatus("AI 讀圖中（"+(first.equals(ClaudeKey.SONNET)?"Sonnet":"Haiku")+" · "+how+"）…");
+        byte[] image;
+        try {
+            // 1568 px is the long edge the APIs keep anyway: smaller only loses detail on small tooltip text.
+            float scale=Math.min(1f,1568f/Math.max(picture.getWidth(),picture.getHeight()));
+            Bitmap small=Bitmap.createScaledBitmap(picture,Math.max(8,Math.round(picture.getWidth()*scale)),
+                Math.max(8,Math.round(picture.getHeight()*scale)),true);
+            java.io.ByteArrayOutputStream jpeg=new java.io.ByteArrayOutputStream();
+            small.compress(Bitmap.CompressFormat.JPEG,88,jpeg);
+            if (small!=picture) small.recycle();
+            if (picture!=lastSnapshot) picture.recycle();
+            image=jpeg.toByteArray();
+        } catch (RuntimeException | OutOfMemoryError failed) {
+            busy=false;
+            if (!expanded) expand(true);
+            reader.showAiStatus("截圖處理失敗（"+failed.getClass().getSimpleName()+"），請再按一次。");
+            return;
+        }
         if (petShowing()) {
             petView.setPose(PetView.Pose.THINK,0);
-            petSay("我看看…","AI 讀圖中（"+(first.equals(ClaudeKey.SONNET)?"Sonnet":"Haiku")+"）",0);
+            petSay("我看看…","AI 看圖中（"+BuyAi.label(BuyAi.provider(this))+"）",0);
         }
-        // 1568 px is the long edge the API keeps anyway: smaller only loses detail on small tooltip text.
-        float scale=Math.min(1f,1568f/Math.max(picture.getWidth(),picture.getHeight()));
-        Bitmap small=Bitmap.createScaledBitmap(picture,Math.max(8,Math.round(picture.getWidth()*scale)),
-            Math.max(8,Math.round(picture.getHeight()*scale)),true);
-        java.io.ByteArrayOutputStream jpeg=new java.io.ByteArrayOutputStream();
-        small.compress(Bitmap.CompressFormat.JPEG,92,jpeg);
-        if (small!=picture) small.recycle();
-        if (picture!=lastSnapshot) picture.recycle();
-        byte[] image=jpeg.toByteArray();
-        String sentHow=how;
         busy=true;
         busySince=android.os.SystemClock.elapsedRealtime();
-        new Thread(()->{
-            String failure=null;
-            ClaudeVision.Result result=null;
-            String fixNotes="";
-            try {
-                String apiKey=key.read();
-                if (apiKey==null) throw new java.io.IOException("尚未設定 Anthropic 金鑰");
-                result=ClaudeVision.read(apiKey,first,image);
-                boolean usable=ItemText.looksLikeItem(result.text);
-                if (!usable && key.fallback() && first.equals(ClaudeKey.HAIKU)) {
-                    ClaudeVision.Result cheap=result;
-                    ui.post(()->{
-                        reader.showAiStatus("Haiku 沒讀出物品，改用 Sonnet 再讀一次…");
-                        petSay("再看仔細一點","Haiku 沒讀出物品，改用 Sonnet…",0);
-                    });
-                    result=ClaudeVision.read(apiKey,ClaudeKey.SONNET,image);
-                    result=new ClaudeVision.Result(result.text,result.model,result.inputTokens+cheap.inputTokens,
-                        result.outputTokens+cheap.outputTokens,result.millis+cheap.millis);
-                }
-                if (ItemText.looksLikeItem(result.text)) {
-                    StringBuilder notes=new StringBuilder();
-                    String corrected=ClaudeVision.correctAll(result.text,gemNames(),catalog(),fingerprints(),notes);
-                    result=new ClaudeVision.Result(corrected,result.model,result.inputTokens,result.outputTokens,result.millis);
-                    fixNotes=notes.toString().trim();
-                }
-                if (!ItemText.looksLikeItem(result.text)) failure=result.text.startsWith(ClaudeVision.NO_ITEM)
-                    ?"AI 在畫面上找不到物品說明框。請先讓物品說明顯示出來再按。"
-                    :"AI 讀出的內容不像物品文字，請再按一次「查」。";
-            } catch (Exception error) {
-                failure=error instanceof java.io.IOException?error.getMessage():"AI 讀圖失敗："+error.getClass().getSimpleName();
-            }
-            ClaudeVision.Result done=result;
-            String message=failure;
-            Diagnostics.record(this,DiagnosticLog.Category.AI,message==null,done==null?0:done.millis,
-                DiagnosticLog.Code.NETWORK,done==null?0:done.outputTokens>0?1:0);
-            String notes=fixNotes;
-            boolean nothingThere=done!=null && done.text.startsWith(ClaudeVision.NO_ITEM);
-            ui.post(()->{
-                busy=false;
-                if (destroying) return;
-                // a wrong crop (or a framed area without a tooltip): let the player frame it on the same screenshot
-                if (nothingThere && lastSnapshot!=null) {askToFrame("AI 在送出的範圍裡沒看到說明框");return;}
-                if (message!=null) {captureFailed(message);return;}
-                String model=done.model.equals(ClaudeKey.SONNET)?"Sonnet":"Haiku";
-                ItemText.offer(done.text,String.format(java.util.Locale.ROOT,"AI 看圖（%s · %s · %.1f 秒 · 約 NT$%.3f）%s",
-                    model,sentHow,done.millis/1000.0,ClaudeVision.costTwd(done),notes.isEmpty()?"":" · "+notes));
-            });
-        },"poe-claude-vision").start();
+        reader.priceShot(image,how,said->{
+            busy=false;
+            if (destroying) return;
+            if (!expanded) expand(true);
+            if (petShowing() && !said.isEmpty()) petSay(said,"",3000);
+        });
     }
 
     // ---------------------------------------------------------------- 倉庫估價
@@ -780,7 +656,7 @@ public final class OverlayService extends Service {
         ClaudeKey key=new ClaudeKey(this);
         if (!key.configured()) {
             if (!expanded) expand(true);
-            reader.showAiStatus("倉庫估價要用 AI 看圖：先到「設定 → 截圖 AI 查價」貼上 Anthropic 金鑰。");
+            reader.showAiStatus("倉庫估價要用 Claude 看圖：到「AI 設定」選 Claude 並貼上鑰匙。");
             return;
         }
         if (busy) {petSay("等我一下","上一次還在處理中…",3000);return;}
@@ -889,30 +765,17 @@ public final class OverlayService extends Service {
         return out.toByteArray();
     }
 
-    private void acceptSnapshot(Bitmap frame) {
-        busy=false;
-        if (lastSnapshot!=null) lastSnapshot.recycle();
-        lastSnapshot=frame;
-        snapshotRegion=null;
-        cachedRegion=null;
-        cachedRecognition=null;
-        captureMillis=android.os.SystemClock.elapsedRealtime()-captureStarted;
-        reader.snapshotAvailable(frame.getWidth(),frame.getHeight());
-        showSnapshot();
-    }
-
     private void showSnapshot() {showSnapshot(null);}
 
     private void showSnapshot(String hint) {
         if (lastSnapshot==null || preview!=null || busy) return;
-        ClaudeKey key=new ClaudeKey(this);
-        java.util.function.Consumer<Rect> vision=key.configured() && key.enabled()?region->{
+        java.util.function.Consumer<Rect> vision=region->{   // 框選的範圍一樣交給 AI 看圖（不再用手機上的文字辨識）
             hideSnapshot();
             snapshotRegion=new Rect(region);
             aiCrop(region,"手動框選");
-        }:null;
+        };
         SnapshotOverlay viewer=new SnapshotOverlay(root.getContext(),lastSnapshot,snapshotRegion,
-            this::hideSnapshot,this::stopSharing,this::readSnapshot,vision);
+            this::hideSnapshot,this::stopSharing,vision,null);
         if (hint!=null) viewer.hint(hint);
         try {
             root.setVisibility(View.INVISIBLE);
@@ -933,45 +796,6 @@ public final class OverlayService extends Service {
             preview=null;
         }
         if (root!=null) root.setVisibility(View.VISIBLE);
-    }
-
-    private void readSnapshot(Rect region) {
-        Bitmap frame=lastSnapshot;
-        if (frame==null || busy) return;
-        String language=CaptureOptions.language(this)+":"+CaptureOptions.paddle(this);
-        if (cachedRecognition!=null && region.equals(cachedRegion) && language.equals(cachedLanguage)) {
-            hideSnapshot();
-            reader.showRecognized(cachedRecognition,"重用同張圖與框選，未重跑 OCR。");
-            return;
-        }
-        long cropStarted=android.os.SystemClock.elapsedRealtime();
-        snapshotRegion=new Rect(region);
-        Bitmap crop=Bitmap.createBitmap(frame,region.left,region.top,region.width(),region.height());
-        if (crop==frame) crop=frame.copy(Bitmap.Config.ARGB_8888,false);
-        if (crop==null) {reader.showCaptureStatus("無法複製框選範圍。");return;}
-        hideSnapshot();
-        recognize(crop,android.os.SystemClock.elapsedRealtime()-cropStarted,new Rect(region),language);
-    }
-
-    private void recognize(Bitmap crop,long cropped,Rect cacheRegion,String language) {
-        busy=true;
-        reader.showCaptureStatus("已擷取範圍，正在本機辨識文字…");
-        if (ocr==null) ocr=new FrameOcr(root);
-        long ocrStart=android.os.SystemClock.elapsedRealtime();
-        ocr.read(crop,(lines,failure)->{
-            Diagnostics.record(this,DiagnosticLog.Category.OCR,failure==null,android.os.SystemClock.elapsedRealtime()-ocrStart,
-                DiagnosticLog.Code.UNKNOWN,lines==null?0:1);
-            busy=false;
-            if (failure!=null) captureFailed(failure);
-            else {
-                if (cacheRegion!=null) {
-                    cachedRecognition=lines;
-                    cachedRegion=cacheRegion;
-                    cachedLanguage=language;
-                }
-                reader.showRecognized(lines,"取圖 "+captureMillis+" ms · 獨立裁切 "+cropped+" ms");
-            }
-        });
     }
 
     private void stopSharing() {
@@ -1510,7 +1334,8 @@ public final class OverlayService extends Service {
             cancelPetInteraction();
             if (petView!=null) {
                 petView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
-                TapMacro.advancedMenu(root.getContext(),petView);
+                if (!expanded) expand(true);
+                if (reader!=null) reader.openSettings();
             }
         };
         @Override public boolean onTouch(View view,MotionEvent event) {

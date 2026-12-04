@@ -152,7 +152,7 @@ final class AiSettingsPanel extends LinearLayout {
     private String keyState(String provider, GeminiKey store) {
         if (store.configured()) return "目前鑰匙：" + store.masked();
         if (BuyAi.CLAUDE.equals(provider) && new ClaudeKey(getContext()).configured())
-            return "目前鑰匙：借用「截圖 AI 查價」的 Claude 鑰匙（" + new ClaudeKey(getContext()).masked() + "）";
+            return "目前鑰匙：沿用舊版存的 Claude 鑰匙（" + new ClaudeKey(getContext()).masked() + "）";
         return "目前鑰匙：未設定";
     }
 

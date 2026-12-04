@@ -76,7 +76,7 @@ final class PaddleOcr implements AutoCloseable {
 
     /**
      * Text boxes only (no recognition), unpadded, in the source pixel space: {x0,y0,x1,y1}. For locating the item
-     * tooltip on a whole screenshot (TooltipLocator), so up to {@code maxBoxes} boxes, not the 48 a crop needs.
+     * tooltip on a whole screenshot, so up to {@code maxBoxes} boxes, not the 48 a crop needs.
      */
     List<int[]> detect(int[] pixels,int width,int height,int maxBoxes) throws Exception {
         if (width<12 || height<12 || (long)width*height>16_000_000) return Collections.emptyList();

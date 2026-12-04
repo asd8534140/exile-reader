@@ -56,17 +56,28 @@ final class ScreenshotMods {
         return OfficialTerms.statKey(text).replaceAll("[:;!?：；！？]", "");
     }
 
-    /** 逐行對應（本地，不連網）。 */
+    /** 逐行對應（本地，不連網）；類型看行尾標記。 */
     static List<Line> match(List<String> mods, OfficialTerms zh, OfficialTerms en, List<SearchMemory.Rule> memory) {
+        List<String[]> typed = new ArrayList<>();
+        for (String raw : mods) typed.add(new String[]{null, raw});
+        return match(typed, zh, en, memory, null);
+    }
+
+    /**
+     * 逐行對應（本地，不連網）。typed＝{類型（null＝看行尾標記）, 原文}；scope＝裝備部位（"WEAPON"、"ARMOUR"…，
+     * 用來分辨單件與全域詞綴；null＝不分）。
+     */
+    static List<Line> match(List<String[]> typed, OfficialTerms zh, OfficialTerms en, List<SearchMemory.Rule> memory, String scope) {
         List<Line> out = new ArrayList<>();
-        for (String raw : mods) {
+        for (String[] t : typed) {
+            String raw = t[1];
             String[] c = clean(raw);
             if (c[0].isEmpty() || c[0].matches("(?i)(未鑑定|unidentified|已腐化|corrupted|mirrored|已複製)")) continue;
-            Line line = new Line(raw, c[0], c[1]);
+            Line line = new Line(raw, c[0], t[0] != null ? t[0] : c[1]);
             for (Matcher m = NUMBER.matcher(c[0]); m.find(); ) line.numbers.add(Double.parseDouble(m.group()));
             OfficialTerms.Stat stat = fromMemory(line, zh, memory);
             boolean remembered = stat != null;
-            if (stat == null) stat = exact(line.text, line.type, zh, en);
+            if (stat == null) stat = exact(line.text, line.type, zh, en, scope);
             if (stat != null) line.condition = condition(line, stat, zh, remembered, false);
             out.add(line);
         }
@@ -85,11 +96,13 @@ final class ScreenshotMods {
     }
 
     /** 先比對同語言的字庫，再比對另一種語言（不分大小寫、忽略標點）。 */
-    static OfficialTerms.Stat exact(String text, String type, OfficialTerms zh, OfficialTerms en) {
+    static OfficialTerms.Stat exact(String text, String type, OfficialTerms zh, OfficialTerms en) { return exact(text, type, zh, en, null); }
+
+    static OfficialTerms.Stat exact(String text, String type, OfficialTerms zh, OfficialTerms en, String scope) {
         OfficialTerms first = english(text) && en != null ? en : zh, second = first == zh ? en : zh;
-        OfficialTerms.Stat s = first.exactStat(text, type);
-        if (s == null) s = first.exactStat(text.replaceAll("[:;!?：；！？]", ""), type);
-        if (s == null && second != null) s = second.exactStat(text, type);
+        OfficialTerms.Stat s = first.exactStatScoped(text, type, scope);
+        if (s == null) s = first.exactStatScoped(text.replaceAll("[:;!?：；！？]", ""), type, scope);
+        if (s == null && second != null) s = second.exactStatScoped(text, type, scope);
         return s;
     }
 

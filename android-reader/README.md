@@ -9,7 +9,7 @@
 | 主畫面、浮窗、框選與截圖 | `MainActivity.java`、`ReaderView.java`、`OverlayService.java`、`SnapshotOverlay.java`、`ScreenshotService.java`、`CaptureSession.java` |
 | 免費本機 OCR 與備援 | `FrameOcr.java`、`PaddleOcr.java`、`PaddleEvidence.java`、`assets/ocr/read-screenshot.js` |
 | 物品庫與詞綴驗證 | `ItemEvidence.java`、`EquipmentHints.java`、`assets/itemdb/SOURCES.txt` |
-| 區間編輯、查價相關既有程式碼 | `AffixFilter.java`、`ReaderView.java`、`PriceLookup.java`、`PublicMarket.java` |
+| 區間編輯、查價相關既有程式碼 | `AffixFilter.java`、`ReaderView.java`、截圖查價 `ScreenshotVision.java`／`ScreenshotPrice.java`／`ScreenshotMods.java` |
 | AI 選用備援 | `VisionReadout.java`、`AiLookup.java`、`ai-gateway/README.md` |
 | B 階段已測成果與限制 | `README-v1.7.9.md`、`tests/BFinalReplay.java` |
 

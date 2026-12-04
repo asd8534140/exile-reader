@@ -124,27 +124,11 @@ final class TapMacro {
 
     private void tap() {
         if (aiCapture!=null && aiCapture.run()) return;
-        Toast.makeText(context,"還沒設定 Anthropic 金鑰：主畫面「AI 設定」→ 截圖 AI 查價",Toast.LENGTH_LONG).show();
+        Toast.makeText(context,"還沒設定 AI 鑰匙：長按這顆按鈕 → AI 設定",Toast.LENGTH_LONG).show();
     }
 
-    private void menu() {advancedMenu(context,button);}
-
-    /** Long-press menu (model switch, AI settings); also used by the desk pet. */
-    static void advancedMenu(Context context,View anchor) {
-        ClaudeKey key=new ClaudeKey(context);
-        boolean sonnet=key.model().equals(ClaudeKey.SONNET);
-        android.widget.PopupMenu menu=new android.widget.PopupMenu(context,anchor);
-        menu.getMenu().add(0,1,0,"模型："+(sonnet?"Sonnet（較準）":"Haiku（便宜）")+" → 切換");
-        menu.getMenu().add(0,2,1,"開啟截圖 AI 查價設定");
-        menu.setOnMenuItemClickListener(item->{
-            if (item.getItemId()==1) {
-                key.setModel(sonnet?ClaudeKey.HAIKU:ClaudeKey.SONNET);
-                Toast.makeText(context,"已改用 "+(sonnet?"Haiku":"Sonnet"),Toast.LENGTH_SHORT).show();
-            } else {
-                context.startActivity(new Intent(context,ClaudeSettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            }
-            return true;
-        });
-        menu.show();
-    }
+    private Runnable settings;
+    /** Long-press opens the in-overlay settings page (AI 設定 etc.). */
+    void onSettings(Runnable open) {settings=open;}
+    private void menu() {if (settings!=null) settings.run();}
 }

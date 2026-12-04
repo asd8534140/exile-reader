@@ -17,10 +17,15 @@ final class ClaudeKey {
     private static final String ALIAS="poepocket.anthropic.key";
     static final String HAIKU="claude-haiku-5-5", SONNET="claude-sonnet-5-5";
     private final SharedPreferences prefs;
+    private final Context context;
 
-    ClaudeKey(Context context) {prefs=context.getSharedPreferences("claude_vision",Context.MODE_PRIVATE);}
+    ClaudeKey(Context context) {this.context=context;prefs=context.getSharedPreferences("claude_vision",Context.MODE_PRIVATE);}
 
-    boolean configured() {return !prefs.getString("key","").isEmpty();}
+    /** Old separate key (kept for people who saved one before 1.29.8). */
+    private boolean own() {return !prefs.getString("key","").isEmpty();}
+    /** The Claude key saved in the unified「AI 設定」page. */
+    private GeminiKey unified() {return BuyAi.store(context,BuyAi.CLAUDE);}
+    boolean configured() {return own() || unified().configured();}
     boolean enabled() {return configured() && prefs.getBoolean("enabled",true);}
     void setEnabled(boolean on) {prefs.edit().putBoolean("enabled",on).apply();}
     String model() {return prefs.getString("model",HAIKU);}
@@ -28,7 +33,7 @@ final class ClaudeKey {
     /** When true and the cheap model fails to produce item text, retry once with Sonnet. */
     boolean fallback() {return prefs.getBoolean("fallback",false);}
     void setFallback(boolean on) {prefs.edit().putBoolean("fallback",on).apply();}
-    String masked() {String tail=prefs.getString("tail","");return tail.isEmpty()?"未設定":"sk-ant-…"+tail;}
+    String masked() {String tail=prefs.getString("tail","");return tail.isEmpty()?(unified().configured()?"AI 設定裡的 Claude 鑰匙":"未設定"):"sk-ant-…"+tail;}
 
     void save(String key) throws Exception {
         key=key.trim();
@@ -43,7 +48,11 @@ final class ClaudeKey {
 
     String read() throws Exception {
         String stored=prefs.getString("key","");
-        if (stored.isEmpty()) return null;
+        if (stored.isEmpty()) {
+            GeminiKey shared=unified();
+            String key=shared.configured()?shared.read():null;
+            return key==null || key.trim().isEmpty()?null:key.trim();
+        }
         Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
         cipher.init(Cipher.DECRYPT_MODE,secret(false),new GCMParameterSpec(128,Base64.decode(prefs.getString("iv",""),Base64.NO_WRAP)));
         return new String(cipher.doFinal(Base64.decode(stored,Base64.NO_WRAP)),StandardCharsets.UTF_8);

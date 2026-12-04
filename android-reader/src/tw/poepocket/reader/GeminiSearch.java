@@ -168,7 +168,11 @@ final class GeminiSearch {
 
     /** 送出任何一份請求，取回 Gemini 的文字回覆（略過「思考」段落）。 */
     static String askBody(String apiKey, String model, JSONObject body) throws IOException, JSONException {
-        String text = call(model, apiKey, body)[1];
+        return askBody(apiKey, model, body, ATTEMPT_MS);
+    }
+
+    static String askBody(String apiKey, String model, JSONObject body, long timeoutMs) throws IOException, JSONException {
+        String text = call(model, apiKey, body, timeoutMs)[1];
         JSONArray candidates = new JSONObject(text).optJSONArray("candidates");
         JSONObject content = candidates == null || candidates.length() == 0 ? null : candidates.getJSONObject(0).optJSONObject("content");
         JSONArray parts = content == null ? null : content.optJSONArray("parts");

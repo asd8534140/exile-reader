@@ -55,7 +55,7 @@ final class SnapshotOverlay extends LinearLayout {
             modeLabel();
         });
         controls.addView(mode,new LinearLayout.LayoutParams(0,dp(42),2));
-        read=button("本機 OCR",()->{
+        read=button("AI 看這一塊",()->{
             Rect region=image.selected();
             if (region!=null) confirmed.accept(region);
         });
@@ -81,7 +81,7 @@ final class SnapshotOverlay extends LinearLayout {
             if (!region.equals(approvedRegion)) {
                 approvedRegion=new Rect(region);
                 ai.setText("確認付費送出");
-                aiNotice.setText("只傳目前框選的 "+region.width()+" × "+region.height()+" 圖片給 Anthropic（Claude，用你的金鑰）。");
+                aiNotice.setText("只傳目前框選的 "+region.width()+" × "+region.height()+" 圖片給 AI 設定選的那一家。");
                 return;
             }
             approvedRegion=null;
