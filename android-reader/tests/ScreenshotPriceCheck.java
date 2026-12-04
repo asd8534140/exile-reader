@@ -128,6 +128,17 @@ public final class ScreenshotPriceCheck {
         for (ScreenshotPrice.Row r : shield.rows) if (r.condition.id.endsWith("stat_2398157267")) fixedOk = r.condition.min == null || r.condition.min >= 0;
         check(fixedOk, "句子裡沒數字的官方固定寫法也對得到（Your Maps contain a Mirror of Delirium）");
 
+        // Gradle 打包會把 assets 的 .gz 解開、去掉副檔名：官方清單不管有沒有壓縮都要讀得到
+        try {
+            byte[] gzBytes = java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(data, "../../../remote/trade-stats.tsv.gz"));
+            java.io.ByteArrayOutputStream plain = new java.io.ByteArrayOutputStream();
+            try (java.io.InputStream g = new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(gzBytes))) { g.transferTo(plain); }
+            OfficialTerms zh2 = OfficialTerms.load(new FileInputStream(data + "cmn-Hant/items.ndjson"), new FileInputStream(data + "cmn-Hant/stats.ndjson"));
+            OfficialTerms en2 = OfficialTerms.load(new FileInputStream(data + "en/items.ndjson"), new FileInputStream(data + "en/stats.ndjson"));
+            OfficialTerms.addOfficial(zh2, en2, new java.io.ByteArrayInputStream(plain.toByteArray()), "plain");
+            check(zh2.officialCount() > 10000, "官方清單沒壓縮（Gradle 打包後的樣子）也讀得到：" + zh2.officialCount());
+        } catch (Exception e) { check(false, "官方清單沒壓縮也要讀得到：" + e); }
+
         System.out.println(failed == 0 ? "ScreenshotPriceCheck OK" : failed + " FAILED");
         if (failed > 0) System.exit(1);
     }

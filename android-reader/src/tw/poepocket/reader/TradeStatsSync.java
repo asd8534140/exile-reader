@@ -57,7 +57,7 @@ final class TradeStatsSync {
         String[] use = current(context);
         if (use[0].isEmpty()) return;
         try (InputStream in = use[1].equals("file") ? new FileInputStream(new File(context.getFilesDir(), DATA))
-                : context.getAssets().open("remote/" + DATA)) {
+                : AssetStreams.open(context.getAssets(), "remote/" + DATA)) {
             OfficialTerms.addOfficial(zh, en, in, use[0]);
         } catch (Exception | OutOfMemoryError ignored) {
             if (use[1].equals("file")) {   // 下載的那份壞了：刪掉，下次用 App 內附的

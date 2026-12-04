@@ -208,7 +208,7 @@ final class OfficialTerms {
         if (version.equals(zh.officialVersion) && version.equals(en.officialVersion)) return;
         Map<String, List<Stat>> zhKey = new HashMap<>(), enKey = new HashMap<>(), zhLit = new HashMap<>(), enLit = new HashMap<>();
         Map<String, Stat> zhId = new HashMap<>(), enId = new HashMap<>(), zhMerge = new HashMap<>(), enMerge = new HashMap<>();
-        try (BufferedReader r = new BufferedReader(new InputStreamReader(new java.util.zip.GZIPInputStream(gz), StandardCharsets.UTF_8))) {
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(AssetStreams.text(gz), StandardCharsets.UTF_8))) {
             for (String line; (line = r.readLine()) != null; ) {
                 String[] f = line.split("\t", -1);
                 if (f.length < 4 || f[0].startsWith("pseudo.")) continue;
