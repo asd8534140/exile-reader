@@ -164,7 +164,7 @@ final class ScreenshotMods {
                 l.condition = condition(l, l.candidates.get(choice), zh, false, true);
                 filled++;
             }
-        } catch (RuntimeException | org.json.JSONException bad) { /* 讀不懂就當沒補 */ }
+        } catch (Exception bad) { /* 讀不懂就當沒補 */ }
         return filled;
     }
 }
