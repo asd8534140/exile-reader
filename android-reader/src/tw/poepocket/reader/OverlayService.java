@@ -980,7 +980,7 @@ public final class OverlayService extends Service {
     }
 
     private void saveGeometry() {
-        if (maximized || typing || windowOrientation.isEmpty()) return;
+        if (maximized || (typing && imeVisible) || windowOrientation.isEmpty()) return;   // 鍵盤開著時位置是暫時往上推的，不存
         if (petMode && !expanded) {
             petX=layout.x;petY=layout.y;
             geometryPrefs().edit().putInt(windowOrientation+".petx",petX).putInt(windowOrientation+".pety",petY).apply();
@@ -1025,7 +1025,8 @@ public final class OverlayService extends Service {
         restoreGeometry(screen);
         layout.flags=windowFlags();
         int availableWidth=Math.max(1,screen.width());
-        int availableHeight=Math.max(1,screen.height()-dp(acceptsFocus() && imeVisible?196:0));
+        float density=getResources().getDisplayMetrics().density;
+        int availableHeight=Math.max(1,screen.height()-(acceptsFocus() && imeVisible?OverlayGeometry.keyboardReserve(screen.width(),screen.height(),density):0));
         int collapsedWidth=dp(49), collapsedHeight=dp(49);
         if (petMode && !expanded) {
             petBox.measure(View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED),
@@ -1035,10 +1036,19 @@ public final class OverlayService extends Service {
         }
         layout.alpha=macroHidden?0f:1f;
         root.setAlpha(macroHidden?0f:petMode && !expanded?PetMath.alpha(petSettings.alphaPercent()):1f);
-        layout.width=Math.min(availableWidth,!expanded?collapsedWidth:maximized?availableWidth:
-            preferredWidth>0?preferredWidth:defaultWidth(screen));
-        layout.height=Math.min(availableHeight,!expanded?collapsedHeight:maximized?availableHeight:
-            preferredHeight>0?preferredHeight:reader.overlayHeight()+dp(24));
+        if (!expanded) {
+            layout.width=Math.min(availableWidth,collapsedWidth);
+            layout.height=Math.min(availableHeight,collapsedHeight);
+        } else if (maximized) {
+            layout.width=availableWidth;
+            layout.height=availableHeight;
+        } else {
+            // 直屏／橫屏各自的大小；沒拉過就用合理預設（橫屏約 52%×80%），一定有最小寬高，不會再變成只剩標題列的扁條
+            int[] size=OverlayGeometry.expanded(screen.width(),screen.height(),availableWidth,availableHeight,
+                preferredWidth,preferredHeight,reader.overlayHeight()+dp(24),density);
+            layout.width=size[0];
+            layout.height=size[1];
+        }
         if (expanded && maximized) {layout.x=0;layout.y=0;}
         int[] slack=petSlack();
         layout.x=Math.max(-slack[0],Math.min(layout.x,availableWidth-layout.width+slack[2]));
@@ -1068,11 +1078,6 @@ public final class OverlayService extends Service {
                 if (petFinder!=null) petFinder.follow(petView);
             });
         }
-    }
-
-    /** Portrait: 325 dp. Landscape (the game): about half the screen, so tables have room. */
-    private int defaultWidth(Rect screen) {
-        return screen.width()>screen.height()?Math.max(dp(325),Math.min(dp(640),screen.width()*11/20)):dp(325);
     }
 
     @Override public void onConfigurationChanged(Configuration config) {
@@ -1423,7 +1428,7 @@ public final class OverlayService extends Service {
         private int width,height;
         private String direction;
         @Override public boolean onTouch(View view,MotionEvent event) {
-            if (!expanded || maximized || typing) return false;
+            if (!expanded || maximized || (typing && imeVisible)) return false;   // 交易網頁開著也能拉大小；只有鍵盤開著時不行
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
                     x=event.getRawX();y=event.getRawY();width=layout.width;height=layout.height;
@@ -1432,8 +1437,8 @@ public final class OverlayService extends Service {
                 case MotionEvent.ACTION_MOVE:
                     if (!windowOrientation.equals(direction)) return true;
                     Rect screen=usableArea();
-                    preferredWidth=boundedSize(width+Math.round(event.getRawX()-x),dp(260),screen.width()-layout.x);
-                    preferredHeight=boundedSize(height+Math.round(event.getRawY()-y),dp(120),screen.height()-layout.y);
+                    preferredWidth=boundedSize(width+Math.round(event.getRawX()-x),Math.min(dp(OverlayGeometry.MIN_WIDTH_DP),screen.width()),screen.width()-layout.x);
+                    preferredHeight=boundedSize(height+Math.round(event.getRawY()-y),Math.min(dp(OverlayGeometry.MIN_HEIGHT_DP),screen.height()),screen.height()-layout.y);
                     updateWindow();
                     return true;
                 case MotionEvent.ACTION_UP:

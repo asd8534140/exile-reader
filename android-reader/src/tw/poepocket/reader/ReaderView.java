@@ -309,8 +309,9 @@ final class ReaderView extends LinearLayout {
     private void syncPanels() {
         if (!compact) return;
         // while typing, the page normally folds away for the suggestions; not when the search box itself sits inside the page (chronicle, 機體)
-        boolean hasBody = (!editing || searchInContent) && content.getChildCount()>0;
         int count = suggestions.getChildCount();
+        // 打字時有建議清單才把頁面收起來給建議用；沒有建議時頁面照常顯示（以前會整片空白，浮窗變大後更明顯）
+        boolean hasBody = (!editing || searchInContent || count==0) && content.getChildCount()>0;
         content.setVisibility(hasBody?VISIBLE:GONE);
         scroll.setVisibility(hasBody || count>0?VISIBLE:GONE);
         int height = hasBody?315+(searchInContent && count>0?Math.min(count,4)*43:0):55+(count==0?0:4+count*43);
