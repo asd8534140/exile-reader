@@ -1,0 +1,4 @@
+{"name":"英文命運卡：The Doctor（國際服查英文名）",
+ "reply":{"found":true,"kind":"rare","name":"The Doctor"},
+ "realm":"intl",
+ "expect":{"kind":"currency","typeEn":"The Doctor","typeZh":"瘋醫","query":[["type","The Doctor"]],"noStats":true,"aiCalls":0}}

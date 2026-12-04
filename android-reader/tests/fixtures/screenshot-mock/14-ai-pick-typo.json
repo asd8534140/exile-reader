@@ -1,0 +1,5 @@
+{"name":"讀錯字：AI 從 5 個候選挑對 → 補進卡片並標示請確認",
+ "reply":{"found":true,"kind":"rare","name":"Gale Band","base":"Two-Stone Ring","itemClass":"Rings",
+  "mods":{"explicit":["Recovr 5% of Energy Shld when you Blck"]}},
+ "aiPickId":"explicit.stat_1606263610",
+ "expect":{"kind":"rare","unmatched":0,"rows":[{"id":"explicit.stat_1606263610","on":true,"min":4,"approximate":true}],"aiCalls":1}}

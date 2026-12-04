@@ -65,6 +65,7 @@ public final class VersionActivity extends Activity {
         add("按「檢查更新」會看 GitHub 上 asd8534140/exile-reader 最新的版本（含測試版），有新版就能一鍵下載並安裝。"
             +"買裝規則與詞庫平常會在 App 啟動時自動同步，不用為了它們重裝。",12,ReaderView.MUTED);
         add(RemoteRules.status(this),12,ReaderView.MUTED);
+        add(TradeStatsSync.status(this),12,ReaderView.MUTED);
         if (INSTALL_STATUS.equals(getIntent().getAction())) installStatus(getIntent());
     }
 

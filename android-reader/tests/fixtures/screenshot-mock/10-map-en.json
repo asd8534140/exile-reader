@@ -1,0 +1,4 @@
+{"name":"英文地圖：T16 凋落、8 詞已汙染（怪物詞不篩）",
+ "reply":{"found":true,"kind":"rare","name":"Strand Map","mapTier":16,"blighted":true,"mapModCount":8,"corrupted":true,"mapExtra":"Delirium 40%",
+  "mods":{"explicit":["Monsters deal 100% extra Physical Damage as Fire","Players have 60% less Recovery Rate of Life and Energy Shield"]}},
+ "expect":{"kind":"map","query":[["filters.map_filters.filters.map_tier.min",16],["filters.map_filters.filters.map_blighted.option","true"],["filters.type_filters.filters.category.option","map"]],"noStats":true,"aiCalls":0}}

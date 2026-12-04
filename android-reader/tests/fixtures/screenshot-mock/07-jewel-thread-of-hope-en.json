@@ -1,0 +1,4 @@
+{"name":"特殊珠寶：希望之絃（下拉選項：範圍大小）",
+ "reply":{"found":true,"kind":"unique","name":"Thread of Hope","base":"Crimson Jewel",
+  "mods":{"explicit":["Only affects Passives in Large Ring","Passives in Radius can be Allocated without being connected to your tree","-15% to all Elemental Resistances"]}},
+ "expect":{"kind":"unique","nameZh":"希望之絃","rowsOn":1,"optionRow":true,"aiCalls":0}}

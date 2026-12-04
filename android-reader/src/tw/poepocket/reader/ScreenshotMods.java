@@ -108,25 +108,31 @@ final class ScreenshotMods {
 
     /** 轉成交易條件：顯示用台服官方文字（英文字庫對到的換成同代碼的台服文字），數值下限降一成。 */
     static TradeFinder.Condition condition(Line line, OfficialTerms.Stat stat, OfficialTerms zh, boolean memory, boolean ai) {
-        String id = stat.idFor(line.type);
-        OfficialTerms.Stat shown = zh.statById(id);
+        String id = zh.tradeId(stat, line.type);
+        OfficialTerms.Stat shown = zh.statByIdAny(id);
         String label = shown != null ? shown.text : stat.text;
-        Double value = null;
-        if (!line.numbers.isEmpty()) {
-            double sum = 0;
-            for (Double d : line.numbers) sum += d;
-            value = line.numbers.size() == 2 && line.text.matches("(?i).*\\d+\\s*(to|-|至)\\s*\\d+.*") ? sum / 2 : line.numbers.get(0);
-        }
+        Double value = value(line);
         TradeFinder.Condition c = new TradeFinder.Condition(id, label);
         c.statType = id.substring(0, id.indexOf('.'));
         c.source = line.text;
         c.fromMemory = memory;
         c.approximate = ai;
-        if (value != null && !stat.hasOption()) {
+        if (stat.fixed != null && !stat.hasOption()) {   // 句子裡沒有數字的固定寫法：用官方固定數值
+            int v = (int) Math.round(stat.fixed);
+            if (stat.negate) c.max = -v; else c.min = v;
+        } else if (value != null && !stat.hasOption()) {
             int lower = (int) Math.floor(value * 0.9);
             if (stat.negate) c.max = -lower; else c.min = lower;
         }
         return c;
+    }
+
+    /** 截圖上的數值：「x to y」兩個數字取平均，其他取第一個數字；沒有數字回 null。 */
+    static Double value(Line line) {
+        if (line.numbers.isEmpty()) return null;
+        double sum = 0;
+        for (Double d : line.numbers) sum += d;
+        return line.numbers.size() == 2 && line.text.matches("(?i).*\\d+\\s*(to|-|至)\\s*\\d+.*") ? sum / 2 : line.numbers.get(0);
     }
 
     /** 原文第一個數字的九成（無條件捨去）；沒有數字回 null。 */

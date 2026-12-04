@@ -51,6 +51,10 @@ final class OfficialTerms {
         final List<String> ids;
         /** 「減少／reduced」這種反向寫法：交易站上的數值是負的。 */
         final boolean negate;
+        /** 數字寫死在句子裡的官方寫法（例「Avoid Fire Damage from Hits」＝100%）：固定數值；一般詞綴是 null。 */
+        Double fixed;
+        /** 官方交易市集標「(Local)／(部分)」的單件詞（只在武器、防具本身生效）。 */
+        boolean local;
         Stat(String text, String ref, List<String> ids) { this(text, ref, ids, false); }
         Stat(String text, String ref, List<String> ids, boolean negate) {
             this.text = text.trim(); this.ref = ref; this.ids = ids; this.negate = negate;
@@ -107,27 +111,172 @@ final class OfficialTerms {
             JSONArray matchers = one.optJSONArray("matchers");
             for (int m = 0; matchers != null && m < matchers.length(); m++) {
                 JSONObject mm = matchers.optJSONObject(m);
-                if (mm == null || mm.has("value") || mm.optString("string").trim().isEmpty()) continue;
+                if (mm == null || mm.optString("string").trim().isEmpty()) continue;
                 Stat stat = new Stat(mm.optString("string"), one.optString("ref"), ids, mm.optBoolean("negate"));
+                if (mm.has("value")) { stat.fixed = mm.optDouble("value"); fixedByLiteral.computeIfAbsent(nameKey(stat.text), k -> new ArrayList<>()).add(stat); }
                 scopedByKey.computeIfAbsent(stat.key, k -> new ArrayList<>()).add(new Object[]{stat, scope});
                 for (String id : ids) scopedById.putIfAbsent(id, stat);
             }
         }
     }
 
-    /** 截圖查價用：先找一般詞綴，再找依部位而不同的（scope 例如 "WEAPON"；符合的優先，否則用預設那條）。 */
-    Stat exactStatScoped(String text, String type, String scope) {
-        Stat plain = exactStat(text, type);
-        if (plain != null) return plain;
-        List<Object[]> found = text == null ? null : scopedByKey.get(statKey(text));
-        if (found == null) return null;
-        Stat fallback = null;
-        for (Object[] f : found) {
-            if (scope != null && scope.equalsIgnoreCase((String) f[1])) return (Stat) f[0];
-            if (f[1] == null && fallback == null) fallback = (Stat) f[0];
+    /** 數字寫死在句子裡的官方寫法（只給截圖查價用，不放進「幫我買」的搜尋清單）。 */
+    private final Map<String, List<Stat>> fixedByKey = new HashMap<>();
+    /** 同上，但數字照原樣（「Gain Onslaught for 4 seconds on Kill」這種固定寫法一字不差時優先）。 */
+    private final Map<String, List<Stat>> fixedByLiteral = new HashMap<>();
+    /** 只對到兩行官方文字的第一行（不是整句）的鍵：截圖查價時整句相符的依部位詞優先。 */
+    private final java.util.Set<String> firstLineKeys = new java.util.HashSet<>();
+
+    /** 同一個鍵有好幾條時：類型相符、而且不是「反向寫法」（減少／Lose 借用別條詞）的優先。 */
+    private static Stat prefer(List<Stat> found, String type) {
+        if (found == null || found.isEmpty()) return null;
+        Stat typed = null, plain = null;
+        for (Stat s : found) {
+            boolean hasType = false;
+            for (String id : s.ids) if (id.startsWith(type + ".")) hasType = true;
+            if (hasType && !s.negate) return s;
+            if (hasType && typed == null) typed = s;
+            if (!s.negate && plain == null) plain = s;
         }
-        return fallback != null ? fallback : (Stat) found.get(0)[0];
+        return typed != null ? typed : plain != null ? plain : found.get(0);
     }
+
+    private Stat scoped(String text, String type, String scope, boolean exactScope) {
+        List<Object[]> found = scopedByKey.get(statKey(text));
+        if (found == null) return null;
+        List<Stat> match = new ArrayList<>();
+        for (Object[] f : found) if (exactScope ? scope != null && scope.equalsIgnoreCase((String) f[1]) : f[1] == null) match.add((Stat) f[0]);
+        if (match.isEmpty() && !exactScope) for (Object[] f : found) match.add((Stat) f[0]);
+        return prefer(match, type);
+    }
+
+    /** 兩行官方文字的固定寫法／依部位詞：截圖一行一行讀，第一行也要對得到（沒和別條重複時）。 */
+    private void indexFirstLines() {
+        for (Map<String, List<Stat>> map : java.util.Arrays.asList(fixedByKey, fixedByLiteral)) {
+            Map<String, List<Stat>> add = new HashMap<>();
+            for (List<Stat> list : map.values()) for (Stat st : list) if (st.text.indexOf('\n') > 0) {
+                String k = map == fixedByKey ? statKey(st.firstLine()) : nameKey(st.firstLine());
+                if (!map.containsKey(k)) add.computeIfAbsent(k, x -> new ArrayList<>()).add(st);
+            }
+            map.putAll(add);
+        }
+        Map<String, List<Object[]>> add = new HashMap<>();
+        for (List<Object[]> list : scopedByKey.values()) for (Object[] f : list) {
+            Stat st = (Stat) f[0];
+            if (st.text.indexOf('\n') > 0 && !scopedByKey.containsKey(statKey(st.firstLine())))
+                add.computeIfAbsent(statKey(st.firstLine()), x -> new ArrayList<>()).add(f);
+        }
+        scopedByKey.putAll(add);
+    }
+
+    /** 截圖查價用：先找一般詞綴，再找依部位而不同的（scope 例如 "WEAPON"；符合的優先，否則用預設那條），最後找固定數值寫法。 */
+    Stat exactStatScoped(String text, String type, String scope) {
+        if (text == null) return null;
+        Stat local = scoped(text, type, scope, true);                        // 這個部位專屬的（武器本地詞…）
+        if (local != null) return local;
+        Stat literal = prefer(fixedByLiteral.get(nameKey(text)), type);   // 固定寫法一字不差
+        if (literal != null) return literal;
+        List<Stat> officialFixed;
+        synchronized (officialByKey) { officialFixed = officialLiteral.get(nameKey(text)); }
+        Stat officialExact = prefer(officialFixed, type);                    // 官方清單裡數字寫死的那條（例「免疫流血 4 秒」）
+        if (officialExact != null) return officialExact;
+        boolean onlyFirstLine = firstLineKeys.contains(statKey(text));
+        Stat general = onlyFirstLine ? scoped(text, type, scope, false) : null;
+        if (general != null) return general;
+        Stat plain = prefer(statByKey.get(statKey(text)), type);
+        if (plain != null) return plain;
+        general = scoped(text, type, scope, false);
+        if (general != null) return general;
+        Stat fixed = prefer(fixedByKey.get(statKey(text)), type);
+        if (fixed != null) return fixed;
+        return official(text, type, scope);
+    }
+
+    // ---- 官方交易市集完整清單（assets/remote/trade-stats.tsv.gz，GitHub Actions 每週從國際服＋台服抓，App 啟動時同步）----
+    /** 比對鍵 → 官方詞綴（同一句文字、同一個編號數字的各類型代碼合成一條）。只給截圖查價用。 */
+    private final Map<String, List<Stat>> officialByKey = new HashMap<>();
+    private final Map<String, Stat> officialById = new HashMap<>();
+    /** 官方清單（國際服＋台服）所有交易代碼。 */
+    private static volatile java.util.Set<String> officialIds = java.util.Collections.emptySet();
+    /** 官方文字裡數字寫死（沒有 #）的詞：一字不差時優先。 */
+    private final Map<String, List<Stat>> officialLiteral = new HashMap<>();
+    private static final java.util.regex.Pattern LOCAL = java.util.regex.Pattern.compile("\\s*[(（]\\s*(local|部分)\\s*[)）]\\s*$", java.util.regex.Pattern.CASE_INSENSITIVE);
+    volatile String officialVersion = "";
+
+    /** 讀官方雙語表（id TAB 類型 TAB 英文 TAB 繁中；gzip）：英文進 en、繁中進 zh。同一版本不重讀。 */
+    static synchronized void addOfficial(OfficialTerms zh, OfficialTerms en, InputStream gz, String version) throws IOException {
+        if (version.equals(zh.officialVersion) && version.equals(en.officialVersion)) return;
+        Map<String, List<Stat>> zhKey = new HashMap<>(), enKey = new HashMap<>(), zhLit = new HashMap<>(), enLit = new HashMap<>();
+        Map<String, Stat> zhId = new HashMap<>(), enId = new HashMap<>(), zhMerge = new HashMap<>(), enMerge = new HashMap<>();
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(new java.util.zip.GZIPInputStream(gz), StandardCharsets.UTF_8))) {
+            for (String line; (line = r.readLine()) != null; ) {
+                String[] f = line.split("\t", -1);
+                if (f.length < 4 || f[0].startsWith("pseudo.")) continue;
+                officialRow(f[0], f[2].replace("\\n", "\n"), enMerge, enKey, enId, enLit);
+                if (!f[3].isEmpty()) officialRow(f[0], f[3].replace("\\n", "\n"), zhMerge, zhKey, zhId, zhLit);
+            }
+        }
+        if (enId.size() < 5000) throw new IOException("官方詞綴清單不完整（" + enId.size() + " 條）");
+        java.util.Set<String> all = new java.util.HashSet<>(enId.keySet());
+        all.addAll(zhId.keySet());
+        officialIds = all;
+        synchronized (zh.officialByKey) { zh.officialByKey.clear(); zh.officialByKey.putAll(zhKey); zh.officialById.clear(); zh.officialById.putAll(zhId); zh.officialLiteral.clear(); zh.officialLiteral.putAll(zhLit); }
+        synchronized (en.officialByKey) { en.officialByKey.clear(); en.officialByKey.putAll(enKey); en.officialById.clear(); en.officialById.putAll(enId); en.officialLiteral.clear(); en.officialLiteral.putAll(enLit); }
+        zh.officialVersion = version; en.officialVersion = version;
+    }
+
+    private static void officialRow(String id, String text, Map<String, Stat> merge, Map<String, List<Stat>> byKey, Map<String, Stat> byId,
+                                    Map<String, List<Stat>> literal) {
+        java.util.regex.Matcher m = LOCAL.matcher(text);
+        boolean local = m.find();
+        String core = local ? text.substring(0, m.start()).trim() : text.trim();
+        if (core.isEmpty()) return;
+        String number = id.substring(id.indexOf('.') + 1);
+        String k = statKey(core);
+        Stat st = merge.get(k + "\t" + number);
+        if (st == null) {
+            st = new Stat(core, core, new ArrayList<>());
+            st.local = local;
+            merge.put(k + "\t" + number, st);
+            byKey.computeIfAbsent(k, x -> new ArrayList<>()).add(st);
+            if (core.indexOf('#') < 0 && core.matches("(?s).*\\d.*")) literal.computeIfAbsent(nameKey(core), x -> new ArrayList<>()).add(st);
+            String first = st.firstLine();
+            if (core.indexOf('\n') > 0 && first.indexOf('#') < 0 && first.matches(".*\\d.*")) literal.computeIfAbsent(nameKey(first), x -> new ArrayList<>()).add(st);
+            if (core.indexOf('\n') > 0) byKey.computeIfAbsent(statKey(st.firstLine()), x -> new ArrayList<>()).add(st);
+        }
+        st.ids.add(id);
+        byId.put(id, st);
+    }
+
+    /** 官方清單比對：部位是武器／防具時「(Local)」那條優先，其他部位用一般那條。 */
+    private Stat official(String text, String type, String scope) {
+        List<Stat> found;
+        synchronized (officialByKey) { found = officialByKey.get(statKey(text)); }
+        if (found == null) return null;
+        boolean gear = "WEAPON".equals(scope) || "ARMOUR".equals(scope);
+        List<Stat> right = new ArrayList<>();
+        for (Stat st : found) if (st.local == gear) right.add(st);
+        return prefer(right.isEmpty() ? found : right, type);
+    }
+
+    /** 編號 → 詞綴：先找 App 內建字庫，再找官方清單（給截圖查價顯示台服文字用）。 */
+    Stat statByIdAny(String id) {
+        Stat s = statById(id);
+        if (s != null) return s;
+        synchronized (officialByKey) { return officialById.get(id); }
+    }
+
+    /**
+     * 交易代碼：內建字庫那條沒有這個類型（例：只有 explicit、截圖上是破裂詞）時，用官方清單裡同一個編號、正確類型的代碼。
+     */
+    String tradeId(Stat stat, String type) {
+        String id = stat.idFor(type);
+        if (id.startsWith(type + ".")) return id;
+        String alt = type + id.substring(id.indexOf('.'));
+        return officialIds.contains(alt) ? alt : id;
+    }
+
+    int officialCount() { synchronized (officialByKey) { return officialById.size(); } }
 
     /** 同一組下拉選項的所有詞綴（例如逃脫不能 48 個核心天賦），依官方文字排序；不是選項詞綴就只有自己。 */
     List<Stat> family(Stat stat) {
@@ -246,6 +395,11 @@ final class OfficialTerms {
                 if (m != null && !m.has("value") && !m.optString("string").trim().isEmpty()) {
                     texts.add(m.optString("string"));
                     if (m.optBoolean("negate")) negated.add(m.optString("string"));
+                } else if (m != null && m.has("value") && !m.optString("string").trim().isEmpty()) {
+                    Stat fixed = new Stat(m.optString("string"), row.optString("ref"), ids, m.optBoolean("negate"));
+                    fixed.fixed = m.optDouble("value");
+                    t.fixedByKey.computeIfAbsent(fixed.key, k -> new ArrayList<>()).add(fixed);
+                    t.fixedByLiteral.computeIfAbsent(nameKey(fixed.text), k -> new ArrayList<>()).add(fixed);
                 }
             }
             if (texts.isEmpty() && matchers != null && matchers.length() > 0) texts.add(matchers.optJSONObject(0).optString("string"));
@@ -261,8 +415,9 @@ final class OfficialTerms {
         Map<String, List<Stat>> firstLines = new HashMap<>();
         for (Stat stat : t.stats) if (stat.text.indexOf('\n') > 0) firstLines.computeIfAbsent(statKey(stat.firstLine()), k -> new ArrayList<>()).add(stat);
         for (Map.Entry<String, List<Stat>> e : firstLines.entrySet())
-            if (!t.statByKey.containsKey(e.getKey())) t.statByKey.put(e.getKey(), e.getValue());
+            if (!t.statByKey.containsKey(e.getKey())) { t.statByKey.put(e.getKey(), e.getValue()); t.firstLineKeys.add(e.getKey()); }
         for (Stat stat : t.stats) for (String id : stat.ids) t.statById.putIfAbsent(id, stat);
+        t.indexFirstLines();
         return t;
     }
 

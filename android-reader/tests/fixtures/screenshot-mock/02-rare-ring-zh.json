@@ -1,0 +1,68 @@
+{
+ "name": "台服中文雙玉戒指（工藝詞預設不勾、破裂詞要勾）",
+ "reply": {
+  "found": true,
+  "kind": "rare",
+  "name": "末日 環",
+  "base": "雙玉戒指",
+  "itemClass": "戒指",
+  "itemLevel": 84,
+  "corrupted": false,
+  "influences": [],
+  "mods": {
+   "implicit": [
+    "+14% 火焰與閃電抗性"
+   ],
+   "fractured": [
+    "+68 最大生命"
+   ],
+   "explicit": [
+    "+42% 冰冷抗性",
+    "+35% 火焰抗性",
+    "+12% 物品稀有度"
+   ],
+   "crafted": [
+    "+30 最大魔力"
+   ]
+  }
+ },
+ "expect": {
+  "kind": "rare",
+  "category": "accessory.ring",
+  "typeZh": "雙玉戒指",
+  "unmatched": 0,
+  "rows": [
+   {
+    "id": "implicit.stat_3441501978",
+    "on": true,
+    "min": 12
+   },
+   {
+    "id": "fractured.stat_3299347043",
+    "on": true,
+    "min": 61
+   },
+   {
+    "id": "explicit.stat_4220027924",
+    "on": true,
+    "min": 37
+   },
+   {
+    "id": "explicit.stat_3372524247",
+    "on": true,
+    "min": 31
+   },
+   {
+    "id": "explicit.stat_3917489142",
+    "on": true,
+    "min": 10
+   },
+   {
+    "id": "crafted.stat_1050105434",
+    "on": false,
+    "min": 27
+   }
+  ],
+  "aiCalls": 0
+ }
+}

@@ -26,7 +26,34 @@ final class ScreenshotPrice {
         final TradeFinder.Condition condition;
         final String group;
         boolean on;
-        Row(TradeFinder.Condition condition, String group, boolean on) { this.condition = condition; this.group = group; this.on = on; }
+        /** 截圖上的原始數值（兩個數字取平均；句子裡沒數字的固定寫法＝官方固定值）；沒有數值是 null。 */
+        final Integer original;
+        /** 反向寫法（交易站上是負數上限）。 */
+        final boolean negative;
+        /** 一開始就有上下限（戰亂珠寶編號：最小＝最大），不套用「降一成」。 */
+        final boolean exact;
+        Row(TradeFinder.Condition condition, String group, boolean on) { this(condition, group, on, null); }
+        Row(TradeFinder.Condition condition, String group, boolean on, ScreenshotMods.Line line) {
+            this.condition = condition; this.group = group; this.on = on;
+            negative = condition.min == null && condition.max != null;
+            exact = condition.min != null && condition.max != null;
+            Double v = line == null ? null : ScreenshotMods.value(line);
+            original = condition.min == null && condition.max == null ? null : v != null ? Integer.valueOf((int) Math.round(v)) : condition.min != null ? condition.min : condition.max != null ? Integer.valueOf(-condition.max) : null;
+        }
+        /** 搜尋值設回截圖上的原值。 */
+        void restore() {
+            if (original == null) return;
+            if (negative) condition.max = -original; else { condition.min = original; if (exact) condition.max = original; }
+        }
+        /** 搜尋下限＝原值降一成（預設值）。 */
+        void lower() {
+            if (original == null) return;
+            if (exact) { restore(); return; }
+            int v = (int) Math.floor(original * 0.9);
+            if (negative) condition.max = -v; else condition.min = v;
+        }
+        /** 目前的搜尋值（顯示用；負數上限換回正的）。 */
+        Integer searchValue() { return negative ? (condition.max == null ? null : -condition.max) : condition.min; }
     }
 
     /** 分流後的結果（畫面與交易查詢都從這裡來）。 */
@@ -181,7 +208,7 @@ final class ScreenshotPrice {
             if (l.condition.id.contains("timeless") && l.condition.min != null && !l.numbers.isEmpty())   // 戰亂珠寶：編號最小＝最大
                 l.condition.min = l.condition.max = (int) Math.round(l.numbers.get(0));
             boolean vaal = r.corrupted && "implicit".equals(l.type);
-            out.rows.add(new Row(l.condition, special ? "特殊" : vaal ? "瓦爾基底" : l.type, special || vaal));
+            out.rows.add(new Row(l.condition, special ? "特殊" : vaal ? "瓦爾基底" : l.type, special || vaal, l));
         }
     }
 
@@ -237,7 +264,7 @@ final class ScreenshotPrice {
         out.corruptedOn = r.corrupted;
         String scope = out.category == null ? null : out.category.startsWith("weapon.") ? "WEAPON" : out.category.startsWith("armour.") ? "ARMOUR" : null;
         for (ScreenshotMods.Line l : ScreenshotMods.match(r.mods, zh, en, memory, scope)) {
-            if (l.condition != null) { out.rows.add(new Row(l.condition, l.type, !"crafted".equals(l.type) && !"enchant".equals(l.type))); continue; }
+            if (l.condition != null) { out.rows.add(new Row(l.condition, l.type, !"crafted".equals(l.type) && !"enchant".equals(l.type), l)); continue; }
             ScreenshotMods.fillCandidates(l, zh, en, 5);
             if (!l.candidates.isEmpty() && out.missing.size() < 8) out.missing.add(l); else out.unmatched.add(l);
         }
@@ -246,7 +273,7 @@ final class ScreenshotPrice {
     /** 套用 AI 的挑選結果：挑到的加進勾選清單（標示請確認），沒挑到的放「對不到」。 */
     static void settle(Result out) {
         for (ScreenshotMods.Line l : out.missing) {
-            if (l.condition != null) out.rows.add(new Row(l.condition, l.type, !"crafted".equals(l.type)));
+            if (l.condition != null) out.rows.add(new Row(l.condition, l.type, !"crafted".equals(l.type), l));
             else out.unmatched.add(l);
         }
         out.missing.clear();

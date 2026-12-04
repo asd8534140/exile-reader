@@ -1,0 +1,37 @@
+{
+ "name": "英文變異寶石：Arc of Oscillating 21/20 已汙染",
+ "reply": {
+  "found": true,
+  "kind": "gem",
+  "name": "Arc of Oscillating",
+  "gemLevel": 21,
+  "quality": 20,
+  "corrupted": true
+ },
+ "expect": {
+  "kind": "gem",
+  "typeEn": "Arc",
+  "disc": "alt_y",
+  "query": [
+   [
+    "type.option",
+    "Arc"
+   ],
+   [
+    "type.discriminator",
+    "alt_y"
+   ],
+   [
+    "filters.misc_filters.filters.gem_level.min",
+    21
+   ],
+   [
+    "filters.misc_filters.filters.quality.min",
+    20
+   ]
+  ],
+  "noStats": true,
+  "aiCalls": 0
+ },
+ "realm": "intl"
+}

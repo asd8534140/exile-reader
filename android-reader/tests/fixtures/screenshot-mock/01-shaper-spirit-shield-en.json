@@ -1,0 +1,17 @@
+{"name":"英文塑界者調和魔盾（模擬；等使用者提供原截圖後換成實際原文）",
+ "reply":{"found":true,"kind":"rare","name":"Rapture Guard","base":"Transfer-attuned Spirit Shield","itemClass":"Shields","itemLevel":86,"links":null,"corrupted":false,
+  "influences":["shaper"],
+  "mods":{"enchant":[],"implicit":["12% increased Spell Damage"],"fractured":[],
+   "explicit":["+87 to maximum Energy Shield","101% increased Spell Damage","15% Chance to Block Spell Damage","Recover 5% of Energy Shield when you Block","+43% to Cold Resistance","+38 to Intelligence"],
+   "crafted":[]}},
+ "expect":{"kind":"rare","category":"armour.shield","typeEn":"Transfer-attuned Spirit Shield","typeZh":"調和魔盾","itemLevel":86,"influences":["shaper"],"unmatched":0,
+  "rows":[
+   {"id":"implicit.stat_2974417149","on":true,"min":10,"original":12},
+   {"id":"explicit.stat_4052037485","on":true,"min":78,"original":87,"local":true},
+   {"id":"explicit.stat_2974417149","on":true,"min":90,"original":101},
+   {"id":"explicit.stat_561307714","on":true,"min":13,"original":15},
+   {"id":"explicit.stat_1606263610","on":true,"min":4,"original":5},
+   {"id":"explicit.stat_4220027924","on":true,"min":38,"original":43},
+   {"id":"explicit.stat_328541901","on":true,"min":34,"original":38}],
+  "query":[["filters.type_filters.filters.category.option","armour.shield"],["filters.misc_filters.filters.shaper_item.option","true"]],
+  "aiCalls":0}}

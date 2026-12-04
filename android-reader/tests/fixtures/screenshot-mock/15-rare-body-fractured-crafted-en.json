@@ -1,0 +1,76 @@
+{
+ "name": "英文稀有胸甲：破裂詞、工藝詞、官方本體就是 reduced 的詞",
+ "reply": {
+  "found": true,
+  "kind": "rare",
+  "name": "Storm Shell",
+  "base": "Vaal Regalia",
+  "itemClass": "Body Armours",
+  "itemLevel": 85,
+  "influences": [
+   "elder",
+   "hunter"
+  ],
+  "mods": {
+   "fractured": [
+    "+110 to maximum Energy Shield"
+   ],
+   "explicit": [
+    "+92 to maximum Life",
+    "10% reduced Mana Cost of Skills",
+    "+12% to Chaos Resistance"
+   ],
+   "crafted": [
+    "+25 to Intelligence"
+   ]
+  }
+ },
+ "expect": {
+  "kind": "rare",
+  "category": "armour.chest",
+  "influences": [
+   "elder",
+   "hunter"
+  ],
+  "unmatched": 0,
+  "rows": [
+   {
+    "id": "fractured.stat_4052037485",
+    "on": true,
+    "min": 99,
+    "local": true
+   },
+   {
+    "id": "explicit.stat_3299347043",
+    "on": true,
+    "min": 82
+   },
+   {
+    "id": "explicit.stat_474294393",
+    "on": true,
+    "min": 9
+   },
+   {
+    "id": "explicit.stat_2923486259",
+    "on": true,
+    "min": 10
+   },
+   {
+    "id": "crafted.stat_328541901",
+    "on": false,
+    "min": 22
+   }
+  ],
+  "query": [
+   [
+    "filters.misc_filters.filters.elder_item.option",
+    "true"
+   ],
+   [
+    "filters.misc_filters.filters.hunter_item.option",
+    "true"
+   ]
+  ],
+  "aiCalls": 0
+ }
+}

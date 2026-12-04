@@ -1,0 +1,5 @@
+{"name":"特殊珠寶：戰亂之碑（編號最小＝最大）",
+ "reply":{"found":true,"kind":"unique","name":"Lethal Pride","base":"Timeless Jewel",
+  "mods":{"explicit":["Commanded leadership over 10500 warriors under Kaom","Passives in radius are Conquered by the Karui","Historic"]}},
+ "expect":{"kind":"unique","nameEn":"Lethal Pride",
+  "rows":[{"id":"explicit.pseudo_timeless_jewel_kaom","on":true,"min":10500,"max":10500}],"aiCalls":0}}

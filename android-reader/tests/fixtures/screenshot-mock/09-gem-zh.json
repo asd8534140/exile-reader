@@ -1,0 +1,3 @@
+{"name":"中文技能寶石：劈砍 20/0",
+ "reply":{"found":true,"kind":"rare","name":"劈砍","gemLevel":20,"quality":0,"corrupted":false},
+ "expect":{"kind":"gem","typeZh":"劈砍","typeEn":"Cleave","query":[["type","劈砍"],["filters.misc_filters.filters.gem_level.min",20]],"noStats":true,"aiCalls":0}}

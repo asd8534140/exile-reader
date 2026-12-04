@@ -1,0 +1,56 @@
+{
+ "name": "英文稀有爪（武器本地詞：物理傷害、攻擊速度、暴擊率）",
+ "reply": {
+  "found": true,
+  "kind": "rare",
+  "name": "Doom Grip",
+  "base": "Imperial Claw",
+  "itemClass": "Claws",
+  "itemLevel": 83,
+  "mods": {
+   "implicit": [
+    "Grants 46 Life per Enemy Hit"
+   ],
+   "explicit": [
+    "Adds 10 to 20 Physical Damage",
+    "24% increased Attack Speed",
+    "32% increased Critical Strike Chance",
+    "+25 to Dexterity"
+   ]
+  }
+ },
+ "expect": {
+  "kind": "rare",
+  "category": "weapon.claw",
+  "unmatched": 0,
+  "rows": [
+   {
+    "id": "implicit.stat_821021828",
+    "on": true
+   },
+   {
+    "id": "explicit.stat_1940865751",
+    "on": true,
+    "min": 13,
+    "local": true
+   },
+   {
+    "id": "explicit.stat_210067635",
+    "on": true,
+    "min": 21,
+    "local": true
+   },
+   {
+    "id": "explicit.stat_2375316951",
+    "on": true,
+    "min": 28
+   },
+   {
+    "id": "explicit.stat_3261801346",
+    "on": true,
+    "min": 22
+   }
+  ],
+  "aiCalls": 0
+ }
+}

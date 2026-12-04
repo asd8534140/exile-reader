@@ -1,0 +1,3 @@
+{"name":"中文通貨：崇高石",
+ "reply":{"found":true,"kind":"currency","name":"崇高石"},
+ "expect":{"kind":"currency","typeZh":"崇高石","typeEn":"Exalted Orb","query":[["type","崇高石"]],"noStats":true,"aiCalls":0}}

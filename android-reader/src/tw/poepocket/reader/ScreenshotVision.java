@@ -98,10 +98,22 @@ final class ScreenshotVision {
     }
 
     /** 看圖：用設定的供應商（接力打開時失敗就換下一家），每家逾時重試一次。 */
-    static Reading read(Context context, byte[] jpeg) throws Exception {
+    static Reading read(Context context, byte[] jpeg) throws Exception { return read(context, jpeg, null); }
+
+    /** 圖片上限（AI 官方的單張限制都在 5MB 左右；浮窗截圖壓縮後通常 0.3～1MB）。 */
+    static final int MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+
+    /**
+     * 看圖。only＝指定只用這一家（「換別家 AI 看這張」）；null＝用「AI 設定」選的那家（接力打開時失敗換下一家）。
+     * 每家逾時只重試一次，不會無限重試。
+     */
+    static Reading read(Context context, byte[] jpeg, String only) throws Exception {
+        if (jpeg == null || jpeg.length == 0) throw new IOException("截圖是空的，請再截一次。");
+        if (jpeg.length > MAX_IMAGE_BYTES) throw new IOException("截圖太大（" + (jpeg.length / 1024) + " KB），AI 不收。請用「框選說明框再送」只送說明框。");
         StringBuilder why = new StringBuilder();
         int tried = 0;
-        for (String p : BuyAi.order(BuyAi.provider(context), BuyAi.fallback(context))) {
+        List<String> order = only != null ? java.util.Collections.singletonList(only) : BuyAi.order(BuyAi.provider(context), BuyAi.fallback(context));
+        for (String p : order) {
             if (!BuyAi.configured(context, p)) continue;
             String key = BuyAi.readKey(context, p);
             if (key == null) continue;
@@ -117,13 +129,22 @@ final class ScreenshotVision {
                 return r;
             } catch (IOException | JSONException error) {
                 if (why.length() > 0) why.append('\n');
-                why.append(BuyAi.label(p)).append("：").append(error instanceof AiHttp.Timeout
-                    ? "超過 " + (VISION_TIMEOUT_MS / 1000) + " 秒沒有回應（已重試一次）"
-                    : error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage());
+                why.append(BuyAi.label(p)).append("：").append(describe(error));
             }
         }
+        if (tried == 0 && only != null) throw new IOException(BuyAi.label(only) + " 還沒有鑰匙：請到「設定 → AI 設定」貼上。");
         if (tried == 0) throw new IOException("還沒有 AI 鑰匙：請到「設定 → AI 設定」貼上 Gemini（免費）、Claude 或 GPT 的鑰匙。");
         throw new IOException("AI 看圖失敗：\n" + why);
+    }
+
+    /** 看圖失敗的白話原因。 */
+    static String describe(Exception error) {
+        if (error instanceof AiHttp.Timeout) return "超過 " + (VISION_TIMEOUT_MS / 1000) + " 秒沒有回應（已重試一次）";
+        if (error instanceof java.net.UnknownHostException || error instanceof java.net.ConnectException
+            || error instanceof java.net.NoRouteToHostException || error instanceof javax.net.ssl.SSLException
+            || error instanceof java.net.SocketException) return "網路斷線或連不上（" + error.getClass().getSimpleName() + "），請確認手機網路後再試";
+        if (error instanceof JSONException) return "回覆的內容看不懂（不是 JSON）";
+        return error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage();
     }
 
     static String askOnce(String provider, String apiKey, String model, byte[] jpeg) throws IOException, JSONException {
@@ -157,6 +178,7 @@ final class ScreenshotVision {
         }
         int[] status = new int[1];
         String text = AiHttp.post(url, headers, body.toString(), VISION_TIMEOUT_MS, status);
+        if (status[0] == 413) throw new IOException(BuyAi.label(provider) + " 說圖片太大（413）：請用「框選說明框再送」只送說明框。");
         if (status[0] != 200) throw new IOException(BuyAi.friendlyError(provider, status[0], text));
         String out = BuyAi.replyText(provider, text);
         if (out.isEmpty()) throw new IOException(BuyAi.label(provider) + " 沒有回覆內容");

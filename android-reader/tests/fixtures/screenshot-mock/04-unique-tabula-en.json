@@ -1,0 +1,4 @@
+{"name":"英文傳奇：白板 6 連（AI 判斷成稀有也要靠字庫改成傳奇）",
+ "reply":{"found":true,"kind":"rare","name":"Tabula Rasa","base":"Simple Robe","links":6,"corrupted":false,"mods":{"explicit":["Item has no level requirement and Energy Shield"]}},
+ "expect":{"kind":"unique","nameEn":"Tabula Rasa","nameZh":"*","links":6,
+  "query":[["name","@nameZh"],["filters.socket_filters.filters.links.min",6],["filters.misc_filters.filters.corrupted.option","false"]],"aiCalls":0}}

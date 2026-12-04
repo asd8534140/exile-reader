@@ -1,0 +1,6 @@
+{"name":"中文傳奇：獵首（已汙染、瓦爾基底詞要勾）",
+ "reply":{"found":true,"kind":"unique","name":"獵首","base":"皮革腰帶","corrupted":true,
+  "mods":{"implicit":["+31 最大生命"],"explicit":["+40 力量","+45 敏捷","+60 最大生命"]}},
+ "expect":{"kind":"unique","nameEn":"Headhunter","nameZh":"獵首",
+  "rows":[{"id":"implicit.stat_3299347043","on":true}],
+  "query":[["name","獵首"],["filters.misc_filters.filters.corrupted.option","true"]],"aiCalls":0}}

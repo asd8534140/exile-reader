@@ -1,0 +1,5 @@
+{"name":"讀錯字：AI 從候選挑不到（回 -1）→ 留在對不到，不硬對、不學習",
+ "reply":{"found":true,"kind":"rare","name":"Gale Band","base":"Two-Stone Ring","itemClass":"Rings",
+  "mods":{"explicit":["+54 to maximum Life","Qwzx 17% of Blorp when you Flarn"]}},
+ "aiReply":"{\"picks\":[{\"line\":0,\"choice\":-1}]}",
+ "expect":{"kind":"rare","unmatched":1,"rows":[{"id":"explicit.stat_3299347043","on":true,"min":48}],"aiCalls":1}}

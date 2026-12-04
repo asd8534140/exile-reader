@@ -103,6 +103,31 @@ public final class ScreenshotPriceCheck {
         check(zhRare.missing.isEmpty() && zhRare.unmatched.size() == 1, "對不到的放到最下面「對不到」清單，不硬對");
         check(!ScreenshotPrice.body(zhRare, "tw", "online").toString().contains("亂碼"), "對不到的不送出");
 
+        // 異常狀況：不連網就能測的部分（太大、空圖、斷線、逾時都要變成白話原因，不丟出去讓 App 關掉）
+        String big = null, empty = null;
+        try { ScreenshotVision.read(null, new byte[ScreenshotVision.MAX_IMAGE_BYTES + 1], null); } catch (java.io.IOException tooBig) { big = tooBig.getMessage(); }
+        check(big != null && big.contains("太大") && big.contains("框選"), "圖片太大 → 先擋下、建議框選：" + big);
+        try { ScreenshotVision.read(null, new byte[0], null); } catch (java.io.IOException none) { empty = none.getMessage(); }
+        check(empty != null && empty.contains("空"), "空截圖 → 請再截一次");
+        check(ScreenshotVision.describe(new java.net.UnknownHostException("x")).contains("網路"), "斷線 → 網路斷線或連不上");
+        check(ScreenshotVision.describe(new java.net.SocketException("reset")).contains("網路"), "連線中斷 → 網路斷線");
+        check(ScreenshotVision.describe(new AiHttp.Timeout(25000)).contains("25 秒"), "逾時 → 說幾秒、已重試一次");
+        check(ScreenshotVision.describe(new org.json.JSONException("bad")).contains("看不懂"), "AI 回的不是 JSON → 白話");
+        // AI 可以回「全部不符合」
+        ScreenshotPrice.Result none = ScreenshotPrice.build(read("{\"found\":true,\"kind\":\"rare\",\"name\":\"X\",\"base\":\"Two-Stone Ring\",\"mods\":{\"explicit\":[\"Zzqx 5% of Wbbl\"]}}"), zh, en, new ArrayList<>());
+        int filledNone = ScreenshotMods.applyPicks(none.missing, "{\"picks\":[]}", zh) + ScreenshotMods.applyPicks(none.missing, "{\"picks\":[{\"line\":0,\"choice\":-1}]}", zh);
+        ScreenshotPrice.settle(none);
+        check(filledNone == 0 && none.unmatched.size() == 1 && none.rows.isEmpty(), "AI 回「都不像」→ 不硬對、列在對不到");
+        // 卡片按鈕：還原原值、下限降一成
+        ScreenshotPrice.Row lifeRow = null;
+        ScreenshotPrice.Result shield = ScreenshotPrice.build(read("{\"found\":true,\"kind\":\"rare\",\"name\":\"X\",\"base\":\"Transfer-attuned Spirit Shield\",\"mods\":{\"explicit\":[\"101% increased Spell Damage\",\"10% reduced Mana Cost of Skills\",\"Your Maps contain a Mirror of Delirium\"]}}"), zh, en, new ArrayList<>());
+        for (ScreenshotPrice.Row r : shield.rows) if (r.condition.id.equals("explicit.stat_2974417149")) lifeRow = r;
+        check(lifeRow != null && lifeRow.original == 101 && lifeRow.searchValue() == 90, "原值 101、搜尋下限 90");
+        if (lifeRow != null) { lifeRow.restore(); check(lifeRow.condition.min == 101, "還原原值 → 101"); lifeRow.lower(); check(lifeRow.condition.min == 90, "下限降一成 → 90"); }
+        boolean fixedOk = false;
+        for (ScreenshotPrice.Row r : shield.rows) if (r.condition.id.endsWith("stat_2398157267")) fixedOk = r.condition.min == null || r.condition.min >= 0;
+        check(fixedOk, "句子裡沒數字的官方固定寫法也對得到（Your Maps contain a Mirror of Delirium）");
+
         System.out.println(failed == 0 ? "ScreenshotPriceCheck OK" : failed + " FAILED");
         if (failed > 0) System.exit(1);
     }
