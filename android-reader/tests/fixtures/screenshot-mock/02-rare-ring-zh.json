@@ -1,5 +1,5 @@
 {
- "name": "台服中文雙玉戒指（工藝詞預設不勾、破裂詞要勾）",
+ "name": "台服中文雙玉戒指（破裂詞一律勾；一般詞只勾 T1～T2；工藝詞非最高檔不勾）",
  "reply": {
   "found": true,
   "kind": "rare",
@@ -49,12 +49,12 @@
    },
    {
     "id": "explicit.stat_3372524247",
-    "on": true,
+    "on": false,
     "min": 31
    },
    {
     "id": "explicit.stat_3917489142",
-    "on": true,
+    "on": false,
     "min": 10
    },
    {

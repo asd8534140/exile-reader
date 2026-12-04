@@ -26,6 +26,8 @@ final class ShotTiers {
     private final Map<String, String> tagSetByBase = new HashMap<>();
     private final Map<String, List<String>> implicitsByBase = new HashMap<>();
     private final Map<String, List<Tier>> ladders = new HashMap<>();
+    /** 基底英文名 → PoB 物品類型（Shield、Body Armour…）；工藝台詞依類型分階。 */
+    private final Map<String, String> typeByBase = new HashMap<>();
     String source = "";
 
     ShotTiers(InputStream gzOrPlain) throws IOException {
@@ -36,6 +38,10 @@ final class ShotTiers {
                 else if (f[0].equals("B") && f.length >= 3) {
                     tagSetByBase.put(f[1], f[2]);
                     if (f.length > 3) implicitsByBase.put(f[1], Arrays.asList(Arrays.copyOfRange(f, 3, f.length)));
+                } else if (f[0].equals("Y") && f.length == 3) typeByBase.put(f[1], f[2]);
+                else if (f[0].equals("C") && f.length == 7) {
+                    ladders.computeIfAbsent("C|" + f[1] + "|" + f[2], k -> new ArrayList<>()).add(new Tier(
+                        Integer.parseInt(f[3]), Integer.parseInt(f[5]), Integer.parseInt(f[6]), Integer.parseInt(f[4]), null));
                 } else if (f[0].equals("T") && f.length == 9) {
                     String influence = f[2].equals("-") ? null : f[2];
                     ladders.computeIfAbsent(f[1] + "|" + f[2] + "|" + f[3], k -> new ArrayList<>()).add(new Tier(
@@ -44,6 +50,9 @@ final class ShotTiers {
             }
         }
     }
+
+    /** PoB 的物品類型（Shield、Body Armour…）；不知道是 null。 */
+    String type(String baseEn) { return baseEn == null ? null : typeByBase.get(baseEn); }
 
     boolean knows(String baseEn) { return baseEn != null && tagSetByBase.containsKey(baseEn); }
 
@@ -55,9 +64,14 @@ final class ShotTiers {
 
     /**
      * 這條詞（一般詞或破裂詞）在這個基底、這些勢力下的 T 階（T1 在前）。有勢力時，數值落在勢力詞範圍內就用
-     * 勢力那一套，否則用一般詞那一套；都沒有就回空的（例如混合詞、工藝詞、查不到的詞）。
+     * 勢力那一套，否則用一般詞那一套；工藝詞用工藝台的檔位；都沒有就回空的（例如混合詞、查不到的詞）。
      */
     List<Tier> ladder(String baseEn, Collection<String> influences, String tradeId, Double value) {
+        if (tradeId != null && tradeId.matches("crafted\\.stat_\\d+")) {   // 工藝台詞：照這個物品類型的工藝台檔位（T1＝最高檔）
+            String type = baseEn == null ? null : typeByBase.get(baseEn);
+            List<Tier> craft = type == null ? null : ladders.get("C|" + type + "|" + tradeId);
+            return craft == null ? Collections.<Tier>emptyList() : craft;
+        }
         String tags = baseEn == null ? null : tagSetByBase.get(baseEn);
         if (tags == null || tradeId == null || !tradeId.matches("(explicit|fractured)\\.stat_\\d+")) return Collections.emptyList();
         String explicit = tradeId.replaceFirst("^[a-z]+\\.", "explicit.");

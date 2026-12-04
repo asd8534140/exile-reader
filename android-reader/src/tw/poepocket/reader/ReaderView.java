@@ -3654,7 +3654,14 @@ final class ReaderView extends LinearLayout {
             realmButton.setTextSize(11);
             bar.addView(realmButton,new LayoutParams(-2,dp(30)));
             ScreenshotVision.Reading reading=r.reading;
-            addRow(content,label(ScreenshotPrice.kindLabel(r.kind)+(r.title.isEmpty()?"":"「"+r.title+"」"),18,INK,true));
+            // 標題：上面多留空隙、可以換行，新的一張一律捲回最上面（以前會被上方按鈕列切掉半行）
+            TextView heading=label(ScreenshotPrice.kindLabel(r.kind)+(r.title.isEmpty()?"":"「"+r.title+"」"),17,INK,true);
+            heading.setIncludeFontPadding(true);
+            heading.setPadding(0,dp(4),0,dp(2));
+            LayoutParams headingSize=new LayoutParams(-1,-2);
+            headingSize.topMargin=dp(10);
+            content.addView(heading,headingSize);
+            if (shotShownFor!=r) {shotShownFor=r;scroll.post(()->scroll.scrollTo(0,0));}
             addRow(content,label("看圖："+BuyAi.label(reading.provider)+"（"+reading.model+"）· "+String.format(java.util.Locale.ROOT,"%.1f",reading.millis/1000.0)+" 秒",11,MUTED,false));
             for (String note:r.notes) addRow(content,label("・"+note,12,GOLD,false));
             if (snapshotAction!=null) {
@@ -3730,7 +3737,7 @@ final class ReaderView extends LinearLayout {
     }
 
     // 截圖查價浮窗裡的價格清單（哪一張、用什麼條件抓的、結果或錯誤）
-    private ScreenshotPrice.Result shotListFor;
+    private ScreenshotPrice.Result shotListFor,shotShownFor;
     private String shotListBody,shotListError;
     private org.json.JSONObject shotList;
     private boolean shotListBusy;
@@ -3914,16 +3921,15 @@ final class ReaderView extends LinearLayout {
         }
     }
 
-    /** 這一張的結果存進手機（關掉重開 App 也能回來）；存不了就算了，不影響畫面。 */
-    private void saveShot() {
-        ScreenshotPrice.Result r=shotResult;
-        if (r==null) return;
-        try {ShotMemory.save(getContext().getFilesDir(),r);} catch (Exception ignored) {}
-    }
+    /**
+     * 1.29.13 起截圖查價不記住上次的結果頁（機體、幫我買、編年史照舊各自記住）：這裡什麼都不存，
+     * 舊版留下的存檔在下一次按「截圖查價」時刪掉。
+     */
+    private void saveShot() {}
 
     /**
-     * 圈圈／首頁的「查價」：有上次的截圖查價就直接回到那張結果卡片（勾選與數值照舊，不重新看圖）；
-     * 這次服務期間沒有，就從手機裡的存檔重建；都沒有才截圖。要換下一件按卡片上的「再截一張」或浮窗金色「查」。
+     * 圈圈／首頁的「截圖查價」：一律立刻截圖，進入框選畫面（拉框、拖四角微調、按確認才送出）。
+     * 不再回到上次的結果頁。
      */
     void openPrice() {
         if (shotBusy) {
@@ -3931,32 +3937,10 @@ final class ReaderView extends LinearLayout {
             showAiStatus("上一張還在看圖中，請等一下…");
             return;
         }
-        ScreenshotPrice.Result r=shotResult;
-        if (r!=null) {endInput();resetRequest();showShot(r);return;}
-        org.json.JSONObject saved=ShotMemory.load(getContext().getFilesDir());
-        if (saved==null) {priceByScreenshot();return;}
+        try {new java.io.File(getContext().getFilesDir(),ShotMemory.FILE).delete();} catch (RuntimeException ignored) {}
         endInput();
         resetRequest();
-        if (!priceMode) setPriceMode(true);
-        showCaptureStatus("讀取上次的截圖查價結果…");
-        int current=ticket;
-        Context context=getContext().getApplicationContext();
-        Thread worker=new Thread(()->{
-            ScreenshotPrice.Result restored=null;
-            try {
-                OfficialTerms zh=OfficialTerms.get(context), en=OfficialTerms.english(context);
-                TradeStatsSync.apply(context,zh,en);
-                restored=ShotMemory.fromJson(saved,zh,en,shotTiers(context));
-            } catch (Throwable broken) {restored=null;}
-            ScreenshotPrice.Result shown=restored;
-            post(()->{
-                if (disposed || current!=ticket) return;
-                if (shown==null) {priceByScreenshot();return;}
-                try {shotResult=shown;showShot(shown);}
-                catch (RuntimeException broken) {priceByScreenshot();}
-            });
-        },"screenshot-restore");
-        try {worker.start();} catch (Throwable cannot) {priceByScreenshot();}
+        priceByScreenshot();
     }
 
     /** 送出查詢 → 開官方交易網；上方顯示精簡摘要，「上一頁」回到卡片微調。 */

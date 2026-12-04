@@ -2,6 +2,8 @@ package tw.poepocket.reader;
 
 import java.io.FileInputStream;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import org.json.JSONObject;
 
 /** 截圖查價（全新獨立流程）：AI 看圖結果 → 依種類分流 → 交易站查詢內容。離線、不連網、不花 API。 */
@@ -96,10 +98,10 @@ public final class ScreenshotPriceCheck {
         // 中文客戶端：中文原文照樣秒對
         ScreenshotPrice.Result zhRare = ScreenshotPrice.build(read("{\"found\":true,\"kind\":\"rare\",\"name\":\"末日 之握\",\"base\":\"\",\"itemClass\":\"戒指\","
             + "\"mods\":{\"explicit\":[\"+101 最大生命\",\"這行是亂碼 xyz\"]}}"), zh, en, new ArrayList<>());
+        ScreenshotPrice.settle(zhRare);   // 沒有基底＝沒有 T 階：一條都沒勾時 settle 會勾最好的那一條，不會整張空白
         boolean life = false;
         for (ScreenshotPrice.Row r : zhRare.rows) if (r.on && r.condition.min != null && r.condition.min == 90) life = true;
-        check(life, "中文詞綴 +101 最大生命 → 下限 90");
-        ScreenshotPrice.settle(zhRare);
+        check(life, "中文詞綴 +101 最大生命 → 下限 90（沒有 T 階、只有這一條 → 還是會勾）");
         check(zhRare.missing.isEmpty() && zhRare.unmatched.size() == 1, "對不到的放到最下面「對不到」清單，不硬對");
         check(!ScreenshotPrice.body(zhRare, "tw", "online").toString().contains("亂碼"), "對不到的不送出");
 
@@ -153,6 +155,57 @@ public final class ScreenshotPriceCheck {
             ScreenshotPrice.Result noTier = ScreenshotPrice.build(read("{\"found\":true,\"kind\":\"rare\",\"name\":\"X\",\"base\":\"Amber Amulet\",\"mods\":{\"crafted\":[\"+25 to maximum Life\"],\"explicit\":[\"Adds 5 to 10 Physical Damage to Attacks\"]}}"), zh, en, new ArrayList<>(), tiers);
             for (ScreenshotPrice.Row row : noTier.rows) check(row.choiceLabel() != null && !row.choiceLabel().isEmpty(), "沒有 T 階的詞（工藝／混合）下拉鈕也有字：" + row.choiceLabel());
             check(tiers.ladder("No Such Base", java.util.Collections.singletonList("shaper"), "explicit.stat_1", 5.0).isEmpty(), "查不到的基底 → 沒有 T 階，不閃退");
+
+            // 1.29.13：中英並列＋括號的基底名（半形、全形）拆開分別對字庫
+            for (String base : new String[]{"調和魔盾 (Transfer-attuned Spirit Shield)", "Transfer-attuned Spirit Shield（調和魔盾）", "調和 魔盾（Transfer-attuned Spirit Shield）"}) {
+                ScreenshotPrice.Result b = ScreenshotPrice.build(read("{\"found\":true,\"kind\":\"rare\",\"name\":\"勝利 靈光 (Victory Pith)\",\"base\":\"" + base + "\",\"itemClass\":\"\","
+                    + "\"mods\":{\"explicit\":[\"+101 最大生命\"]}}"), zh, en, new ArrayList<>(), tiers);
+                boolean tiered = false;
+                for (ScreenshotPrice.Row row : b.rows) tiered |= !row.tiers.isEmpty();
+                check("Transfer-attuned Spirit Shield".equals(b.typeEn) && "調和魔盾".equals(b.typeZh) && "armour.shield".equals(b.category) && tiered
+                    && !String.join("", b.notes).contains("看不出部位"), "中英並列基底「" + base + "」→ 認出調和魔盾、部位盾、有 T 階：" + b.typeEn + " " + b.category + " " + b.notes);
+            }
+            check(ScreenshotPrice.bilingualParts("勝利 靈光 (Victory Pith)").containsAll(java.util.Arrays.asList("勝利 靈光", "勝利靈光", "Victory Pith"))
+                && ScreenshotPrice.bilingualParts("Spirit Shield").isEmpty(), "拆括號：中文（含去空白）、英文兩邊都試；沒有括號不拆");
+            // 字庫沒收錄的新基底：看物品種類／固定屬性推部位
+            ScreenshotPrice.Result block = ScreenshotPrice.build(read("{\"found\":true,\"kind\":\"rare\",\"name\":\"X\",\"base\":\"Brand New Aegis\",\"itemClass\":\"\","
+                + "\"props\":[\"Chance to Block: 25%\",\"Energy Shield: 120\"],\"mods\":{\"explicit\":[\"+101 to maximum Life\"]}}"), zh, en, new ArrayList<>(), tiers);
+            check("armour.shield".equals(block.category) && !String.join("", block.notes).contains("看不出部位") && String.join("", block.notes).contains("格擋"),
+                "新基底有格擋率 → 推算為盾，不跳「看不出部位」：" + block.notes);
+            ScreenshotPrice.Result cls = ScreenshotPrice.build(read("{\"found\":true,\"kind\":\"rare\",\"name\":\"X\",\"base\":\"Brand New Thing\",\"itemClass\":\"Shields\",\"mods\":{\"explicit\":[\"+101 to maximum Life\"]}}"), zh, en, new ArrayList<>(), tiers);
+            check("armour.shield".equals(cls.category), "新基底、物品種類寫 Shields → 盾");
+            check(ScreenshotPrice.guessCategory("深淵珠寶", null)[0].equals("jewel.abyss") && ScreenshotPrice.guessCategory("", java.util.Arrays.asList("每秒攻擊次數: 1.50"))[0].equals("weapon")
+                && ScreenshotPrice.guessCategory("", java.util.Arrays.asList("護甲: 300"))[0].equals("armour") && ScreenshotPrice.guessCategory("", null) == null,
+                "部位推算：深淵珠寶、武器（攻擊速度）、防具；什麼都沒有 → null");
+            // 基底詞底下的灰色括號說明字：接在同一行、或被拆成好幾行都要略過
+            for (String sapLines : new String[]{"[\"Sap Enemies when you Block their Damage (Sapped enemies deal 20% less Damage)\"]",
+                                           "[\"Sap Enemies when you Block their Damage\",\"(Sapped enemies deal 20% less\",\"Damage)\"]",
+                                           "[\"Sap Enemies when you Block their Damage\",\"(Sapped enemies deal 20% less Damage)\"]"}) {
+                ScreenshotPrice.Result sap = ScreenshotPrice.build(read("{\"found\":true,\"kind\":\"rare\",\"name\":\"X\",\"base\":\"Transfer-attuned Spirit Shield\",\"mods\":{\"implicit\":" + sapLines + "}}"), zh, en, new ArrayList<>(), tiers);
+                ScreenshotPrice.settle(sap);
+                check(sap.rows.size() == 1 && sap.rows.get(0).condition.id.equals("implicit.stat_2113677718") && sap.rows.get(0).group.equals("implicit") && sap.unmatched.isEmpty(),
+                    "基底詞略過灰色說明字、標為基底詞：" + sapLines);
+            }
+            check(ScreenshotVision.stripReminder("+25 to maximum Life (crafted)").equals("+25 to maximum Life (crafted)") && ScreenshotVision.stripReminder("+10% (10-20)").equals("+10% (10-20)")
+                && ScreenshotVision.stripReminder("（被削弱的敵人造成的傷害降低 20%）").isEmpty(), "說明字只拿掉文字括號；(crafted) 類型標記與數值範圍留著");
+            // 預設勾選：破裂一律、勢力詞一律、一般詞 T1～T2、工藝詞最高檔；其餘不勾
+            ScreenshotPrice.Result tick = ScreenshotPrice.build(read("{\"found\":true,\"kind\":\"rare\",\"name\":\"X\",\"base\":\"Transfer-attuned Spirit Shield\",\"influences\":[\"shaper\"],"
+                + "\"mods\":{\"fractured\":[\"+20 to Strength\"],\"explicit\":[\"Recover 5% of Energy Shield when you Block\",\"101% increased Spell Damage\",\"+38 to Intelligence\"],"
+                + "\"crafted\":[\"+60 to maximum Life\"]}}"), zh, en, new ArrayList<>(), tiers);
+            ScreenshotPrice.settle(tick);
+            Map<String, Boolean> on = new HashMap<>();
+            for (ScreenshotPrice.Row row : tick.rows) on.put(row.condition.id, row.on);
+            check(Boolean.TRUE.equals(on.get("fractured.stat_4080418644")), "破裂詞（低數值也）預設勾：" + on);
+            check(Boolean.TRUE.equals(on.get("explicit.stat_1606263610")), "塑界者專屬詞預設勾");
+            check(Boolean.TRUE.equals(on.get("explicit.stat_2974417149")), "T1 一般詞預設勾");
+            check(Boolean.FALSE.equals(on.get("explicit.stat_328541901")), "T3 一般詞預設不勾");
+            check(Boolean.TRUE.equals(on.get("crafted.stat_3299347043")), "工藝台最高檔（盾 +56～70 生命）預設勾");
+            check(tick.influencesOn, "勢力條件預設勾");
+            ScreenshotPrice.Result low = ScreenshotPrice.build(read("{\"found\":true,\"kind\":\"rare\",\"name\":\"X\",\"base\":\"Transfer-attuned Spirit Shield\",\"mods\":{\"explicit\":[\"+20 to Intelligence\"],\"crafted\":[\"+20 to maximum Life\"]}}"), zh, en, new ArrayList<>(), tiers);
+            ScreenshotPrice.settle(low);
+            int lowOn = 0;
+            for (ScreenshotPrice.Row row : low.rows) if (row.on) lowOn++;
+            check(lowOn == 1, "全是中低 T：至少勾一條（不會整張空白），也不全勾：" + lowOn + "/" + low.rows.size());
         } catch (java.io.IOException e) { check(false, "讀不到 shot-tiers：" + e); }
 
         System.out.println(failed == 0 ? "ScreenshotPriceCheck OK" : failed + " FAILED");

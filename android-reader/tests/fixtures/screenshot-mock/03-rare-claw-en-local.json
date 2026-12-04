@@ -30,7 +30,7 @@
    },
    {
     "id": "explicit.stat_1940865751",
-    "on": true,
+    "on": false,
     "min": 13,
     "local": true
    },
@@ -47,7 +47,7 @@
    },
    {
     "id": "explicit.stat_3261801346",
-    "on": true,
+    "on": false,
     "min": 22
    }
   ],

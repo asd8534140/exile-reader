@@ -12,6 +12,6 @@
    {"id":"explicit.stat_561307714","on":true,"min":13,"original":15,"tier":1,"afterPick":"T1 14-15","pickTier":1},
    {"id":"explicit.stat_1606263610","on":true,"min":4,"original":5,"tier":1,"tierInfluence":"shaper"},
    {"id":"explicit.stat_4220027924","on":true,"min":38,"original":43,"tier":2},
-   {"id":"explicit.stat_328541901","on":true,"min":34,"original":38,"tier":3,"tiers":9,"pickTier":1,"afterPick":"T1 51-55"}],
+   {"id":"explicit.stat_328541901","on":false,"min":34,"original":38,"tier":3,"tiers":9,"pickTier":1,"afterPick":"T1 51-55"}],
   "query":[["filters.type_filters.filters.category.option","armour.shield"],["filters.misc_filters.filters.shaper_item.option","true"]],
   "aiCalls":0}}

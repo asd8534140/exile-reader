@@ -305,7 +305,7 @@ public final class OverlayService extends Service {
         resizeHandle.setContentDescription("拖曳調整浮窗大小");
         resizeHandle.setOnTouchListener(new Resize());
         reader.installResizeHandle(resizeHandle);
-        reader.installCapture(this::beginSelection,this::takeSnapshot,this::showSnapshot);
+        reader.installCapture(this::beginSelection,this::frameSnapshot,this::showSnapshot);   // 截圖查價／再截一張：截圖 → 框選微調 → 確認才送
         reader.installStash(this::stashQuick);
         reader.installStashGrid(this::stashGridQuick);
         running=true;
@@ -399,6 +399,10 @@ public final class OverlayService extends Service {
             if (selection!=null) {
                 hideSelection();
                 reader.showCaptureStatus("畫面已轉向。請重新框選。");
+            }
+            if (framer!=null) {
+                hideShotFrame();
+                reader.showCaptureStatus("畫面已轉向，沒有送出。請再按一次「截圖查價」。");
             }
             if (captureActive()) {
                 try {capture.screenChanged(next);}
@@ -508,7 +512,7 @@ public final class OverlayService extends Service {
                 }
                 if (frame==null) {captureFailed(error);return;}
                 openCurtain();
-                if (stashGridNext) {stashGridNext=false;stashGridSnapshot(frame);} else if (stashNext) {stashNext=false;stashSnapshot(frame);} else aiSnapshot(frame);
+                if (stashGridNext) {stashGridNext=false;stashGridSnapshot(frame);} else if (stashNext) {stashNext=false;stashSnapshot(frame);} else framedOrAi(frame);
             });
         },180);
         ui.postDelayed(()->{
@@ -546,7 +550,7 @@ public final class OverlayService extends Service {
                     return;
                 }
                 if (region==null) {
-                    if (stashGridNext) {stashGridNext=false;stashGridSnapshot(crop);} else if (stashNext) {stashNext=false;stashSnapshot(crop);} else aiSnapshot(crop);
+                    if (stashGridNext) {stashGridNext=false;stashGridSnapshot(crop);} else if (stashNext) {stashNext=false;stashSnapshot(crop);} else framedOrAi(crop);
                 } else {
                     captureMillis=android.os.SystemClock.elapsedRealtime()-captureStarted;
                     sendToVision(crop,"框選範圍");
@@ -584,6 +588,83 @@ public final class OverlayService extends Service {
         busySince=android.os.SystemClock.elapsedRealtime();
         takeSnapshot();
         return true;
+    }
+
+    // ---------------------------------------------------------------- 截圖查價：截圖 → 框選微調 → 確認才送
+
+    private boolean frameNext;
+    private ShotFrameOverlay framer;
+
+    /** 「截圖查價」與結果頁的「再截一張」：立刻截一張，然後讓玩家框出裝備說明框（拖四角微調），按確認才交給 AI。 */
+    private void frameSnapshot() {
+        if (destroying || reader==null) return;
+        if (!BuyAi.anyConfigured(this)) {
+            if (!expanded) expand(true);
+            reader.showAiStatus("還沒有 AI 鑰匙：按「⚙️ 設定」→ AI 設定，貼上 Gemini（免費）、Claude 或 GPT 的鑰匙後按「儲存」。");
+            return;
+        }
+        if (framer!=null) return;
+        if (busy) {
+            if (android.os.SystemClock.elapsedRealtime()-busySince<30000) {
+                if (!expanded) expand(true);
+                reader.showAiStatus("上一次還在處理中，請稍等…");
+                return;
+            }
+            busy=false;
+        }
+        if (!CaptureOptions.projection(this) && !ScreenshotService.available()) {
+            if (!expanded) expand(true);
+            reader.showAiStatus("無障礙截圖未開啟：手機設定 → 無障礙 →「流亡查閱器單張截圖」打開後再試。");
+            return;
+        }
+        frameNext=true;
+        busySince=android.os.SystemClock.elapsedRealtime();
+        takeSnapshot();
+    }
+
+    /** 截到的圖：要框選的就打開框選畫面，否則照舊（金色「查」）整張交給 AI。 */
+    private void framedOrAi(Bitmap frame) {
+        if (!frameNext) {aiSnapshot(frame);return;}
+        frameNext=false;
+        busy=false;
+        if (lastSnapshot!=null && lastSnapshot!=frame) lastSnapshot.recycle();
+        lastSnapshot=frame;
+        snapshotRegion=null;
+        showShotFrame(frame);
+    }
+
+    private void showShotFrame(Bitmap frame) {
+        hideShotFrame();
+        ShotFrameOverlay view=new ShotFrameOverlay(root.getContext(),frame,()->{
+            hideShotFrame();
+            if (!expanded) expand(true);
+            reader.showCaptureStatus("已取消，沒有送出。");
+        },region->{
+            hideShotFrame();
+            snapshotRegion=new Rect(region);
+            if (!expanded && !petMode) expand(true);
+            reader.showAiStatus("AI 看圖中…");
+            aiCrop(region,"框選");
+        });
+        try {
+            root.setVisibility(View.INVISIBLE);
+            manager.addView(view,fullscreenWindow("截圖查價框選"));
+            OverlayCurtain.added(view);
+            framer=view;
+        } catch (RuntimeException error) {
+            root.setVisibility(View.VISIBLE);
+            if (!expanded) expand(true);
+            reader.showCaptureStatus("Android 沒辦法顯示框選畫面（"+error.getClass().getSimpleName()+"）。");
+        }
+    }
+
+    private void hideShotFrame() {
+        if (framer!=null) {
+            if (framer.isAttachedToWindow()) manager.removeViewImmediate(framer);
+            OverlayCurtain.removed(framer);
+            framer=null;
+        }
+        if (root!=null) root.setVisibility(View.VISIBLE);
     }
 
     /** 單鍵查價：整張截圖直接交給「AI 設定」選的 AI 看圖（不再用手機上的說明框偵測）。原圖只留在手機（「回看截圖」）。 */
@@ -807,6 +888,7 @@ public final class OverlayService extends Service {
 
     private void captureFailed(String reason) {
         busy=false;
+        frameNext=false;
         stashNext=false;
         stashGridNext=false;
         openCurtain();
@@ -1283,7 +1365,7 @@ public final class OverlayService extends Service {
         closePetChat();   // the small chat pill goes away with the ring, whatever was pressed (settings, 套用…)
         switch (command) {
             case "reader": expand(true);reader.openChronicle();break;
-            case "price": expand(true);reader.openPrice();break;   // 回到上次的截圖查價結果（沒有才截圖）；金色「查」照舊直接截圖
+            case "price": expand(true);reader.openPrice();break;   // 1.29.13：一律立刻截圖 → 框選微調 → 確認才送；金色「查」照舊整張送
             case "buy": expand(true);reader.openBuy();break;   // 1.29.12：不再跳頭上的「幫我找」長條，直接開幫我買主浮窗（回到上次查的頁面）
             case "income": expand(true);reader.openIncome();break;   // no longer in the ring (kept reachable)
             case "build": expand(true);reader.openCharacter();break;   // back to the build from earlier in this session, if any
@@ -1473,6 +1555,7 @@ public final class OverlayService extends Service {
         if (displays!=null) displays.unregisterDisplayListener(displayListener);
         hideSelection();
         hideSnapshot();
+        hideShotFrame();
         if (petBubble!=null) petBubble.hide();
         if (petView!=null) {petView.setCustom(null);petView.setSprite(null);}
         if (lastSnapshot!=null) {lastSnapshot.recycle();lastSnapshot=null;}

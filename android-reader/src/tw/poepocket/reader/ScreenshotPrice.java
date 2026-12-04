@@ -194,6 +194,37 @@ final class ScreenshotPrice {
 
     /** 名稱查字庫（中文或英文都可以；英文靠官方英文名對應）。 */
     static OfficialTerms.Item item(String name, OfficialTerms zh, OfficialTerms en) {
+        OfficialTerms.Item it = exactItem(name, zh, en);
+        if (it != null) return it;
+        for (String part : bilingualParts(name)) {   // 「調和魔盾 (Transfer-attuned Spirit Shield)」：拆開括號，中文、英文分別對
+            it = exactItem(part, zh, en);
+            if (it != null) return it;
+        }
+        return null;
+    }
+
+    private static final java.util.regex.Pattern BRACKETED = java.util.regex.Pattern.compile("^(.*?)\\s*[(（]\\s*([^()（）]+?)\\s*[)）]\\s*$", java.util.regex.Pattern.DOTALL);
+
+    /**
+     * 中英並列寫法拆成兩邊：「中文 (English)」「English（中文）」（半形、全形括號都可以）；中文那邊另外試一次去掉空白
+     * （「勝利 靈光」→「勝利靈光」）。不是這種寫法就回空清單。
+     */
+    static List<String> bilingualParts(String name) {
+        List<String> out = new ArrayList<>();
+        if (name == null) return out;
+        java.util.regex.Matcher m = BRACKETED.matcher(name.trim());
+        if (!m.matches()) return out;
+        for (String part : new String[]{m.group(1), m.group(2)}) {
+            String p = part.trim();
+            if (p.isEmpty() || out.contains(p)) continue;
+            out.add(p);
+            String joined = p.replaceAll("(?<=[\\u3400-\\u9fff])\\s+(?=[\\u3400-\\u9fff])", "");
+            if (!joined.equals(p) && !out.contains(joined)) out.add(joined);
+        }
+        return out;
+    }
+
+    private static OfficialTerms.Item exactItem(String name, OfficialTerms zh, OfficialTerms en) {
         if (name == null || name.trim().isEmpty()) return null;
         String bare = name.trim().replaceFirst("^(?i)(foulborn|穢生)\\s*", "");
         OfficialTerms.Item it = zh.exactItem(bare);
@@ -288,6 +319,14 @@ final class ScreenshotPrice {
             out.category = CATEGORY.get(base.itemClass);
             out.categoryLabel = base.itemClass.isEmpty() ? null : base.itemClass;
         }
+        if (out.category == null) {   // 字庫沒收錄的新基底：看物品種類與上方的固定屬性推算部位
+            String[] guess = guessCategory(r.itemClass, r.props);
+            if (guess != null) {
+                out.category = guess[0];
+                out.categoryLabel = guess[1];
+                out.notes.add("基底字庫沒收錄：部位從" + guess[2] + "推算為「" + guess[1] + "」");
+            }
+        }
         if (out.category == null) out.notes.add("看不出部位：只用詞綴查（可勾「指定基底」）");
         out.typeOn = out.category == null && base != null;
         out.itemLevel = r.itemLevel;
@@ -298,7 +337,7 @@ final class ScreenshotPrice {
         String scope = out.category == null ? null : out.category.startsWith("weapon.") ? "WEAPON" : out.category.startsWith("armour.") ? "ARMOUR" : null;
         List<String[]> typed = out.tiers == null ? r.mods : implicitsFirst(r.mods, out.tiers.implicits(out.typeEn), zh, en, scope);
         for (ScreenshotMods.Line l : ScreenshotMods.match(typed, zh, en, memory, scope)) {
-            if (l.condition != null) { out.rows.add(tiered(out, new Row(l.condition, l.type, !"crafted".equals(l.type) && !"enchant".equals(l.type), l))); continue; }
+            if (l.condition != null) { out.rows.add(ticked(tiered(out, new Row(l.condition, l.type, !"crafted".equals(l.type) && !"enchant".equals(l.type), l)))); continue; }
             ScreenshotMods.fillCandidates(l, zh, en, 5);
             if (!l.candidates.isEmpty() && out.missing.size() < 8) out.missing.add(l); else out.unmatched.add(l);
         }
@@ -347,13 +386,72 @@ final class ScreenshotPrice {
         return row;
     }
 
+    /**
+     * 稀有裝預設勾選：破裂詞一律勾；勢力專屬詞一律勾；一般詞只勾 T1～T2；工藝詞只勾工藝台最高檔（檔位有 5 階以上時前兩檔也算）；
+     * 其他（中低 T、沒有分階的一般詞、附魔）先不勾。基底詞照舊勾。
+     */
+    static Row ticked(Row row) {
+        switch (row.group) {
+            case "fractured": row.on = true; break;
+            case "explicit":
+                row.on = row.currentTier != null && (row.currentTier.influence != null || row.currentTier.tier <= 2);
+                break;
+            case "crafted":
+                row.on = row.currentTier != null && (row.currentTier.tier == 1 || row.tiers.size() >= 5 && row.currentTier.tier <= 2);
+                break;
+            default: break;
+        }
+        return row;
+    }
+
+    /** 一條都沒勾時（全是中低 T）：勾 T 階最高的那一條（都沒有 T 階就勾第一條一般詞），不會整張空白。 */
+    static void atLeastOne(Result out) {
+        Row best = null;
+        for (Row row : out.rows) {
+            if (row.on) return;
+            if (!"explicit".equals(row.group) && !"crafted".equals(row.group)) continue;
+            if (best == null || row.currentTier != null && (best.currentTier == null || row.currentTier.tier < best.currentTier.tier)) best = row;
+        }
+        if (best != null) best.on = true;
+    }
+
+    /**
+     * 字庫沒收錄的基底：用 AI 抄的物品種類（例「盾」「Shields」）或上方固定屬性推部位。
+     * 回傳 {交易站部位代碼, 中文名稱, 推算依據}；推不出來是 null。
+     */
+    static String[] guessCategory(String itemClass, List<String> props) {
+        String cls = itemClass == null ? "" : itemClass.replaceAll("\\s+", "");
+        if (!cls.isEmpty()) {
+            String best = null;
+            for (String zhClass : CATEGORY.keySet()) if (cls.contains(zhClass) && (best == null || zhClass.length() > best.length())) best = zhClass;
+            if (best != null) return new String[]{CATEGORY.get(best), best, "物品種類「" + itemClass.trim() + "」"};
+            String lower = itemClass.toLowerCase(Locale.ROOT).trim();
+            for (String[] e : ENGLISH_CLASS) if (lower.startsWith(e[0])) return new String[]{CATEGORY.get(e[1]), e[1], "物品種類「" + itemClass.trim() + "」"};
+        }
+        String all = props == null ? "" : String.join("\n", props);
+        if (all.matches("(?is).*(格擋|chance to block|block chance).*")) return new String[]{"armour.shield", "盾", "格擋率"};
+        if (all.matches("(?is).*(每秒攻擊次數|attacks per second|武器範圍|weapon range).*")) return new String[]{"weapon", "武器", "攻擊速度"};
+        if (all.matches("(?is).*(藥劑充能|消耗 \\d+|持續 [\\d.]+ 秒|charges per use|lasts [\\d.]+ seconds).*")) return new String[]{"flask", "藥劑", "藥劑屬性"};
+        if (all.matches("(?is).*(護甲|閃避|能量護盾|armour|evasion|energy shield|ward|結界).*")) return new String[]{"armour", "防具", "防禦屬性"};
+        return null;
+    }
+
+    private static final String[][] ENGLISH_CLASS = {{"belt", "腰帶"}, {"ring", "戒指"}, {"amulet", "項鍊"}, {"body armour", "胸甲"},
+        {"helmet", "頭盔"}, {"glove", "手套"}, {"boot", "鞋子"}, {"shield", "盾"}, {"quiver", "箭袋"}, {"abyss jewel", "深淵珠寶"},
+        {"jewel", "珠寶"}, {"flask", "藥劑"}, {"life flask", "藥劑"}, {"mana flask", "藥劑"}, {"hybrid flask", "藥劑"}, {"utility flask", "藥劑"},
+        {"bow", "弓"}, {"wand", "法杖"}, {"warstaff", "征戰長杖"}, {"staff", "長杖"}, {"staves", "長杖"}, {"claw", "爪"},
+        {"rune dagger", "符紋匕首"}, {"dagger", "匕首"}, {"sceptre", "權杖"}, {"thrusting one hand sword", "單手劍"},
+        {"one hand sword", "單手劍"}, {"one hand axe", "單手斧"}, {"one hand mace", "單手錘"}, {"two hand sword", "雙手劍"},
+        {"two hand axe", "雙手斧"}, {"two hand mace", "雙手錘"}};
+
     /** 套用 AI 的挑選結果：挑到的加進勾選清單（標示請確認），沒挑到的放「對不到」。 */
     static void settle(Result out) {
         for (ScreenshotMods.Line l : out.missing) {
-            if (l.condition != null) out.rows.add(tiered(out, new Row(l.condition, l.type, !"crafted".equals(l.type), l)));
+            if (l.condition != null) out.rows.add(ticked(tiered(out, new Row(l.condition, l.type, !"crafted".equals(l.type), l))));
             else out.unmatched.add(l);
         }
         out.missing.clear();
+        if (out.kind.equals(RARE)) atLeastOne(out);
     }
 
     /** 官方交易網的查詢內容（台服用中文名稱、國際服用英文名稱）。 */
