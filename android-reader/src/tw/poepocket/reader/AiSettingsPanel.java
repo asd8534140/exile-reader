@@ -54,6 +54,13 @@ final class AiSettingsPanel extends LinearLayout {
         LinearLayout row = new LinearLayout(context);
         row.addView(provider, new LayoutParams(-1, dp(46)));
         addView(row, new LayoutParams(-1, -2));
+        android.widget.CheckBox relay = new android.widget.CheckBox(context);
+        relay.setText("接力：選的那家失敗時，自動依 Gemini → Claude（小克）→ GPT 換下一家（只用有貼鑰匙的；Claude、GPT 會依用量計費）");
+        relay.setTextColor(ReaderView.INK);
+        relay.setTextSize(13);
+        relay.setChecked(BuyAi.fallback(context));
+        relay.setOnCheckedChangeListener((b, on) -> BuyAi.setFallback(getContext(), on));
+        addView(relay, new LayoutParams(-1, -2));
         providerPart = new LinearLayout(context);
         providerPart.setOrientation(VERTICAL);
         addView(providerPart, new LayoutParams(-1, -2));

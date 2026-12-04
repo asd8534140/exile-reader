@@ -67,6 +67,47 @@ final class BuyAi {
         }
     }
 
+    /** 接力模式：選的那家失敗時，依 Gemini → Claude（小克）→ GPT 換下一家（只用有鑰匙的）。預設關。 */
+    static boolean fallback(Context context) { return prefs(context).getBoolean("fallback", false); }
+
+    static void setFallback(Context context, boolean on) { prefs(context).edit().putBoolean("fallback", on).apply(); }
+
+    /** 這次要試的順序：選的那家先，接力打開時再依 Gemini → Claude → GPT 補上其他家。 */
+    static java.util.List<String> order(String chosen, boolean fallback) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        out.add(chosen);
+        if (fallback) for (String p : IDS) if (!out.contains(p)) out.add(p);
+        return out;
+    }
+
+    /** 買裝實際問 AI：依順序試有鑰匙的那幾家，回傳 {用到的供應商, 回覆}；全部失敗丟出各家原因。 */
+    static String[] askChain(Context context, String sentence, List<SearchMemory.Rule> rules, List<String[]> learned,
+                             java.util.function.Consumer<String> trying) throws Exception {
+        StringBuilder why = new StringBuilder();
+        int tried = 0;
+        for (String p : order(provider(context), fallback(context))) {
+            if (!configured(context, p)) continue;
+            String key = readKey(context, p);
+            if (key == null) continue;
+            tried++;
+            if (trying != null) trying.accept(p);
+            try {
+                return new String[]{p, ask(p, key, store(context, p).model(), sentence, rules, learned)};
+            } catch (IOException | JSONException error) {
+                if (why.length() > 0) why.append('\n');
+                why.append(label(p)).append("：").append(error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage());
+            }
+        }
+        if (tried == 0) throw new IOException("讀不到 " + label(provider(context)) + " 鑰匙，請到「設定 → AI 設定」重新貼上。");
+        throw new IOException(tried > 1 ? "接力的每一家都失敗了：\n" + why : why.toString());
+    }
+
+    /** 有任何一家可以用（選的那家，或接力打開時的其他家）。 */
+    static boolean anyConfigured(Context context) {
+        for (String p : order(provider(context), fallback(context))) if (configured(context, p)) return true;
+        return false;
+    }
+
     /** Claude 沒另外存買裝鑰匙時，借用「截圖 AI 查價」的 Claude 鑰匙。 */
     static boolean configured(Context context, String provider) {
         if (store(context, provider).configured()) return true;

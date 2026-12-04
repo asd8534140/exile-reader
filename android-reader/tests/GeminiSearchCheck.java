@@ -103,6 +103,9 @@ public final class GeminiSearchCheck {
         boolean refused = false;
         try { AiHttp.post("https://example.com/x", new java.util.HashMap<>(), "{}", 1000, new int[1]); } catch (java.io.IOException e) { refused = e.getMessage().contains("官方"); }
         check(refused, "鑰匙只送官方網址");
+        check(BuyAi.order(BuyAi.GEMINI, false).equals(java.util.Arrays.asList("gemini"))
+            && BuyAi.order(BuyAi.GEMINI, true).equals(java.util.Arrays.asList("gemini", "claude", "gpt"))
+            && BuyAi.order(BuyAi.GPT, true).equals(java.util.Arrays.asList("gpt", "gemini", "claude")), "接力順序：選的先，再 Gemini → Claude → GPT；關閉時只用選的");
         check(GeminiSearch.ATTEMPT_MS == 8000 && BuyAi.TEST_TIMEOUT_MS == 5000, "買裝 8 秒、測試 5 秒時限");
         List<SearchMemory.Rule> many = new ArrayList<>(rules);
         for (int i = 0; i < 300; i++) many.add(new SearchMemory.Rule("無關寫法" + (char) ('甲' + i), "某詞綴" + i, SearchMemory.Rule.STAT, ""));

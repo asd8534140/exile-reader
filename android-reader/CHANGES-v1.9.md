@@ -8,6 +8,9 @@
 
 查價核心 = ExileAppraiser（流亡鑑價）v0.3.13 原始程式（https://github.com/Hsiung-Shao/exile-appraiser），未修改。
 
+## 1.29.6（買裝 AI 接力）
+- AI 設定新增「接力」勾選（預設關，存在 buy_ai 的 fallback）：選的那家失敗（8 秒重試後仍沒回應、塞車、額度、鑰匙錯誤…）時，依 Gemini → Claude（小克）→ GPT 換下一家，只用有貼鑰匙的；全部失敗列出各家原因。解析中會顯示換哪家；結果頁標明「改由 ○○ 接力解析（付費 API 依用量計費）」。
+
 ## 1.29.5（買裝三家 AI 切換、模型原樣儲存、測試 5 秒、編年史與買裝分開、浮窗內設定）
 - 設定 → AI 設定（完整 App 與浮窗共用 AiSettingsPanel）：供應商 Gemini（預設）／Claude（小克）／GPT。三家的鑰匙與模型分開存（Gemini 沿用 gemini_search；Claude、GPT 是新的 buy_claude、buy_gpt，各自的 Keystore 別名），切換不會洗掉其他家。Claude 沒另外存時借用截圖查價的 Claude 鑰匙。鑰匙只送官方網址（AiHttp 只接受 Google／Anthropic／OpenAI 的 https）。
 - 模型名稱原樣儲存（拿掉 1.29.2 起存檔時改回 2.5 的對應）。Gemini 預設 gemini-3.5-flash-lite；常用型號一點就填（Gemini：3.5-flash-lite、2.5-flash；Claude：sonnet-4-5、haiku-4-5；GPT：4o-mini、4.1-mini），也可以自己打。

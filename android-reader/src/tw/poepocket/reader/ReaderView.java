@@ -834,7 +834,7 @@ final class ReaderView extends LinearLayout {
                     post(()->{if (!disposed && current==ticket) showGeminiPlan(sentence,plan);});
                     return;
                 }
-                if (!BuyAi.configured(context,provider)) {
+                if (!BuyAi.anyConfigured(context)) {
                     post(()->{
                         if (disposed || current!=ticket) return;
                         status.setText("買裝目前用 "+providerName+" 讀句子，但還沒有鑰匙。請先到「設定 → AI 設定」貼上 "+providerName+" 的 API 鑰匙（Gemini 有免費版）。");
@@ -844,13 +844,15 @@ final class ReaderView extends LinearLayout {
                     return;
                 }
                 post(()->{if (!disposed && current==ticket) status.setText(providerName+" 解析中…（最多等 8 秒，沒回應會自動重試一次）");});
-                String key=BuyAi.readKey(context,provider);
-                if (key==null) throw new java.io.IOException("讀不到 "+providerName+" 鑰匙，請到「設定 → AI 設定」重新貼上。");
-                String reply=BuyAi.ask(provider,key,BuyAi.store(context,provider).model(),sentence,rules,learnedWords());
+                String[] answer=BuyAi.askChain(context,sentence,rules,learnedWords(),p->{
+                    if (!p.equals(provider)) post(()->{if (!disposed && current==ticket) status.setText("改由 "+BuyAi.label(p)+" 接力解析中…（"+providerName+" 沒成功或沒有鑰匙）");});
+                });
+                String reply=answer[1];
                 GeminiSearch.Reading reading=GeminiSearch.read(sentence,reply);
                 GeminiSearch.applyMemory(reading,rules);
                 GeminiSearch.applyBuiltIns(reading);
                 TradeFinder.Plan plan=GeminiSearch.toPlan(reading,terms);
+                if (!answer[0].equals(provider)) plan.answeredBy=BuyAi.label(answer[0]);
                 post(()->{if (!disposed && current==ticket) showGeminiPlan(sentence,plan);});
             } catch (Exception error) {
                 String why=error.getMessage()==null?error.getClass().getSimpleName():error.getMessage();
@@ -1018,6 +1020,7 @@ final class ReaderView extends LinearLayout {
             }));
         }
         addRow(content,action("📖 改到編年史查「"+sentence+"」",()->{endInput();find(sentence);}));   // 只有按這顆才開編年史
+        if (plan.answeredBy!=null) addRow(content,label("🔁 "+BuyAi.label(BuyAi.provider(getContext()))+" 這次沒成功，改由 "+plan.answeredBy+" 接力解析（付費 API 會依用量計費）。",12,GOLD,false));
         if (plan.instant) addRow(content,label("⚡ 本地秒查：整句都是記住的寫法或官方名稱，這次沒有連網問 Gemini。",12,GOLD,false));
         addRow(content,label("每次查詢都重新解析，不沿用上一筆。名稱不對就按「更正」，選好後會永久記住；記住的寫法在「設定 → AI 設定」可查看或刪除。",12,MUTED,false));
     }
