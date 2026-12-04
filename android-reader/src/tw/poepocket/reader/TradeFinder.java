@@ -105,6 +105,10 @@ final class TradeFinder {
         /** 買裝（Gemini）：這份條件由 Gemini 解析；對照到的官方物品與玩家原文；預算上限。 */
         /** 這次是哪一家 AI 讀的（接力時才顯示）。 */
         String answeredBy;
+        /** 截圖查價的接力查詢（不是「幫我找」）：字庫對不到的詞綴放在 unmatched，不送出。 */
+        boolean screenshot;
+        final List<Condition> unmatched=new ArrayList<>();
+        String screenshotNote;
         boolean gemini, instant;   // instant：本地秒查（記憶／官方名稱整句命中，沒問 Gemini）
         OfficialTerms.Item official;
         String itemSource="";

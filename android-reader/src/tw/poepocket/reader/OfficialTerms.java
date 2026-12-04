@@ -47,8 +47,11 @@ final class OfficialTerms {
     static final class Stat {
         final String text, ref, key;
         final List<String> ids;
-        Stat(String text, String ref, List<String> ids) {
-            this.text = text.trim(); this.ref = ref; this.ids = ids;
+        /** 「減少／reduced」這種反向寫法：交易站上的數值是負的。 */
+        final boolean negate;
+        Stat(String text, String ref, List<String> ids) { this(text, ref, ids, false); }
+        Stat(String text, String ref, List<String> ids, boolean negate) {
+            this.text = text.trim(); this.ref = ref; this.ids = ids; this.negate = negate;
             key = statKey(text);
         }
         /** 依類型（implicit＝瓦詞／隱性、explicit、pseudo…）挑代碼；沒有就退回一般詞綴，再退回第一個。 */
@@ -106,7 +109,20 @@ final class OfficialTerms {
         return family.size() < 2 || at < 0 ? line : line.substring(0, at) + "〔選項〕" + line.substring(at + label.length());
     }
 
-    private static volatile OfficialTerms shared;
+    private static volatile OfficialTerms shared, english;
+
+    /** 英文官方字庫（截圖是英文畫面時用；交易代碼和台服的相同）。 */
+    static OfficialTerms english(android.content.Context context) throws IOException {
+        if (english == null) {
+            synchronized (OfficialTerms.class) {
+                if (english == null) {
+                    String dir = "appraiser/data/poe1/en/";
+                    english = load(context.getAssets().open(dir + "items.ndjson"), context.getAssets().open(dir + "stats.ndjson"));
+                }
+            }
+        }
+        return english;
+    }
 
     /** App 內共用一份（第一次使用時在背景讀取）。 */
     static OfficialTerms get(android.content.Context context) throws IOException {
@@ -166,14 +182,18 @@ final class OfficialTerms {
             if (ids.isEmpty()) continue;
             JSONArray matchers = row.optJSONArray("matchers");
             List<String> texts = new ArrayList<>();
+            java.util.Set<String> negated = new java.util.HashSet<>();
             for (int i = 0; matchers != null && i < matchers.length(); i++) {
                 JSONObject m = matchers.optJSONObject(i);
-                if (m != null && !m.has("value") && !m.optString("string").trim().isEmpty()) texts.add(m.optString("string"));
+                if (m != null && !m.has("value") && !m.optString("string").trim().isEmpty()) {
+                    texts.add(m.optString("string"));
+                    if (m.optBoolean("negate")) negated.add(m.optString("string"));
+                }
             }
             if (texts.isEmpty() && matchers != null && matchers.length() > 0) texts.add(matchers.optJSONObject(0).optString("string"));
             String ref = row.optString("ref");
             for (String text : texts) {
-                Stat stat = new Stat(text, ref, ids);
+                Stat stat = new Stat(text, ref, ids, negated.contains(text));
                 t.stats.add(stat);
                 t.statByKey.computeIfAbsent(stat.key, k -> new ArrayList<>()).add(stat);
             }

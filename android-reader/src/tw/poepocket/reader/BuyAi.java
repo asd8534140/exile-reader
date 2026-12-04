@@ -102,6 +102,47 @@ final class BuyAi {
         throw new IOException(tried > 1 ? "接力的每一家都失敗了：\n" + why : why.toString());
     }
 
+    /**
+     * 一般的 JSON 問答（截圖查價補救漏網詞綴用）：用目前設定的供應商（接力打開時依序換下一家），
+     * 8 秒沒回應自動重試一次。回傳 {用到的供應商, 回覆}。
+     */
+    static String[] completeChain(Context context, String system, String user) throws Exception {
+        StringBuilder why = new StringBuilder();
+        int tried = 0;
+        for (String p : order(provider(context), fallback(context))) {
+            if (!configured(context, p)) continue;
+            String key = readKey(context, p);
+            if (key == null) continue;
+            tried++;
+            String model = store(context, p).model();
+            try {
+                try { return new String[]{p, completeOnce(p, key, model, system, user)}; }
+                catch (AiHttp.Timeout first) { return new String[]{p, completeOnce(p, key, model, system, user)}; }
+            } catch (IOException | JSONException error) {
+                if (why.length() > 0) why.append('\n');
+                why.append(label(p)).append("：").append(error instanceof AiHttp.Timeout ? "超過 8 秒沒有回應（已重試一次）"
+                    : error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage());
+            }
+        }
+        if (tried == 0) throw new IOException("沒有買裝 AI 鑰匙（設定 → AI 設定）");
+        throw new IOException(why.toString());
+    }
+
+    private static String completeOnce(String provider, String key, String model, String system, String user) throws IOException, JSONException {
+        if (GEMINI.equals(provider)) {
+            JSONObject body = new JSONObject()
+                .put("systemInstruction", new JSONObject().put("parts", new JSONArray().put(new JSONObject().put("text", system))))
+                .put("contents", new JSONArray().put(new JSONObject().put("role", "user")
+                    .put("parts", new JSONArray().put(new JSONObject().put("text", user)))))
+                .put("generationConfig", new JSONObject().put("temperature", 0).put("responseMimeType", "application/json"));
+            return GeminiSearch.askBody(key, model, body);
+        }
+        int[] status = new int[1];
+        String text = send(provider, key, model, system, user, 1024, true, BUY_TIMEOUT_MS, status);
+        if (status[0] != 200) throw new IOException(friendlyError(provider, status[0], text));
+        return replyText(provider, text);
+    }
+
     /** 有任何一家可以用（選的那家，或接力打開時的其他家）。 */
     static boolean anyConfigured(Context context) {
         for (String p : order(provider(context), fallback(context))) if (configured(context, p)) return true;

@@ -163,7 +163,12 @@ final class GeminiSearch {
     /** 送出並回傳 Gemini 的文字回覆（JSON）。 */
     static String ask(String apiKey, String model, String sentence, List<SearchMemory.Rule> rules, List<String[]> learned)
             throws IOException, JSONException {
-        String text = call(model, apiKey, requestBody(sentence, rules, learned))[1];
+        return askBody(apiKey, model, requestBody(sentence, rules, learned));
+    }
+
+    /** 送出任何一份請求，取回 Gemini 的文字回覆（略過「思考」段落）。 */
+    static String askBody(String apiKey, String model, JSONObject body) throws IOException, JSONException {
+        String text = call(model, apiKey, body)[1];
         JSONArray candidates = new JSONObject(text).optJSONArray("candidates");
         JSONObject content = candidates == null || candidates.length() == 0 ? null : candidates.getJSONObject(0).optJSONObject("content");
         JSONArray parts = content == null ? null : content.optJSONArray("parts");

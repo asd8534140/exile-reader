@@ -967,12 +967,14 @@ final class ReaderView extends LinearLayout {
     /** 買裝結果：辨識出的物品與詞綴（每條旁邊有「更正」），下面是「開啟市集」。 */
     private void showGeminiPlan(String sentence,TradeFinder.Plan plan) {
         clear();
-        keepFinderInput();
-        rememberBuy(sentence,plan);
+        if (!plan.screenshot) {   // 截圖查價的接力查詢不動「幫我找」的輸入與保留狀態
+            keepFinderInput();
+            rememberBuy(sentence,plan);
+        }
         Runnable self=()->showGeminiPlan(sentence,plan);
         backBar(finderBack());
-        addRow(content,label("幫我找",19,INK,true));
-        addRow(content,label("「"+sentence+"」 · Gemini 解析",14,MUTED,false));
+        addRow(content,label(plan.screenshot?"接力查詢":"幫我找",19,INK,true));
+        addRow(content,label(plan.screenshot?sentence+" · "+plan.screenshotNote:"「"+sentence+"」 · Gemini 解析",14,MUTED,false));
         String forRealm=realm();
         LinearLayout box=new LinearLayout(getContext());
         box.setOrientation(VERTICAL);
@@ -986,6 +988,9 @@ final class ReaderView extends LinearLayout {
             box.addView(geminiRow("種類："+plan.categoryLabel,"",null,()->{plan.category=null;plan.categoryLabel=null;self.run();}));
         }
         for (TradeFinder.Condition c:new ArrayList<>(plan.conditions)) box.addView(geminiConditionRow(sentence,plan,c,self));
+        for (TradeFinder.Condition c:new ArrayList<>(plan.unmatched))   // 截圖：字庫和 AI 都沒對到的，按「更正」選一次就記住
+            box.addView(geminiRow("⚠ 未對應："+c.source,"不會送出。按「更正」選正確的官方詞綴，之後會記住這個寫法。",
+                ()->correctGemini(sentence,plan,c,false,"",c.statType),()->{plan.unmatched.remove(c);self.run();}));
         if (plan.rarityLabel!=null && plan.unique==null)
             box.addView(geminiRow("稀有度："+plan.rarityLabel,"",null,()->{plan.rarity=null;plan.rarityLabel=null;self.run();}));
         if (plan.links!=null) box.addView(geminiRow(plan.links+" 連以上","",null,()->{plan.links=null;self.run();}));
@@ -1019,7 +1024,7 @@ final class ReaderView extends LinearLayout {
                 showItemText(new ItemText.Entry(text,"幫我找 · "+sentence,true));
             }));
         }
-        addRow(content,action("📖 改到編年史查「"+sentence+"」",()->{endInput();find(sentence);}));   // 只有按這顆才開編年史
+        if (!plan.screenshot) addRow(content,action("📖 改到編年史查「"+sentence+"」",()->{endInput();find(sentence);}));   // 只有按這顆才開編年史
         if (plan.answeredBy!=null) addRow(content,label("🔁 "+BuyAi.label(BuyAi.provider(getContext()))+" 這次沒成功，改由 "+plan.answeredBy+" 接力解析（付費 API 會依用量計費）。",12,GOLD,false));
         if (plan.instant) addRow(content,label("⚡ 本地秒查：整句都是記住的寫法或官方名稱，這次沒有連網問 Gemini。",12,GOLD,false));
         addRow(content,label("每次查詢都重新解析，不沿用上一筆。名稱不對就按「更正」，選好後會永久記住；記住的寫法在「設定 → AI 設定」可查看或刪除。",12,MUTED,false));
@@ -1083,7 +1088,7 @@ final class ReaderView extends LinearLayout {
         endInput();
         resetRequest();
         clear();
-        Runnable back=()->{query.setText(sentence);showGeminiPlan(sentence,plan);};
+        Runnable back=()->{if (!plan.screenshot) query.setText(sentence);showGeminiPlan(sentence,plan);};
         backBar(back);
         String now=item?(plan.official==null?"":plan.official.name):(target==null?"":target.label);
         String source=item?plan.itemSource:(target==null?"":target.source);
@@ -1116,7 +1121,20 @@ final class ReaderView extends LinearLayout {
             try {terms=OfficialTerms.get(context);} catch (java.io.IOException bad) {terms=null;}
             OfficialTerms found=terms;
             List<OfficialTerms.Item> items=found==null||!item?new ArrayList<>():found.searchItems(search,30);
-            List<OfficialTerms.Stat> stats=found==null||item?new ArrayList<>():found.searchStats(search,30);
+            List<OfficialTerms.Stat> matchedStats=found==null||item?new ArrayList<>():found.searchStats(search,30);
+            if (found!=null && !item && ScreenshotMods.english(search)) {   // 英文原文（截圖）：用英文字庫找，換成同代碼的台服文字
+                try {
+                    List<OfficialTerms.Stat> mapped=new ArrayList<>();
+                    java.util.Set<String> seen=new java.util.HashSet<>();
+                    for (OfficialTerms.Stat st:OfficialTerms.english(context).searchStats(search,30)) {
+                        OfficialTerms.Stat zh=found.statById(st.idFor(type));
+                        if (zh!=null && seen.add(zh.ids.get(0))) mapped.add(zh);
+                    }
+                    for (OfficialTerms.Stat st:matchedStats) if (seen.add(st.ids.get(0))) mapped.add(st);
+                    matchedStats=mapped;
+                } catch (java.io.IOException ignored) {}
+            }
+            List<OfficialTerms.Stat> stats=matchedStats;
             post(()->{
                 if (disposed || current!=ticket) return;
                 if (items.isEmpty() && stats.isEmpty()) {addRow(content,label("字庫表沒有相符的名稱，換個字搜尋看看。",13,MUTED,false));return;}
@@ -1134,6 +1152,11 @@ final class ReaderView extends LinearLayout {
                         target==null||target.min==null?null:(double)target.min,target==null||target.max==null?null:(double)target.max,false,false);
                     int at=target==null?-1:plan.conditions.indexOf(target);
                     if (at>=0) plan.conditions.set(at,replaced); else plan.conditions.add(replaced);
+                    if (target!=null) plan.unmatched.remove(target);
+                    if (target!=null && plan.screenshot && replaced.min==null && replaced.max==null) {   // 截圖：用原文的數字（下限降一成）
+                        Integer lower=ScreenshotMods.lowerBound(target.source);
+                        if (lower!=null) {if (st.negate) replaced.max=-lower; else replaced.min=lower;}
+                    }
                     rememberGemini(new SearchMemory.Rule(source,st.text,SearchMemory.Rule.STAT,type));
                     back.run();
                 };
@@ -3489,21 +3512,82 @@ final class ReaderView extends LinearLayout {
      * 把這段物品文字逐行轉成買裝條件，開買裝條件頁讓玩家確認後查；上一頁回到這個查價畫面。
      */
     private void openStructured(ItemText.Entry entry) {
+        clear();
+        backBar(()->showItemText(entry));
+        addRow(content,label("接力查詢",19,INK,true));
+        TextView status=label("用內建的中英文官方字庫逐行對應詞綴…",14,MUTED,false);
+        addRow(content,status);
+        int current=ticket;
+        Context context=getContext();
         io.execute(()->{
             PobPricing.Result result;
             try {result=PobPricing.fromText(entry.text,finderItems(),modTranslator());}
             catch (java.io.IOException | RuntimeException failed) {result=null;}
-            PobPricing.Result done=result;
-            post(()->{
-                if (disposed) return;
-                if (done==null || done.plan==null || done.plan.unique==null && done.plan.conditions.isEmpty() && done.plan.baseName==null) {
-                    Toast.makeText(getContext(),"這段文字對不到任何買裝條件（名稱、基底、詞綴都沒認出）",Toast.LENGTH_LONG).show();
-                    return;
+            if (result==null || result.plan==null || result.plan.unique!=null) {openStructuredOld(entry,result);return;}   // 傳奇照舊用名稱查
+            TradeFinder.Plan plan=result.plan;
+            try {
+                OfficialTerms zh=OfficialTerms.get(context), en=OfficialTerms.english(context);
+                List<String> mods=new ArrayList<>();
+                for (String line:UniqueFingerprints.mods(entry.text))
+                    if (!line.matches("(?i)^(requires|需求|sockets|插槽|item level|物品等級|stack size|堆疊數量)\\b?.*")) mods.add(line);
+                List<ScreenshotMods.Line> lines=ScreenshotMods.match(mods,zh,en,memoryRules(context));
+                List<ScreenshotMods.Line> missing=new ArrayList<>();
+                for (ScreenshotMods.Line l:lines) if (l.condition==null) {ScreenshotMods.fillCandidates(l,zh,en,8);if (!l.candidates.isEmpty() && missing.size()<8) missing.add(l);}
+                int local=lines.size()-countMissing(lines), filled=0;
+                String aiNote="";
+                if (!missing.isEmpty() && BuyAi.anyConfigured(context)) {
+                    post(()->{if (!disposed && current==ticket) status.setText("字庫對到 "+local+" 條；剩 "+missing.size()+" 條請 AI 從候選裡挑…");});
+                    try {
+                        String[] answer=BuyAi.completeChain(context,"你是《流亡黯道》詞綴比對助手，只能從題目給的候選挑選。",ScreenshotMods.prompt(missing));
+                        filled=ScreenshotMods.applyPicks(missing,answer[1],zh);
+                        aiNote="　AI（"+BuyAi.label(answer[0])+"）從候選補上 "+filled+" 條";
+                    } catch (Exception error) {
+                        aiNote="　AI 補救沒成功："+(error.getMessage()==null?error.getClass().getSimpleName():error.getMessage());
+                    }
+                } else if (!missing.isEmpty()) aiNote="　（沒有買裝 AI 鑰匙，未對應的請按「更正」）";
+                plan.conditions.clear();
+                for (ScreenshotMods.Line l:lines) {
+                    if (l.condition==null) {
+                        TradeFinder.Condition none=new TradeFinder.Condition("",l.text);
+                        none.source=l.text;
+                        none.statType=l.type;
+                        plan.unmatched.add(none);
+                        continue;
+                    }
+                    boolean dup=false;
+                    for (TradeFinder.Condition old:plan.conditions) if (old.id.equals(l.condition.id)) dup=true;
+                    if (!dup) plan.conditions.add(l.condition);
                 }
-                finderBack=()->{finderBack=null;showItemText(entry);};
-                String forNote=done.note+(done.unmapped.isEmpty()?"":"\n未對應：\n"+String.join("\n",done.unmapped));
-                showPlan(done.sentence,done.plan,forNote);
-            });
+                plan.screenshot=true;
+                plan.screenshotNote="字庫秒對 "+local+" 條"+aiNote+(plan.unmatched.isEmpty()?"":"　未對應 "+plan.unmatched.size()+" 條")+"．下限已降一成";
+                String sentence=result.sentence;
+                post(()->{
+                    if (disposed || current!=ticket) return;
+                    finderBack=()->{finderBack=null;showItemText(entry);};
+                    showGeminiPlan(sentence,plan);
+                });
+            } catch (java.io.IOException failed) {openStructuredOld(entry,result);}
+        });
+    }
+
+    private static int countMissing(List<ScreenshotMods.Line> lines) {
+        int n=0;
+        for (ScreenshotMods.Line l:lines) if (l.condition==null) n++;
+        return n;
+    }
+
+    /** 傳奇（用名稱查）或字庫讀不到時：原本的轉換方式。 */
+    private void openStructuredOld(ItemText.Entry entry,PobPricing.Result done) {
+        post(()->{
+            if (disposed) return;
+            if (done==null || done.plan==null || done.plan.unique==null && done.plan.conditions.isEmpty() && done.plan.baseName==null) {
+                Toast.makeText(getContext(),"這段文字對不到任何買裝條件（名稱、基底、詞綴都沒認出）",Toast.LENGTH_LONG).show();
+                showItemText(entry);
+                return;
+            }
+            finderBack=()->{finderBack=null;showItemText(entry);};
+            String forNote=done.note+(done.unmapped.isEmpty()?"":"\n未對應：\n"+String.join("\n",done.unmapped));
+            showPlan(done.sentence,done.plan,forNote);
         });
     }
 
