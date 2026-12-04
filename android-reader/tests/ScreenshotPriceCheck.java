@@ -139,6 +139,22 @@ public final class ScreenshotPriceCheck {
             check(zh2.officialCount() > 10000, "官方清單沒壓縮（Gradle 打包後的樣子）也讀得到：" + zh2.officialCount());
         } catch (Exception e) { check(false, "官方清單沒壓縮也要讀得到：" + e); }
 
+        // 基底詞修正不能誤傷一般詞：琥珀項鍊的基底詞是「+# to Strength」，一般詞也有力量
+        try (FileInputStream tin = new FileInputStream(data + "../../../itemdb/shot-tiers.tsv.gz")) {
+            ShotTiers tiers = new ShotTiers(tin);
+            ScreenshotPrice.Result one = ScreenshotPrice.build(read("{\"found\":true,\"kind\":\"rare\",\"name\":\"X\",\"base\":\"Amber Amulet\",\"mods\":{\"explicit\":[\"+25 to Strength\",\"+30 to maximum Life\"]}}"), zh, en, new ArrayList<>(), tiers);
+            boolean stayed = false;
+            for (ScreenshotPrice.Row row : one.rows) if (row.condition.id.equals("explicit.stat_4080418644")) stayed = row.group.equals("explicit");
+            check(stayed, "只有一條力量、基底詞沒列：照 AI 說的當一般詞（不亂改）");
+            ScreenshotPrice.Result two = ScreenshotPrice.build(read("{\"found\":true,\"kind\":\"rare\",\"name\":\"X\",\"base\":\"Amber Amulet\",\"mods\":{\"explicit\":[\"+25 to Strength\",\"+40 to Strength\"]}}"), zh, en, new ArrayList<>(), tiers);
+            int imp = 0, exp = 0;
+            for (ScreenshotPrice.Row row : two.rows) { if (row.condition.id.equals("implicit.stat_4080418644")) imp++; if (row.condition.id.equals("explicit.stat_4080418644")) exp++; }
+            check(imp == 1 && exp == 1, "同一句兩條：第一條改成基底詞（" + imp + "/" + exp + "）");
+            ScreenshotPrice.Result noTier = ScreenshotPrice.build(read("{\"found\":true,\"kind\":\"rare\",\"name\":\"X\",\"base\":\"Amber Amulet\",\"mods\":{\"crafted\":[\"+25 to maximum Life\"],\"explicit\":[\"Adds 5 to 10 Physical Damage to Attacks\"]}}"), zh, en, new ArrayList<>(), tiers);
+            for (ScreenshotPrice.Row row : noTier.rows) check(row.choiceLabel() != null && !row.choiceLabel().isEmpty(), "沒有 T 階的詞（工藝／混合）下拉鈕也有字：" + row.choiceLabel());
+            check(tiers.ladder("No Such Base", java.util.Collections.singletonList("shaper"), "explicit.stat_1", 5.0).isEmpty(), "查不到的基底 → 沒有 T 階，不閃退");
+        } catch (java.io.IOException e) { check(false, "讀不到 shot-tiers：" + e); }
+
         System.out.println(failed == 0 ? "ScreenshotPriceCheck OK" : failed + " FAILED");
         if (failed > 0) System.exit(1);
     }

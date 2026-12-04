@@ -84,7 +84,7 @@ run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.Sc
 echo "-- StatCoverageCheck（全詞綴完整度批次檢查：內建字庫＋官方交易市集清單，中英每條數字換 # 都要對回代碼）"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.StatCoverageCheck android-reader/assets/appraiser/data/poe1/ 40 android-reader/assets/remote/trade-stats.tsv.gz
 echo "-- ScreenshotMockReplay（模擬 AI 看圖回覆的截圖查價回歸，免費）"
-run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.ScreenshotMockReplay android-reader/tests/fixtures/screenshot-mock android-reader/assets/appraiser/data/poe1/ android-reader/assets/remote/trade-stats.tsv.gz
+run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.ScreenshotMockReplay android-reader/tests/fixtures/screenshot-mock android-reader/assets/appraiser/data/poe1/ android-reader/assets/remote/trade-stats.tsv.gz android-reader/assets/itemdb/shot-tiers.tsv.gz
 echo "-- TradeFinderCheck"
 run java -Dstdout.encoding=UTF-8 -cp "$cp_:$work/classes" tw.poepocket.reader.TradeFinderCheck android-reader/assets/appraiser/data/poe1/cmn-Hant/items.ndjson android-reader/assets/itemdb/aliases.tsv
 echo "-- ScreenshotPriceReplay (截圖 AI 原文 → App 校正 → APK 內同一份核心解析／交易 query → 送出前改寫；離線，不含 HTTP)"

@@ -3178,7 +3178,7 @@ final class ReaderView extends LinearLayout {
                     postShotStatus(current,"讀到「"+reading.name+"」，用內建字庫比對中…");
                     OfficialTerms zh=OfficialTerms.get(context), en=OfficialTerms.english(context);
                     TradeStatsSync.apply(context,zh,en);   // 官方交易市集完整清單（國際服＋台服）當第二層
-                    result=ScreenshotPrice.build(reading,zh,en,new ArrayList<>());   // 截圖查價不用「幫我買」的學習記憶
+                    result=ScreenshotPrice.build(reading,zh,en,new ArrayList<>(),shotTiers(context));   // 截圖查價不用「幫我買」的學習記憶
                     if (!result.missing.isEmpty()) {
                         postShotStatus(current,"字庫對不到 "+result.missing.size()+" 條，請 AI 從候選裡挑…");
                         try {
@@ -3307,7 +3307,7 @@ final class ReaderView extends LinearLayout {
             if (!r.influences.isEmpty()) box.addView(toggle("勢力："+String.join("／",ScreenshotPrice.influenceLabels(r.influences)),r.influencesOn,v->r.influencesOn=v));
             box.addView(toggle(r.corrupted?"已汙染（只找已汙染的）":"未汙染（只找未汙染的）",r.corruptedOn,v->r.corruptedOn=v));
             if (!r.rows.isEmpty()) {
-                box.addView(label("詞綴（勾選要查的；−／＋ 調整搜尋下限）",13,MUTED,false));
+                box.addView(label("詞綴（勾選要查的；右邊下拉選 T 階或搜尋下限）",13,MUTED,false));
                 LinearLayout all=horizontal();
                 all.addView(action("全選",()->{for (ScreenshotPrice.Row row:r.rows) row.on=true;self.run();}),new LayoutParams(0,dp(34),1));
                 all.addView(action("全不選",()->{for (ScreenshotPrice.Row row:r.rows) row.on=false;self.run();}),new LayoutParams(0,dp(34),1));
@@ -3334,6 +3334,21 @@ final class ReaderView extends LinearLayout {
         }
     }
 
+    private static volatile ShotTiers shotTiers;
+
+    /** 部位＋勢力 T 階表（第一次用時在背景讀；讀不到就是 null，卡片照樣能用，只是沒有 T 階）。 */
+    static ShotTiers shotTiers(android.content.Context context) {
+        ShotTiers t=shotTiers;
+        if (t!=null) return t;
+        try (java.io.InputStream in=AssetStreams.open(context.getAssets(),"itemdb/shot-tiers.tsv.gz")) {
+            t=new ShotTiers(in);
+            shotTiers=t;
+            return t;
+        } catch (Exception|OutOfMemoryError missing) {
+            return null;
+        }
+    }
+
     private View shotRow(ScreenshotPrice.Row row,Runnable refresh) {
         TradeFinder.Condition c=row.condition;
         LinearLayout line=horizontal();
@@ -3344,21 +3359,73 @@ final class ReaderView extends LinearLayout {
         LinearLayout texts=new LinearLayout(getContext());
         texts.setOrientation(VERTICAL);
         texts.addView(label(ScreenshotPrice.typeLabel(row.group)+"："+c.describe(),13,INK,false));
-        Integer now=row.searchValue();
-        String numbers=row.original==null?"":"原值 "+row.original+(now==null?"":row.exact?"　搜尋 ＝ "+now:row.negative?"　搜尋 ≥ "+now+"（交易站記為 "+c.max+"）":"　搜尋下限 "+now);
+        String numbers;
+        if (row.fixedText) numbers="固定詞（只查有沒有這條，不填數值）";
+        else if (row.original==null) numbers="";
+        else {
+            Integer now=row.searchValue();
+            ShotTiers.Tier t=row.currentTier;
+            numbers="原值 "+row.original+(t==null?"":"（T"+t.tier+" "+t.range()+"）")
+                +(now==null?"　不限數值":row.exact?"　搜尋 ＝ "+now:row.negative?"　搜尋 ≥ "+now+"（交易站記為 "+c.max+"）":"　搜尋下限 "+now);
+        }
         if (!numbers.isEmpty()) texts.addView(label(numbers,11,GOLD,false));
         String note=(c.source==null||c.source.isEmpty()?"":"原文："+c.source)+(c.approximate?"　⚠ AI 從候選挑的，請確認":"");
         if (!note.isEmpty()) texts.addView(label(note,10,c.approximate?GOLD:MUTED,false));
         line.addView(texts,new LayoutParams(0,-2,1));
-        boolean negative=c.min==null && c.max!=null;
-        Integer value=negative?c.max:c.min;
-        if (value!=null && !row.exact) {
-            int step=Math.abs(value)<10?1:Math.abs(value)<100?5:10;
-            line.addView(action("−",()->{if (negative) c.max=c.max+step>0?0:c.max+step; else c.min=Math.max(0,c.min-step);row.on=true;refresh.run();}),new LayoutParams(dp(36),dp(34)));
-            line.addView(action("＋",()->{if (negative) c.max=c.max-step; else c.min=c.min+step;row.on=true;refresh.run();}),new LayoutParams(dp(36),dp(34)));
-        }
+        Button pick=action(row.choiceLabel()+" ▼",()->{});
+        pick.setTextSize(12);
+        pick.setOnClickListener(v->shotChoices(v,row,refresh));
+        line.addView(pick,new LayoutParams(-2,dp(36)));
         line.setPadding(0,dp(2),0,dp(2));
         return line;
+    }
+
+    /**
+     * 每條詞綴的下拉選單（在浮窗裡展開，不用系統彈出選單）：最上面固定「不限數值／原值／下限降一成」，
+     * 下面是這個部位＋勢力的 T 階（目前那一階有標記）；原文沒數字的固定詞只顯示「固定詞」。
+     */
+    private void shotChoices(View anchor,ScreenshotPrice.Row row,Runnable refresh) {
+        try {
+            List<String> labels=new ArrayList<>();
+            List<Runnable> picks=new ArrayList<>();
+            int checked=-1;
+            String now=row.choiceLabel();
+            if (row.fixedText || row.original==null) {
+                labels.add("固定詞（只查這條詞綴，不填數值）");
+                picks.add(row::any);
+                checked=0;
+            } else {
+                labels.add("不限數值（只查這條詞綴）");
+                picks.add(row::any);
+                labels.add("原值 "+row.original);
+                picks.add(row::restore);
+                labels.add(row.exact?"下限降一成（這條是固定編號，維持原值）":"下限降一成（≥ "+(int)Math.floor(row.original*0.9)+"）");
+                picks.add(row::lower);
+                if (now.equals("不限數值")) checked=0;
+                for (ShotTiers.Tier t:row.tiers) {
+                    String name="T"+t.tier+" "+t.range();
+                    if (name.equals(now)) checked=labels.size();
+                    String who=t.influence==null?"":"・"+String.join("",ScreenshotPrice.influenceLabels(java.util.Collections.singletonList(t.influence)))+"詞";
+                    labels.add(name+who+(t==row.currentTier?"（目前）":""));
+                    picks.add(()->row.pick(t));
+                }
+                if (row.tiers.isEmpty()) {
+                    labels.add("（這條沒有分 T 階）");
+                    picks.add(null);
+                }
+            }
+            boolean shown=InlineMenu.show(anchor,labels,checked,i->{
+                try {
+                    if (i<0 || i>=picks.size() || picks.get(i)==null) return;
+                    picks.get(i).run();
+                    row.on=true;
+                    refresh.run();
+                } catch (RuntimeException broken) {shotError("調整條件失敗："+broken.getClass().getSimpleName());}
+            });
+            if (!shown) Toast.makeText(getContext(),"選單打不開，請用上方的「還原原值／下限降一成」",Toast.LENGTH_SHORT).show();
+        } catch (RuntimeException broken) {
+            shotError("打開選單失敗："+broken.getClass().getSimpleName());
+        }
     }
 
     /** 送出查詢 → 開官方交易網；上方顯示精簡摘要，「上一頁」回到卡片微調。 */

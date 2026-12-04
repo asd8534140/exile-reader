@@ -28,6 +28,8 @@ public final class ScreenshotMockReplay {
         OfficialTerms zh = OfficialTerms.load(new FileInputStream(data + "cmn-Hant/items.ndjson"), new FileInputStream(data + "cmn-Hant/stats.ndjson"));
         OfficialTerms en = OfficialTerms.load(new FileInputStream(data + "en/items.ndjson"), new FileInputStream(data + "en/stats.ndjson"));
         try (FileInputStream in = new FileInputStream(tsv)) { OfficialTerms.addOfficial(zh, en, in, "replay"); }
+        ShotTiers tiers = null;
+        if (args.length > 3) try (FileInputStream in = new FileInputStream(args[3])) { tiers = new ShotTiers(in); }
         Map<String, String[]> official = new HashMap<>();   // id → {英文, 繁中}
         try (BufferedReader r = new BufferedReader(new InputStreamReader(new java.util.zip.GZIPInputStream(new FileInputStream(tsv)), StandardCharsets.UTF_8))) {
             for (String l; (l = r.readLine()) != null; ) {
@@ -42,7 +44,7 @@ public final class ScreenshotMockReplay {
             JSONObject t = new JSONObject(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
             String name = file.getName() + "「" + t.optString("name") + "」";
             ScreenshotVision.Reading reading = ScreenshotVision.parse(t.getJSONObject("reply").toString());
-            ScreenshotPrice.Result r = ScreenshotPrice.build(reading, zh, en, new ArrayList<>());   // 截圖查價不用學習記憶
+            ScreenshotPrice.Result r = ScreenshotPrice.build(reading, zh, en, new ArrayList<>(), tiers);   // 截圖查價不用學習記憶
             int aiCalls = 0;
             if (!r.missing.isEmpty()) {
                 aiCalls++;
@@ -91,6 +93,27 @@ public final class ScreenshotMockReplay {
                     if (w.has("min")) check(Integer.valueOf(w.getInt("min")).equals(got.condition.min), name + "：" + id + " 下限 " + got.condition.min + " 應為 " + w.getInt("min"));
                     if (w.has("max")) check(Integer.valueOf(w.getInt("max")).equals(got.condition.max), name + "：" + id + " 上限 " + got.condition.max + " 應為 " + w.getInt("max"));
                     if (w.has("original")) check(Integer.valueOf(w.getInt("original")).equals(got.original), name + "：" + id + " 原值 " + got.original);
+                    if (w.has("noValue")) check(got.condition.min == null && got.condition.max == null && got.original == null, name + "：" + id + " 不填數值（原文沒寫數字）");
+                    if (w.has("fixedText")) check(got.fixedText == w.getBoolean("fixedText"), name + "：" + id + " 固定詞＝" + got.fixedText);
+                    if (w.has("group")) check(w.getString("group").equals(got.group), name + "：" + id + " 分類 " + got.group + "（" + ScreenshotPrice.typeLabel(got.group) + "）應為 " + w.getString("group"));
+                    if (w.has("tiers")) check(got.tiers.size() == w.getInt("tiers"), name + "：" + id + " T 階 " + got.tiers.size() + " 階，應為 " + w.getInt("tiers"));
+                    if (w.has("tier")) check(got.currentTier != null && got.currentTier.tier == w.getInt("tier"), name + "：" + id + " 目前 T" + (got.currentTier == null ? "?" : got.currentTier.tier) + "，應為 T" + w.getInt("tier"));
+                    if (w.has("tierInfluence")) check(got.currentTier != null && w.getString("tierInfluence").equals(got.currentTier.influence), name + "：" + id + " 用勢力詞的 T 階");
+                    if (w.has("choice")) check(w.getString("choice").equals(got.choiceLabel()), name + "：" + id + " 下拉鈕顯示「" + got.choiceLabel() + "」，應為「" + w.getString("choice") + "」");
+                    if (w.has("pickTier")) {
+                        Integer keepMin = got.condition.min, keepMax = got.condition.max;
+                        ShotTiers.Tier chosen = null;
+                        for (ShotTiers.Tier tt : got.tiers) if (tt.tier == w.getInt("pickTier")) chosen = tt;
+                        check(chosen != null, name + "：" + id + " 有 T" + w.getInt("pickTier"));
+                        if (chosen != null) {
+                            got.pick(chosen);
+                            check(Integer.valueOf(chosen.min).equals(got.condition.min) && w.getString("afterPick").equals(got.choiceLabel()), name + "：" + id + " 選 T" + chosen.tier + " → 下限 " + got.condition.min + "、顯示「" + got.choiceLabel() + "」");
+                            got.lower(); check(got.choiceLabel().startsWith("≥ ") || got.choiceLabel().startsWith("T"), name + "：降一成後顯示跟著變");
+                            got.any(); check(got.condition.min == null && "不限數值".equals(got.choiceLabel()), name + "：" + id + " 不限數值");
+                            got.restore(); check(Integer.valueOf(got.original).equals(got.condition.min), name + "：" + id + " 還原原值");
+                        }
+                        got.condition.min = keepMin; got.condition.max = keepMax;
+                    }
                     if (w.has("approximate")) check(got.condition.approximate == w.getBoolean("approximate"), name + "：" + id + " 標示 AI 挑的");
                     // 官方交易市集清單核對：代碼存在、文字和畫面原文同一句
                     String[] off = official.get(id);
@@ -100,7 +123,8 @@ public final class ScreenshotMockReplay {
                         check(!w.has("local") || local == w.getBoolean("local"), name + "：" + id + " 官方標示 (Local)＝" + local);
                         String screen = OfficialTerms.statKey(got.condition.source);
                         boolean same = screen.equals(OfficialTerms.statKey(StatCoverageCheck.core(off[0]))) || screen.equals(OfficialTerms.statKey(StatCoverageCheck.core(off[1])))
-                            || got.negative || got.condition.approximate;
+                            || got.negative || got.condition.approximate
+                            || got.fixedText && OfficialTerms.statKey(StatCoverageCheck.core(off[0])).endsWith(screen);   // 官方寫「#% chance to …」、畫面省略 100%
                         check(same, name + "：" + id + " 官方文字「" + off[0] + "」和原文「" + got.condition.source + "」同一句");
                     }
                 }

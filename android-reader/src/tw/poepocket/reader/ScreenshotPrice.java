@@ -1,6 +1,9 @@
 package tw.poepocket.reader;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -32,12 +35,19 @@ final class ScreenshotPrice {
         final boolean negative;
         /** 一開始就有上下限（戰亂珠寶編號：最小＝最大），不套用「降一成」。 */
         final boolean exact;
+        /** 原文裡沒有數字的固定效果（例如「Sap Enemies when you Block their Damage」）：只查有沒有這條，不填數值。 */
+        final boolean fixedText;
+        /** 這個基底＋勢力下的 T 階（T1 在前；沒有分階就是空的）。 */
+        List<ShotTiers.Tier> tiers = Collections.emptyList();
+        /** 截圖數值所在的那一階；不在任何一階是 null。 */
+        ShotTiers.Tier currentTier;
         Row(TradeFinder.Condition condition, String group, boolean on) { this(condition, group, on, null); }
         Row(TradeFinder.Condition condition, String group, boolean on, ScreenshotMods.Line line) {
             this.condition = condition; this.group = group; this.on = on;
             negative = condition.min == null && condition.max != null;
             exact = condition.min != null && condition.max != null;
             Double v = line == null ? null : ScreenshotMods.value(line);
+            fixedText = line != null && line.numbers.isEmpty() && condition.min == null && condition.max == null && condition.id.indexOf('|') < 0;
             original = condition.min == null && condition.max == null ? null : v != null ? Integer.valueOf((int) Math.round(v)) : condition.min != null ? condition.min : condition.max != null ? Integer.valueOf(-condition.max) : null;
         }
         /** 搜尋值設回截圖上的原值。 */
@@ -51,6 +61,19 @@ final class ScreenshotPrice {
             if (exact) { restore(); return; }
             int v = (int) Math.floor(original * 0.9);
             if (negative) condition.max = -v; else condition.min = v;
+        }
+        /** 不限數值：只查有沒有這條詞。 */
+        void any() { condition.min = null; condition.max = null; }
+        /** 選某一階：搜尋下限＝那一階的最低值。 */
+        void pick(ShotTiers.Tier t) { if (negative) condition.max = -t.min; else { condition.min = t.min; condition.max = null; } }
+        /** 下拉鈕上顯示的字：目前的搜尋條件（T 幾、≥ 幾、不限數值、固定詞）。 */
+        String choiceLabel() {
+            if (fixedText) return "固定詞";
+            Integer now = searchValue();
+            if (now == null && (condition.min == null && condition.max == null)) return original == null ? "固定詞" : "不限數值";
+            if (exact && condition.min != null && condition.max != null) return condition.min.equals(condition.max) ? "＝ " + condition.min : condition.min + "～" + condition.max;
+            if (!negative) for (ShotTiers.Tier t : tiers) if (now != null && t.min == now) return "T" + t.tier + " " + t.range();
+            return "≥ " + now;
         }
         /** 目前的搜尋值（顯示用；負數上限換回正的）。 */
         Integer searchValue() { return negative ? (condition.max == null ? null : -condition.max) : condition.min; }
@@ -68,6 +91,8 @@ final class ScreenshotPrice {
         boolean corrupted;
         final List<String> influences = new ArrayList<>();
         final List<Row> rows = new ArrayList<>();
+        /** 部位＋勢力 T 階表（null＝沒有）。 */
+        ShotTiers tiers;
         final List<ScreenshotMods.Line> unmatched = new ArrayList<>();
         final List<String> notes = new ArrayList<>();
         /** 這次需要 AI 從候選補救的行（稀有裝才有）。 */
@@ -135,7 +160,13 @@ final class ScreenshotPrice {
 
     /** 依種類分流（本地，不連網）。稀有裝對不到的詞綴放在 missing，等 AI 從候選補救。 */
     static Result build(ScreenshotVision.Reading r, OfficialTerms zh, OfficialTerms en, List<SearchMemory.Rule> memory) {
+        return build(r, zh, en, memory, null);
+    }
+
+    /** tiers＝部位＋勢力 T 階表與基底詞清單（可以是 null：沒有 T 階、不修正基底詞）。 */
+    static Result build(ScreenshotVision.Reading r, OfficialTerms zh, OfficialTerms en, List<SearchMemory.Rule> memory, ShotTiers tiers) {
         Result out = new Result();
+        out.tiers = tiers;
         out.reading = r;
         OfficialTerms.Item named = item(r.name, zh, en), based = item(r.base, zh, en);
         String kind = r.kind;
@@ -263,17 +294,61 @@ final class ScreenshotPrice {
         if (r.links != null && r.links >= 5) { out.links = r.links; out.linksOn = r.links >= 6; }
         out.corruptedOn = r.corrupted;
         String scope = out.category == null ? null : out.category.startsWith("weapon.") ? "WEAPON" : out.category.startsWith("armour.") ? "ARMOUR" : null;
-        for (ScreenshotMods.Line l : ScreenshotMods.match(r.mods, zh, en, memory, scope)) {
-            if (l.condition != null) { out.rows.add(new Row(l.condition, l.type, !"crafted".equals(l.type) && !"enchant".equals(l.type), l)); continue; }
+        List<String[]> typed = out.tiers == null ? r.mods : implicitsFirst(r.mods, out.tiers.implicits(out.typeEn), zh, en, scope);
+        for (ScreenshotMods.Line l : ScreenshotMods.match(typed, zh, en, memory, scope)) {
+            if (l.condition != null) { out.rows.add(tiered(out, new Row(l.condition, l.type, !"crafted".equals(l.type) && !"enchant".equals(l.type), l))); continue; }
             ScreenshotMods.fillCandidates(l, zh, en, 5);
             if (!l.candidates.isEmpty() && out.missing.size() < 8) out.missing.add(l); else out.unmatched.add(l);
         }
     }
 
+    /**
+     * 基底詞：截圖上分隔線上方的固定詞（例如調和魔盾的「Sap Enemies when you Block their Damage」）。AI 有時會把它
+     * 放進一般詞；只要它和這個基底的基底詞是同一條官方詞，就改標成基底詞、用基底詞的交易代碼。中英文都適用。
+     */
+    static List<String[]> implicitsFirst(List<String[]> mods, List<String> baseImplicits, OfficialTerms zh, OfficialTerms en, String scope) {
+        if (baseImplicits.isEmpty()) return mods;
+        List<String[]> out = new ArrayList<>(mods);
+        for (String text : baseImplicits) {
+            OfficialTerms.Stat base = ScreenshotMods.exact(text, "implicit", zh, en, scope);
+            String id = base == null ? null : zh.tradeId(base, "implicit");
+            String key = OfficialTerms.statKey(text);
+            List<Integer> explicit = new ArrayList<>();
+            boolean already = false;
+            for (int i = 0; i < out.size(); i++) {
+                String[] m = out.get(i);
+                String[] c = ScreenshotMods.clean(m[1]);
+                String type = m[0] == null ? c[1] : m[0];
+                OfficialTerms.Stat s = ScreenshotMods.exact(c[0], "implicit", zh, en, scope);
+                boolean same = OfficialTerms.statKey(c[0]).equals(key) || s != null && id != null && id.equals(zh.tradeId(s, "implicit"));
+                if (!same) continue;
+                if ("implicit".equals(type)) already = true;
+                else if ("explicit".equals(type)) explicit.add(i);
+            }
+            if (already || explicit.isEmpty()) continue;
+            // 一般詞也可能是同一句（例如項鍊的力量）：只有官方沒有這條一般詞，或同一句出現兩次（第一條是基底詞）時才改
+            boolean noExplicitVersion = id == null || zh.statByIdAny(id.replaceFirst("^implicit\\.", "explicit.")) == null;
+            if (noExplicitVersion || explicit.size() >= 2) {
+                int at = explicit.get(0);
+                out.set(at, new String[]{"implicit", out.get(at)[1]});
+            }
+        }
+        return out;
+    }
+
+    /** 掛上這個基底＋勢力的 T 階，標出目前數值在哪一階。 */
+    static Row tiered(Result out, Row row) {
+        if (out.tiers == null || row.negative || row.exact || row.original == null) return row;
+        Double v = row.original.doubleValue();
+        row.tiers = out.tiers.ladder(out.typeEn, out.influences, row.condition.id, v);
+        row.currentTier = ShotTiers.current(row.tiers, v);
+        return row;
+    }
+
     /** 套用 AI 的挑選結果：挑到的加進勾選清單（標示請確認），沒挑到的放「對不到」。 */
     static void settle(Result out) {
         for (ScreenshotMods.Line l : out.missing) {
-            if (l.condition != null) out.rows.add(new Row(l.condition, l.type, !"crafted".equals(l.type), l));
+            if (l.condition != null) out.rows.add(tiered(out, new Row(l.condition, l.type, !"crafted".equals(l.type), l)));
             else out.unmatched.add(l);
         }
         out.missing.clear();

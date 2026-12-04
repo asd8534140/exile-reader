@@ -117,7 +117,9 @@ final class ScreenshotMods {
         c.source = line.text;
         c.fromMemory = memory;
         c.approximate = ai;
-        if (stat.fixed != null && !stat.hasOption()) {   // 句子裡沒有數字的固定寫法：用官方固定數值
+        if (line.numbers.isEmpty() && !stat.hasOption()) {
+            // 原文裡沒寫數字的固定效果（例如 Sap Enemies when you Block their Damage）：只查有沒有這條，不硬塞數值
+        } else if (stat.fixed != null && !stat.hasOption()) {   // 官方固定寫法：用官方固定數值
             int v = (int) Math.round(stat.fixed);
             if (stat.negate) c.max = -v; else c.min = v;
         } else if (value != null && !stat.hasOption()) {
