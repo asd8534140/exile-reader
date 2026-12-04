@@ -24,6 +24,7 @@ public final class StateMemoryCheck {
         notes();
         listings();
         buyNumbers();
+        buyOptions();
         shots(args[0], args[1], args[2], args[3]);
         System.out.println(failed == 0 ? "StateMemoryCheck OK（" + passed + " 項）" : failed + " FAILED");
         if (failed > 0) System.exit(1);
@@ -31,26 +32,33 @@ public final class StateMemoryCheck {
 
     private static void notes() throws Exception {
         String notes = "^xFF7F00Leveling^7\nUse Righteous Fire with ^2Elemental Focus^7 and Burning Damage.\n\n- Get Divine Flesh\n- Cap resistances";
-        PobNotesTranslator.Encoded e = PobNotesTranslator.encode(notes);
-        check(!e.text.contains("^") && e.codes.size() == 4 && e.text.startsWith("⟦0⟧Leveling⟦1⟧"), "顏色碼換成 ⟦n⟧ 記號：" + e.text.substring(0, 20));
-        check(PobNotesTranslator.decode(e.text, e.codes).equals(notes), "記號換回去和原文一模一樣");
-        String fake = "⟦0⟧練功⟦1⟧\n使用正義之火搭配⟦2⟧元素集中⟦3⟧與⟦ 9 ⟧燃燒傷害。";
-        String back = PobNotesTranslator.decode(fake, e.codes);
-        check(back.startsWith("^xFF7F00練功^7") && !back.contains("⟦") && !back.contains("9"), "AI 多寫的記號拿掉、空白容錯：" + back);
-        check(PobCode.noteRuns(back).get(0).color == 0xFFFF7F00, "翻好的筆記顏色照舊（第一段是橘色）");
-
+        String plain = PobNotesTranslator.clean("\n" + notes + "  \r\n\n");
+        check(plain.equals("Leveling\nUse Righteous Fire with Elemental Focus and Burning Damage.\n\n- Get Divine Flesh\n- Cap resistances"),
+            "送出前清掉行內顏色碼、保留換行與空行：" + plain);
         check(PobNotesTranslator.cleanReply("```\n譯文\n```").equals("譯文"), "去掉 ``` 外框");
         check(PobNotesTranslator.cleanReply("以下是翻譯：\n練功").equals("練功"), "去掉「以下是翻譯：」開頭");
         check(PobNotesTranslator.cleanReply("<<<\n練功\n>>>").equals("練功"), "去掉 <<< >>>");
         check(PobNotesTranslator.cleanReply("使用正義之火：最強").equals("使用正義之火：最強"), "正文裡的冒號不會被當成開頭刪掉");
 
         StringBuilder longNotes = new StringBuilder();
-        for (int i = 0; i < 40; i++) longNotes.append("Paragraph ").append(i).append(" ").append("x".repeat(180)).append("\n\n");
-        List<String> parts = PobNotesTranslator.chunks(longNotes.toString(), PobNotesTranslator.CHUNK);
-        boolean small = true;
-        for (String part : parts) small &= part.length() <= PobNotesTranslator.CHUNK;
-        check(parts.size() > 1 && small && String.join("\n\n", parts).equals(longNotes.toString()), "長筆記分段（" + parts.size() + " 段），接回去和原文相同");
-        check(PobNotesTranslator.chunks("short", PobNotesTranslator.CHUNK).size() == 1, "短筆記一段");
+        for (int i = 0; i < 130; i++) longNotes.append(i % 10 == 9 ? "" : "Line " + i + " use Righteous Fire").append(i < 129 ? "\n" : "");
+        List<String> parts = PobNotesTranslator.batches(longNotes.toString());
+        boolean sized = true;
+        for (int i = 0; i < parts.size(); i++) {
+            int n = parts.get(i).split("\n", -1).length;
+            sized &= n <= PobNotesTranslator.BATCH_MAX && (i == parts.size() - 1 || n >= PobNotesTranslator.BATCH_MIN);
+        }
+        check(parts.size() == 5 && sized && String.join("\n", parts).equals(longNotes.toString()),
+            "長筆記按行切成每批 25～30 行（" + parts.size() + " 批），照順序接回和原文相同");
+        check(PobNotesTranslator.batches("short").size() == 1, "短筆記一批");
+        StringBuilder wide = new StringBuilder();
+        for (int i = 0; i < 10; i++) wide.append("x".repeat(900)).append("\n");
+        for (String part : PobNotesTranslator.batches(wide.toString())) check(part.length() <= PobNotesTranslator.BATCH_CHARS, "極長的行也不會一批塞太多字");
+        String src = "Use Righteous Fire with Elemental Focus.\nGet Divine Flesh early.\nCap your resistances first.\nThen buy a good chest armour.";
+        check(PobNotesTranslator.untranslated(src, src) && PobNotesTranslator.untranslated(src, "")
+            && PobNotesTranslator.untranslated(src, "使用正義之火搭配元素集中。"), "殘留大量英文或漏掉好幾行 → 要重翻");
+        check(!PobNotesTranslator.untranslated(src, "使用正義之火搭配元素集中。\n早點拿神聖血肉。\n先把抗性補滿。\n然後買一件好胸甲。"), "完整翻好的不重翻");
+        check(PobNotesTranslator.retryPrompt("a", new java.util.ArrayList<>(), 0, 1).contains("漏翻"), "重翻時加強提醒");
 
         Map<String, String> dict = new HashMap<>();
         dict.put("Righteous Fire", "正義之火");
@@ -61,10 +69,11 @@ public final class StateMemoryCheck {
         for (String[] x : g) got.add(x[0] + "=" + x[1]);
         check(got.contains("Righteous Fire=正義之火") && got.contains("Elemental Focus=元素集中") && got.contains("Divine Flesh=神聖血肉") && g.size() == 3,
             "對照表只放筆記裡出現的名稱：" + got);
-        String prompt = PobNotesTranslator.prompt("⟦0⟧Leveling", g, 0, 1);
-        check(prompt.contains("Righteous Fire = 正義之火") && prompt.contains("只輸出譯文") && prompt.length() < 4000, "給 AI 的題目有對照表、沒有整本字庫");
+        String prompt = PobNotesTranslator.prompt("Leveling\nUse RF", g, 1, 3);
+        check(prompt.contains("Righteous Fire = 正義之火") && prompt.contains("只輸出譯文") && prompt.contains("共 2 行") && prompt.contains("第 2／3 批")
+            && prompt.contains("不可跳過") && prompt.length() < 4000, "給 AI 的題目：對照表、行數、第幾批、不可跳過：" + prompt);
         String rules = PobNotesTranslator.system();
-        check(rules.contains("只輸出譯文") && rules.contains("不要開場白") && rules.contains("不要總結") && rules.contains("建議") && rules.contains("台服"),
+        check(rules.contains("逐行") && rules.contains("不可跳過") && rules.contains("只輸出譯文") && rules.contains("不要開場白") && rules.contains("不要總結") && rules.contains("建議") && rules.contains("台服"),
             "規定：只直譯、不加建議、不開場白、不總結、專有名詞用台服名稱");
 
         check(PobNotesTranslator.english(notes) && !PobNotesTranslator.english("練功用正義之火，抗性要滿。Use RF."), "英文筆記才提供翻譯");
@@ -76,6 +85,40 @@ public final class StateMemoryCheck {
         check(PobNotesTranslator.load(dir, notes + " ") == null, "筆記內容不同 → 不會拿錯翻譯");
         Files.write(new File(dir, PobNotesTranslator.hash(notes) + ".json").toPath(), "{壞掉".getBytes(StandardCharsets.UTF_8));
         check(PobNotesTranslator.load(dir, notes) == null, "存檔壞掉 → 當作沒翻過，不閃退");
+        Files.write(new File(dir, PobNotesTranslator.hash(notes) + ".json").toPath(), "{\"zh\":\"舊版漏翻\",\"by\":\"Gemini\"}".getBytes(StandardCharsets.UTF_8));
+        check(PobNotesTranslator.load(dir, notes) == null, "舊版（可能漏翻）的存檔不再沿用");
+        PobNotesTranslator.save(dir, notes, "練功", "Gemini");
+        PobNotesTranslator.forget(dir, notes);
+        check(PobNotesTranslator.load(dir, notes) == null, "按「重翻」會先清掉這份的舊翻譯");
+    }
+
+    private static void buyOptions() throws Exception {
+        TradeFinder.Plan plan = new TradeFinder.Plan();
+        plan.category = "armour.chest";
+        plan.categoryLabel = "胸甲";
+        TradeFinder.Condition life = new TradeFinder.Condition("explicit.stat_3299347043", "+# 最大生命");
+        life.min = 90;
+        plan.conditions.add(life);
+        org.json.JSONObject type = TradeFinder.request(plan, "tw").getJSONObject("query").getJSONObject("filters").getJSONObject("type_filters").getJSONObject("filters");
+        check(type.getJSONObject("rarity").getString("option").equals("nonunique") && TradeFinder.corruptedChoice(plan) == 0, "原文沒提：稀有度不限（部位搜尋照舊非傳奇）、汙染不限");
+        TradeFinder.setRarity(plan, "nonunique");
+        check("非傳奇".equals(plan.rarityLabel), "下拉選「非傳奇」");
+        TradeFinder.setRarity(plan, "rare");
+        TradeFinder.setCorrupted(plan, 1);
+        plan.links = 6;
+        for (String realm : new String[]{"tw", "intl"}) {
+            org.json.JSONObject filters = TradeFinder.request(plan, realm).getJSONObject("query").getJSONObject("filters");
+            check(filters.getJSONObject("type_filters").getJSONObject("filters").getJSONObject("rarity").getString("option").equals("rare")
+                && filters.getJSONObject("misc_filters").getJSONObject("filters").getJSONObject("corrupted").getString("option").equals("false")
+                && filters.getJSONObject("socket_filters").getJSONObject("filters").getJSONObject("links").getInt("min") == 6
+                && TradeFinder.request(plan, realm).toString().contains("\"min\":90"),
+                realm + "：稀有、未汙染、6 連與手填數字都帶進交易站搜尋");
+        }
+        TradeFinder.setCorrupted(plan, 2);
+        check(Boolean.TRUE.equals(plan.corrupted) && TradeFinder.corruptedChoice(plan) == 2, "已汙染");
+        TradeFinder.setCorrupted(plan, 0);
+        TradeFinder.setRarity(plan, null);
+        check(plan.corrupted == null && plan.rarity == null && plan.rarityLabel == null, "改回不限");
     }
 
     private static void buyNumbers() {

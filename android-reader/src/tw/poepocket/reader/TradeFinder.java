@@ -245,6 +245,23 @@ final class TradeFinder {
         {"normal","普通","普通|白裝|白装|白色|normal"},
     };
 
+    /** 幫我買條件方框的「稀有度」下拉：{交易站選項（null＝不限）, 顯示文字}。 */
+    static final String[][] RARITY_CHOICES={
+        {null,"不限"},{"unique","傳奇"},{"rare","稀有"},{"magic","魔法"},{"normal","普通"},{"nonunique","非傳奇"},
+    };
+
+    /** 方框手動選稀有度（不重新問 AI）：null／不認得＝不限。 */
+    static void setRarity(Plan plan,String option) {
+        plan.rarity=null;
+        plan.rarityLabel=null;
+        for (String[] c:RARITY_CHOICES) if (c[0]!=null && c[0].equals(option)) {plan.rarity=c[0];plan.rarityLabel=c[1];}
+    }
+
+    /** 方框的汙染狀態：0＝不限、1＝未汙染、2＝已汙染。 */
+    static int corruptedChoice(Plan plan) {return plan.corrupted==null?0:plan.corrupted?2:1;}
+
+    static void setCorrupted(Plan plan,int choice) {plan.corrupted=choice==1?Boolean.FALSE:choice==2?Boolean.TRUE:null;}
+
     private static final Pattern EACH_ELE=Pattern.compile("(?<![\\p{IsHan}&&[^求收找要有想的到]])(三抗|三元素抗性|元素抗性|元素抗|元抗)\\s*(?:各|每個|每个|每種|每种|分別|分别|都|皆)\\s*(?:至少|最少|要|有|大於|大于|超過|超过|達到|达到|在)?\\s*(\\d{1,3})\\s*(?:%|％)?\\s*(以上|以下|以內|以内|起|\\+|up)?");
     private static final Pattern BARE_ELE=Pattern.compile("(?<![\\p{IsHan}&&[^求收找要有想的到]])(三抗|三元素抗性|元素抗性|元素抗|元抗)\\s*(?:至少|最少|要|有|大於|大于|超過|超过|達到|达到|在)?\\s*(\\d{1,3})\\s*(?:%|％)?\\s*(以上|以下|以內|以内|起|\\+|up)?");
     private static final String[][] ELE_EACH={

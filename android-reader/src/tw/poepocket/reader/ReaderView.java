@@ -1063,7 +1063,26 @@ final class ReaderView extends LinearLayout {
         backBar(finderBack());
         addRow(content,label("幫我找",19,INK,true));
         addRow(content,label("「"+sentence+"」 · Gemini 解析",14,MUTED,false));
-        String forRealm=realm();
+        String forRealm=plan.realm==null?realm():plan.realm;
+        // 台服／國際服切換：只換要開哪一邊的交易網，條件與手填的數字都留著，不重新問 AI
+        LinearLayout realms=horizontal();
+        realms.addView(label("伺服器：",13,MUTED,false),new LayoutParams(-2,-2));
+        for (String[] r:new String[][]{{"tw","台服"},{"intl","國際服"}}) {
+            boolean on=r[0].equals(forRealm);
+            Button b=action((on?"● ":"○ ")+r[1],()->{
+                if (r[0].equals(plan.realm==null?realm():plan.realm)) return;
+                endInput();
+                plan.realm=r[0];
+                CaptureOptions.prefs(getContext()).edit().putString("realm",r[0]).apply();
+                self.run();
+            });
+            b.setTextSize(13);
+            if (on) {b.setBackground(shape(GOLD,LINE,7));b.setTextColor(BG);b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);}
+            LayoutParams size=new LayoutParams(0,dp(38),1);
+            size.setMarginStart(dp(4));
+            realms.addView(b,size);
+        }
+        addRow(content,realms);
         LinearLayout box=new LinearLayout(getContext());
         box.setOrientation(VERTICAL);
         box.setBackground(shape(PANEL,LINE,9));
@@ -1076,10 +1095,8 @@ final class ReaderView extends LinearLayout {
             box.addView(geminiRow("種類："+plan.categoryLabel,"",null,()->{plan.category=null;plan.categoryLabel=null;self.run();}));
         }
         for (TradeFinder.Condition c:new ArrayList<>(plan.conditions)) box.addView(geminiConditionRow(sentence,plan,c,self));
-        if (plan.rarityLabel!=null && plan.unique==null)
-            box.addView(geminiRow("稀有度："+plan.rarityLabel,"",null,()->{plan.rarity=null;plan.rarityLabel=null;self.run();}));
-        if (plan.links!=null) box.addView(geminiRow(plan.links+" 連以上","",null,()->{plan.links=null;self.run();}));
-        if (plan.corrupted!=null) box.addView(geminiRow(plan.corrupted?"已腐化":"未腐化","",null,()->{plan.corrupted=null;self.run();}));
+        if (plan.links!=null && plan.links<6) box.addView(geminiRow(plan.links+" 連以上","",null,()->{plan.links=null;self.run();}));
+        box.addView(buyOptions(plan,self));
         if (plan.priceMax!=null) box.addView(geminiRow("預算：最多 "+GeminiSearch.number(plan.priceMax)+" "+GeminiSearch.currencyLabel(plan.priceCurrency),"",null,
             ()->{plan.priceMax=null;plan.priceCurrency=null;self.run();}));
         if (!plan.understood() && plan.priceMax==null)
@@ -1095,7 +1112,7 @@ final class ReaderView extends LinearLayout {
         String clash=TradeFinder.conflict(plan);
         if (clash!=null) {addRow(content,label(clash,15,GOLD,true));return;}
         if (plan.understood() || plan.priceMax!=null) {
-            Button go=action("開啟市集（官方交易網頁）",()->runFinderSearch(sentence,plan,forRealm,self));
+            Button go=action("開啟市集（"+("intl".equals(forRealm)?"國際服":"台服")+"）",()->runFinderSearch(sentence,plan,forRealm,self));
             go.setBackground(shape(GOLD,LINE,7));
             go.setTextColor(BG);
             go.setTextSize(15);
@@ -1113,6 +1130,54 @@ final class ReaderView extends LinearLayout {
         if (plan.answeredBy!=null) addRow(content,label("🔁 "+BuyAi.label(BuyAi.provider(getContext()))+" 這次沒成功，改由 "+plan.answeredBy+" 接力解析（付費 API 會依用量計費）。",12,GOLD,false));
         if (plan.instant) addRow(content,label("⚡ 本地秒查：整句都是記住的寫法或官方名稱，這次沒有連網問 Gemini。",12,GOLD,false));
         addRow(content,label("每次查詢都重新解析，不沿用上一筆。名稱不對就按「更正」，選好後會永久記住；記住的寫法在「設定 → AI 設定」可查看或刪除。",12,MUTED,false));
+    }
+
+    /**
+     * 條件方框裡的常用選項：稀有度、汙染狀態（浮窗內展開的下拉選單）、6 連勾選。
+     * 改這三項不重新問 AI，直接帶進台服／國際服的交易站搜尋。
+     */
+    private View buyOptions(TradeFinder.Plan plan,Runnable refresh) {
+        LinearLayout row=horizontal();
+        row.setPadding(0,dp(4),0,dp(2));
+        if (plan.unique==null) {
+            List<String> labels=new ArrayList<>();
+            int checked=0;
+            for (int i=0;i<TradeFinder.RARITY_CHOICES.length;i++) {
+                String[] c=TradeFinder.RARITY_CHOICES[i];
+                labels.add(c[1]);
+                if (java.util.Objects.equals(c[0],plan.rarity)) checked=i;
+            }
+            int now=checked;
+            Button rarity=action("稀有度："+labels.get(now)+" ▼",()->{});
+            rarity.setTextSize(12);
+            rarity.setOnClickListener(v->{endInput();dropdown(v,labels,now,i->{
+                if (i<0 || i>=labels.size()) return;
+                TradeFinder.setRarity(plan,TradeFinder.RARITY_CHOICES[i][0]);
+                refresh.run();
+            });});
+            row.addView(rarity,new LayoutParams(0,dp(38),1));
+        }
+        List<String> states=java.util.Arrays.asList("不限","未汙染","已汙染");
+        int state=TradeFinder.corruptedChoice(plan);
+        Button corrupted=action("汙染："+states.get(state)+" ▼",()->{});
+        corrupted.setTextSize(12);
+        corrupted.setOnClickListener(v->{endInput();dropdown(v,states,state,i->{
+            if (i<0 || i>2) return;
+            TradeFinder.setCorrupted(plan,i);
+            refresh.run();
+        });});
+        LayoutParams middle=new LayoutParams(0,dp(38),1);
+        middle.setMarginStart(dp(4));
+        row.addView(corrupted,middle);
+        boolean six=plan.links!=null && plan.links>=6;
+        android.widget.CheckBox links=toggle("6 連",six,v->{
+            plan.links=v?Integer.valueOf(6):null;
+            refresh.run();
+        });
+        LayoutParams end=new LayoutParams(-2,dp(38));
+        end.setMarginStart(dp(4));
+        row.addView(links,end);
+        return row;
     }
 
     private static String geminiNote(String source,boolean approximate,boolean memory) {
@@ -2949,13 +3014,13 @@ final class ReaderView extends LinearLayout {
         if (english) {
             LinearLayout tools=horizontal();
             if (v.translating) {
-                Button wait=action("翻譯中…"+v.notesProgress,()->{});
+                Button wait=action(v.notesProgress.isEmpty()?"翻譯中…":v.notesProgress,()->{});
                 wait.setEnabled(false);
                 tools.addView(wait,new LayoutParams(0,dp(44),1));
             } else if (saved!=null) {
                 Button flip=action(chinese?"▶ 中文 ｜ 英文":"中文 ｜ ▶ 英文",()->{setNotesLanguage(notes,!chinese);redrawNotes(v);});
                 tools.addView(flip,new LayoutParams(0,dp(44),1));
-                Button again=action("重翻",()->translateNotes(v,notes));
+                Button again=action("重翻",()->{PobNotesTranslator.forget(notesDir(),notes);translateNotes(v,notes);});
                 again.setTextSize(11);
                 tools.addView(again,new LayoutParams(dp(52),dp(44)));
             } else {
@@ -3013,23 +3078,37 @@ final class ReaderView extends LinearLayout {
         Thread worker=new Thread(()->{
             String error=null;
             try {
-                PobNotesTranslator.Encoded encoded=PobNotesTranslator.encode(notes);
-                List<String[]> glossary=PobNotesTranslator.glossary(PobCode.plainNotes(notes),en->{
+                // 先清掉行內顏色碼（只留換行與排版），再按行切成每批約 25～30 行依序翻、照順序接回
+                String plain=PobNotesTranslator.clean(notes);
+                List<String[]> glossary=PobNotesTranslator.glossary(plain,en->{
                     String[] hit=byEnglish(names,en);
                     return hit==null?null:hit[2];
                 },80);
-                List<String> parts=PobNotesTranslator.chunks(encoded.text,PobNotesTranslator.CHUNK);
+                List<String> parts=PobNotesTranslator.batches(plain);
                 StringBuilder out=new StringBuilder();
                 String by="";
                 for (int i=0;i<parts.size();i++) {
-                    String progress=parts.size()>1?"（"+(i+1)+"／"+parts.size()+"）":"";
+                    String progress="翻譯中 "+(i+1)+"/"+parts.size()+"…";
                     post(()->{v.notesProgress=progress;redrawNotes(v);});
-                    String[] answer=BuyAi.translateChain(context,PobNotesTranslator.system(),PobNotesTranslator.prompt(parts.get(i),glossary,i,parts.size()));
-                    by=BuyAi.label(answer[0]);
-                    if (i>0) out.append("\n\n");
-                    out.append(PobNotesTranslator.cleanReply(answer[1]));
+                    String batch=parts.get(i);
+                    String text;
+                    if (latinCount(batch)==0) text=batch;   // 整批沒有英文（空行、數字、網址以外的中文）：照抄，不花錢
+                    else {
+                        String[] answer=BuyAi.translateChain(context,PobNotesTranslator.system(),PobNotesTranslator.prompt(batch,glossary,i,parts.size()));
+                        by=BuyAi.label(answer[0]);
+                        text=PobNotesTranslator.cleanReply(answer[1]);
+                        if (PobNotesTranslator.untranslated(batch,text)) {   // 還殘留大量英文：這一批自動重翻一次
+                            String retry=progress.replace("…","（重翻漏掉的英文）…");
+                            post(()->{v.notesProgress=retry;redrawNotes(v);});
+                            String[] again=BuyAi.translateChain(context,PobNotesTranslator.system(),PobNotesTranslator.retryPrompt(batch,glossary,i,parts.size()));
+                            String second=PobNotesTranslator.cleanReply(again[1]);
+                            if (!second.isEmpty()) {text=second;by=BuyAi.label(again[0]);}
+                        }
+                    }
+                    if (i>0) out.append("\n");
+                    out.append(text);
                 }
-                PobNotesTranslator.save(dir,notes,PobNotesTranslator.decode(out.toString(),encoded.codes),by);
+                PobNotesTranslator.save(dir,notes,out.toString(),by);
                 context.getSharedPreferences("pob_notes",Context.MODE_PRIVATE).edit().putString("lang_"+PobNotesTranslator.hash(notes),"zh").apply();
             } catch (Throwable failed) {
                 error=failed instanceof OutOfMemoryError?"手機記憶體不夠，請關掉其他 App 再試":failed.getMessage()==null?failed.getClass().getSimpleName():failed.getMessage();
@@ -3049,6 +3128,12 @@ final class ReaderView extends LinearLayout {
         },"pob-notes-translate");
         try {worker.start();}
         catch (Throwable cannot) {v.translating=false;v.notesError="手機現在沒辦法開新的工作";redrawNotes(v);}
+    }
+
+    private static int latinCount(String s) {
+        int n=0;
+        for (int i=0;i<s.length();i++) {char ch=s.charAt(i);if ((ch>='a'&&ch<='z')||(ch>='A'&&ch<='Z')) n++;}
+        return n;
     }
 
     // ---------------------------------------------------------------- 聊天
@@ -3651,8 +3736,7 @@ final class ReaderView extends LinearLayout {
                     shotReading=read;
                     if (why!=null) {shotError(why);if (done!=null) done.accept("沒看懂…");return;}
                     shotResult=shown;
-                    if (shown.kind.equals(ScreenshotPrice.RARE)) showShot(shown);
-                    else shotSearch(shown);   // 傳奇／寶石／地圖／通貨：直接開交易網
+                    showShot(shown);   // 一律留在浮窗：卡片＋下方直接列出市集價格（不自動開交易網，見 ShotPriceRulesCheck）
                     if (done!=null) done.accept(ScreenshotPrice.kindLabel(shown.kind)+"：找到了");
                 } catch (RuntimeException broken) {
                     shotError("畫面顯示失敗："+broken.getClass().getSimpleName()+(broken.getMessage()==null?"":"（"+broken.getMessage()+"）"));
@@ -3709,7 +3793,7 @@ final class ReaderView extends LinearLayout {
     private void backToShot() {
         ScreenshotPrice.Result r=shotResult;
         if (r==null) return;
-        if (r.kind.equals(ScreenshotPrice.RARE)) showShot(r); else shotSearch(r);
+        showShot(r);
     }
 
     /** 辨識結果卡片：每條詞綴可勾選、可 −／＋；上方是部位、連線、汙染等開關。全部用快取的結果，不會再叫看圖 AI。 */
@@ -3776,6 +3860,8 @@ final class ReaderView extends LinearLayout {
                 box.addView(all);
             }
             for (ScreenshotPrice.Row row:r.rows) box.addView(shotRow(row,self));
+            // 這一張第一次顯示：直接在浮窗裡抓價格（條件區先收合，方便看價）
+            org.json.JSONObject firstFetch=shotListFor!=r?beginShotFetch(r):null;
             // 條件區可以一鍵收合（勾選與數值都照舊，只是先藏起來），把位置讓給下面的價格清單。
             boolean open=preferences.getBoolean("shot_box_open",true);
             int picked=0;
@@ -3801,12 +3887,14 @@ final class ReaderView extends LinearLayout {
             addRow(content,prices);
             shotPricesView=prices;
             renderShotPrices(r,prices);
-            if (shotListFor!=r && !shotListBusy) fetchShotPrices(r,prices);   // 這一張第一次顯示：直接抓價格
 
-            Button go=action("開啟官方交易網（"+("intl".equals(forRealm)?"國際服":"台服")+"）",()->shotSearch(r));
+            // 備用：只有按這一顆才開網頁（價格本來就直接列在上面）
+            addRow(content,label("想看更多掛單或私訊賣家，才需要開網頁：",11,MUTED,false));
+            Button go=action("開啟官方交易網（"+("intl".equals(forRealm)?"國際服":"台服")+"）",()->openShotTradeWeb(r));
             go.setTextSize(13);
             addRow(content,go);
             if (snapshotAction!=null) addRow(content,action("📸 再截一張",this::requestSnapshot));
+            if (firstFetch!=null) sendShotFetch(r,forRealm,firstFetch);
         } catch (RuntimeException broken) {
             shotError("結果畫面顯示失敗："+broken.getClass().getSimpleName());
         }
@@ -3817,6 +3905,7 @@ final class ReaderView extends LinearLayout {
     private String shotListBody,shotListError;
     private org.json.JSONObject shotList;
     private boolean shotListBusy;
+    private int shotFetchGen;   // 每次查價 +1：舊的回應（換了一張、或又按了重新查價）直接丟掉
     private LinearLayout shotPricesView;   // 目前畫面上的價格區（畫面重畫過，結果就畫到新的那一塊）
 
     private String shotBodyKey(ScreenshotPrice.Result r,String forRealm) {
@@ -3840,10 +3929,15 @@ final class ReaderView extends LinearLayout {
             if (shotListBusy) {prices.addView(label("向交易站查詢中…（約幾秒）",12,MUTED,false));return;}
             if (shotListFor!=r) {prices.addView(label("按「查價」抓目前的掛單價格。",12,MUTED,false));return;}
             if (stale) prices.addView(label("⚠ 條件改過了：下面是改之前的價格，按「重新查價」更新。",12,GOLD,false));
-            if (shotListError!=null) {prices.addView(label("查價失敗："+shotListError+"\n可以按「重新查價」再試，或用最下面的「開啟官方交易網」。",12,GOLD,false));return;}
+            if (shotListError!=null) {
+                prices.addView(label("這次沒查到價格："+shotListError+"\n（交易網偶爾會暫時擋連線，等幾秒按「重新查價」通常就好；也可以先放寬條件。）",12,GOLD,false));
+                shotRelaxButtons(r,prices);
+                return;
+            }
             org.json.JSONArray rows=shotList==null?null:shotList.optJSONArray("results");
             if (rows==null || rows.length()==0) {
-                prices.addView(label("交易站目前沒有符合這些條件的掛單（0 筆）。可以展開條件取消幾條、或把下限調低後重新查價。",12,MUTED,false));
+                prices.addView(label("交易站目前沒有符合這些條件的在線掛單（0 筆）。\n可以放寬下面的條件（按了就直接在這裡重新查價，不會重新看圖），或展開條件自己取消幾條。",12,MUTED,false));
+                shotRelaxButtons(r,prices);
                 return;
             }
             prices.addView(label(ShotListing.summary(shotList),14,GOLD,true));
@@ -3865,22 +3959,42 @@ final class ReaderView extends LinearLayout {
         }
     }
 
-    /** 用目前勾選的條件抓最便宜的前 10 筆（和「開啟官方交易網」同一個查詢）。 */
+    /** 用目前勾選的條件在浮窗裡重新抓最便宜的前幾筆（不開網頁）：條件區收合、整張卡片重畫成「查價中」。 */
     private void fetchShotPrices(ScreenshotPrice.Result r,LinearLayout prices) {
         if (shotListBusy) return;
+        org.json.JSONObject body=beginShotFetch(r);
+        String forRealm=realm();
+        if (shotResult==r) showShot(r); else renderShotPrices(r,prices);
+        if (body!=null) sendShotFetch(r,forRealm,body);
+    }
+
+    /** 記下「這一張、這組條件正在查」並收合條件區；組不出查詢就記成錯誤、回傳 null。 */
+    private org.json.JSONObject beginShotFetch(ScreenshotPrice.Result r) {
+        String forRealm=realm();
+        shotFetchGen++;
+        shotListFor=r;
+        shotListBody=shotBodyKey(r,forRealm);
+        shotListError=null;
+        shotList=null;
+        preferences.edit().putBoolean("shot_box_open",false).apply();   // 收合條件，把位置讓給價格清單
         try {
-            String forRealm=realm();
-            String key=shotBodyKey(r,forRealm);
             org.json.JSONObject body=ScreenshotPrice.body(r,forRealm,TradeStatus.option());
             shotListBusy=true;
-            shotListFor=r;
-            shotListBody=key;
-            shotListError=null;
-            shotList=null;
-            renderShotPrices(r,prices);
+            return body;
+        } catch (Exception broken) {
+            shotListBusy=false;
+            shotListError="組查詢條件失敗（"+broken.getClass().getSimpleName()+"）";
+            return null;
+        }
+    }
+
+    /** 向交易站要最便宜的前 10 筆，結果只畫在浮窗的價格區（不論成功、0 筆或失敗都不開網頁）。 */
+    private void sendShotFetch(ScreenshotPrice.Result r,String forRealm,org.json.JSONObject body) {
+        int gen=shotFetchGen;
+        try {
             java.util.function.Consumer<String> send=league->appraiser().tradeListings(forRealm,league,body,10,(result,error)->{
+                if (disposed || gen!=shotFetchGen) return;
                 shotListBusy=false;
-                if (disposed || shotListFor!=r) return;
                 if (error!=null) shotListError=Appraisal.friendlyTradeError(error);
                 else if (result==null || !result.optBoolean("ok")) shotListError=Appraisal.friendlyTradeError(result==null?"失敗":result.optString("error","失敗"));
                 else shotList=result;
@@ -3890,16 +4004,45 @@ final class ReaderView extends LinearLayout {
             String league=preferences.getString("trade_league_"+forRealm,"");
             if (!league.isEmpty()) {send.accept(league);return;}
             appraiser().leagues(forRealm,(result,error)->{
-                if (disposed) {shotListBusy=false;return;}
+                if (disposed || gen!=shotFetchGen) return;
                 String found=error==null && result!=null && result.optBoolean("ok")?result.optString("picked"):"";
                 if (found.isEmpty()) found="Standard";
                 else preferences.edit().putString("trade_league_"+forRealm,found).apply();
                 send.accept(found);
             });
-        } catch (Exception broken) {
+        } catch (RuntimeException broken) {
             shotListBusy=false;
-            shotListError="組查詢條件失敗（"+broken.getClass().getSimpleName()+"）";
-            renderShotPrices(r,prices);
+            shotListError="查價失敗（"+broken.getClass().getSimpleName()+"）";
+            LinearLayout now=shotPricesView;
+            if (now!=null) renderShotPrices(r,now);
+        }
+    }
+
+    /** 0 筆或查不到時的放寬鈕：改條件後直接在浮窗裡重新查價（不重新看圖、不開網頁）。 */
+    private void shotRelaxButtons(ScreenshotPrice.Result r,LinearLayout prices) {
+        List<Button> relax=new ArrayList<>();
+        boolean anyRow=false;
+        for (ScreenshotPrice.Row row:r.rows) if (row.on && row.searchValue()!=null && !row.exact) anyRow=true;
+        if (anyRow) relax.add(action("勾選的詞綴下限再降一成",()->{
+            for (ScreenshotPrice.Row row:r.rows) if (row.on && !row.exact) {
+                TradeFinder.Condition c=row.condition;
+                if (row.negative && c.max!=null) c.max=(int)Math.ceil(c.max*0.9); else if (c.min!=null) c.min=(int)Math.floor(c.min*0.9);
+            }
+            fetchShotPrices(r,prices);
+        }));
+        if (r.itemLevelOn) relax.add(action("不限物品等級",()->{r.itemLevelOn=false;fetchShotPrices(r,prices);}));
+        if (r.influencesOn) relax.add(action("不限勢力",()->{r.influencesOn=false;fetchShotPrices(r,prices);}));
+        if (r.typeOn && r.kind.equals(ScreenshotPrice.RARE)) relax.add(action("不指定基底",()->{r.typeOn=false;fetchShotPrices(r,prices);}));
+        if (r.linksOn) relax.add(action("不限連線",()->{r.linksOn=false;fetchShotPrices(r,prices);}));
+        if (r.corruptedOn) relax.add(action("汙染與否都可以",()->{r.corruptedOn=false;fetchShotPrices(r,prices);}));
+        if (r.qualityOn) relax.add(action("不限品質",()->{r.qualityOn=false;fetchShotPrices(r,prices);}));
+        if (r.gemLevelOn) relax.add(action("不限寶石等級",()->{r.gemLevelOn=false;fetchShotPrices(r,prices);}));
+        if (r.mapTierOn && r.kind.equals(ScreenshotPrice.MAP)) relax.add(action("不限地圖階級",()->{r.mapTierOn=false;fetchShotPrices(r,prices);}));
+        for (Button b:relax) {
+            b.setTextSize(12);
+            LayoutParams size=new LayoutParams(-1,dp(38));
+            size.topMargin=dp(4);
+            prices.addView(b,size);
         }
     }
 
@@ -4019,86 +4162,39 @@ final class ReaderView extends LinearLayout {
         priceByScreenshot();
     }
 
-    /** 送出查詢 → 開官方交易網；上方顯示精簡摘要，「上一頁」回到卡片微調。 */
-    private void shotSearch(ScreenshotPrice.Result r) {
+    /**
+     * 備用：只有卡片最下面「開啟官方交易網」這一顆會呼叫（查價結果本來就直接列在浮窗裡）。
+     * 先用同樣條件向交易站要搜尋編號再開網頁；要不到就用網址帶條件開。0 筆也照開（是你自己按的）。
+     */
+    private void openShotTradeWeb(ScreenshotPrice.Result r) {
         try {
-            shotResult=r;
-            saveShot();
-            if (!priceMode) setPriceMode(true);
-            clear();
-            Runnable adjust=()->showShot(r);
-            backBar(adjust);
-            addRow(content,label(r.summary(),14,INK,false));
-            addRow(content,label("搜尋交易站中…",14,MUTED,false));
             String forRealm=realm();
-            String league=preferences.getString("trade_league_"+forRealm,"");
-            if (league.isEmpty()) {
-                appraiser().leagues(forRealm,(result,error)->{
-                    if (disposed) return;
-                    String picked=error==null && result!=null && result.optBoolean("ok")?result.optString("picked"):"";
-                    if (picked.isEmpty()) picked="Standard";
-                    else preferences.edit().putString("trade_league_"+forRealm,picked).apply();
-                    sendShotSearch(r,forRealm,picked,adjust);
-                });
-            } else sendShotSearch(r,forRealm,league,adjust);
-        } catch (RuntimeException broken) {
-            shotError("開交易網失敗："+broken.getClass().getSimpleName());
-        }
-    }
-
-    private void sendShotSearch(ScreenshotPrice.Result r,String forRealm,String league,Runnable adjust) {
-        try {
             org.json.JSONObject body=ScreenshotPrice.body(r,forRealm,TradeStatus.option());
-            String site=(forRealm.equals("tw")?"https://pathofexile.tw":"https://www.pathofexile.com")+"/trade/search/"+android.net.Uri.encode(league);
-            String summary="🔎 "+r.summary()+"　（按「上一頁」可改條件重搜）";
-            appraiser().tradeSearch(forRealm,league,body,(result,error)->{
-                try {
-                    if (disposed) return;
-                    if (error==null && result!=null && result.optBoolean("ok") && !result.optString("id").isEmpty()) {
-                        int total=result.optInt("total");
-                        String url=site+"/"+result.optString("id");
-                        if (total==0) {shotEmpty(r,url,adjust,summary);return;}   // 沒找到：先問，不偷偷拿掉條件
-                        Toast.makeText(getContext(),"找到 "+total+" 筆",Toast.LENGTH_SHORT).show();
-                        openTradeWeb(url,adjust,summary);
-                    } else {
-                        Toast.makeText(getContext(),Appraisal.friendlyTradeError(error!=null?error:result==null?"失敗":result.optString("error","失敗"))+"；改用網址帶條件開啟",Toast.LENGTH_LONG).show();
-                        openTradeWeb(site+"?q="+android.net.Uri.encode(body.optJSONObject("query").toString()),adjust,summary);
-                    }
-                } catch (RuntimeException broken) {shotError("開交易網失敗："+broken.getClass().getSimpleName());}
+            Runnable adjust=()->showShot(r);
+            String summary="🔎 "+r.summary()+"　（按「上一頁」回到浮窗價格清單）";
+            java.util.function.Consumer<String> open=league->{
+                String site=(forRealm.equals("tw")?"https://pathofexile.tw":"https://www.pathofexile.com")+"/trade/search/"+android.net.Uri.encode(league);
+                appraiser().tradeSearch(forRealm,league,body,(result,error)->{
+                    try {
+                        if (disposed) return;
+                        if (error==null && result!=null && result.optBoolean("ok") && !result.optString("id").isEmpty())
+                            openTradeWeb(site+"/"+result.optString("id"),adjust,summary);
+                        else openTradeWeb(site+"?q="+android.net.Uri.encode(body.optJSONObject("query").toString()),adjust,summary);
+                    } catch (RuntimeException broken) {shotError("開交易網失敗："+broken.getClass().getSimpleName());}
+                });
+            };
+            Toast.makeText(getContext(),"開啟官方交易網中…",Toast.LENGTH_SHORT).show();
+            String league=preferences.getString("trade_league_"+forRealm,"");
+            if (!league.isEmpty()) {open.accept(league);return;}
+            appraiser().leagues(forRealm,(result,error)->{
+                if (disposed) return;
+                String picked=error==null && result!=null && result.optBoolean("ok")?result.optString("picked"):"";
+                if (picked.isEmpty()) picked="Standard";
+                else preferences.edit().putString("trade_league_"+forRealm,picked).apply();
+                open.accept(picked);
             });
         } catch (Exception broken) {
-            shotError("組查詢條件失敗："+broken.getClass().getSimpleName());
-        }
-    }
-
-    /** 交易站 0 筆：明確說「沒找到」，列出可以放寬的選項，由你決定（不會自己偷偷拿掉條件）。 */
-    private void shotEmpty(ScreenshotPrice.Result r,String url,Runnable adjust,String summary) {
-        try {
-            clear();
-            backBar(adjust);
-            addRow(content,label("沒找到",20,GOLD,true));
-            addRow(content,label("官方交易網目前沒有符合這些條件的掛單（0 筆）。\n"+r.summary(),13,INK,false));
-            addRow(content,label("要放寬哪一項？（按了才會改，然後重新搜尋；不會重新看圖）",12,MUTED,false));
-            boolean anyRow=false;
-            for (ScreenshotPrice.Row row:r.rows) if (row.on && row.searchValue()!=null && !row.exact) anyRow=true;
-            if (anyRow) addRow(content,action("勾選的詞綴下限再降一成",()->{
-                for (ScreenshotPrice.Row row:r.rows) if (row.on && !row.exact) {
-                    TradeFinder.Condition c=row.condition;
-                    if (row.negative && c.max!=null) c.max=(int)Math.ceil(c.max*0.9); else if (c.min!=null) c.min=(int)Math.floor(c.min*0.9);
-                }
-                shotSearch(r);
-            }));
-            if (r.itemLevelOn) addRow(content,action("不限物品等級",()->{r.itemLevelOn=false;shotSearch(r);}));
-            if (r.influencesOn) addRow(content,action("不限勢力",()->{r.influencesOn=false;shotSearch(r);}));
-            if (r.typeOn && r.kind.equals(ScreenshotPrice.RARE)) addRow(content,action("不指定基底",()->{r.typeOn=false;shotSearch(r);}));
-            if (r.linksOn) addRow(content,action("不限連線",()->{r.linksOn=false;shotSearch(r);}));
-            if (r.corruptedOn) addRow(content,action("汙染與否都可以",()->{r.corruptedOn=false;shotSearch(r);}));
-            if (r.qualityOn) addRow(content,action("不限品質",()->{r.qualityOn=false;shotSearch(r);}));
-            if (r.mapTierOn && r.kind.equals(ScreenshotPrice.MAP)) addRow(content,action("不限地圖階級",()->{r.mapTierOn=false;shotSearch(r);}));
-            addRow(content,action("回卡片自己挑要取消哪幾條",adjust));
-            addRow(content,action("照樣打開交易網看看",()->openTradeWeb(url,adjust,summary)));
-        } catch (RuntimeException broken) {
-            shotError("顯示「沒找到」失敗："+broken.getClass().getSimpleName());
+            shotError("開交易網失敗："+broken.getClass().getSimpleName());
         }
     }
 
