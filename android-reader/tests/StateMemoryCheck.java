@@ -22,6 +22,8 @@ public final class StateMemoryCheck {
 
     public static void main(String[] args) throws Exception {
         notes();
+        listings();
+        buyNumbers();
         shots(args[0], args[1], args[2], args[3]);
         System.out.println(failed == 0 ? "StateMemoryCheck OK（" + passed + " 項）" : failed + " FAILED");
         if (failed > 0) System.exit(1);
@@ -74,6 +76,38 @@ public final class StateMemoryCheck {
         check(PobNotesTranslator.load(dir, notes + " ") == null, "筆記內容不同 → 不會拿錯翻譯");
         Files.write(new File(dir, PobNotesTranslator.hash(notes) + ".json").toPath(), "{壞掉".getBytes(StandardCharsets.UTF_8));
         check(PobNotesTranslator.load(dir, notes) == null, "存檔壞掉 → 當作沒翻過，不閃退");
+    }
+
+    private static void buyNumbers() {
+        TradeFinder.Condition flask = new TradeFinder.Condition("explicit.stat_2388347909", "最左邊 # 的魔法功能藥劑持續套用它的藥劑效果至你身上");
+        check(TradeFinder.numeric(flask) && flask.describe().contains("不限數值"), "「最左邊 N 的魔法功能藥劑…」有數值格，空白＝不限數值");
+        flask.min = TradeFinder.parseBound("2");
+        check(flask.describe().endsWith("≥ 2") && flask.describe().contains("最左邊 N"), "填下限 2 → 查 ≥ 2：" + flask.describe());
+        flask.max = TradeFinder.parseBound("2");
+        check(flask.describe().endsWith("2～2"), "下限上限都填 2 → 指定值");
+        flask.min = TradeFinder.parseBound(""); flask.max = TradeFinder.parseBound(" ");
+        check(flask.min == null && flask.max == null && flask.describe().contains("不限數值"), "清空 → 回到不限數值");
+        check(TradeFinder.parseBound("+30") == 30 && TradeFinder.parseBound("-5") == -5 && TradeFinder.parseBound("-") == null && TradeFinder.parseBound("abc") == null, "＋號、負數、亂打都不閃退");
+        TradeFinder.Condition fixed = new TradeFinder.Condition("explicit.stat_1", "你的血量為 1");
+        TradeFinder.Condition not = new TradeFinder.Condition("explicit.stat_2", "+# 最大生命");
+        not.not = true;
+        check(!TradeFinder.numeric(fixed) && !TradeFinder.numeric(not), "沒有 N 的固定詞、「排除」條件不出現數值格");
+    }
+
+    private static void listings() throws Exception {
+        check(ShotListing.relative("3 hr. ago").equals("3 小時前") && ShotListing.relative("12 min. ago").equals("12 分鐘前")
+            && ShotListing.relative("2 days ago").equals("2 天前") && ShotListing.relative("1 mo. ago").equals("1 個月前"), "上架時間英文換中文");
+        check(ShotListing.relative("3 小時前").equals("3 小時前") && ShotListing.relative("").equals("時間不明"), "已經是中文的照用、沒有時間不閃退");
+        JSONObject row = new JSONObject().put("amount", 12.5).put("currency", "chaos").put("relative", "5 min. ago").put("status", "online")
+            .put("ign", "MyChar").put("itemLevel", "84").put("corrupted", true).put("keys", new org.json.JSONArray().put("+80 to maximum Life").put("20% increased Spell Damage"));
+        String[] t = ShotListing.lines(row, 0);
+        check(t[0].equals("1. 12.5 混沌石 · 5 分鐘前 · 線上"), "第一行：價格・通貨・上架時間・狀態：" + t[0]);
+        check(t[1].contains("物等 84") && t[1].contains("已汙染") && t[1].contains("MyChar"), "第二行：物等、汙染、角色：" + t[1]);
+        check(t[2].equals("+80 to maximum Life\n20% increased Spell Damage"), "關鍵數值一行一條");
+        String[] bare = ShotListing.lines(new JSONObject().put("currency", "no price"), 2);
+        check(bare[0].startsWith("3. 未標價") && bare[2].isEmpty(), "沒標價、沒有關鍵數值也能顯示");
+        JSONObject result = new JSONObject().put("total", 37).put("inexact", false).put("results", new org.json.JSONArray().put(row).put(new JSONObject(row.toString()).put("amount", 20)));
+        check(ShotListing.summary(result).contains("交易站共 37 筆") && ShotListing.summary(result).contains("混沌石"), "清單上方建議價＋總筆數：" + ShotListing.summary(result));
     }
 
     private static void shots(String data, String tsv, String tiersPath, String fixtures) throws Exception {

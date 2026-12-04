@@ -1068,14 +1068,13 @@ public final class OverlayService extends Service {
                 petBubble.anchor(at[0]+Math.round(body.left),at[1]+Math.round(body.top),Math.round(body.width()),Math.round(body.height()),screenWidth,screenHeight);
             });
         }
-        if ((petQuickMenu!=null || petChat!=null || petFinder!=null) && petView!=null && !followPending) {
+        if ((petQuickMenu!=null || petChat!=null) && petView!=null && !followPending) {
             followPending=true;
             petView.postOnAnimation(()->{
                 followPending=false;
                 if (petView==null) return;
                 if (petQuickMenu!=null) petQuickMenu.follow(petView);
                 if (petChat!=null) petChat.follow(petView);
-                if (petFinder!=null) petFinder.follow(petView);
             });
         }
     }
@@ -1176,7 +1175,6 @@ public final class OverlayService extends Service {
     /** 關閉桌寵 = end the floating service, exactly like the notification's 關閉浮窗. */
     private void closeEverything() {
         closePetChat();
-        closePetFinder();
         if (macro!=null) macro.dismiss();
         TapMacro.removeAll();
         stopSelf();
@@ -1187,7 +1185,7 @@ public final class OverlayService extends Service {
 
     private PetQuickMenu petQuickMenu;
 
-    private PetChatPill petChat, petFinder;
+    private PetChatPill petChat;
     private boolean followPending;
 
     /**
@@ -1195,7 +1193,6 @@ public final class OverlayService extends Service {
      * when other places are tapped; tap the pet again to put them away.
      */
     private void onPetClick() {
-        if (petFinder!=null) {closePetFinder();return;}
         if (petQuickMenu!=null || petChat!=null) {closePetQuickMenu();closePetChat();return;}
         if (petView.playingClip() || busy) return;
         if (petBubble!=null) petBubble.hide();
@@ -1208,31 +1205,10 @@ public final class OverlayService extends Service {
         if (petChat!=null || petView==null || !petShowing() || destroying) return;
         PetChatPill pill=new PetChatPill(root.getContext(),manager,text->{
             closePetChat();
-        closePetFinder();
             expand(true);
             reader.submitTyped(text);
         });
         if (pill.show(petView,usableArea())) petChat=pill; else pill.close();
-    }
-
-    /** 買裝: the ring and the small chat pill go away; a 「幫我找」 box opens above the head. Typed + sent → the answer (recognised → trade search). */
-    private void openPetFinder() {
-        closePetChat();
-        closePetFinder();
-        if (petFinder!=null || petView==null || !petShowing() || destroying) return;
-        PetChatPill pill=new PetChatPill(root.getContext(),manager,text->{
-            closePetFinder();
-            expand(true);
-            reader.finderAuto(text);
-        },true);
-        if (pill.show(petView,usableArea())) petFinder=pill; else pill.close();
-    }
-
-    private void closePetFinder() {
-        if (petFinder==null) return;
-        PetChatPill pill=petFinder;
-        petFinder=null;
-        pill.close();
     }
 
     private void closePetChat() {
@@ -1308,7 +1284,7 @@ public final class OverlayService extends Service {
         switch (command) {
             case "reader": expand(true);reader.openChronicle();break;
             case "price": expand(true);reader.openPrice();break;   // 回到上次的截圖查價結果（沒有才截圖）；金色「查」照舊直接截圖
-            case "buy": openPetFinder();break;
+            case "buy": expand(true);reader.openBuy();break;   // 1.29.12：不再跳頭上的「幫我找」長條，直接開幫我買主浮窗（回到上次查的頁面）
             case "income": expand(true);reader.openIncome();break;   // no longer in the ring (kept reachable)
             case "build": expand(true);reader.openCharacter();break;   // back to the build from earlier in this session, if any
             case "reminders": openPetSettings("reminders");break;
@@ -1486,7 +1462,6 @@ public final class OverlayService extends Service {
         destroying=true;
         if (screenWatched) {try {unregisterReceiver(screenReceiver);} catch (RuntimeException ignored) {} screenWatched=false;}
         closePetChat();
-        closePetFinder();
         cancelPetInteraction();
         releaseOverlayInput();
         if (companion!=null) companion.stop();

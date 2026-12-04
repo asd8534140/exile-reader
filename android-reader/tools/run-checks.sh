@@ -28,6 +28,8 @@ step "4. Golden queries: Android bundle vs upstream snapshots"
 run node android-reader/appraiser/test/golden.cjs "$UPSTREAM" android-reader/appraiser/build/exile-core.cjs
 run node android-reader/appraiser/test/ninja.cjs "$UPSTREAM" android-reader/appraiser/build/exile-core.cjs
 run node android-reader/appraiser/test/trade-search.cjs android-reader/appraiser/build/exile-core.cjs "$work/trade-search"
+run node android-reader/appraiser/test/trade-listings.cjs android-reader/appraiser/build/exile-core.cjs
+run node android-reader/appraiser/test/trade-listings.cjs android-reader/assets/appraiser/exile-core.js
 run node android-reader/appraiser/test/ninja-many.cjs "$UPSTREAM" android-reader/appraiser/build/exile-core.cjs
 
 step "5. Tier ladders vs advanced-copy fixtures"

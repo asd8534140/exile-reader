@@ -423,6 +423,7 @@ final class ReaderView extends LinearLayout {
 
     private void clear() {
         if (activeField!=null) endInput();   // 離開設定頁：交還鑰匙欄的鍵盤焦點
+        showChrome(true);   // 天賦樹「放大」藏起來的上方列：換頁一律放回來
         deepPage(false);
         searchBackToTop();
         finderInput=false;
@@ -760,6 +761,15 @@ final class ReaderView extends LinearLayout {
     private static String lastBuySentence;
     private static TradeFinder.Plan lastBuyPlan;
 
+    /** 圈圈的「幫我買」：直接打開幫我買主浮窗（回到上次查的頁面；沒有才是輸入畫面）。 */
+    void openBuy() {
+        endInput();
+        resetRequest();
+        cancelLookup();
+        if (priceMode) setPriceMode(false);
+        startFinder();
+    }
+
     void startFinder() {
         chronicleMode=false;
         finderBack=null;
@@ -1058,7 +1068,7 @@ final class ReaderView extends LinearLayout {
         box.setOrientation(VERTICAL);
         box.setBackground(shape(PANEL,LINE,9));
         box.setPadding(dp(9),dp(5),dp(9),dp(8));
-        box.addView(label("辨識出的裝備與詞綴條件（"+("intl".equals(forRealm)?"國際服":"台服")+"）",13,MUTED,false));
+        box.addView(label("辨識出的裝備與詞綴條件（"+("intl".equals(forRealm)?"國際服":"台服")+"）；有 N 的詞綴可直接填數值，留空＝不限",13,MUTED,false));
         if (plan.official!=null) {
             box.addView(geminiRow("物品："+plan.official.describe(),geminiNote(plan.itemSource,plan.itemApproximate,plan.itemFromMemory),
                 ()->correctGemini(sentence,plan,null,true,"","explicit"),()->{GeminiSearch.clearItem(plan);self.run();}));
@@ -1144,7 +1154,17 @@ final class ReaderView extends LinearLayout {
         String note=geminiNote(c.source,c.approximate,c.fromMemory);
         if (!note.isEmpty()) texts.addView(label(note,11,note.contains("⚠")?GOLD:MUTED,false));
         row.addView(texts,new LayoutParams(0,LayoutParams.WRAP_CONTENT,1));
-        if (c.min!=null) {
+        if (TradeFinder.numeric(c)) {
+            // 帶數字（N）的詞綴：直接打下限／上限（留空＝不限數值；兩格填一樣＝指定值）。打字時不重畫，焦點不會跑掉。
+            TextView shown=(TextView)texts.getChildAt(0);
+            LinearLayout numbers=horizontal();
+            numbers.addView(label("數值",11,MUTED,false),new LayoutParams(-2,-2));
+            numbers.addView(numberField(c.min,"下限",v->{c.min=v;shown.setText(GeminiSearch.typeLabel(c.statType)+"："+c.describe());}),new LayoutParams(dp(62),dp(36)));
+            numbers.addView(label("～",13,MUTED,false),new LayoutParams(-2,-2));
+            numbers.addView(numberField(c.max,"上限",v->{c.max=v;shown.setText(GeminiSearch.typeLabel(c.statType)+"："+c.describe());}),new LayoutParams(dp(62),dp(36)));
+            for (int i=0;i<numbers.getChildCount();i++) ((LayoutParams)numbers.getChildAt(i).getLayoutParams()).gravity=Gravity.CENTER_VERTICAL;
+            texts.addView(numbers);
+        } else if (c.min!=null) {
             int step=c.min<10?1:c.min<100?5:10;
             row.addView(action("−",()->{c.min=Math.max(0,c.min-step);refresh.run();}),new LayoutParams(dp(36),dp(36)));
             row.addView(action("＋",()->{c.min=c.min+step;refresh.run();}),new LayoutParams(dp(36),dp(36)));
@@ -1153,6 +1173,47 @@ final class ReaderView extends LinearLayout {
         row.addView(action("✕",()->{plan.conditions.remove(c);refresh.run();}),new LayoutParams(dp(40),dp(36)));
         row.setPadding(0,dp(3),0,dp(3));
         return row;
+    }
+
+    /** 浮窗裡可以打數字的小格子（點了才開鍵盤；按完成或回上一頁收鍵盤）。 */
+    private EditText numberField(Integer value,String hint,java.util.function.Consumer<Integer> set) {
+        EditText f=new EditText(getContext());
+        f.setTextColor(INK);
+        f.setHintTextColor(MUTED);
+        f.setHint(hint);
+        f.setTextSize(13);
+        f.setSingleLine(true);
+        f.setGravity(Gravity.CENTER);
+        f.setInputType(InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_SIGNED);
+        f.setImeOptions(EditorInfo.IME_ACTION_DONE|EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        f.setFilters(new InputFilter[]{new InputFilter.LengthFilter(6)});
+        f.setPadding(dp(4),0,dp(4),0);
+        f.setBackground(shape(PANEL,LINE,7));
+        f.setText(value==null?"":String.valueOf(value));
+        f.setFocusable(false);
+        f.setFocusableInTouchMode(false);
+        f.setOnTouchListener((v,e)->{
+            if (e.getAction()==android.view.MotionEvent.ACTION_UP) focusField(f);
+            return false;
+        });
+        f.setOnEditorActionListener((v,action,event)->{endInput();return true;});
+        f.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence text,int start,int count,int after) {}
+            public void onTextChanged(CharSequence text,int start,int before,int count) {}
+            public void afterTextChanged(Editable text) {set.accept(TradeFinder.parseBound(text.toString()));}
+        });
+        return f;
+    }
+
+    /** 讓浮窗裡的某個輸入格拿到鍵盤（和設定頁的鑰匙欄同一套）。 */
+    private void focusField(EditText field) {
+        if (editing) endInput();
+        if (activeField==field) return;
+        if (activeField!=null) {keyboard.disable(activeField);activeField.clearFocus();}
+        activeField=field;
+        field.setFocusableInTouchMode(true);
+        field.setFocusable(true);
+        keyboard.enable(field);
     }
 
     /**
@@ -1786,6 +1847,7 @@ final class ReaderView extends LinearLayout {
     // ---------------------------------------------------------------- 角色（PoB 分享碼）
 
     void startCharacter() {
+        pobTreeZoom=false;
         chronicleMode=false;
         chronicleTrail=false;
         endInput();
@@ -2034,31 +2096,46 @@ final class ReaderView extends LinearLayout {
         PobCode.Build build=v.build;
         if (itemSet!=v.selItem) v.openRow=-1;   // another item set: the opened slot belonged to the old one
         Runnable self=()->{v.scrollY=scroll.getScrollY();v.scrollTab=shownTab;renderPob(v,shownTab,spec,skillSet,itemSet);};
-        backBar(()->{v.scrollY=scroll.getScrollY();v.scrollTab=shownTab;startCharacter();});
-        LinearLayout head=horizontal();
-        head.addView(label(v.title,18,INK,true),new LayoutParams(0,-2,1));
-        Button another=action("＋新 PoB",()->{v.scrollY=scroll.getScrollY();v.scrollTab=shownTab;startCharacter();});
-        another.setTextSize(11);
-        head.addView(another,new LayoutParams(-2,dp(38)));
-        boolean saved=PobLibrary.has(getContext(),v.code);
-        head.addView(action(saved?"★ 已收藏":"☆ 收藏",()->{
-            if (PobLibrary.has(getContext(),v.code)) PobLibrary.forget(getContext(),v.code);
-            else PobLibrary.remember(getContext(),v.title,v.code);
-            self.run();
-        }),new LayoutParams(-2,dp(38)));
-        addRow(content,head);
-        String[] names={"傷害","天賦","技能","裝備","筆記"};
-        LinearLayout tabs=horizontal();
-        for (int i=1;i<names.length;i++) {
-            int index=i;
-            Button b=action(names[i],()->renderPob(v,index,spec,skillSet,itemSet));
-            b.setBackground(shape(PANEL,i==shownTab?GOLD:LINE,7));
-            b.setPadding(0,0,0,0);
-            LayoutParams p=new LayoutParams(0,dp(38),1);
-            p.setMarginEnd(dp(3));
-            tabs.addView(b,p);
-        }
-        addRow(content,tabs);
+        boolean zoom=shownTab==1 && pobTreeZoom;
+        if (!zoom) {
+            // 橫屏：上一頁／首頁、標題、新 PoB、收藏擠成一列，分頁按鈕也矮一點，把高度留給下面的內容
+            boolean wide=landscape();
+            LinearLayout bar=backBar(()->{v.scrollY=scroll.getScrollY();v.scrollTab=shownTab;startCharacter();});
+            LinearLayout head=wide?bar:horizontal();
+            int h=dp(wide?34:38);
+            TextView title=label(v.title,wide?14:18,INK,true);
+            title.setSingleLine(true);
+            title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            LayoutParams titleSize=new LayoutParams(0,-2,1);
+            titleSize.setMarginStart(dp(wide?6:0));
+            titleSize.gravity=android.view.Gravity.CENTER_VERTICAL;
+            head.addView(title,titleSize);
+            Button another=action("＋新 PoB",()->{v.scrollY=scroll.getScrollY();v.scrollTab=shownTab;startCharacter();});
+            another.setTextSize(11);
+            head.addView(another,new LayoutParams(-2,h));
+            boolean saved=PobLibrary.has(getContext(),v.code);
+            Button star=action(saved?"★ 已收藏":"☆ 收藏",()->{
+                if (PobLibrary.has(getContext(),v.code)) PobLibrary.forget(getContext(),v.code);
+                else PobLibrary.remember(getContext(),v.title,v.code);
+                self.run();
+            });
+            if (wide) star.setTextSize(11);
+            head.addView(star,new LayoutParams(-2,h));
+            if (!wide) addRow(content,head);
+            String[] names={"傷害","天賦","技能","裝備","筆記"};
+            LinearLayout tabs=horizontal();
+            for (int i=1;i<names.length;i++) {
+                int index=i;
+                Button b=action(names[i],()->renderPob(v,index,spec,skillSet,itemSet));
+                b.setBackground(shape(PANEL,i==shownTab?GOLD:LINE,7));
+                b.setPadding(0,0,0,0);
+                if (wide) b.setTextSize(13);
+                LayoutParams p=new LayoutParams(0,dp(wide?32:38),1);
+                p.setMarginEnd(dp(3));
+                tabs.addView(b,p);
+            }
+            addRow(content,tabs);
+        } else showChrome(false);   // 天賦樹放大：網址列、按鈕、分頁、等級列全部先藏起來
         v.selSpec=spec;v.selSkill=skillSet;v.selItem=itemSet;v.lastTab=shownTab;
         shownPob=v;shownPobTab=shownTab;pobRedraw=self;
         sessionPob=v;
@@ -2260,18 +2337,30 @@ final class ReaderView extends LinearLayout {
 
     private void pobTree(PobView v,int spec,int skillSet,int itemSet) {
         PobCode.Build build=v.build;
-        if (build.specs.isEmpty()) {addRow(content,label("這份 PoB 沒有天賦樹資料。",14,MUTED,false));return;}
+        if (build.specs.isEmpty()) {pobTreeZoom=false;showChrome(true);addRow(content,label("這份 PoB 沒有天賦樹資料。",14,MUTED,false));return;}
+        boolean zoom=pobTreeZoom;
+        Button zoomButton=action(zoom?"🔍 縮小（回到完整畫面）":"🔍 放大天賦樹",()->{
+            pobTreeZoom=!pobTreeZoom;
+            v.scrollY=0;
+            renderPob(v,1,spec,skillSet,itemSet);
+        });
+        zoomButton.setBackground(shape(GOLD,LINE,7));
+        zoomButton.setTextColor(BG);
+        zoomButton.setTextSize(13);
+        LinearLayout zoomRow=horizontal();
+        zoomRow.addView(zoomButton,new LayoutParams(-1,dp(34)));
+        addRow(content,zoomRow);
         List<String> titles=new ArrayList<>();
         for (PobCode.Spec s:build.specs) titles.add(s.title);
-        chooser(titles,spec,i->renderPob(v,1,i,skillSet,itemSet));
+        if (!zoom) chooser(titles,spec,i->renderPob(v,1,i,skillSet,itemSet));
         PobCode.Spec current=build.specs.get(spec);
         PassiveTable.View view=v.tree.view(current,spec>0?build.specs.get(spec-1):null);
         String cls=current.classId>=0 && current.classId<PobCode.CLASSES.length?className(PobCode.CLASSES[current.classId]):"";
         // the ascendancy the build file names (PoB's own) wins over the one guessed from node ids: older passive data still files some
         // of 3.25's Warden nodes under the old Raider, so the title said Warden while this line said Raider
         String ascendancy=view.ascendancy.isEmpty()?"":!build.ascendancy.isEmpty()?build.ascendancy:view.ascendancy;
-        addRow(content,label(cls+(ascendancy.isEmpty()?"":" · "+className(ascendancy))+" · 天賦點 約 "+view.points
-            +(current.treeVersion.isEmpty()?"":" · 樹版本 "+current.treeVersion.replace('_','.')),14,INK,false));
+        if (!zoom) addRow(content,label(cls+(ascendancy.isEmpty()?"":" · "+className(ascendancy))+" · 天賦點 約 "+view.points
+            +(current.treeVersion.isEmpty()?"":" · 樹版本 "+current.treeVersion.replace('_','.')),landscape()?12:14,INK,false));
         try {
             PassiveTable names=v.tree;
             // jewel radius rings as PoB draws them: the socket (or Impossible Escape's keystone) is the centre; no Radius line = no ring
@@ -2292,7 +2381,7 @@ final class ReaderView extends LinearLayout {
                 radii.put(centre,new int[]{r.inner,r.outer});
             }
             TreeMapView map=new TreeMapView(getContext(),TreeMapView.geometry(getContext()),new java.util.HashSet<>(current.nodes),current.jewels.keySet(),radii);
-            TextView picked=label("拖曳／雙指縮放；點亮著的節點看名稱。"+(radii.isEmpty()?"":"金色圈＝珠寶作用範圍（同 PoB）。"),13,MUTED,false);
+            TextView picked=label("拖曳／雙指縮放；點亮著的節點看名稱。"+(radii.isEmpty()?"":"金色圈＝珠寶作用範圍（同 PoB）。"),zoom?11:13,MUTED,false);
             List<TreeExtras.Row> extras=TreeExtras.rows(current,masteryEffects(),masteryZh());
             java.util.Map<Integer,TreeExtras.Row> extraAt=new java.util.HashMap<>();
             for (TreeExtras.Row r:extras) extraAt.put(r.nodeId,r);
@@ -2307,7 +2396,9 @@ final class ReaderView extends LinearLayout {
                 else picked.setText(n.shown()+(n.zh.isEmpty()||n.english.trim().isEmpty()?"":"　"+n.english.trim()));
             });
             addRow(content,map);
+            fitTreeMap(map,zoom);
             addRow(content,picked);
+            if (zoom) return;   // 放大時只有樹（和下面一行點選說明），專精／紋身清單縮小後再看
             if (!extras.isEmpty()) {
                 addRow(content,label(TreeExtras.summary(extras),15,GOLD,true));
                 for (TreeExtras.Row r:extras) addRow(content,label(extraText(r),12,INK,false));
@@ -2321,6 +2412,43 @@ final class ReaderView extends LinearLayout {
         } catch (java.io.IOException | RuntimeException error) {
             addRow(content,label("天賦圖載入失敗："+error.getMessage(),13,MUTED,false));
         }
+    }
+
+    private boolean pobTreeZoom;   // 天賦樹「放大」：上方各列藏起來，樹撐滿浮窗
+
+    private boolean landscape() {
+        return getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+    }
+
+    /** 上方網址列（含拖動、最大化、收合、關閉）顯示或隱藏；隱藏時內容區也不留上邊距。 */
+    private void showChrome(boolean show) {
+        int want=show?VISIBLE:GONE;
+        if (searchRow.getVisibility()!=want) searchRow.setVisibility(want);
+        int top=show?dp(compact?2:7):0;
+        if (scroll.getPaddingTop()!=top) scroll.setPadding(0,top,0,0);
+    }
+
+    /**
+     * 天賦圖的高度跟著浮窗走：放大時＝內容區整個高度扣掉「縮小」鈕與一行說明；平常＝正方形，但橫屏時不超過內容區高度
+     * （整張圖都看得到，不用先捲動）。浮窗被拉大拉小時會自動跟著調。
+     */
+    private void fitTreeMap(TreeMapView map,boolean zoom) {
+        Runnable fit=()->{
+            int h=scroll.getHeight()-scroll.getPaddingTop();
+            if (h<=0 || map.getWidth()<=0) return;
+            if (!zoom && !landscape()) {map.setFixedHeight(0);return;}   // 直屏平常：照舊正方形（直屏浮窗高度跟著內容走）
+            int want=zoom?h-dp(34)-dp(36):Math.min(map.getWidth(),h-dp(8));
+            map.setFixedHeight(Math.max(dp(zoom?160:200),want));
+        };
+        View.OnLayoutChangeListener follow=new View.OnLayoutChangeListener() {
+            @Override public void onLayoutChange(View view,int l,int t,int r,int b,int ol,int ot,int or,int ob) {
+                if (!map.isAttachedToWindow()) {scroll.removeOnLayoutChangeListener(this);return;}
+                if (b-t!=ob-ot || r-l!=or-ol) view.post(fit);
+            }
+        };
+        scroll.addOnLayoutChangeListener(follow);
+        map.addOnLayoutChangeListener((view,l,t,r,b,ol,ot,or,ob)->{if (r-l!=or-ol) view.post(fit);});
+        scroll.post(fit);
     }
 
     private static java.util.Map<Integer,TreeExtras.Effect> masteryEffectTable;
@@ -2941,6 +3069,7 @@ final class ReaderView extends LinearLayout {
     void openTradeHome() {openTradeWeb(tradeHome(),this::home);}
 
     private void home() {
+        pobTreeZoom=false;   // 回首頁：下次打開天賦樹是完整畫面
         chronicleMode=false;
         chronicleTrail=false;
         resetRequest();
@@ -3564,21 +3693,130 @@ final class ReaderView extends LinearLayout {
                 box.addView(all);
             }
             for (ScreenshotPrice.Row row:r.rows) box.addView(shotRow(row,self));
-            addRow(content,box);
-
-            Button go=action("開啟官方交易網（"+("intl".equals(forRealm)?"國際服":"台服")+"）",()->shotSearch(r));
-            go.setBackground(shape(GOLD,LINE,7));
-            go.setTextColor(BG);
-            go.setTextSize(15);
-            go.setMinHeight(dp(44));
-            addRow(content,go);
-            if (!r.unmatched.isEmpty()) {
+            // 條件區可以一鍵收合（勾選與數值都照舊，只是先藏起來），把位置讓給下面的價格清單。
+            boolean open=preferences.getBoolean("shot_box_open",true);
+            int picked=0;
+            for (ScreenshotPrice.Row row:r.rows) if (row.on) picked++;
+            String count=r.rows.isEmpty()?"":"（"+picked+"／"+r.rows.size()+" 條詞綴已勾）";
+            Button fold=action(open?"▲ 收合條件"+count:"▼ 展開條件"+count,()->{
+                preferences.edit().putBoolean("shot_box_open",!open).apply();
+                self.run();
+            });
+            fold.setTextSize(13);
+            addRow(content,fold);
+            if (open) addRow(content,box);
+            else addRow(content,label(r.summary(),12,MUTED,false));
+            if (!r.unmatched.isEmpty() && open) {
                 addRow(content,label("對不到、這次先略過的詞綴（不會拿去查）：",12,MUTED,false));
                 for (ScreenshotMods.Line l:r.unmatched) addRow(content,label("・"+l.text,12,MUTED,false));
             }
+
+            LinearLayout prices=new LinearLayout(getContext());
+            prices.setOrientation(VERTICAL);
+            prices.setBackground(shape(PANEL,LINE,9));
+            prices.setPadding(dp(9),dp(6),dp(9),dp(8));
+            addRow(content,prices);
+            shotPricesView=prices;
+            renderShotPrices(r,prices);
+            if (shotListFor!=r && !shotListBusy) fetchShotPrices(r,prices);   // 這一張第一次顯示：直接抓價格
+
+            Button go=action("開啟官方交易網（"+("intl".equals(forRealm)?"國際服":"台服")+"）",()->shotSearch(r));
+            go.setTextSize(13);
+            addRow(content,go);
             if (snapshotAction!=null) addRow(content,action("📸 再截一張",this::requestSnapshot));
         } catch (RuntimeException broken) {
             shotError("結果畫面顯示失敗："+broken.getClass().getSimpleName());
+        }
+    }
+
+    // 截圖查價浮窗裡的價格清單（哪一張、用什麼條件抓的、結果或錯誤）
+    private ScreenshotPrice.Result shotListFor;
+    private String shotListBody,shotListError;
+    private org.json.JSONObject shotList;
+    private boolean shotListBusy;
+    private LinearLayout shotPricesView;   // 目前畫面上的價格區（畫面重畫過，結果就畫到新的那一塊）
+
+    private String shotBodyKey(ScreenshotPrice.Result r,String forRealm) {
+        try {return forRealm+"|"+ScreenshotPrice.body(r,forRealm,TradeStatus.option());}
+        catch (Exception broken) {return forRealm+"|?";}
+    }
+
+    /** 價格清單區：查價按鈕＋最低價前幾筆（價格、通貨、上架時間、賣家狀態、關鍵數值）。只重畫這一塊，不動上面的條件。 */
+    private void renderShotPrices(ScreenshotPrice.Result r,LinearLayout prices) {
+        try {
+            prices.removeAllViews();
+            boolean stale=shotListFor==r && shotListBody!=null && !shotListBody.equals(shotBodyKey(r,realm()));
+            LinearLayout head=horizontal();
+            head.addView(label("市集價格（目前在線、最便宜的在前）",13,INK,true),new LayoutParams(0,-2,1));
+            Button fetch=action(shotListBusy?"查價中…":shotListFor==r?"🔄 重新查價":"🔎 查價",()->fetchShotPrices(r,prices));
+            fetch.setTextSize(12);
+            fetch.setEnabled(!shotListBusy);
+            if (stale) {fetch.setBackground(shape(GOLD,LINE,7));fetch.setTextColor(BG);}
+            head.addView(fetch,new LayoutParams(-2,dp(36)));
+            prices.addView(head);
+            if (shotListBusy) {prices.addView(label("向交易站查詢中…（約幾秒）",12,MUTED,false));return;}
+            if (shotListFor!=r) {prices.addView(label("按「查價」抓目前的掛單價格。",12,MUTED,false));return;}
+            if (stale) prices.addView(label("⚠ 條件改過了：下面是改之前的價格，按「重新查價」更新。",12,GOLD,false));
+            if (shotListError!=null) {prices.addView(label("查價失敗："+shotListError+"\n可以按「重新查價」再試，或用最下面的「開啟官方交易網」。",12,GOLD,false));return;}
+            org.json.JSONArray rows=shotList==null?null:shotList.optJSONArray("results");
+            if (rows==null || rows.length()==0) {
+                prices.addView(label("交易站目前沒有符合這些條件的掛單（0 筆）。可以展開條件取消幾條、或把下限調低後重新查價。",12,MUTED,false));
+                return;
+            }
+            prices.addView(label(ShotListing.summary(shotList),14,GOLD,true));
+            for (int i=0;i<rows.length();i++) {
+                org.json.JSONObject row=rows.optJSONObject(i);
+                if (row==null) continue;
+                String[] t=ShotListing.lines(row,i);
+                LinearLayout one=new LinearLayout(getContext());
+                one.setOrientation(VERTICAL);
+                one.setPadding(0,dp(5),0,dp(3));
+                one.addView(label(t[0],13,INK,true));
+                if (!t[1].isEmpty()) one.addView(label(t[1],11,MUTED,false));
+                if (!t[2].isEmpty()) one.addView(label(t[2],11,GOLD,false));
+                prices.addView(one);
+            }
+        } catch (RuntimeException broken) {
+            prices.removeAllViews();
+            prices.addView(label("價格清單顯示失敗："+broken.getClass().getSimpleName(),12,GOLD,false));
+        }
+    }
+
+    /** 用目前勾選的條件抓最便宜的前 10 筆（和「開啟官方交易網」同一個查詢）。 */
+    private void fetchShotPrices(ScreenshotPrice.Result r,LinearLayout prices) {
+        if (shotListBusy) return;
+        try {
+            String forRealm=realm();
+            String key=shotBodyKey(r,forRealm);
+            org.json.JSONObject body=ScreenshotPrice.body(r,forRealm,TradeStatus.option());
+            shotListBusy=true;
+            shotListFor=r;
+            shotListBody=key;
+            shotListError=null;
+            shotList=null;
+            renderShotPrices(r,prices);
+            java.util.function.Consumer<String> send=league->appraiser().tradeListings(forRealm,league,body,10,(result,error)->{
+                shotListBusy=false;
+                if (disposed || shotListFor!=r) return;
+                if (error!=null) shotListError=Appraisal.friendlyTradeError(error);
+                else if (result==null || !result.optBoolean("ok")) shotListError=Appraisal.friendlyTradeError(result==null?"失敗":result.optString("error","失敗"));
+                else shotList=result;
+                LinearLayout now=shotPricesView;
+                if (shotResult==r && now!=null && now.isAttachedToWindow()) renderShotPrices(r,now);
+            });
+            String league=preferences.getString("trade_league_"+forRealm,"");
+            if (!league.isEmpty()) {send.accept(league);return;}
+            appraiser().leagues(forRealm,(result,error)->{
+                if (disposed) {shotListBusy=false;return;}
+                String found=error==null && result!=null && result.optBoolean("ok")?result.optString("picked"):"";
+                if (found.isEmpty()) found="Standard";
+                else preferences.edit().putString("trade_league_"+forRealm,found).apply();
+                send.accept(found);
+            });
+        } catch (Exception broken) {
+            shotListBusy=false;
+            shotListError="組查詢條件失敗（"+broken.getClass().getSimpleName()+"）";
+            renderShotPrices(r,prices);
         }
     }
 

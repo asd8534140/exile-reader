@@ -23,7 +23,7 @@ import {
   ninjaDetailsUrl, autoCurrencyPoe1, NINJA_CACHE_TTL_MS
 } from '@exile-appraiser/core/ninja'
 import type { NinjaSnapshotEntry, NinjaQuery } from '@exile-appraiser/core/ninja'
-import { requestTradeResultList } from '../poe1/src/web/price-check/trade/pathofexile-trade'
+import { requestTradeResultList, requestResults } from '../poe1/src/web/price-check/trade/pathofexile-trade'
 
 export const UPSTREAM = 'ExileAppraiser v0.3.13 (9c08051922e538780ddc0099a0374ab4808d36d7)'
 
@@ -312,6 +312,51 @@ export async function tradeSearch (realm: Realm, league: string, body: unknown) 
   const found = await requestTradeResultList(ctx as Parameters<typeof requestTradeResultList>[0],
     body as Parameters<typeof requestTradeResultList>[1], league)
   return { ok: true, id: found.id, total: found.total, inexact: found.inexact ?? false }
+}
+
+/**
+ * 截圖查價：送出 Java 組好的查詢（同 tradeSearch），再用上游 requestResults 抓最便宜的前 max 筆掛單
+ * （上游的限速與快取照用）。每筆回傳價格、通貨、上架時間、賣家狀態，以及和查詢詞綴同代碼的那幾行（關鍵數值）。
+ */
+/** explicit.stat_1|2 → stat_1（前綴類別與選項不管，同一個屬性就算） */
+const statKey = (id: string) => id.replace(/\|.*$/, '').replace(/^[^.]*\./, '')
+
+export async function tradeListings (realm: Realm, league: string, body: unknown, max = 10) {
+  if (!http) return { ok: false, error: '網路尚未設定' }
+  const ctx = { http, realm, latencySeconds: 0, accountName: '' } as Parameters<typeof requestTradeResultList>[0]
+  const found = await requestTradeResultList(ctx, body as Parameters<typeof requestTradeResultList>[1], league)
+  const wanted = new Set<string>()
+  const groups = ((body as { query?: { stats?: Array<{ filters?: Array<{ id?: string }> }> } })?.query?.stats) ?? []
+  for (const g of groups) for (const f of g.filters ?? []) if (f.id) wanted.add(statKey(f.id))
+  const ids = (found.result ?? []).slice(0, Math.max(1, Math.min(20, max)))
+  const results = []
+  for (let i = 0; i < ids.length; i += 10) results.push(...await requestResults(ctx, found.id, ids.slice(i, i + 10)))
+  return {
+    ok: true,
+    id: found.id,
+    total: found.total,
+    inexact: found.inexact ?? false,
+    results: results.map(r => {
+      const d = r.displayItem
+      const lines = [...(d?.enchantMods ?? []), ...(d?.implicitMods ?? []), ...(d?.fracturedMods ?? []),
+        ...(d?.explicitMods ?? []), ...(d?.craftedMods ?? [])]
+      const keys = lines.filter(l => l.tradeId && wanted.has(statKey(l.tradeId))).map(l => l.text)
+      return {
+        amount: r.priceAmount,
+        currency: r.priceCurrency,
+        relative: r.relativeDate,
+        status: r.accountStatus,
+        ign: r.ign,
+        itemLevel: r.itemLevel,
+        quality: r.quality,
+        level: r.level,
+        corrupted: r.corrupted ?? false,
+        stack: r.stackSize,
+        name: (d?.title ?? []).join(' '),
+        keys
+      }
+    })
+  }
 }
 
 export async function leagues (realm: Realm, current?: string) {

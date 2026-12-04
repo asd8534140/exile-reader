@@ -434,6 +434,19 @@ final class TradeFinder {
     private static final Pattern RAW_ID=Pattern.compile("\\[\\[((?:explicit|pseudo|implicit|enchant|fractured|crafted|sanctum)\\.[A-Za-z0-9_|]+)\\]\\]|\\b((?:explicit|pseudo|implicit|enchant|fractured|crafted|sanctum)\\.[A-Za-z0-9_|]+)");
 
     /** What a player may see of a stat: its Chinese name (placeholders as N), never the internal id. */
+    /** 這條詞綴有沒有數字可以填（官方寫法裡有 #，不是「排除」，也不是武器面板的小數條件）。 */
+    static boolean numeric(Condition c) {
+        return c!=null && !c.not && c.dmin==null && c.dmax==null && c.label!=null && c.label.contains("#");
+    }
+
+    /** 留空＝null（不限）；只收整數（可負數）。 */
+    static Integer parseBound(String text) {
+        String t=text==null?"":text.trim().replace("＋","").replace("+","").replace("－","-");
+        if (t.isEmpty() || t.equals("-")) return null;
+        try {return Integer.valueOf(t);} catch (NumberFormatException bad) {return null;}
+    }
+
+
     static String prettyLabel(String label) {
         if (label==null) return "";
         return label.replace("#%","N%").replace("+#","+N").replace("#","N").replaceAll("\\s+"," ").trim();

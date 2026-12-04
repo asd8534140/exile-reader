@@ -15,7 +15,7 @@ public final class OverlayGeometryCheck {
             int dp55 = Math.round(79 * d);
             int[] land = OverlayGeometry.expanded(lw, lh, lw, lh, 0, 0, dp55, d);
             check(land[1] >= lh * 75 / 100 && land[1] <= lh * 85 / 100, d + " 橫屏沒拉過：高 " + land[1] + " 約 80%（以前只剩 " + dp55 + "）");
-            check(land[0] >= lw * 40 / 100 && land[0] <= lw * 60 / 100, d + " 橫屏沒拉過：寬 " + land[0] + " 約一半，不擋死遊戲");
+            check(land[0] >= lw * 40 / 100 && land[0] <= lw * 50 / 100, d + " 橫屏沒拉過：寬 " + land[0] + " 不到一半（比以前窄），不擋死遊戲");
             int[] tiny = OverlayGeometry.expanded(lw, lh, lw, lh, Math.round(100 * d), Math.round(60 * d), dp55, d);
             check(tiny[0] >= Math.round(280 * d) && tiny[1] >= Math.round(220 * d), d + " 拉得太小也有最小寬高：" + tiny[0] + "×" + tiny[1]);
             int[] huge = OverlayGeometry.expanded(lw, lh, lw, lh, 99999, 99999, dp55, d);

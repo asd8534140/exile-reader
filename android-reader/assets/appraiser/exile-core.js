@@ -830,6 +830,7 @@ list should be an Array.`), e3.length === 0) return new f(0);
     ninjaMany: () => ninjaMany,
     resetSessions: () => resetSessions,
     search: () => search,
+    tradeListings: () => tradeListings,
     tradeSearch: () => tradeSearch,
     warm: () => warm
   });
@@ -12299,6 +12300,43 @@ list should be an Array.`), e3.length === 0) return new f(0);
       league
     );
     return { ok: !0, id: found.id, total: found.total, inexact: found.inexact ?? !1 };
+  }
+  var statKey = (id) => id.replace(/\|.*$/, "").replace(/^[^.]*\./, "");
+  async function tradeListings(realm, league, body, max = 10) {
+    if (!http) return { ok: !1, error: "網路尚未設定" };
+    let ctx = { http, realm, latencySeconds: 0, accountName: "" }, found = await requestTradeResultList(ctx, body, league), wanted = /* @__PURE__ */ new Set(), groups = body?.query?.stats ?? [];
+    for (let g of groups) for (let f of g.filters ?? []) f.id && wanted.add(statKey(f.id));
+    let ids = (found.result ?? []).slice(0, Math.max(1, Math.min(20, max))), results = [];
+    for (let i = 0; i < ids.length; i += 10) results.push(...await requestResults(ctx, found.id, ids.slice(i, i + 10)));
+    return {
+      ok: !0,
+      id: found.id,
+      total: found.total,
+      inexact: found.inexact ?? !1,
+      results: results.map((r) => {
+        let d = r.displayItem, keys = [
+          ...d?.enchantMods ?? [],
+          ...d?.implicitMods ?? [],
+          ...d?.fracturedMods ?? [],
+          ...d?.explicitMods ?? [],
+          ...d?.craftedMods ?? []
+        ].filter((l2) => l2.tradeId && wanted.has(statKey(l2.tradeId))).map((l2) => l2.text);
+        return {
+          amount: r.priceAmount,
+          currency: r.priceCurrency,
+          relative: r.relativeDate,
+          status: r.accountStatus,
+          ign: r.ign,
+          itemLevel: r.itemLevel,
+          quality: r.quality,
+          level: r.level,
+          corrupted: r.corrupted ?? !1,
+          stack: r.stackSize,
+          name: (d?.title ?? []).join(" "),
+          keys
+        };
+      })
+    };
   }
   async function leagues(realm, current) {
     if (!http) return { ok: !1, error: "網路尚未設定" };

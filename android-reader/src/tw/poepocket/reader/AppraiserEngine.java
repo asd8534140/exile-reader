@@ -36,7 +36,7 @@ import java.util.concurrent.Executors;
  * requests go through Java so they are limited to the two official trade hosts.
  */
 final class AppraiserEngine {
-    static final String APP_AGENT="exile-reader/1.29.11 ExileAppraiser-core/0.3.13";
+    static final String APP_AGENT="exile-reader/1.29.12 ExileAppraiser-core/0.3.13";
     /** WebView UA + app token, shared by API calls and TradeVerifyActivity so a Cloudflare cookie stays valid. */
     private static volatile String userAgent=APP_AGENT;
 
@@ -129,6 +129,13 @@ final class AppraiserEngine {
         JSONArray args=new JSONArray();
         args.put(realm);args.put(league);args.put(body);
         call("tradeSearch",args,done);
+    }
+
+    /** 截圖查價：送出查詢並抓最便宜的前 max 筆掛單；result {ok, id, total, inexact, results:[{amount,currency,relative,status,ign,itemLevel,quality,level,corrupted,keys}]}. */
+    void tradeListings(String realm,String league,JSONObject body,int max,Done done) {
+        JSONArray args=new JSONArray();
+        args.put(realm);args.put(league);args.put(body);args.put(max);
+        call("tradeListings",args,done);
     }
 
     /** 倉庫估價: poe.ninja unit prices for [{ns, name}] → {ok, league, divineRate, prices:[{chaos}]}. */

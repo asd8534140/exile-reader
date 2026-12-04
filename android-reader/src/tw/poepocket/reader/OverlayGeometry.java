@@ -5,7 +5,7 @@ package tw.poepocket.reader;
  * 以前沒有自己拉過大小時，高度跟著「內容區的高度」走：交易網頁（不在內容區裡）或正在打字時內容區是空的，
  * 浮窗就只剩一條 55dp 的扁條（橫屏沒拉過大小時最容易遇到）。現在：
  * <ul>
- * <li>沒拉過大小：橫屏寬約 52%（325～640dp，最多 60%）、高約 80%；直屏寬 325dp、高至少 340dp（內容比較高就跟著內容）。</li>
+ * <li>沒拉過大小：橫屏寬約 44%（300～560dp，最多 60%；1.29.12 起比以前窄，機體不再又寬又胖）、高約 80%；直屏寬 325dp、高至少 340dp（內容比較高就跟著內容）。</li>
  * <li>拉過的大小照用，但一定有最小寬高（280×220dp，螢幕放不下就用整個可用範圍），不會再被壓成扁條。</li>
  * <li>永遠不超過可用範圍（不會跑出螢幕）。</li>
  * </ul>
@@ -27,7 +27,7 @@ final class OverlayGeometry {
         int minW = Math.min(availW, dp(MIN_WIDTH_DP, density)), minH = Math.min(availH, dp(MIN_HEIGHT_DP, density));
         int w, h;
         if (prefW > 0) w = prefW;
-        else if (landscape) w = Math.min(Math.max(dp(325, density), Math.min(dp(640, density), screenW * 52 / 100)), screenW * 60 / 100);
+        else if (landscape) w = Math.min(Math.max(dp(300, density), Math.min(dp(560, density), screenW * 44 / 100)), screenW * 60 / 100);
         else w = dp(325, density);
         if (prefH > 0) h = prefH;
         else if (landscape) h = screenH * 80 / 100;

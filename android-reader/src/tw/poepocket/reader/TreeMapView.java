@@ -147,9 +147,18 @@ final class TreeMapView extends View {
         fitted=true;
     }
 
+    private int fixedHeight;
+
+    /** 高度：0＝和寬度一樣的正方形；其他＝指定高度（橫屏、放大時用，讓整張圖塞得進浮窗）。 */
+    void setFixedHeight(int height) {
+        if (height==fixedHeight) return;
+        fixedHeight=height;
+        requestLayout();
+    }
+
     @Override protected void onMeasure(int w,int h) {
         int width=MeasureSpec.getSize(w);
-        setMeasuredDimension(width,width);
+        setMeasuredDimension(width,fixedHeight>0?fixedHeight:width);
     }
 
     @Override protected void onSizeChanged(int w,int h,int ow,int oh) {fitted=false;}
