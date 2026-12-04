@@ -1302,7 +1302,7 @@ public final class OverlayService extends Service {
         closePetChat();   // the small chat pill goes away with the ring, whatever was pressed (settings, 套用…)
         switch (command) {
             case "reader": expand(true);reader.openChronicle();break;
-            case "price": expand(true);reader.priceByScreenshot();break;
+            case "price": expand(true);reader.openPrice();break;   // 回到上次的截圖查價結果（沒有才截圖）；金色「查」照舊直接截圖
             case "buy": openPetFinder();break;
             case "income": expand(true);reader.openIncome();break;   // no longer in the ring (kept reachable)
             case "build": expand(true);reader.openCharacter();break;   // back to the build from earlier in this session, if any

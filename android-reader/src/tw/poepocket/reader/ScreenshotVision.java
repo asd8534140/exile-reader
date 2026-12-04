@@ -51,6 +51,8 @@ final class ScreenshotVision {
         final List<String[]> mods = new ArrayList<>();
         String provider = "", model = "";
         long millis;
+        /** AI 回的 JSON 原文（存「上次的截圖查價」用：重開 App 時從這裡重建，不再叫看圖 AI）。 */
+        String raw = "";
     }
 
     private ScreenshotVision() {}
@@ -62,6 +64,7 @@ final class ScreenshotVision {
         if (start < 0 || end < start) throw new JSONException("AI 沒有回傳看得懂的內容");
         JSONObject o = new JSONObject(text.substring(start, end + 1));
         Reading r = new Reading();
+        r.raw = text.substring(start, end + 1);
         r.found = o.optBoolean("found", true) && (!o.optString("name").trim().isEmpty() || !o.optString("base").trim().isEmpty());
         r.kind = o.optString("kind").trim().toLowerCase(java.util.Locale.ROOT);
         r.name = o.optString("name").trim();

@@ -128,6 +128,50 @@ final class BuyAi {
         throw new IOException(why.toString());
     }
 
+    /** 長文翻譯（PoB 筆記）：一段最多等這麼久，不自動重試（避免重複計費）。 */
+    static final long TRANSLATE_TIMEOUT_MS = 90000;
+
+    /**
+     * 純文字長回覆（PoB 筆記翻譯用）：照「AI 設定」選的那家（接力打開時依序換下一家）。回傳 {用到的供應商, 回覆文字}。
+     * 和買裝、截圖查價的呼叫分開，不影響它們的設定與逾時。
+     */
+    static String[] translateChain(Context context, String system, String user) throws Exception {
+        StringBuilder why = new StringBuilder();
+        int tried = 0;
+        for (String p : order(provider(context), fallback(context))) {
+            if (!configured(context, p)) continue;
+            String key = readKey(context, p);
+            if (key == null) continue;
+            tried++;
+            String model = store(context, p).model();
+            try {
+                String text;
+                if (GEMINI.equals(p)) {
+                    JSONObject body = new JSONObject()
+                        .put("systemInstruction", new JSONObject().put("parts", new JSONArray().put(new JSONObject().put("text", system))))
+                        .put("contents", new JSONArray().put(new JSONObject().put("role", "user")
+                            .put("parts", new JSONArray().put(new JSONObject().put("text", user)))))
+                        .put("generationConfig", new JSONObject().put("temperature", 0).put("maxOutputTokens", 8192));
+                    text = GeminiSearch.askBody(key, model, body, TRANSLATE_TIMEOUT_MS);
+                } else {
+                    int[] status = new int[1];
+                    String raw = send(p, key, model, system, user, 8192, false, TRANSLATE_TIMEOUT_MS, status);
+                    if (status[0] != 200) throw new IOException(friendlyError(p, status[0], raw));
+                    text = replyText(p, raw);
+                }
+                if (text == null || text.trim().isEmpty()) throw new IOException(label(p) + " 沒有回覆內容");
+                return new String[]{p, text};
+            } catch (IOException | JSONException error) {
+                if (why.length() > 0) why.append('\n');
+                why.append(label(p)).append("：").append(error instanceof AiHttp.Timeout ? "超過 " + (TRANSLATE_TIMEOUT_MS / 1000) + " 秒沒有回應"
+                    : error instanceof java.net.UnknownHostException || error instanceof java.net.ConnectException || error instanceof java.net.SocketException
+                    ? "網路斷線或連不上" : error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage());
+            }
+        }
+        if (tried == 0) throw new IOException("沒有 AI 鑰匙（設定 → AI 設定）");
+        throw new IOException(why.toString());
+    }
+
     private static String completeOnce(String provider, String key, String model, String system, String user) throws IOException, JSONException {
         if (GEMINI.equals(provider)) {
             JSONObject body = new JSONObject()

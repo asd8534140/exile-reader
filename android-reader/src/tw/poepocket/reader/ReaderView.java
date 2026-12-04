@@ -590,7 +590,28 @@ final class ReaderView extends LinearLayout {
     }
 
     /** Desk pet → 編年史: the chronicle directory (same as the home button). */
-    void openChronicle() {endInput();chronicleMode=true;open("Items",this::home);}
+    /** 這一連串頁面是從「編年史」（或它的搜尋）開始的：只有這時候才記成編年史的「上次畫面」。 */
+    private boolean chronicleTrail;
+
+    /** 圈圈／首頁的「編年史」：回到上次看的條目或搜尋（App 重開也一樣）；上一頁回編年史首頁。 */
+    void openChronicle() {
+        endInput();
+        chronicleMode=true;
+        chronicleTrail=true;
+        String last=preferences.getString("last_chronicle","");
+        Runnable root=this::openChronicleHome;
+        if (last.startsWith("find:") && last.length()>5) {find(last.substring(5));return;}
+        if (last.startsWith("open:") && last.length()>5 && !last.equals("open:Items")) {open(last.substring(5),root);return;}
+        openChronicleHome();
+    }
+
+    /** 編年史首頁（重新查詢的入口）。 */
+    private void openChronicleHome() {
+        endInput();
+        chronicleMode=true;
+        chronicleTrail=true;
+        open("Items",this::home);
+    }
 
     /**
      * 編年史模式（按「📖 編年史」或看編年史內容時）：打字、送出、點建議都只查 App 內的編年史資料，絕不呼叫買裝 AI。
@@ -749,6 +770,12 @@ final class ReaderView extends LinearLayout {
             query.setSelection(query.getText().length());
             return;
         }
+        if (lastBuySentence!=null && restoreBuy(lastBuySentence)) return;
+        startFinderInput();
+    }
+
+    /** 買裝的輸入狀態（上次的文字放回去，改字後按查詢就是新的一筆）。 */
+    private void startFinderInput() {
         home();
         finderInput=true;
         query.setText(lastBuySentence==null?"":lastBuySentence);
@@ -757,10 +784,59 @@ final class ReaderView extends LinearLayout {
         beginInput();
     }
 
+    /** 剛解析好、還沒顯示的那一筆：{句子, AI 回覆（本地秒查是 null）, 接力的 AI 名稱}。顯示時一起存進手機。 */
+    private static volatile String[] pendingBuy;
+
     private void rememberBuy(String sentence,TradeFinder.Plan plan) {
         lastBuySentence=sentence;
         lastBuyPlan=plan;
-        preferences.edit().putString("last_buy_sentence",sentence).apply();
+        SharedPreferences.Editor edit=preferences.edit().putString("last_buy_sentence",sentence);
+        String[] fresh=pendingBuy;
+        if (fresh!=null && fresh[0].equals(sentence)) {   // 只記 AI 原本的解析；之後在畫面上的更正不會改到這份
+            pendingBuy=null;
+            edit.putString("last_buy_reply_for",sentence)
+                .putString("last_buy_reply",fresh[1]==null?"":fresh[1])
+                .putBoolean("last_buy_instant",fresh[1]==null)
+                .putString("last_buy_by",fresh[2]==null?"":fresh[2]);
+        }
+        edit.apply();
+    }
+
+    /** App 重開後回到上次買裝的條件頁：用存下的 AI 回覆重建（同一套解析，不再問 AI）；不行就只放回文字。 */
+    private boolean restoreBuy(String sentence) {
+        if (!sentence.equals(preferences.getString("last_buy_reply_for",null))) return false;
+        boolean instant=preferences.getBoolean("last_buy_instant",false);
+        String reply=preferences.getString("last_buy_reply",""), by=preferences.getString("last_buy_by","");
+        if (!instant && reply.isEmpty()) return false;
+        resetRequest();
+        clear();
+        backBar(this::home);
+        addRow(content,label("讀取上次的買裝條件…",15,MUTED,false));
+        int current=ticket;
+        Context context=getContext().getApplicationContext();
+        pending=io.submit(()->{
+            TradeFinder.Plan plan=null;
+            try {
+                List<SearchMemory.Rule> rules=BuyRules.current().withShared(memoryRules(context));
+                OfficialTerms terms=OfficialTerms.get(context);
+                GeminiSearch.Reading reading=instant?GeminiSearch.local(sentence,rules,terms):GeminiSearch.read(sentence,reply);
+                if (reading!=null) {
+                    if (!instant) {GeminiSearch.applyMemory(reading,rules);GeminiSearch.applyBuiltIns(reading);}
+                    plan=GeminiSearch.toPlan(reading,terms);
+                    plan.instant=instant;
+                    if (!by.isEmpty()) plan.answeredBy=by;
+                }
+            } catch (Exception broken) {plan=null;}
+            TradeFinder.Plan shown=plan;
+            post(()->{
+                if (disposed || current!=ticket) return;
+                if (shown==null) {startFinderInput();return;}
+                showGeminiPlan(sentence,shown);
+                query.setText(sentence);
+                query.setSelection(query.getText().length());
+            });
+        });
+        return true;
     }
 
     private static volatile TradeFinder.Items finderItems;
@@ -831,6 +907,7 @@ final class ReaderView extends LinearLayout {
                 if (instant!=null) {   // 整句都是記住的寫法／官方名稱：本地秒查，不連網
                     TradeFinder.Plan plan=GeminiSearch.toPlan(instant,terms);
                     plan.instant=true;
+                    pendingBuy=new String[]{sentence,null,null};
                     post(()->{if (!disposed && current==ticket) showGeminiPlan(sentence,plan);});
                     return;
                 }
@@ -853,6 +930,7 @@ final class ReaderView extends LinearLayout {
                 GeminiSearch.applyBuiltIns(reading);
                 TradeFinder.Plan plan=GeminiSearch.toPlan(reading,terms);
                 if (!answer[0].equals(provider)) plan.answeredBy=BuyAi.label(answer[0]);
+                pendingBuy=new String[]{sentence,reply,plan.answeredBy};
                 post(()->{if (!disposed && current==ticket) showGeminiPlan(sentence,plan);});
             } catch (Exception error) {
                 String why=error.getMessage()==null?error.getClass().getSimpleName():error.getMessage();
@@ -967,6 +1045,7 @@ final class ReaderView extends LinearLayout {
     /** 買裝結果：辨識出的物品與詞綴（每條旁邊有「更正」），下面是「開啟市集」。 */
     private void showGeminiPlan(String sentence,TradeFinder.Plan plan) {
         clear();
+        chronicleTrail=false;
         keepFinderInput();
         rememberBuy(sentence,plan);
         Runnable self=()->showGeminiPlan(sentence,plan);
@@ -1707,6 +1786,7 @@ final class ReaderView extends LinearLayout {
 
     void startCharacter() {
         chronicleMode=false;
+        chronicleTrail=false;
         endInput();
         resetRequest();
         cancelLookup();
@@ -1714,8 +1794,14 @@ final class ReaderView extends LinearLayout {
         backBar(this::home);
         addRow(content,label("機體",19,INK,true));
         PobView session=sessionPob;
+        String[] lastSaved=session==null?lastPob():null;
         if (session!=null) {
             Button again=action("↩ 回到剛才的機體：「"+session.title+"」",()->{session.scrollTab=session.lastTab;renderPob(session,session.lastTab,session.selSpec,session.selSkill,session.selItem);});
+            again.setBackground(shape(GOLD,LINE,7));
+            again.setTextColor(BG);
+            addRow(content,again);
+        } else if (lastSaved!=null) {
+            Button again=action("↩ 繼續看上次的機體"+(lastSaved[2].isEmpty()?"":"：「"+lastSaved[2]+"」"),()->showPob(lastSaved[0],null,Integer.parseInt(lastSaved[1])));
             again.setBackground(shape(GOLD,LINE,7));
             again.setTextColor(BG);
             addRow(content,again);
@@ -1794,7 +1880,37 @@ final class ReaderView extends LinearLayout {
 
     private void showPob(String code) {showPob(code,null);}
 
-    private void showPob(String code,String stage) {
+    private void showPob(String code,String stage) {showPob(code,stage,0);}
+
+    /** 最後看的機體（分享碼＋分頁）存在手機：關掉重開 App 後「機體」直接回到它。 */
+    private static final String LAST_POB="last-pob.json";
+    private String savedPobKey;
+
+    private void rememberPob(PobView v,int tab) {
+        String key=v.code.hashCode()+":"+v.code.length()+":"+tab;
+        if (key.equals(savedPobKey)) return;
+        savedPobKey=key;
+        try {
+            java.io.File dir=getContext().getFilesDir(), tmp=new java.io.File(dir,LAST_POB+".tmp"), f=new java.io.File(dir,LAST_POB);
+            try (java.io.FileOutputStream out=new java.io.FileOutputStream(tmp)) {
+                out.write(new org.json.JSONObject().put("code",v.code).put("tab",tab).put("title",v.title).toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+            if (!tmp.renameTo(f)) {f.delete();tmp.renameTo(f);}
+        } catch (Exception ignored) {}
+    }
+
+    /** {分享碼, 分頁, 標題}；沒有回 null。 */
+    private String[] lastPob() {
+        java.io.File f=new java.io.File(getContext().getFilesDir(),LAST_POB);
+        if (!f.isFile()) return null;
+        try {
+            org.json.JSONObject o=new org.json.JSONObject(new String(java.nio.file.Files.readAllBytes(f.toPath()),java.nio.charset.StandardCharsets.UTF_8));
+            String code=o.optString("code");
+            return code.isEmpty()?null:new String[]{code,String.valueOf(o.optInt("tab",3)),o.optString("title")};
+        } catch (Exception broken) {f.delete();return null;}
+    }
+
+    private void showPob(String code,String stage,int tab) {
         resetRequest();
         cancelLookup();
         clear();
@@ -1819,7 +1935,7 @@ final class ReaderView extends LinearLayout {
                         if (pick.skills>=0) skills=pick.skills;
                         if (pick.items>=0) items=pick.items;
                     }
-                    renderPob(new PobView(code,build,names,uniques,tree,title),0,spec,skills,items);
+                    renderPob(new PobView(code,build,names,uniques,tree,title),tab,spec,skills,items);
                 });
             } catch (Exception error) {
                 post(()->{if (!disposed && current==ticket) failure(error.getMessage()==null?"分享碼讀不出來":error.getMessage(),()->showPob(code,stage),this::startCharacter);});
@@ -1847,6 +1963,9 @@ final class ReaderView extends LinearLayout {
         long calcStart;
         /** 返回時還原：最後看的 tab、點開的那件裝備（裝備清單裡的序號）、捲動位置（scrollTab＝那個位置屬於哪個 tab）。 */
         int lastTab=3, openRow=-1, scrollY, scrollTab=-1;
+        /** 筆記翻譯：進行中（鎖住按鈕防連點）、進度、上次失敗的白話原因。 */
+        boolean translating;
+        String notesProgress="", notesError;
     }
 
     /**
@@ -1858,7 +1977,12 @@ final class ReaderView extends LinearLayout {
     /** 圈圈「機體」：有剛才看的機體就直接回到它（原 tab、裝備組、捲動），沒有才到貼分享碼的頁。 */
     void openCharacter() {
         PobView v=sessionPob;
-        if (v==null) {startCharacter();return;}
+        if (v==null) {
+            String[] last=lastPob();
+            if (last!=null) {endInput();showPob(last[0],null,Integer.parseInt(last[1]));return;}
+            startCharacter();
+            return;
+        }
         endInput();
         resetRequest();
         cancelLookup();
@@ -1912,6 +2036,9 @@ final class ReaderView extends LinearLayout {
         backBar(()->{v.scrollY=scroll.getScrollY();v.scrollTab=shownTab;startCharacter();});
         LinearLayout head=horizontal();
         head.addView(label(v.title,18,INK,true),new LayoutParams(0,-2,1));
+        Button another=action("＋新 PoB",()->{v.scrollY=scroll.getScrollY();v.scrollTab=shownTab;startCharacter();});
+        another.setTextSize(11);
+        head.addView(another,new LayoutParams(-2,dp(38)));
         boolean saved=PobLibrary.has(getContext(),v.code);
         head.addView(action(saved?"★ 已收藏":"☆ 收藏",()->{
             if (PobLibrary.has(getContext(),v.code)) PobLibrary.forget(getContext(),v.code);
@@ -1934,6 +2061,8 @@ final class ReaderView extends LinearLayout {
         v.selSpec=spec;v.selSkill=skillSet;v.selItem=itemSet;v.lastTab=shownTab;
         shownPob=v;shownPobTab=shownTab;pobRedraw=self;
         sessionPob=v;
+        chronicleTrail=false;
+        rememberPob(v,shownTab);
         if (shownTab==0) pobDamage(v);
         else if (shownTab==1) pobTree(v,spec,skillSet,itemSet);
         else if (shownTab==2) pobSkills(v,spec,skillSet,itemSet);
@@ -2576,9 +2705,8 @@ final class ReaderView extends LinearLayout {
         addRow(content,total);
     }
 
-    private void pobNotes(PobView v) {
-        String notes=v.build.notes;
-        if (notes.trim().isEmpty()) {addRow(content,label("作者沒有寫筆記。",14,MUTED,false));return;}
+    /** 筆記的上色版：PoB 的 ^ 顏色碼變成文字顏色（太暗的看不見就用預設色）。 */
+    private CharSequence colouredNotes(String notes) {
         android.text.SpannableStringBuilder text=new android.text.SpannableStringBuilder();
         for (PobCode.Run run:PobCode.noteRuns(notes)) {
             int from=text.length();
@@ -2587,19 +2715,50 @@ final class ReaderView extends LinearLayout {
             if (run.color!=0 && (android.graphics.Color.red(run.color)+android.graphics.Color.green(run.color)+android.graphics.Color.blue(run.color))>120)
                 text.setSpan(new android.text.style.ForegroundColorSpan(run.color),from,text.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
+        return text;
+    }
+
+    private java.io.File notesDir() {return new java.io.File(getContext().getFilesDir(),"pob-notes");}
+
+    /** 這份筆記目前看中文還是英文（跟著筆記內容存，預設：有翻譯就看中文）。 */
+    private boolean notesInChinese(String notes) {
+        return !"en".equals(getContext().getSharedPreferences("pob_notes",Context.MODE_PRIVATE).getString("lang_"+PobNotesTranslator.hash(notes),"zh"));
+    }
+
+    private void setNotesLanguage(String notes,boolean chinese) {
+        getContext().getSharedPreferences("pob_notes",Context.MODE_PRIVATE).edit().putString("lang_"+PobNotesTranslator.hash(notes),chinese?"zh":"en").apply();
+    }
+
+    /** 目前畫面上的筆記（翻譯完成時，還在看這份筆記才重畫；已經切到別頁就只存檔）。 */
+    private View notesShown;
+
+    private void pobNotes(PobView v) {
+        String notes=v.build.notes;
+        if (notes.trim().isEmpty()) {addRow(content,label("作者沒有寫筆記。",14,MUTED,false));return;}
+        boolean english=PobNotesTranslator.english(notes);
+        String[] saved=english?PobNotesTranslator.load(notesDir(),notes):null;
+        boolean chinese=saved!=null && notesInChinese(notes);
         TextView view=label("",14,INK,false);
-        view.setText(text);
+        view.setText(colouredNotes(chinese?saved[0]:notes));
         view.setTextIsSelectable(true);
-        int latin=0,han=0;
-        for (int i=0;i<notes.length();i++) {char ch=notes.charAt(i);if ((ch>='a' && ch<='z') || (ch>='A' && ch<='Z')) latin++;else if (ch>=0x4E00 && ch<=0x9FFF) han++;}
-        if (latin>han*2 && latin>40) {   // an English author: offer the phone's translation (free); the original always stays here
+        if (english) {
             LinearLayout tools=horizontal();
-            Button translate=action("🌐 翻譯備註",()->{
-                Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,PobCode.plainNotes(notes));
-                Intent chooser=Intent.createChooser(send,"用哪個 App 翻譯？（Google 翻譯等）").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                try {getContext().startActivity(chooser);} catch (RuntimeException failure) {Toast.makeText(getContext(),"找不到可以翻譯的 App。",Toast.LENGTH_LONG).show();}
-            });
-            tools.addView(translate,new LayoutParams(0,dp(44),1));
+            if (v.translating) {
+                Button wait=action("翻譯中…"+v.notesProgress,()->{});
+                wait.setEnabled(false);
+                tools.addView(wait,new LayoutParams(0,dp(44),1));
+            } else if (saved!=null) {
+                Button flip=action(chinese?"▶ 中文 ｜ 英文":"中文 ｜ ▶ 英文",()->{setNotesLanguage(notes,!chinese);redrawNotes(v);});
+                tools.addView(flip,new LayoutParams(0,dp(44),1));
+                Button again=action("重翻",()->translateNotes(v,notes));
+                again.setTextSize(11);
+                tools.addView(again,new LayoutParams(dp(52),dp(44)));
+            } else {
+                tools.addView(action("🌐 翻譯備註",()->{
+                    if (BuyAi.anyConfigured(getContext())) translateNotes(v,notes);
+                    else shareNotesToTranslator(notes);   // 沒有任何 AI 鑰匙：照舊交給手機上的翻譯 App
+                }),new LayoutParams(0,dp(44),1));
+            }
             Button copy=action("複製原文",()->{
                 ClipboardManager clipboard=(ClipboardManager)getContext().getSystemService(Context.CLIPBOARD_SERVICE);
                 if (clipboard!=null) clipboard.setPrimaryClip(android.content.ClipData.newPlainText("PoB 備註",PobCode.plainNotes(notes)));
@@ -2607,9 +2766,84 @@ final class ReaderView extends LinearLayout {
             });
             tools.addView(copy,new LayoutParams(0,dp(44),1));
             addRow(content,tools);
-            addRow(content,label("英文備註：按「翻譯備註」交給手機上的翻譯 App；這裡保留原文。",12,MUTED,false));
+            if (v.notesError!=null) {
+                TextView why=label("翻譯沒有完成："+v.notesError+"\n（下面保留原文，可以再按一次或換一家 AI）",12,GOLD,false);
+                why.setTextIsSelectable(true);
+                addRow(content,why);
+            } else if (saved==null) {
+                addRow(content,label(BuyAi.anyConfigured(getContext())
+                    ?"英文備註：按「翻譯備註」用「AI 設定」選的 AI 在這裡直譯成中文（只翻譯，不加建議或總結）；翻好會存起來，下次直接看。"
+                    :"英文備註：還沒有 AI 鑰匙，按「翻譯備註」會交給手機上的翻譯 App；這裡保留原文。",12,MUTED,false));
+            } else if (chinese) {
+                addRow(content,label("AI 直譯"+(saved[1].isEmpty()?"":"（"+saved[1]+"）")+"：專有名詞以台服名稱為準，有疑問可切回英文對照。",11,MUTED,false));
+            }
         }
         addRow(content,view);
+        notesShown=view;
+    }
+
+    private void shareNotesToTranslator(String notes) {
+        Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,PobCode.plainNotes(notes));
+        Intent chooser=Intent.createChooser(send,"用哪個 App 翻譯？（Google 翻譯等）").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {getContext().startActivity(chooser);} catch (RuntimeException failure) {Toast.makeText(getContext(),"找不到可以翻譯的 App。",Toast.LENGTH_LONG).show();}
+    }
+
+    /** 還在看這份機體的筆記分頁才重畫（保留捲動位置）。 */
+    private void redrawNotes(PobView v) {
+        if (disposed) return;
+        View shown=notesShown;
+        if (shownPob==v && shownPobTab==4 && shown!=null && shown.getParent()!=null && pobRedraw!=null) pobRedraw.run();
+    }
+
+    /** 用「AI 設定」選的 AI 原地直譯（背景執行；翻譯中鎖住按鈕；失敗只顯示白話原因，原文不動）。 */
+    private void translateNotes(PobView v,String notes) {
+        if (v.translating) return;
+        v.translating=true;
+        v.notesError=null;
+        v.notesProgress="";
+        redrawNotes(v);
+        Context context=getContext().getApplicationContext();
+        java.io.File dir=notesDir();
+        StashAppraiser.Index names=v.names;
+        Thread worker=new Thread(()->{
+            String error=null;
+            try {
+                PobNotesTranslator.Encoded encoded=PobNotesTranslator.encode(notes);
+                List<String[]> glossary=PobNotesTranslator.glossary(PobCode.plainNotes(notes),en->{
+                    String[] hit=byEnglish(names,en);
+                    return hit==null?null:hit[2];
+                },80);
+                List<String> parts=PobNotesTranslator.chunks(encoded.text,PobNotesTranslator.CHUNK);
+                StringBuilder out=new StringBuilder();
+                String by="";
+                for (int i=0;i<parts.size();i++) {
+                    String progress=parts.size()>1?"（"+(i+1)+"／"+parts.size()+"）":"";
+                    post(()->{v.notesProgress=progress;redrawNotes(v);});
+                    String[] answer=BuyAi.translateChain(context,PobNotesTranslator.system(),PobNotesTranslator.prompt(parts.get(i),glossary,i,parts.size()));
+                    by=BuyAi.label(answer[0]);
+                    if (i>0) out.append("\n\n");
+                    out.append(PobNotesTranslator.cleanReply(answer[1]));
+                }
+                PobNotesTranslator.save(dir,notes,PobNotesTranslator.decode(out.toString(),encoded.codes),by);
+                context.getSharedPreferences("pob_notes",Context.MODE_PRIVATE).edit().putString("lang_"+PobNotesTranslator.hash(notes),"zh").apply();
+            } catch (Throwable failed) {
+                error=failed instanceof OutOfMemoryError?"手機記憶體不夠，請關掉其他 App 再試":failed.getMessage()==null?failed.getClass().getSimpleName():failed.getMessage();
+            }
+            String why=error;
+            post(()->{
+                v.translating=false;
+                v.notesError=why;
+                v.notesProgress="";
+                View shown=notesShown;
+                if (shownPob==v && shownPobTab==4 && shown!=null && shown.getParent()!=null) redrawNotes(v);
+                else if (!disposed) {
+                    try {Toast.makeText(getContext(),why==null?"PoB 筆記翻好了（回到「筆記」就能看）":"PoB 筆記翻譯沒有完成："+why,Toast.LENGTH_LONG).show();}
+                    catch (RuntimeException ignored) {}
+                }
+            });
+        },"pob-notes-translate");
+        try {worker.start();}
+        catch (Throwable cannot) {v.translating=false;v.notesError="手機現在沒辦法開新的工作";redrawNotes(v);}
     }
 
     // ---------------------------------------------------------------- 聊天
@@ -2707,17 +2941,18 @@ final class ReaderView extends LinearLayout {
 
     private void home() {
         chronicleMode=false;
+        chronicleTrail=false;
         resetRequest();
         cancelLookup();
         clear();
         searchKeyword="";
         setPriceMode(false);
         // the same six entries as the pet ring, so the app and the floating window match
-        Runnable price=()->{if (compact && snapshotAction!=null) priceByScreenshot(); else enterPrice();};
+        Runnable price=()->{if (compact && snapshotAction!=null) openPrice(); else enterPrice();};
         Runnable settings=this::openSettings;   // 浮窗：在視窗裡顯示設定
         Runnable motions=()->getContext().startActivity(new Intent(getContext(),PetSettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         String[][] entries={{"📖","編年史"},{"💰","查價"},{"🛒","買裝"},{"🎭","動作"},{"⚔️","機體"},{"⚙️","設定"}};
-        Runnable[] runs={this::openChronicle,price,this::startFinder,motions,this::startCharacter,settings};
+        Runnable[] runs={this::openChronicle,price,this::startFinder,motions,this::openCharacter,settings};
         LinearLayout grid=null;
         for (int i=0;i<entries.length;i++) {
             if (i%3==0) {grid=horizontal();addRow(content,grid);}
@@ -2846,6 +3081,8 @@ final class ReaderView extends LinearLayout {
 
     private void find(String term,String keyword) {
         chronicleMode=true;
+        chronicleTrail=true;
+        if (term!=null && !term.trim().isEmpty() && term.length()<200) preferences.edit().putString("last_chronicle","find:"+term.trim()).apply();
         searchKeyword=keyword;
         resetRequest();
         cancelLookup();
@@ -3185,6 +3422,7 @@ final class ReaderView extends LinearLayout {
                             String[] answer=BuyAi.completeChain(context,"你是《流亡黯道》詞綴比對助手，只能從題目給的候選挑選，不可以自己編造詞綴；都不像就回 -1。",
                                 ScreenshotMods.prompt(result.missing));
                             int filled=ScreenshotMods.applyPicks(result.missing,answer[1],zh);
+                            result.aiAnswer=answer[1];
                             if (filled>0) result.notes.add("AI 從候選補上 "+filled+" 條（標 ⚠ 的請確認）");
                         } catch (Exception aiFailed) {
                             result.notes.add("AI 補救沒成功，對不到的先略過："+(aiFailed.getMessage()==null?aiFailed.getClass().getSimpleName():aiFailed.getMessage()));
@@ -3273,6 +3511,9 @@ final class ReaderView extends LinearLayout {
         try {
             if (!priceMode) setPriceMode(true);
             clear();
+            chronicleTrail=false;
+            shotResult=r;
+            saveShot();
             LinearLayout bar=backBar(this::returnToDatabase);
             Runnable self=()->showShot(r);
             String forRealm=realm();
@@ -3286,6 +3527,12 @@ final class ReaderView extends LinearLayout {
             addRow(content,label(ScreenshotPrice.kindLabel(r.kind)+(r.title.isEmpty()?"":"「"+r.title+"」"),18,INK,true));
             addRow(content,label("看圖："+BuyAi.label(reading.provider)+"（"+reading.model+"）· "+String.format(java.util.Locale.ROOT,"%.1f",reading.millis/1000.0)+" 秒",11,MUTED,false));
             for (String note:r.notes) addRow(content,label("・"+note,12,GOLD,false));
+            if (snapshotAction!=null) {
+                Button next=action("📸 再截一張（換下一件）",this::requestSnapshot);
+                next.setBackground(shape(GOLD,LINE,7));
+                next.setTextColor(BG);
+                addRow(content,next);
+            } else addRow(content,label("要查下一件：到遊戲裡按浮窗金色的「查」。",12,MUTED,false));
 
             LinearLayout box=new LinearLayout(getContext());
             box.setOrientation(VERTICAL);
@@ -3293,19 +3540,19 @@ final class ReaderView extends LinearLayout {
             box.setPadding(dp(9),dp(5),dp(9),dp(8));
             String type=ScreenshotPrice.or(r.typeZh,r.typeEn);
             if (r.kind.equals(ScreenshotPrice.RARE) && type!=null)
-                box.addView(toggle("指定基底："+type,r.typeOn,v->r.typeOn=v));
+                box.addView(toggle("指定基底："+type,r.typeOn,v->{r.typeOn=v;saveShot();}));
             if (r.categoryLabel!=null) box.addView(label("部位："+r.categoryLabel,13,INK,false));
-            if (r.links!=null) box.addView(toggle(r.links+" 連以上",r.linksOn,v->r.linksOn=v));
-            if (r.gemLevel!=null) box.addView(toggle("寶石等級 ≥ "+r.gemLevel,r.gemLevelOn,v->r.gemLevelOn=v));
-            if (r.quality!=null) box.addView(toggle("品質 ≥ "+r.quality+"%",r.qualityOn,v->r.qualityOn=v));
-            if (r.mapTier!=null) box.addView(toggle("地圖階級 T"+r.mapTier,r.mapTierOn,v->r.mapTierOn=v));
+            if (r.links!=null) box.addView(toggle(r.links+" 連以上",r.linksOn,v->{r.linksOn=v;saveShot();}));
+            if (r.gemLevel!=null) box.addView(toggle("寶石等級 ≥ "+r.gemLevel,r.gemLevelOn,v->{r.gemLevelOn=v;saveShot();}));
+            if (r.quality!=null) box.addView(toggle("品質 ≥ "+r.quality+"%",r.qualityOn,v->{r.qualityOn=v;saveShot();}));
+            if (r.mapTier!=null) box.addView(toggle("地圖階級 T"+r.mapTier,r.mapTierOn,v->{r.mapTierOn=v;saveShot();}));
             if (r.kind.equals(ScreenshotPrice.MAP)) {
-                box.addView(toggle("凋落",r.blighted,v->r.blighted=v));
-                box.addView(toggle("凋落蔓延",r.blightRavaged,v->r.blightRavaged=v));
+                box.addView(toggle("凋落",r.blighted,v->{r.blighted=v;saveShot();}));
+                box.addView(toggle("凋落蔓延",r.blightRavaged,v->{r.blightRavaged=v;saveShot();}));
             }
-            if (r.itemLevel!=null && r.kind.equals(ScreenshotPrice.RARE)) box.addView(toggle("物品等級 ≥ "+r.itemLevel,r.itemLevelOn,v->r.itemLevelOn=v));
-            if (!r.influences.isEmpty()) box.addView(toggle("勢力："+String.join("／",ScreenshotPrice.influenceLabels(r.influences)),r.influencesOn,v->r.influencesOn=v));
-            box.addView(toggle(r.corrupted?"已汙染（只找已汙染的）":"未汙染（只找未汙染的）",r.corruptedOn,v->r.corruptedOn=v));
+            if (r.itemLevel!=null && r.kind.equals(ScreenshotPrice.RARE)) box.addView(toggle("物品等級 ≥ "+r.itemLevel,r.itemLevelOn,v->{r.itemLevelOn=v;saveShot();}));
+            if (!r.influences.isEmpty()) box.addView(toggle("勢力："+String.join("／",ScreenshotPrice.influenceLabels(r.influences)),r.influencesOn,v->{r.influencesOn=v;saveShot();}));
+            box.addView(toggle(r.corrupted?"已汙染（只找已汙染的）":"未汙染（只找未汙染的）",r.corruptedOn,v->{r.corruptedOn=v;saveShot();}));
             if (!r.rows.isEmpty()) {
                 box.addView(label("詞綴（勾選要查的；右邊下拉選 T 階或搜尋下限）",13,MUTED,false));
                 LinearLayout all=horizontal();
@@ -3354,7 +3601,7 @@ final class ReaderView extends LinearLayout {
         LinearLayout line=horizontal();
         android.widget.CheckBox on=new android.widget.CheckBox(getContext());
         on.setChecked(row.on);
-        on.setOnCheckedChangeListener((v,checked)->row.on=checked);
+        on.setOnCheckedChangeListener((v,checked)->{row.on=checked;saveShot();});
         line.addView(on,new LayoutParams(-2,-2));
         LinearLayout texts=new LinearLayout(getContext());
         texts.setOrientation(VERTICAL);
@@ -3428,9 +3675,56 @@ final class ReaderView extends LinearLayout {
         }
     }
 
+    /** 這一張的結果存進手機（關掉重開 App 也能回來）；存不了就算了，不影響畫面。 */
+    private void saveShot() {
+        ScreenshotPrice.Result r=shotResult;
+        if (r==null) return;
+        try {ShotMemory.save(getContext().getFilesDir(),r);} catch (Exception ignored) {}
+    }
+
+    /**
+     * 圈圈／首頁的「查價」：有上次的截圖查價就直接回到那張結果卡片（勾選與數值照舊，不重新看圖）；
+     * 這次服務期間沒有，就從手機裡的存檔重建；都沒有才截圖。要換下一件按卡片上的「再截一張」或浮窗金色「查」。
+     */
+    void openPrice() {
+        if (shotBusy) {
+            if (!priceMode) setPriceMode(true);
+            showAiStatus("上一張還在看圖中，請等一下…");
+            return;
+        }
+        ScreenshotPrice.Result r=shotResult;
+        if (r!=null) {endInput();resetRequest();showShot(r);return;}
+        org.json.JSONObject saved=ShotMemory.load(getContext().getFilesDir());
+        if (saved==null) {priceByScreenshot();return;}
+        endInput();
+        resetRequest();
+        if (!priceMode) setPriceMode(true);
+        showCaptureStatus("讀取上次的截圖查價結果…");
+        int current=ticket;
+        Context context=getContext().getApplicationContext();
+        Thread worker=new Thread(()->{
+            ScreenshotPrice.Result restored=null;
+            try {
+                OfficialTerms zh=OfficialTerms.get(context), en=OfficialTerms.english(context);
+                TradeStatsSync.apply(context,zh,en);
+                restored=ShotMemory.fromJson(saved,zh,en,shotTiers(context));
+            } catch (Throwable broken) {restored=null;}
+            ScreenshotPrice.Result shown=restored;
+            post(()->{
+                if (disposed || current!=ticket) return;
+                if (shown==null) {priceByScreenshot();return;}
+                try {shotResult=shown;showShot(shown);}
+                catch (RuntimeException broken) {priceByScreenshot();}
+            });
+        },"screenshot-restore");
+        try {worker.start();} catch (Throwable cannot) {priceByScreenshot();}
+    }
+
     /** 送出查詢 → 開官方交易網；上方顯示精簡摘要，「上一頁」回到卡片微調。 */
     private void shotSearch(ScreenshotPrice.Result r) {
         try {
+            shotResult=r;
+            saveShot();
             if (!priceMode) setPriceMode(true);
             clear();
             Runnable adjust=()->showShot(r);
@@ -4831,6 +5125,7 @@ final class ReaderView extends LinearLayout {
             Toast.makeText(getContext(),"這個項目沒有可開啟的條目。",Toast.LENGTH_SHORT).show();
             return;
         }
+        if (chronicleTrail) preferences.edit().putString("last_chronicle","open:"+slug.trim()).apply();
         if (slug.startsWith(ChronicleDirectory.PREFIX)) {
             showChronicle(slug.substring(ChronicleDirectory.PREFIX.length()),parent);
             return;

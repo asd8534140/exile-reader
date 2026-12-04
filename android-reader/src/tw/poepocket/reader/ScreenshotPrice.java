@@ -98,6 +98,8 @@ final class ScreenshotPrice {
         /** 這次需要 AI 從候選補救的行（稀有裝才有）。 */
         final List<ScreenshotMods.Line> missing = new ArrayList<>();
         ScreenshotVision.Reading reading;
+        /** AI 從候選補救時的回覆（重建時照用，不再問 AI）；沒問過是 null。 */
+        String aiAnswer;
 
         /** 結果頁上方的一行摘要。 */
         String summary() {
