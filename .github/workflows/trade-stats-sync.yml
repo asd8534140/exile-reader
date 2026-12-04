@@ -1,0 +1,40 @@
+name: Trade stats sync
+
+# 官方交易市集（國際服英文＋台服繁中）完整詞綴庫 → assets/remote/trade-stats.*（App 啟動時自動同步）。
+# 只讀官方公開的資料 API，不用任何金鑰；每週一次（約 1 分鐘）或手動。
+on:
+  workflow_dispatch:
+  push:
+    branches: [ccr-91b85b83-2czs2d]
+    paths: [android-reader/tools/sync_trade_stats.py, .github/workflows/trade-stats-sync.yml]
+  schedule:
+    - cron: '17 19 * * 3'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download official trade stats
+        run: |
+          set -e
+          ua='exile-reader-sync/1.0 (+https://github.com/${{ github.repository }})'
+          for pair in "en https://www.pathofexile.com/api/trade/data/stats" "tw https://pathofexile.tw/api/trade/data/stats"; do
+            set -- $pair
+            code=$(curl -sS -A "$ua" -H 'Accept: application/json' --retry 2 --max-time 60 -o "$RUNNER_TEMP/$1.json" -w '%{http_code}' "$2" || echo 000)
+            echo "$1: HTTP $code, $(wc -c < "$RUNNER_TEMP/$1.json" 2>/dev/null || echo 0) bytes"
+            [ "$code" = 200 ] || { echo "::error::$2 回應 $code（官方可能擋了 GitHub 的機房），這次不更新"; exit 1; }
+          done
+      - name: Build bilingual table
+        run: python3 -I android-reader/tools/sync_trade_stats.py "$RUNNER_TEMP/en.json" "$RUNNER_TEMP/tw.json" android-reader/assets/remote
+      - name: Commit if changed
+        run: |
+          git add android-reader/assets/remote/trade-stats.tsv.gz android-reader/assets/remote/trade-stats.json
+          if git diff --cached --quiet; then echo "沒有變化"; exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "官方交易詞綴庫自動同步（國際服＋台服）"
+          git push origin HEAD:${{ github.ref_name }}
