@@ -1205,6 +1205,67 @@ final class ReaderView extends LinearLayout {
         return f;
     }
 
+    /**
+     * 頁面內專屬的打字搜尋框（更正詞綴／＋詞綴／更正物品／教詞頁）：和最上方的主搜尋框完全分開——
+     * 點了才開鍵盤；邊打字邊篩選（停 0.35 秒）、按鍵盤的搜尋或「搜尋」鈕立刻搜；× 清空。
+     * 只會呼叫 search 重畫下面的清單，不會改主搜尋框的字，也不會送出主查詢。
+     */
+    private EditText pageSearch(String initial,String hint,java.util.function.Consumer<String> search) {
+        LinearLayout box=horizontal();
+        box.setBackground(shape(PANEL,GOLD,8));
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        EditText f=new EditText(getContext());
+        f.setSingleLine(true);
+        f.setTextSize(15);
+        f.setTextColor(INK);
+        f.setHintTextColor(MUTED);
+        f.setHint(hint);
+        f.setInputType(InputType.TYPE_CLASS_TEXT);
+        f.setImeOptions(EditorInfo.IME_ACTION_SEARCH|EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        f.setFilters(new InputFilter[]{new InputFilter.LengthFilter(80)});
+        f.setPadding(dp(9),0,dp(2),0);
+        f.setBackgroundColor(Color.TRANSPARENT);
+        f.setText(initial==null?"":initial);
+        f.setFocusable(false);
+        f.setFocusableInTouchMode(false);
+        f.setOnTouchListener((v,e)->{
+            if (e.getAction()==android.view.MotionEvent.ACTION_UP) focusField(f);
+            return false;
+        });
+        Runnable[] pending={null};
+        Runnable now=()->{
+            if (pending[0]!=null) removeCallbacks(pending[0]);
+            pending[0]=null;
+            if (f.isAttachedToWindow()) search.accept(f.getText().toString());
+        };
+        f.setOnEditorActionListener((v,action,event)->{
+            if (action!=EditorInfo.IME_ACTION_SEARCH && action!=EditorInfo.IME_ACTION_DONE && event==null) return false;
+            now.run();
+            endInput();   // 收鍵盤（只收這一格的；主搜尋框不受影響）
+            return true;
+        });
+        Button clearText=overlayControl("×","清除搜尋文字",()->f.setText(""));
+        clearText.setVisibility(f.length()==0?GONE:VISIBLE);
+        f.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence text,int start,int count,int after) {}
+            public void onTextChanged(CharSequence text,int start,int before,int count) {}
+            public void afterTextChanged(Editable text) {
+                clearText.setVisibility(text.length()==0?GONE:VISIBLE);
+                if (pending[0]!=null) removeCallbacks(pending[0]);
+                Runnable later=()->{pending[0]=null;if (f.isAttachedToWindow()) search.accept(f.getText().toString());};
+                pending[0]=later;
+                postDelayed(later,350);
+            }
+        });
+        box.addView(f,new LayoutParams(0,dp(44),1));
+        box.addView(clearText,new LayoutParams(dp(38),dp(44)));
+        Button go=action("搜尋",()->{now.run();endInput();});
+        go.setTextSize(13);
+        box.addView(go,new LayoutParams(-2,dp(40)));
+        addRow(content,box);
+        return f;
+    }
+
     /** 讓浮窗裡的某個輸入格拿到鍵盤（和設定頁的鑰匙欄同一套）。 */
     private void focusField(EditText field) {
         if (editing) endInput();
@@ -1231,73 +1292,81 @@ final class ReaderView extends LinearLayout {
         addRow(content,label(item?"更正物品":"更正詞綴",19,INK,true));
         addRow(content,label(now.isEmpty()?"新增一條":"目前：「"+TradeFinder.prettyLabel(now)+"」",14,MUTED,false));
         addRow(content,label(source.isEmpty()?"這條沒有原文寫法，選好後只替換、不記住。":"選好後會永久記住：「"+source+"」＝ 你選的官方名稱",12,GOLD,false));
+        EditText[] box={null};   // 類型改了重畫頁面時，把框裡打到一半的字帶過去
         if (!item) {
             Button kind=action("類型："+GeminiSearch.typeLabel(type)+" ▾",()->{});
             kind.setOnClickListener(view->{
                 List<String> labels=new ArrayList<>();
                 int picked=-1;
                 for (int i=0;i<GeminiSearch.TYPES.length;i++) {labels.add(GeminiSearch.typeLabel(GeminiSearch.TYPES[i]));if (GeminiSearch.TYPES[i].equals(type)) picked=i;}
-                dropdown(kind,labels,picked,i->correctGemini(sentence,plan,target,false,typed,GeminiSearch.TYPES[i]));
+                dropdown(kind,labels,picked,i->correctGemini(sentence,plan,target,false,box[0]==null?typed:box[0].getText().toString(),GeminiSearch.TYPES[i]));
             });
             addRow(content,kind);
         }
-        String search=!typed.isEmpty()?typed:!now.isEmpty()?TradeFinder.prettyLabel(now).replace("N","").trim():source;
-        addRow(content,action(typed.isEmpty()?"打字搜尋官方字庫表":"換個字搜尋（目前：「"+typed+"」）",()->{
-            craftTargetSearch=term->correctGemini(sentence,plan,target,item,term,type);
-            query.setHint(item?"打物品名稱，例如 風暴籠罩":"打詞綴，例如 腐化之血、最大生命、未連結（逃脫不能）、多里亞尼（永恆珠寶）");
-            query.setText(search);
-            beginInput();
-        }));
-        addRow(content,label(search.isEmpty()?"請按上面的按鈕打字搜尋。":"「"+search+"」找到的官方名稱（點一下替換）：",12,MUTED,false));
-        if (search.isEmpty()) return;
-        int current=ticket;
+        String initial=!typed.isEmpty()?typed:!now.isEmpty()?TradeFinder.prettyLabel(now).replace("N","").trim():source;
+        TextView heading=label("",12,MUTED,false);
+        LinearLayout results=new LinearLayout(getContext());
+        results.setOrientation(VERTICAL);
+        int[] generation={0};
         Context context=getContext();
-        lookupIo.execute(()->{
-            OfficialTerms terms;
-            try {terms=OfficialTerms.get(context);} catch (java.io.IOException bad) {terms=null;}
-            OfficialTerms found=terms;
-            List<OfficialTerms.Item> items=found==null||!item?new ArrayList<>():found.searchItems(search,30);
-            List<OfficialTerms.Stat> stats=found==null||item?new ArrayList<>():found.searchStats(search,30);
-            post(()->{
-                if (disposed || current!=ticket) return;
-                if (items.isEmpty() && stats.isEmpty()) {addRow(content,label("字庫表沒有相符的名稱，換個字搜尋看看。",13,MUTED,false));return;}
-                for (OfficialTerms.Item it:items) {
-                    Button pick=action(it.describe(),()->{
-                        GeminiSearch.setItem(plan,it,source,false,false);
-                        rememberGemini(new SearchMemory.Rule(source,it.name,SearchMemory.Rule.ITEM,""));
-                        back.run();
-                    });
-                    pick.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
-                    addRow(content,pick);
-                }
-                java.util.function.Consumer<OfficialTerms.Stat> choose=st->{
-                    TradeFinder.Condition replaced=GeminiSearch.condition(st,type,source,
-                        target==null||target.min==null?null:(double)target.min,target==null||target.max==null?null:(double)target.max,false,false);
-                    int at=target==null?-1:plan.conditions.indexOf(target);
-                    if (at>=0) plan.conditions.set(at,replaced); else plan.conditions.add(replaced);
-                    rememberGemini(new SearchMemory.Rule(source,st.text,SearchMemory.Rule.STAT,type));
-                    back.run();
-                };
-                java.util.Set<String> families=new java.util.HashSet<>();
-                for (OfficialTerms.Stat st:stats) {
-                    if (st.hasOption()) {
-                        // 帶下拉選項的詞綴（逃脫不能的核心天賦…）：同一組只列一次，點了在版面內展開選項
-                        if (!families.add(st.baseId())) continue;
-                        List<OfficialTerms.Stat> family=found.family(st);
-                        List<String> options=new ArrayList<>();
-                        for (OfficialTerms.Stat member:family) options.add(OfficialTerms.optionLabel(member,family));
-                        Button pick=action(TradeFinder.prettyLabel(OfficialTerms.optionTemplate(st,family))+"（"+family.size()+" 個選項 ▾）",()->{});
-                        pick.setOnClickListener(view->dropdown(pick,options,family.indexOf(st),i->choose.accept(family.get(i))));
+        java.util.function.Consumer<String> fill=term->{
+            String search=term==null?"":term.trim();
+            int gen=++generation[0];
+            results.removeAllViews();
+            heading.setText(search.isEmpty()?"在上面的框打字搜尋官方字庫（只篩選下面的清單，不會動到最上面的查詢）。":"「"+search+"」找到的官方名稱（點一下替換）：");
+            if (search.isEmpty()) return;
+            int current=ticket;
+            lookupIo.execute(()->{
+                OfficialTerms terms;
+                try {terms=OfficialTerms.get(context);} catch (java.io.IOException bad) {terms=null;}
+                OfficialTerms found=terms;
+                List<OfficialTerms.Item> items=found==null||!item?new ArrayList<>():found.searchItems(search,30);
+                List<OfficialTerms.Stat> stats=found==null||item?new ArrayList<>():found.searchStats(search,30);
+                post(()->{
+                    if (disposed || current!=ticket || gen!=generation[0] || !results.isAttachedToWindow()) return;
+                    if (items.isEmpty() && stats.isEmpty()) {addRow(results,label("字庫表沒有相符的名稱，換個字搜尋看看。",13,MUTED,false));return;}
+                    for (OfficialTerms.Item it:items) {
+                        Button pick=action(it.describe(),()->{
+                            GeminiSearch.setItem(plan,it,source,false,false);
+                            rememberGemini(new SearchMemory.Rule(source,it.name,SearchMemory.Rule.ITEM,""));
+                            back.run();
+                        });
                         pick.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
-                        addRow(content,pick);
-                        continue;
+                        addRow(results,pick);
                     }
-                    Button pick=action(TradeFinder.prettyLabel(st.text),()->choose.accept(st));
-                    pick.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
-                    addRow(content,pick);
-                }
+                    java.util.function.Consumer<OfficialTerms.Stat> choose=st->{
+                        TradeFinder.Condition replaced=GeminiSearch.condition(st,type,source,
+                            target==null||target.min==null?null:(double)target.min,target==null||target.max==null?null:(double)target.max,false,false);
+                        int at=target==null?-1:plan.conditions.indexOf(target);
+                        if (at>=0) plan.conditions.set(at,replaced); else plan.conditions.add(replaced);
+                        rememberGemini(new SearchMemory.Rule(source,st.text,SearchMemory.Rule.STAT,type));
+                        back.run();
+                    };
+                    java.util.Set<String> families=new java.util.HashSet<>();
+                    for (OfficialTerms.Stat st:stats) {
+                        if (st.hasOption()) {
+                            // 帶下拉選項的詞綴（逃脫不能的核心天賦…）：同一組只列一次，點了在版面內展開選項
+                            if (!families.add(st.baseId())) continue;
+                            List<OfficialTerms.Stat> family=found.family(st);
+                            List<String> options=new ArrayList<>();
+                            for (OfficialTerms.Stat member:family) options.add(OfficialTerms.optionLabel(member,family));
+                            Button pick=action(TradeFinder.prettyLabel(OfficialTerms.optionTemplate(st,family))+"（"+family.size()+" 個選項 ▾）",()->{});
+                            pick.setOnClickListener(view->dropdown(pick,options,family.indexOf(st),i->choose.accept(family.get(i))));
+                            pick.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+                            addRow(results,pick);
+                            continue;
+                        }
+                        Button pick=action(TradeFinder.prettyLabel(st.text),()->choose.accept(st));
+                        pick.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+                        addRow(results,pick);
+                    }
+                });
             });
-        });
+        };
+        box[0]=pageSearch(initial,item?"打物品名稱，例如 風暴籠罩":"打詞綴，例如 腐化之血、最大生命、逃脫不能",fill);
+        addRow(content,heading);
+        addRow(content,results);
+        fill.accept(initial);
     }
 
     /** 更正後自動永久記住（原文寫法空白就只替換）。 */
@@ -1504,28 +1573,35 @@ final class ReaderView extends LinearLayout {
         kinds.addView(category,new LayoutParams(0,dp(40),1));
         kinds.addView(action("忽略這個詞",()->learn(word,"ignore","","忽略",sentence)),new LayoutParams(0,dp(40),1));
         addRow(content,kinds);
-        addRow(content,action(typed.isEmpty()?"搜尋詞綴（完整官方目錄 "+SearchKnowledge.catalogZh().size()+" 條）":"換個字搜尋（目前：「"+typed+"」）",()->{
-            craftTargetSearch=term->teachWord(word,sentence,term);
-            query.setHint("打詞綴的意思，例如 暴擊加成、移動速度");
-            query.setText(typed);
-            beginInput();
-        }));
-        addRow(content,label(typed.isEmpty()?"可能的詞綴（依「"+word+"」與整句找；不對就上面搜尋）：":"「"+typed+"」找到的詞綴：",12,MUTED,false));
-        int current=ticket;
-        lookupIo.execute(()->{
-            loadSearchLexicon(getContext());
-            List<TeachPicker.Choice> list=TeachPicker.candidates(word,sentence,typed,24);
-            post(()->{
-                if (disposed || current!=ticket) return;
-                if (list.isEmpty()) {addRow(content,label("找不到相符的詞綴，換個說法搜尋，或丟到聊天室讓小克查。",13,MUTED,false));return;}
-                for (TeachPicker.Choice c:list) {
-                    Button pick=action(c.label+(c.kind.isEmpty()?"":"　· "+c.kind),()->learn(word,"stat",c.id,c.label,sentence));
-                    pick.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
-                    pick.setAllCaps(false);
-                    addRow(content,pick);
-                }
+        TextView heading=label("",12,MUTED,false);
+        LinearLayout results=new LinearLayout(getContext());
+        results.setOrientation(VERTICAL);
+        int[] generation={0};
+        java.util.function.Consumer<String> fill=term->{
+            String search=term==null?"":term.trim();
+            int gen=++generation[0];
+            results.removeAllViews();
+            heading.setText(search.isEmpty()?"可能的詞綴（依「"+word+"」與整句找；不對就在上面的框打字搜尋）：":"「"+search+"」找到的詞綴：");
+            int current=ticket;
+            lookupIo.execute(()->{
+                loadSearchLexicon(getContext());
+                List<TeachPicker.Choice> list=TeachPicker.candidates(word,sentence,search,24);
+                post(()->{
+                    if (disposed || current!=ticket || gen!=generation[0] || !results.isAttachedToWindow()) return;
+                    if (list.isEmpty()) {addRow(results,label("找不到相符的詞綴，換個說法搜尋，或丟到聊天室讓小克查。",13,MUTED,false));return;}
+                    for (TeachPicker.Choice c:list) {
+                        Button pick=action(c.label+(c.kind.isEmpty()?"":"　· "+c.kind),()->learn(word,"stat",c.id,c.label,sentence));
+                        pick.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+                        pick.setAllCaps(false);
+                        addRow(results,pick);
+                    }
+                });
             });
-        });
+        };
+        pageSearch(typed,"搜尋詞綴（完整官方目錄 "+SearchKnowledge.catalogZh().size()+" 條），例如 暴擊加成、移動速度",fill);
+        addRow(content,heading);
+        addRow(content,results);
+        fill.accept(typed);
     }
 
     private void learn(String word,String kind,String value,String label,String sentence) {
