@@ -9,6 +9,11 @@ echo.
 set EXE=
 if exist "%~dp0PoePet.exe" set EXE=%~dp0PoePet.exe
 if not defined EXE if exist "%~dp0bin\PoePet.exe" set EXE=%~dp0bin\PoePet.exe
+if not defined EXE if exist "%~dp0build.bat" (
+  echo 找不到 PoePet.exe，正在用 Windows 內建編譯器現場編譯…
+  call "%~dp0build.bat"
+  if exist "%~dp0bin\PoePet.exe" set EXE=%~dp0bin\PoePet.exe
+)
 if not defined EXE (
   echo [錯誤] 找不到 PoePet.exe。請確認壓縮檔已完整解壓，並把這個腳本放在 PoePet.exe 旁邊。
   goto :end
