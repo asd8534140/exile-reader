@@ -1,3 +1,4 @@
 tests/*.exe
 .cache/
 dist/
+bin/

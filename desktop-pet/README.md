@@ -4,7 +4,7 @@ Windows 桌面小精靈：永遠置頂、透明背景、可拖曳。在遊戲裡
 
 ## 怎麼開啟測試
 
-1. 雙擊 **`啟動桌寵.bat`**（已附預先編好的 `bin\PoePet.exe`，動畫素材在 `data\pet\`；若 exe 不見，會自動用 Windows 內建編譯器重編，不需安裝任何東西）。**解壓即用版**：執行 `package.bat`（或下載 GitHub Actions 的 `PoePet-windows-test-build`），得到 `PoePet.exe + pet\ + Start-PoePet.bat`。
+1. 雙擊 **`啟動桌寵.bat`**（第一次執行會用 Windows 內建的 C# 編譯器現場編出 `bin\PoePet.exe`，不需安裝任何東西；動畫素材在 `data\pet\`。**倉庫不再附 Linux 編的 exe**，因為它在 Windows 上沒驗證過）。**解壓即用版**：執行 `package.bat`（或下載 GitHub Actions 的 `PoePet-windows-test-build`），得到 `PoePet.exe + pet\ + Start-PoePet.bat + Diagnose-PoePet.bat`。**啟動沒反應請先雙擊 `Diagnose-PoePet.bat`**（視窗不會自動關閉），並看 `%APPDATA%\PoePet\startup.log`。
 2. 螢幕右下角出現原版橘髮女僕小克（Android 1.29.12 的 orange-maid，29 個動作），系統匣也有圖示（右鍵可離開）。**拖曳**移動（懸空→落地）、**點一下** = Q 彈＋頭頂圈圈選單（編年史／查價／幫我買／動作／機體／設定／離開）與聊天小長條，再點一次收起。閒置會做待機小動作，10 分鐘後睡著，碰一下就醒。動畫預覽見 `docs/preview/`。
 3. 不開遊戲也能測：複製下面任一段文字，小精靈會變驚嘆號並展開面板。
 

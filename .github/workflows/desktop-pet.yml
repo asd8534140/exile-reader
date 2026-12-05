@@ -17,6 +17,23 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Control test - the earlier mono-built PoePet.exe (commit d80cdce) on real Windows (report only)
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $old = Join-Path $env:RUNNER_TEMP 'old-mono-build'
+          New-Item -ItemType Directory -Force "$old\pet" | Out-Null
+          git show d80cdce:desktop-pet/bin/PoePet.exe | Set-Content -Path "$old\PoePet.exe" -AsByteStream
+          Copy-Item desktop-pet\data\pet\* "$old\pet\"
+          $p = Start-Process "$old\PoePet.exe" -PassThru
+          Start-Sleep -Seconds 12
+          if ($p.HasExited) { Write-Host "RESULT: earlier mono-built exe EXITED early, code $($p.ExitCode)" } else { Write-Host 'RESULT: earlier mono-built exe is alive'; Stop-Process -Id $p.Id -Force }
+          Get-Process PoePet -ErrorAction SilentlyContinue | Stop-Process -Force
+          $err = Join-Path $env:APPDATA 'PoePet\error.log'
+          if (Test-Path $err) { Get-Content $err -Tail 30 -Encoding UTF8 }
+          Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='.NET Runtime','Application Error'} -MaxEvents 5 -ErrorAction SilentlyContinue | Format-List TimeCreated, Message
       - name: Secret scan (no hard-coded keys / tokens)
         shell: bash
         run: python3 desktop-pet/tools/scan_secrets.py
