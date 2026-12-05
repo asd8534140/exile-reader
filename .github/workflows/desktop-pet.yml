@@ -25,7 +25,7 @@ jobs:
         run: |
           $old = Join-Path $env:RUNNER_TEMP 'old-mono-build'
           New-Item -ItemType Directory -Force "$old\pet" | Out-Null
-          git show d80cdce:desktop-pet/bin/PoePet.exe | Set-Content -Path "$old\PoePet.exe" -AsByteStream
+          cmd /c "git show d80cdce:desktop-pet/bin/PoePet.exe > `"$old\PoePet.exe`""
           Copy-Item desktop-pet\data\pet\* "$old\pet\"
           $p = Start-Process "$old\PoePet.exe" -PassThru
           Start-Sleep -Seconds 12
