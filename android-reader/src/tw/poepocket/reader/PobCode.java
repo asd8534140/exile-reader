@@ -78,6 +78,30 @@ final class PobCode {
         final List<Spec> specs=new ArrayList<>();
         final List<Named<SkillGroup>> skillSets=new ArrayList<>();
         final List<Named<Item>> itemSets=new ArrayList<>();
+
+        /** Prefer a unique matching title; numbered stage markers and parallel sets cover other author layouts. */
+        int stageSet(int spec,List<? extends Named<?>> sets,int marked,int current) {
+            String title=stageKey(specs.get(spec).title);
+            int found=-1;
+            for (int i=0;i<sets.size();i++) {
+                if (!title.equals(stageKey(sets.get(i).title))) continue;
+                if (found>=0) return current;
+                found=i;
+            }
+            if (found>=0) return found;
+            if (marked>=0) return marked;
+            if (sets.size()==specs.size()) return spec;
+            return current;
+        }
+    }
+
+    private static String stageKey(String title) {
+        return plainNotes(title).trim().replaceAll("\\s+"," ").toLowerCase(java.util.Locale.ROOT);
+    }
+
+    private static String setTitle(Element set,String fallback) {
+        String title=plainNotes(set.attr("title")).trim();
+        return title.isEmpty()?fallback:title;
     }
 
     /** PoB class ids (Tree Spec classId). */
@@ -164,8 +188,7 @@ final class PobCode {
             int i=0;
             for (Element spec:tree.select("Spec")) {
                 i++;
-                String title=spec.attr("title").trim();
-                Spec parsed=new Spec(title.isEmpty()?"天賦樹 "+i:title,spec.attr("treeVersion"),toInt(spec.attr("classId")),toInt(spec.attr("ascendClassId")));
+                Spec parsed=new Spec(setTitle(spec,"天賦樹 "+i),spec.attr("treeVersion"),toInt(spec.attr("classId")),toInt(spec.attr("ascendClassId")));
                 for (String id:spec.attr("nodes").split(",")) if (!id.trim().isEmpty()) parsed.nodes.add(toInt(id));
                 for (Element socket:spec.select("Sockets > Socket")) {int item=toInt(socket.attr("itemId")); if (item>0) parsed.socketRaw.add(new int[]{toInt(socket.attr("nodeId")),item});}
                 java.util.regex.Matcher pick=java.util.regex.Pattern.compile("\\{(\\d+),(\\d+)\\}").matcher(spec.attr("masteryEffects"));
@@ -193,7 +216,7 @@ final class PobCode {
                 int i=0;
                 for (Element set:sets) {
                     i++;
-                    Named<SkillGroup> named=new Named<>(set.attr("title").trim().isEmpty()?"技能組 "+i:set.attr("title").trim());
+                    Named<SkillGroup> named=new Named<>(setTitle(set,"技能組 "+i));
                     for (Element skill:set.select("Skill")) addGroup(named.list,skill);
                     build.skillSets.add(named);
                 }
@@ -229,7 +252,7 @@ final class PobCode {
                 int i=0;
                 for (Element set:sets) {
                     i++;
-                    Named<Item> named=new Named<>(set.attr("title").trim().isEmpty()?"裝備組 "+i:set.attr("title").trim());
+                    Named<Item> named=new Named<>(setTitle(set,"裝備組 "+i));
                     addItems(named.list,set.select("Slot"),byId);
                     build.itemSets.add(named);
                 }

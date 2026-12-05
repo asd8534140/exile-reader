@@ -32,13 +32,25 @@ final class PobCodeCheck {
 
         // tree versions
         expect(build.specs.size() == 2 && build.activeSpec == 1 && build.specs.get(0).title.equals("Lv 20"), "specs");
+        PobCode.Build stages=PobCode.parseXml(xml.replace("title=\"Lv 20\"","title=\"^1 Lv 20 ^x00FF88\"")
+            .replace("title=\"最終\"","title=\"^xCE82BF畢業^9\"")
+            .replace("<ItemSet id=\"1\" title=\"練等\"","<ItemSet id=\"1\" title=\"^7畢業\"")
+            .replace("<ItemSet id=\"2\" title=\"畢業\"","<ItemSet id=\"2\" title=\"^4練等\""));
+        expect(stages.specs.get(0).title.equals("Lv 20") && stages.specs.get(1).title.equals("畢業"),"stage colours stripped");
+        expect(stages.stageSet(1,stages.skillSets,-1,0)==1 && stages.stageSet(1,stages.itemSets,-1,1)==0,"both tabs follow the stage, including reordered sets");
+        expect(stages.stageSet(0,stages.skillSets,-1,1)==0,"parallel sets follow an unlabeled stage");
+        expect(stages.stageSet(1,stages.itemSets.subList(1,2),-1,0)==0,"standalone sets keep the current choice");
         PassiveTable tree = PassiveTable.load(new java.io.FileInputStream(args[1]));
         PassiveTable.View first = tree.view(build.specs.get(0), null);
         PassiveTable.View last = tree.view(build.specs.get(1), build.specs.get(0));
         expect(first.notables.size() == 1 && first.notables.get(0).shown().equals("處決者"), "Lv 20 notable in 台服");
         expect(last.keystones.get(0).shown().equals("瓦爾冥約") && last.ascendancy.equals("Necromancer"), "keystone + ascendancy");
         expect(last.ascendancyNotables.size() == 2 && last.ascendancyNotables.get(1).shown().equals("屍骨盟約"), "ascendancy notables");
+        expect(last.ascendancyPassives.size()>last.ascendancyNotables.size(),"small ascendancy passives are shown too");
         expect(last.points == 4, "points: small + notable + keystone + unknown id (ascendancy nodes and start not counted): " + last.points);
+        build.specs.get(1).masteries.put(99999,1);
+        build.specs.get(1).masteries.put(90001,2);
+        expect(tree.view(build.specs.get(1),null).points==5,"a mastery counts exactly once even when missing from nodes");
         java.util.List<String> added = new java.util.ArrayList<>();
         for (PassiveTable.Node n : last.added) added.add(n.shown());
         expect(added.equals(java.util.Arrays.asList("瓦爾冥約", "吞噬精華", "屍骨盟約")) && last.addedSmall == 1, "added since Lv 20: " + added + " +" + last.addedSmall);

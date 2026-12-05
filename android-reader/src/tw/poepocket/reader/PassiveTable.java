@@ -27,6 +27,7 @@ final class PassiveTable {
         String ascendancy="";
         int points;
         final List<Node> keystones=new ArrayList<>(), notables=new ArrayList<>(), ascendancyNotables=new ArrayList<>();
+        final List<Node> ascendancyPassives=new ArrayList<>();
         final List<Node> added=new ArrayList<>();      // named nodes not in the previous version
         int addedSmall;                                 // other nodes added
     }
@@ -51,8 +52,8 @@ final class PassiveTable {
 
     View view(PobCode.Spec spec,PobCode.Spec previous) {
         View view=new View();
-        Set<Integer> before=previous==null?null:new LinkedHashSet<>(previous.nodes);
-        for (int id:spec.nodes) {
+        Set<Integer> before=previous==null?null:allocated(previous);
+        for (int id:allocated(spec)) {
             Node node=nodes.get(id);
             boolean isNew=before!=null && !before.contains(id);
             if (node==null) {
@@ -62,7 +63,11 @@ final class PassiveTable {
             }
             if (node.type=='S') {view.ascendancy=node.ascendancy;continue;}   // free start node
             if (node.type=='C') continue;                                      // class start
-            if (node.type=='a') {if (view.ascendancy.isEmpty()) view.ascendancy=node.ascendancy;continue;}
+            if (node.type=='a' || node.type=='A') {
+                view.ascendancyPassives.add(node);
+                if (view.ascendancy.isEmpty()) view.ascendancy=node.ascendancy;
+            }
+            if (node.type=='a') continue;
             if (node.type=='A') {
                 view.ascendancyNotables.add(node);
                 if (view.ascendancy.isEmpty()) view.ascendancy=node.ascendancy;
@@ -73,5 +78,11 @@ final class PassiveTable {
             if (isNew) view.added.add(node);
         }
         return view;
+    }
+
+    static Set<Integer> allocated(PobCode.Spec spec) {
+        Set<Integer> ids=new LinkedHashSet<>(spec.nodes);
+        ids.addAll(spec.masteries.keySet());
+        return ids;
     }
 }

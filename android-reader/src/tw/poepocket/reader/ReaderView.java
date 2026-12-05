@@ -1419,6 +1419,10 @@ final class ReaderView extends LinearLayout {
                 StashAppraiser.Index names=stashIndex();
                 TradeFinder.Items uniques=finderItems();
                 PassiveTable tree=passiveTable();
+                if (!build.specs.isEmpty()) {
+                    masteryEffects();
+                    modTranslator();
+                }
                 post(()->{
                     if (disposed || current!=ticket) return;
                     String title=pobTitle(build);
@@ -1532,8 +1536,9 @@ final class ReaderView extends LinearLayout {
         v.selSpec=spec;v.selSkill=skillSet;v.selItem=itemSet;v.lastTab=shownTab;
         shownPob=v;shownPobTab=shownTab;pobRedraw=self;
         sessionPob=v;
+        if (shownTab>=1 && shownTab<=3) pobStageSelector(v,shownTab,spec);
         if (shownTab==0) pobDamage(v);
-        else if (shownTab==1) pobTree(v,spec,skillSet,itemSet);
+        else if (shownTab==1) pobTree(v,spec);
         else if (shownTab==2) pobSkills(v,spec,skillSet,itemSet);
         else if (shownTab==3) pobItems(v,spec,skillSet,itemSet,self);
         else pobNotes(v);
@@ -1726,22 +1731,109 @@ final class ReaderView extends LinearLayout {
         addRow(content,scrollRow);
     }
 
-    private void pobTree(PobView v,int spec,int skillSet,int itemSet) {
+    private void pobStageSelector(PobView v,int tab,int spec) {
+        PobCode.Build build=v.build;
+        if (build.specs.size()<=1) return;
+        List<String> titles=new ArrayList<>();
+        for (PobCode.Spec stage:build.specs) titles.add(stage.title);
+        android.widget.Spinner stages=new android.widget.Spinner(getContext(),android.widget.Spinner.MODE_DROPDOWN);
+        stages.setContentDescription("選擇機體階段");
+        android.widget.ArrayAdapter<String> adapter=new android.widget.ArrayAdapter<String>(
+            getContext(),android.R.layout.simple_spinner_item,titles) {
+            @Override public View getView(int position,View convertView,android.view.ViewGroup parent) {
+                TextView selected=(TextView)super.getView(position,convertView,parent);
+                selected.setTextColor(INK);
+                return selected;
+            }
+        };
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        stages.setAdapter(adapter);
+        stages.setMinimumHeight(dp(48));
+        stages.setSelection(spec,false);
+        stages.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(android.widget.AdapterView<?> parent,View item,int position,long id) {
+                if (position==spec || stages.getParent()!=content) return;
+                GuideAutoReader.PobSelection marked=GuideAutoReader.matchingLoadout(titles.get(position),build);
+                int skills=build.stageSet(position,build.skillSets,marked.skills,v.selSkill);
+                int items=build.stageSet(position,build.itemSets,marked.items,v.selItem);
+                renderPob(v,tab,position,skills,items);
+            }
+            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+        });
+        addRow(content,stages);
+    }
+
+    private void pobTree(PobView v,int spec) {
         PobCode.Build build=v.build;
         if (build.specs.isEmpty()) {addRow(content,label("這份 PoB 沒有天賦樹資料。",14,MUTED,false));return;}
-        List<String> titles=new ArrayList<>();
-        for (PobCode.Spec s:build.specs) titles.add(s.title);
-        chooser(titles,spec,i->renderPob(v,1,i,skillSet,itemSet));
         PobCode.Spec current=build.specs.get(spec);
-        PassiveTable.View view=v.tree.view(current,spec>0?build.specs.get(spec-1):null);
-        String cls=current.classId>=0 && current.classId<PobCode.CLASSES.length?className(PobCode.CLASSES[current.classId]):"";
-        // the ascendancy the build file names (PoB's own) wins over the one guessed from node ids: older passive data still files some
-        // of 3.25's Warden nodes under the old Raider, so the title said Warden while this line said Raider
-        String ascendancy=view.ascendancy.isEmpty()?"":!build.ascendancy.isEmpty()?build.ascendancy:view.ascendancy;
-        addRow(content,label(cls+(ascendancy.isEmpty()?"":" · "+className(ascendancy))+" · 天賦點 約 "+view.points
-            +(current.treeVersion.isEmpty()?"":" · 樹版本 "+current.treeVersion.replace('_','.')),14,INK,false));
+        PobCode.Spec previous=spec>0?build.specs.get(spec-1):null;
+        PassiveTable.View view=v.tree.view(current,previous);
+        String cls=current.classId>=0 && current.classId<PobCode.CLASSES.length?PobCode.CLASSES[current.classId]:build.className;
+        PobCode.Spec original=build.specs.get(build.activeSpec);
+        boolean sameAscendancy=current.classId==original.classId && current.ascendClassId==original.ascendClassId;
+        String ascendancy=sameAscendancy && !build.ascendancy.isEmpty()?build.ascendancy:view.ascendancy;
+        String who=className(cls)+(ascendancy.isEmpty()?"":"／"+className(ascendancy));
+        String level=build.level>0?String.valueOf(build.level):"未知";
+        String points=("3_30".equals(current.treeVersion)?"":"約 ")+view.points;
+        addRow(content,label(who+" · 等級 "+level+" · 已用天賦點數 "+points,14,INK,true));
+
+        java.util.Map<String,String> translations=PobZhPack.tree(getContext());
+        List<TreeExtras.Row> extras=TreeExtras.rows(current,masteryEffects(),translations::get,modTranslator()::translate);
+        passiveCard("昇華天賦",passiveNames(view.ascendancyPassives,java.util.Collections.emptyList()));
+        passiveCard("關鍵天賦",passiveNames(view.keystones,java.util.Collections.emptyList()));
+        List<String> masteries=new ArrayList<>(),overrides=new ArrayList<>();
+        for (TreeExtras.Row row:extras) {
+            if ("專精".equals(row.kind)) masteries.add(extraText(row));
+            else overrides.add(extraText(row));
+        }
+        passiveCard("專精效果",masteries);
+        passiveCard("大天賦",passiveNames(view.notables,view.added));
+        if (!overrides.isEmpty()) passiveCard("紋身與符文嫁接",overrides);
+        if (!extras.isEmpty()) {
+            addRow(content,action(translations.isEmpty()?"匯入 PoB 繁中語言包":"重新匯入 PoB 繁中語言包",()->{
+                Intent open=new Intent(getContext(),PobZhImportActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(open);
+            }));
+        }
+
+        LinearLayout panel=new LinearLayout(getContext());
+        panel.setOrientation(VERTICAL);
+        panel.setVisibility(GONE);
+        Button toggle=action("展開天賦樹圖",()->{});
+        toggle.setMinimumHeight(dp(48));
+        toggle.setOnClickListener(ignored->{
+            boolean expand=panel.getVisibility()!=VISIBLE;
+            if (expand && panel.getChildCount()==0) renderPobTreeMap(panel,v.tree,current,extras);
+            panel.setVisibility(expand?VISIBLE:GONE);
+            toggle.setText(expand?"收合天賦樹圖":"展開天賦樹圖");
+            syncPanels();
+        });
+        addRow(content,toggle);
+        addRow(content,panel);
+    }
+
+    private static List<String> passiveNames(List<PassiveTable.Node> nodes,List<PassiveTable.Node> added) {
+        List<String> names=new ArrayList<>();
+        for (PassiveTable.Node node:nodes) {
+            if (!node.shown().isEmpty()) names.add(node.shown()+(added.contains(node)?"（本階段新增）":""));
+        }
+        return names;
+    }
+
+    private void passiveCard(String title,List<String> rows) {
+        LinearLayout card=new LinearLayout(getContext());
+        card.setOrientation(VERTICAL);
+        card.setPadding(dp(10),dp(8),dp(10),dp(8));
+        card.setBackground(shape(PANEL,LINE,9));
+        card.addView(label(title,14,GOLD,true));
+        if (rows.isEmpty()) addRow(card,label("本階段未配置",13,MUTED,false));
+        for (String text:rows) addRow(card,label(text,14,INK,false));
+        addRow(content,card);
+    }
+
+    private void renderPobTreeMap(LinearLayout panel,PassiveTable names,PobCode.Spec current,List<TreeExtras.Row> extras) {
         try {
-            PassiveTable names=v.tree;
             // jewel radius rings as PoB draws them: the socket (or Impossible Escape's keystone) is the centre; no Radius line = no ring
             java.util.Map<Integer,int[]> radii=new java.util.LinkedHashMap<>();
             java.util.Map<Integer,JewelRadius> radiusOf=new java.util.HashMap<>();
@@ -1759,9 +1851,8 @@ final class ReaderView extends LinearLayout {
                 }
                 radii.put(centre,new int[]{r.inner,r.outer});
             }
-            TreeMapView map=new TreeMapView(getContext(),TreeMapView.geometry(getContext()),new java.util.HashSet<>(current.nodes),current.jewels.keySet(),radii);
+            TreeMapView map=new TreeMapView(getContext(),TreeMapView.geometry(getContext()),PassiveTable.allocated(current),current.jewels.keySet(),radii);
             TextView picked=label("拖曳／雙指縮放；點亮著的節點看名稱。"+(radii.isEmpty()?"":"金色圈＝珠寶作用範圍（同 PoB）。"),13,MUTED,false);
-            List<TreeExtras.Row> extras=TreeExtras.rows(current,masteryEffects(),PobZhPack.tree(getContext())::get);
             java.util.Map<Integer,TreeExtras.Row> extraAt=new java.util.HashMap<>();
             for (TreeExtras.Row r:extras) extraAt.put(r.nodeId,r);
             map.onPick(id->{
@@ -1774,41 +1865,34 @@ final class ReaderView extends LinearLayout {
                 else if (n==null) picked.setText("小天賦（節點 "+id+"）");
                 else picked.setText(n.shown()+(n.zh.isEmpty()||n.english.trim().isEmpty()?"":"　"+n.english.trim()));
             });
-            addRow(content,map);
-            addRow(content,picked);
-            if (!extras.isEmpty()) {
-                addRow(content,label(TreeExtras.summary(extras),15,GOLD,true));
-                for (TreeExtras.Row r:extras) addRow(content,label(extraText(r),12,INK,false));
-                boolean packed=!PobZhPack.tree(getContext()).isEmpty();
-                addRow(content,action(packed?"重新匯入 PoB 繁中語言包":"匯入 PoB 繁中語言包（私人，只存在這支手機）",()->{
-                    Intent open=new Intent(getContext(),PobZhImportActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    getContext().startActivity(open);
-                    Toast.makeText(getContext(),"選 tree.json 或整個語言包 ZIP；匯入後重新打開這個機體",Toast.LENGTH_LONG).show();
-                }));
-            }
+            addRow(panel,map);
+            addRow(panel,picked);
         } catch (java.io.IOException | RuntimeException error) {
-            addRow(content,label("天賦圖載入失敗："+error.getMessage(),13,MUTED,false));
+            addRow(panel,label("天賦圖載入失敗："+error.getMessage(),13,MUTED,false));
         }
     }
 
     private static java.util.Map<Integer,TreeExtras.Effect> masteryEffectTable;
 
-    /** Mastery effects of the pinned PoB tree (assets/itemdb/mastery-effects.tsv, ~30 KB), loaded once. */
-    private java.util.Map<Integer,TreeExtras.Effect> masteryEffects() throws java.io.IOException {
-        if (masteryEffectTable==null) {
-            try (java.io.InputStream in=getContext().getAssets().open("itemdb/mastery-effects.tsv")) {masteryEffectTable=TreeExtras.loadEffects(in);}
+    /** The pinned mastery catalog is first read by the PoB loading worker. */
+    private java.util.Map<Integer,TreeExtras.Effect> masteryEffects() {
+        synchronized (ReaderView.class) {
+            if (masteryEffectTable==null) {
+                try (java.io.InputStream in=getContext().getAssets().open("itemdb/mastery-effects.tsv")) {
+                    masteryEffectTable=TreeExtras.loadEffects(in);
+                } catch (java.io.IOException missing) {masteryEffectTable=java.util.Collections.emptyMap();}
+            }
+            return masteryEffectTable;
         }
-        return masteryEffectTable;
     }
 
-    /** 「專精｜Recovery Mastery」 + lines: Chinese (with the English under it) where the imported pack has it, else English marked 未收錄. */
+    /** Show each effect line with its Chinese counterpart or its complete PoB original. */
     private static String extraText(TreeExtras.Row r) {
         StringBuilder b=new StringBuilder(r.kind).append("｜").append(r.titleZh!=null?r.titleZh+"（"+r.title+"）":r.title);
         for (int i=0;i<r.lines.size();i++) {
             String zh=r.linesZh.get(i);
-            b.append("\n・").append(zh!=null?zh+"\n　"+r.lines.get(i):r.lines.get(i));
+            b.append("\n・").append(zh!=null?zh:r.lines.get(i));
         }
-        if (!r.translated()) b.append("\n（繁中未收錄，顯示 PoB 英文原文）");
         return b.toString();
     }
 
