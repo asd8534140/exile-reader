@@ -38,8 +38,10 @@ namespace PoePet
         [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr hObject);
 
         /// <summary>把帶 alpha 的 Bitmap 貼到分層視窗（邊緣平滑、背景完全透明）。</summary>
-        public static void SetBitmap(IntPtr hwnd, Bitmap bmp, int x, int y)
+        public static int LastError;
+        public static bool SetBitmap(IntPtr hwnd, Bitmap bmp, int x, int y)
         {
+            bool ok = false;
             IntPtr screen = GetDC(IntPtr.Zero);
             IntPtr mem = CreateCompatibleDC(screen);
             IntPtr hBmp = IntPtr.Zero, old = IntPtr.Zero;
@@ -52,7 +54,8 @@ namespace PoePet
                 var dst = new POINT(); dst.x = x; dst.y = y;
                 var blend = new BLENDFUNCTION();
                 blend.BlendOp = AC_SRC_OVER; blend.SourceConstantAlpha = 255; blend.AlphaFormat = AC_SRC_ALPHA;
-                UpdateLayeredWindow(hwnd, screen, ref dst, ref size, mem, ref src, 0, ref blend, ULW_ALPHA);
+                ok = UpdateLayeredWindow(hwnd, screen, ref dst, ref size, mem, ref src, 0, ref blend, ULW_ALPHA);
+                if (!ok) LastError = Marshal.GetLastWin32Error();
             }
             finally
             {
@@ -60,6 +63,7 @@ namespace PoePet
                 if (hBmp != IntPtr.Zero) { SelectObject(mem, old); DeleteObject(hBmp); }
                 DeleteDC(mem);
             }
+            return ok;
         }
 
         /// <summary>重新釘在最上層，但絕不啟用（不搶遊戲焦點）。</summary>

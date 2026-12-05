@@ -32,6 +32,50 @@ jobs:
       - name: Package unzip-and-run test build
         shell: cmd
         run: desktop-pet\package.bat
+      - name: Real startup test 1 - PoePet.exe --selftest (opens real windows, plays animation, receives a clipboard event)
+        shell: pwsh
+        run: |
+          $exe = Join-Path $PWD 'desktop-pet\dist\PoePet\PoePet.exe'
+          $log = Join-Path $env:APPDATA 'PoePet\startup.log'
+          if (Test-Path $log) { Remove-Item $log -Force }
+          $p = Start-Process $exe -ArgumentList '--selftest' -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); Write-Host 'selftest timed out'; if (Test-Path $log) { Get-Content $log }; exit 1 }
+          Write-Host "exit code: $($p.ExitCode)"
+          if (Test-Path $log) { Get-Content $log -Encoding UTF8 } else { Write-Host 'NO startup.log was written' }
+          $err = Join-Path $env:APPDATA 'PoePet\error.log'
+          if (Test-Path $err) { Write-Host '--- error.log ---'; Get-Content $err -Encoding UTF8 }
+          if ($p.ExitCode -ne 0) { exit 1 }
+      - name: Real startup test 2 - normal launch stays running for 20 s, then screenshot
+        shell: pwsh
+        run: |
+          $exe = Join-Path $PWD 'desktop-pet\dist\PoePet\PoePet.exe'
+          $log = Join-Path $env:APPDATA 'PoePet\startup.log'
+          if (Test-Path $log) { Remove-Item $log -Force }
+          $p = Start-Process $exe -PassThru
+          Start-Sleep -Seconds 20
+          tasklist /FI "IMAGENAME eq PoePet.exe"
+          if (Test-Path $log) { Get-Content $log -Encoding UTF8 } else { Write-Host 'NO startup.log was written' }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
+          $bmp.Save((Join-Path $PWD 'startup-screenshot.png'))
+          $alive = -not $p.HasExited
+          if ($alive) { Stop-Process -Id $p.Id -Force } else { Write-Host "PoePet.exe EXITED early with code $($p.ExitCode)"; exit 1 }
+      - name: Collect startup diagnostics
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force diag | Out-Null
+          foreach ($f in 'startup.log','error.log') { $s = Join-Path $env:APPDATA "PoePet\$f"; if (Test-Path $s) { Copy-Item $s diag } }
+          if (Test-Path startup-screenshot.png) { Copy-Item startup-screenshot.png diag }
+      - name: Upload startup diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PoePet-startup-diagnostics
+          path: diag
+          if-no-files-found: warn
       - name: Upload test build (unzip and double-click Start-PoePet.bat)
         uses: actions/upload-artifact@v4
         with:

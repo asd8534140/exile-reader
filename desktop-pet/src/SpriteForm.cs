@@ -201,6 +201,8 @@ namespace PoePet
             catch (Exception ex) { if (++renderErrors <= 3) Log.Error("SpriteForm.Render", ex); Schedule(250); }
         }
         int renderErrors;
+        public int FramesDrawn;
+        public bool LastUpdateOk;
 
         void Render(bool animate)
         {
@@ -224,7 +226,7 @@ namespace PoePet
             }
             Bitmap src = canvas;
             if (AlphaPercent < 100) src = WithAlpha(canvas, PetMath.Alpha(AlphaPercent));
-            try { Native.SetBitmap(Handle, src, Left, Top); }
+            try { LastUpdateOk = Native.SetBitmap(Handle, src, Left, Top); FramesDrawn++; if (!LastUpdateOk && ++renderErrors <= 3) Diag.Step("UpdateLayeredWindow 失敗 win32error=" + Native.LastError); }
             finally { if (!ReferenceEquals(src, canvas)) src.Dispose(); }
             if (animate || timer.Enabled || true)
             {

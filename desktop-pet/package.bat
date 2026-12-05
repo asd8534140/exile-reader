@@ -11,6 +11,7 @@ copy /y bin\PoePet.exe dist\PoePet\ >nul
 xcopy /y /q data\pet\* dist\PoePet\pet\ >nul
 copy /y NOTICE.txt dist\PoePet\ >nul
 copy /y MANUAL-TEST.md dist\PoePet\ >nul
+copy /y Diagnose-PoePet.bat dist\PoePet\ >nul
 > dist\PoePet\Start-PoePet.bat echo @echo off
 >> dist\PoePet\Start-PoePet.bat echo cd /d "%%~dp0"
 >> dist\PoePet\Start-PoePet.bat echo start "" "PoePet.exe"
