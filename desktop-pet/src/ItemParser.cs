@@ -16,14 +16,17 @@ namespace PoePet
         public string Slot = "";          // prefix / suffix / ""
         public string Name = "";          // 詞綴名（進階複製才有）
         public int Tier;                  // 0 = 未知
-        public int Rank;                  // 工藝詞綴的 Rank（0 = 未知）
+        public int Rank;                  // 工藝詞綴的 Rank（語意未確認，不用於自動勾選）
+        public string TierSource = "";    // header = 進階複製標頭；data = 由詞綴資料庫反推；空 = 未知
+        public string Pending = "";       // 非空 = 待確認（原因／候選階級）
         public bool Influence;            // 勢力 / 古神(Eldritch) 詞綴
         public List<double> Values = new List<double>();
 
         public string Tag()
         {
             var parts = new List<string>();
-            if (Tier > 0) parts.Add("T" + Tier);
+            if (Tier > 0) parts.Add("T" + Tier + (TierSource == "data" ? "·推算" : ""));
+            else if (Pending.Length > 0 && (Kind == "explicit" || Kind == "fractured" || Kind == "crafted")) parts.Add("階級待確認");
             switch (Kind)
             {
                 case "fractured": parts.Add("破裂"); break;
@@ -87,13 +90,29 @@ namespace PoePet
         static readonly Regex LocalPropKey = new Regex(
             @"^(?:Armour|Evasion Rating|Energy Shield|Ward|Physical Damage|Elemental Damage|Chaos Damage|Critical Strike Chance|Attacks per Second|Weapon Range|Block|護甲|闪避值|閃避值|能量護盾|能量护盾|物理傷害|物理伤害|元素傷害|混沌傷害|暴擊率|暴击率|每秒攻擊次數|每秒攻击次数|武器範圍|格擋率|格挡率)\s*[:：]", RegexOptions.IgnoreCase);
 
+        /// <summary>快速預檢：一般文字、網址、空白、非 POE 內容都在這裡就被安靜擋掉（不解析、不查價）。</summary>
         public static bool LooksLikeItem(string text)
         {
-            if (string.IsNullOrEmpty(text) || text.Length > 20000) return false;
-            string head = text.Length > 400 ? text.Substring(0, 400) : text;
-            return RarityLine.IsMatch(head.Replace("\r", "").Split('\n')[0]) ||
-                   Regex.IsMatch(head, @"^\s*(?:Item Class|物品種類|物品類別|物品类别)\s*[:：]", RegexOptions.IgnoreCase | RegexOptions.Multiline) &&
-                   Regex.IsMatch(head, @"(?:Rarity|稀有度|稀有性)\s*[:：]", RegexOptions.IgnoreCase);
+            if (string.IsNullOrWhiteSpace(text) || text.Length < 30 || text.Length > 20000) return false;
+            if (text.IndexOf("--------", StringComparison.Ordinal) < 0) return false;
+            string trimmed = text.TrimStart();
+            // POE 複製文字必以「物品種類」或「稀有度」開頭
+            if (!Regex.IsMatch(trimmed, @"^(?:Item Class|物品種類|物品類別|物品类别|Rarity|稀有度|稀有性)\s*[:：]", RegexOptions.IgnoreCase)) return false;
+            string head = trimmed.Length > 600 ? trimmed.Substring(0, 600) : trimmed;
+            return Regex.IsMatch(head, @"^\s*(?:Rarity|稀有度|稀有性)\s*[:：]\s*\S", RegexOptions.IgnoreCase | RegexOptions.Multiline);
+        }
+
+        // 不是詞綴的行：需求、屬性、插槽、物品等級、敘述句（傳奇故事文字／說明）
+        static readonly Regex NonModLine = new Regex(
+            @"^(?:Requirements?|需求)\s*[:：]?$|^(?:Level|等級|等级|Str|Dex|Int|力量|敏捷|智慧|智力)\s*[:：]\s*\d+|^(?:Item Level|物品等級|物品等级)\s*[:：]|^(?:Sockets|插槽|洞)\s*[:：]|^(?:Quality|品質|品质)\s*[:：]|^(?:Stack Size|堆疊數量)\s*[:：]",
+            RegexOptions.IgnoreCase);
+
+        static bool IsProse(string line)
+        {
+            if (Regex.IsMatch(line, @"[，。；！？、]")) return true;                       // 中文敘述
+            if (Regex.IsMatch(line, @"[.!?][""”']?$") && line.Split(' ').Length >= 4) return true;   // 英文整句
+            if (Regex.IsMatch(line, @"^[""“「『].*[""”」』]$")) return true;               // 引言
+            return false;
         }
 
         static List<List<string>> Segments(string text)
@@ -196,6 +215,7 @@ namespace PoePet
                     Match fm = FlagInfluence.Match(line);
                     if (fm.Success) { item.Influences.Add(fm.Groups[1].Value); continue; }
                     if (FlagOther.IsMatch(line)) continue;
+                    if (NonModLine.IsMatch(line) || LocalPropKey.IsMatch(line)) continue;
                     lines.Add(line);
                 }
                 if (lines.Count == 0) continue;
@@ -220,6 +240,7 @@ namespace PoePet
 
                 foreach (string l in lines)
                 {
+                    if (!l.StartsWith("{") && IsProse(l) && !MarkerEnd.IsMatch(l)) continue;   // 故事／說明文字不是詞綴
                     Mod mod = BuildMod(l, "explicit", null);
                     if (mod == null) continue;
                     item.Mods.Add(mod);
@@ -283,7 +304,7 @@ namespace PoePet
                 if (Regex.IsMatch(h, @"Prefix|前綴|前缀", RegexOptions.IgnoreCase)) mod.Slot = "prefix";
                 else if (Regex.IsMatch(h, @"Suffix|後綴|后缀", RegexOptions.IgnoreCase)) mod.Slot = "suffix";
                 Match mt = HeaderTier.Match(h);
-                if (mt.Success) mod.Tier = int.Parse(mt.Groups[1].Value, CultureInfo.InvariantCulture);
+                if (mt.Success) { mod.Tier = int.Parse(mt.Groups[1].Value, CultureInfo.InvariantCulture); mod.TierSource = "header"; }
                 Match mr = HeaderRank.Match(h);
                 if (mr.Success && !mt.Success) mod.Rank = int.Parse(mr.Groups[1].Value, CultureInfo.InvariantCulture);
                 Match mn = HeaderName.Match(h);
@@ -310,18 +331,18 @@ namespace PoePet
     public static class AutoRules
     {
         /// <summary>
-        /// 自動勾選規則：
+        /// 自動勾選規則（嚴格）：
         /// 1. 破裂詞綴、勢力詞綴（含古神）一律勾選；
-        /// 2. 原生（一般前後綴）詞綴：階級 ≤ highTier 才勾；階級未知（一般 Ctrl+C）不勾；
-        /// 3. 工藝詞綴：階級已知且低於門檻則不勾，其餘（階級未知）勾選；
-        /// 4. 固有、附魔、隱匿一律不勾。
+        /// 2. 原生詞綴：階級「已確認」且 ≤ highTier 才勾（進階複製標頭，或由資料庫唯一反推）；
+        /// 3. 工藝詞綴：同上，階級已確認且 ≤ highTier 才勾；階級未知或待確認一律不勾；
+        /// 4. 待確認、低階、固有、附魔、隱匿一律不勾。
         /// </summary>
         public static bool ShouldCheck(Mod m, int highTier)
         {
             if (m.Kind == "fractured") return true;
             if (m.Influence && m.Kind != "implicit" && m.Kind != "enchant") return true;
-            if (m.Kind == "crafted") return !(m.Tier > 0 && m.Tier > highTier);
-            if (m.Kind == "explicit") return m.Tier > 0 && m.Tier <= highTier;
+            if (m.Pending.Length > 0) return false;
+            if (m.Kind == "explicit" || m.Kind == "crafted") return m.Tier > 0 && m.Tier <= highTier;
             return false;
         }
     }

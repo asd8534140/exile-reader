@@ -52,6 +52,8 @@ namespace PoePet
             Redraw();
         }
 
+        public void Raise() { if (IsHandleCreated) Native.KeepTopmost(Handle); }
+
         public void Redraw()
         {
             if (!IsHandleCreated) return;

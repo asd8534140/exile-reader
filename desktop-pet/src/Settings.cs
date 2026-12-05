@@ -12,16 +12,19 @@ namespace PoePet
         public string Realm = "tw";                   // tw / international
         public string LeagueTw = "巫影密會";
         public string LeagueIntl = "Standard";
-        public string BackendUrl = "https://teach-room.asd8534140.workers.dev";
         public string RoomToken = "";                 // 執行時使用；存檔時以 Windows DPAPI 加密
         public int HighTier = 2;                      // T1~T2 視為高階
         public int RelaxPercent = 10;                 // 查價下限 = 數值 × (1 - 此百分比)
         public bool AutoSearch = true;
         public bool AutoExpand = true;
         public bool UseIlvl = false;
+        public string BuyRealm = "tw";                // 「幫我買」自己的伺服器選擇，與查價完全獨立
+        public bool AllowAi = false;                  // 預設 false：請雲端只用本機規則解析，不動用付費 AI
         public int PetX = -1, PetY = -1;
 
         public string League { get { return Realm == "tw" ? LeagueTw : LeagueIntl; } }
+        public string BuyLeague { get { return BuyRealm == "tw" ? LeagueTw : LeagueIntl; } }
+        public bool TokenPersisted = true;            // false = Windows 加密不可用，連線碼只留在記憶體
 
         public static string Dir
         {
@@ -46,7 +49,8 @@ namespace PoePet
                 s.Realm = Str(d, "Realm", s.Realm);
                 s.LeagueTw = Str(d, "LeagueTw", s.LeagueTw);
                 s.LeagueIntl = Str(d, "LeagueIntl", s.LeagueIntl);
-                s.BackendUrl = Str(d, "BackendUrl", s.BackendUrl);
+                s.BuyRealm = Str(d, "BuyRealm", s.BuyRealm);
+                s.AllowAi = Int(d, "AllowAi", 0) != 0;
                 s.HighTier = Int(d, "HighTier", s.HighTier);
                 s.RelaxPercent = Int(d, "RelaxPercent", s.RelaxPercent);
                 s.AutoSearch = Int(d, "AutoSearch", 1) != 0;
@@ -75,7 +79,7 @@ namespace PoePet
             {
                 var d = new Dictionary<string, object>();
                 d["Realm"] = Realm; d["LeagueTw"] = LeagueTw; d["LeagueIntl"] = LeagueIntl;
-                d["BackendUrl"] = BackendUrl; d["HighTier"] = HighTier; d["RelaxPercent"] = RelaxPercent;
+                d["BuyRealm"] = BuyRealm; d["AllowAi"] = AllowAi ? 1 : 0; d["HighTier"] = HighTier; d["RelaxPercent"] = RelaxPercent;
                 d["AutoSearch"] = AutoSearch ? 1 : 0; d["AutoExpand"] = AutoExpand ? 1 : 0; d["UseIlvl"] = UseIlvl ? 1 : 0;
                 d["PetX"] = PetX; d["PetY"] = PetY;
                 if (RoomToken.Length > 0)
@@ -85,7 +89,7 @@ namespace PoePet
                         byte[] enc = ProtectedData.Protect(Encoding.UTF8.GetBytes(RoomToken), null, DataProtectionScope.CurrentUser);
                         d["RoomTokenProtected"] = Convert.ToBase64String(enc);
                     }
-                    catch (Exception) { }   // 無法加密就不落地，只留在記憶體
+                    catch (Exception) { TokenPersisted = false; }   // 無法加密就不落地，只留在記憶體
                 }
                 File.WriteAllText(FilePath, new JavaScriptSerializer().Serialize(d), Encoding.UTF8);
             }

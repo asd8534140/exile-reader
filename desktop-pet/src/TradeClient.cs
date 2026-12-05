@@ -29,7 +29,20 @@ namespace PoePet
 
     public static class TradeClient
     {
-        public static string Host(string realm) { return realm == "tw" ? "https://pathofexile.tw" : "https://www.pathofexile.com"; }
+        /// <summary>給使用者瀏覽器開啟的網址（永遠是官方市集）。</summary>
+        public static string Host(string realm)
+        {
+            return realm == "tw" ? "https://" + Endpoints.TwTrade : "https://" + Endpoints.IntlTrade;
+        }
+
+        /// <summary>程式自己呼叫 API 用的主機（測試版可改指向本機模擬伺服器）。</summary>
+        public static string ApiHost(string realm)
+        {
+#if TEST
+            if (Endpoints.MockBackend.Length > 0) return Endpoints.MockBackend;
+#endif
+            return Host(realm);
+        }
 
         static JavaScriptSerializer Ser()
         {
@@ -50,7 +63,11 @@ namespace PoePet
                 StatDb db;
                 if (dbs.TryGetValue(realm, out db)) return db;
             }
+#if TEST
+            string cache = Path.Combine(Settings.Dir, "test-stats-" + realm + ".json");
+#else
             string cache = Path.Combine(Settings.Dir, "stats-" + realm + ".json");
+#endif
             string json = null;
             try
             {
@@ -60,7 +77,7 @@ namespace PoePet
             catch (Exception) { }
             if (json == null)
             {
-                HttpResult r = Http.Send("GET", Host(realm) + "/api/trade/data/stats", null, null, 20000);
+                HttpResult r = Http.Send("GET", ApiHost(realm) + "/api/trade/data/stats", null, null, 20000);
                 if (r.Status != 200) throw new Exception("詞綴庫下載失敗（HTTP " + r.Status + "）");
                 json = r.Body;
                 try { File.WriteAllText(cache, json, Encoding.UTF8); } catch (Exception) { }
@@ -73,7 +90,7 @@ namespace PoePet
 
         public static string GuessLeague(string realm)
         {
-            HttpResult r = Http.Send("GET", Host(realm) + "/api/trade/data/leagues", null, null, 15000);
+            HttpResult r = Http.Send("GET", ApiHost(realm) + "/api/trade/data/leagues", null, null, 15000);
             if (r.Status != 200) return null;
             var root = Ser().DeserializeObject(r.Body) as Dictionary<string, object>;
             if (root == null || !root.ContainsKey("result")) return null;
@@ -98,6 +115,8 @@ namespace PoePet
                 var row = new FilterRow();
                 row.Mod = m;
                 row.Stat = db == null ? null : db.Find(m, item.LocalProps);
+                try { TierInfer.Apply(item, m, row.Stat); }
+                catch (Exception) { m.Pending = "階級推算失敗"; }
                 row.Checked = row.Stat != null && AutoRules.ShouldCheck(m, st.HighTier);
                 FillRange(row, st.RelaxPercent);
                 rows.Add(row);
@@ -186,7 +205,7 @@ namespace PoePet
         /// <summary>網址太長時，先向官方市集送出搜尋，換成 /trade/search/聯盟/查詢ID 的短網址。</summary>
         public static string ShortUrl(string realm, string league, string planJson)
         {
-            HttpResult r = Http.Send("POST", Host(realm) + "/api/trade/search/" + Uri.EscapeDataString(league), planJson, null, 20000);
+            HttpResult r = Http.Send("POST", ApiHost(realm) + "/api/trade/search/" + Uri.EscapeDataString(league), planJson, null, 20000);
             if (r.Status != 200) return null;
             var d = Ser().DeserializeObject(r.Body) as Dictionary<string, object>;
             if (d == null || !d.ContainsKey("id")) return null;
@@ -197,11 +216,18 @@ namespace PoePet
         public static PriceResult Search(string realm, string league, ParsedItem item, List<FilterRow> rows, bool useIlvl)
         {
             var res = new PriceResult();
+            try { return SearchCore(realm, league, item, rows, useIlvl, res); }
+            catch (PetNetException ex) { res.Error = ex.Message; return res; }
+            catch (Exception) { res.Error = "官方市集回應格式異常，請稍後再試或按「開啟市集網頁」。"; return res; }
+        }
+
+        static PriceResult SearchCore(string realm, string league, ParsedItem item, List<FilterRow> rows, bool useIlvl, PriceResult res)
+        {
             Dictionary<string, object> body = BuildQuery(item, rows, useIlvl);
             res.Url = WebUrl(realm, league, body);
             var ser = Ser();
-            string host = Host(realm);
-            HttpResult r = Http.Send("POST", host + "/api/trade/search/" + Uri.EscapeDataString(league), ser.Serialize(body), null, 20000);
+            string host = Host(realm), api = ApiHost(realm);
+            HttpResult r = Http.Send("POST", api + "/api/trade/search/" + Uri.EscapeDataString(league), ser.Serialize(body), null, 20000);
             if (r.Status == 429) { res.Error = "官方市集限流，請 " + (r.RetryAfter.Length > 0 ? r.RetryAfter + " 秒" : "稍後") + "再試。"; return res; }
             if (r.Status == 403) { res.Error = "官方市集拒絕連線（HTTP 403），可改按「開啟市集網頁」。"; return res; }
             if (r.Status != 200)
@@ -230,7 +256,7 @@ namespace PoePet
             if (queryId.Length > 0) res.Url = host + "/trade/search/" + Uri.EscapeDataString(league) + "/" + queryId;
             if (ids.Count == 0) { res.Summary = "目前沒有符合的上架商品。"; res.Badge = "無貨"; return res; }
 
-            HttpResult f = Http.Send("GET", host + "/api/trade/fetch/" + string.Join(",", ids.ToArray()) + "?query=" + queryId, null, null, 20000);
+            HttpResult f = Http.Send("GET", api + "/api/trade/fetch/" + string.Join(",", ids.ToArray()) + "?query=" + queryId, null, null, 20000);
             if (f.Status != 200) { res.Error = "取得價格失敗（HTTP " + f.Status + "）"; return res; }
             var fr = ser.DeserializeObject(f.Body) as Dictionary<string, object>;
             bool zh = realm == "tw";

@@ -1,0 +1,8 @@
+data/affix-mods.tsv.gz, data/bases.tsv.gz
+  Derived from Path of Building Community (MIT License) Data/ModExplicit.lua, Data/ModMaster.lua and Data/Bases/*.lua
+  (the same upstream documented in android-reader/assets/itemdb/SOURCES.txt of this repository).
+  Underlying Path of Exile game data belongs to Grinding Gear Games.
+  Regenerate with: python3 tools/build_affix_data.py
+data/base-names-tw.tsv.gz
+  English<->Taiwan base-name pairs taken from this repository's own AIROOM studio knowledge
+  (airoom-deploy/096319a-workers.tar.gz -> handoff-knowledge.js `pairs`).

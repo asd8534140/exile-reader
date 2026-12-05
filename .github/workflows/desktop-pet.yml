@@ -1,0 +1,33 @@
+name: desktop-pet (build + regression)
+
+# 只編譯與跑測試：不使用任何 secrets、不部署、不碰雲端後端與資料庫，也不呼叫任何付費 API。
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['desktop-pet/**', '.github/workflows/desktop-pet.yml']
+  pull_request:
+    paths: ['desktop-pet/**', '.github/workflows/desktop-pet.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secret scan (no hard-coded keys / tokens)
+        shell: bash
+        run: python3 desktop-pet/tools/scan_secrets.py
+      - name: Build PoePet.exe with the built-in csc.exe
+        shell: cmd
+        run: desktop-pet\build.bat
+      - name: Regression tests (mock data only)
+        shell: cmd
+        run: desktop-pet\tests\run-tests.bat
+      - name: Upload exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: PoePet-windows
+          path: desktop-pet/bin/PoePet.exe

@@ -8,12 +8,16 @@ using System.Windows.Forms;
 
 namespace PoePet
 {
-    /// <summary>展開後的操作面板：查價 / 幫我買 / 設定 三個獨立分頁。</summary>
+    /// <summary>
+    /// 展開後的操作面板：查價 / 幫我買 / 設定 三個獨立分頁。
+    /// 面板本身是「不可啟用」視窗（WS_EX_NOACTIVATE），點按鈕、勾選、捲動都不會搶遊戲焦點；
+    /// 只有使用者主動用滑鼠點進輸入框時，才暫時允許啟用以便打字，失去焦點後立刻恢復。
+    /// </summary>
     public class PanelForm : Form
     {
         static readonly Color Bg = Color.FromArgb(24, 24, 36), Card = Color.FromArgb(38, 38, 58),
             Accent = Color.FromArgb(255, 200, 90), Fg = Color.FromArgb(232, 232, 242), Muted = Color.FromArgb(150, 150, 172),
-            Good = Color.FromArgb(130, 230, 170), Bad = Color.FromArgb(255, 130, 130);
+            Good = Color.FromArgb(130, 230, 170), Bad = Color.FromArgb(255, 130, 130), Warn = Color.FromArgb(255, 170, 90);
 
         readonly Settings st;
         readonly ToolTip tip = new ToolTip();
@@ -24,29 +28,35 @@ namespace PoePet
         Button btnTw, btnIntl;
         Button[] tabButtons = new Button[3];
         Panel[] tabs = new Panel[3];
+        int activeTab;
 
-        // 查價分頁
+        // ---- 查價分頁狀態（只屬於查價）----
         Label lblItem, lblNote, lblStatus;
         Panel modScroll;
         TextBox txtResult;
         CheckBox chkIlvl;
         ParsedItem current;
         List<FilterRow> rows = new List<FilterRow>();
-        int version;
+        int itemVersion, searchVersion;
         PriceResult lastPrice;
-        bool openAfter;
+        bool openAfter, searching, searchQueued;
+        DateTime lastSearchAt = DateTime.MinValue;
+        readonly System.Windows.Forms.Timer gapTimer = new System.Windows.Forms.Timer();
+        public int MinSearchGapMs = 1500;
 
-        // 幫我買分頁
+        // ---- 幫我買分頁狀態（只屬於幫我買）----
         TextBox txtBuy;
-        Label lblBuyStatus;
+        Label lblBuyStatus, lblBuyRealm;
         Button btnBuy;
+        bool buying;
 
-        // 設定分頁
-        TextBox txtLeagueTw, txtLeagueIntl, txtToken, txtBackend;
+        // ---- 設定分頁 ----
+        TextBox txtLeagueTw, txtLeagueIntl, txtToken;
         NumericUpDown numTier, numRelax;
-        CheckBox chkAuto, chkExpand;
+        CheckBox chkAuto, chkExpand, chkAi;
 
-        public event Action<PetMood, string> MoodChanged;
+        /// <summary>fromPrice = true：查價造成的狀態（會更新價格標籤）；false：幫我買（不動價格標籤）。</summary>
+        public event Action<PetMood, string, bool> MoodChanged;
 
         public PanelForm(Settings settings)
         {
@@ -58,7 +68,7 @@ namespace PoePet
             BackColor = Bg;
             ForeColor = Fg;
             Font = font;
-            Size = new Size(430, 640);
+            Size = new Size(430, 660);
             Padding = new Padding(1);
             BuildChrome();
             BuildPriceTab();
@@ -66,10 +76,33 @@ namespace PoePet
             BuildSettingsTab();
             SelectTab(0);
             RefreshRealmButtons();
-            Paint += delegate (object s, PaintEventArgs e) { e.Graphics.DrawRectangle(new Pen(Accent), 0, 0, Width - 1, Height - 1); };
+            gapTimer.Tick += delegate { gapTimer.Stop(); RunSearch(openAfter); };
+            Paint += delegate (object s, PaintEventArgs e) { using (var pen = new Pen(Accent)) e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1); };
+            Deactivate += delegate { if (IsHandleCreated) Native.ForbidActivate(Handle); };
         }
 
+        // ------------------------------------------------------------ 不搶焦點
         protected override bool ShowWithoutActivation { get { return true; } }
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                CreateParams cp = base.CreateParams;
+                cp.ExStyle |= Native.WS_EX_NOACTIVATE | Native.WS_EX_TOOLWINDOW | Native.WS_EX_TOPMOST;
+                return cp;
+            }
+        }
+
+        public void Raise() { if (IsHandleCreated && Visible) Native.KeepTopmost(Handle); }
+
+        /// <summary>使用者用滑鼠點進輸入框 → 暫時允許啟用以便打字；Deactivate 時自動恢復。</summary>
+        void HookInput(Control c)
+        {
+            MouseEventHandler h = delegate { if (IsHandleCreated) Native.AllowActivate(Handle); };
+            c.MouseDown += h;
+            foreach (Control k in c.Controls) k.MouseDown += h;   // NumericUpDown 內部的編輯框
+        }
 
         // ------------------------------------------------------------ 外框
         Button Flat(string text, int x, int y, int w, int h, Color back, Color fore)
@@ -79,6 +112,7 @@ namespace PoePet
             b.FlatStyle = FlatStyle.Flat; b.FlatAppearance.BorderSize = 0;
             b.BackColor = back; b.ForeColor = fore; b.Font = font; b.Cursor = Cursors.Hand;
             b.UseVisualStyleBackColor = false;
+            b.TabStop = false;
             return b;
         }
 
@@ -100,21 +134,20 @@ namespace PoePet
             btnTw.Click += delegate { SetRealm("tw"); };
             btnIntl.Click += delegate { SetRealm("international"); };
             title.Controls.Add(btnTw); title.Controls.Add(btnIntl);
+            tip.SetToolTip(btnTw, "切換目前分頁使用的伺服器（查價與幫我買各自獨立）");
             Button close = Flat("—", title.Width - 40, 4, 32, 28, Card, Fg);
             close.Click += delegate { Hide(); };
             title.Controls.Add(close);
             tip.SetToolTip(close, "收起面板（點小精靈可再展開）");
-            // 拖曳標題列移動面板
             Point down = Point.Empty; bool drag = false;
-            MouseEventHandler md = delegate (object s, MouseEventArgs e) { if (e.Button == MouseButtons.Left) { drag = true; down = Cursor.Position; } };
-            MouseEventHandler mm = delegate (object s, MouseEventArgs e)
+            title.MouseDown += delegate (object s, MouseEventArgs e) { if (e.Button == MouseButtons.Left) { drag = true; down = Cursor.Position; } };
+            title.MouseMove += delegate
             {
                 if (!drag) return;
                 Point p = Cursor.Position;
                 Location = new Point(Left + p.X - down.X, Top + p.Y - down.Y); down = p;
             };
-            MouseEventHandler mu = delegate { drag = false; };
-            title.MouseDown += md; title.MouseMove += mm; title.MouseUp += mu;
+            title.MouseUp += delegate { drag = false; };
 
             string[] names = { "查價", "幫我買", "設定" };
             for (int i = 0; i < 3; i++)
@@ -132,23 +165,34 @@ namespace PoePet
 
         public void SelectTab(int i)
         {
+            activeTab = i;
             for (int k = 0; k < 3; k++)
             {
                 tabs[k].Visible = k == i;
                 tabButtons[k].BackColor = k == i ? Card : Bg;
                 tabButtons[k].ForeColor = k == i ? Accent : Muted;
             }
+            RefreshRealmButtons();
         }
+
+        string TabRealm { get { return activeTab == 1 ? st.BuyRealm : st.Realm; } }
 
         void RefreshRealmButtons()
         {
-            bool tw = st.Realm == "tw";
+            bool tw = TabRealm == "tw";
             btnTw.BackColor = tw ? Accent : Card; btnTw.ForeColor = tw ? Color.Black : Fg;
             btnIntl.BackColor = !tw ? Accent : Card; btnIntl.ForeColor = !tw ? Color.Black : Fg;
+            if (lblBuyRealm != null) lblBuyRealm.Text = "幫我買使用：" + (st.BuyRealm == "tw" ? "台服（" + st.LeagueTw + "）" : "國際服（" + st.LeagueIntl + "）") + "　← 右上角可切換";
         }
 
         void SetRealm(string realm)
         {
+            if (activeTab == 1)
+            {
+                if (st.BuyRealm == realm) return;
+                st.BuyRealm = realm; st.Save(); RefreshRealmButtons();   // 只影響「幫我買」，不碰查價
+                return;
+            }
             if (st.Realm == realm) return;
             st.Realm = realm; st.Save();
             RefreshRealmButtons();
@@ -156,45 +200,47 @@ namespace PoePet
             if (current != null) ShowItem(current, false);
         }
 
+        void Mood(PetMood m, string badge, bool fromPrice)
+        {
+            Action<PetMood, string, bool> h = MoodChanged;
+            if (h != null) h(m, badge, fromPrice);
+        }
+
         // ------------------------------------------------------------ 查價分頁
         void BuildPriceTab()
         {
             Panel t = tabs[0];
-            lblItem = Lbl(t, "在遊戲裡對裝備按 Ctrl+C，這裡就會自動出現詞綴與價格。", 10, 8, 408, 40, Fg, bold);
-            lblNote = Lbl(t, "", 10, 50, 408, 32, Accent, small);
+            lblItem = Lbl(t, "在遊戲裡對裝備按 Ctrl+C（或 Ctrl+Alt+C），這裡就會自動出現詞綴與價格。", 10, 8, 408, 40, Fg, bold);
+            lblNote = Lbl(t, "", 10, 48, 408, 44, Warn, small);
             modScroll = new Panel();
-            modScroll.SetBounds(8, 86, 412, 262); modScroll.BackColor = Card; modScroll.AutoScroll = true;
+            modScroll.SetBounds(8, 94, 412, 262); modScroll.BackColor = Card; modScroll.AutoScroll = true;
             t.Controls.Add(modScroll);
 
-            chkIlvl = new CheckBox(); chkIlvl.Text = "限制物品等級 ≥ 此裝備"; chkIlvl.SetBounds(10, 352, 200, 22);
-            chkIlvl.ForeColor = Fg; chkIlvl.Checked = st.UseIlvl; chkIlvl.BackColor = Color.Transparent;
+            chkIlvl = new CheckBox(); chkIlvl.Text = "限制物品等級 ≥ 此裝備"; chkIlvl.SetBounds(10, 360, 200, 22);
+            chkIlvl.ForeColor = Fg; chkIlvl.Checked = st.UseIlvl; chkIlvl.BackColor = Color.Transparent; chkIlvl.TabStop = false;
             chkIlvl.CheckedChanged += delegate { st.UseIlvl = chkIlvl.Checked; st.Save(); };
             t.Controls.Add(chkIlvl);
 
-            Button again = Flat("查價", 10, 378, 96, 30, Accent, Color.Black);
-            Button open = Flat("開啟市集網頁", 112, 378, 120, 30, Card, Fg);
-            Button reset = Flat("重設勾選", 238, 378, 90, 30, Card, Fg);
-            Button none = Flat("全不勾", 334, 378, 84, 30, Card, Fg);
+            Button again = Flat("查價", 10, 386, 96, 30, Accent, Color.Black);
+            Button open = Flat("開啟市集網頁", 112, 386, 120, 30, Card, Fg);
+            Button reset = Flat("重設勾選", 238, 386, 90, 30, Card, Fg);
+            Button none = Flat("全不勾", 334, 386, 84, 30, Card, Fg);
             again.Click += delegate { RunSearch(false); };
             open.Click += delegate { OpenMarket(); };
             reset.Click += delegate { if (current != null) ShowItem(current, false); };
             none.Click += delegate { foreach (FilterRow r in rows) r.Checked = false; BuildRowControls(); };
             t.Controls.Add(again); t.Controls.Add(open); t.Controls.Add(reset); t.Controls.Add(none);
 
-            lblStatus = Lbl(t, "", 10, 414, 408, 36, Muted, small);
+            lblStatus = Lbl(t, "", 10, 422, 408, 40, Muted, small);
             txtResult = new TextBox();
-            txtResult.SetBounds(8, 452, 412, 118); txtResult.Multiline = true; txtResult.ReadOnly = true; txtResult.ScrollBars = ScrollBars.Vertical;
+            txtResult.SetBounds(8, 464, 412, 118); txtResult.Multiline = true; txtResult.ReadOnly = true; txtResult.ScrollBars = ScrollBars.Vertical;
             txtResult.BackColor = Card; txtResult.ForeColor = Fg; txtResult.BorderStyle = BorderStyle.None; txtResult.Font = font;
+            txtResult.TabStop = false;
             t.Controls.Add(txtResult);
+            HookInput(txtResult);
         }
 
-        void Mood(PetMood m, string badge)
-        {
-            Action<PetMood, string> h = MoodChanged;
-            if (h != null) h(m, badge);
-        }
-
-        /// <summary>收到剪貼簿裝備文字後呼叫。</summary>
+        /// <summary>收到剪貼簿裝備文字後呼叫（已確認是可查詞綴的裝備）。</summary>
         public void ShowItem(ParsedItem item, bool alert)
         {
             current = item;
@@ -204,7 +250,7 @@ namespace PoePet
             if (wantTw != (st.Realm == "tw"))
             {
                 st.Realm = wantTw ? "tw" : "international"; st.Save(); RefreshRealmButtons();
-                note = "物品是" + (wantTw ? "中文" : "英文") + "文字，已自動切到" + (wantTw ? "台服" : "國際服") + "。";
+                note = "物品是" + (wantTw ? "中文" : "英文") + "文字，查價已自動切到" + (wantTw ? "台服" : "國際服") + "。";
             }
             string rar = item.Rarity == "Rare" ? "稀有" : item.Rarity == "Magic" ? "魔法" : item.Rarity == "Unique" ? "傳奇" : item.Rarity == "Normal" ? "普通" : item.Rarity;
             string title = item.Name;
@@ -218,38 +264,37 @@ namespace PoePet
             if (item.Corrupted) meta.Add("已腐化");
             if (item.Mirrored) meta.Add("已鏡像");
             meta.Add(string.Format("{0}（{1}）", st.Realm == "tw" ? "台服" : "國際服", st.League));
-            if (!item.HasAdvanced && item.Mods.Count > 0)
-                note += " 這是一般 Ctrl+C（沒有階級資訊）；改按 Ctrl+Alt+C 才能自動勾高T。";
+            if (!item.HasAdvanced && item.Mods.Count > 0 && item.Rarity != "Unique")
+                note += " 一般複製沒有階級：T 由資料庫依基底、物等、數值推算（標「推算」）；同數值可能跨階級者標「階級待確認」並不勾選。";
             lblNote.Text = note.Trim();
             lblStatus.ForeColor = Muted;
             lblStatus.Text = string.Join(" · ", meta.ToArray());
             txtResult.Text = "";
-            int my = ++version;
-            if (!item.IsGear)
-            {
-                rows = new List<FilterRow>();
-                BuildRowControls();
-                lblNote.Text = "這不是可查詞綴的裝備（寶石／通貨／地圖等）。";
-                return;
-            }
-            Mood(alert ? PetMood.Alert : PetMood.Busy, "");
+            int my = ++itemVersion;
+            Mood(alert ? PetMood.Alert : PetMood.Busy, "", true);
             string realm = st.Realm;
             ThreadPool.QueueUserWorkItem(delegate
             {
                 StatDb db = null; string err = "";
-                try { db = TradeClient.GetStats(realm); } catch (Exception ex) { err = ex.Message; }
+                try { db = TradeClient.GetStats(realm); }
+                catch (PetNetException ex) { err = ex.Message; }
+                catch (Exception) { err = "詞綴庫格式異常"; }
                 try
                 {
                     BeginInvoke(new Action(delegate
                     {
-                        if (my != version) return;
-                        rows = TradeClient.BuildRows(item, db, st);
-                        BuildRowControls();
-                        if (db == null) { lblStatus.ForeColor = Bad; lblStatus.Text = "詞綴庫載入失敗：" + err; Mood(PetMood.Sad, ""); return; }
-                        int ok = 0, tot = rows.Count;
-                        foreach (FilterRow r in rows) if (r.Stat != null) ok++;
-                        lblStatus.Text += "\n詞綴對照 " + ok + "/" + tot + "，已自動勾選 " + CountChecked() + " 條";
-                        if (st.AutoSearch) RunSearch(false); else Mood(PetMood.Alert, "");
+                        try
+                        {
+                            if (my != itemVersion) return;
+                            rows = TradeClient.BuildRows(item, db, st);
+                            BuildRowControls();
+                            if (db == null) { lblStatus.ForeColor = Bad; lblStatus.Text = "詞綴庫載入失敗：" + err; Mood(PetMood.Sad, "", true); return; }
+                            int ok = 0, pend = 0;
+                            foreach (FilterRow r in rows) { if (r.Stat != null) ok++; if (r.Mod.Pending.Length > 0 && r.Mod.Tier == 0) pend++; }
+                            lblStatus.Text += "\n詞綴對照 " + ok + "/" + rows.Count + "，自動勾選 " + CountChecked() + " 條" + (pend > 0 ? "，階級待確認 " + pend + " 條" : "");
+                            if (st.AutoSearch) RunSearch(false); else Mood(PetMood.Alert, "", true);
+                        }
+                        catch (Exception ex) { Log.Error("ShowItem.UI", ex); }
                     }));
                 }
                 catch (Exception) { }
@@ -274,16 +319,17 @@ namespace PoePet
                 string tag = r.Mod.Tag();
                 cb.Text = (tag.Length > 0 ? tag + " " : "") + r.Mod.Text + (r.Stat == null ? "（詞庫無對應）" : "");
                 cb.SetBounds(6, y, 262, 34);
-                cb.Checked = r.Checked; cb.Enabled = r.Stat != null;
-                cb.ForeColor = r.Stat == null ? Muted : (r.Mod.Kind == "fractured" || r.Mod.Influence ? Accent : Fg);
+                cb.Checked = r.Checked; cb.Enabled = r.Stat != null; cb.TabStop = false;
+                bool pending = r.Mod.Pending.Length > 0 && r.Mod.Tier == 0 && (r.Mod.Kind == "explicit" || r.Mod.Kind == "crafted");
+                cb.ForeColor = r.Stat == null ? Muted : pending ? Warn : (r.Mod.Kind == "fractured" || r.Mod.Influence ? Accent : Fg);
                 cb.BackColor = Color.Transparent; cb.Font = small;
                 cb.CheckedChanged += delegate { r.Checked = cb.Checked; };
-                tip.SetToolTip(cb, r.Mod.Raw + (r.Stat != null ? "\n→ " + r.Stat.Id : ""));
+                tip.SetToolTip(cb, r.Mod.Raw + (r.Stat != null ? "\n→ " + r.Stat.Id : "") + (r.Mod.Pending.Length > 0 ? "\n待確認：" + r.Mod.Pending : ""));
                 modScroll.Controls.Add(cb);
 
                 var min = new TextBox(); min.SetBounds(274, y + 5, 52, 22); min.Text = r.Min; min.Enabled = r.Stat != null;
                 var max = new TextBox(); max.SetBounds(332, y + 5, 52, 22); max.Text = r.Max; max.Enabled = r.Stat != null;
-                foreach (TextBox tb in new TextBox[] { min, max }) { tb.BackColor = Bg; tb.ForeColor = Fg; tb.BorderStyle = BorderStyle.FixedSingle; tb.Font = small; }
+                foreach (TextBox tb in new TextBox[] { min, max }) { tb.BackColor = Bg; tb.ForeColor = Fg; tb.BorderStyle = BorderStyle.FixedSingle; tb.Font = small; HookInput(tb); }
                 min.TextChanged += delegate { r.Min = min.Text; };
                 max.TextChanged += delegate { r.Max = max.Text; };
                 tip.SetToolTip(min, "下限（留空＝不限）");
@@ -299,24 +345,49 @@ namespace PoePet
             modScroll.ResumeLayout();
         }
 
+        /// <summary>查價（含節流）：同時只跑一個請求；連續觸發會合併成「最後一次」，且與上次至少間隔 MinSearchGapMs。</summary>
         void RunSearch(bool thenOpen)
         {
             if (current == null || !current.IsGear) return;
-            openAfter = thenOpen;
-            int my = ++version;
+            if (thenOpen) openAfter = true;
+            if (searching) { searchQueued = true; return; }
+            double wait = MinSearchGapMs - (DateTime.UtcNow - lastSearchAt).TotalMilliseconds;
+            if (wait > 50)
+            {
+                lblStatus.ForeColor = Muted; lblStatus.Text = "稍候，避免被官方市集限流…";
+                gapTimer.Stop(); gapTimer.Interval = (int)wait; gapTimer.Start();
+                return;
+            }
+            searching = true;
+            lastSearchAt = DateTime.UtcNow;
+            int my = ++searchVersion;
+            int myItem = itemVersion;
             string realm = st.Realm, league = st.League;
             ParsedItem item = current;
             bool useIlvl = chkIlvl.Checked;
             lblStatus.ForeColor = Muted;
             lblStatus.Text = "查價中…（已勾 " + CountChecked() + " 條詞綴）";
-            Mood(PetMood.Busy, "");
+            Mood(PetMood.Busy, "", true);
             ThreadPool.QueueUserWorkItem(delegate
             {
                 PriceResult res;
                 try { res = TradeClient.Search(realm, league, item, rows, useIlvl); }
-                catch (Exception ex) { res = new PriceResult(); res.Error = "連線失敗：" + ex.Message; }
-                try { BeginInvoke(new Action(delegate { if (my == version) ShowPrice(res); })); }
-                catch (Exception) { }
+                catch (PetNetException ex) { res = new PriceResult(); res.Error = ex.Message; }
+                catch (Exception) { res = new PriceResult(); res.Error = "查價發生未預期的錯誤。"; }
+                try
+                {
+                    BeginInvoke(new Action(delegate
+                    {
+                        try
+                        {
+                            searching = false;
+                            if (my == searchVersion && myItem == itemVersion) ShowPrice(res);
+                            if (searchQueued) { searchQueued = false; RunSearch(false); }
+                        }
+                        catch (Exception ex) { Log.Error("RunSearch.UI", ex); searching = false; }
+                    }));
+                }
+                catch (Exception) { searching = false; }
             });
         }
 
@@ -326,13 +397,13 @@ namespace PoePet
             if (res.Error.Length > 0)
             {
                 lblStatus.ForeColor = Bad; lblStatus.Text = res.Error;
-                Mood(PetMood.Sad, "");
+                Mood(PetMood.Sad, "", true);   // 查價失敗只影響查價分頁與小精靈表情，不碰「幫我買」
             }
             else
             {
                 lblStatus.ForeColor = Good; lblStatus.Text = res.Summary;
                 txtResult.Text = string.Join("\r\n", res.Lines.ToArray());
-                Mood(PetMood.Happy, res.Badge);
+                Mood(PetMood.Happy, res.Badge, true);
             }
             if (openAfter && res.Url.Length > 0) { openAfter = false; Open(res.Url); }
         }
@@ -359,31 +430,35 @@ namespace PoePet
         {
             Panel t = tabs[1];
             Lbl(t, "用白話說你要買什麼，雲端會轉成官方市集搜尋條件並開啟網頁。", 10, 10, 408, 36, Fg, font);
+            lblBuyRealm = Lbl(t, "", 10, 40, 408, 18, Muted, small);
             txtBuy = new TextBox();
-            txtBuy.SetBounds(10, 52, 408, 110); txtBuy.Multiline = true; txtBuy.ScrollBars = ScrollBars.Vertical;
+            txtBuy.SetBounds(10, 64, 408, 110); txtBuy.Multiline = true; txtBuy.ScrollBars = ScrollBars.Vertical;
             txtBuy.BackColor = Card; txtBuy.ForeColor = Fg; txtBuy.BorderStyle = BorderStyle.FixedSingle; txtBuy.Font = new Font("Microsoft JhengHei UI", 11f);
             t.Controls.Add(txtBuy);
-            Lbl(t, "範例：生命80 混抗20 紫晶戒指\n　　　三抗各30以上 腰帶 預算 5d", 10, 168, 408, 40, Muted, small);
-            btnBuy = Flat("幫我買", 10, 212, 408, 36, Accent, Color.Black);
+            HookInput(txtBuy);
+            Lbl(t, "範例：生命80 混抗20 紫晶戒指\n　　　三抗各30以上 腰帶 預算 5d\n　　　魔血 穢生 水3", 10, 180, 408, 56, Muted, small);
+            btnBuy = Flat("幫我買", 10, 242, 408, 36, Accent, Color.Black);
             btnBuy.Click += delegate { RunBuy(); };
             t.Controls.Add(btnBuy);
-            lblBuyStatus = Lbl(t, "", 10, 258, 408, 120, Muted, font);
+            lblBuyStatus = Lbl(t, "", 10, 288, 408, 140, Muted, font);
         }
 
         void RunBuy()
         {
+            if (buying) return;
             string text = txtBuy.Text.Trim();
             if (text.Length == 0) { lblBuyStatus.ForeColor = Bad; lblBuyStatus.Text = "請先輸入需求。"; return; }
+            buying = true;
             btnBuy.Enabled = false;
             lblBuyStatus.ForeColor = Muted; lblBuyStatus.Text = "雲端解析中…（最久約 1 分鐘）";
-            Mood(PetMood.Busy, "");
-            string realm = st.Realm, league = st.League;
+            Mood(PetMood.Busy, "", false);
+            string realm = st.BuyRealm, league = st.BuyLeague;
             Settings snap = st;
             ThreadPool.QueueUserWorkItem(delegate
             {
                 BuyResult res;
                 try { res = BuyClient.Resolve(snap, text); }
-                catch (Exception ex) { res = new BuyResult(); res.Message = "連線失敗：" + ex.Message; }
+                catch (Exception) { res = new BuyResult(); res.Message = "雲端請求發生未預期的錯誤。"; }
                 if (res.Ok && res.Url.Length > 1800 && res.PlanJson.Length > 0)
                 {
                     try { string shortUrl = TradeClient.ShortUrl(realm, league, res.PlanJson); if (shortUrl != null) res.Url = shortUrl; }
@@ -393,14 +468,19 @@ namespace PoePet
                 {
                     BeginInvoke(new Action(delegate
                     {
-                        btnBuy.Enabled = true;
-                        lblBuyStatus.ForeColor = res.Ok ? Good : Bad;
-                        lblBuyStatus.Text = res.Message;
-                        Mood(res.Ok ? PetMood.Happy : PetMood.Sad, "");
-                        if (res.Ok && res.Url.Length > 0) Open(res.Url);
+                        try
+                        {
+                            buying = false;
+                            btnBuy.Enabled = true;
+                            lblBuyStatus.ForeColor = res.Ok ? Good : Bad;
+                            lblBuyStatus.Text = res.Message;
+                            Mood(res.Ok ? PetMood.Happy : PetMood.Sad, "", false);
+                            if (res.Ok && res.Url.Length > 0) Open(res.Url);
+                        }
+                        catch (Exception ex) { Log.Error("RunBuy.UI", ex); buying = false; }
                     }));
                 }
-                catch (Exception) { }
+                catch (Exception) { buying = false; }
             });
         }
 
@@ -413,17 +493,16 @@ namespace PoePet
             txtLeagueTw = TB(t, 140, y, 278, st.LeagueTw); y += 32;
             Lbl(t, "國際服聯盟名稱", 10, y + 3, 120, 20, Fg, font);
             txtLeagueIntl = TB(t, 140, y, 278, st.LeagueIntl); y += 32;
-            Lbl(t, "雲端網址", 10, y + 3, 120, 20, Fg, font);
-            txtBackend = TB(t, 140, y, 278, st.BackendUrl); y += 32;
             Lbl(t, "雲端連線碼", 10, y + 3, 120, 20, Fg, font);
-            txtToken = TB(t, 140, y, 278, st.RoomToken); txtToken.UseSystemPasswordChar = true; y += 26;
-            Lbl(t, "連線碼只存在你的電腦（Windows 帳號加密），程式內沒有任何金鑰。", 10, y, 408, 34, Muted, small); y += 38;
+            txtToken = TB(t, 140, y, 278, st.RoomToken); txtToken.UseSystemPasswordChar = true; y += 28;
+            Lbl(t, "後端固定為 " + Endpoints.BackendHost + "，連線碼只會送到這裡；以 Windows 帳號加密存在你的電腦，程式內沒有任何金鑰。", 10, y, 408, 44, Muted, small); y += 48;
+            chkAi = Chk(t, "允許雲端用付費 AI 解析（可能產生費用，預設關）", 10, y, st.AllowAi); chkAi.Width = 400; y += 28;
             Lbl(t, "高階數門檻（T1～T？）", 10, y + 3, 170, 20, Fg, font);
             numTier = new NumericUpDown(); numTier.SetBounds(190, y, 60, 24); numTier.Minimum = 1; numTier.Maximum = 10; numTier.Value = Math.Max(1, Math.Min(10, st.HighTier));
-            numTier.BackColor = Card; numTier.ForeColor = Fg; t.Controls.Add(numTier); y += 32;
+            numTier.BackColor = Card; numTier.ForeColor = Fg; t.Controls.Add(numTier); HookInput(numTier); y += 32;
             Lbl(t, "查價下限放寬 %", 10, y + 3, 170, 20, Fg, font);
             numRelax = new NumericUpDown(); numRelax.SetBounds(190, y, 60, 24); numRelax.Minimum = 0; numRelax.Maximum = 50; numRelax.Value = Math.Max(0, Math.Min(50, st.RelaxPercent));
-            numRelax.BackColor = Card; numRelax.ForeColor = Fg; t.Controls.Add(numRelax); y += 32;
+            numRelax.BackColor = Card; numRelax.ForeColor = Fg; t.Controls.Add(numRelax); HookInput(numRelax); y += 32;
             chkAuto = Chk(t, "複製裝備後自動查價", 10, y, st.AutoSearch); y += 26;
             chkExpand = Chk(t, "複製裝備後自動展開面板", 10, y, st.AutoExpand); y += 34;
             Button save = Flat("儲存設定", 10, y, 120, 32, Accent, Color.Black);
@@ -432,10 +511,12 @@ namespace PoePet
             save.Click += delegate
             {
                 st.LeagueTw = txtLeagueTw.Text.Trim(); st.LeagueIntl = txtLeagueIntl.Text.Trim();
-                st.BackendUrl = txtBackend.Text.Trim(); st.RoomToken = txtToken.Text.Trim();
+                st.RoomToken = txtToken.Text.Trim(); Log.Secret = st.RoomToken;
                 st.HighTier = (int)numTier.Value; st.RelaxPercent = (int)numRelax.Value;
-                st.AutoSearch = chkAuto.Checked; st.AutoExpand = chkExpand.Checked;
-                st.Save(); saved.Text = "已儲存 ✓";
+                st.AutoSearch = chkAuto.Checked; st.AutoExpand = chkExpand.Checked; st.AllowAi = chkAi.Checked;
+                st.Save(); RefreshRealmButtons();
+                saved.ForeColor = st.TokenPersisted ? Good : Warn;
+                saved.Text = st.TokenPersisted ? "已儲存 ✓" : "已儲存（連線碼無法加密，僅本次有效）";
             };
             refresh.Click += delegate
             {
@@ -443,7 +524,7 @@ namespace PoePet
                 {
                     foreach (string f in System.IO.Directory.GetFiles(Settings.Dir, "stats-*.json")) System.IO.File.Delete(f);
                     TradeClient.ResetStats();
-                    saved.Text = "下次查價會重新下載";
+                    saved.ForeColor = Good; saved.Text = "下次查價會重新下載";
                 }
                 catch (Exception) { }
             };
@@ -455,11 +536,11 @@ namespace PoePet
         {
             var tb = new TextBox(); tb.SetBounds(x, y, w, 24); tb.Text = text;
             tb.BackColor = Card; tb.ForeColor = Fg; tb.BorderStyle = BorderStyle.FixedSingle; tb.Font = font;
-            p.Controls.Add(tb); return tb;
+            p.Controls.Add(tb); HookInput(tb); return tb;
         }
         CheckBox Chk(Panel p, string text, int x, int y, bool value)
         {
-            var c = new CheckBox(); c.Text = text; c.SetBounds(x, y, 300, 22); c.Checked = value; c.ForeColor = Fg; c.BackColor = Color.Transparent;
+            var c = new CheckBox(); c.Text = text; c.SetBounds(x, y, 300, 22); c.Checked = value; c.ForeColor = Fg; c.BackColor = Color.Transparent; c.TabStop = false;
             p.Controls.Add(c); return c;
         }
     }

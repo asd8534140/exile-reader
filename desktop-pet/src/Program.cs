@@ -17,6 +17,14 @@ namespace PoePet
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
                 Http.Init();
+                // 任何未處理例外都只記錄、不讓桌寵（或遊戲旁的視窗）崩潰
+                Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+                Application.ThreadException += delegate (object s, ThreadExceptionEventArgs e) { Log.Error("ThreadException", e.Exception); };
+                AppDomain.CurrentDomain.UnhandledException += delegate (object s, UnhandledExceptionEventArgs e)
+                {
+                    Exception ex = e.ExceptionObject as Exception;
+                    if (ex != null) Log.Error("UnhandledException", ex);
+                };
                 Application.Run(new PetContext());
             }
         }
@@ -34,6 +42,7 @@ namespace PoePet
 
         public PetContext()
         {
+            Log.Secret = st.RoomToken;
             panel = new PanelForm(st);
             Rectangle wa = Screen.PrimaryScreen.WorkingArea;
             int x = st.PetX >= 0 ? st.PetX : wa.Right - 140;
@@ -43,7 +52,13 @@ namespace PoePet
             sprite.Moved += delegate { if (panel.Visible) PlacePanel(); };
             sprite.LocationChanged += delegate { st.PetX = sprite.Left; st.PetY = sprite.Top; };
             sprite.FormClosed += delegate { st.Save(); };
-            panel.MoodChanged += delegate (PetMood m, string badge) { if (badge.Length > 0 || m == PetMood.Alert || m == PetMood.Busy) lastBadge = badge; sprite.SetState(m, badge); ArmCalm(m); };
+            // 只有查價會更新價格標籤；幫我買的狀態不會覆蓋它
+            panel.MoodChanged += delegate (PetMood m, string badge, bool fromPrice)
+            {
+                if (fromPrice) lastBadge = badge;
+                sprite.SetState(m, lastBadge);
+                ArmCalm(m);
+            };
             watcher.ItemTextCopied += OnItem;
 
             // 小精靈放鬆回平常表情（價格標籤保留，方便一眼看價）
@@ -71,21 +86,32 @@ namespace PoePet
 
         void OnItem(string text)
         {
-            ParsedItem item = null;
-            try { item = ItemParser.Parse(text); } catch (Exception) { }
-            if (item == null) return;
-            lastBadge = "";
-            sprite.SetState(PetMood.Alert, "");
-            if (st.AutoExpand) { PlacePanel(); if (!panel.Visible) panel.Show(); panel.SelectTab(0); }
-            panel.ShowItem(item, true);
+            try
+            {
+                ParsedItem item = ItemParser.Parse(text);
+                // 非裝備（寶石／通貨／地圖／沒有物品等級）一律安靜忽略：不彈窗、不查價
+                if (item == null || !item.IsGear) return;
+                lastBadge = "";
+                sprite.SetState(PetMood.Alert, "");
+                sprite.Raise();
+                if (st.AutoExpand)
+                {
+                    PlacePanel();
+                    if (!panel.Visible) panel.Show();   // ShowWithoutActivation + WS_EX_NOACTIVATE：不搶遊戲焦點
+                    panel.Raise();
+                    panel.SelectTab(0);
+                }
+                panel.ShowItem(item, true);
+            }
+            catch (Exception ex) { Log.Error("OnItem", ex); }
         }
 
         void TogglePanel()
         {
             if (panel.Visible) { panel.Hide(); return; }
             PlacePanel();
-            panel.Show();
-            panel.Activate();
+            panel.Show();      // 不呼叫 Activate()：展開面板不會搶走遊戲焦點
+            panel.Raise();
         }
 
         void PlacePanel()

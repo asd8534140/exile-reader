@@ -10,7 +10,10 @@ namespace PoePet
         public const int WS_EX_LAYERED = 0x80000, WS_EX_TOOLWINDOW = 0x80, WS_EX_NOACTIVATE = 0x08000000, WS_EX_TOPMOST = 0x8;
         public const int ULW_ALPHA = 2;
         public const byte AC_SRC_OVER = 0, AC_SRC_ALPHA = 1;
+        public const int GWL_EXSTYLE = -20;
+        public const uint SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOACTIVATE = 0x10, SWP_SHOWWINDOW = 0x40;
         public static readonly IntPtr HWND_MESSAGE = new IntPtr(-3);
+        public static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
 
         [StructLayout(LayoutKind.Sequential)] public struct POINT { public int x, y; }
         [StructLayout(LayoutKind.Sequential)] public struct SIZE { public int cx, cy; }
@@ -22,6 +25,10 @@ namespace PoePet
         [DllImport("user32.dll", SetLastError = true)]
         public static extern bool UpdateLayeredWindow(IntPtr hwnd, IntPtr hdcDst, ref POINT pptDst, ref SIZE psize,
             IntPtr hdcSrc, ref POINT pprSrc, int crKey, ref BLENDFUNCTION pblend, int dwFlags);
+        [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+        [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
+        [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+        [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hWnd);
         [DllImport("user32.dll")] public static extern IntPtr GetDC(IntPtr hWnd);
         [DllImport("user32.dll")] public static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
         [DllImport("gdi32.dll")] public static extern IntPtr CreateCompatibleDC(IntPtr hDC);
@@ -52,6 +59,31 @@ namespace PoePet
                 if (hBmp != IntPtr.Zero) { SelectObject(mem, old); DeleteObject(hBmp); }
                 DeleteDC(mem);
             }
+        }
+
+        /// <summary>重新釘在最上層，但絕不啟用（不搶遊戲焦點）。</summary>
+        public static void KeepTopmost(IntPtr hwnd)
+        {
+            try { SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE); }
+            catch (Exception) { }
+        }
+
+        /// <summary>讓視窗可被啟用（使用者主動點進輸入框時才呼叫），並把它帶到前景。</summary>
+        public static void AllowActivate(IntPtr hwnd)
+        {
+            try
+            {
+                SetWindowLong(hwnd, GWL_EXSTYLE, GetWindowLong(hwnd, GWL_EXSTYLE) & ~WS_EX_NOACTIVATE);
+                SetForegroundWindow(hwnd);
+            }
+            catch (Exception) { }
+        }
+
+        /// <summary>恢復「不可啟用」，之後點面板不會再搶遊戲焦點。</summary>
+        public static void ForbidActivate(IntPtr hwnd)
+        {
+            try { SetWindowLong(hwnd, GWL_EXSTYLE, GetWindowLong(hwnd, GWL_EXSTYLE) | WS_EX_NOACTIVATE); }
+            catch (Exception) { }
         }
     }
 }
