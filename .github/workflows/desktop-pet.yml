@@ -26,8 +26,14 @@ jobs:
       - name: Regression tests (mock data only)
         shell: cmd
         run: desktop-pet\tests\run-tests.bat
-      - name: Upload exe
+      - name: Pet animation tests (29 actions, timeline, transparency, memory, ring, DPI)
+        shell: cmd
+        run: desktop-pet\tests\run-pet-tests.bat
+      - name: Package unzip-and-run test build
+        shell: cmd
+        run: desktop-pet\package.bat
+      - name: Upload test build (unzip and double-click Start-PoePet.bat)
         uses: actions/upload-artifact@v4
         with:
-          name: PoePet-windows
-          path: desktop-pet/bin/PoePet.exe
+          name: PoePet-windows-test-build
+          path: desktop-pet/dist/PoePet

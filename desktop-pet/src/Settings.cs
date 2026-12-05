@@ -21,6 +21,10 @@ namespace PoePet
         public string BuyRealm = "tw";                // 「幫我買」自己的伺服器選擇，與查價完全獨立
         public bool AllowAi = false;                  // 預設 false：請雲端只用本機規則解析，不動用付費 AI
         public int PetX = -1, PetY = -1;
+        public int PetSize = 1;                       // 0 小 / 1 中 / 2 大（原版桌寵三種大小）
+        public int PetAlpha = 100;                    // 透明度 40～100%
+        public bool AutoMotion = true;                // 待機時自動輪播小動作
+        public int MotionSeconds = 28;                // 輪播間隔 12～90 秒
 
         public string League { get { return Realm == "tw" ? LeagueTw : LeagueIntl; } }
         public string BuyLeague { get { return BuyRealm == "tw" ? LeagueTw : LeagueIntl; } }
@@ -58,6 +62,10 @@ namespace PoePet
                 s.UseIlvl = Int(d, "UseIlvl", 0) != 0;
                 s.PetX = Int(d, "PetX", -1);
                 s.PetY = Int(d, "PetY", -1);
+                s.PetSize = Math.Max(0, Math.Min(2, Int(d, "PetSize", 1)));
+                s.PetAlpha = Math.Max(40, Math.Min(100, Int(d, "PetAlpha", 100)));
+                s.AutoMotion = Int(d, "AutoMotion", 1) != 0;
+                s.MotionSeconds = Math.Max(12, Math.Min(90, Int(d, "MotionSeconds", 28)));
                 string enc = Str(d, "RoomTokenProtected", "");
                 if (enc.Length > 0)
                 {
@@ -82,6 +90,7 @@ namespace PoePet
                 d["BuyRealm"] = BuyRealm; d["AllowAi"] = AllowAi ? 1 : 0; d["HighTier"] = HighTier; d["RelaxPercent"] = RelaxPercent;
                 d["AutoSearch"] = AutoSearch ? 1 : 0; d["AutoExpand"] = AutoExpand ? 1 : 0; d["UseIlvl"] = UseIlvl ? 1 : 0;
                 d["PetX"] = PetX; d["PetY"] = PetY;
+                d["PetSize"] = PetSize; d["PetAlpha"] = PetAlpha; d["AutoMotion"] = AutoMotion ? 1 : 0; d["MotionSeconds"] = MotionSeconds;
                 if (RoomToken.Length > 0)
                 {
                     try

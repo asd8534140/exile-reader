@@ -25,6 +25,7 @@ namespace PoePet
         readonly Dictionary<string, Dictionary<string, List<StatEntry>>> index =
             new Dictionary<string, Dictionary<string, List<StatEntry>>>();
         public int Count;
+        public readonly List<StatEntry> All = new List<StatEntry>();
 
         public static string Normalize(string text)
         {
@@ -80,6 +81,7 @@ namespace PoePet
                 byText[key] = list;
             }
             list.Add(s);
+            All.Add(s);
             Count++;
         }
 

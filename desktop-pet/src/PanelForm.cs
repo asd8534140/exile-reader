@@ -15,8 +15,8 @@ namespace PoePet
     /// </summary>
     public class PanelForm : Form
     {
-        static readonly Color Bg = Color.FromArgb(24, 24, 36), Card = Color.FromArgb(38, 38, 58),
-            Accent = Color.FromArgb(255, 200, 90), Fg = Color.FromArgb(232, 232, 242), Muted = Color.FromArgb(150, 150, 172),
+        // 手機版配色（ReaderView.java：BG / PANEL / GOLD / INK / MUTED）
+        static readonly Color Bg = Skin.BG, Card = Skin.PANEL, Accent = Skin.GOLD, Fg = Skin.INK, Muted = Skin.MUTED,
             Good = Color.FromArgb(130, 230, 170), Bad = Color.FromArgb(255, 130, 130), Warn = Color.FromArgb(255, 170, 90);
 
         readonly Settings st;
@@ -26,8 +26,10 @@ namespace PoePet
         readonly Font bold = new Font("Microsoft JhengHei UI", 10f, FontStyle.Bold);
 
         Button btnTw, btnIntl;
-        Button[] tabButtons = new Button[3];
-        Panel[] tabs = new Panel[3];
+        // 分頁順序與桌寵圈圈選單相同：編年史、查價、幫我買、動作、機體、設定
+        public const int TabReader = 0, TabPrice = 1, TabBuy = 2, TabMotions = 3, TabBuild = 4, TabSettings = 5, TabCount = 6;
+        Button[] tabButtons = new Button[TabCount];
+        Panel[] tabs = new Panel[TabCount];
         int activeTab;
 
         // ---- 查價分頁狀態（只屬於查價）----
@@ -53,14 +55,22 @@ namespace PoePet
         // ---- 設定分頁 ----
         TextBox txtLeagueTw, txtLeagueIntl, txtToken;
         NumericUpDown numTier, numRelax;
-        CheckBox chkAuto, chkExpand, chkAi;
+        CheckBox chkAuto, chkExpand, chkAi, chkMotion;
+        ComboBox cmbSize;
+        NumericUpDown numAlpha, numMotion;
 
         /// <summary>fromPrice = true：查價造成的狀態（會更新價格標籤）；false：幫我買（不動價格標籤）。</summary>
         public event Action<PetMood, string, bool> MoodChanged;
+        /// <summary>動作分頁：請桌寵播放某個動作。</summary>
+        public event Action<string> MotionRequested;
+        /// <summary>設定分頁按下儲存：桌寵大小／透明度／輪播已變更。</summary>
+        public event Action PetSettingsChanged;
 
         public PanelForm(Settings settings)
         {
             st = settings;
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             TopMost = true;
@@ -71,10 +81,13 @@ namespace PoePet
             Size = new Size(430, 660);
             Padding = new Padding(1);
             BuildChrome();
+            BuildReaderTab();
             BuildPriceTab();
             BuildBuyTab();
+            BuildMotionsTab();
+            BuildBuildTab();
             BuildSettingsTab();
-            SelectTab(0);
+            SelectTab(TabPrice);
             RefreshRealmButtons();
             gapTimer.Tick += delegate { gapTimer.Stop(); RunSearch(openAfter); };
             Paint += delegate (object s, PaintEventArgs e) { using (var pen = new Pen(Accent)) e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1); };
@@ -149,11 +162,12 @@ namespace PoePet
             };
             title.MouseUp += delegate { drag = false; };
 
-            string[] names = { "查價", "幫我買", "設定" };
-            for (int i = 0; i < 3; i++)
+            string[] names = { "編年史", "查價", "幫我買", "動作", "機體", "設定" };
+            int tw = (Width - 2) / TabCount;
+            for (int i = 0; i < TabCount; i++)
             {
                 int idx = i;
-                tabButtons[i] = Flat(names[i], 1 + i * 143, 38, 143, 30, Bg, Muted);
+                tabButtons[i] = Flat(names[i], 1 + i * tw, 38, tw, 30, Bg, Muted);
                 tabButtons[i].Click += delegate { SelectTab(idx); };
                 Controls.Add(tabButtons[i]);
                 tabs[i] = new Panel();
@@ -166,7 +180,7 @@ namespace PoePet
         public void SelectTab(int i)
         {
             activeTab = i;
-            for (int k = 0; k < 3; k++)
+            for (int k = 0; k < TabCount; k++)
             {
                 tabs[k].Visible = k == i;
                 tabButtons[k].BackColor = k == i ? Card : Bg;
@@ -175,7 +189,7 @@ namespace PoePet
             RefreshRealmButtons();
         }
 
-        string TabRealm { get { return activeTab == 1 ? st.BuyRealm : st.Realm; } }
+        string TabRealm { get { return activeTab == TabBuy ? st.BuyRealm : st.Realm; } }
 
         void RefreshRealmButtons()
         {
@@ -187,7 +201,7 @@ namespace PoePet
 
         void SetRealm(string realm)
         {
-            if (activeTab == 1)
+            if (activeTab == TabBuy)
             {
                 if (st.BuyRealm == realm) return;
                 st.BuyRealm = realm; st.Save(); RefreshRealmButtons();   // 只影響「幫我買」，不碰查價
@@ -209,7 +223,7 @@ namespace PoePet
         // ------------------------------------------------------------ 查價分頁
         void BuildPriceTab()
         {
-            Panel t = tabs[0];
+            Panel t = tabs[TabPrice];
             lblItem = Lbl(t, "在遊戲裡對裝備按 Ctrl+C（或 Ctrl+Alt+C），這裡就會自動出現詞綴與價格。", 10, 8, 408, 40, Fg, bold);
             lblNote = Lbl(t, "", 10, 48, 408, 44, Warn, small);
             modScroll = new Panel();
@@ -428,7 +442,7 @@ namespace PoePet
         // ------------------------------------------------------------ 幫我買分頁（與查價完全獨立）
         void BuildBuyTab()
         {
-            Panel t = tabs[1];
+            Panel t = tabs[TabBuy];
             Lbl(t, "用白話說你要買什麼，雲端會轉成官方市集搜尋條件並開啟網頁。", 10, 10, 408, 36, Fg, font);
             lblBuyRealm = Lbl(t, "", 10, 40, 408, 18, Muted, small);
             txtBuy = new TextBox();
@@ -484,10 +498,116 @@ namespace PoePet
             });
         }
 
+        // ------------------------------------------------------------ 編年史（詞綴階級查詢，只讀既有資料）
+        TextBox txtReaderQ, txtReaderOut;
+        Label lblReaderStatus;
+        int readerVersion;
+
+        void BuildReaderTab()
+        {
+            Panel t = tabs[TabReader];
+            Lbl(t, "編年史：輸入詞綴關鍵字，查各階級的等級與數值範圍。", 10, 10, 408, 22, Fg, font);
+            Lbl(t, "資料：官方交易站詞綴表（與查價同一份）＋ Path of Building 階級表（內建、離線）。台服請輸入中文，國際服請輸入英文。", 10, 34, 408, 44, Muted, small);
+            txtReaderQ = new TextBox(); txtReaderQ.SetBounds(10, 84, 300, 26);
+            txtReaderQ.BackColor = Card; txtReaderQ.ForeColor = Fg; txtReaderQ.BorderStyle = BorderStyle.FixedSingle; txtReaderQ.Font = font;
+            t.Controls.Add(txtReaderQ); HookInput(txtReaderQ);
+            Button go = Flat("查詢", 318, 82, 100, 30, Card, Accent);
+            go.Click += delegate { RunReaderSearch(); };
+            t.Controls.Add(go);
+            txtReaderQ.KeyDown += delegate (object s2, KeyEventArgs e) { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; RunReaderSearch(); } };
+            lblReaderStatus = Lbl(t, "", 10, 118, 408, 20, Muted, small);
+            txtReaderOut = new TextBox();
+            txtReaderOut.SetBounds(8, 142, 412, 440); txtReaderOut.Multiline = true; txtReaderOut.ReadOnly = true; txtReaderOut.ScrollBars = ScrollBars.Vertical;
+            txtReaderOut.BackColor = Card; txtReaderOut.ForeColor = Fg; txtReaderOut.BorderStyle = BorderStyle.None; txtReaderOut.Font = small; txtReaderOut.TabStop = false;
+            t.Controls.Add(txtReaderOut); HookInput(txtReaderOut);
+        }
+
+        /// <summary>從桌寵的聊天小長條送來的查詢。</summary>
+        public void ReaderSearch(string q)
+        {
+            SelectTab(TabReader);
+            txtReaderQ.Text = q;
+            RunReaderSearch();
+        }
+
+        void RunReaderSearch()
+        {
+            string q = txtReaderQ.Text.Trim();
+            if (q.Length < 2) { lblReaderStatus.ForeColor = Warn; lblReaderStatus.Text = "請至少輸入 2 個字。"; return; }
+            int my = ++readerVersion;
+            string realm = st.Realm;
+            lblReaderStatus.ForeColor = Muted; lblReaderStatus.Text = "查詢中…";
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                string text, status; bool ok = true;
+                try
+                {
+                    StatDb db = TradeClient.GetStats(realm);
+                    text = ReaderText.Build(db, q, 8, out status);
+                }
+                catch (PetNetException ex) { text = ""; status = ex.Message; ok = false; }
+                catch (Exception) { text = ""; status = "詞綴庫載入失敗"; ok = false; }
+                try
+                {
+                    BeginInvoke(new Action(delegate
+                    {
+                        if (my != readerVersion) return;
+                        lblReaderStatus.ForeColor = ok ? Muted : Bad; lblReaderStatus.Text = status;
+                        txtReaderOut.Text = text;
+                    }));
+                }
+                catch (Exception) { }
+            });
+        }
+
+        // ------------------------------------------------------------ 動作（預覽全部 29 個動作）
+        void BuildMotionsTab()
+        {
+            Panel t = tabs[TabMotions];
+            Lbl(t, "點一個動作，桌寵就會播放它。", 10, 10, 408, 22, Fg, font);
+            Lbl(t, "待機輪播、睡眠與喚醒仍照原版自動進行；這裡是手動預覽。", 10, 32, 408, 20, Muted, small);
+            var list = new Panel(); list.SetBounds(6, 58, 418, 530); list.AutoScroll = true; list.BackColor = Bg;
+            t.Controls.Add(list);
+            string dir = SpriteForm.FindAssetDir();
+            var names = new List<string[]>();
+            try
+            {
+                if (dir != null)
+                {
+                    string tsv = System.IO.Path.Combine(dir, "actions-zh.tsv");
+                    if (System.IO.File.Exists(tsv))
+                        foreach (string line in System.IO.File.ReadAllLines(tsv, System.Text.Encoding.UTF8))
+                        { string[] p = line.Split('\t'); if (p.Length >= 2 && p[0].Length > 0) names.Add(p); }
+                    else foreach (string id in SpriteManifest.Load(dir).Order) names.Add(new string[] { id, id });
+                }
+            }
+            catch (Exception ex) { Log.Error("BuildMotionsTab", ex); }
+            if (names.Count == 0) { Lbl(list, "找不到桌寵動作清單（data\\pet）。", 4, 6, 380, 22, Warn, font); return; }
+            int col = 0, row = 0, w = 132, h = 32;
+            foreach (string[] n in names)
+            {
+                string id = n[0];
+                Button b = Flat(n[1], 4 + col * (w + 6), 4 + row * (h + 6), w, h, Card, Accent);
+                b.Font = small;
+                b.Click += delegate { Action<string> r = MotionRequested; if (r != null) r(id); };
+                tip.SetToolTip(b, id);
+                list.Controls.Add(b);
+                if (++col == 3) { col = 0; row++; }
+            }
+        }
+
+        // ------------------------------------------------------------ 機體（尚未移植）
+        void BuildBuildTab()
+        {
+            Panel t = tabs[TabBuild];
+            Lbl(t, "機體（尚未移植）", 10, 14, 408, 24, Accent, bold);
+            Lbl(t, "手機版的「機體」（PoB 機體檢視、簡化天賦樹、裝備組）還沒有移植到電腦版，這裡只保留入口，沒有任何假功能。\n\n要看機體請先用手機版。", 10, 46, 408, 120, Fg, font);
+        }
+
         // ------------------------------------------------------------ 設定分頁
         void BuildSettingsTab()
         {
-            Panel t = tabs[2];
+            Panel t = tabs[TabSettings];
             int y = 10;
             Lbl(t, "台服聯盟名稱", 10, y + 3, 120, 20, Fg, font);
             txtLeagueTw = TB(t, 140, y, 278, st.LeagueTw); y += 32;
@@ -504,7 +624,17 @@ namespace PoePet
             numRelax = new NumericUpDown(); numRelax.SetBounds(190, y, 60, 24); numRelax.Minimum = 0; numRelax.Maximum = 50; numRelax.Value = Math.Max(0, Math.Min(50, st.RelaxPercent));
             numRelax.BackColor = Card; numRelax.ForeColor = Fg; t.Controls.Add(numRelax); HookInput(numRelax); y += 32;
             chkAuto = Chk(t, "複製裝備後自動查價", 10, y, st.AutoSearch); y += 26;
-            chkExpand = Chk(t, "複製裝備後自動展開面板", 10, y, st.AutoExpand); y += 34;
+            chkExpand = Chk(t, "複製裝備後自動展開面板", 10, y, st.AutoExpand); y += 30;
+            Lbl(t, "桌寵大小", 10, y + 3, 100, 20, Fg, font);
+            cmbSize = new ComboBox(); cmbSize.DropDownStyle = ComboBoxStyle.DropDownList; cmbSize.Items.AddRange(new object[] { "小", "中", "大" });
+            cmbSize.SetBounds(190, y, 60, 24); cmbSize.SelectedIndex = Math.Max(0, Math.Min(2, st.PetSize)); cmbSize.BackColor = Card; cmbSize.ForeColor = Fg; t.Controls.Add(cmbSize); y += 30;
+            Lbl(t, "桌寵透明度 %（40～100）", 10, y + 3, 175, 20, Fg, font);
+            numAlpha = new NumericUpDown(); numAlpha.SetBounds(190, y, 60, 24); numAlpha.Minimum = 40; numAlpha.Maximum = 100; numAlpha.Value = Math.Max(40, Math.Min(100, st.PetAlpha));
+            numAlpha.BackColor = Card; numAlpha.ForeColor = Fg; t.Controls.Add(numAlpha); HookInput(numAlpha); y += 30;
+            chkMotion = Chk(t, "待機時自動做小動作（輪播）", 10, y, st.AutoMotion); chkMotion.Width = 230;
+            numMotion = new NumericUpDown(); numMotion.SetBounds(260, y, 56, 24); numMotion.Minimum = 12; numMotion.Maximum = 90; numMotion.Value = Math.Max(12, Math.Min(90, st.MotionSeconds));
+            numMotion.BackColor = Card; numMotion.ForeColor = Fg; t.Controls.Add(numMotion); HookInput(numMotion);
+            Lbl(t, "秒", 320, y + 3, 30, 20, Fg, font); y += 34;
             Button save = Flat("儲存設定", 10, y, 120, 32, Accent, Color.Black);
             Button refresh = Flat("重新下載詞綴庫", 140, y, 140, 32, Card, Fg);
             Label saved = Lbl(t, "", 290, y + 7, 130, 20, Good, small);
@@ -514,7 +644,9 @@ namespace PoePet
                 st.RoomToken = txtToken.Text.Trim(); Log.Secret = st.RoomToken;
                 st.HighTier = (int)numTier.Value; st.RelaxPercent = (int)numRelax.Value;
                 st.AutoSearch = chkAuto.Checked; st.AutoExpand = chkExpand.Checked; st.AllowAi = chkAi.Checked;
+                st.PetSize = cmbSize.SelectedIndex; st.PetAlpha = (int)numAlpha.Value; st.AutoMotion = chkMotion.Checked; st.MotionSeconds = (int)numMotion.Value;
                 st.Save(); RefreshRealmButtons();
+                Action pc = PetSettingsChanged; if (pc != null) pc();
                 saved.ForeColor = st.TokenPersisted ? Good : Warn;
                 saved.Text = st.TokenPersisted ? "已儲存 ✓" : "已儲存（連線碼無法加密，僅本次有效）";
             };

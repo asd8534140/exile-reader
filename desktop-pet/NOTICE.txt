@@ -6,3 +6,10 @@ data/affix-mods.tsv.gz, data/bases.tsv.gz
 data/base-names-tw.tsv.gz
   English<->Taiwan base-name pairs taken from this repository's own AIROOM studio knowledge
   (airoom-deploy/096319a-workers.tar.gz -> handoff-knowledge.js `pairs`).
+data/pet/*.png, data/pet/manifest.json, data/pet/actions-zh.tsv, data/pet/SOURCE-README.md
+  The orange-haired maid desk pet ("小克", orange-maid) of this repository's Android app, taken unchanged from
+  origin/ccr-91b85b83-2czs2d (Android 1.29.12) android-reader/assets/pet/orange-maid/ — 29 actions, 192x192 frames,
+  anchor [96,180]. The only change is a lossless WebP -> PNG conversion (tools/convert_pet_assets.py; every pixel verified
+  identical) because Windows GDI+ cannot read WebP. Frame rects, durations and anchor in manifest.json are untouched.
+  Origin of the art: see data/pet/SOURCE-README.md (project-original art + the approved Dreamina Seedance clips for wave / jelly_bounce).
+  The optional hunmer/aboutme-pets "Claude pack" (CC BY-NC-SA 4.0) is NOT included and is not downloaded (no extra network access).
