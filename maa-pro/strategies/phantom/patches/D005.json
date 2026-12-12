@@ -1,0 +1,17 @@
+{
+    "id": "D005",
+    "version": 1,
+    "target": "autopilot",
+    "stage": "这位乌萨斯人",
+    "status": "candidate",
+    "kind": "new_stage_draft",
+    "risk": "medium",
+    "rationale": "官方 v6.23.3 沒有「这位乌萨斯人」的作業，MAA 走泛用邏輯（藍門取地圖 Home、role_order 預設）。此為 maapro draft 由地圖自動產生的候選作業（阻擋點覆蓋全部出怪路徑）。草稿演算法在 47 張有人工作業的傀影地圖上，阻擋點與人工 replacement_home 距離≤1 的吻合率為 28/47。",
+    "evidence": [
+        "maapro audit: stages_without_autopilot",
+        "stages/这位乌萨斯人.json"
+    ],
+    "create_from": "stages/这位乌萨斯人.json",
+    "on_official_exists": "skip",
+    "ops": []
+}

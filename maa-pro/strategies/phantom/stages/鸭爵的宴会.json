@@ -1,0 +1,58 @@
+{
+    "stage_name": "鸭爵的宴会",
+    "doc": "maapro draft v0.1：由地圖自動產生的候選作業，未經實戰驗證",
+    "replacement_home": [
+        {
+            "location": [
+                1,
+                5
+            ],
+            "direction": "right"
+        }
+    ],
+    "deploy_plan": [
+        {
+            "groups": [
+                "回费"
+            ],
+            "location": [
+                1,
+                4
+            ],
+            "direction": "right",
+            "condition": [
+                0,
+                15
+            ]
+        },
+        {
+            "groups": [
+                "地面阻挡",
+                "棘刺",
+                "地面单切",
+                "银灰",
+                "史尔特尔",
+                "炮灰",
+                "其他地面"
+            ],
+            "location": [
+                1,
+                5
+            ],
+            "direction": "right"
+        },
+        {
+            "groups": [
+                "高台C",
+                "高台输出",
+                "盾法",
+                "高台预备"
+            ],
+            "location": [
+                3,
+                3
+            ],
+            "direction": "down"
+        }
+    ]
+}

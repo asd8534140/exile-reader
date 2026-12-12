@@ -1,0 +1,32 @@
+{
+    "id": "F003",
+    "version": 1,
+    "target": "autopilot",
+    "stage": "感化",
+    "status": "promoted",
+    "kind": "defect_fix",
+    "risk": "low",
+    "rationale": "[9,4] 為近戰地塊（tile_road, buildableType=1），條目只列治療組（皆 RANGED），永不成功。刪除。",
+    "evidence": [
+        "maapro audit: position_mismatch @ 感化.deploy_plan[5]"
+    ],
+    "requires": {
+        "base_sha256": "3845efe5e4adeb19f015d41e3bbfb7b3bed595aab2c04c3693ceaf084f34a181"
+    },
+    "ops": [
+        {
+            "op": "remove_entry",
+            "match": {
+                "location": [
+                    9,
+                    4
+                ],
+                "groups": [
+                    "凯尔希",
+                    "浊心斯卡蒂",
+                    "奶"
+                ]
+            }
+        }
+    ]
+}

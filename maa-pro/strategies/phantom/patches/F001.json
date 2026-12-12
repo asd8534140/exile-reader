@@ -1,0 +1,28 @@
+{
+    "id": "F001",
+    "version": 1,
+    "target": "autopilot",
+    "stage": "大盗当头",
+    "status": "promoted",
+    "kind": "defect_fix",
+    "risk": "low",
+    "rationale": "deploy_plan 有一條把近戰組部署到 [8,2]（tile_floor，buildableType=0，不可部署）。MAA 拖放後無條件登記該格為已佔用（BattleHelper.cpp:516），造成一次無效拖放與錯誤的戰場狀態。刪除此條不影響其他條目。",
+    "evidence": [
+        "maapro audit: unbuildable @ 大盗当头.deploy_plan[11]",
+        "Arknights-Tile-Pos ro1_b_2 tiles[2][8].tileKey=tile_floor"
+    ],
+    "requires": {
+        "base_sha256": "224c82d81fbd70ac30794063557d22079c454b7c3c6b5fde4bc2afaed78916ee"
+    },
+    "ops": [
+        {
+            "op": "remove_entry",
+            "match": {
+                "location": [
+                    8,
+                    2
+                ]
+            }
+        }
+    ]
+}

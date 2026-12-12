@@ -1,0 +1,132 @@
+{
+    "stage_name": "萨卡兹的渴求",
+    "doc": "maapro draft v0.1：由地圖自動產生的候選作業，未經實戰驗證",
+    "replacement_home": [
+        {
+            "location": [
+                10,
+                1
+            ],
+            "direction": "left"
+        },
+        {
+            "location": [
+                10,
+                5
+            ],
+            "direction": "left"
+        }
+    ],
+    "deploy_plan": [
+        {
+            "groups": [
+                "回费"
+            ],
+            "location": [
+                10,
+                2
+            ],
+            "direction": "left",
+            "condition": [
+                0,
+                15
+            ]
+        },
+        {
+            "groups": [
+                "地面阻挡",
+                "棘刺",
+                "地面单切",
+                "银灰",
+                "史尔特尔",
+                "炮灰",
+                "其他地面"
+            ],
+            "location": [
+                10,
+                1
+            ],
+            "direction": "left"
+        },
+        {
+            "groups": [
+                "高台C",
+                "高台输出",
+                "盾法",
+                "高台预备"
+            ],
+            "location": [
+                9,
+                2
+            ],
+            "direction": "up"
+        },
+        {
+            "groups": [
+                "凯尔希",
+                "浊心斯卡蒂",
+                "奶"
+            ],
+            "location": [
+                8,
+                2
+            ],
+            "direction": "right"
+        },
+        {
+            "groups": [
+                "回费"
+            ],
+            "location": [
+                9,
+                5
+            ],
+            "direction": "left",
+            "condition": [
+                0,
+                15
+            ]
+        },
+        {
+            "groups": [
+                "地面阻挡",
+                "棘刺",
+                "地面单切",
+                "银灰",
+                "史尔特尔",
+                "炮灰",
+                "其他地面"
+            ],
+            "location": [
+                10,
+                5
+            ],
+            "direction": "left"
+        },
+        {
+            "groups": [
+                "高台C",
+                "高台输出",
+                "盾法",
+                "高台预备"
+            ],
+            "location": [
+                10,
+                4
+            ],
+            "direction": "left"
+        },
+        {
+            "groups": [
+                "凯尔希",
+                "浊心斯卡蒂",
+                "奶"
+            ],
+            "location": [
+                9,
+                4
+            ],
+            "direction": "down"
+        }
+    ]
+}

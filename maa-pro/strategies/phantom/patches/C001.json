@@ -1,0 +1,24 @@
+{
+    "id": "C001",
+    "version": 1,
+    "target": "autopilot",
+    "stage": "观察",
+    "status": "candidate",
+    "kind": "behavior_change",
+    "risk": "medium",
+    "rationale": "[5,3]（本關 replacement_home）只列「处决者」組，但傀影 recruitment 沒有此組（只存在於 Sami/Sarkaz/JieGarden/BlackFlow），條目永不命中。Sami 处决者組 18 人中 15 人在傀影的「地面单切」組，故改為地面单切。會改變實際部署，需 A/B 驗證。",
+    "evidence": [
+        "maapro audit: unknown_group @ 观察.deploy_plan[6]",
+        "resource/roguelike/Sami/recruitment.json 处决者 組成員對照"
+    ],
+    "requires": {
+        "base_sha256": "a434f925fa41e15919c563d8071a561cfc30e2679e6f99135f093cbb9dc98acb"
+    },
+    "ops": [
+        {
+            "op": "replace_group",
+            "from": "处决者",
+            "to": "地面单切"
+        }
+    ]
+}

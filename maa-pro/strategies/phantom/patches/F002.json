@@ -1,0 +1,42 @@
+{
+    "id": "F002",
+    "version": 1,
+    "target": "autopilot",
+    "stage": "寒渊惜别",
+    "status": "promoted",
+    "kind": "defect_fix",
+    "risk": "low",
+    "rationale": "兩條永不成功的部署：[2,6] 為 tile_forbidden；[5,3] 為近戰地塊（buildableType=1）卻只列治療組（凯尔希/浊心斯卡蒂/奶，battle_data 皆 RANGED）。刪除。",
+    "evidence": [
+        "maapro audit: unbuildable @ 寒渊惜别.deploy_plan[15]",
+        "maapro audit: position_mismatch @ 寒渊惜别.deploy_plan[13]"
+    ],
+    "requires": {
+        "base_sha256": "249972de527c9c1a1f6a76e50dcdd310659baccd2e6726c8da95fcb8a01f4a7a"
+    },
+    "ops": [
+        {
+            "op": "remove_entry",
+            "match": {
+                "location": [
+                    2,
+                    6
+                ]
+            }
+        },
+        {
+            "op": "remove_entry",
+            "match": {
+                "location": [
+                    5,
+                    3
+                ],
+                "groups": [
+                    "浊心斯卡蒂",
+                    "凯尔希",
+                    "奶"
+                ]
+            }
+        }
+    ]
+}

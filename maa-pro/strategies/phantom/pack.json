@@ -1,0 +1,40 @@
+{
+    "name": "maapro-phantom",
+    "version": "0.1.0",
+    "theme": "Phantom",
+    "description": "MAA Pro 傀影策略包 v0.1。只含有實證依據的修補與候選草稿；招募/商店/事件尚無實戰數據，v0.1 不改動，等 A/B 數據再出補丁。",
+    "compat": {
+        "maa_core": ">=6.23.3,<6.24.0",
+        "resource_last_updated_min": "2026-12-02 07:13:25.000"
+    },
+    "profiles": {
+        "baseline": {
+            "description": "純原版（A/B 對照組）",
+            "patches": []
+        },
+        "fixes": {
+            "description": "只修永不成功的作業條目（低風險，建議預設）",
+            "patches": [
+                "F001",
+                "F002",
+                "F003"
+            ]
+        },
+        "trial": {
+            "description": "fixes + 候選（觀察組名修正、7 關草稿），用於 A/B 驗證",
+            "patches": [
+                "F001",
+                "F002",
+                "F003",
+                "C001",
+                "D001",
+                "D002",
+                "D003",
+                "D004",
+                "D005",
+                "D006",
+                "D007"
+            ]
+        }
+    }
+}
