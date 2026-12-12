@@ -189,6 +189,16 @@ def build(maa: maares.MaaTree, pack: Pack, profile: str, ctx: dict[str, Any] | N
             stage = patch["stage"]
             rel = autopilot_index.get(stage)
             if rel is None:
+                if "clone_official" in patch:
+                    # 官方作業 stage_name 寫錯（地圖名不同）而永遠載不到：以該官方檔為內容、改成正確的關卡名
+                    src_rel = autopilot_index.get(patch["clone_official"])
+                    if src_rel is None:
+                        raise BuildError(f"{patch['id']}：找不到要複製的官方作業 {patch['clone_official']}")
+                    doc, src, sha = maa.load_official(src_rel)
+                    doc = jsonio.clone(doc)
+                    doc["stage_name"] = stage
+                    rel = f"{maares.rel_autopilot_dir(theme)}/{stage}.json"
+                    return rel, doc, {"source": "clone", "from": src_rel, "sha256": sha}
                 if "create_from" not in patch:
                     raise BuildError(f"{patch['id']}：官方沒有關卡 {stage} 的作業，且補丁未提供 create_from")
                 doc = jsonio.load(pack.root / patch["create_from"])
@@ -202,7 +212,13 @@ def build(maa: maares.MaaTree, pack: Pack, profile: str, ctx: dict[str, Any] | N
         for p in plist:
             if rel is None:
                 rel, doc, base_info = base_for(key, p)
-            if key.startswith("autopilot:") and base_info["source"] != "pack" and "create_from" in p:
+            if (key.startswith("autopilot:") and base_info["source"] not in ("pack", "clone")
+                    and ("create_from" in p or "clone_official" in p)):
+                if "clone_official" in p:
+                    issues.append(validate.Issue("warning", "official_exists", p["id"],
+                                                 f"官方已有 {p['stage']} 的作業，略過別名"))
+                    skipped.append((p, "官方已有作業"))
+                    continue
                 if p.get("on_official_exists", "skip") == "skip":
                     issues.append(validate.Issue("warning", "official_exists", p["id"],
                                                  f"官方已有 {p['stage']} 的作業，略過草稿（on_official_exists=skip）"))
@@ -260,6 +276,47 @@ def build(maa: maares.MaaTree, pack: Pack, profile: str, ctx: dict[str, Any] | N
         "applied": applied,
         "skipped": [{"id": p["id"], "reason": why} for p, why in skipped],
         "bases": bases,
+        "outputs": {rel: jsonio.sha256_bytes(jsonio.dumps(d)) for rel, d in docs.items()},
+    }
+    return BuildResult(manifest, docs, issues)
+
+
+def build_selection(maa: maares.MaaTree, selection: list[tuple[Pack, str]],
+                    ctx: dict[str, Any] | None = None) -> BuildResult:
+    """統一切換：一次建置多個主題的策略包，合成一代安裝。
+
+    各主題輸出檔路徑互不重疊（roguelike/<theme>/...），同主題重複選取視為錯誤。任何一包失敗整代失敗（fail closed）。
+    作業以 stage_name 全域生效（RoguelikeCopilotConfig），cache 檔在 resource 之後載入，故我們的覆蓋檔一律優先。
+    """
+    if not selection:
+        raise BuildError("沒有選取任何策略包")
+    themes = [p.theme for p, _ in selection]
+    if len(set(themes)) != len(themes):
+        raise BuildError(f"同一主題只能選一個設定檔：{themes}")
+    docs: dict[str, Any] = {}
+    issues: list[validate.Issue] = []
+    parts = []
+    for pack, prof in selection:
+        r = build(maa, pack, prof, ctx)
+        for rel in r.docs:
+            if rel in docs:
+                raise BuildError(f"輸出檔衝突：{rel}")
+        docs.update(r.docs)
+        issues += r.issues
+        parts.append({k: r.manifest[k] for k in ("pack", "profile", "deployable", "theme", "applied", "skipped", "bases")})
+    key = "+".join(f"{p['theme']}:{p['profile']}" for p in parts)
+    digest = jsonio.sha256_bytes("\n".join(f"{p['theme']}:{p['profile']}:{p['pack']['digest']}" for p in parts).encode())
+    manifest = {
+        "maapro": __version__,
+        "pack": {"name": "selection", "version": None, "digest": digest},
+        "profile": key,
+        "deployable": all(p["deployable"] for p in parts),
+        "context": dict(ctx or {}),
+        "theme": [p["theme"] for p in parts],
+        "selection": parts,
+        "built_at": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
+        "maa_resource_last_updated": maa.resource_last_updated(),
+        "applied": [a for p in parts for a in p["applied"]],
         "outputs": {rel: jsonio.sha256_bytes(jsonio.dumps(d)) for rel, d in docs.items()},
     }
     return BuildResult(manifest, docs, issues)

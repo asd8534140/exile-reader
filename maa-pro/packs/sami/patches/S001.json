@@ -187,5 +187,6 @@
             },
             "optional": true
         }
-    ]
+    ],
+    "category": "synergy"
 }

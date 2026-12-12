@@ -34,5 +34,8 @@
             "all": true,
             "optional": true
         }
+    ],
+    "research_issues": [
+        "5fa3b6ee9d25"
     ]
 }

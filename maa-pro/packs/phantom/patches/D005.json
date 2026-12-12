@@ -14,5 +14,6 @@
     "create_from": "stages/这位乌萨斯人.json",
     "on_official_exists": "skip",
     "ops": [],
-    "evidence_level": "map_heuristic"
+    "evidence_level": "map_heuristic",
+    "research_issues": []
 }

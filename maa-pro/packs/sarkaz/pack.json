@@ -1,6 +1,6 @@
 {
     "name": "maapro-sarkaz",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "schema": 2,
     "theme": "Sarkaz",
     "description": "MAA Pro Sarkaz 策略包 v0.3（tools/gen_packs.py 產生）。",
@@ -29,11 +29,53 @@
                 "S001"
             ]
         },
+        "candidate_terrain": {
+            "description": "fixes + 地形搬移（疑似地圖改版的關卡），僅供 A/B，不可直接部署",
+            "deployable": false,
+            "patches": [
+                "F001",
+                "T001",
+                "T002"
+            ]
+        },
+        "candidate_groups": {
+            "description": "fixes + 組名修正，僅供 A/B，不可直接部署",
+            "deployable": false,
+            "patches": [
+                "F001",
+                "G001",
+                "G002",
+                "G003"
+            ]
+        },
+        "candidate_alias": {
+            "description": "fixes + 官方作業檔名錯字的別名，僅供 A/B，不可直接部署",
+            "deployable": false,
+            "patches": [
+                "F001",
+                "A001"
+            ]
+        },
+        "candidate_upstream": {
+            "description": "fixes + 上游 dev-v2 招募回移，僅供 A/B，不可直接部署",
+            "deployable": false,
+            "patches": [
+                "F001",
+                "U001"
+            ]
+        },
         "candidate_all": {
             "description": "fixes + 全部理論候選，僅供 A/B，不可直接部署",
             "deployable": false,
             "patches": [
                 "F001",
+                "T001",
+                "T002",
+                "G001",
+                "G002",
+                "G003",
+                "A001",
+                "U001",
                 "S001"
             ]
         }

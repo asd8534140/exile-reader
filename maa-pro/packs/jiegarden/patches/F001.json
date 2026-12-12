@@ -29,5 +29,8 @@
             "all": true,
             "optional": true
         }
+    ],
+    "research_issues": [
+        "a07054d8230e"
     ]
 }

@@ -1,0 +1,20 @@
+{
+    "id": "A001",
+    "version": 1,
+    "target": "autopilot",
+    "stage": "往事喑哑",
+    "status": "candidate",
+    "kind": "stage_name_alias",
+    "risk": "medium",
+    "evidence_level": "upstream_native",
+    "category": "alias",
+    "clone_official": "往事暗哑",
+    "rationale": "官方 roguelike/JieGarden/autopilot/往事暗哑.json 的 stage_name「往事暗哑」不是任何地圖名，MaaCore 只接受地圖資料中的關卡名（RoguelikeBattleTaskPlugin.cpp:145-155），此作業從未被使用；實際關卡「往事喑哑」目前走通用邏輯。以官方作業內容建立正確名稱（全部條目在該地圖驗證通過）。上游作者撰寫但從未實際執行過，須 A/B。官方日後補上正確名稱時自動讓位。",
+    "evidence": [
+        "官方作業 roguelike/JieGarden/autopilot/往事暗哑.json 的 stage_name「往事暗哑」與地圖名「往事喑哑」不符，永遠載不到。RoguelikeBattleTaskPlugin.cpp:145-155（關卡名須能在 Arknights-Tile-Pos 找到）＋ RoguelikeCopilotConfig.cpp:222（以 stage_name 為鍵）"
+    ],
+    "research_issues": [
+        "a72a784e96d7"
+    ],
+    "ops": []
+}

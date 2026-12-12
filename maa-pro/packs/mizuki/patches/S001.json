@@ -275,5 +275,6 @@
             },
             "optional": true
         }
-    ]
+    ],
+    "category": "synergy"
 }

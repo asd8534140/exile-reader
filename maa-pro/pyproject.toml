@@ -1,6 +1,6 @@
 [project]
 name = "maapro"
-version = "0.3.0"
+version = "0.3.1"
 description = "MAA Pro: zero-token strategy overlay for MaaAssistantArknights roguelike (Phantom first)"
 requires-python = ">=3.10"
 license = "AGPL-3.0-only"

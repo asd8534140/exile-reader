@@ -1,0 +1,4269 @@
+{
+    "source": "MAA-Pro-Roguelike-Research-v3.zip",
+    "native_branch": "dev-v2",
+    "date": "2026-12-13",
+    "game_runs": 0,
+    "issues": [
+        {
+            "id": "24569c86c4d1",
+            "theme": "JieGarden",
+            "stage": "去晦",
+            "pointer": "/deploy_plan/9/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                4,
+                2
+            ]
+        },
+        {
+            "id": "5d775f6d814d",
+            "theme": "Mizuki",
+            "stage": "大君遗脉",
+            "pointer": "/deploy_plan/10/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                8,
+                4
+            ]
+        },
+        {
+            "id": "df53b1b4dbbb",
+            "theme": "Mizuki",
+            "stage": "失控",
+            "pointer": "/deploy_plan/8/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                6,
+                1
+            ]
+        },
+        {
+            "id": "36c525fac7a9",
+            "theme": "Mizuki",
+            "stage": "失控",
+            "pointer": "/deploy_plan/9/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                3,
+                3
+            ]
+        },
+        {
+            "id": "a92852fc67f2",
+            "theme": "Mizuki",
+            "stage": "射手部队",
+            "pointer": "/deploy_plan/6/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                3,
+                3
+            ]
+        },
+        {
+            "id": "a1fd863e9c8c",
+            "theme": "Mizuki",
+            "stage": "射手部队",
+            "pointer": "/deploy_plan/7/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                3,
+                1
+            ]
+        },
+        {
+            "id": "ffb73556c770",
+            "theme": "Mizuki",
+            "stage": "射手部队",
+            "pointer": "/deploy_plan/8/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                3,
+                4
+            ]
+        },
+        {
+            "id": "1961f1300508",
+            "theme": "Mizuki",
+            "stage": "狩猎场",
+            "pointer": "/deploy_plan/8/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                7,
+                4
+            ]
+        },
+        {
+            "id": "43e21acb40e9",
+            "theme": "Mizuki",
+            "stage": "纠错",
+            "pointer": "/deploy_plan/8/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                6,
+                5
+            ]
+        },
+        {
+            "id": "3f8f911e7360",
+            "theme": "Mizuki",
+            "stage": "订正",
+            "pointer": "/deploy_plan/10/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                6,
+                5
+            ]
+        },
+        {
+            "id": "384444577e21",
+            "theme": "Phantom",
+            "stage": "似曾相识",
+            "pointer": "/deploy_plan/5/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                6,
+                5
+            ]
+        },
+        {
+            "id": "7d61f4876f7f",
+            "theme": "Phantom",
+            "stage": "寒渊惜别",
+            "pointer": "/deploy_plan/14/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                4,
+                3
+            ]
+        },
+        {
+            "id": "f9c16046b5a0",
+            "theme": "Phantom",
+            "stage": "隔岸观火",
+            "pointer": "/deploy_plan/10/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                1,
+                6
+            ]
+        },
+        {
+            "id": "293cadb6da5d",
+            "theme": "Phantom",
+            "stage": "隔岸观火",
+            "pointer": "/deploy_plan/9/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                1,
+                4
+            ]
+        },
+        {
+            "id": "62d6bf574edc",
+            "theme": "Sami",
+            "stage": "半吊子之旅",
+            "pointer": "/deploy_plan/6/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                6,
+                3
+            ]
+        },
+        {
+            "id": "27340c2a8cc1",
+            "theme": "Sami",
+            "stage": "弄假成真",
+            "pointer": "/deploy_plan/16/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                7,
+                1
+            ]
+        },
+        {
+            "id": "80fbc1b16f54",
+            "theme": "Sami",
+            "stage": "虫虫别回头",
+            "pointer": "/deploy_plan/14/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                4,
+                3
+            ]
+        },
+        {
+            "id": "d760b3133cbf",
+            "theme": "Sami",
+            "stage": "违和",
+            "pointer": "/retreat_plan/0/condition",
+            "code": "bad_kill_window",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                5,
+                2
+            ]
+        },
+        {
+            "id": "1a241beaef3c",
+            "theme": "Sarkaz",
+            "stage": "安全检查",
+            "pointer": "/deploy_plan/2/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                7,
+                3
+            ]
+        },
+        {
+            "id": "c4b752b9a6c4",
+            "theme": "Sarkaz",
+            "stage": "炉工志愿队",
+            "pointer": "/deploy_plan/4/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                2,
+                5
+            ]
+        },
+        {
+            "id": "ee7ee57aa252",
+            "theme": "Sarkaz",
+            "stage": "见闻峰会",
+            "pointer": "/deploy_plan/3/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                1,
+                1
+            ]
+        },
+        {
+            "id": "597fa59a9b87",
+            "theme": "Sarkaz",
+            "stage": "见闻峰会",
+            "pointer": "/deploy_plan/4/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                5,
+                5
+            ]
+        },
+        {
+            "id": "135c1ac9c352",
+            "theme": "Sarkaz",
+            "stage": "见闻峰会",
+            "pointer": "/deploy_plan/5/location",
+            "code": "blacklisted_deploy",
+            "status": "confirmed",
+            "priority": "P0",
+            "observed": [
+                6,
+                5
+            ]
+        },
+        {
+            "id": "fa35ef7f95d2",
+            "theme": "Mizuki",
+            "stage": "好梦在何方",
+            "pointer": "/deploy_plan/5/groups",
+            "code": "undefined_group",
+            "status": "confirmed",
+            "priority": "P1",
+            "observed": {
+                "tile": [
+                    9,
+                    4
+                ],
+                "undefined": [
+                    "大范围奶"
+                ],
+                "groups": [
+                    "大范围奶"
+                ],
+                "all_unresolved": true
+            }
+        },
+        {
+            "id": "2a463b989c95",
+            "theme": "Phantom",
+            "stage": "观察",
+            "pointer": "/deploy_plan/6/groups",
+            "code": "undefined_group",
+            "status": "confirmed",
+            "priority": "P1",
+            "observed": {
+                "tile": [
+                    5,
+                    3
+                ],
+                "undefined": [
+                    "处决者"
+                ],
+                "groups": [
+                    "处决者"
+                ],
+                "all_unresolved": true
+            }
+        },
+        {
+            "id": "56b2dda5fcc3",
+            "theme": "Sami",
+            "stage": "呼吸",
+            "pointer": "/deploy_plan/4/groups",
+            "code": "undefined_group",
+            "status": "confirmed",
+            "priority": "P1",
+            "observed": {
+                "tile": [
+                    7,
+                    4
+                ],
+                "undefined": [
+                    "术士"
+                ],
+                "groups": [
+                    "焰苇",
+                    "凯尔希",
+                    "速狙",
+                    "术士",
+                    "召唤",
+                    "高台输出"
+                ],
+                "all_unresolved": false
+            }
+        },
+        {
+            "id": "694c9ad51966",
+            "theme": "Sami",
+            "stage": "大地醒转",
+            "pointer": "/deploy_plan/9/groups",
+            "code": "undefined_group",
+            "status": "confirmed",
+            "priority": "P1",
+            "observed": {
+                "tile": [
+                    5,
+                    1
+                ],
+                "undefined": [
+                    "M3"
+                ],
+                "groups": [
+                    "M3",
+                    "挡人先锋",
+                    "情报官",
+                    "近卫",
+                    "重装",
+                    "投锋",
+                    "其他地面"
+                ],
+                "all_unresolved": false
+            }
+        },
+        {
+            "id": "f590c1dfa124",
+            "theme": "Sami",
+            "stage": "还之彼身",
+            "pointer": "/deploy_plan/5/groups",
+            "code": "undefined_group",
+            "status": "confirmed",
+            "priority": "P1",
+            "observed": {
+                "tile": [
+                    2,
+                    4
+                ],
+                "undefined": [
+                    "苇草"
+                ],
+                "groups": [
+                    "益达",
+                    "苇草",
+                    "奶",
+                    "凯尔希",
+                    "速狙",
+                    "盾法",
+                    "术师",
+                    "召唤",
+                    "高台输出",
+                    "辅助",
+                    "其他高台"
+                ],
+                "all_unresolved": false
+            }
+        },
+        {
+            "id": "e2f446f34b44",
+            "theme": "Sarkaz",
+            "stage": "卡兹瀑布",
+            "pointer": "/deploy_plan/3/groups",
+            "code": "undefined_group",
+            "status": "confirmed",
+            "priority": "P1",
+            "observed": {
+                "tile": [
+                    6,
+                    3
+                ],
+                "undefined": [
+                    "术士"
+                ],
+                "groups": [
+                    "焰苇",
+                    "术士",
+                    "益达",
+                    "高台输出"
+                ],
+                "all_unresolved": false
+            }
+        },
+        {
+            "id": "c86289a6316e",
+            "theme": "Sarkaz",
+            "stage": "血脉之辩",
+            "pointer": "/deploy_plan/5/groups",
+            "code": "undefined_group",
+            "status": "confirmed",
+            "priority": "P1",
+            "observed": {
+                "tile": [
+                    7,
+                    4
+                ],
+                "undefined": [
+                    "术士"
+                ],
+                "groups": [
+                    "术士",
+                    "高台输出"
+                ],
+                "all_unresolved": false
+            }
+        },
+        {
+            "id": "62b588fffa97",
+            "theme": "Sarkaz",
+            "stage": "血脉之辩",
+            "pointer": "/deploy_plan/6/groups",
+            "code": "undefined_group",
+            "status": "confirmed",
+            "priority": "P1",
+            "observed": {
+                "tile": [
+                    7,
+                    5
+                ],
+                "undefined": [
+                    "术士"
+                ],
+                "groups": [
+                    "术士",
+                    "高台输出"
+                ],
+                "all_unresolved": false
+            }
+        },
+        {
+            "id": "5c1bce22a7e5",
+            "theme": "Sarkaz",
+            "stage": "见闻峰会",
+            "pointer": "/deploy_plan/1/groups",
+            "code": "undefined_group",
+            "status": "confirmed",
+            "priority": "P1",
+            "observed": {
+                "tile": [
+                    3,
+                    4
+                ],
+                "undefined": [
+                    "术士"
+                ],
+                "groups": [
+                    "益达",
+                    "辅助",
+                    "术士"
+                ],
+                "all_unresolved": false
+            }
+        },
+        {
+            "id": "a07054d8230e",
+            "theme": "JieGarden",
+            "stage": "仁·义·武",
+            "pointer": "/deploy_plan/7/location",
+            "code": "static_nonbuildable",
+            "status": "review",
+            "priority": "P2",
+            "observed": {
+                "tile": [
+                    10,
+                    3
+                ],
+                "maps": [
+                    {
+                        "map": "ro5_b_2_b-obt-roguelike-ro5-level_rogue5_b-2-b.json",
+                        "blob": "78bc82d9c91fac315fad6e0dfbe3583940dac2b8",
+                        "tile_type": 0
+                    }
+                ]
+            }
+        },
+        {
+            "id": "5fa3b6ee9d25",
+            "theme": "Mizuki",
+            "stage": "机械之灾",
+            "pointer": "/deploy_plan/13/location",
+            "code": "static_nonbuildable",
+            "status": "review",
+            "priority": "P2",
+            "observed": {
+                "tile": [
+                    8,
+                    5
+                ],
+                "maps": [
+                    {
+                        "map": "ro2_e_5_1-obt-roguelike-ro2-level_rogue2_5-1.json",
+                        "blob": "677bf6605c28e0e1b15d6c3cfc1034b12db68dfb",
+                        "tile_type": 0
+                    },
+                    {
+                        "map": "ro2_n_5_1-obt-roguelike-ro2-level_rogue2_5-1.json",
+                        "blob": "f66950dce3067daa90e30c34338bd7a86291e63f",
+                        "tile_type": 0
+                    }
+                ]
+            }
+        },
+        {
+            "id": "2adff2676118",
+            "theme": "Sami",
+            "stage": "天途半道",
+            "pointer": "/deploy_plan/4/location",
+            "code": "static_nonbuildable",
+            "status": "review",
+            "priority": "P2",
+            "observed": {
+                "tile": [
+                    4,
+                    5
+                ],
+                "maps": [
+                    {
+                        "map": "ro3_ev_1-obt-roguelike-ro3-level_rogue3_ev-1.json",
+                        "blob": "ab4118f5e5af6d6ffa223c58d1c38a445a9fd4a5",
+                        "tile_type": 0
+                    }
+                ]
+            }
+        },
+        {
+            "id": "349bb571d6f0",
+            "theme": "Sami",
+            "stage": "混乱的表象",
+            "pointer": "/deploy_plan/15/location",
+            "code": "static_nonbuildable",
+            "status": "review",
+            "priority": "P2",
+            "observed": {
+                "tile": [
+                    9,
+                    2
+                ],
+                "maps": [
+                    {
+                        "map": "ro3_e_5_3-obt-roguelike-ro3-level_rogue3_5-3.json",
+                        "blob": "9b72cfbeaa9bf95d1052f84e0addc559b4f51e53",
+                        "tile_type": 0
+                    },
+                    {
+                        "map": "ro3_n_5_3-obt-roguelike-ro3-level_rogue3_5-3.json",
+                        "blob": "fbc768029f8ecf999aed8fc80118179d839a6d45",
+                        "tile_type": 0
+                    }
+                ]
+            }
+        },
+        {
+            "id": "558567abbfc8",
+            "theme": "Sarkaz",
+            "stage": "卫士不语功",
+            "pointer": "/deploy_plan/3/location",
+            "code": "static_nonbuildable",
+            "status": "review",
+            "priority": "P2",
+            "observed": {
+                "tile": [
+                    3,
+                    4
+                ],
+                "maps": [
+                    {
+                        "map": "ro4_b_2-obt-roguelike-ro4-level_rogue4_b-2.json",
+                        "blob": "ee1680942e24e7d34387f7b362b317c5f7c4eeac",
+                        "tile_type": 0
+                    }
+                ]
+            }
+        },
+        {
+            "id": "4942d8c6686b",
+            "theme": "Sarkaz",
+            "stage": "卫士不语功",
+            "pointer": "/deploy_plan/4/location",
+            "code": "static_nonbuildable",
+            "status": "review",
+            "priority": "P2",
+            "observed": {
+                "tile": [
+                    2,
+                    4
+                ],
+                "maps": [
+                    {
+                        "map": "ro4_b_2-obt-roguelike-ro4-level_rogue4_b-2.json",
+                        "blob": "ee1680942e24e7d34387f7b362b317c5f7c4eeac",
+                        "tile_type": 0
+                    }
+                ]
+            }
+        },
+        {
+            "id": "0d919072b1db",
+            "theme": "Sarkaz",
+            "stage": "奉献",
+            "pointer": "/deploy_plan/3/location",
+            "code": "static_nonbuildable",
+            "status": "review",
+            "priority": "P2",
+            "observed": {
+                "tile": [
+                    3,
+                    4
+                ],
+                "maps": [
+                    {
+                        "map": "ro4_b_2_b-obt-roguelike-ro4-level_rogue4_b-2-b.json",
+                        "blob": "bf764d56f7179faa7fcddc027c5f34057ae260b9",
+                        "tile_type": 0
+                    }
+                ]
+            }
+        },
+        {
+            "id": "131a1bd4ec59",
+            "theme": "Sarkaz",
+            "stage": "奉献",
+            "pointer": "/deploy_plan/4/location",
+            "code": "static_nonbuildable",
+            "status": "review",
+            "priority": "P2",
+            "observed": {
+                "tile": [
+                    2,
+                    4
+                ],
+                "maps": [
+                    {
+                        "map": "ro4_b_2_b-obt-roguelike-ro4-level_rogue4_b-2-b.json",
+                        "blob": "bf764d56f7179faa7fcddc027c5f34057ae260b9",
+                        "tile_type": 0
+                    }
+                ]
+            }
+        },
+        {
+            "id": "11cdf8412dfd",
+            "theme": "Sarkaz",
+            "stage": "有序清场",
+            "pointer": "/deploy_plan/5/location",
+            "code": "static_nonbuildable",
+            "status": "review",
+            "priority": "P2",
+            "observed": {
+                "tile": [
+                    6,
+                    5
+                ],
+                "maps": [
+                    {
+                        "map": "ro4_e_2_5-obt-roguelike-ro4-level_rogue4_2-5.json",
+                        "blob": "416d201ee97962437458b33a00efe356614da089",
+                        "tile_type": 0
+                    },
+                    {
+                        "map": "ro4_n_2_5-obt-roguelike-ro4-level_rogue4_2-5.json",
+                        "blob": "ed2722f1baa15df90588fa08e2df493dbd979e1b",
+                        "tile_type": 0
+                    }
+                ]
+            }
+        },
+        {
+            "id": "5b9f8824e36e",
+            "theme": "BlackFlow",
+            "stage": "猎犬病原",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "624d40fe30e2",
+            "theme": "BlackFlow",
+            "stage": "遗忘时间",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "bd4f9618502e",
+            "theme": "BlackFlow",
+            "stage": "急不可耐",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "7283e0bb191c",
+            "theme": "BlackFlow",
+            "stage": "灌水贤者",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "11e45f306365",
+            "theme": "BlackFlow",
+            "stage": "虫虫游戏厅",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "46bcfb7651c4",
+            "theme": "BlackFlow",
+            "stage": "无主地",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "ac644f2ceb3a",
+            "theme": "BlackFlow",
+            "stage": "本性难移",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "4e8baabf5c68",
+            "theme": "BlackFlow",
+            "stage": "远北猎场",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "53792f30e981",
+            "theme": "BlackFlow",
+            "stage": "枝头陷阱",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "92816ed0463c",
+            "theme": "BlackFlow",
+            "stage": "木本玉米",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "3f825a19dba6",
+            "theme": "BlackFlow",
+            "stage": "预算否决",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "6847cc56627d",
+            "theme": "BlackFlow",
+            "stage": "生存习性",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "730cb41f4b71",
+            "theme": "BlackFlow",
+            "stage": "辟路行进",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "3c030aabe1e2",
+            "theme": "BlackFlow",
+            "stage": "趁火打劫",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "cc89b099b5d6",
+            "theme": "BlackFlow",
+            "stage": "焦土之家",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "7629aad8be9a",
+            "theme": "BlackFlow",
+            "stage": "黑色逆流",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "60ad0a3f01d2",
+            "theme": "BlackFlow",
+            "stage": "圆石技艺",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "057af5a1dd99",
+            "theme": "BlackFlow",
+            "stage": "未来见闻",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "1cb47de40f73",
+            "theme": "BlackFlow",
+            "stage": "种植园惊魂",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "f700686021bb",
+            "theme": "BlackFlow",
+            "stage": "选边站",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "45c5530750d9",
+            "theme": "BlackFlow",
+            "stage": "诞生礼",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "0c6f6026f72d",
+            "theme": "BlackFlow",
+            "stage": "暴力押运",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "87490f674e5d",
+            "theme": "BlackFlow",
+            "stage": "长刀寒夜",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "a04d663a8041",
+            "theme": "BlackFlow",
+            "stage": "侵占家园",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "6610176d84f4",
+            "theme": "BlackFlow",
+            "stage": "取景胜地",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "b8fbcffa81c0",
+            "theme": "BlackFlow",
+            "stage": "安魂节起义",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "9fb6ded581e5",
+            "theme": "BlackFlow",
+            "stage": "一步之遥",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "468588d71bad",
+            "theme": "BlackFlow",
+            "stage": "物欲遮天",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "016da68fe3bd",
+            "theme": "BlackFlow",
+            "stage": "恶意讨薪",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "3ca395440ecd",
+            "theme": "BlackFlow",
+            "stage": "送别仪式",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "22dfbc4493ff",
+            "theme": "BlackFlow",
+            "stage": "彼处水如酒",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "ba5b11034bdb",
+            "theme": "BlackFlow",
+            "stage": "丛林法则",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "9e2316bee392",
+            "theme": "BlackFlow",
+            "stage": "过度繁殖",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "d6bf49b65e3a",
+            "theme": "BlackFlow",
+            "stage": "灵魂归宿",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "b54103f27ed8",
+            "theme": "BlackFlow",
+            "stage": "刺生灾害",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "80932a2df332",
+            "theme": "BlackFlow",
+            "stage": "命运共享",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "2a4071e449a4",
+            "theme": "BlackFlow",
+            "stage": "同域共存",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "77d8943ea2ec",
+            "theme": "BlackFlow",
+            "stage": "贫瘠行军",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "8fd383a7dcc8",
+            "theme": "BlackFlow",
+            "stage": "不解之缘",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "5f139aebe008",
+            "theme": "BlackFlow",
+            "stage": "铁腕迷思",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "57d2ae7e900d",
+            "theme": "BlackFlow",
+            "stage": "光荣远征",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "e2c1ad946b84",
+            "theme": "BlackFlow",
+            "stage": "狂热敬虔",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "ca89452e9890",
+            "theme": "BlackFlow",
+            "stage": "哀悼铁腕",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "5315b82cdfe5",
+            "theme": "BlackFlow",
+            "stage": "赤金厄运",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "b722e0706d21",
+            "theme": "BlackFlow",
+            "stage": "冰冷流亡",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "e01b3eebb1e5",
+            "theme": "BlackFlow",
+            "stage": "永无安宁",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "3ce8292dc2ec",
+            "theme": "BlackFlow",
+            "stage": "混沌源阶理论",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "8232a1d8e2e3",
+            "theme": "BlackFlow",
+            "stage": "痛苦将息",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "b1ae767c87ca",
+            "theme": "BlackFlow",
+            "stage": "失恒常量",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "ea50cba7d9df",
+            "theme": "BlackFlow",
+            "stage": "畸症",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "5cb59db40cb4",
+            "theme": "BlackFlow",
+            "stage": "熄日",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "f0c1c84df8f2",
+            "theme": "BlackFlow",
+            "stage": "陌生旅伴",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "e8a0d3cbd15a",
+            "theme": "BlackFlow",
+            "stage": "安保措施",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "168917c2d078",
+            "theme": "BlackFlow",
+            "stage": "开业剪彩",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "4f0fdfa49d3f",
+            "theme": "BlackFlow",
+            "stage": "合伙人会议",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "c06b19c7c667",
+            "theme": "BlackFlow",
+            "stage": "搏杀",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "cc59e9cb5bc9",
+            "theme": "BlackFlow",
+            "stage": "共斗",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "2116fb0a4aea",
+            "theme": "BlackFlow",
+            "stage": "无效验尸",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "1e4645fa5334",
+            "theme": "BlackFlow",
+            "stage": "湖中魇",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "9a6280956a0a",
+            "theme": "BlackFlow",
+            "stage": "灰坑",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "b2f984e898bf",
+            "theme": "BlackFlow",
+            "stage": "强买强卖",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "ada24c161a4d",
+            "theme": "BlackFlow",
+            "stage": "进退趋同",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "bf512ae80007",
+            "theme": "BlackFlow",
+            "stage": "枯枝",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "c7d5b44f92f4",
+            "theme": "BlackFlow",
+            "stage": "败叶",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "9899d3cce84a",
+            "theme": "BlackFlow",
+            "stage": "死箱",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "dfd280952d84",
+            "theme": "BlackFlow",
+            "stage": "活木",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "23dee586daf0",
+            "theme": "BlackFlow",
+            "stage": "毛绒游戏",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "6b5c9f140a02",
+            "theme": "BlackFlow",
+            "stage": "血夜回魂",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "00738e64052f",
+            "theme": "BlackFlow",
+            "stage": "在劫难逃",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "e27c0d261080",
+            "theme": "BlackFlow",
+            "stage": "咩的朋友",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "2e891d8d0898",
+            "theme": "BlackFlow",
+            "stage": "外显尖牙",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "1d8956128f25",
+            "theme": "BlackFlow",
+            "stage": "一视同仁",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "6b2555186578",
+            "theme": "BlackFlow",
+            "stage": "易燃隐患",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "0064c4ffff72",
+            "theme": "BlackFlow",
+            "stage": "“闹乐”",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "bef7252ac9d5",
+            "theme": "BlackFlow",
+            "stage": "“纵怒”",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "941b01670f25",
+            "theme": "BlackFlow",
+            "stage": "“灭身”",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "9603e989eb7c",
+            "theme": "BlackFlow",
+            "stage": "晶矿惊蝗",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": true
+            }
+        },
+        {
+            "id": "c45bbd60c530",
+            "theme": "JieGarden",
+            "stage": "御外侮",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "abf693844af9",
+            "theme": "JieGarden",
+            "stage": "忍气不吞声",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "a72a784e96d7",
+            "theme": "JieGarden",
+            "stage": "往事喑哑",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "fde0728ed9f8",
+            "theme": "JieGarden",
+            "stage": "砺锋",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "ebe885004a6f",
+            "theme": "JieGarden",
+            "stage": "炎灼",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "9173e3b2c01a",
+            "theme": "JieGarden",
+            "stage": "人镇",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "e49f69f81d3f",
+            "theme": "JieGarden",
+            "stage": "借力打力",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "1381eca5d484",
+            "theme": "JieGarden",
+            "stage": "越山海",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "851db9228cfa",
+            "theme": "JieGarden",
+            "stage": "地有四难",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "85ffd90a3427",
+            "theme": "JieGarden",
+            "stage": "凭器",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "03415d2a652c",
+            "theme": "JieGarden",
+            "stage": "忘形",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "1f4e7e2b498e",
+            "theme": "JieGarden",
+            "stage": "贪妄",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "47fd562faf07",
+            "theme": "JieGarden",
+            "stage": "奇谭",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "da0afe9c27d0",
+            "theme": "JieGarden",
+            "stage": "破局",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "a4b8cee3a165",
+            "theme": "JieGarden",
+            "stage": "不鉴",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "23c6ac480c4d",
+            "theme": "JieGarden",
+            "stage": "靡靡之音",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "4ca3cc346c10",
+            "theme": "JieGarden",
+            "stage": "愠怒",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "7d642863affe",
+            "theme": "JieGarden",
+            "stage": "迷惘",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "16999db56c22",
+            "theme": "JieGarden",
+            "stage": "震坎",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "9f98ba408687",
+            "theme": "JieGarden",
+            "stage": "四方",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "ec9d5298dc38",
+            "theme": "JieGarden",
+            "stage": "遍地福音",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "7aced71f4075",
+            "theme": "JieGarden",
+            "stage": "相合",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "f2820945bc46",
+            "theme": "JieGarden",
+            "stage": "时封",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "b005204e5b7e",
+            "theme": "JieGarden",
+            "stage": "天数将易",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "27119987d2b1",
+            "theme": "JieGarden",
+            "stage": "昔字如烟",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "eb1d8ec38887",
+            "theme": "JieGarden",
+            "stage": "往昔难忆",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "da8b7af4780c",
+            "theme": "JieGarden",
+            "stage": "谋岁者",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "49940c3a8e1b",
+            "theme": "JieGarden",
+            "stage": "末狩",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "860fadd806e8",
+            "theme": "JieGarden",
+            "stage": "定乾坤",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "2f2128c950ef",
+            "theme": "JieGarden",
+            "stage": "定乾坤（定本源）",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "730b63804efe",
+            "theme": "JieGarden",
+            "stage": "止变",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "4190fd1c0a61",
+            "theme": "JieGarden",
+            "stage": "止变（役群兽）",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "d67b0e4c82b9",
+            "theme": "JieGarden",
+            "stage": "源源不断",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "32a4cc0b6e07",
+            "theme": "JieGarden",
+            "stage": "闪闪发光",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "47032860a1f1",
+            "theme": "JieGarden",
+            "stage": "循循善诱",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "22656a84ea43",
+            "theme": "JieGarden",
+            "stage": "夕江对擂",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "0e6c695e0a4d",
+            "theme": "JieGarden",
+            "stage": "夕江诀",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "cfef2455d1a1",
+            "theme": "JieGarden",
+            "stage": "南武群英会",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "1eb723030070",
+            "theme": "JieGarden",
+            "stage": "南武约",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "f64ca42448fd",
+            "theme": "JieGarden",
+            "stage": "蔑震",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "805c2d37ee5f",
+            "theme": "JieGarden",
+            "stage": "单座",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "c2c32405382a",
+            "theme": "JieGarden",
+            "stage": "/",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "1268813b0935",
+            "theme": "JieGarden",
+            "stage": "二座",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "66d9451a7985",
+            "theme": "JieGarden",
+            "stage": "赴陨",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "755ddc3bc22e",
+            "theme": "JieGarden",
+            "stage": "斥洪",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "478fff4e1f87",
+            "theme": "JieGarden",
+            "stage": "劫罚",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "6a5287d0a7e1",
+            "theme": "JieGarden",
+            "stage": "硕果累累",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "7500992866e9",
+            "theme": "JieGarden",
+            "stage": "以逸待劳",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "40b4cbc88214",
+            "theme": "JieGarden",
+            "stage": "喜从驮来",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "36ebc260810b",
+            "theme": "JieGarden",
+            "stage": "硅基伥的宴席",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "64c0f0a20983",
+            "theme": "JieGarden",
+            "stage": "彻底失控",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "e3306435ec3e",
+            "theme": "JieGarden",
+            "stage": "为崖作伥",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "b99ec91338bb",
+            "theme": "JieGarden",
+            "stage": "分明",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "8fcaaaaac1f4",
+            "theme": "JieGarden",
+            "stage": "录忆",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "d323c24b5b99",
+            "theme": "JieGarden",
+            "stage": "神游天外",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "61b446239ffa",
+            "theme": "JieGarden",
+            "stage": "作壁上观",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "76dc11fc6177",
+            "theme": "JieGarden",
+            "stage": "谤天（单座）",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "e5847b14f11f",
+            "theme": "JieGarden",
+            "stage": "谤天（二座）",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "68c40e02c9f7",
+            "theme": "JieGarden",
+            "stage": "迎雷（单座）",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "80e9ac4ba7ca",
+            "theme": "JieGarden",
+            "stage": "迎雷（二座）",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "229779e7e1d0",
+            "theme": "JieGarden",
+            "stage": "蔑震（单座）",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "c5f284836ac8",
+            "theme": "JieGarden",
+            "stage": "蔑震（二座）",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "c8633d2ceacf",
+            "theme": "JieGarden",
+            "stage": "赴陨（单座）",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "a2d7fe6ea9bf",
+            "theme": "JieGarden",
+            "stage": "赴陨（二座）",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "bd3f8b7cbece",
+            "theme": "JieGarden",
+            "stage": "斥洪（单座）",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "b9a1a15e8ae7",
+            "theme": "JieGarden",
+            "stage": "斥洪（二座）",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "b92123273ae6",
+            "theme": "Mizuki",
+            "stage": "荒地群猎",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "56377ad6e7fb",
+            "theme": "Mizuki",
+            "stage": "寒灾之咒",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "2c10013df6aa",
+            "theme": "Mizuki",
+            "stage": "险路勿近",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "ffd896338fd9",
+            "theme": "Mizuki",
+            "stage": "监工现场",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "3c501e370738",
+            "theme": "Mizuki",
+            "stage": "拳拳到肉",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "859cbff69107",
+            "theme": "Mizuki",
+            "stage": "抱头狗窜",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "051e2ae84014",
+            "theme": "Mizuki",
+            "stage": "鸭本运作",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "3f55e8ebab07",
+            "theme": "Mizuki",
+            "stage": "真相",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "5bf9a2977272",
+            "theme": "Mizuki",
+            "stage": "狂信如火",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "17c140566986",
+            "theme": "Mizuki",
+            "stage": "喜从箱来",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "7fece4314624",
+            "theme": "Mizuki",
+            "stage": "竭泽而渔",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "04e4d51609c6",
+            "theme": "Mizuki",
+            "stage": "图穷匕见",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "270ec438607e",
+            "theme": "Phantom",
+            "stage": "别无所求",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "ebafc1f345fa",
+            "theme": "Phantom",
+            "stage": "萨卡兹的渴求",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "9fc40baef2d6",
+            "theme": "Phantom",
+            "stage": "乌萨斯的渴求",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "1034c04c41e1",
+            "theme": "Phantom",
+            "stage": "诸事不顺",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "e67ab11502a9",
+            "theme": "Phantom",
+            "stage": "骑士对决",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "e161fe86aa17",
+            "theme": "Sami",
+            "stage": "霜与沙",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "e3a53ff5daa3",
+            "theme": "Sami",
+            "stage": "生灵的终点",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "291f2a5c97b2",
+            "theme": "Sami",
+            "stage": "萨米之熵",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "705e77a18ada",
+            "theme": "Sami",
+            "stage": "虚无之偶",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "4318e72593c4",
+            "theme": "Sami",
+            "stage": "园丁",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "67667d0dbbc0",
+            "theme": "Sami",
+            "stage": "哨兵",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "2e25adb491f4",
+            "theme": "Sami",
+            "stage": "时光之沙",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "c68e025fffd9",
+            "theme": "Sami",
+            "stage": "迈入永恒",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "d757b6f2abb3",
+            "theme": "Sami",
+            "stage": "惩罚",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "614de4c70fd8",
+            "theme": "Sami",
+            "stage": "英雄无名",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "f4efc72d8618",
+            "theme": "Sami",
+            "stage": "黄沙幻境",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "86526e6b7baa",
+            "theme": "Sami",
+            "stage": "亘古仇敌",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "f7449afad73e",
+            "theme": "Sami",
+            "stage": "长期试用",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "718bb9702d02",
+            "theme": "Sami",
+            "stage": "自然条款",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "6e853cda21ef",
+            "theme": "Sarkaz",
+            "stage": "大棋一盘",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "41509c9974fc",
+            "theme": "Sarkaz",
+            "stage": "盲盒商场",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "d12891d340a9",
+            "theme": "Sarkaz",
+            "stage": "火力小队",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "371d100a377e",
+            "theme": "Sarkaz",
+            "stage": "年代断层",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "778fc07a0f9f",
+            "theme": "Sarkaz",
+            "stage": "朽败考察",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "99ce0a37230d",
+            "theme": "Sarkaz",
+            "stage": "飞越大水坑",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "5272c0ac365a",
+            "theme": "Sarkaz",
+            "stage": "现代战争法则",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "846f7f4b8ea8",
+            "theme": "Sarkaz",
+            "stage": "假想对冲",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "29c5ab140278",
+            "theme": "Sarkaz",
+            "stage": "幽灵城",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "f8af553909ff",
+            "theme": "Sarkaz",
+            "stage": "猩红甬道",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "c0859bfb0187",
+            "theme": "Sarkaz",
+            "stage": "神出鬼没",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "60672fb624f8",
+            "theme": "Sarkaz",
+            "stage": "混沌",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "0e999aa63a2f",
+            "theme": "Sarkaz",
+            "stage": "争议频发",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "c659c70e8850",
+            "theme": "Sarkaz",
+            "stage": "寄人城池下",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "9011143511c8",
+            "theme": "Sarkaz",
+            "stage": "计划耕种",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "16c44bd3d48a",
+            "theme": "Sarkaz",
+            "stage": "巫咒同盟",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "3fe92af2ea72",
+            "theme": "Sarkaz",
+            "stage": "通道封锁",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "42afc42fab7d",
+            "theme": "Sarkaz",
+            "stage": "无罪净土",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "037a3d44d665",
+            "theme": "Sarkaz",
+            "stage": "残损学院",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "2464aa3337e0",
+            "theme": "Sarkaz",
+            "stage": "建制",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "8bb45cbd2e9a",
+            "theme": "Sarkaz",
+            "stage": "莱茵卫士",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "2bef89312446",
+            "theme": "Sarkaz",
+            "stage": "谋求共识",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "1e47d63a9a41",
+            "theme": "Sarkaz",
+            "stage": "神圣的渴求",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "730ce70f75c6",
+            "theme": "Sarkaz",
+            "stage": "洞天福地",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "d9e316c43a3d",
+            "theme": "Sarkaz",
+            "stage": "“外道”",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "e315495db78a",
+            "theme": "Sarkaz",
+            "stage": "紧急授课(羯磨)",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "48994b575758",
+            "theme": "Sarkaz",
+            "stage": "朝谒",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "1290abf1f6c6",
+            "theme": "Sarkaz",
+            "stage": "朝谒(羯磨)",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "3f5a52a76fdb",
+            "theme": "Sarkaz",
+            "stage": "思维矫正",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "7bb415de6840",
+            "theme": "Sarkaz",
+            "stage": "思维矫正(羯磨)",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "34b56aa957ae",
+            "theme": "Sarkaz",
+            "stage": "魂灵朝谒",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "1af09c683dd4",
+            "theme": "Sarkaz",
+            "stage": "魂灵朝谒(羯磨)",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "ae2919658701",
+            "theme": "Sarkaz",
+            "stage": "时光凯旋",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "0ae2b1d398d6",
+            "theme": "Sarkaz",
+            "stage": "圣城",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "f0da5b1c3411",
+            "theme": "Sarkaz",
+            "stage": "授法",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "bb271dfe7db2",
+            "theme": "Sarkaz",
+            "stage": "不容拒绝",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "09ae59e93e08",
+            "theme": "Sarkaz",
+            "stage": "失败的试胆",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "68425812921f",
+            "theme": "Sarkaz",
+            "stage": "信号灯",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "b795e53067fd",
+            "theme": "Sarkaz",
+            "stage": "劫虚济实",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "573e00f071bf",
+            "theme": "Sarkaz",
+            "stage": "鸭速公路",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "0ea859f78d85",
+            "theme": "Sarkaz",
+            "stage": "玩具的报复",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "3ee756ee14c0",
+            "theme": "Sarkaz",
+            "stage": "以血还血",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "05af370ceb34",
+            "theme": "Sarkaz",
+            "stage": "善恶同道",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "581fa445836a",
+            "theme": "Sarkaz",
+            "stage": "石心双子",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "eb41a730a507",
+            "theme": "Sarkaz",
+            "stage": "轻舟共渡",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "1203a136480a",
+            "theme": "Sarkaz",
+            "stage": "战场侧面",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "e39a7e4505b0",
+            "theme": "Sarkaz",
+            "stage": "继承",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "d71513f99dfe",
+            "theme": "Sarkaz",
+            "stage": "物权纠纷",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        },
+        {
+            "id": "0761ee8807d4",
+            "theme": "Sarkaz",
+            "stage": "叙事要约",
+            "pointer": "",
+            "code": "stage_not_in_snapshot",
+            "status": "coverage",
+            "priority": "P3",
+            "observed": {
+                "dedicated_stage_name_in_bundle": false,
+                "generic_expected": false
+            }
+        }
+    ],
+    "openings": {
+        "Phantom": [
+            {
+                "id": "Phantom-1",
+                "objective": "ending_candidate",
+                "params": {
+                    "theme": "Phantom",
+                    "mode": 0,
+                    "difficulty": 7,
+                    "squad": "指挥分队",
+                    "roles": "取长补短",
+                    "core_char_list": [
+                        {
+                            "name": "丰川祥子",
+                            "use_support": false
+                        }
+                    ]
+                },
+                "required_user_input": [],
+                "source": "themes/catalog.json"
+            },
+            {
+                "id": "Phantom-2",
+                "objective": "ending_candidate",
+                "params": {
+                    "theme": "Phantom",
+                    "mode": 0,
+                    "difficulty": 7,
+                    "squad": "指挥分队",
+                    "roles": "取长补短",
+                    "core_char_list": [
+                        {
+                            "name": "棘刺",
+                            "use_support": false
+                        }
+                    ]
+                },
+                "required_user_input": [],
+                "source": "themes/catalog.json"
+            }
+        ],
+        "Mizuki": [
+            {
+                "id": "Mizuki-1",
+                "objective": "ending_candidate",
+                "params": {
+                    "theme": "Mizuki",
+                    "mode": 0,
+                    "difficulty": 3,
+                    "squad": "以人为本分队",
+                    "roles": "稳扎稳打",
+                    "core_char_list": [
+                        {
+                            "name": "维什戴尔",
+                            "use_support": false
+                        }
+                    ]
+                },
+                "required_user_input": [],
+                "source": "themes/catalog.json"
+            },
+            {
+                "id": "Mizuki-N3-people-support",
+                "objective": "exploration_first_ending_baseline",
+                "params": {
+                    "theme": "Mizuki",
+                    "mode": 0,
+                    "difficulty": 3,
+                    "squad": "以人为本分队",
+                    "roles": "稳扎稳打",
+                    "core_char_list": [
+                        {
+                            "name": "维什戴尔",
+                            "use_support": true
+                        }
+                    ]
+                },
+                "required_user_input": [],
+                "requirements": [
+                    "難度已解鎖、教學完成，且開局有券與足夠希望",
+                    "開局能借到合適練度助戰"
+                ],
+                "source": "mizuki/task-profiles.json"
+            },
+            {
+                "id": "Mizuki-N3-mind-owned",
+                "objective": "exploration_first_ending_baseline",
+                "params": {
+                    "theme": "Mizuki",
+                    "mode": 0,
+                    "difficulty": 3,
+                    "squad": "心胜于物分队",
+                    "roles": "稳扎稳打",
+                    "core_char_list": [
+                        {
+                            "name": "维什戴尔",
+                            "use_support": false
+                        }
+                    ]
+                },
+                "required_user_input": [],
+                "requirements": [
+                    "難度已解鎖、教學完成，且開局有券與足夠希望",
+                    "自有維什戴爾達可用練度"
+                ],
+                "source": "mizuki/task-profiles.json"
+            },
+            {
+                "id": "Mizuki-N4-people-owned",
+                "objective": "exploration_first_ending_baseline",
+                "params": {
+                    "theme": "Mizuki",
+                    "mode": 0,
+                    "difficulty": 4,
+                    "squad": "以人为本分队",
+                    "roles": "稳扎稳打",
+                    "core_char_list": [
+                        {
+                            "name": "维什戴尔",
+                            "use_support": false
+                        }
+                    ]
+                },
+                "required_user_input": [],
+                "requirements": [
+                    "難度已解鎖、教學完成，且開局有券與足夠希望",
+                    "自有維什戴爾達可用練度"
+                ],
+                "source": "mizuki/task-profiles.json"
+            }
+        ],
+        "Sami": [
+            {
+                "id": "Sami-1",
+                "objective": "ending_candidate",
+                "params": {
+                    "theme": "Sami",
+                    "mode": 0,
+                    "difficulty": 4,
+                    "squad": "远程战术分队",
+                    "roles": "稳扎稳打",
+                    "core_char_list": [
+                        {
+                            "name": "维什戴尔",
+                            "use_support": false
+                        }
+                    ]
+                },
+                "required_user_input": [],
+                "source": "themes/catalog.json"
+            },
+            {
+                "id": "Sami-2",
+                "objective": "ending_candidate",
+                "params": {
+                    "theme": "Sami",
+                    "mode": 0,
+                    "difficulty": 4,
+                    "squad": "特训分队",
+                    "roles": "稳扎稳打",
+                    "core_char_list": [
+                        {
+                            "name": "维什戴尔",
+                            "use_support": false
+                        }
+                    ]
+                },
+                "required_user_input": [],
+                "source": "themes/catalog.json"
+            }
+        ],
+        "Sarkaz": [
+            {
+                "id": "Sarkaz-1",
+                "objective": "ending_candidate",
+                "params": {
+                    "theme": "Sarkaz",
+                    "mode": 0,
+                    "difficulty": 4,
+                    "squad": "远程战术分队",
+                    "roles": "稳扎稳打",
+                    "core_char_list": [
+                        {
+                            "name": "维什戴尔",
+                            "use_support": false
+                        }
+                    ]
+                },
+                "required_user_input": [],
+                "source": "themes/catalog.json"
+            },
+            {
+                "id": "Sarkaz-2",
+                "objective": "reward_points",
+                "params": {
+                    "theme": "Sarkaz",
+                    "mode": 0,
+                    "difficulty": 4,
+                    "squad": "蓝图测绘分队",
+                    "roles": "稳扎稳打",
+                    "core_char_list": [
+                        {
+                            "name": "维什戴尔",
+                            "use_support": false
+                        }
+                    ]
+                },
+                "required_user_input": [],
+                "source": "themes/catalog.json"
+            }
+        ],
+        "JieGarden": [
+            {
+                "id": "JieGarden-1",
+                "objective": "ending_candidate",
+                "params": {
+                    "theme": "JieGarden",
+                    "mode": 0,
+                    "difficulty": 3,
+                    "squad": "远程战术分队",
+                    "roles": "稳扎稳打",
+                    "core_char_list": [
+                        {
+                            "name": "维什戴尔",
+                            "use_support": false
+                        }
+                    ]
+                },
+                "required_user_input": [],
+                "source": "themes/catalog.json"
+            },
+            {
+                "id": "JieGarden-2",
+                "objective": "ending_candidate",
+                "params": {
+                    "theme": "JieGarden",
+                    "mode": 0,
+                    "difficulty": 3,
+                    "squad": "指挥分队",
+                    "roles": "稳扎稳打",
+                    "core_char_list": [
+                        {
+                            "name": "维什戴尔",
+                            "use_support": false
+                        }
+                    ]
+                },
+                "required_user_input": [],
+                "source": "themes/catalog.json"
+            }
+        ],
+        "BlackFlow": [
+            {
+                "id": "BlackFlow-1",
+                "objective": "reward_points",
+                "params": {
+                    "theme": "BlackFlow",
+                    "mode": 0,
+                    "squad": "特勤分队",
+                    "roles": "稳扎稳打",
+                    "core_char_list": [
+                        {
+                            "name": "机械师",
+                            "use_support": false
+                        }
+                    ]
+                },
+                "required_user_input": [
+                    "difficulty"
+                ],
+                "source": "themes/catalog.json"
+            },
+            {
+                "id": "BlackFlow-2",
+                "objective": "reward_points",
+                "params": {
+                    "theme": "BlackFlow",
+                    "mode": 0,
+                    "squad": "堡垒战术分队",
+                    "roles": "坚不可摧",
+                    "core_char_list": [
+                        {
+                            "name": "机械师",
+                            "use_support": false
+                        }
+                    ]
+                },
+                "required_user_input": [
+                    "difficulty"
+                ],
+                "source": "themes/catalog.json"
+            }
+        ]
+    },
+    "relic_pairs": {
+        "Phantom": [],
+        "Mizuki": [],
+        "Sami": [
+            {
+                "primary": "锈蚀的铁锤",
+                "pair": "坎诺特印记",
+                "condition": "購物折扣令同筆資源可買更多物品，印記按購買補希望；視未來商店數。",
+                "evidence": "research_hypothesis_based_on_native_resources_or_documentation"
+            },
+            {
+                "primary": "人事部密信-γ",
+                "pair": "维什戴尔",
+                "condition": "六星希望折扣及直升機會，選用實際掉落版本，直升不可保證。",
+                "evidence": "research_hypothesis_based_on_native_resources_or_documentation"
+            },
+            {
+                "primary": "《第二经济改革法》",
+                "pair": "缠梦古堡模型",
+                "condition": "初始技力與開場費用補強不同瓶頸，優先用於開場接敵快的圖。",
+                "evidence": "research_hypothesis_based_on_native_resources_or_documentation"
+            }
+        ],
+        "Sarkaz": [
+            {
+                "primary": "轰鸣之手",
+                "pair": "维什戴尔",
+                "condition": "投擲手命中疊攻；低敵密度或長空窗會斷疊。",
+                "evidence": "research_hypothesis_based_on_native_resources_or_documentation"
+            },
+            {
+                "primary": "波纹之手",
+                "pair": "断杖-波纹",
+                "condition": "適配術師命中回技力，配套斷杖追加攻速。",
+                "evidence": "research_hypothesis_based_on_native_resources_or_documentation"
+            },
+            {
+                "primary": "罗德岛战术电台",
+                "pair": "人事部密信",
+                "condition": "增加券選項及六星折扣，缺關鍵券時價值較高。",
+                "evidence": "research_hypothesis_based_on_native_resources_or_documentation"
+            }
+        ],
+        "JieGarden": [
+            {
+                "primary": "高级人事调度函",
+                "pair": "高级物资配给券",
+                "condition": "缺核心時先補招募，已拿核心時補指定進階；按商店可見內容選。",
+                "evidence": "research_hypothesis_based_on_native_resources_or_documentation"
+            },
+            {
+                "primary": "“时光之末”",
+                "pair": null,
+                "condition": "一般戰失敗容錯一次，領袖及區域最終戰排除。刷錠跳關案例獨立。",
+                "evidence": "research_hypothesis_based_on_native_resources_or_documentation"
+            }
+        ],
+        "BlackFlow": [
+            {
+                "primary": "机械师",
+                "pair": "结构性原理",
+                "condition": "精二＋對應強化用於飛行路線。優先檢查飛行次數及能否到達指定節點。",
+                "evidence": "research_hypothesis_based_on_native_resources_or_documentation"
+            },
+            {
+                "primary": "种子",
+                "pair": "标准引擎",
+                "condition": "上游商店候選。保留實際庫存、路線消耗、合成或交易效益資料，未知效果不填。",
+                "evidence": "research_hypothesis_based_on_native_resources_or_documentation"
+            }
+        ]
+    },
+    "upstream_recruitment_delta": {
+        "Phantom": [
+            {
+                "op": "add_oper",
+                "group": "高台C",
+                "oper": {
+                    "name": "莫菲丝",
+                    "skill": 3,
+                    "alternate_skill": 2,
+                    "is_key": true,
+                    "is_start": true,
+                    "recruit_priority": 990,
+                    "promote_priority": 1001
+                },
+                "after": "维什戴尔"
+            },
+            {
+                "op": "add_oper",
+                "group": "术师",
+                "oper": {
+                    "name": "莫菲丝"
+                },
+                "before": "圣聆初雪"
+            },
+            {
+                "op": "add_oper",
+                "group": "高台输出",
+                "oper": {
+                    "name": "莫菲丝"
+                },
+                "after": "维什戴尔"
+            }
+        ],
+        "Mizuki": [
+            {
+                "op": "add_oper",
+                "group": "高台C",
+                "oper": {
+                    "name": "莫菲丝",
+                    "skill": 3,
+                    "alternate_skill": 2,
+                    "is_key": true,
+                    "is_start": true,
+                    "recruit_priority": 990,
+                    "promote_priority": 1001
+                },
+                "after": "维什戴尔"
+            },
+            {
+                "op": "add_oper",
+                "group": "术师",
+                "oper": {
+                    "name": "莫菲丝"
+                },
+                "before": "圣聆初雪"
+            },
+            {
+                "op": "add_oper",
+                "group": "高台输出",
+                "oper": {
+                    "name": "莫菲丝"
+                },
+                "after": "维什戴尔"
+            }
+        ],
+        "Sami": [
+            {
+                "op": "add_oper",
+                "group": "术师",
+                "oper": {
+                    "name": "莫菲丝",
+                    "skill": 3,
+                    "alternate_skill": 2,
+                    "is_key": true,
+                    "is_start": true,
+                    "recruit_priority": 990,
+                    "promote_priority": 1001
+                },
+                "before": "圣聆初雪"
+            },
+            {
+                "op": "set_oper",
+                "group": "术师",
+                "oper": "圣聆初雪",
+                "fields": {
+                    "recruit_priority": 875
+                }
+            },
+            {
+                "op": "set_oper",
+                "group": "术师",
+                "oper": "荒芜拉普兰德",
+                "fields": {
+                    "recruit_priority": 850
+                }
+            },
+            {
+                "op": "set_oper",
+                "group": "术师",
+                "oper": "澄闪",
+                "fields": {
+                    "recruit_priority": 825
+                }
+            },
+            {
+                "op": "add_oper",
+                "group": "高台输出",
+                "oper": {
+                    "name": "莫菲丝"
+                },
+                "after": "维什戴尔"
+            }
+        ],
+        "Sarkaz": [
+            {
+                "op": "add_oper",
+                "group": "术师",
+                "oper": {
+                    "name": "莫菲丝",
+                    "skill": 3,
+                    "alternate_skill": 2,
+                    "is_key": true,
+                    "is_start": true,
+                    "recruit_priority": 990,
+                    "promote_priority": 1001
+                },
+                "before": "圣聆初雪"
+            },
+            {
+                "op": "set_oper",
+                "group": "术师",
+                "oper": "圣聆初雪",
+                "fields": {
+                    "recruit_priority": 875
+                }
+            },
+            {
+                "op": "set_oper",
+                "group": "术师",
+                "oper": "荒芜拉普兰德",
+                "fields": {
+                    "recruit_priority": 850
+                }
+            },
+            {
+                "op": "set_oper",
+                "group": "术师",
+                "oper": "澄闪",
+                "fields": {
+                    "recruit_priority": 825
+                }
+            },
+            {
+                "op": "add_oper",
+                "group": "高台输出",
+                "oper": {
+                    "name": "莫菲丝"
+                },
+                "after": "维什戴尔"
+            }
+        ],
+        "JieGarden": [
+            {
+                "op": "add_oper",
+                "group": "术师",
+                "oper": {
+                    "name": "莫菲丝",
+                    "skill": 3,
+                    "alternate_skill": 2,
+                    "is_key": true,
+                    "is_start": true,
+                    "recruit_priority": 990,
+                    "promote_priority": 1001
+                },
+                "before": "圣聆初雪"
+            },
+            {
+                "op": "set_oper",
+                "group": "术师",
+                "oper": "圣聆初雪",
+                "fields": {
+                    "recruit_priority": 875
+                }
+            },
+            {
+                "op": "set_oper",
+                "group": "术师",
+                "oper": "荒芜拉普兰德",
+                "fields": {
+                    "recruit_priority": 850
+                }
+            },
+            {
+                "op": "set_oper",
+                "group": "术师",
+                "oper": "澄闪",
+                "fields": {
+                    "recruit_priority": 825
+                }
+            },
+            {
+                "op": "add_oper",
+                "group": "高台输出",
+                "oper": {
+                    "name": "莫菲丝"
+                },
+                "after": "维什戴尔"
+            }
+        ],
+        "BlackFlow": [
+            {
+                "op": "add_oper",
+                "group": "术师",
+                "oper": {
+                    "name": "莫菲丝",
+                    "skill": 3,
+                    "alternate_skill": 2,
+                    "is_key": true,
+                    "is_start": true,
+                    "recruit_priority": 990,
+                    "promote_priority": 1001
+                },
+                "before": "圣聆初雪"
+            },
+            {
+                "op": "set_oper",
+                "group": "术师",
+                "oper": "圣聆初雪",
+                "fields": {
+                    "recruit_priority": 875
+                }
+            },
+            {
+                "op": "set_oper",
+                "group": "术师",
+                "oper": "荒芜拉普兰德",
+                "fields": {
+                    "recruit_priority": 850
+                }
+            },
+            {
+                "op": "set_oper",
+                "group": "术师",
+                "oper": "澄闪",
+                "fields": {
+                    "recruit_priority": 825
+                }
+            },
+            {
+                "op": "add_oper",
+                "group": "高台输出",
+                "oper": {
+                    "name": "莫菲丝"
+                },
+                "after": "维什戴尔"
+            }
+        ]
+    }
+}

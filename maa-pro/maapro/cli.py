@@ -9,6 +9,10 @@
   maapro uninstall --maa <MAA目錄>
   maapro draft    --maa <MAA目錄> --stage <關卡名> [--theme Phantom]
   maapro synergy  --maa <MAA目錄> [--theme Phantom] [--team 甲,乙] [--owned 收藏品,...]   # 收藏品協同分析/評分
+  maapro triage   --maa <MAA目錄> --issues <issues.json 或 research-v3.json> [--packs packs]  # 研究問題重新驗證分級
+  maapro packs    --packs <packs目錄>                                                        # 列出主題/設定檔/開局
+  maapro select   --maa <MAA目錄> --packs <packs目錄> --use phantom=fixes mizuki=fixes [--opening ID --set k=v]
+                  [--allow-candidate] [--dry-run] [--ctx k=v ...]   # 統一切換：多主題一代安裝＋輸出開局任務參數
   maapro parse    --profile <名> < callbacks.jsonl > runs.jsonl
   maapro compare  --baseline <名> --candidate <名> [--min-runs 30] < runs.jsonl
 退出碼：0 成功；1 執行失敗（含驗證失敗）；2 參數錯誤。ensure 退回原版時仍回 0（不阻斷掛機），結果裡 action=fallback_original。
@@ -26,6 +30,9 @@ from maapro import draft as _draft
 from maapro import install as _install
 from maapro import maares, records
 from maapro import synergy as _synergy
+from maapro import openings as _openings
+from maapro import triage as _triage
+from maapro import jsonio
 
 
 def _ctx(items: list[str] | None) -> dict:
@@ -40,6 +47,66 @@ def _ctx(items: list[str] | None) -> dict:
 
 def _print(obj) -> None:
     sys.stdout.write(json.dumps(obj, ensure_ascii=False, indent=2, default=str) + "\n")
+
+
+def _list_packs(root: Path) -> list[dict]:
+    out = []
+    for d in sorted(Path(root).iterdir()):
+        if not (d / "pack.json").is_file():
+            continue
+        pk = _build.Pack.load(d)
+        ops = jsonio.load(d / "openings.json")["openings"] if (d / "openings.json").is_file() else []
+        out.append({"dir": d.name, "theme": pk.theme, "version": pk.meta.get("version"),
+                    "profiles": {n: {"deployable": pk.is_deployable(n), "patches": p.get("patches", [])}
+                                 for n, p in pk.meta["profiles"].items()},
+                    "openings": [{"id": o["id"], "deployable": o.get("deployable", False),
+                                  "validation_errors": o.get("validation_errors", [])} for o in ops]})
+    return out
+
+
+def _select(a) -> int:
+    root = Path(a.packs)
+    selection = []
+    for item in a.use:
+        if "=" not in item:
+            raise SystemExit(f"--use 需要 主題目錄=設定檔：{item}")
+        d, prof = item.split("=", 1)
+        selection.append((_build.Pack.load(root / d), prof))
+    ctx = _ctx(a.ctx)
+    out: dict = {}
+    if a.opening:
+        theme_dirs = {pk.theme: d for (pk, _), d in zip(selection, (i.split("=")[0] for i in a.use))}
+        od = next((root / d for d in sorted(p.name for p in root.iterdir())
+                   if (root / d / "openings.json").is_file()
+                   and any(o["id"] == a.opening for o in jsonio.load(root / d / "openings.json")["openings"])), None)
+        if od is None:
+            raise SystemExit(f"找不到開局：{a.opening}")
+        ops = jsonio.load(od / "openings.json")["openings"]
+        o = _openings.resolve(ops, a.opening, _ctx(a.set))
+        if o["params"]["theme"] not in theme_dirs:
+            raise SystemExit(f"開局 {a.opening} 的主題 {o['params']['theme']} 不在 --use 選取中")
+        o["validation_errors"] = _openings.validate_params(o["params"], maares.MaaTree(a.maa))
+        if not o["deployable"] and not a.allow_candidate:
+            out["opening"] = {"action": "refused", "id": a.opening,
+                              "reason": "開局為理論候選（deployable=false），需 --allow-candidate 才輸出任務參數"}
+        elif o["validation_errors"]:
+            out["opening"] = {"action": "invalid", **o}
+        else:
+            out["opening"] = {"action": "ok", **o}
+    inst = _install.Installer(a.maa)
+    if a.dry_run:
+        bad = [f"{p.theme}:{prof}" for p, prof in selection if not p.is_deployable(prof)]
+        if bad and not a.allow_candidate:
+            out["resources"] = {"action": "refused", "reason": f"含理論候選設定檔 {bad}"}
+        else:
+            res = _build.build_selection(inst.tree(), selection, ctx)
+            out["resources"] = {"action": "dry_run", "deployable": res.manifest["deployable"],
+                                "outputs": sorted(res.manifest["outputs"]),
+                                "warnings": len([i for i in res.issues if i.level == "warning"])}
+    else:
+        out["resources"] = inst.ensure_selection(selection, ctx, allow_candidate=a.allow_candidate)
+    _print(out)
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -58,7 +125,9 @@ def main(argv: list[str] | None = None) -> int:
 
     add("audit").add_argument("--theme", default="Phantom")
     add("build", pack=True).add_argument("--out", required=True, type=Path)
-    add("install").add_argument("--build", required=True, type=Path)
+    p = add("install")
+    p.add_argument("--build", required=True, type=Path)
+    p.add_argument("--allow-candidate", action="store_true")
     add("ensure", pack=True).add_argument("--allow-candidate", action="store_true")
     add("status")
     add("rollback").add_argument("--to")
@@ -71,6 +140,18 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--team", default="")
     p.add_argument("--owned", default="")
     p.add_argument("--min-rarity", type=int, default=4)
+    p = add("triage")
+    p.add_argument("--issues", required=True, type=Path)
+    p.add_argument("--packs", type=Path)
+    add("packs", maa=False).add_argument("--packs", required=True, type=Path)
+    p = add("select")
+    p.add_argument("--packs", required=True, type=Path)
+    p.add_argument("--use", nargs="+", required=True, help="主題目錄=設定檔，例如 phantom=fixes")
+    p.add_argument("--opening")
+    p.add_argument("--set", nargs="*", help="覆寫開局參數 k=v（例 difficulty=7）")
+    p.add_argument("--allow-candidate", action="store_true")
+    p.add_argument("--dry-run", action="store_true", help="只建置驗證，不安裝")
+    p.add_argument("--ctx", nargs="*")
     add("parse", maa=False).add_argument("--profile", required=True)
     p = add("compare", maa=False)
     p.add_argument("--baseline", required=True)
@@ -90,7 +171,7 @@ def main(argv: list[str] | None = None) -> int:
             _print({"out": str(a.out), "manifest": res.manifest, "warnings": [str(i) for i in res.issues]})
             return 0
         if a.cmd == "install":
-            _print(_install.Installer(a.maa).install(a.build))
+            _print(_install.Installer(a.maa).install(a.build, allow_candidate=a.allow_candidate))
             return 0
         if a.cmd == "ensure":
             _print(_install.Installer(a.maa).ensure(_build.Pack.load(a.pack), a.profile, _ctx(a.ctx),
@@ -127,6 +208,16 @@ def main(argv: list[str] | None = None) -> int:
                 out["team_score"] = _synergy.score_team(team, shop, bc, owned=[x for x in a.owned.split(",") if x])
             _print(out)
             return 0
+        if a.cmd == "triage":
+            data = jsonio.load(a.issues)
+            issues = data["issues"] if isinstance(data, dict) else data
+            _print(_triage.triage(maares.MaaTree(a.maa), issues, a.packs))
+            return 0
+        if a.cmd == "packs":
+            _print(_list_packs(a.packs))
+            return 0
+        if a.cmd == "select":
+            return _select(a)
         if a.cmd == "parse":
             sys.stdout.write(records.to_jsonl(records.parse_callbacks(sys.stdin, a.profile)))
             return 0

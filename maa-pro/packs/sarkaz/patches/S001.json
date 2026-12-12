@@ -60,5 +60,6 @@
             },
             "optional": true
         }
-    ]
+    ],
+    "category": "synergy"
 }

@@ -21,5 +21,9 @@
             "to": "地面单切"
         }
     ],
-    "evidence_level": "research_hypothesis"
+    "evidence_level": "research_hypothesis",
+    "research_issues": [
+        "2a463b989c95"
+    ],
+    "category": "groups"
 }

@@ -1,6 +1,6 @@
 {
     "name": "maapro-blackflow",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "schema": 2,
     "theme": "BlackFlow",
     "description": "MAA Pro BlackFlow 策略包 v0.3（tools/gen_packs.py 產生）。",
@@ -18,6 +18,20 @@
             "description": "只含 static_verified 修補，可部署",
             "deployable": true,
             "patches": []
+        },
+        "candidate_upstream": {
+            "description": "fixes + 上游 dev-v2 招募回移，僅供 A/B，不可直接部署",
+            "deployable": false,
+            "patches": [
+                "U001"
+            ]
+        },
+        "candidate_all": {
+            "description": "fixes + 全部理論候選，僅供 A/B，不可直接部署",
+            "deployable": false,
+            "patches": [
+                "U001"
+            ]
         }
     },
     "report": {

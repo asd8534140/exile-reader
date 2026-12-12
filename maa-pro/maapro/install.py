@@ -119,9 +119,11 @@ class Installer:
         st["current"] = gen["id"]
 
     # ---- 公開動作 ------------------------------------------------------------------------
-    def install(self, build_dir: Path) -> dict:
+    def install(self, build_dir: Path, allow_candidate: bool = False) -> dict:
         build_dir = Path(build_dir)
         manifest = jsonio.load(build_dir / _build.MANIFEST)
+        if manifest.get("deployable") is False and not allow_candidate:
+            raise InstallError("建置內容含理論候選（deployable=false），需明確允許（--allow-candidate）才能安裝")
         st = self.state()
         self._absorb_updates(st)
         gid = f"g{len(st['generations']) + 1:04d}"
@@ -191,13 +193,26 @@ class Installer:
             # 候選設定檔不得被例行掛機誤裝；不改動任何檔案
             return {"action": "refused", "reason": f"設定檔 {profile} 為理論候選（deployable=false），"
                                                    "需明確傳入 allow_candidate（CLI：--allow-candidate）才會安裝"}
+        return self._ensure(lambda: _build.build(self.tree(), pack, profile, ctx), profile, pack.digest(), ctx)
+
+    def ensure_selection(self, selection: list[tuple[_build.Pack, str]], ctx: dict[str, Any] | None = None,
+                         allow_candidate: bool = False) -> dict:
+        """統一切換介面：多個主題各選一個設定檔，合成一代安裝；語意同 ensure（冪等、失敗退回原版）。"""
+        bad = [f"{p.theme}:{prof}" for p, prof in selection if not p.is_deployable(prof)]
+        if bad and not allow_candidate:
+            return {"action": "refused", "reason": f"含理論候選設定檔 {bad}（deployable=false），需 allow_candidate"}
+        key = "+".join(f"{p.theme}:{prof}" for p, prof in selection)
+        digest = jsonio.sha256_bytes("\n".join(f"{p.theme}:{prof}:{p.digest()}" for p, prof in selection).encode())
+        return self._ensure(lambda: _build.build_selection(self.tree(), selection, ctx), key, digest, ctx)
+
+    def _ensure(self, builder, profile: str, digest: str, ctx: dict[str, Any] | None) -> dict:
         stt = self.status()
         cur = stt["current"]
-        if (cur and stt["healthy"] and cur["profile"] == profile and (cur.get("pack") or {}).get("digest") == pack.digest()
+        if (cur and stt["healthy"] and cur["profile"] == profile and (cur.get("pack") or {}).get("digest") == digest
                 and (cur.get("context") or {}) == dict(ctx or {})):
             return {"action": "none", "status": stt}
         try:
-            res = _build.build(self.tree(), pack, profile, ctx)
+            res = builder()
         except _build.BuildError as e:
             self.uninstall()
             return {"action": "fallback_original", "reason": str(e), "issues": [str(i) for i in e.issues]}
@@ -205,7 +220,7 @@ class Installer:
         if tmp.exists():
             shutil.rmtree(tmp)
         _build.write(res, tmp)
-        gen = self.install(tmp)
+        gen = self.install(tmp, allow_candidate=True)  # 是否允許候選已在呼叫端判定
         shutil.rmtree(tmp)
         return {"action": "installed", "generation": gen["id"],
                 "warnings": [str(i) for i in res.issues if i.level == "warning"]}

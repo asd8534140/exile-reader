@@ -1,0 +1,106 @@
+{
+    "theme": "Mizuki",
+    "note": "MAA 原生 Roguelike 任務參數候選（非資源檔）。全部未經實戰，deployable=false；maapro select --opening 需 --allow-candidate 才輸出。",
+    "openings": [
+        {
+            "id": "Mizuki-1",
+            "objective": "ending_candidate",
+            "params": {
+                "theme": "Mizuki",
+                "mode": 0,
+                "difficulty": 3,
+                "squad": "以人为本分队",
+                "roles": "稳扎稳打",
+                "core_char_list": [
+                    {
+                        "name": "维什戴尔",
+                        "use_support": false
+                    }
+                ]
+            },
+            "required_user_input": [],
+            "source": "themes/catalog.json",
+            "deployable": false,
+            "evidence_level": "research_hypothesis",
+            "validation_errors": []
+        },
+        {
+            "id": "Mizuki-N3-people-support",
+            "objective": "exploration_first_ending_baseline",
+            "params": {
+                "theme": "Mizuki",
+                "mode": 0,
+                "difficulty": 3,
+                "squad": "以人为本分队",
+                "roles": "稳扎稳打",
+                "core_char_list": [
+                    {
+                        "name": "维什戴尔",
+                        "use_support": true
+                    }
+                ]
+            },
+            "required_user_input": [],
+            "requirements": [
+                "難度已解鎖、教學完成，且開局有券與足夠希望",
+                "開局能借到合適練度助戰"
+            ],
+            "source": "mizuki/task-profiles.json",
+            "deployable": false,
+            "evidence_level": "research_hypothesis",
+            "validation_errors": []
+        },
+        {
+            "id": "Mizuki-N3-mind-owned",
+            "objective": "exploration_first_ending_baseline",
+            "params": {
+                "theme": "Mizuki",
+                "mode": 0,
+                "difficulty": 3,
+                "squad": "心胜于物分队",
+                "roles": "稳扎稳打",
+                "core_char_list": [
+                    {
+                        "name": "维什戴尔",
+                        "use_support": false
+                    }
+                ]
+            },
+            "required_user_input": [],
+            "requirements": [
+                "難度已解鎖、教學完成，且開局有券與足夠希望",
+                "自有維什戴爾達可用練度"
+            ],
+            "source": "mizuki/task-profiles.json",
+            "deployable": false,
+            "evidence_level": "research_hypothesis",
+            "validation_errors": []
+        },
+        {
+            "id": "Mizuki-N4-people-owned",
+            "objective": "exploration_first_ending_baseline",
+            "params": {
+                "theme": "Mizuki",
+                "mode": 0,
+                "difficulty": 4,
+                "squad": "以人为本分队",
+                "roles": "稳扎稳打",
+                "core_char_list": [
+                    {
+                        "name": "维什戴尔",
+                        "use_support": false
+                    }
+                ]
+            },
+            "required_user_input": [],
+            "requirements": [
+                "難度已解鎖、教學完成，且開局有券與足夠希望",
+                "自有維什戴爾達可用練度"
+            ],
+            "source": "mizuki/task-profiles.json",
+            "deployable": false,
+            "evidence_level": "research_hypothesis",
+            "validation_errors": []
+        }
+    ]
+}

@@ -1,0 +1,29 @@
+{
+    "id": "G003",
+    "version": 1,
+    "target": "autopilot",
+    "stage": "见闻峰会",
+    "status": "candidate",
+    "kind": "group_name_fix",
+    "risk": "low",
+    "evidence_level": "research_hypothesis",
+    "category": "groups",
+    "rationale": "作業引用不存在的組（MaaCore 以組名查幹員，不存在的組不會命中）。同條其餘組照常部署，現況無害；改成本主題實際存在、語意最接近的組：术士→术师（同上）。會新增實際部署，須 A/B。",
+    "evidence": [
+        "maapro triage（Research-v3 undefined_group 重新驗證）"
+    ],
+    "requires": {
+        "base_sha256": "68a7502bb8a8f5cb984c1845b4165bb861c5e7a6edc79a25f0669b52917de253"
+    },
+    "ops": [
+        {
+            "op": "replace_group",
+            "from": "术士",
+            "to": "术师",
+            "optional": true
+        }
+    ],
+    "research_issues": [
+        "5c1bce22a7e5"
+    ]
+}

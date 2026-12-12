@@ -14,5 +14,8 @@
     "create_from": "stages/萨卡兹的渴求.json",
     "on_official_exists": "skip",
     "ops": [],
-    "evidence_level": "map_heuristic"
+    "evidence_level": "map_heuristic",
+    "research_issues": [
+        "ebafc1f345fa"
+    ]
 }

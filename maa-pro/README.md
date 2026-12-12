@@ -1,6 +1,7 @@
-# MAA Pro v0.3：智慧策略核心
+# MAA Pro v0.3.1：智慧策略核心
 
 > **v0.3 新增**（詳見 [`docs/V0.3.md`](docs/V0.3.md)）：六個主題的獨立策略包 `packs/<theme>/`、證據分級（實證／理論候選，候選不可部署，`ensure` 需 `--allow-candidate`）、收藏品協同規則 `maapro synergy`、傀影 BOSS 候選 B001。
+> **v0.3.1**：Research-v3 問題分級（`maapro triage`）、六主題候選整合、統一切換介面 `maapro select`（多主題一代安裝＋開局參數驗證），見 [`docs/V0.3.md`](docs/V0.3.md) 與 [`docs/research-v3-triage.md`](docs/research-v3-triage.md)。
 > v0.1 策略包 `strategies/phantom` 保持不變，供進行中的批次測試使用。
 
 零 Token、不改原版 MAA 的肉鴿策略覆蓋層。產出的全是 **MAA 原生 schema 的 JSON**，戰鬥仍由 MAA 本身以原有速度（含二倍速）執行。
@@ -106,4 +107,4 @@ cd maa-pro && python -m unittest discover -s . -p 'test_*.py'
 MAA_ROOT=/path/to/MAA python -m unittest discover -s . -p 'test_*.py'   # 加跑真實資源整合測試
 ```
 
-共 48 個測試（v0.1 29 個＋v0.3 19 個），涵蓋：補丁操作；鏡像 MaaCore 的 schema 驗證；建置採 fail-closed；相容版本檢查；安裝與移除後位元組還原；多代回滾；熱更新覆蓋後的自癒；失敗時退回原版；草稿品質門檻；戰績解析與 A/B 判定。
+共 63 個測試（v0.1 29 個＋v0.3 34 個），涵蓋：補丁操作；鏡像 MaaCore 的 schema 驗證；建置採 fail-closed；相容版本檢查；安裝與移除後位元組還原；多代回滾；熱更新覆蓋後的自癒；失敗時退回原版；草稿品質門檻；戰績解析與 A/B 判定。

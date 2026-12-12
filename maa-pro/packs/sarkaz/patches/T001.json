@@ -1,0 +1,64 @@
+{
+    "id": "T001",
+    "version": 1,
+    "target": "autopilot",
+    "stage": "卫士不语功",
+    "status": "candidate",
+    "kind": "terrain_relocation",
+    "risk": "medium",
+    "evidence_level": "map_heuristic",
+    "category": "terrain",
+    "rationale": "[3,4][2,4] 為 tile_floor（不可部署）、[9,3] 為地面格卻只列高台/醫療組；正下方 [3,5][2,5] 與 [9,2] 是本關未使用的高台格。三處同一方向偏一列，推測地圖改版或筆誤。改到最近的同類空格；整關其餘條目吻合率 0.67–0.7，未必只差這三處，須 A/B。",
+    "evidence": [
+        "Arknights-Tile-Pos level_rogue4_b-2 / b-2-b 第 4、5 列地塊類型",
+        "maapro audit stage_fit"
+    ],
+    "requires": {
+        "base_sha256": "53eeaf8f25a8ca5234fab7bf9a757bf5a87e025281ec8c66275f1625a4c21e15"
+    },
+    "ops": [
+        {
+            "op": "set_entry",
+            "match": {
+                "location": [
+                    3,
+                    4
+                ]
+            },
+            "fields": {
+                "location": [
+                    3,
+                    5
+                ]
+            }
+        },
+        {
+            "op": "set_entry",
+            "match": {
+                "location": [
+                    2,
+                    4
+                ]
+            },
+            "fields": {
+                "location": [
+                    2,
+                    5
+                ]
+            }
+        },
+        {
+            "op": "remove_entry",
+            "match": {
+                "location": [
+                    9,
+                    3
+                ]
+            }
+        }
+    ],
+    "research_issues": [
+        "558567abbfc8",
+        "4942d8c6686b"
+    ]
+}

@@ -14,5 +14,8 @@
     "create_from": "stages/乌萨斯的渴求.json",
     "on_official_exists": "skip",
     "ops": [],
-    "evidence_level": "map_heuristic"
+    "evidence_level": "map_heuristic",
+    "research_issues": [
+        "9fc40baef2d6"
+    ]
 }

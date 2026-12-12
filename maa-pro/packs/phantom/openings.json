@@ -1,0 +1,50 @@
+{
+    "theme": "Phantom",
+    "note": "MAA 原生 Roguelike 任務參數候選（非資源檔）。全部未經實戰，deployable=false；maapro select --opening 需 --allow-candidate 才輸出。",
+    "openings": [
+        {
+            "id": "Phantom-1",
+            "objective": "ending_candidate",
+            "params": {
+                "theme": "Phantom",
+                "mode": 0,
+                "difficulty": 7,
+                "squad": "指挥分队",
+                "roles": "取长补短",
+                "core_char_list": [
+                    {
+                        "name": "丰川祥子",
+                        "use_support": false
+                    }
+                ]
+            },
+            "required_user_input": [],
+            "source": "themes/catalog.json",
+            "deployable": false,
+            "evidence_level": "research_hypothesis",
+            "validation_errors": []
+        },
+        {
+            "id": "Phantom-2",
+            "objective": "ending_candidate",
+            "params": {
+                "theme": "Phantom",
+                "mode": 0,
+                "difficulty": 7,
+                "squad": "指挥分队",
+                "roles": "取长补短",
+                "core_char_list": [
+                    {
+                        "name": "棘刺",
+                        "use_support": false
+                    }
+                ]
+            },
+            "required_user_input": [],
+            "source": "themes/catalog.json",
+            "deployable": false,
+            "evidence_level": "research_hypothesis",
+            "validation_errors": []
+        }
+    ]
+}

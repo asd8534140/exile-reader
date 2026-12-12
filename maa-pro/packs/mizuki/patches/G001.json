@@ -1,0 +1,29 @@
+{
+    "id": "G001",
+    "version": 1,
+    "target": "autopilot",
+    "stage": "好梦在何方",
+    "status": "candidate",
+    "kind": "group_name_fix",
+    "risk": "medium",
+    "evidence_level": "research_hypothesis",
+    "category": "groups",
+    "rationale": "作業引用不存在的組（MaaCore 以組名查幹員，不存在的組不會命中）。整條只有此組，部署永不發生；改成本主題實際存在、語意最接近的組：大范围奶→群奶（整條只有此組；水月有「群奶」（群愈師））。會新增實際部署，須 A/B。",
+    "evidence": [
+        "maapro triage（Research-v3 undefined_group 重新驗證）"
+    ],
+    "requires": {
+        "base_sha256": "5bbef82eeb0cfec73b7480e96cd65a6b9dbba9e2481ac78a7b06133666bf4d5e"
+    },
+    "ops": [
+        {
+            "op": "replace_group",
+            "from": "大范围奶",
+            "to": "群奶",
+            "optional": true
+        }
+    ],
+    "research_issues": [
+        "fa35ef7f95d2"
+    ]
+}

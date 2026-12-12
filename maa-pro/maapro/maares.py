@@ -106,6 +106,37 @@ class MaaTree:
                     out[name] = rel
         return out
 
+    def global_stage_files(self) -> dict[str, tuple[str, str]]:
+        """MaaCore 實際使用的作業：stage_name -> (主題, rel)。
+
+        `RoguelikeCopilotConfig` 以 stage_name 為全域鍵（insert_or_assign，不分主題），
+        `ResourceLoader.cpp` 依 Phantom→Mizuki→Sami→Sarkaz→JieGarden→BlackFlow 載入，後者覆蓋前者；
+        先整輪載 resource 再整輪載 cache，所以 cache 檔一律最後生效。
+        """
+        out: dict[str, tuple[str, str]] = {}
+        for base in (self.resource, self.cache):
+            for theme in THEMES:
+                folder = base / rel_autopilot_dir(theme)
+                if not folder.is_dir():
+                    continue
+                for f in sorted(folder.rglob("*.json")):
+                    rel = f.relative_to(base).as_posix()
+                    p, _ = self.official_path(rel)
+                    if p is None:
+                        continue
+                    try:
+                        name = jsonio.load(p).get("stage_name")
+                    except (ValueError, OSError):
+                        continue
+                    if isinstance(name, str):
+                        out[name] = (theme, rel)
+        return out
+
+    def all_level_names(self) -> set[str]:
+        """Arknights-Tile-Pos 所有關卡名。MaaCore 只接受 OCR 結果能在此找到的關卡名
+        （RoguelikeBattleTaskPlugin.cpp:145-155 Tile.find），所以作業 stage_name 必須是其中之一。"""
+        return set(self._tile_overview())
+
     def resource_last_updated(self) -> str | None:
         best = None
         for base in (self.resource, self.cache):

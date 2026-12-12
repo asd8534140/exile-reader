@@ -1,0 +1,67 @@
+{
+    "id": "U001",
+    "version": 1,
+    "target": "recruitment",
+    "status": "candidate",
+    "kind": "upstream_backport",
+    "risk": "low",
+    "evidence_level": "upstream_native",
+    "category": "upstream",
+    "rationale": "上游 MAA dev-v2（Research-v3 快照）相對 v6.23.3 的招募差異：新增幹員莫菲丝（battle_data 已有）與術師組優先級微調。上游尚未發佈為正式版、本機未實測，故列候選；正式版納入後此補丁會因目標已存在而失敗，屆時移除。",
+    "evidence": [
+        "tools/data/research-v3.json upstream_recruitment_delta"
+    ],
+    "ops": [
+        {
+            "op": "add_oper",
+            "group": "术师",
+            "oper": {
+                "name": "莫菲丝",
+                "skill": 3,
+                "alternate_skill": 2,
+                "is_key": true,
+                "is_start": true,
+                "recruit_priority": 990,
+                "promote_priority": 1001
+            },
+            "before": "圣聆初雪",
+            "optional": true
+        },
+        {
+            "op": "set_oper",
+            "group": "术师",
+            "oper": "圣聆初雪",
+            "fields": {
+                "recruit_priority": 875
+            },
+            "optional": true
+        },
+        {
+            "op": "set_oper",
+            "group": "术师",
+            "oper": "荒芜拉普兰德",
+            "fields": {
+                "recruit_priority": 850
+            },
+            "optional": true
+        },
+        {
+            "op": "set_oper",
+            "group": "术师",
+            "oper": "澄闪",
+            "fields": {
+                "recruit_priority": 825
+            },
+            "optional": true
+        },
+        {
+            "op": "add_oper",
+            "group": "高台输出",
+            "oper": {
+                "name": "莫菲丝"
+            },
+            "after": "维什戴尔",
+            "optional": true
+        }
+    ]
+}

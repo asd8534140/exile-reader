@@ -14,5 +14,6 @@
     "create_from": "stages/高普尼克之拳.json",
     "on_official_exists": "skip",
     "ops": [],
-    "evidence_level": "map_heuristic"
+    "evidence_level": "map_heuristic",
+    "research_issues": []
 }

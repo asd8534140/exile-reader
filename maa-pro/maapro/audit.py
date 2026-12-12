@@ -36,6 +36,21 @@ def audit(maa: maares.MaaTree, theme: str) -> dict[str, Any]:
         p, _ = maa.official_path(rel)
         if p is not None:
             issues += fn(maa.load_official(rel)[0], rel)
+    # 永遠載不到的作業：stage_name 不是任何地圖名，或被其他主題同名檔覆蓋
+    levels = maa.all_level_names()
+    eff = maa.global_stage_files()
+    theme_levels = set(maa.theme_stage_names(theme))
+    dead_files, shadowed = [], []
+    for stage, rel in sorted(files.items()):
+        base = stage.removesuffix("_collapse")
+        if base not in levels:
+            dead_files.append({"stage": stage, "rel": rel, "reason": "stage_name 不在 Arknights-Tile-Pos，MaaCore 不會辨識成此關"})
+        elif theme_levels and base not in theme_levels:
+            dead_files.append({"stage": stage, "rel": rel, "reason": "本主題沒有此關卡（地圖屬其他主題）"})
+        owner = eff.get(stage)
+        if owner and owner[1] != rel:
+            shadowed.append({"stage": stage, "rel": rel, "effective": owner[1],
+                             "reason": "RoguelikeCopilotConfig 以 stage_name 全域覆蓋，實際使用的是另一檔"})
     all_stages = maa.theme_stage_names(theme)
     covered = {s.removesuffix("_collapse") for s in files}
     return {
@@ -45,6 +60,8 @@ def audit(maa: maares.MaaTree, theme: str) -> dict[str, Any]:
         "stages_with_autopilot": len(covered & set(all_stages)),
         "stages_without_autopilot": sorted(set(all_stages) - covered),
         "stage_fit": stage_fit,
+        "dead_stage_files": dead_files,
+        "shadowed_stage_files": shadowed,
         "errors": [str(i) for i in issues if i.level == "error"],
         "warnings": [str(i) for i in issues if i.level == "warning"],
     }
