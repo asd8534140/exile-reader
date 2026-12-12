@@ -8,6 +8,7 @@
   maapro rollback --maa <MAA目錄> [--to gNNNN]
   maapro uninstall --maa <MAA目錄>
   maapro draft    --maa <MAA目錄> --stage <關卡名> [--theme Phantom]
+  maapro synergy  --maa <MAA目錄> [--theme Phantom] [--team 甲,乙] [--owned 收藏品,...]   # 收藏品協同分析/評分
   maapro parse    --profile <名> < callbacks.jsonl > runs.jsonl
   maapro compare  --baseline <名> --candidate <名> [--min-runs 30] < runs.jsonl
 退出碼：0 成功；1 執行失敗（含驗證失敗）；2 參數錯誤。ensure 退回原版時仍回 0（不阻斷掛機），結果裡 action=fallback_original。
@@ -24,6 +25,7 @@ from maapro import build as _build
 from maapro import draft as _draft
 from maapro import install as _install
 from maapro import maares, records
+from maapro import synergy as _synergy
 
 
 def _ctx(items: list[str] | None) -> dict:
@@ -57,13 +59,18 @@ def main(argv: list[str] | None = None) -> int:
     add("audit").add_argument("--theme", default="Phantom")
     add("build", pack=True).add_argument("--out", required=True, type=Path)
     add("install").add_argument("--build", required=True, type=Path)
-    add("ensure", pack=True)
+    add("ensure", pack=True).add_argument("--allow-candidate", action="store_true")
     add("status")
     add("rollback").add_argument("--to")
     add("uninstall")
     p = add("draft")
     p.add_argument("--stage", required=True)
     p.add_argument("--theme", default="Phantom")
+    p = add("synergy")
+    p.add_argument("--theme", default="Phantom")
+    p.add_argument("--team", default="")
+    p.add_argument("--owned", default="")
+    p.add_argument("--min-rarity", type=int, default=4)
     add("parse", maa=False).add_argument("--profile", required=True)
     p = add("compare", maa=False)
     p.add_argument("--baseline", required=True)
@@ -86,7 +93,8 @@ def main(argv: list[str] | None = None) -> int:
             _print(_install.Installer(a.maa).install(a.build))
             return 0
         if a.cmd == "ensure":
-            _print(_install.Installer(a.maa).ensure(_build.Pack.load(a.pack), a.profile, _ctx(a.ctx)))
+            _print(_install.Installer(a.maa).ensure(_build.Pack.load(a.pack), a.profile, _ctx(a.ctx),
+                                                    allow_candidate=a.allow_candidate))
             return 0
         if a.cmd == "status":
             _print(_install.Installer(a.maa).status())
@@ -106,6 +114,18 @@ def main(argv: list[str] | None = None) -> int:
                 raise SystemExit(f"找不到地圖：{a.stage}")
             rec = m.load_official(maares.rel_recruitment(a.theme))[0]
             _print(_draft.generate(a.stage, maps[0]["tiles"], {g["name"] for g in rec["priority"]}))
+            return 0
+        if a.cmd == "synergy":
+            m = maares.MaaTree(a.maa)
+            bc = m.battle_chars()
+            shop = m.load_official(maares.rel_shopping(a.theme))[0]
+            ana = _synergy.analyse(shop, m.load_official(maares.rel_recruitment(a.theme))[0], bc,
+                                   min_rarity=a.min_rarity)
+            out = {"theme": a.theme, "analysis": ana, "patch": _synergy.shop_patch(a.theme, ana)}
+            team = [x for x in a.team.split(",") if x]
+            if team:
+                out["team_score"] = _synergy.score_team(team, shop, bc, owned=[x for x in a.owned.split(",") if x])
+            _print(out)
             return 0
         if a.cmd == "parse":
             sys.stdout.write(records.to_jsonl(records.parse_callbacks(sys.stdin, a.profile)))

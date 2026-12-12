@@ -36,6 +36,8 @@ strategies/<主題>/
 }
 ```
 
+v0.3（`pack.json` 設 `"schema": 2`，見 `../docs/V0.3.md`）另外要求：每個補丁填 `evidence_level`（`static_verified` / `in_game_validated` 為實證，其餘為理論候選）；每個設定檔填 `deployable`，可部署設定檔只能含實證補丁。任一 op 可加 `"optional": true`：目標不存在時略過（警告 `op_skipped`），不讓建置失敗。
+
 | target | ops |
 |---|---|
 | recruitment | `set_oper {group, oper, fields}`、`add_oper {group, oper, before/after}`、`remove_oper`、`move_oper {group, oper, before/after}`、`add_group {group, before/after}`、`set_team_complete {conditions}` |

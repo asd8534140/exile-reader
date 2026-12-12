@@ -1,0 +1,39 @@
+{
+    "name": "maapro-jiegarden",
+    "version": "0.3.0",
+    "schema": 2,
+    "theme": "JieGarden",
+    "description": "MAA Pro JieGarden 策略包 v0.3（tools/gen_packs.py 產生）。",
+    "compat": {
+        "maa_core": ">=6.23.3,<6.24.0",
+        "resource_last_updated_min": "2026-12-02 07:13:25.000"
+    },
+    "profiles": {
+        "baseline": {
+            "description": "純原版（A/B 對照組）",
+            "deployable": true,
+            "patches": []
+        },
+        "fixes": {
+            "description": "只含 static_verified 修補，可部署",
+            "deployable": true,
+            "patches": [
+                "F001"
+            ]
+        }
+    },
+    "report": {
+        "fix_suspect_stages": [
+            {
+                "stage": "夕娥忆",
+                "rel": "roguelike/JieGarden/autopilot/夕娥忆.json",
+                "has_map": true,
+                "entries": 10,
+                "error_entries": 3,
+                "map_fit": 0.7
+            }
+        ],
+        "synergy_profession_only": [],
+        "synergy_inconsistent": []
+    }
+}

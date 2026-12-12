@@ -16,7 +16,8 @@ from maapro import jsonio
 THEMES = ("Phantom", "Mizuki", "Sami", "Sarkaz", "JieGarden", "BlackFlow")
 # Arknights-Tile-Pos 內傀影關卡的 levelId 片段（overview.json 實測）
 THEME_LEVEL_PREFIX = {"Phantom": "roguelike/ro1/", "Mizuki": "roguelike/ro2/", "Sami": "roguelike/ro3/",
-                      "Sarkaz": "roguelike/ro4/", "JieGarden": "roguelike/ro5/"}
+                      "Sarkaz": "roguelike/ro4/", "JieGarden": "roguelike/ro5/",
+                      "BlackFlow": "roguelike/ro6/"}
 
 
 def rel_recruitment(theme: str) -> str:
@@ -146,6 +147,10 @@ class MaaTree:
             return []
         return sorted({n for n, vs in self._tile_overview().items()
                        for v in vs if prefix in v.get("levelId", "")})
+
+    def battle_chars(self) -> list[dict]:
+        p, _ = self.official_path("battle_data.json")
+        return list(jsonio.load(p).get("chars", {}).values()) if p is not None else []
 
     def chars_by_name(self) -> dict[str, dict]:
         if self._chars is None:

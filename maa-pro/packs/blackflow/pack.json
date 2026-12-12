@@ -1,0 +1,28 @@
+{
+    "name": "maapro-blackflow",
+    "version": "0.3.0",
+    "schema": 2,
+    "theme": "BlackFlow",
+    "description": "MAA Pro BlackFlow 策略包 v0.3（tools/gen_packs.py 產生）。",
+    "compat": {
+        "maa_core": ">=6.23.3,<6.24.0",
+        "resource_last_updated_min": "2026-12-02 07:13:25.000"
+    },
+    "profiles": {
+        "baseline": {
+            "description": "純原版（A/B 對照組）",
+            "deployable": true,
+            "patches": []
+        },
+        "fixes": {
+            "description": "只含 static_verified 修補，可部署",
+            "deployable": true,
+            "patches": []
+        }
+    },
+    "report": {
+        "fix_suspect_stages": [],
+        "synergy_profession_only": [],
+        "synergy_inconsistent": []
+    }
+}

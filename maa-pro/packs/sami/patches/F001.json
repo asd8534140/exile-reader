@@ -1,0 +1,36 @@
+{
+    "id": "F001",
+    "version": 1,
+    "target": "autopilot",
+    "stage": "天途半道",
+    "status": "promoted",
+    "kind": "defect_fix",
+    "risk": "low",
+    "evidence_level": "static_verified",
+    "rationale": "條目落在不可部署地塊或與所有組的位置類型不符，MAA 拖放後仍登記該格已佔用（BattleHelper.cpp:516），只造成一次無效拖放與錯誤戰場狀態。刪除不影響其他條目。該關其餘條目地圖吻合率 0.857。",
+    "evidence": [
+        "unbuildable @ deploy_plan[4] [4, 5]: [4, 5] 不可部署地塊，此條永不成功"
+    ],
+    "requires": {
+        "base_sha256": "87793f26571395c17a9db97165a8aadeab12f7001e3668751a65f0d0ac9dbdec"
+    },
+    "ops": [
+        {
+            "op": "remove_entry",
+            "match": {
+                "location": [
+                    4,
+                    5
+                ],
+                "groups": [
+                    "伊内丝",
+                    "玛恩纳",
+                    "地面阻挡",
+                    "其他地面"
+                ]
+            },
+            "all": true,
+            "optional": true
+        }
+    ]
+}

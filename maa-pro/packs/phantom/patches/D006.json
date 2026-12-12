@@ -1,0 +1,18 @@
+{
+    "id": "D006",
+    "version": 1,
+    "target": "autopilot",
+    "stage": "高普尼克之拳",
+    "status": "candidate",
+    "kind": "new_stage_draft",
+    "risk": "medium",
+    "rationale": "官方 v6.23.3 沒有「高普尼克之拳」的作業，MAA 走泛用邏輯（藍門取地圖 Home、role_order 預設）。此為 maapro draft 由地圖自動產生的候選作業（阻擋點覆蓋全部出怪路徑）。草稿演算法在 47 張有人工作業的傀影地圖上，阻擋點與人工 replacement_home 距離≤1 的吻合率為 28/47。",
+    "evidence": [
+        "maapro audit: stages_without_autopilot",
+        "stages/高普尼克之拳.json"
+    ],
+    "create_from": "stages/高普尼克之拳.json",
+    "on_official_exists": "skip",
+    "ops": [],
+    "evidence_level": "map_heuristic"
+}

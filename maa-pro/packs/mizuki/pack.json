@@ -1,0 +1,46 @@
+{
+    "name": "maapro-mizuki",
+    "version": "0.3.0",
+    "schema": 2,
+    "theme": "Mizuki",
+    "description": "MAA Pro Mizuki 策略包 v0.3（tools/gen_packs.py 產生）。",
+    "compat": {
+        "maa_core": ">=6.23.3,<6.24.0",
+        "resource_last_updated_min": "2026-12-02 07:13:25.000"
+    },
+    "profiles": {
+        "baseline": {
+            "description": "純原版（A/B 對照組）",
+            "deployable": true,
+            "patches": []
+        },
+        "fixes": {
+            "description": "只含 static_verified 修補，可部署",
+            "deployable": true,
+            "patches": [
+                "F001"
+            ]
+        },
+        "candidate_synergy": {
+            "description": "fixes + 收藏品協同（商店 chars 擴充），僅供 A/B，不可直接部署",
+            "deployable": false,
+            "patches": [
+                "F001",
+                "S001"
+            ]
+        },
+        "candidate_all": {
+            "description": "fixes + 全部理論候選，僅供 A/B，不可直接部署",
+            "deployable": false,
+            "patches": [
+                "F001",
+                "S001"
+            ]
+        }
+    },
+    "report": {
+        "fix_suspect_stages": [],
+        "synergy_profession_only": [],
+        "synergy_inconsistent": []
+    }
+}

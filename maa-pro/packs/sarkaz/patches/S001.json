@@ -1,0 +1,64 @@
+{
+    "id": "S001",
+    "version": 1,
+    "target": "shopping",
+    "status": "candidate",
+    "kind": "relic_synergy",
+    "risk": "low",
+    "evidence_level": "effect_text_derived",
+    "rationale": "Sarkaz 收藏品效果涵蓋整個分支/職業，原生 chars 只列少數幹員。依效果標籤與 battle_data subProfessionId/profession 擴充為本主題招募池中同分支 ≥4★ 幹員（原生 chars 全數保留在前）：久居之手+7；奥秘之手+15。只改購買條件，不改商店順序。",
+    "evidence": [
+        "maapro synergy（MaaCore AsstBattleDef.h + BattleDataConfig.h 分支對照）"
+    ],
+    "ops": [
+        {
+            "op": "set_item",
+            "name": "久居之手",
+            "fields": {
+                "chars": [
+                    "阿斯卡纶",
+                    "水月",
+                    "琳琅诗怀雅",
+                    "老鲤",
+                    "阿",
+                    "伊桑",
+                    "新约能天使",
+                    "国度",
+                    "狮蝎",
+                    "绮良",
+                    "孑",
+                    "乌有",
+                    "空构"
+                ]
+            },
+            "optional": true
+        },
+        {
+            "op": "set_item",
+            "name": "奥秘之手",
+            "fields": {
+                "chars": [
+                    "妮芙",
+                    "艾雅法拉",
+                    "塑心",
+                    "酒神",
+                    "波卜",
+                    "凛视",
+                    "阿米娅",
+                    "逻各斯",
+                    "烛煌",
+                    "霍尔海雅",
+                    "刻俄柏",
+                    "雪绒",
+                    "特米米",
+                    "苦艾",
+                    "温米",
+                    "折光",
+                    "夜魔",
+                    "夜烟"
+                ]
+            },
+            "optional": true
+        }
+    ]
+}

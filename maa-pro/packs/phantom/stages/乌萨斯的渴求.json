@@ -1,0 +1,83 @@
+{
+    "stage_name": "乌萨斯的渴求",
+    "doc": "maapro draft v0.1：由地圖自動產生的候選作業，未經實戰驗證",
+    "replacement_home": [
+        {
+            "location": [
+                2,
+                6
+            ],
+            "direction": "right"
+        }
+    ],
+    "deploy_plan": [
+        {
+            "groups": [
+                "回费"
+            ],
+            "location": [
+                3,
+                6
+            ],
+            "direction": "right",
+            "condition": [
+                0,
+                15
+            ]
+        },
+        {
+            "groups": [
+                "地面阻挡",
+                "棘刺",
+                "地面单切",
+                "银灰",
+                "史尔特尔",
+                "炮灰",
+                "其他地面"
+            ],
+            "location": [
+                2,
+                6
+            ],
+            "direction": "right"
+        },
+        {
+            "groups": [
+                "高台C",
+                "高台输出",
+                "盾法",
+                "高台预备"
+            ],
+            "location": [
+                2,
+                7
+            ],
+            "direction": "right"
+        },
+        {
+            "groups": [
+                "凯尔希",
+                "浊心斯卡蒂",
+                "奶"
+            ],
+            "location": [
+                2,
+                4
+            ],
+            "direction": "down"
+        },
+        {
+            "groups": [
+                "速狙",
+                "狙击",
+                "高台输出",
+                "高台预备"
+            ],
+            "location": [
+                1,
+                7
+            ],
+            "direction": "right"
+        }
+    ]
+}

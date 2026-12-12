@@ -1,0 +1,38 @@
+{
+    "id": "F001",
+    "version": 1,
+    "target": "autopilot",
+    "stage": "机械之灾",
+    "status": "promoted",
+    "kind": "defect_fix",
+    "risk": "low",
+    "evidence_level": "static_verified",
+    "rationale": "條目落在不可部署地塊或與所有組的位置類型不符，MAA 拖放後仍登記該格已佔用（BattleHelper.cpp:516），只造成一次無效拖放與錯誤戰場狀態。刪除不影響其他條目。該關其餘條目地圖吻合率 0.929。",
+    "evidence": [
+        "unbuildable @ deploy_plan[13] [8, 5]: [8, 5] 不可部署地塊，此條永不成功"
+    ],
+    "requires": {
+        "base_sha256": "beb36740135b5282ca2c7c5eac6af52e118275ef5608339d281e9f12f4653a31"
+    },
+    "ops": [
+        {
+            "op": "remove_entry",
+            "match": {
+                "location": [
+                    8,
+                    5
+                ],
+                "groups": [
+                    "基石",
+                    "挡人先锋",
+                    "地面C",
+                    "重装",
+                    "地刺",
+                    "其他地面"
+                ]
+            },
+            "all": true,
+            "optional": true
+        }
+    ]
+}

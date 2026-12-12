@@ -1,0 +1,58 @@
+{
+    "stage_name": "高普尼克之拳",
+    "doc": "maapro draft v0.1：由地圖自動產生的候選作業，未經實戰驗證",
+    "replacement_home": [
+        {
+            "location": [
+                9,
+                2
+            ],
+            "direction": "left"
+        }
+    ],
+    "deploy_plan": [
+        {
+            "groups": [
+                "回费"
+            ],
+            "location": [
+                9,
+                3
+            ],
+            "direction": "left",
+            "condition": [
+                0,
+                15
+            ]
+        },
+        {
+            "groups": [
+                "地面阻挡",
+                "棘刺",
+                "地面单切",
+                "银灰",
+                "史尔特尔",
+                "炮灰",
+                "其他地面"
+            ],
+            "location": [
+                9,
+                2
+            ],
+            "direction": "left"
+        },
+        {
+            "groups": [
+                "高台C",
+                "高台输出",
+                "盾法",
+                "高台预备"
+            ],
+            "location": [
+                7,
+                3
+            ],
+            "direction": "right"
+        }
+    ]
+}

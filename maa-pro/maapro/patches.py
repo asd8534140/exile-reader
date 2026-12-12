@@ -189,8 +189,12 @@ OPS: dict[str, dict[str, Callable[[dict, dict], None]]] = {
 }
 
 
-def apply_ops(target: str, doc: dict, ops: list[dict]) -> dict:
-    """在副本上依序套用；任何一步失敗丟 PatchError，原 doc 不變。"""
+def apply_ops(target: str, doc: dict, ops: list[dict], skipped: list[str] | None = None) -> dict:
+    """在副本上依序套用；任何一步失敗丟 PatchError，原 doc 不變。
+
+    op 設 `"optional": true` 時，目標不存在視為「已不需要」（例如上游已修好該缺陷）而略過，原因記入 skipped。
+    這讓缺陷修補在官方更新後自動失效，而不是讓整次建置失敗、退回原版。
+    """
     table = OPS.get(target)
     if table is None:
         raise PatchError(f"未知目標：{target}")
@@ -199,8 +203,16 @@ def apply_ops(target: str, doc: dict, ops: list[dict]) -> dict:
         fn = table.get(op.get("op", ""))
         if fn is None:
             raise PatchError(f"{target} 不支援的操作：{op.get('op')}")
+        trial = jsonio.clone(out) if op.get("optional") else out
         try:
-            fn(out, op)
+            fn(trial, op)
         except KeyError as e:
             raise PatchError(f"第 {i + 1} 個操作缺少欄位：{e}") from e
+        except PatchError as e:
+            if not op.get("optional"):
+                raise
+            if skipped is not None:
+                skipped.append(f"第 {i + 1} 個操作略過（optional）：{e}")
+            continue
+        out = trial
     return out

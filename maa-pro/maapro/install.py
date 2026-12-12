@@ -180,12 +180,17 @@ class Installer:
         self._uninstall(st)
         self._save(st)
 
-    def ensure(self, pack: _build.Pack, profile: str, ctx: dict[str, Any] | None = None) -> dict:
+    def ensure(self, pack: _build.Pack, profile: str, ctx: dict[str, Any] | None = None,
+               allow_candidate: bool = False) -> dict:
         """掛機前呼叫（例如 AUTO-MAS 的任務前腳本）。冪等：
         - 已安裝且檔案完好、設定檔相同 → 不動；
         - 被熱更新覆蓋 / 設定檔不同 / 尚未安裝 → 以最新官方檔重建並安裝；
         - 重建失敗 → 移除覆蓋，退回純原版（fail-safe），回報原因。
         """
+        if not pack.is_deployable(profile) and not allow_candidate:
+            # 候選設定檔不得被例行掛機誤裝；不改動任何檔案
+            return {"action": "refused", "reason": f"設定檔 {profile} 為理論候選（deployable=false），"
+                                                   "需明確傳入 allow_candidate（CLI：--allow-candidate）才會安裝"}
         stt = self.status()
         cur = stt["current"]
         if (cur and stt["healthy"] and cur["profile"] == profile and (cur.get("pack") or {}).get("digest") == pack.digest()

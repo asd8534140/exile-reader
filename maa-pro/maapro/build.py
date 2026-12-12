@@ -20,6 +20,20 @@ from maapro.patches import PatchError, apply_ops
 
 MANIFEST = "maapro-manifest.json"
 
+# 證據等級（v0.3 策略包 schema 2 起強制）
+VERIFIED_EVIDENCE = {
+    "static_verified",    # 由官方檔案與 MaaCore 原始碼可證明（例：不可部署地塊上的條目必然失敗）
+    "in_game_validated",  # 經 maapro compare 判定 promote 的實戰 A/B
+}
+THEORY_EVIDENCE = {
+    "upstream_native",                     # 原生 JSON 內容查核
+    "research_hypothesis",                 # 待測理論
+    "published_manual_demonstration",      # 第三方手動示範，無本機成績
+    "third_party_high_investment_report",  # 第三方高練經驗
+    "map_heuristic",                       # 由地圖資料推導（草稿、路線覆蓋）
+    "effect_text_derived",                 # 由收藏品效果文字與 battle_data 推導
+}
+
 
 class BuildError(Exception):
     def __init__(self, message: str, issues: list[validate.Issue] | None = None):
@@ -48,7 +62,30 @@ class Pack:
             for pid in prof.get("patches", []):
                 if pid not in patches:
                     raise BuildError(f"設定檔 {name} 引用不存在的補丁：{pid}")
-        return cls(root, meta, patches)
+        pack = cls(root, meta, patches)
+        if pack.schema >= 2:
+            for p in patches.values():
+                ev = p.get("evidence_level")
+                if ev not in VERIFIED_EVIDENCE | THEORY_EVIDENCE:
+                    raise BuildError(f"{p['id']}：evidence_level 未知或缺少（{ev}）")
+            for name, prof in meta.get("profiles", {}).items():
+                if "deployable" not in prof:
+                    raise BuildError(f"設定檔 {name} 必須宣告 deployable")
+                if prof["deployable"]:
+                    bad = [pid for pid in prof.get("patches", [])
+                           if patches[pid]["evidence_level"] not in VERIFIED_EVIDENCE]
+                    if bad:
+                        raise BuildError(f"可部署設定檔 {name} 含未驗證補丁：{bad}（理論候選只能放 deployable=false 的設定檔）")
+        return pack
+
+    @property
+    def schema(self) -> int:
+        return int(self.meta.get("schema", 1))
+
+    def is_deployable(self, profile: str) -> bool:
+        """schema 1（v0.1/v0.2 舊包）沒有此概念，維持舊行為視為可部署。"""
+        prof = self.meta.get("profiles", {}).get(profile, {})
+        return bool(prof.get("deployable", True)) if self.schema >= 2 else True
 
     def digest(self) -> str:
         """策略包內容雜湊（pack.json、patches/、stages/ 全部檔案），內容一改就不同，不依賴版本號。"""
@@ -178,10 +215,16 @@ def build(maa: maares.MaaTree, pack: Pack, profile: str, ctx: dict[str, Any] | N
                     raise BuildError(f"{p['id']}：官方檔已變更（{rel}），補丁要求重新審核")
                 issues.append(validate.Issue("warning", "base_changed", p["id"], f"官方檔 {rel} 已變更，按名稱重新套用"))
             try:
-                doc = apply_ops(p["target"], doc, p.get("ops", []))
+                op_skips: list[str] = []
+                doc = apply_ops(p["target"], doc, p.get("ops", []), op_skips)
             except PatchError as e:
                 raise BuildError(f"{p['id']} 套用失敗：{e}") from e
-            applied.append({"id": p["id"], "version": p.get("version", 1), "target": rel})
+            for msg in op_skips:
+                issues.append(validate.Issue("warning", "op_skipped", p["id"], msg))
+            entry = {"id": p["id"], "version": p.get("version", 1), "target": rel}
+            if "evidence_level" in p:
+                entry["evidence_level"] = p["evidence_level"]
+            applied.append(entry)
         if rel is not None and any(a["target"] == rel for a in applied):
             docs[rel] = doc
             bases[rel] = base_info
@@ -209,6 +252,7 @@ def build(maa: maares.MaaTree, pack: Pack, profile: str, ctx: dict[str, Any] | N
         "maapro": __version__,
         "pack": {"name": pack.meta.get("name"), "version": pack.meta.get("version"), "digest": pack.digest()},
         "profile": profile,
+        "deployable": pack.is_deployable(profile),
         "context": ctx,
         "theme": theme,
         "built_at": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),

@@ -55,7 +55,9 @@ def all_paths(tiles: list[list[dict]]) -> list[list[tuple[int, int]]]:
     """每個（出怪點, 藍門）組合的最短路徑，座標為 (x, y)。"""
     h, w = len(tiles), len(tiles[0])
     cells = {(x, y): tiles[y][x] for y in range(h) for x in range(w)}
-    starts = [p for p, t in cells.items() if t.get("isStart") or t.get("tileKey") == "tile_start"]
+    # 飛行出怪點（tile_flystart）的敵人不走地面路徑，不能拿來選阻擋點
+    starts = [p for p, t in cells.items()
+              if (t.get("isStart") or t.get("tileKey") == "tile_start") and t.get("tileKey") != "tile_flystart"]
     ends = [p for p, t in cells.items() if t.get("isEnd") or t.get("tileKey") == "tile_end"]
     tel_out = [p for p, t in cells.items() if t.get("tileKey") == "tile_telout"]
     out = []

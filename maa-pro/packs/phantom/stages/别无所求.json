@@ -1,0 +1,133 @@
+{
+    "stage_name": "别无所求",
+    "doc": "maapro draft v0.1：由地圖自動產生的候選作業，未經實戰驗證",
+    "replacement_home": [
+        {
+            "location": [
+                11,
+                6
+            ],
+            "direction": "up"
+        },
+        {
+            "location": [
+                3,
+                1
+            ],
+            "direction": "right"
+        }
+    ],
+    "deploy_plan": [
+        {
+            "groups": [
+                "回费"
+            ],
+            "location": [
+                11,
+                5
+            ],
+            "direction": "up",
+            "condition": [
+                0,
+                15
+            ]
+        },
+        {
+            "groups": [
+                "地面阻挡",
+                "棘刺",
+                "地面单切",
+                "银灰",
+                "史尔特尔",
+                "炮灰",
+                "其他地面"
+            ],
+            "location": [
+                11,
+                6
+            ],
+            "direction": "up"
+        },
+        {
+            "groups": [
+                "高台C",
+                "高台输出",
+                "盾法",
+                "高台预备"
+            ],
+            "location": [
+                10,
+                6
+            ],
+            "direction": "right"
+        },
+        {
+            "groups": [
+                "凯尔希",
+                "浊心斯卡蒂",
+                "奶"
+            ],
+            "location": [
+                10,
+                5
+            ],
+            "direction": "right"
+        },
+        {
+            "groups": [
+                "速狙",
+                "狙击",
+                "高台输出",
+                "高台预备"
+            ],
+            "location": [
+                10,
+                7
+            ],
+            "direction": "up"
+        },
+        {
+            "groups": [
+                "回费"
+            ],
+            "location": [
+                2,
+                1
+            ],
+            "direction": "right",
+            "condition": [
+                0,
+                15
+            ]
+        },
+        {
+            "groups": [
+                "地面阻挡",
+                "棘刺",
+                "地面单切",
+                "银灰",
+                "史尔特尔",
+                "炮灰",
+                "其他地面"
+            ],
+            "location": [
+                3,
+                1
+            ],
+            "direction": "right"
+        },
+        {
+            "groups": [
+                "高台C",
+                "高台输出",
+                "盾法",
+                "高台预备"
+            ],
+            "location": [
+                2,
+                2
+            ],
+            "direction": "right"
+        }
+    ]
+}

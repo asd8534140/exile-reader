@@ -97,9 +97,13 @@ def recruitment(doc: Any, where: str = "recruitment", chars: dict[str, dict] | N
             if not isinstance(t, dict) or not isinstance(t.get("groups"), list) or not _is_int(t.get("threshold")):
                 E("schema", tw, "需要 groups 與整數 threshold")
                 continue
-            for gg in t["groups"]:
-                if gg not in names:
-                    E("unknown_group_ref", tw, f"引用不存在的組：{gg}")
+            missing = [gg for gg in t["groups"] if gg not in names]
+            if missing:
+                # MaaCore get_group_info 對不存在的組回傳空組：整條都不存在才會使條件永遠無法滿足
+                if len(missing) == len(t["groups"]) and t["threshold"] > 0:
+                    E("unknown_group_ref", tw, f"條件的組全部不存在，陣容永遠不完備：{missing}")
+                else:
+                    W("unknown_group_ref", tw, f"引用不存在的組（視為空組）：{missing}")
     return out
 
 
@@ -194,17 +198,28 @@ def autopilot(doc: Any, where: str, *, groups: set[str] | None = None, maps: lis
                     E("unbuildable", pw, f"{p['location']} 不可部署地塊，此條永不成功")
                     continue
                 if positions is not None:
-                    bt = valid[0]
-                    def fits(g: str) -> bool:
+                    known = [g for g in gs if groups is None or g in groups]
+
+                    def fits(g: str, bt: int) -> bool:
                         pos = positions.get(g, set())
                         if not pos or "ALL" in pos:
                             return True
                         return ("MELEE" in pos and bt in MELEE_OK) or ("RANGED" in pos and bt in RANGED_OK)
-                    bad = [g for g in gs if (groups is None or g in groups) and not fits(g)]
-                    if bad and len(bad) == len([g for g in gs if groups is None or g in groups]):
-                        E("position_mismatch", pw, f"地塊類型 {bt} 與所有組的位置不符：{bad}")
+                    # 多個地圖變體時，只要任一變體放得上就不算錯（避免變體差異造成誤報）
+                    bad = [g for g in known if not any(fits(g, bt) for bt in valid if bt != 0)]
+                    bts = sorted(set(valid))
+                    if bad and len(bad) == len(known):
+                        E("position_mismatch", pw, f"地塊類型 {bts} 與所有組的位置不符：{bad}")
                     elif bad:
-                        W("position_mismatch", pw, f"地塊類型 {bt} 與部分組不符（這些組放不上）：{bad}")
+                        W("position_mismatch", pw, f"地塊類型 {bts} 與部分組不符（這些組放不上）：{bad}")
+        if key == "deploy_plan":
+            seen: set = set()
+            for pi, p in enumerate(doc.get(key, []) or []):
+                if isinstance(p, dict) and _point(p.get("location")) and isinstance(p.get("groups"), list):
+                    sig = (tuple(p["location"]), tuple(p["groups"]), tuple(p.get("condition") or ()))
+                    if sig in seen:
+                        W("redundant_entry", f"{where}.{key}[{pi}]", f"與前面條目座標、組、條件完全相同：{p['location']}")
+                    seen.add(sig)
     return out
 
 

@@ -1,0 +1,50 @@
+{
+    "id": "B001",
+    "version": 1,
+    "target": "autopilot",
+    "stage": "覆水难收",
+    "status": "candidate",
+    "kind": "boss_route_cover",
+    "risk": "medium",
+    "evidence_level": "map_heuristic",
+    "tags": [
+        "boss",
+        "high_risk"
+    ],
+    "rationale": "覆水难收（N7 傀影 BOSS 關 ISW-DF）右下出怪點 (11,6) 沿第 6 列直走到終點 (0,6)/(0,5)；原生作業阻擋點集中在中段 (3,4)(4,3)(4,4) 與上方 (3,1)(4,1)，第 6 列沒有任何條目，下路漏怪只能靠高台輸出。於 (3,6)（tile_road，buildableType=1）補一個面向右側的地面阻擋，排在醫療條目之後、輸出條目之前。純地圖推導，須 A/B。",
+    "evidence": [
+        "Arknights-Tile-Pos level_rogue1_b-6：tiles[6][11]=tile_start，第 6 列 x=3,4,7,8 為 road1",
+        "roguelike/Phantom/autopilot/覆水难收.json deploy_plan 無 y=6 條目"
+    ],
+    "requires": {
+        "base_sha256": "6e55bd2e2fdbec3f8887f1c6b9cfa551a25e4714721768061cda8e6c9dcf8475"
+    },
+    "ops": [
+        {
+            "op": "insert_entry",
+            "before": {
+                "location": [
+                    5,
+                    4
+                ],
+                "groups": [
+                    "速狙",
+                    "狙击"
+                ]
+            },
+            "entry": {
+                "groups": [
+                    "地面阻挡",
+                    "地面单切",
+                    "炮灰",
+                    "其他地面"
+                ],
+                "location": [
+                    3,
+                    6
+                ],
+                "direction": "right"
+            }
+        }
+    ]
+}
