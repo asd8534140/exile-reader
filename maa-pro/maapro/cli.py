@@ -110,6 +110,10 @@ def _select(a) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["tactics"]:
+        from maapro.tactics import cli as _tactics
+        return _tactics.main(argv[1:])
     ap = argparse.ArgumentParser(prog="maapro")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
