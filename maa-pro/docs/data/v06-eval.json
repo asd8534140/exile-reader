@@ -1,0 +1,336 @@
+{
+ "setup": {
+  "power": 2.0,
+  "limit_bonus": 2,
+  "sp_cap": true,
+  "seeds": 2,
+  "noise": "tools/v06_eval.py NOISE",
+  "tuning_stages": "first 40 in dataset order"
+ },
+ "results": {
+  "all": {
+   "native": {
+    "n": 206,
+    "leaks": 3.129,
+    "deaths": 0.925,
+    "clean": 0.481,
+    "handoff": 0.0
+   },
+   "smart": {
+    "n": 206,
+    "leaks": 2.228,
+    "deaths": 0.689,
+    "clean": 0.621,
+    "handoff": 0.0,
+    "vs_native": -0.9,
+    "ci95": [
+     -1.303,
+     -0.534
+    ]
+   },
+   "adv": {
+    "n": 206,
+    "leaks": 2.153,
+    "deaths": 0.852,
+    "clean": 0.626,
+    "handoff": 0.0,
+    "vs_native": -0.976,
+    "ci95": [
+     -1.42,
+     -0.602
+    ]
+   },
+   "adv_noise": {
+    "n": 206,
+    "leaks": 2.199,
+    "deaths": 0.723,
+    "clean": 0.583,
+    "handoff": 0.0,
+    "vs_native": -0.93,
+    "ci95": [
+     -1.337,
+     -0.57
+    ]
+   },
+   "adv_noise_fail": {
+    "n": 206,
+    "leaks": 2.367,
+    "deaths": 0.891,
+    "clean": 0.534,
+    "handoff": 0.199,
+    "vs_native": -0.762,
+    "ci95": [
+     -1.109,
+     -0.459
+    ]
+   },
+   "adv_noise_fail_noverify": {
+    "n": 206,
+    "leaks": 4.049,
+    "deaths": 0.667,
+    "clean": 0.485,
+    "handoff": 0.0,
+    "vs_native": 0.92,
+    "ci95": [
+     0.25,
+     1.726
+    ]
+   },
+   "adv_p02": {
+    "n": 206,
+    "leaks": 2.085,
+    "deaths": 0.891,
+    "clean": 0.636,
+    "handoff": 0.0,
+    "vs_native": -1.044,
+    "ci95": [
+     -1.447,
+     -0.699
+    ]
+   }
+  },
+  "heldout": {
+   "native": {
+    "n": 166,
+    "leaks": 3.479,
+    "deaths": 0.982,
+    "clean": 0.458,
+    "handoff": 0.0
+   },
+   "smart": {
+    "n": 166,
+    "leaks": 2.446,
+    "deaths": 0.753,
+    "clean": 0.62,
+    "handoff": 0.0,
+    "vs_native": -1.033,
+    "ci95": [
+     -1.533,
+     -0.578
+    ]
+   },
+   "adv": {
+    "n": 166,
+    "leaks": 2.28,
+    "deaths": 0.916,
+    "clean": 0.627,
+    "handoff": 0.0,
+    "vs_native": -1.199,
+    "ci95": [
+     -1.702,
+     -0.774
+    ]
+   },
+   "adv_noise": {
+    "n": 166,
+    "leaks": 2.349,
+    "deaths": 0.777,
+    "clean": 0.578,
+    "handoff": 0.0,
+    "vs_native": -1.13,
+    "ci95": [
+     -1.639,
+     -0.705
+    ]
+   },
+   "adv_noise_fail": {
+    "n": 166,
+    "leaks": 2.581,
+    "deaths": 0.931,
+    "clean": 0.536,
+    "handoff": 0.211,
+    "vs_native": -0.898,
+    "ci95": [
+     -1.319,
+     -0.533
+    ]
+   },
+   "adv_noise_fail_noverify": {
+    "n": 166,
+    "leaks": 4.259,
+    "deaths": 0.687,
+    "clean": 0.482,
+    "handoff": 0.0,
+    "vs_native": 0.78,
+    "ci95": [
+     0.087,
+     1.572
+    ]
+   },
+   "adv_p02": {
+    "n": 166,
+    "leaks": 2.235,
+    "deaths": 0.943,
+    "clean": 0.639,
+    "handoff": 0.0,
+    "vs_native": -1.244,
+    "ci95": [
+     -1.726,
+     -0.804
+    ]
+   }
+  },
+  "test": {
+   "native": {
+    "n": 64,
+    "leaks": 3.508,
+    "deaths": 0.898,
+    "clean": 0.531,
+    "handoff": 0.0
+   },
+   "smart": {
+    "n": 64,
+    "leaks": 2.758,
+    "deaths": 0.609,
+    "clean": 0.641,
+    "handoff": 0.0,
+    "vs_native": -0.75,
+    "ci95": [
+     -1.445,
+     -0.172
+    ]
+   },
+   "adv": {
+    "n": 64,
+    "leaks": 2.555,
+    "deaths": 0.766,
+    "clean": 0.656,
+    "handoff": 0.0,
+    "vs_native": -0.953,
+    "ci95": [
+     -1.68,
+     -0.383
+    ]
+   },
+   "adv_noise": {
+    "n": 64,
+    "leaks": 2.914,
+    "deaths": 0.609,
+    "clean": 0.594,
+    "handoff": 0.0,
+    "vs_native": -0.594,
+    "ci95": [
+     -1.102,
+     -0.188
+    ]
+   },
+   "adv_noise_fail": {
+    "n": 64,
+    "leaks": 2.977,
+    "deaths": 0.797,
+    "clean": 0.562,
+    "handoff": 0.234,
+    "vs_native": -0.531,
+    "ci95": [
+     -1.039,
+     -0.133
+    ]
+   },
+   "adv_noise_fail_noverify": {
+    "n": 64,
+    "leaks": 4.164,
+    "deaths": 0.547,
+    "clean": 0.438,
+    "handoff": 0.0,
+    "vs_native": 0.656,
+    "ci95": [
+     -0.094,
+     1.367
+    ]
+   },
+   "adv_p02": {
+    "n": 64,
+    "leaks": 2.562,
+    "deaths": 0.797,
+    "clean": 0.656,
+    "handoff": 0.0,
+    "vs_native": -0.945,
+    "ci95": [
+     -1.672,
+     -0.375
+    ]
+   }
+  },
+  "test_heldout": {
+   "native": {
+    "n": 52,
+    "leaks": 4.077,
+    "deaths": 0.846,
+    "clean": 0.519,
+    "handoff": 0.0
+   },
+   "smart": {
+    "n": 52,
+    "leaks": 3.163,
+    "deaths": 0.596,
+    "clean": 0.635,
+    "handoff": 0.0,
+    "vs_native": -0.913,
+    "ci95": [
+     -1.779,
+     -0.231
+    ]
+   },
+   "adv": {
+    "n": 52,
+    "leaks": 2.942,
+    "deaths": 0.798,
+    "clean": 0.654,
+    "handoff": 0.0,
+    "vs_native": -1.135,
+    "ci95": [
+     -2.029,
+     -0.433
+    ]
+   },
+   "adv_noise": {
+    "n": 52,
+    "leaks": 3.394,
+    "deaths": 0.635,
+    "clean": 0.577,
+    "handoff": 0.0,
+    "vs_native": -0.683,
+    "ci95": [
+     -1.25,
+     -0.202
+    ]
+   },
+   "adv_noise_fail": {
+    "n": 52,
+    "leaks": 3.442,
+    "deaths": 0.808,
+    "clean": 0.538,
+    "handoff": 0.26,
+    "vs_native": -0.635,
+    "ci95": [
+     -1.269,
+     -0.144
+    ]
+   },
+   "adv_noise_fail_noverify": {
+    "n": 52,
+    "leaks": 4.683,
+    "deaths": 0.548,
+    "clean": 0.423,
+    "handoff": 0.0,
+    "vs_native": 0.606,
+    "ci95": [
+     -0.298,
+     1.452
+    ]
+   },
+   "adv_p02": {
+    "n": 52,
+    "leaks": 2.952,
+    "deaths": 0.769,
+    "clean": 0.654,
+    "handoff": 0.0,
+    "vs_native": -1.125,
+    "ci95": [
+     -2.019,
+     -0.442
+    ]
+   }
+  }
+ }
+}

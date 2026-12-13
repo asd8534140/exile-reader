@@ -90,6 +90,7 @@
 - 交接方案結論與五個問題的原始碼依據：`docs/V0.6.md` §1；`tests/test_real_v06.py::HandoffFacts` 鎖定，MAA 改版後若失敗須重新評估。
 - **方案 A 是唯一建議的接法**：獨立資料夾的測試版 MaaCore（`docs/patches/maacore-advisor-hook.md`，未編譯），正式 MAA 與 AUTO-MAS 不動。是否建置由使用者決定。
 - 模擬器新增 `sp_cap`（預設關閉，v0.5 數據不變）；v0.6 評估一律開啟。
+- 閉環評估（206 關、模擬相對值，`docs/data/v06-eval.json`）：原生 3.13 漏怪 → 顧問 2.15（−0.98，95% CI −1.42～−0.60），加辨識雜訊 2.20，加 20% 拖曳失敗 2.37（20% 場次交回原生）；**不確認的樂觀提交 4.05（比原生更差）**。整合時必須保留追蹤器。
 - 選用套件：`pip install numpy opencv-python-headless onnxruntime`（GPU 用 `onnxruntime-gpu`），只有 `vision` 需要。
 
 ## 4. 介面約定
