@@ -71,6 +71,9 @@ class BattleState:
     conf: float = 1.0
     source: str = "sim"
     frame: int = 0
+    # 通用欄位：同一格式供六大肉鴿、主線、活動、EX、突襲共用（v0.6.1 只整合傀影）
+    mode: str = "roguelike"  # roguelike / main / activity / ex / raid ...
+    theme: str = ""  # 肉鴿主題（Phantom 等）；其他模式留空
 
     # ---- 便利查詢 ---------------------------------------------------------------------------
     def card(self, name: str) -> Card | None:

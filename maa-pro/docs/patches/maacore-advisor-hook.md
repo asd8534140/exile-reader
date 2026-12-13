@@ -1,5 +1,7 @@
 # 方案 A：MaaCore 測試版「戰鬥顧問」掛鉤（草稿，**未編譯、未實機測試**）
 
+> **已由 v0.6.1 的 `maacore/`（實際 patch、已在 Linux 編譯）取代。** 本檔保留作為 v0.6 設計紀錄；v0.6.1 改為唯寫 shadow 事件流，沒有回傳通道。
+
 對照 MAA v6.23.3 原始碼（`src/MaaCore/Task/Roguelike/RoguelikeBattleTaskPlugin.cpp`、`Task/BattleHelper.cpp`）。
 只改測試版核心，**不覆蓋正式 MAA、不改 AUTO-MAS**。MAA 為 AGPL-3.0：此修改若散布須公開原始碼；自用不受影響。
 

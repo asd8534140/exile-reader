@@ -1,0 +1,754 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index f7d2651..7bd7bb0 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -14,6 +14,7 @@ option(WITH_EXTRA_CALLERS "build with extra callers" ${APPLE})
+ option(WITH_MAC_SCK "build with macOS ScreenCaptureKit" ${APPLE})
+ option(WITH_HASH_VERSION "generate version from git hash" OFF)
+ option(BUILD_RESOURCE_UPDATER "build resource updater tool" OFF)
++option(WITH_MAAPRO_ADVISOR "MAA Pro shadow advisor hook (test builds only)" OFF)
+ 
+ if(INSTALL_FLATTEN)
+     set(RPATH_LIBRARY_INSTALL_DIR .)
+diff --git a/src/MaaCore/CMakeLists.txt b/src/MaaCore/CMakeLists.txt
+index 31b96fe..8a384da 100644
+--- a/src/MaaCore/CMakeLists.txt
++++ b/src/MaaCore/CMakeLists.txt
+@@ -30,6 +30,9 @@ endif()
+ target_compile_definitions(MaaCore PRIVATE ASST_WITH_EMULATOR_EXTRAS=$<BOOL:${WITH_EMULATOR_EXTRAS}>)
+ target_compile_definitions(MaaCore PUBLIC ASST_WITH_EXTRA_CALLERS=$<BOOL:${WITH_EXTRA_CALLERS}>)
+ target_compile_definitions(MaaCore PRIVATE ASST_WITH_MAC_SCK=$<BOOL:${WITH_MAC_SCK}>)
++if(WITH_MAAPRO_ADVISOR)
++    target_compile_definitions(MaaCore PRIVATE ASST_WITH_MAAPRO_ADVISOR=1)
++endif()
+ 
+ target_include_directories(MaaCore PUBLIC ${PROJECT_SOURCE_DIR}/include PRIVATE .)
+ add_dependencies(MaaCore MaaUtils)
+diff --git a/src/MaaCore/Task/BattleHelper.cpp b/src/MaaCore/Task/BattleHelper.cpp
+index c4a384c..1bb6366 100644
+--- a/src/MaaCore/Task/BattleHelper.cpp
++++ b/src/MaaCore/Task/BattleHelper.cpp
+@@ -423,6 +423,9 @@ bool asst::BattleHelper::deploy_oper(
+ 
+     if (it == m_cur_deployment_opers.cend()) {
+         LogError << "No oper" << enum_to_string(role) << name;
++#ifdef ASST_WITH_MAAPRO_ADVISOR
++        on_battle_action("deploy", role, name, loc, direction, false);
++#endif
+         return false;
+     }
+ 
+@@ -433,6 +436,9 @@ bool asst::BattleHelper::deploy_oper(
+     auto target_iter = m_side_tile_info.find(loc);
+     if (target_iter == m_side_tile_info.cend()) {
+         LogError << "No loc" << loc;
++#ifdef ASST_WITH_MAAPRO_ADVISOR
++        on_battle_action("deploy", oper_role, oper_name, loc, direction, false);
++#endif
+         return false;
+     }
+     Point target_point = target_iter->second.pos;
+@@ -514,6 +520,9 @@ bool asst::BattleHelper::deploy_oper(
+     }
+ 
+     register_deployed_oper(oper_role, oper_name, loc);
++#ifdef ASST_WITH_MAAPRO_ADVISOR
++    on_battle_action("deploy", oper_role, oper_name, loc, direction, true);
++#endif
+     m_inst_helper.sleep(200); // 部署完会有 166 ms 的动画
+ 
+     return true;
+@@ -548,9 +557,21 @@ bool asst::BattleHelper::retreat_oper(const Point& loc, bool manually)
+ {
+     LogTraceFunction;
+ 
++#ifdef ASST_WITH_MAAPRO_ADVISOR
++    battle::OperNameTag maapro_tag {};
++    if (auto it = m_used_tiles.find(loc); it != m_used_tiles.end()) {
++        maapro_tag = it->second;
++    }
++#endif
+     if (!click_oper_on_battlefield(loc) || !click_retreat()) {
++#ifdef ASST_WITH_MAAPRO_ADVISOR
++        on_battle_action("retreat", maapro_tag.role, maapro_tag.name, loc, battle::DeployDirection::None, false);
++#endif
+         return false;
+     }
++#ifdef ASST_WITH_MAAPRO_ADVISOR
++    on_battle_action("retreat", maapro_tag.role, maapro_tag.name, loc, battle::DeployDirection::None, true);
++#endif
+ 
+     m_used_tiles.erase(loc);
+     if (manually) {
+@@ -664,7 +685,17 @@ bool asst::BattleHelper::use_skill(const Point& loc, int timeout_ms)
+ {
+     LogTraceFunction;
+ 
++#ifdef ASST_WITH_MAAPRO_ADVISOR
++    const bool maapro_ok = click_oper_on_battlefield(loc) && click_skill(timeout_ms) && m_inst_helper.sleep(200);
++    battle::OperNameTag maapro_tag {};
++    if (auto it = m_used_tiles.find(loc); it != m_used_tiles.end()) {
++        maapro_tag = it->second;
++    }
++    on_battle_action("skill", maapro_tag.role, maapro_tag.name, loc, battle::DeployDirection::None, maapro_ok);
++    return maapro_ok;
++#else
+     return click_oper_on_battlefield(loc) && click_skill(timeout_ms) && m_inst_helper.sleep(200);
++#endif
+ }
+ 
+ bool asst::BattleHelper::check_pause_button(const cv::Mat& reusable)
+diff --git a/src/MaaCore/Task/BattleHelper.h b/src/MaaCore/Task/BattleHelper.h
+index 3393b5c..15c971e 100644
+--- a/src/MaaCore/Task/BattleHelper.h
++++ b/src/MaaCore/Task/BattleHelper.h
+@@ -118,6 +118,19 @@ protected:
+ 
+     // 注册已部署干员及位置
+     void register_deployed_oper(battle::Role role, const std::string& name, const Point& loc);
++#ifdef ASST_WITH_MAAPRO_ADVISOR
++    // MAA Pro shadow hook: every native deploy / retreat / skill reports here (default no-op).
++    // `ok` means the input was issued, not that the game confirmed it.
++    virtual void on_battle_action(
++        [[maybe_unused]] std::string_view kind,
++        [[maybe_unused]] battle::Role role,
++        [[maybe_unused]] const std::string& name,
++        [[maybe_unused]] const Point& loc,
++        [[maybe_unused]] battle::DeployDirection direction,
++        [[maybe_unused]] bool ok)
++    {
++    }
++#endif
+     // 从场上干员和已占用格子中移除冷却中的干员
+     void remove_cooling_from_battlefield(const battle::DeploymentOper& oper);
+ 
+diff --git a/src/MaaCore/Task/Roguelike/MaaPro/AdvisorShadow.cpp b/src/MaaCore/Task/Roguelike/MaaPro/AdvisorShadow.cpp
+new file mode 100644
+index 0000000..3cb21f8
+--- /dev/null
++++ b/src/MaaCore/Task/Roguelike/MaaPro/AdvisorShadow.cpp
+@@ -0,0 +1,298 @@
++#include "AdvisorShadow.h"
++
++#ifdef ASST_WITH_MAAPRO_ADVISOR
++
++#include <algorithm>
++#include <cstdlib>
++#include <format>
++#include <sstream>
++
++#include "MaaUtils/NoWarningCV.hpp"
++
++#ifdef _WIN32
++#include <winsock2.h>
++#include <ws2tcpip.h>
++using socklen_t = int;
++#define MAAPRO_CLOSESOCK closesocket
++#define MAAPRO_WOULDBLOCK (WSAGetLastError() == WSAEWOULDBLOCK)
++#else
++#include <arpa/inet.h>
++#include <cerrno>
++#include <fcntl.h>
++#include <netinet/in.h>
++#include <sys/select.h>
++#include <sys/socket.h>
++#include <unistd.h>
++#define MAAPRO_CLOSESOCK ::close
++#define MAAPRO_WOULDBLOCK (errno == EWOULDBLOCK || errno == EAGAIN || errno == EINPROGRESS)
++#endif
++
++namespace asst::maapro
++{
++namespace
++{
++std::string env(const char* key)
++{
++    const char* v = std::getenv(key);
++    return v ? std::string(v) : std::string();
++}
++
++bool set_nonblocking(intptr_t s)
++{
++#ifdef _WIN32
++    u_long mode = 1;
++    return ioctlsocket(static_cast<SOCKET>(s), FIONBIO, &mode) == 0;
++#else
++    int flags = fcntl(static_cast<int>(s), F_GETFL, 0);
++    return flags >= 0 && fcntl(static_cast<int>(s), F_SETFL, flags | O_NONBLOCK) == 0;
++#endif
++}
++} // namespace
++
++std::unique_ptr<AdvisorShadow> AdvisorShadow::from_env()
++{
++    const std::string port = env("MAAPRO_ADVISOR_PORT");
++    if (port.empty()) {
++        return nullptr;
++    }
++    Options opt;
++    opt.port = std::atoi(port.c_str());
++    if (opt.port <= 0 || opt.port > 65535) {
++        return nullptr;
++    }
++    if (auto frames = env("MAAPRO_ADVISOR_FRAMES"); !frames.empty()) {
++        opt.frame_ring = std::clamp(std::atoi(frames.c_str()), 0, 120); // disk cap: <= 120 JPEG files
++    }
++    if (auto iv = env("MAAPRO_ADVISOR_FRAME_INTERVAL"); !iv.empty()) {
++        opt.frame_interval_s = std::max(0.2, std::atof(iv.c_str()));
++    }
++    auto dir = env("MAAPRO_ADVISOR_FRAME_DIR");
++    std::error_code ec;
++    opt.frame_dir = dir.empty() ? std::filesystem::temp_directory_path(ec) / "maapro_frames" : std::filesystem::path(dir);
++    return std::make_unique<AdvisorShadow>(std::move(opt));
++}
++
++bool AdvisorShadow::theme_enabled(const std::string& theme)
++{
++    std::string list = env("MAAPRO_ADVISOR_THEMES");
++    if (list.empty()) {
++        list = "Phantom";
++    }
++    if (list == "*") {
++        return true;
++    }
++    std::stringstream ss(list);
++    for (std::string item; std::getline(ss, item, ',');) {
++        if (item == theme) {
++            return true;
++        }
++    }
++    return false;
++}
++
++AdvisorShadow::AdvisorShadow(Options opt) :
++    m_opt(std::move(opt))
++{
++#ifdef _WIN32
++    WSADATA wsa;
++    WSAStartup(MAKEWORD(2, 2), &wsa); // reference counted, paired in the destructor
++#endif
++    if (m_opt.frame_ring > 0) {
++        std::error_code ec;
++        std::filesystem::create_directories(m_opt.frame_dir, ec);
++        if (ec) {
++            m_opt.frame_ring = 0;
++        }
++    }
++    m_thread = std::thread(&AdvisorShadow::worker, this);
++}
++
++AdvisorShadow::~AdvisorShadow()
++{
++    m_stop = true;
++    m_cv.notify_all();
++    if (m_thread.joinable()) {
++        m_thread.join(); // worker only waits in short (<= 50 ms) slices
++    }
++    close_socket();
++#ifdef _WIN32
++    WSACleanup();
++#endif
++}
++
++void AdvisorShadow::post(std::string line)
++{
++    {
++        std::unique_lock lock(m_mutex);
++        if (m_queue.size() >= m_opt.max_queue) {
++            m_queue.pop_front(); // stale data is worthless to the advisor
++            ++m_dropped;
++        }
++        m_queue.emplace_back(std::move(line));
++    }
++    m_cv.notify_one();
++}
++
++std::optional<std::string> AdvisorShadow::offer_frame(const cv::Mat& image)
++{
++    if (m_opt.frame_ring <= 0 || image.empty()) {
++        return std::nullopt;
++    }
++    const auto now = std::chrono::steady_clock::now();
++    std::unique_lock lock(m_mutex);
++    if (now - m_last_frame < std::chrono::duration<double>(m_opt.frame_interval_s) || !m_pending_frame.empty()) {
++        return std::nullopt; // previous write still pending or too soon: skip, never wait
++    }
++    m_last_frame = now;
++    m_frame_slot = (m_frame_slot + 1) % m_opt.frame_ring;
++    m_pending_frame = image.clone();
++    m_pending_frame_path = (m_opt.frame_dir / std::format("frame_{:03}.jpg", m_frame_slot)).string();
++    m_cv.notify_one();
++    return m_pending_frame_path;
++}
++
++std::string AdvisorShadow::new_battle_id()
++{
++    const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
++                        std::chrono::system_clock::now().time_since_epoch())
++                        .count();
++    std::unique_lock lock(m_mutex);
++    return std::format("{}-{}", ms, ++m_battle_seq);
++}
++
++void AdvisorShadow::worker()
++{
++    while (!m_stop) {
++        std::deque<std::string> batch;
++        cv::Mat frame;
++        std::string frame_path;
++        {
++            std::unique_lock lock(m_mutex);
++            m_cv.wait_for(lock, std::chrono::milliseconds(50), [&] {
++                return m_stop || !m_queue.empty() || !m_pending_frame.empty();
++            });
++            batch.swap(m_queue);
++            if (!m_pending_frame.empty()) {
++                frame = std::move(m_pending_frame);
++                frame_path = std::move(m_pending_frame_path);
++                m_pending_frame = cv::Mat();
++            }
++        }
++        if (!frame.empty()) {
++            cv::imwrite(frame_path, frame, { cv::IMWRITE_JPEG_QUALITY, 80 });
++        }
++        if (batch.empty()) {
++            continue;
++        }
++        if (!ensure_connected()) {
++            m_dropped += batch.size(); // advisor down: drop, the battle goes on
++            continue;
++        }
++        for (const auto& line : batch) {
++            if (!send_line(line)) {
++                ++m_dropped;
++            }
++        }
++    }
++}
++
++bool AdvisorShadow::ensure_connected()
++{
++    if (m_sock >= 0) {
++        return true;
++    }
++    const auto now = std::chrono::steady_clock::now();
++    if (now < m_next_connect) {
++        return false;
++    }
++    m_next_connect = now + std::chrono::seconds(2);
++    if (m_opt.host != "127.0.0.1") {
++        return false;
++    }
++    auto s = static_cast<intptr_t>(::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP));
++    if (s < 0 || !set_nonblocking(s)) {
++        if (s >= 0) {
++            MAAPRO_CLOSESOCK(s);
++        }
++        return false;
++    }
++    sockaddr_in addr {};
++    addr.sin_family = AF_INET;
++    addr.sin_port = htons(static_cast<uint16_t>(m_opt.port));
++    inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr);
++    int rc = ::connect(s, reinterpret_cast<sockaddr*>(&addr), sizeof(addr));
++    if (rc != 0 && !MAAPRO_WOULDBLOCK) {
++        MAAPRO_CLOSESOCK(s);
++        return false;
++    }
++    if (rc != 0) {
++        fd_set wfds;
++        FD_ZERO(&wfds);
++        FD_SET(s, &wfds);
++        timeval tv { 0, 50'000 };
++        if (::select(static_cast<int>(s + 1), nullptr, &wfds, nullptr, &tv) <= 0) {
++            MAAPRO_CLOSESOCK(s);
++            return false;
++        }
++        int err = 0;
++        socklen_t len = sizeof(err);
++        getsockopt(s, SOL_SOCKET, SO_ERROR, reinterpret_cast<char*>(&err), &len);
++        if (err != 0) {
++            MAAPRO_CLOSESOCK(s);
++            return false;
++        }
++    }
++    m_sock = s;
++    return true;
++}
++
++void AdvisorShadow::close_socket()
++{
++    if (m_sock >= 0) {
++        MAAPRO_CLOSESOCK(m_sock);
++        m_sock = -1;
++    }
++}
++
++bool AdvisorShadow::send_line(const std::string& line)
++{
++    if (m_sock < 0) {
++        return false; // closed earlier in this batch
++    }
++    std::string buf = line;
++    buf.push_back('\n');
++    size_t off = 0;
++#ifdef _WIN32
++    constexpr int flags = 0;
++#else
++    constexpr int flags = MSG_NOSIGNAL;
++#endif
++    while (off < buf.size()) {
++        auto n = ::send(m_sock, buf.data() + off, static_cast<int>(buf.size() - off), flags);
++        if (n > 0) {
++            off += static_cast<size_t>(n);
++            continue;
++        }
++        if (n < 0 && MAAPRO_WOULDBLOCK && off > 0) {
++            // finish a partially written line so the stream stays line-framed; give up after 20 ms
++            fd_set wfds;
++            FD_ZERO(&wfds);
++            FD_SET(m_sock, &wfds);
++            timeval tv { 0, 20'000 };
++            if (::select(static_cast<int>(m_sock + 1), nullptr, &wfds, nullptr, &tv) > 0) {
++                continue;
++            }
++            close_socket();
++            return false;
++        }
++        if (n < 0 && MAAPRO_WOULDBLOCK) {
++            return false; // advisor not reading: drop this line
++        }
++        close_socket(); // disconnected; reconnect later
++        return false;
++    }
++    return true;
++}
++} // namespace asst::maapro
++
++#endif // ASST_WITH_MAAPRO_ADVISOR
+diff --git a/src/MaaCore/Task/Roguelike/MaaPro/AdvisorShadow.h b/src/MaaCore/Task/Roguelike/MaaPro/AdvisorShadow.h
+new file mode 100644
+index 0000000..df07f66
+--- /dev/null
++++ b/src/MaaCore/Task/Roguelike/MaaPro/AdvisorShadow.h
+@@ -0,0 +1,79 @@
++// MAA Pro v0.6.1 shadow advisor link (test build only, compiled with WITH_MAAPRO_ADVISOR=ON).
++// Write-only, non-blocking: MaaCore keeps sole control of the game; nothing received here is ever executed.
++#pragma once
++
++#ifdef ASST_WITH_MAAPRO_ADVISOR
++
++#include <atomic>
++#include <chrono>
++#include <condition_variable>
++#include <cstdint>
++#include <deque>
++#include <filesystem>
++#include <memory>
++#include <mutex>
++#include <optional>
++#include <string>
++#include <thread>
++
++#include "MaaUtils/NoWarningCVMat.hpp"
++
++namespace asst::maapro
++{
++class AdvisorShadow
++{
++public:
++    struct Options
++    {
++        std::string host = "127.0.0.1"; // loopback only; other hosts are refused
++        int port = 0;
++        size_t max_queue = 256;          // pending lines; oldest dropped when full
++        int frame_ring = 0;              // 0 = never write screenshots
++        double frame_interval_s = 2.0;   // at most one screenshot per interval
++        std::filesystem::path frame_dir; // ring of frame_<k>.jpg, overwritten in place
++    };
++
++    // MAAPRO_ADVISOR_PORT (required), MAAPRO_ADVISOR_FRAMES, MAAPRO_ADVISOR_FRAME_DIR,
++    // MAAPRO_ADVISOR_FRAME_INTERVAL. Returns nullptr when disabled.
++    static std::unique_ptr<AdvisorShadow> from_env();
++    // MAAPRO_ADVISOR_THEMES: comma list, default "Phantom"; "*" = all
++    static bool theme_enabled(const std::string& theme);
++
++    explicit AdvisorShadow(Options opt);
++    ~AdvisorShadow();
++    AdvisorShadow(const AdvisorShadow&) = delete;
++    AdvisorShadow& operator=(const AdvisorShadow&) = delete;
++
++    void post(std::string line); // never blocks
++    // Queues a JPEG write of `image` if the ring is enabled and the interval elapsed; returns the slot path.
++    std::optional<std::string> offer_frame(const cv::Mat& image);
++
++    std::string new_battle_id();
++    uint64_t next_action_id() { return ++m_action_seq; }
++    uint64_t dropped() const { return m_dropped.load(); }
++
++private:
++    void worker();
++    bool ensure_connected();
++    void close_socket();
++    bool send_line(const std::string& line);
++
++    Options m_opt;
++    std::mutex m_mutex;
++    std::condition_variable m_cv;
++    std::deque<std::string> m_queue;
++    cv::Mat m_pending_frame;
++    std::string m_pending_frame_path;
++    std::atomic_bool m_stop = false;
++    std::atomic<uint64_t> m_dropped = 0;
++    std::atomic<uint64_t> m_action_seq = 0;
++    uint64_t m_battle_seq = 0;
++    int m_frame_slot = 0;
++    std::chrono::steady_clock::time_point m_last_frame {};
++    std::chrono::steady_clock::time_point m_next_connect {};
++    intptr_t m_sock = -1;
++    std::thread m_thread;
++};
++} // namespace asst::maapro
++
++#endif // ASST_WITH_MAAPRO_ADVISOR
+diff --git a/src/MaaCore/Task/Roguelike/MaaPro/RoguelikeBattleShadow.cpp b/src/MaaCore/Task/Roguelike/MaaPro/RoguelikeBattleShadow.cpp
+new file mode 100644
+index 0000000..dae46ed
+--- /dev/null
++++ b/src/MaaCore/Task/Roguelike/MaaPro/RoguelikeBattleShadow.cpp
+@@ -0,0 +1,163 @@
++// MAA Pro v0.6.1 shadow mode for RoguelikeBattleTaskPlugin (test build only).
++// Reports what MaaCore sees and does; never changes a decision, never waits for the advisor.
++#include "Task/Roguelike/RoguelikeBattleTaskPlugin.h"
++
++#ifdef ASST_WITH_MAAPRO_ADVISOR
++
++#include "MaaUtils/Conf.h"
++#include "Utils/Logger.hpp"
++
++namespace
++{
++constexpr std::string_view kPatch = "maapro-shadow-0.6.1";
++constexpr std::string_view kBase = "v6.23.3";
++
++std::string dir_name(asst::battle::DeployDirection d)
++{
++    switch (d) {
++    case asst::battle::DeployDirection::Right:
++        return "right";
++    case asst::battle::DeployDirection::Down:
++        return "down";
++    case asst::battle::DeployDirection::Left:
++        return "left";
++    case asst::battle::DeployDirection::Up:
++        return "up";
++    default:
++        return "none";
++    }
++}
++} // namespace
++
++void asst::RoguelikeBattleTaskPlugin::shadow_begin()
++{
++    if (!maapro::AdvisorShadow::theme_enabled(m_config->get_theme())) {
++        m_shadow_battle_id.clear();
++        return;
++    }
++    if (!m_shadow) {
++        m_shadow = maapro::AdvisorShadow::from_env();
++        if (!m_shadow) {
++            return;
++        }
++        Log.info("MAA Pro shadow advisor enabled", kPatch);
++    }
++    m_shadow_battle_id = m_shadow->new_battle_id();
++    m_shadow_frame = 0;
++    m_shadow_t0 = std::chrono::steady_clock::now();
++
++    json::value v;
++    v["type"] = "battle_begin";
++    v["v"] = 1;
++    v["mode"] = "shadow";
++    v["battle_id"] = m_shadow_battle_id;
++    v["maa_version"] = MAA_VERSION;
++    v["patch"] = std::string(kPatch);
++    v["base"] = std::string(kBase);
++    v["game_mode"] = "roguelike";
++    v["theme"] = m_config->get_theme();
++    v["difficulty"] = m_config->get_difficulty();
++    v["stage"] = m_stage_name;
++    v["level_id"] = m_map_data.key.levelId;
++    v["width"] = m_map_data.get_width();
++    v["height"] = m_map_data.get_height();
++    json::array elites;
++    for (const auto& [name, elite] : m_oper_elite) {
++        elites.emplace_back(json::object { { "name", name }, { "elite", elite } });
++    }
++    v["elites"] = std::move(elites);
++    m_shadow->post(v.to_string());
++}
++
++void asst::RoguelikeBattleTaskPlugin::shadow_frame(const cv::Mat& image)
++{
++    if (!m_shadow || m_shadow_battle_id.empty()) {
++        return;
++    }
++    json::value v;
++    v["type"] = "frame";
++    v["battle_id"] = m_shadow_battle_id;
++    v["frame"] = ++m_shadow_frame;
++    v["t_ms"] = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - m_shadow_t0)
++                    .count();
++    v["cost"] = m_cost;
++    v["kills"] = m_kills;
++    v["total_kills"] = m_total_kills;
++    v["speedup"] = m_in_speedup;
++    json::array cards;
++    for (const auto& o : m_cur_deployment_opers) {
++        cards.emplace_back(json::object {
++            { "name", o.name },
++            { "role", enum_to_string(o.role, true) },
++            { "cost", o.cost },
++            { "available", o.available },
++            { "cooling", o.cooling },
++            { "index", static_cast<int>(o.index) },
++        });
++    }
++    v["cards"] = std::move(cards);
++    json::array field;
++    for (const auto& [tag, loc] : m_battlefield_opers) {
++        field.emplace_back(json::object {
++            { "name", tag.name },
++            { "role", enum_to_string(tag.role, true) },
++            { "x", loc.x },
++            { "y", loc.y },
++        });
++    }
++    v["battlefield"] = std::move(field);
++    v["dropped"] = static_cast<int64_t>(m_shadow->dropped());
++    if (auto path = m_shadow->offer_frame(image)) {
++        v["image"] = *path;
++    }
++    m_shadow->post(v.to_string());
++}
++
++void asst::RoguelikeBattleTaskPlugin::shadow_end(std::string_view reason)
++{
++    if (!m_shadow || m_shadow_battle_id.empty()) {
++        return;
++    }
++    json::value v;
++    v["type"] = "battle_end";
++    v["battle_id"] = m_shadow_battle_id;
++    v["reason"] = std::string(reason);
++    v["frames"] = m_shadow_frame;
++    v["kills"] = m_kills;
++    v["total_kills"] = m_total_kills;
++    v["dropped"] = static_cast<int64_t>(m_shadow->dropped());
++    m_shadow->post(v.to_string());
++    m_shadow_battle_id.clear();
++}
++
++void asst::RoguelikeBattleTaskPlugin::on_battle_action(
++    std::string_view kind,
++    battle::Role role,
++    const std::string& name,
++    const Point& loc,
++    battle::DeployDirection direction,
++    bool ok)
++{
++    if (!m_shadow || m_shadow_battle_id.empty()) {
++        return;
++    }
++    json::value v;
++    v["type"] = "native_action";
++    v["battle_id"] = m_shadow_battle_id;
++    v["action_id"] = static_cast<int64_t>(m_shadow->next_action_id());
++    v["frame"] = m_shadow_frame; // last frame posted before this action
++    v["t_ms"] = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - m_shadow_t0)
++                    .count();
++    v["kind"] = std::string(kind);
++    v["name"] = name;
++    v["role"] = enum_to_string(role, true);
++    v["x"] = loc.x;
++    v["y"] = loc.y;
++    v["direction"] = dir_name(direction);
++    v["issued"] = ok; // input sent; confirmation comes from later frames
++    v["kills"] = m_kills;
++    v["cost"] = m_cost;
++    m_shadow->post(v.to_string());
++}
++
++#endif // ASST_WITH_MAAPRO_ADVISOR
+diff --git a/src/MaaCore/Task/Roguelike/RoguelikeBattleTaskPlugin.cpp b/src/MaaCore/Task/Roguelike/RoguelikeBattleTaskPlugin.cpp
+index 2ba297c..df48b34 100644
+--- a/src/MaaCore/Task/Roguelike/RoguelikeBattleTaskPlugin.cpp
++++ b/src/MaaCore/Task/Roguelike/RoguelikeBattleTaskPlugin.cpp
+@@ -70,6 +70,9 @@ bool asst::RoguelikeBattleTaskPlugin::_run()
+ 
+     cache_oper_elite_status();
+     speed_up();
++#ifdef ASST_WITH_MAAPRO_ADVISOR
++    shadow_begin();
++#endif
+     bool timeout = false;
+     auto start_time = std::chrono::steady_clock::now();
+     cv::Mat image, image_prev;
+@@ -95,6 +98,9 @@ bool asst::RoguelikeBattleTaskPlugin::_run()
+             break;
+         }
+     }
++#ifdef ASST_WITH_MAAPRO_ADVISOR
++    shadow_end(need_exit() ? "stopped" : (timeout ? "timeout" : "end"));
++#endif
+     // 通知战斗结束，无论成功与否
+     auto info = basic_info_with_what("RoguelikeCombatEnd");
+     callback(AsstMsg::SubTaskExtraInfo, info);
+@@ -629,6 +635,9 @@ bool asst::RoguelikeBattleTaskPlugin::do_once(const cv::Mat& image, const cv::Ma
+     }
+     update_cost(image, image_prev);
+     update_kills(image, image_prev);
++#ifdef ASST_WITH_MAAPRO_ADVISOR
++    shadow_frame(image);
++#endif
+ 
+     std::unordered_set<std::string> cur_cooling;
+     size_t cur_available_count = 0;   // without drones
+diff --git a/src/MaaCore/Task/Roguelike/RoguelikeBattleTaskPlugin.h b/src/MaaCore/Task/Roguelike/RoguelikeBattleTaskPlugin.h
+index f3df680..d40121d 100644
+--- a/src/MaaCore/Task/Roguelike/RoguelikeBattleTaskPlugin.h
++++ b/src/MaaCore/Task/Roguelike/RoguelikeBattleTaskPlugin.h
+@@ -10,6 +10,9 @@
+ #include "Config/Miscellaneous/TilePack.h"
+ #include "MaaUtils/NoWarningCVMat.hpp"
+ #include "Task/BattleHelper.h"
++#ifdef ASST_WITH_MAAPRO_ADVISOR
++#include "Task/Roguelike/MaaPro/AdvisorShadow.h"
++#endif
+ 
+ namespace asst
+ {
+@@ -191,5 +194,23 @@ protected:
+     std::unordered_map<std::string, int64_t> m_oper_elite;
+     // 缓存干员精英情况
+     void cache_oper_elite_status();
++
++#ifdef ASST_WITH_MAAPRO_ADVISOR
++    // MAA Pro shadow mode (observe only; see Task/Roguelike/MaaPro/RoguelikeBattleShadow.cpp)
++    std::unique_ptr<maapro::AdvisorShadow> m_shadow;
++    std::string m_shadow_battle_id;
++    int64_t m_shadow_frame = 0;
++    std::chrono::steady_clock::time_point m_shadow_t0;
++    void shadow_begin();
++    void shadow_frame(const cv::Mat& image);
++    void shadow_end(std::string_view reason);
++    virtual void on_battle_action(
++        std::string_view kind,
++        battle::Role role,
++        const std::string& name,
++        const Point& loc,
++        battle::DeployDirection direction,
++        bool ok) override;
++#endif
+ };
+ } // namespace asst

@@ -5,6 +5,10 @@
   serve   啟動本機顧問（127.0.0.1），供 MaaCore 測試版插件連線（方案 A）
   vision  對合法取得的靜態截圖跑辨識，輸出 BattleState 片段與耗時（--bench 次數）
   report  匯總戰報 JSON Lines，輸出各關問題統計與 learn 相容的候選補丁
+  shadow  （v0.6.1）接收測試版 MaaCore 的唯寫事件流：只觀察、建議、記錄分歧（--capture 另存原始事件供回放）
+  shadow-replay  離線回放 shadow 原始事件（--capture 的檔，或 fakecore 產生的）
+  frames  把合法取得的截圖資料夾或錄影轉成辨識狀態 JSON Lines（離線素材回放）
+  predict 依關卡資料預測接下來的敵人路線與波次
 全部離線、零 Token；模擬數據是相對比較，不是真實勝率。
 """
 from __future__ import annotations
@@ -75,6 +79,31 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--cpu", action="store_true")
     p = sub.add_parser("report")
     p.add_argument("file")
+    p = sub.add_parser("shadow")
+    common(p, stage=False)
+    p.add_argument("--port", type=int, default=37651)
+    p.add_argument("--log-dir", default="maapro_shadow")
+    p.add_argument("--max-mb", type=int, default=50)
+    p.add_argument("--max-frames", type=int, default=200)
+    p.add_argument("--capture", action="store_true", help="另存原始事件（同樣受容量上限）")
+    p = sub.add_parser("shadow-replay")
+    common(p, stage=False)
+    p.add_argument("file")
+    p.add_argument("--log-dir", default="maapro_shadow_replay")
+    p = sub.add_parser("frames")
+    p.add_argument("--maa", default=os.environ.get("MAA_ROOT"))
+    p.add_argument("--gamedata", default=os.environ.get("AGD_ROOT"))
+    p.add_argument("source", help="圖片資料夾或錄影檔")
+    p.add_argument("--level", required=True)
+    p.add_argument("--fps", type=float, default=2.0)
+    p.add_argument("--max", type=int, default=2000)
+    p.add_argument("--out", required=True)
+    p.add_argument("--cpu", action="store_true")
+    p = sub.add_parser("predict")
+    common(p)
+    p.add_argument("--kills", type=int, default=0)
+    p.add_argument("--leaks", type=int, default=0)
+    p.add_argument("--alive", type=int, default=0)
     a = ap.parse_args(argv)
 
     if a.cmd == "sim":
@@ -150,6 +179,48 @@ def main(argv: list[str] | None = None) -> int:
         res["providers"] = v.models.used
         res["note"] = "hp 比例與敵人偵測為未經實機驗證的基線"
         _out(res)
+        return 0
+    if a.cmd in ("shadow", "shadow-replay"):
+        from maapro.battle import shadow as SH
+        log = SH.CappedLog(a.log_dir, getattr(a, "max_mb", 50) * 1024 * 1024, getattr(a, "max_frames", 200))
+        hub = SH.ShadowHub(log, SH.advisor_factory(a.maa, a.gamedata) if a.gamedata else None)
+        if a.cmd == "shadow-replay":
+            evs = [json.loads(x) for x in Path(a.file).read_text(encoding="utf-8").splitlines() if x.strip()]
+            for ev in evs:
+                hub.handle_batch([ev])
+            _out({"battles": hub.summaries, "errors": dict(hub.errors), "log_bytes": log.usage()})
+            return 0
+        if a.capture:
+            orig = hub.handle_batch
+
+            def capture(events):
+                for ev in events:
+                    log.write("events.jsonl", ev)
+                orig(events)
+            hub.handle_batch = capture  # type: ignore[method-assign]
+        srv = SH.ShadowServer(hub, a.port)
+        sys.stderr.write(f"shadow advisor listening on 127.0.0.1:{srv.port} (observe only), log: {a.log_dir}\n")
+        try:
+            srv.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        return 0
+    if a.cmd == "frames":
+        from maapro.battle import framesrc
+        n = framesrc.run(a.source, a.maa, a.level, a.out, fps=a.fps, limit=a.max, prefer_gpu=not a.cpu,
+                         gamedata=a.gamedata)
+        _out({"frames": n, "out": a.out, "note": "辨識結果未經實機驗證"})
+        return 0
+    if a.cmd == "predict":
+        from maapro.battle.predict import WavePredictor
+        from maapro.gamedata import GameData
+        gd = GameData(a.gamedata)
+        lid = gd.stage_levels(a.theme).get(a.stage)
+        if not lid:
+            raise SystemExit("找不到關卡資料")
+        wp = WavePredictor(gd.level(lid))
+        _out({"progress": wp.progress(a.kills, a.leaks), "route_load": wp.route_load(a.kills, a.leaks, a.alive),
+              "upcoming": [u.__dict__ for u in wp.upcoming(a.kills, a.leaks, a.alive, 8)]})
         return 0
     if a.cmd == "report":
         from maapro.battle import report

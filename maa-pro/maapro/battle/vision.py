@@ -174,6 +174,40 @@ class ClassicEnemyDetector:
         return out
 
 
+class MotionEnemyDetector:
+    """滿血敵人基線：只在「敵人路線格」投影出的走廊內做背景相減（OpenCV MOG2），排除幹員血條框。
+    走廊來自關卡路線＋TileMap 投影，不需要任何敵人素材；移動中的敵人才看得到，靜止或特效重疊時會漏或誤判。
+    未經實機驗證。"""
+
+    def __init__(self, tilemap, routes: list[list], radius: float = 0.45, min_area: int = 120, warmup: int = 3):
+        self.tm, self.radius, self.min_area, self.warmup = tilemap, radius, min_area, warmup
+        self.mask = np.zeros((720, 1280), np.uint8)
+        for cells in routes:
+            for x, y in cells:
+                poly = [tilemap.screen(x + dx, y + dy) for dx, dy in
+                        ((-radius, -radius), (radius, -radius), (radius, radius), (-radius, radius))]
+                cv2.fillConvexPoly(self.mask, np.array(poly, np.int32), 255)
+        self.bg = cv2.createBackgroundSubtractorMOG2(history=60, varThreshold=24, detectShadows=False)
+        self.n = 0
+
+    def detect(self, img: np.ndarray, exclude: list | None = None) -> list[Det]:
+        fg = self.bg.apply(img)
+        self.n += 1
+        if self.n <= self.warmup:
+            return []
+        fg = cv2.bitwise_and(fg, self.mask)
+        for x, y, w, h in exclude or []:
+            fg[max(y - 10, 0):y + h + 80, max(x - 10, 0):x + w + 10] = 0  # 血條下方就是幹員本體
+        fg = cv2.morphologyEx(fg, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+        n, _, st, cen = cv2.connectedComponentsWithStats(fg, 8)
+        out = []
+        for i in range(1, n):
+            x, y, w, h, area = st[i]
+            if area >= self.min_area:
+                out.append(Det((int(x), int(y), int(w), int(h)), round(float(min(0.9, 0.3 + area / 4000)), 3), "enemy_motion"))
+        return out
+
+
 class OnnxEnemyDetector:
     """使用者自備、授權允許的 YOLOv8 敵人偵測模型（本專案不訓練、不附模型）。"""
 

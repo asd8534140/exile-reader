@@ -13,7 +13,8 @@
 | v0.3.1 | Research-v3 分級、統一切換 `select`、開局參數 | `docs/research-v3-triage.*`、`tools/` |
 | v0.4 | 本機戰術決策引擎：依幹員盒與地圖決定位置/朝向/順序/替代組/技能用法 → 原生作業；盤後學習 | `maapro/tactics/`、`docs/TACTICS.md` |
 | v0.5 | ArknightsGameData 補資料（費用/技能/路線/波次/敵人/收藏品）、威脅加權站位與費用排序、戰前後備阻擋、離線戰鬥模擬器與局內策略原型、MaaFramework 可行性結論 | `maapro/gamedata.py`、`tactics/threat.py`、`tactics/sim.py`、`docs/V0.5.md` |
-| **v0.6** | **本機自主戰鬥引擎（離線原型）：統一戰場狀態、重用 MAA ONNX 的辨識、即時顧問（攔截/救援/動態部署/技能/收藏品）、動作確認與斷路器、MaaCore 測試版掛鉤協定、閉環模擬與回放、結構化戰報；控制權交接 A/B/C 核實（推薦 A）** | `maapro/battle/`、`docs/V0.6.md`、`docs/patches/maacore-advisor-hook.md` |
+| v0.6 | 本機自主戰鬥引擎（離線原型）：統一戰場狀態、重用 MAA ONNX 的辨識、即時顧問（攔截/救援/動態部署/技能/收藏品）、動作確認與斷路器、MaaCore 測試版掛鉤協定、閉環模擬與回放、結構化戰報；控制權交接 A/B/C 核實（推薦 A） | `maapro/battle/`、`docs/V0.6.md` |
+| **v0.6.1** | **測試版 MaaCore 整合原型（Shadow Mode）：v6.23.3 patch（編譯開關、版本檢查、回滾；Linux OFF/ON 已編譯）、唯寫事件流、Shadow 顧問（分歧記錄、確認、磁碟上限、故障隔離）、ActionGate、波次預測、滿血敵人動態基線、離線素材；不接管** | `maacore/`、`maapro/battle/{shadow,predict,fakecore,framesrc}.py`、`docs/V0.6.1.md` |
 
 研究背景：`../research/`。
 
@@ -93,6 +94,26 @@
 - 閉環評估（206 關、模擬相對值，`docs/data/v06-eval.json`）：原生 3.13 漏怪 → 顧問 2.15（−0.98，95% CI −1.42～−0.60），加辨識雜訊 2.20，加 20% 拖曳失敗 2.37（20% 場次交回原生）；**不確認的樂觀提交 4.05（比原生更差）**。整合時必須保留追蹤器。
 - 選用套件：`pip install numpy opencv-python-headless onnxruntime`（GPU 用 `onnxruntime-gpu`），只有 `vision` 需要。
 
+## 3.3 v0.6.1：Windows 本機整合步驟（交給 Codex 審查）
+
+完整說明：`maacore/README.md`（事件格式、掛鉤點、故障隔離、建置、部署、回滾）與 `docs/V0.6.1.md`。
+
+1. 另外 clone 官方原始碼 v6.23.3（不要用正式 MAA 資料夾），`python maa-pro/maacore/apply_patch.py <src>`（檢查 HEAD＝2ad2c02、`git apply --check` 後才套用；`--revert` 撤銷）。
+2. `python tools/maadeps-download.py x64-windows`；`cmake --preset windows-x64 -DWITH_MAAPRO_ADVISOR=ON -DBUILD_WPF_GUI=OFF -DMAA_HASH_VERSION=v6.23.3`；`cmake --build build --config Release --target MaaCore`（需要 VS 2026 C++、CMake ≥ 4.0）。
+3. 另外複製一份 v6.23.3 MAA 到測試資料夾（AUTO-MAS 不指向它），備份並替換 `MaaCore.dll`。
+4. `python -m maapro.battle shadow --port 37651 --log-dir <log> --gamedata <AGD> --maa <測試MAA> --capture`。
+5. 同一個 PowerShell：`$env:MAAPRO_ADVISOR_PORT="37651"; $env:MAAPRO_ADVISOR_FRAMES="30"; & <測試MAA>\MAA.exe`，跑傀影。**不可與正式 MAA 同時連同一台模擬器。**
+6. 檢查 `<log>/battles.jsonl`（每場統計、版本警告、顧問延遲）、`divergence.jsonl`（分歧＋前後快照）、`frames/`。
+7. 回滾：換回 `MaaCore.dll.official`，或不設 `MAAPRO_ADVISOR_PORT`。
+
+重點審查項目：
+- patch 在 MSVC 下能否編譯（只在 Linux／clang 驗證過）。
+- `on_battle_action` 的三個呼叫點，以及 `do_once` 內的快照時機。
+- `AdvisorShadow` 的非阻塞保證（佇列 256 行、丟最舊、50 ms 連線逾時、20 ms 部分寫入上限）。
+- 真實事件中 `cards.available`（買得起）與 `cooling` 的語意。
+
+`docs/patches/maacore-advisor-hook.md`（v0.6 草稿）已由 `maacore/` 取代，保留作為歷史紀錄。
+
 ## 4. 介面約定
 
 - `rules.json`：`{"weights":{}, "slots":{}, "block_end_peak":x, "stage_overrides":{關卡:{slots,weights,block_end_peak,prefer_native}}, "skill_overrides":{幹員:{skill,skill_usage,skill_times}}, "history":[]}`。未列的欄位沿用 `DEFAULT_RULES`。範圍見 `learn.BOUNDS`。
@@ -110,7 +131,7 @@ cd maa-pro && python -m unittest discover -s tests -t .
 MAA_ROOT=/path/to/MAA MAA_SRC=/path/to/MAA-source python -m unittest discover -s tests -t .
 ```
 
-目前共 139 個測試全部通過（v0.6 新增 31 個離線＋8 個真實資源；沒有 MAA_ROOT/MAA_SRC/AGD_ROOT 時跳過真實資源測試，沒有 opencv/onnxruntime 時跳過辨識測試）。v0.5 真實資料測試需另設 `AGD_ROOT=<ArknightsGameData>`。
+目前共 156 個測試全部通過（v0.6 新增 31 個離線＋8 個真實資源；v0.6.1 新增 16 個離線＋1 個真實原始碼（patch 可乾淨套用）；沒有 MAA_ROOT/MAA_SRC/AGD_ROOT 時跳過真實資源測試，沒有 opencv/onnxruntime 時跳過辨識測試）。v0.5 真實資料測試需另設 `AGD_ROOT=<ArknightsGameData>`。
 其中真實資源測試涵蓋兩項：
 - 測試集 64 關上，引擎 F1 須比 v0.1 草稿高出 0.03 以上，且 home 吻合率不得較差（實測 0.466 對 0.394，home 0.625 對 0.609）。
 - 六個主題在全盒與 60 人小盒兩種情況下，`tactics_all` 都要能建置，且沒有錯誤。
@@ -124,4 +145,5 @@ MAA_ROOT=/path/to/MAA MAA_SRC=/path/to/MAA-source python -m unittest discover -s
 - v0.5 的戰前站位在模擬中的改善不一致（測試集變好、訓練集持平）；阻擋點吻合則穩定提升。是否有實效，以 A/B 結果為準。
 - v0.6：局內接管的三個先決條件現況——獨佔交接（方案 A 協定與掛鉤草稿完成，**未編譯**）、敵人位置偵測（**只有傳統 CV 基線**，MAA 無此模型）、血量比例（**基線未實機驗證**）。
 - v0.6：Gemini 的資料建置器、`probe_maacore_exports.py`、`battle_controller_mvp.py`、離線測試**未取得**（repo/分支/容器/掛載資料夾皆無），未審查。
+- v0.6.1：patch 只在 Linux（clang）編譯過，**Windows／MSVC 未編譯**；**沒有實機事件**。MaaCore 快照沒有技能狀態、血量、敵人位置、剩餘部署數，所以技能分歧無法判定，`advisor_only` 在達到部署上限時有已知的假陽性（docs/V0.6.1.md §4）。接管未開啟；開啟前建議改用 Named Pipe 加 ACL。
 - v0.6：沒有合法取得的戰鬥截圖或錄影，辨識準確率未知；閉環模擬的雜訊參數是假設值。
