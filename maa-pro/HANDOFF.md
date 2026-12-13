@@ -1,7 +1,7 @@
 # HANDOFF：MAA Pro → Codex 一次性整合
 
 分支：`claude/clever-newton-9l0fik`（repo `asd8534140/exile-reader`），目錄 `maa-pro/`。
-依據：MAA v6.23.3（CN 官服）。Python ≥3.10，純標準函式庫，AGPL-3.0。
+依據：MAA v6.23.3（CN 官服）。Python ≥3.10，純標準函式庫（僅 `maapro.battle.vision` 需要選用套件 numpy／opencv／onnxruntime），AGPL-3.0。
 硬性原則：不改 MAA、AUTO-MAS 與既有掛機流程；正常戰鬥零 Token、二倍速；不用付費 API；未經實戰的一律是候選。
 
 ## 1. 成果清單
@@ -12,7 +12,8 @@
 | v0.3 | 六主題策略包、證據分級（候選不可部署）、收藏品協同 | `packs/<theme>/`、`docs/V0.3.md` |
 | v0.3.1 | Research-v3 分級、統一切換 `select`、開局參數 | `docs/research-v3-triage.*`、`tools/` |
 | v0.4 | 本機戰術決策引擎：依幹員盒與地圖決定位置/朝向/順序/替代組/技能用法 → 原生作業；盤後學習 | `maapro/tactics/`、`docs/TACTICS.md` |
-| **v0.5** | **ArknightsGameData 補資料（費用/技能/路線/波次/敵人/收藏品）、威脅加權站位與費用排序、戰前後備阻擋、離線戰鬥模擬器與局內策略原型、MaaFramework 可行性結論** | `maapro/gamedata.py`、`tactics/threat.py`、`tactics/sim.py`、`docs/V0.5.md` |
+| v0.5 | ArknightsGameData 補資料（費用/技能/路線/波次/敵人/收藏品）、威脅加權站位與費用排序、戰前後備阻擋、離線戰鬥模擬器與局內策略原型、MaaFramework 可行性結論 | `maapro/gamedata.py`、`tactics/threat.py`、`tactics/sim.py`、`docs/V0.5.md` |
+| **v0.6** | **本機自主戰鬥引擎（離線原型）：統一戰場狀態、重用 MAA ONNX 的辨識、即時顧問（攔截/救援/動態部署/技能/收藏品）、動作確認與斷路器、MaaCore 測試版掛鉤協定、閉環模擬與回放、結構化戰報；控制權交接 A/B/C 核實（推薦 A）** | `maapro/battle/`、`docs/V0.6.md`、`docs/patches/maacore-advisor-hook.md` |
 
 研究背景：`../research/`。
 
@@ -72,6 +73,25 @@
 - **不要**把 AGD 的任何檔案放進 repo 或策略包，只在執行時讀取。
 - 局內決策**不要接到實機**：MAA 局內無外部 API，與 MaaFramework 同時操作就是兩套控制器（見 `docs/V0.5.md` §3、§6）。
 
+## 3.2 v0.6 追加（離線原型，未接實機）
+
+| 檔案 | 職責 |
+|---|---|
+| `battle/state.py` | `BattleState`（費用/擊殺/卡片/已部署/敵人/階段，每欄信心值），JSON 往返與驗證 |
+| `battle/tiles.py` | 移植 MAA Arknights-Tile-Pos 投影：格子↔螢幕、撤退/技能鈕（讀本機 MAA 資源，純標準函式庫） |
+| `battle/vision.py` | 重用 MAA `operators_det`／`skill_ready_cls`／`deploy_direction_cls`／PaddleOCR rec；血量比例與敵人血條基線（未實機驗證）；CUDA→CPU 備援 |
+| `battle/advisor.py` | 即時顧問：攔截 > 救援 > 動態部署 > 技能 > 收藏品協同；不硬編陣容/座標/費用 |
+| `battle/tracker.py` | 確認後才提交、失敗原因分類、指數退避、斷路器交回原生 |
+| `battle/protocol.py` | MaaCore 測試版插件 ↔ 顧問 JSON Lines（127.0.0.1），錯誤一律 `native` |
+| `battle/simloop.py` | 模擬器閉環（辨識雜訊、拖曳失敗）、錄製、回放 |
+| `battle/report.py` | 結構化戰報、匯總、learn 相容候選補丁 |
+| `battle/cli.py` | `python -m maapro.battle sim / replay / serve / vision / report` |
+
+- 交接方案結論與五個問題的原始碼依據：`docs/V0.6.md` §1；`tests/test_real_v06.py::HandoffFacts` 鎖定，MAA 改版後若失敗須重新評估。
+- **方案 A 是唯一建議的接法**：獨立資料夾的測試版 MaaCore（`docs/patches/maacore-advisor-hook.md`，未編譯），正式 MAA 與 AUTO-MAS 不動。是否建置由使用者決定。
+- 模擬器新增 `sp_cap`（預設關閉，v0.5 數據不變）；v0.6 評估一律開啟。
+- 選用套件：`pip install numpy opencv-python-headless onnxruntime`（GPU 用 `onnxruntime-gpu`），只有 `vision` 需要。
+
 ## 4. 介面約定
 
 - `rules.json`：`{"weights":{}, "slots":{}, "block_end_peak":x, "stage_overrides":{關卡:{slots,weights,block_end_peak,prefer_native}}, "skill_overrides":{幹員:{skill,skill_usage,skill_times}}, "history":[]}`。未列的欄位沿用 `DEFAULT_RULES`。範圍見 `learn.BOUNDS`。
@@ -89,7 +109,7 @@ cd maa-pro && python -m unittest discover -s tests -t .
 MAA_ROOT=/path/to/MAA MAA_SRC=/path/to/MAA-source python -m unittest discover -s tests -t .
 ```
 
-目前共 100 個測試全部通過（沒有 MAA_ROOT/AGD_ROOT 時跳過 22 個）。v0.5 真實資料測試需另設 `AGD_ROOT=<ArknightsGameData>`。
+目前共 139 個測試全部通過（v0.6 新增 31 個離線＋8 個真實資源；沒有 MAA_ROOT/MAA_SRC/AGD_ROOT 時跳過真實資源測試，沒有 opencv/onnxruntime 時跳過辨識測試）。v0.5 真實資料測試需另設 `AGD_ROOT=<ArknightsGameData>`。
 其中真實資源測試涵蓋兩項：
 - 測試集 64 關上，引擎 F1 須比 v0.1 草稿高出 0.03 以上，且 home 吻合率不得較差（實測 0.466 對 0.394，home 0.625 對 0.609）。
 - 六個主題在全盒與 60 人小盒兩種情況下，`tactics_all` 都要能建置，且沒有錯誤。
@@ -101,4 +121,6 @@ MAA_ROOT=/path/to/MAA MAA_SRC=/path/to/MAA-source python -m unittest discover -s
 - `MissionFailedFlag` / `MissionCompletedFlag` 的勝負判定，需要用實際 log 校驗。
 - v0.5 已用 ArknightsGameData 補上費用、技能、路線、波次和敵人資料。模擬器沒有天賦、模組、收藏品和敵人技能，校準係數也是離線選定的，所以模擬只用於相對比較，必須用實機紀錄重新校準。
 - v0.5 的戰前站位在模擬中的改善不一致（測試集變好、訓練集持平）；阻擋點吻合則穩定提升。是否有實效，以 A/B 結果為準。
-- 局內接管（價值估計為漏怪 −25～−30%）需要三個先決條件：獨佔交接模式、敵人位置偵測、血量比例辨識。都沒做，是否投入由使用者決定。
+- v0.6：局內接管的三個先決條件現況——獨佔交接（方案 A 協定與掛鉤草稿完成，**未編譯**）、敵人位置偵測（**只有傳統 CV 基線**，MAA 無此模型）、血量比例（**基線未實機驗證**）。
+- v0.6：Gemini 的資料建置器、`probe_maacore_exports.py`、`battle_controller_mvp.py`、離線測試**未取得**（repo/分支/容器/掛載資料夾皆無），未審查。
+- v0.6：沒有合法取得的戰鬥截圖或錄影，辨識準確率未知；閉環模擬的雜訊參數是假設值。

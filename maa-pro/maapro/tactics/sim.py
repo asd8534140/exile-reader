@@ -90,8 +90,9 @@ def arts(atk: float, res: float) -> float:
 class Battle:
     def __init__(self, level: Level, gd: GameData, plan: list[dict], *, seed: int = 0, policy: "Policy | None" = None,
                  skill_usage: dict[str, int] | None = None, ranges: dict | None = None, limit_bonus: int = 0,
-                 power: float = 1.0):
+                 power: float = 1.0, sp_cap: bool = False):
         self.lv, self.gd = level, gd
+        self.sp_cap = sp_cap  # v0.6：SP 上限＝技能消耗（遊戲行為）；預設關閉以保留 v0.5 數據可重現
         self.plan = plan  # [{"oper", "elite", "tile", "direction", "condition"}]
         self.policy = policy or Policy()
         self.skill_usage = skill_usage or {}
@@ -289,6 +290,7 @@ class Battle:
         o.hp -= phys(atk, self._mod(o, "def", o.st.defense)) / self.power
         if o.skill and o.skill["sp_type"] == "INCREASE_WHEN_TAKEN_DAMAGE" and o.active_until < self.t:
             o.sp += 1
+            self._cap(o)
         if o.hp <= 0 and o.alive:
             o.alive = False
             self.deaths += 1
@@ -327,6 +329,7 @@ class Battle:
                 continue
             if o.skill and o.skill["sp_type"] == "INCREASE_WITH_TIME" and o.active_until < self.t:
                 o.sp += DT
+            self._cap(o)
             o.cd -= DT
             if o.cd > 0:
                 continue
@@ -381,6 +384,11 @@ class Battle:
     def _sp_on_attack(self, o: Op) -> None:
         if o.skill and o.skill["sp_type"] == "INCREASE_WHEN_ATTACK" and o.active_until < self.t:
             o.sp += 1
+            self._cap(o)
+
+    def _cap(self, o: Op) -> None:
+        if self.sp_cap and o.skill and o.skill["sp_cost"] > 0:
+            o.sp = min(o.sp, float(o.skill["sp_cost"]))
 
 
 # ---- 局內策略 -------------------------------------------------------------------------------------

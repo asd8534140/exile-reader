@@ -1,13 +1,14 @@
-# MAA Pro v0.5.0：智慧策略核心＋本機戰術決策引擎
+# MAA Pro v0.6.0：智慧策略核心＋本機戰術決策引擎＋自主戰鬥引擎原型
 
 > **v0.3 新增**（詳見 [`docs/V0.3.md`](docs/V0.3.md)）：六個主題的獨立策略包 `packs/<theme>/`、證據分級（實證／理論候選，候選不可部署，`ensure` 需 `--allow-candidate`）、收藏品協同規則 `maapro synergy`、傀影 BOSS 候選 B001。
 > **v0.3.1**：Research-v3 問題分級（`maapro triage`）、六主題候選整合、統一切換介面 `maapro select`（多主題一代安裝＋開局參數驗證），見 [`docs/V0.3.md`](docs/V0.3.md) 與 [`docs/research-v3-triage.md`](docs/research-v3-triage.md)。
 > **v0.4**：本機戰術決策引擎 `maapro tactics`（依幹員盒＋地圖決定部署位置/朝向/順序/替代組/技能用法 → 原生作業；盤後有界學習；零 Token），見 [`docs/TACTICS.md`](docs/TACTICS.md) 與整合說明 [`HANDOFF.md`](HANDOFF.md)。
 > **v0.5**：ArknightsGameData 補資料（費用/技能/路線/波次/敵人/收藏品）、威脅加權站位與費用排序、離線戰鬥模擬器與局內策略原型、MaaFramework 局內接入可行性（結論：本約束下不可行，保留戰前架構），見 [`docs/V0.5.md`](docs/V0.5.md)。
+> **v0.6**：本機自主戰鬥引擎離線原型 `maapro.battle`（統一戰場狀態、重用 MAA ONNX 辨識、即時顧問、確認後才提交、斷路器、閉環模擬與回放、結構化戰報）；控制權交接核實後推薦「測試版 MaaCore 顧問掛鉤」（未編譯、未接實機），見 [`docs/V0.6.md`](docs/V0.6.md)。
 > v0.1 策略包 `strategies/phantom` 保持不變，供進行中的批次測試使用。
 
 零 Token、不改原版 MAA 的肉鴿策略覆蓋層。產出的全是 **MAA 原生 schema 的 JSON**，戰鬥仍由 MAA 本身以原有速度（含二倍速）執行。
-程式只用 Python 標準函式庫（≥3.10），授權 AGPL-3.0（與 MAA、MaaPilot、AUTO-MAS 相同）。
+程式只用 Python 標準函式庫（≥3.10；僅 v0.6 辨識模組需要選用套件 numpy／opencv／onnxruntime），授權 AGPL-3.0（與 MAA、MaaPilot、AUTO-MAS 相同）。
 
 依據版本：MAA `v6.23.3`（2ad2c02）。研究背景見 `../research/`。
 
@@ -57,6 +58,8 @@ maapro uninstall --maa "D:/MAA"                                       # 純原�
 | 補丁套用或驗證失敗 | 自動移除覆蓋、退回純原版，退出碼 0（不阻斷掛機），結果 `action=fallback_original` |
 
 戰術引擎：`maapro tactics plan|adapt|eval|pack|learn|bundle|review|sim|data`（見 `docs/TACTICS.md`、`docs/V0.5.md`；`--gamedata` 啟用 v0.5）。
+
+戰鬥引擎原型（v0.6，離線）：`python -m maapro.battle sim|replay|serve|vision|report`（見 `docs/V0.6.md`）。
 
 其他：`build`、`install`（分步執行）、`draft --stage <關>`（產生草稿）、`parse` / `compare`（A/B 統計）。所有輸出都是 JSON。
 
@@ -111,4 +114,4 @@ cd maa-pro && python -m unittest discover -s . -p 'test_*.py'
 MAA_ROOT=/path/to/MAA python -m unittest discover -s . -p 'test_*.py'   # 加跑真實資源整合測試
 ```
 
-共 100 個測試（v0.1 29 個＋v0.3 34 個＋v0.4 18 個＋v0.5 19 個），涵蓋：補丁操作；鏡像 MaaCore 的 schema 驗證；建置採 fail-closed；相容版本檢查；安裝與移除後位元組還原；多代回滾；熱更新覆蓋後的自癒；失敗時退回原版；草稿品質門檻；戰績解析與 A/B 判定。
+共 139 個測試（v0.1 29 個＋v0.3 34 個＋v0.4 18 個＋v0.5 19 個＋v0.6 39 個），涵蓋：補丁操作；鏡像 MaaCore 的 schema 驗證；建置採 fail-closed；相容版本檢查；安裝與移除後位元組還原；多代回滾；熱更新覆蓋後的自癒；失敗時退回原版；草稿品質門檻；戰績解析與 A/B 判定。
