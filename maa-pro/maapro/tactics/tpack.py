@@ -15,7 +15,7 @@ import re
 
 from maapro import __version__, jsonio, maares, validate
 from maapro.tactics import kb as K
-from maapro.tactics.engine import Planner, Priors, adapt_native, merged_rules, skill_ops
+from maapro.tactics.engine import Planner, Priors, adapt_native, add_backstops, merged_rules, skill_ops
 
 COMPAT = {"maa_core": ">=6.23.3,<6.24.0", "resource_last_updated_min": "2026-12-02 07:13:25.000"}
 
@@ -29,8 +29,9 @@ def load_kb(maa: maares.MaaTree, theme: str) -> tuple[K.KB, dict]:
 
 
 def generate(maa: maares.MaaTree, theme: str, roster: K.Roster, rules: dict | None = None,
-             priors: dict | None = None, stages: list[str] | None = None) -> dict[str, Any]:
-    """回傳 {"pack": pack.json, "patches": {id: patch}, "stages": {檔名: doc}, "report": [...]}。"""
+             priors: dict | None = None, stages: list[str] | None = None, gamedata=None) -> dict[str, Any]:
+    """回傳 {"pack": pack.json, "patches": {id: patch}, "stages": {檔名: doc}, "report": [...]}。
+    gamedata：maapro.gamedata.GameData（可選）→ 引擎用真實路線/波次（v0.5），並產生 tactics_backstop 設定檔。"""
     rules = rules or {}
     kb, rec = load_kb(maa, theme)
     planner = Planner(kb, roster, Priors(priors), rules)
@@ -41,13 +42,32 @@ def generate(maa: maares.MaaTree, theme: str, roster: K.Roster, rules: dict | No
     patches: dict[str, dict] = {}
     files: dict[str, dict] = {}
     report = []
-    new_ids, adapt_ids = [], []
+    new_ids, adapt_ids, back_ids = [], [], []
+    stage_levels = gamedata.stage_levels(theme) if gamedata else {}
     for stage in names:
         maps = maa.stage_maps(theme, stage)
         if not maps:
             continue
         tiles = maps[0]["tiles"]
+        level = gamedata.level(stage_levels[stage]) if stage in stage_levels else None
+        if level is not None and ((level.height, level.width) != (len(tiles), len(tiles[0])) or not level.spawns):
+            level = None
         r = merged_rules(rules, stage)
+        if stage in official and level is not None and r.get("prefer_native", True) is not False:
+            bdoc = maa.load_official(official[stage])[0]
+            _, bch = add_backstops(kb, roster, bdoc, tiles, level)
+            if bch:
+                bad_ops = _defect_ops(bdoc, official[stage], rgroups, maps, positions)
+                pid = f"TB{len(back_ids) + 1:03d}"
+                patches[pid] = {"id": pid, "version": 1, "target": "autopilot", "stage": stage, "status": "candidate",
+                                "kind": "backstop", "risk": "low", "evidence_level": "research_hypothesis",
+                                "rationale": "路線靠藍門段（≤3 格）沒有阻擋條目：在作業最後追加後備阻擋（戰前近似局內漏怪攔截；"
+                                             "離線模擬漏怪 −5%，見 docs/V0.5.md）。",
+                                "evidence": [f"{c['location']}" for c in bch],
+                                "ops": bad_ops + [{"op": "insert_entry", "entry": {"groups": c["groups"],
+                                                   "location": c["location"],
+                                                   "direction": _dir_of(bdoc, c, tiles, level)}} for c in bch]}
+                back_ids.append(pid)
         if stage in official and r.get("prefer_native", True) is not False:
             doc = maa.load_official(official[stage])[0]
             _, changes = adapt_native(kb, roster, doc, tiles)
@@ -85,7 +105,7 @@ def generate(maa: maares.MaaTree, theme: str, roster: K.Roster, rules: dict | No
             report.append({"stage": stage, "mode": "adapt", "patch": pid, "changes": len(changes)})
             continue
         try:
-            res = planner.plan(stage, tiles)
+            res = planner.plan(stage, tiles, level=level)
         except (IndexError, KeyError, ValueError) as e:  # 無路徑的特殊地圖等
             report.append({"stage": stage, "mode": "skip", "reason": repr(e)})
             continue
@@ -121,12 +141,35 @@ def generate(maa: maares.MaaTree, theme: str, roster: K.Roster, rules: dict | No
         "tactics_all": {"description": "new + adapt + skill", "deployable": False,
                         "patches": new_ids + adapt_ids + skill_ids},
     }
+    if back_ids:
+        profiles["tactics_backstop"] = {"description": "官方作業＋路線尾端後備阻擋（需 ArknightsGameData）",
+                                        "deployable": False, "patches": back_ids}
     if skill_ids:
         profiles["tactics_skill"] = {"description": "只改技能用法", "deployable": False, "patches": skill_ids}
     pack = {"name": f"maapro-tactics-{theme.lower()}", "version": __version__, "schema": 2, "theme": theme,
             "description": "MAA Pro 戰術引擎依幹員盒產生的候選策略包（maapro tactics pack）。",
             "compat": COMPAT, "profiles": profiles}
     return {"pack": pack, "patches": patches, "stages": files, "report": report}
+
+
+def _defect_ops(doc: dict, rel: str, rgroups: set, maps: list, positions: dict) -> list[dict]:
+    bad = set()
+    for i in validate.autopilot(doc, rel, groups=rgroups, maps=maps, positions=positions):
+        mm = re.search(r"deploy_plan\[(\d+)\]", i.where)
+        if i.level == "error" and mm and i.code in ("unbuildable", "position_mismatch"):
+            bad.add(int(mm.group(1)))
+    ops = []
+    for bi in sorted(bad):
+        e = doc["deploy_plan"][bi]
+        op = {"op": "remove_entry", "match": {"location": e["location"], "groups": e["groups"]}, "all": True}
+        if op not in ops:
+            ops.append(op)
+    return ops
+
+
+def _dir_of(doc: dict, change: dict, tiles, level) -> str:
+    from maapro.tactics.threat import DataMapModel
+    return DataMapModel(tiles, level=level).face_upstream(tuple(change["location"])) or "left"
 
 
 def write(gen: dict[str, Any], out: Path) -> Path:

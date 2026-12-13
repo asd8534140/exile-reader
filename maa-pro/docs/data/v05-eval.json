@@ -1,0 +1,142 @@
+{
+ "test": {
+  "cases": 64,
+  "match_v04": {
+   "precision": 0.489,
+   "recall": 0.47,
+   "f1": 0.466,
+   "home": 0.625
+  },
+  "match_v05": {
+   "precision": 0.491,
+   "recall": 0.486,
+   "f1": 0.475,
+   "home": 0.734
+  },
+  "match_v05_aggro": {
+   "precision": 0.485,
+   "recall": 0.487,
+   "f1": 0.473,
+   "home": 0.734
+  },
+  "sim_human": {
+   "unresolved": 0.188,
+   "leaks": 3.508,
+   "life_lost": 4.219,
+   "deaths": 0.898,
+   "clean": 0.531
+  },
+  "sim_human_smart": {
+   "unresolved": 0.164,
+   "leaks": 2.695,
+   "life_lost": 3.375,
+   "deaths": 0.609,
+   "clean": 0.641
+  },
+  "sim_v04": {
+   "unresolved": 0.148,
+   "leaks": 4.016,
+   "life_lost": 4.078,
+   "deaths": 0.758,
+   "clean": 0.469
+  },
+  "sim_v05": {
+   "unresolved": 0.109,
+   "leaks": 3.422,
+   "life_lost": 3.742,
+   "deaths": 0.938,
+   "clean": 0.484
+  },
+  "sim_v05_smart": {
+   "unresolved": 0.109,
+   "leaks": 2.32,
+   "life_lost": 2.352,
+   "deaths": 0.781,
+   "clean": 0.609
+  },
+  "sim_v05_aggro": {
+   "unresolved": 0.062,
+   "leaks": 3.461,
+   "life_lost": 3.555,
+   "deaths": 0.883,
+   "clean": 0.484
+  },
+  "sim_human_backstop": {
+   "unresolved": 0.188,
+   "leaks": 3.398,
+   "life_lost": 4.109,
+   "deaths": 0.875,
+   "clean": 0.562
+  }
+ },
+ "train": {
+  "cases": 142,
+  "match_v04": {
+   "precision": 0.524,
+   "recall": 0.497,
+   "f1": 0.498,
+   "home": 0.746
+  },
+  "match_v05": {
+   "precision": 0.508,
+   "recall": 0.499,
+   "f1": 0.492,
+   "home": 0.824
+  },
+  "match_v05_aggro": {
+   "precision": 0.496,
+   "recall": 0.489,
+   "f1": 0.481,
+   "home": 0.831
+  },
+  "sim_human": {
+   "unresolved": 0.063,
+   "leaks": 2.958,
+   "life_lost": 3.275,
+   "deaths": 0.937,
+   "clean": 0.458
+  },
+  "sim_human_smart": {
+   "unresolved": 0.067,
+   "leaks": 1.958,
+   "life_lost": 2.218,
+   "deaths": 0.708,
+   "clean": 0.62
+  },
+  "sim_v04": {
+   "unresolved": 0.049,
+   "leaks": 3.743,
+   "life_lost": 4.32,
+   "deaths": 0.898,
+   "clean": 0.465
+  },
+  "sim_v05": {
+   "unresolved": 0.028,
+   "leaks": 3.912,
+   "life_lost": 4.053,
+   "deaths": 1.243,
+   "clean": 0.458
+  },
+  "sim_v05_smart": {
+   "unresolved": 0.049,
+   "leaks": 2.387,
+   "life_lost": 2.507,
+   "deaths": 0.923,
+   "clean": 0.655
+  },
+  "sim_v05_aggro": {
+   "unresolved": 0.035,
+   "leaks": 3.944,
+   "life_lost": 4.12,
+   "deaths": 1.155,
+   "clean": 0.401
+  },
+  "sim_human_backstop": {
+   "unresolved": 0.074,
+   "leaks": 2.838,
+   "life_lost": 3.141,
+   "deaths": 0.965,
+   "clean": 0.465
+  }
+ }
+}

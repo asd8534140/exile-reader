@@ -32,12 +32,25 @@ def main(argv: list[str]) -> int:
             p.add_argument("--theme", default="Phantom", choices=maares.THEMES)
             p.add_argument("--roster", type=Path, help="MAA OperBoxInfo 回調 JSON 或 {幹員: 精英}")
             p.add_argument("--rules", type=Path)
+            p.add_argument("--gamedata", type=Path, help="本機 ArknightsGameData clone（v0.5：真實路線/波次/數值）")
         return p
 
     p = add("plan", theme=True)
     p.add_argument("--stage", required=True)
     p.add_argument("--explain", action="store_true")
     add("adapt", theme=True).add_argument("--stage", required=True)
+    p = add("sim", theme=True)
+    p.add_argument("--stage", required=True)
+    p.add_argument("--plan", default="official", choices=("official", "engine"))
+    p.add_argument("--policy", default="native", choices=("native", "smart"))
+    p.add_argument("--seeds", type=int, default=2)
+    p.add_argument("--power", type=float, default=2.0)
+    p.add_argument("--limit-bonus", type=int, default=2)
+    p = add("data", maa=False)
+    p.add_argument("--gamedata", required=True, type=Path)
+    p.add_argument("--theme", default="Phantom", choices=maares.THEMES)
+    p.add_argument("--what", default="summary", choices=("summary", "relics", "oper", "level"))
+    p.add_argument("--name", help="oper：幹員名；level：關卡名")
     p = add("eval")
     p.add_argument("--rules", type=Path)
     p.add_argument("--split", default="test", choices=("test", "train", "all"))
@@ -58,12 +71,39 @@ def main(argv: list[str]) -> int:
     p.add_argument("--out", required=True, type=Path)
     a = ap.parse_args(argv)
 
-    if a.cmd in ("plan", "adapt", "pack"):
+    if a.cmd == "data":
+        from maapro.gamedata import GameData
+        gd = GameData(a.gamedata)
+        if a.what == "relics":
+            _out(gd.relics(a.theme))
+        elif a.what == "oper":
+            o = gd.oper(a.name or "")
+            _out(o.__dict__ if o else {"error": f"找不到幹員：{a.name}"})
+        elif a.what == "level":
+            lid = gd.stage_levels(a.theme).get(a.name or "")
+            lv = gd.level(lid) if lid else None
+            if lv is None:
+                _out({"error": f"找不到關卡：{a.name}"})
+                return 1
+            _out({"level": lv.level_id, "options": lv.options, "spawns": len(lv.spawns), "waves": len(lv.waves),
+                  "enemies": {k: v.__dict__ for k, v in lv.enemies.items()},
+                  "routes": [{"motion": r["motion"], "cells": r["cells"], "waits": r.get("waits")}
+                             for r in lv.routes if len(r.get("cells", [])) >= 2]})
+        else:
+            sl = gd.stage_levels(a.theme)
+            _out({"version": gd.version, "operators": len(gd.by_name), "stages": len(sl),
+                  "relics": len(gd.relics(a.theme))})
+        return 0
+    if a.cmd in ("plan", "adapt", "pack", "sim"):
         m = maares.MaaTree(a.maa)
         roster = K.Roster.load(a.roster)
         rules = _rules(a.rules)
+        gd = None
+        if a.gamedata:
+            from maapro.gamedata import GameData
+            gd = GameData(a.gamedata)
         if a.cmd == "pack":
-            gen = tpack.generate(m, a.theme, roster, rules, stages=a.stages)
+            gen = tpack.generate(m, a.theme, roster, rules, stages=a.stages, gamedata=gd)
             tpack.write(gen, a.out)
             _out({"out": str(a.out), "profiles": {k: len(v["patches"]) for k, v in gen["pack"]["profiles"].items()}})
             return 0
@@ -72,8 +112,31 @@ def main(argv: list[str]) -> int:
             _out({"error": f"找不到地圖：{a.stage}"})
             return 1
         kb, _ = tpack.load_kb(m, a.theme)
+        level = None
+        if gd is not None:
+            lid = gd.stage_levels(a.theme).get(a.stage)
+            level = gd.level(lid) if lid else None
+        if a.cmd == "sim":
+            from maapro.tactics import sim
+            if level is None:
+                _out({"error": "sim 需要 --gamedata 且找得到該關卡"})
+                return 1
+            if a.plan == "official":
+                rel = m.autopilot_files(a.theme).get(a.stage)
+                if rel is None:
+                    _out({"error": f"官方沒有 {a.stage} 的作業"})
+                    return 1
+                doc = m.load_official(rel)[0]
+            else:
+                doc = Planner(kb, roster, Priors(), rules).plan(a.stage, maps[0]["tiles"], level=level)["doc"]
+            plan, reserves = sim.plan_from_doc(doc, kb, roster, gd, level.tiles)
+            pf = (lambda: sim.SmartPolicy(reserves)) if a.policy == "smart" else sim.Policy
+            _out(sim.simulate(level, gd, plan, seeds=a.seeds, policy_factory=pf, power=a.power,
+                              limit_bonus=a.limit_bonus) | {"plan": a.plan, "policy": a.policy,
+                                                            "note": "近似模擬，僅供相對比較"})
+            return 0
         if a.cmd == "plan":
-            res = Planner(kb, roster, Priors(), rules).plan(a.stage, maps[0]["tiles"])
+            res = Planner(kb, roster, Priors(), rules).plan(a.stage, maps[0]["tiles"], level=level)
             _out(res if a.explain else res["doc"])
             return 0
         rel = m.autopilot_files(a.theme).get(a.stage)
