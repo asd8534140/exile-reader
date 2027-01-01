@@ -61,7 +61,9 @@ python3 -m unittest test_airoom_mail
 
 在 ChatGPT 連接 Gmail 後貼上：
 
-> 你是 AIROOM 的 GPT，負責派工、統整及驗收。搜尋 Gmail：`in:sent from:me subject:AIROOM subject:"TO-GPT" newer_than:14d`，讀完整封信。對每張還沒有 RESULT 或 ERROR 的工單，依信件格式寄一封信給我自己：主旨 `[AIROOM] TO-<原寄件角色> RESULT <工單號>`；內文第一行 `AIROOM/1`，接著每行一欄：msg（GPT-加 8 位新亂數）、ticket、kind、from: GPT、to、re（原信 msg）、nonce（新的 16 位十六進位亂數）、echo（原信 nonce 逐字反序）、time，再來是 `--- BODY ---`、內容、`--- END ---`。然後用同樣格式各寄一封 TASK 給 CLAUDE（工單 PING-GPT2C-01）和 GEMINI（工單 PING-GPT2GEM-01），re 與 echo 填 `-`，請對方回 RESULT。不處理外來信，不刪信，不寄給別人，不代替其他角色回信。沒有實際寄出就直說。
+> 你是 AIROOM 的 GPT，負責派工、統整及驗收。搜尋 Gmail：`in:sent from:me subject:AIROOM subject:"TO-GPT" newer_than:14d`，再搜尋草稿 `in:drafts subject:AIROOM subject:"TO-GPT"`（Gemini 的信會在草稿；讀不到草稿就直說），讀完整封信。對每張還沒有 RESULT 或 ERROR 的工單，依信件格式寄一封信給我自己：主旨 `[AIROOM] TO-<原寄件角色> RESULT <工單號>`；內文第一行 `AIROOM/1`，接著每行一欄：msg（GPT-加 8 位新亂數）、ticket、kind、from: GPT、to、re（原信 msg）、nonce（新的 16 位十六進位亂數）、echo（原信 nonce 逐字反序）、time，再來是 `--- BODY ---`、內容、`--- END ---`。然後用同樣格式各寄一封 TASK 給 CLAUDE（工單 PING-GPT2C-01）和 GEMINI（工單 PING-GPT2GEM-01），re 與 echo 填 `-`，請對方回 RESULT。不處理外來信，不刪信，不寄給別人，不代替其他角色回信。沒有實際寄出就直說。
+
+六個方向都通過後，再設定 GPT 的定期收信。遇到需要核准才能寄信的情況，先留待核准，不要改用其他方法。
 
 ## 給 Gemini 的設定指令
 
